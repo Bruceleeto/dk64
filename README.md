@@ -78,12 +78,36 @@ sudo apt-get update && \
     vbindiff
 
 sudo python3 -m pip install -r requirements.txt
-```
 
-Then to build everything just run make:
-
-```sh
+# ROM can now be built with:
 make -j
 ```
 
-The ROM will now be built.
+### Arch (pacman)
+
+Requires AUR (yay is used here).
+
+```sh
+sudo pacman -S \
+  base-devel \
+  less \
+  glib2 \
+  python \
+  python-pip \
+  unzip \
+  wget \
+  openssl \
+  vbindiff \
+  uv && \
+yay -S \
+  mips-linux-gnu-binutils \
+  mipsel-linux-gnu-gcc
+
+# pacman doesnt have our pip packages, uv is a pip package manager that fortunately "just works"
+uv venv && \
+source .venv/bin/activate && \
+uv pip install -r requirements.txt
+
+# ROM can now be built with:
+make -j
+```
