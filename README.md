@@ -85,7 +85,7 @@ make -j
 
 ### Arch (pacman)
 
-Requires AUR (yay is used here).
+Requires AUR (yay is used here). Make sure to replace `gcc-bootstrap` with the main `gcc` when prompted. pacman doesn't have our pip packages, and pip is configured with the `externally-managed-environment` flag enabled, so we will be using uv to generate a venv for this project.
 
 ```sh
 sudo pacman -S \
@@ -103,11 +103,12 @@ yay -S \
   mips64-linux-gnu-gcc-bootstrap \
   mips64-linux-gnu-gcc
 
-# pacman doesnt have our pip packages, uv is a pip package manager that fortunately "just works"
+# set up the venv (one time only)
 uv venv && \
-source .venv/bin/activate && \
 uv pip install -r requirements.txt
 
-# ROM can now be built with:
-make -j
+# make our python venv available in PATH for this terminal session
+source .venv/bin/activate
+# compile dk64 (pass through the correct path to gcc)
+make -j CROSS="mips64-linux-gnu-"
 ```
