@@ -100,8 +100,7 @@ sudo pacman -S \
   vbindiff \
   uv && \
 yay -S \
-  mips-linux-gnu-binutils \
-  mipsel-linux-gnu-gcc
+  mips64-linux-gnu-gcc
 
 # pacman doesnt have our pip packages, uv is a pip package manager that fortunately "just works"
 uv venv && \
