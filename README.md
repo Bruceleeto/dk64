@@ -100,6 +100,7 @@ sudo pacman -S \
   vbindiff \
   uv && \
 yay -S \
+  mips64-linux-gnu-gcc-bootstrap \
   mips64-linux-gnu-gcc
 
 # pacman doesnt have our pip packages, uv is a pip package manager that fortunately "just works"
