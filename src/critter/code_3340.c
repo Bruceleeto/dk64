@@ -336,8 +336,6 @@ void func_critter_80027DC0(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-s32 func_global_asm_8072881C(s32, f64 *);
-
 typedef struct {
     f32 unk0;
     f32 unk4;

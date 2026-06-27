@@ -111,7 +111,6 @@ void func_global_asm_806B6C88(s16 arg0, s16 arg1) {
     }
 }
 
-s32 func_global_asm_8072881C(s32, s32 *);
 void func_global_asm_8072C918(s32, s16, s16);
 
 typedef struct KlaptrapAAD178 {

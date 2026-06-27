@@ -113,7 +113,6 @@ Gfx *func_global_asm_806A2B90(Gfx *dl, Actor *arg1) {
     return dl;
 }
 
-u8 func_global_asm_806FDB8C(s16, s8 *, u8, f32, f32, f32);
 extern u32 D_807FC7D4;
 extern u8 D_global_asm_807FC7D8;
 extern OSTime D_global_asm_807445B0;

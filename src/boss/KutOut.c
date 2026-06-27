@@ -483,8 +483,6 @@ void func_boss_80031AA0(void) {
 // rodata, close, doable, stack
 #pragma GLOBAL_ASM("asm/nonmatchings/boss/KutOut/func_boss_80032B08.s")
 
-s32 func_global_asm_80614644(Actor *, AnimationStateUnk0 *, f32);
-
 /*
 void func_boss_80032B08(void) {
     AnimationStateUnk0 *temp_s0;

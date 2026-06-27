@@ -7,7 +7,6 @@
 // Caves Ice Tomato Board State
 extern s8 D_global_asm_807FC8C0[];
 
-void func_global_asm_80614644(Actor *, AnimationStateUnk0 *, f32);
 void func_global_asm_806A2A10(s32, s32, s32);
 extern u16 D_global_asm_807ECD60;
 extern s8 D_global_asm_80750650;

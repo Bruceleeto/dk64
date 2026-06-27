@@ -3,7 +3,6 @@
 void func_global_asm_80613BA0(Actor*, s16, f32, f32);
 void func_global_asm_80613CA8(Actor*, s16, f32, f32);
 void func_global_asm_80613FB0(Actor*, s32, f32, u8);
-void func_global_asm_80614644(Actor*, AnimationStateUnk0*, f32);
 
 extern u8 D_global_asm_80746D5C;
 
