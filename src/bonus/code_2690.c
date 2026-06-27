@@ -1093,12 +1093,6 @@ Gfx *func_bonus_80029B9C(Gfx *dl, Actor *arg1) {
 }
 */
 
-// rodata, regalloc, stack
-// https://decomp.me/scratch/sacJ1
-#pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_80029E54.s")
-
-extern f32 D_bonus_8002DDB8;
-
 typedef struct KrazyKK_KongAAD {
     Actor *unk0;
     u8 unk4;
@@ -1118,19 +1112,17 @@ typedef struct KrazyKK_ControllerAAD178 {
     s16 unk16;
 } KrazyKK_ControllerAAD178;
 
-/*
 void func_bonus_80029E54(Actor *arg0) {
     KrazyKK_KongAAD *aaD;
     f32 temp_f22;
-    KrazyKK_ControllerAAD178 *temp_s7; // 44
+    KrazyKK_ControllerAAD178 *temp_s7;
     f32 var_f0;
     s16 *a17C;
     Actor *new_var;
     s32 i;
     tuple_f *temp_a0;
-
-    temp_f22 = D_bonus_8002DDB8;
     new_var = arg0;
+
     temp_s7 = new_var->unk178;
     for (i = 1; i < 7; i++) {
         if (spawnActor(ACTOR_MINIGAME_KRAZYKONGKLAMOUR_KONG, D_bonus_8002D8C8[i - 1])) {
@@ -1151,14 +1143,17 @@ void func_bonus_80029E54(Actor *arg0) {
                 func_global_asm_806F0C18(gLastSpawnedActor);
                 playActorAnimation(gLastSpawnedActor, D_bonus_8002D8D4[i - 1]);
             }
-            var_f0 = i != 6 ? temp_f22 : 0.25f;
+            if (i != 6) {
+                var_f0 = 0.25f;
+            } else {
+                var_f0 = 0.04f;
+            }
             gLastSpawnedActor->animation_state->scale[0] = var_f0;
             gLastSpawnedActor->animation_state->scale[1] = var_f0;
             gLastSpawnedActor->animation_state->scale[2] = var_f0;
         }
     }
 }
-*/
 
 // rodata, doable
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002A010.s")
