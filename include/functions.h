@@ -4293,7 +4293,7 @@ void func_bonus_8002AD10(void);
 // TODO: func_bonus_8002AED8 has no documented signature
 // TODO: func_bonus_8002B920 has no documented signature
 // TODO: func_bonus_8002BE44 has no documented signature
-// TODO: func_bonus_8002BF98 has no documented signature
+void func_bonus_8002BF98(void);
 void func_bonus_8002C8EC(void);
 Gfx *func_bonus_8002CC08(Gfx *arg0, Actor *arg1);
 

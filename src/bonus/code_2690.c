@@ -1779,8 +1779,208 @@ void func_bonus_8002BE44(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// Jumptable
-#pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002BF98.s")
+typedef struct {
+    /* 0x00 */ f32 x_position;
+    /* 0x04 */ f32 y_position;
+    /* 0x08 */ f32 z_position;
+    /* 0x0C */ f32 unk0C;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ f32 unk18;
+    /* 0x1C */ s16 unk1C;
+    /* 0x1E */ s16 unk1E;
+    /* 0x20 */ s16 seconds_left;
+    /* 0x22 */ u8  unk22;
+    /* 0x23 */ u8  unk23;
+    /* 0x24 */ u8  unk24;
+    /* 0x25 */ u8  unk25;
+    /* 0x26 */ s16 kalptraps_left;
+    /* 0x28 */ s16 kalptraps_to_find;
+    /* 0x2A */ s8  unk2A[1];
+} SearchlightSeekAAD;
+
+typedef struct {
+    /* 0x00 */ Actor *parent;
+    /* 0x04 */ s16 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ s16 unkC;
+} SearchlightSeekKlaptrapAAD;
+
+void func_bonus_8002BF98(void) {
+    f32 sp84;
+    f32 temp_f0;
+    f32 sp7C;
+    f32 sp78;
+    f32 sp74;
+    f32 temp_f12;
+    f32 temp_f14;
+    f32 temp_f16;
+    f32 temp_f18;
+    s32 var_s2;
+    SearchlightSeekKlaptrapAAD *temp_s0;
+    s16 temp_a0;
+    SearchlightSeekAAD *temp_s5;
+    temp_s5 = (SearchlightSeekAAD *) gCurrentActorPointer->additional_data_pointer;
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+        gPlayerPointer->control_state = 0x77;
+        gPlayerPointer->control_state_progress = 0;
+        gPlayerPointer->noclip_byte = 1;
+        temp_s5->x_position = 1.0f;
+        temp_s5->y_position = gCurrentActorPointer->x_position;
+        temp_s5->z_position = gCurrentActorPointer->z_position;
+        switch (current_map) {
+            case MAP_SEARCHLIGHT_SEEK_VERY_EASY:
+                temp_s5->kalptraps_to_find = 4;
+                D_bonus_8002D90C = 1.0f;
+                break;
+
+            case MAP_SEARCHLIGHT_SEEK_EASY:
+                temp_s5->kalptraps_to_find = 6;
+                D_bonus_8002D90C = 1.3f;
+                break;
+
+            case MAP_SEARCHLIGHT_SEEK_NORMAL:
+                temp_s5->kalptraps_to_find = 8;
+                D_bonus_8002D90C = 1.6f;
+                break;
+
+            case MAP_SEARCHLIGHT_SEEK_HARD:
+                temp_s5->kalptraps_to_find = 0xA;
+                D_bonus_8002D90C = 1.9f;
+                break;
+        }
+
+        temp_s5->unk24 = 0;
+        temp_s5->kalptraps_left = temp_s5->kalptraps_to_find;
+        temp_s5->seconds_left = 0x3C;
+        temp_s5->unk23 = func_global_asm_806FDB8C(1, getTextString(0x1AU, 2, 1), 8, 0, 0, 0);
+        func_global_asm_806FDAB8(temp_s5->unk23, 0);
+        gCurrentActorPointer->animation_state->scale[0] = 0.33f;
+        gCurrentActorPointer->animation_state->scale[1] = 0.33f;
+        gCurrentActorPointer->animation_state->scale[2] = 0.33f;
+        func_global_asm_8061C464(extra_player_info_pointer->unk104, gCurrentActorPointer, 4U, 0x800, 0x1A, 0, 0x1F, 0x15, 0x10, 0, 0.05f);
+        playCutscene(0, 0, 1U);
+        gCurrentActorPointer->control_state = 3;
+        temp_s5->unk14 = 0.0f;
+        temp_s5->unk18 = 0.0f;
+        temp_s5->unk0C = 0.0f;
+        temp_s5->unk10 = 0.0f;
+        temp_s5->x_position = 1.0f;
+        for (var_s2 = 0; var_s2 < 1; var_s2++) temp_s5->unk2A[var_s2] = 1;
+    }
+
+    for (var_s2 = 0; var_s2 < 1; var_s2++) {
+        if (temp_s5->unk2A[var_s2] > 0) {
+            temp_s5->unk2A[var_s2]--;
+            if ((temp_s5->unk2A[var_s2] == 0) && (spawnActor(ACTOR_MINIGAME_SEARCHLIGHTSEEK_KLAPTRAP, 0x21) != 0)) {
+                temp_s0 = (SearchlightSeekKlaptrapAAD *) gLastSpawnedActor->additional_data_pointer;
+                temp_s0->parent = gCurrentActorPointer;
+                temp_s0->unkC = 2;
+                temp_s0->unkC = (func_global_asm_806119A0() % 64) + 0xF;
+                temp_s0->unk4 = func_global_asm_806119A0() % 16;
+                temp_s0->unk8 = (func_global_asm_806119FC() * 40.0) + 15.0;
+                temp_a0 = (temp_s0->unk4 * 0xC8) - 0x578;
+                gLastSpawnedActor->x_position = (func_global_asm_80612794(temp_a0) * temp_s0->unk8) + temp_s5->y_position;
+                gLastSpawnedActor->y_position = gCurrentActorPointer->y_position;
+                gLastSpawnedActor->z_position = (func_global_asm_80612790(temp_a0) * temp_s0->unk8) + temp_s5->z_position;
+            }
+        }
+    }
+
+    temp_s5->unk1C += 0x19;
+    if ((gCurrentActorPointer->control_state == 0) || (gCurrentActorPointer->control_state == 1)) {
+        temp_s5->x_position -= 0.03333333333333333;
+        if (temp_s5->x_position < 0.0) {
+            temp_s5->x_position = 0.0f;
+        }
+    }
+    else {
+        temp_s5->x_position += 0.03333333333333333;
+        if (temp_s5->x_position > 1.0) {
+            temp_s5->x_position = 1.0f;
+        }
+    }
+    func_global_asm_80659670(temp_s5->x_position, temp_s5->x_position, temp_s5->x_position, -1);
+    switch (gCurrentActorPointer->control_state) {
+        case 0:
+            sp84 = func_global_asm_80612794(character_change_array[cc_player_index].unk2C8);
+            temp_f0 = func_global_asm_80612790(character_change_array[cc_player_index].unk2C8);
+            sp74 = D_global_asm_807ECDEC->stick_x * 0.06f;
+            temp_f12 = D_global_asm_807ECDEC->stick_y * 0.06f;
+            temp_f18 = temp_f12;
+            temp_f12 = ((sp74 * temp_f0) - (temp_f18 * sp84)) - temp_s5->unk14;
+            temp_s5->unk14 += temp_f12 * 0.155f;
+            temp_s5->unk18 += (((sp74 * sp84) + (temp_f18 * temp_f0)) - temp_s5->unk18) * 0.25f;
+            temp_s5->unk0C += temp_s5->unk14;
+            temp_s5->unk10 -= temp_s5->unk18;
+            if (temp_s5->kalptraps_left == 0) {
+                gCurrentActorPointer->control_state = 5;
+            }
+            if (gCurrentActorPointer->unk11C->control_state == 5) {
+                gCurrentActorPointer->control_state = 6;
+            }
+            if (temp_s5->unk1E > 0) {
+                temp_s5->unk1E--;
+            }
+            if ((temp_s5->unk1E <= 0) && (character_change_array[cc_player_index].new_controller_inputs->button & 0xE000)) {
+                playSound(0x59, 0x7FFF, 63.0f, 1.0f, 0x1EU, 0U);
+                sp7C = character_change_array->look_at_eye[0] + (func_global_asm_80612794(character_change_array->unk2C8) * 30.0f);
+                sp78 = character_change_array->look_at_eye[1] - 25.0f;
+                sp74 = character_change_array->look_at_eye[2] + (func_global_asm_80612790(character_change_array->unk2C8) * 30.0f);
+                func_global_asm_806907F0(sp7C, sp78, sp74);
+                func_global_asm_80690A28(0x23, 1, 0.8f, gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 625.0f, gCurrentActorPointer);
+                temp_s5->unk1E = 0x1E;
+            }
+            break;
+
+        case 3:
+            if (is_cutscene_active != 1) {
+                gCurrentActorPointer->control_state = 4;
+                func_global_asm_806A2A10(0xDC, 0x2A, temp_s5->seconds_left);
+                loadText(gCurrentActorPointer, 0U, 0xCU);
+            }
+            break;
+
+        case 4:
+            if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
+                gCurrentActorPointer->control_state = 0;
+                func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+                playSong(MUSIC_8_BONUS_MINIGAMES, 1.0f);
+            }
+            break;
+
+        case 5:
+        case 6:
+            if (gCurrentActorPointer->control_state == 6) {
+                func_bonus_800265C0(0U, 1U);
+            }
+            else {
+                func_bonus_800264E0(0U, 0U);
+            }
+            playCutscene(0, 1, 0x11U);
+            gCurrentActorPointer->control_state = 7;
+            break;
+    }
+
+    sp7C = temp_s5->unk0C;
+    sp74 = temp_s5->unk10;
+    temp_f0 = sqrtf((sp7C * sp7C) + (sp74 * sp74));
+    if (temp_f0 > 110.0f) {
+        temp_f12 = 110.0f / temp_f0;
+        temp_s5->unk0C = sp7C * temp_f12;
+        temp_s5->unk10 = sp74 * temp_f12;
+    }
+    gCurrentActorPointer->x_position = (func_global_asm_80612794(temp_s5->unk1C) * 5.0) + (temp_s5->y_position + temp_s5->unk0C);
+    gCurrentActorPointer->z_position = (2.0 * func_global_asm_80612790(temp_s5->unk1C * 2)) + (temp_s5->z_position + temp_s5->unk10);
+    gPlayerPointer->x_position = temp_s5->y_position + (temp_s5->unk0C * 0.5f);
+    gPlayerPointer->y_position = gCurrentActorPointer->y_position;
+    gPlayerPointer->z_position = temp_s5->z_position + (temp_s5->unk10 * 0.5f);
+    addActorToTextOverlayRenderArray(func_bonus_8002CC08, gCurrentActorPointer, 3U);
+    temp_f12 = gCurrentActorPointer->x_position;
+    sp74 = gCurrentActorPointer->y_position;
+    temp_f0 = gCurrentActorPointer->z_position;
+    createLight(temp_f12, sp74 + 25.0, temp_f0, temp_f12, sp74, temp_f0, 25.0f, 1U, 0xFFU, 0xFFU, 0xFFU);
+}
 
 extern f32 D_bonus_8002D90C;
 extern u8 D_global_asm_807FBB85;
