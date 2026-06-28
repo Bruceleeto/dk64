@@ -3975,5 +3975,30 @@ typedef struct {
     s32 unkC;
 } Struct8070DDDC;
 
+typedef struct menu_struct_1 {
+    u32 unk0;
+    s16 unk4;
+    u16 unk6;
+    u16 unk8;
+    u8  unkA;
+    s8  unkB;
+    union {
+        struct {
+            u8  unkC;
+            u8  unkD;
+        };
+        s16 unkC_s16;
+    };
+    union {
+        struct {
+            u8  unkE;
+            u8  unkF;
+        };
+        s16 unkE_s16;
+    };
+    u8  unk10;
+    u8  unk11;
+    u8  unk12;
+} MenuStruct1;
 
 #endif
