@@ -87,8 +87,24 @@ Gfx *func_global_asm_806FF32C(Gfx *dl, Actor *arg1) {
     return func_global_asm_806FF144(func_global_asm_806FEDB0(dl, arg1->PaaD->unk1A4));
 }
 
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/func_global_asm_806FF358.s")
+Gfx *func_global_asm_806FF358(Gfx *dl, Actor *arg1) {
+    PlayerAdditionalActorData *PaaD;
+
+    PaaD = character_change_array->playerPointer->additional_actor_data;
+    gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xC8);
+    dl = displayImage(displayImage(displayImage(displayImage(displayImage(dl, 0x39U, 3, 1, 0x40, 0x40, 0x50, 0x50, 0.5f, 0.5f, 0, 0.0f), 0x39U, 3, 1, 0x40, 0x40, 0xF0, 0x50, 0.5f, 0.5f, 0x5A, 0.0f), 0x39U, 3, 1, 0x40, 0x40, 0xF0, 0xA0, 0.5f, 0.5f, 0xB4, 0.0f), 0x39U, 3, 1, 0x40, 0x40, 0x50, 0xA0, 0.5f, 0.5f, 0x10E, 0.0f), 0x3BU, 3, 1, 0x30, 0x30, 0xA0, 0x78, 1.0f, 1.0f, 0, 0.0f);
+    gDPSetRenderMode(dl++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
+    if (!(PaaD->unk1F0 & 0x8000)) {
+        if (PaaD->unk1EC == 2) {
+            gDPSetPrimColor(dl++, 0, 0, 0xFF, 0x00, 0x00, 0xFF);
+            dl = displayImage(dl, 0x43U, 3, 1, 0x40, 0x40, 0x118, 0x28, 0.5f, 0.5f, 0, 0.0f);
+        } else if (PaaD->unk1EC == 1) {
+            gDPSetPrimColor(dl++, 0, 0, 0x00, 0xFF, 0x00, 0xFF);
+            dl = displayImage(dl, 0x2FU, 3, 1, 0x40, 0x40, 0x118, 0x28, 0.5f, 0.5f, 0, 0.0f);
+        }
+    }
+    return dl;
+}
 
 Gfx *func_global_asm_806FF628(Gfx *dl, Actor *arg1) {
     PlayerAdditionalActorData *PaaD;

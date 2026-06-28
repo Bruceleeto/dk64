@@ -110,7 +110,7 @@ us,asm,getTextString,184,yes
 us,asm,changeActorColor,52,yes
 us,asm,func_global_asm_80636380,188,yes
 us,asm,func_global_asm_806FBB9C,152,yes
-us,asm,func_global_asm_806FF358,720,no
+us,asm,func_global_asm_806FF358,720,yes
 us,asm,func_global_asm_80649E34,304,yes
 us,asm,func_global_asm_8068A784,36,yes
 us,asm,func_global_asm_806DF280,272,yes
@@ -1223,8 +1223,8 @@ us,asm,func_global_asm_80612C30,112,yes
 us,asm,func_global_asm_8069E5B8,168,yes
 us,asm,func_global_asm_806A61D0,96,yes
 us,asm,func_global_asm_806BD3E4,972,no
-us,asm,func_global_asm_806EE994,200,yes
 us,asm,func_global_asm_80600D50,848,yes
+us,asm,func_global_asm_806EE994,200,yes
 us,asm,func_global_asm_8071B24C,160,yes
 us,asm,func_global_asm_8060E664,132,yes
 us,asm,func_global_asm_80650A70,104,yes
