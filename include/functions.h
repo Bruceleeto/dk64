@@ -950,7 +950,7 @@ void func_global_asm_806368F0(Prop *arg0, s32 propType);
 f32 func_global_asm_80636A44(s32 arg0);
 u8 func_global_asm_80636A8C(s32 arg0);
 void func_global_asm_80636AE8(Prop *arg0);
-// TODO: func_global_asm_80636B50 has no documented signature
+void func_global_asm_80636B50(Gfx *dl, Gfx *arg1, u8 arg2);
 // TODO: func_global_asm_80636C00 has no documented signature
 // TODO: func_global_asm_80636D38 has no documented signature
 // TODO: func_global_asm_80636EFC has no documented signature
