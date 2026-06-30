@@ -989,7 +989,7 @@ void func_global_asm_8063C784(void);
 // TODO: func_global_asm_8063C7C4 has no documented signature
 void func_global_asm_8063CA7C(void);
 void func_global_asm_8063CADC(void);
-// TODO: func_global_asm_8063CB40 has no documented signature
+Gfx *func_global_asm_8063CB40(Gfx *dl);
 void func_global_asm_8063CE64(void);
 void func_global_asm_8063CF0C(void);
 Gfx *func_global_asm_8063CF3C(Gfx *dl);
