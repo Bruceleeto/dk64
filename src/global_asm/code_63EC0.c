@@ -473,8 +473,22 @@ void func_global_asm_80661658(u8 arg0) {
     D_global_asm_80748A9C[arg0].unk0 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3C5, 1, 0);
 }
 
-// Displaylist stuff, similar to below
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_806616A0.s")
+Gfx *func_global_asm_806616A0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
+    gDPPipeSync(dl++);
+    gDPLoadTextureBlock(dl++, D_global_asm_80748A9C[arg2].unk0, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, 14, 14);
+    gDPSetCombineLERP(dl++, TEXEL1, 0, TEXEL0, 0, 0, 0, 0, TEXEL0, COMBINED, 0, SHADE, 0, COMBINED, 0, SHADE, 0);
+    gDPSetCycleType(dl++, G_CYC_2CYCLE);
+    gSPClearGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
+    gSPSetGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_SHADING_SMOOTH);
+    gDPSetTextureLOD(dl++, G_TL_TILE);
+    gSPTexture(dl++, 0xFFFF, 0xFFFF, 1, 1, G_ON);
+    gDPSetRenderMode(dl++, G_RM_PASS, G_RM_ZB_XLU_SURF2);
+    gDPSetTileSize(dl++, 1, 0, (s32)arg1->unk0->unk3C, 0x007C, 0x007C);
+    gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_32b, 8, 0x0000, 1, 0, G_TX_NOMIRROR | G_TX_WRAP, 5, 14, G_TX_NOMIRROR | G_TX_WRAP, 5, 14);
+    gDPSetTileSize(dl++, 2, (s32)arg1->unk0->unk40, (s32)(*arg1).unk0->unk40, 0x007C, 0x007C);
+    gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_32b, 8, 0x0000, 2, 0, G_TX_NOMIRROR | G_TX_WRAP, 5, 13, G_TX_NOMIRROR | G_TX_WRAP, 5, 13);
+    return dl;
+}
 
 Gfx *func_global_asm_806618A0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     gDPPipeSync(dl++);

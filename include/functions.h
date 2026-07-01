@@ -1407,7 +1407,7 @@ void func_global_asm_80661520(f32 x, f32 y, f32 z, f32 arg3, f32 arg4, f32 arg5)
 void func_global_asm_806615BC(void);
 void func_global_asm_8066164C(void);
 void func_global_asm_80661658(u8 arg0);
-// TODO: func_global_asm_806616A0 has no documented signature
+Gfx *func_global_asm_806616A0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2);
 Gfx *func_global_asm_806618A0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2);
 // TODO: func_global_asm_80661AB4 has no documented signature but has been matched
 void func_global_asm_80661B84(u8 arg0);
