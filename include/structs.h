@@ -2082,39 +2082,46 @@ typedef struct {
 } Chunk4C;
 
 typedef struct {
-    u8  loaded;
-    u8  unk1; // used
-    u8  unk2;
-    u8  unk3;
-    u8  unk4;
-    u8  visible; // 0x5 -- if 0x02 visible, else invisible
-    u8  unk6;
-    u8  unk7;
+    u8 loaded;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4;
+    u8 visible;
+    u8 unk6;
+    u8 unk7;
     s32 unk8;
     s32 unkC;
     s32 unk10;
     Chunk14 *unk14;
     s32 unk18;
-    Chunk14 *unk1C; // TODO: Same struct as unk14?
+    Chunk14 *unk1C;
     s32 unk20;
     s32 unk24;
-    u8  pad8[0x4C - 0x28];
+    u8 pad28[0x2C - 0x28];
+    s32 unk2C;
+    s32 unk30;
+    s32 unk34;
+    s32 unk38;
+    u8 pad3C[0x4C - 0x3C];
     Chunk4C *unk4C;
     s32 unk50;
-    u8  pad54[0x60 - 0x54];
-    s32 unk60[1]; // TODO: How many?
+    u8 pad54[0x58 - 0x54];
+    s32 unk58;
+    u8 pad5C[0x60 - 0x5C];
+    s32 unk60[1];
     s32 unk64;
-    s32 deload1; // 0x68
-    s32 deload2; // 0x6C
-    s32 deload3; // 0x70
-    s32 deload4; // 0x74
-    Chunk78_7C *unk78; // First in array?
-    Chunk78_7C *unk7C; // Last in array?
-    s16 unk80; // Used
-    s16 unk82; // Used
-    s16 unk84; // Used
-    s16 unk86; // Used
-    u8  pad2[0x1C8 - 0x88]; // total size 0x1C8
+    s32 deload1;
+    s32 deload2;
+    s32 deload3;
+    s32 deload4;
+    Chunk78_7C *unk78;
+    Chunk78_7C *unk7C;
+    s16 unk80;
+    s16 unk82;
+    s16 unk84;
+    s16 unk86;
+    u8 pad2[0x1C8 - 0x88];
 } Chunk;
 
 typedef struct {
