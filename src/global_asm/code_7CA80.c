@@ -439,9 +439,8 @@ void func_global_asm_8067889C(u8 arg0) {
     for (D_global_asm_807FBB3C = 0; D_global_asm_807FBB3C < D_global_asm_807FBB34; D_global_asm_807FBB3C++) {
         D_global_asm_807FBE08 = 0;
         gCurrentActorPointer = D_global_asm_807FB930[D_global_asm_807FBB3C].unk0;
-        if (((arg0 == 1) && ((gCurrentActorPointer->object_properties_bitfield & 0x100000) == 0)) || 
-            ((arg0 == 2) && ((gCurrentActorPointer->object_properties_bitfield & 0x100000) != 0))
-        ) {
+        if (((arg0 == 1) && ((gCurrentActorPointer->object_properties_bitfield & 0x100000) == 0)) ||
+            ((arg0 == 2) && ((gCurrentActorPointer->object_properties_bitfield & 0x100000) != 0))) {
             func_global_asm_80678BBC(gCurrentActorPointer);
             D_global_asm_8074C0A0[gCurrentActorPointer->unk58]();
             func_global_asm_80678CC8(gCurrentActorPointer);

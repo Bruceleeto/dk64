@@ -1387,7 +1387,7 @@ void func_global_asm_8065F964(GlobalASMStruct58 *arg0, f32 arg1, f32 arg2, f32 a
 // TODO: func_global_asm_8065FB64 has no documented signature
 // TODO: func_global_asm_8065FD88 has no documented signature
 Gfx *func_global_asm_8065FEB8(Gfx *dl, GlobalASMStruct58 *arg1);
-// TODO: func_global_asm_80660070 has no documented signature
+void func_global_asm_80666AF8(s32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, u8 arg6);
 void func_global_asm_80660520(GlobalASMStruct58_unk1C * arg0, GlobalASMStruct58 *arg1);
 // TODO: func_global_asm_80660830 has no documented signature
 // TODO: func_global_asm_806608FC has no documented signature
@@ -1598,7 +1598,7 @@ void func_global_asm_8066E5F8(Actor *arg0, s32 arg1, u8 arg2);
 void func_global_asm_8066E62C(Actor *arg0, s32 arg1, u8 arg2);
 void func_global_asm_8066E664(Actor *arg0, s32 arg1, u8 arg2);
 void func_global_asm_8066E6C8(Actor *arg0, s32 arg1, u8 arg2);
-void func_global_asm_8066E72C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6, void *arg7, s32 arg8);
+LedgeInfo *func_global_asm_8066E72C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6, void *arg7, s32 arg8);
 void func_global_asm_8066E854(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4);
 void func_global_asm_8066E8E4(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5);
 void func_global_asm_8066E990(Actor *arg0);
@@ -1776,7 +1776,7 @@ void func_global_asm_8067880C(void);
 void func_global_asm_80678814(void);
 void func_global_asm_8067881C(void);
 // TODO: func_global_asm_80678824 has no documented signature
-// TODO: func_global_asm_8067889C has no documented signature
+void func_global_asm_8067889C(u8 arg0);
 // TODO: func_global_asm_806789E4 has no documented signature
 void func_global_asm_80678B04(void);
 void func_global_asm_80678BBC(Actor *arg0);
