@@ -11,19 +11,102 @@ extern f32 D_global_asm_807F93E4;
 extern f32 D_global_asm_807F93E8;
 
 typedef struct global_asm_struct_18 {
-    void* unk0; // Texture pointer usually
-    void* unk4;
-    void* unk8;
-    void* unkC[2];
+    void (*unk0)(u8);
+    Gfx* (*unk4)(Gfx*, GlobalASMStruct58*, u8);
+    void (*unk8)(GlobalASMStruct58*);
+    void* unkC[2]; // Texture pointer usually
     u8 unk14[4];
 } GlobalASMStruct18;
 
 // TODO: Could this just be an array of void*?
 // The offsets overlap in weird ways
-extern GlobalASMStruct18 D_global_asm_80748A9C[];
 extern GlobalASMStruct18 D_global_asm_80748A90[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_8065F1C0.s")
+/*
+I don't know if this struct can really be considered "real".
+Its only real use might be to enable a match for `func_global_asm_8065F1C0`
+
+The short version is that `arg0` is a pointer to the beginning of an
+asset file, with `unk4C` being a file-relative offset to some other data
+in the file. The wacky pointer type-casting going is turning that offset
+into a proper pointer that can then be dereferenced.
+
+In this particular case `unk4C` is an offest to a `count`, followed by
+an array of `GlobalASMStruct58_unk0` that is `count` long.
+*/
+
+typedef struct UnkMapGeom {
+    s32 count;
+    GlobalASMStruct58_unk0 unk4;
+} UnkMapGeom;
+
+void func_global_asm_8065F1C0(MapGeometryHeader *arg0) {
+    GlobalASMStruct58 **var_fp;
+    GlobalASMStruct58 *temp_v0_2;
+    GlobalASMStruct58_unk0 *var_s2;
+    GlobalASMStruct58_unk0 *var_s6;
+    s32 temp_s1;
+    s32 temp_s3;
+    s32 temp_s4;
+    s32 blah;
+    u8 temp_v0;
+    u8 temp_a0;
+    s32 i;
+
+    for (i = 0; i < 9;  i++) {
+        D_global_asm_80748A90[i].unk14[0] = 0;
+    }
+    var_fp = &D_global_asm_807F93C0;
+    *var_fp = NULL;
+    temp_v0 = ((UnkMapGeom*)(arg0->unk4C + ((u8*)arg0)))->count;
+    D_global_asm_807F93C4 = 0;
+    if (temp_v0) {
+        if (1) {}
+        var_s2 = &((UnkMapGeom*)((arg0->unk4C + (u8*)arg0)))->unk4;
+        blah = 1;
+        for (i = 0; i < temp_v0; i++) {
+            temp_v0_2 = malloc(0x54);
+            *var_fp = temp_v0_2;
+            temp_v0_2->unk0 = &var_s2[i];
+            temp_v0_2->unk2C = var_s2[i].unk44;
+            temp_v0_2->unk4 = 0.0f;
+            temp_v0_2->unkC = 0.0f;
+            temp_v0_2->unk8 = 0.0f;
+            temp_v0_2->unk30 = 0;
+            temp_v0_2->unk34 = 0.0f;
+            temp_v0_2->unk38 = 0.0f;
+            temp_v0_2->unk3C = 0.0f;
+            temp_v0_2->unk4A = 0;
+            temp_v0_2->unk4B = 0;
+            temp_v0_2->unk10 = var_s2[i].unkC;
+            temp_v0_2->unk14 = var_s2[i].unk10;
+            temp_v0_2->unk18 = 0.0f;
+            temp_v0_2->unk4D = 0;
+            var_fp = &temp_v0_2->next;
+            if (((current_map == MAP_FUNGI_DOGADON) || (current_map == MAP_AZTEC_DOGADON)) && (i == 0)) {
+                temp_v0_2->unk4D = 1;
+            }
+            temp_s3 = ((var_s2[i].unk4A - var_s2[i].unk46) / var_s2[i].unk44) + 1;
+            temp_s4 = ((var_s2[i].unk4C - var_s2[i].unk48) / var_s2[i].unk44) + 1;
+            temp_v0_2->unk48 = (temp_s3 + 1) * (temp_s4 + 1);
+            temp_v0_2->unk1C[0] = malloc(temp_v0_2->unk48 * 0x10);
+            func_global_asm_80660D38(temp_v0_2->unk1C[0], temp_v0_2);
+            func_global_asm_80660520(temp_v0_2->unk1C[0], temp_v0_2);
+            temp_v0_2->unk1C[1] = malloc(temp_v0_2->unk48 * 0x10);
+            func_global_asm_80660D38(temp_v0_2->unk1C[1], temp_v0_2);
+            func_global_asm_80660520(temp_v0_2->unk1C[1], temp_v0_2);
+            temp_s1 = (temp_s3 * temp_s4) + (((temp_s3 / 16) + 1) * temp_s4 * 2) + 0xC8;
+            temp_v0_2->unk24[0] = malloc((temp_s1 ^ 0) * 8);
+            temp_v0_2->unk24[1] = malloc(temp_s1 * 8);
+            temp_a0 = var_s2[i].unk66;
+            if (D_global_asm_80748A90[temp_a0].unk14[0] == 0) {
+                D_global_asm_80748A90[temp_a0].unk0(temp_a0);
+                D_global_asm_80748A90[temp_a0].unk14[0] = blah;
+            }
+            temp_v0_2->next = NULL;
+        }
+    }
+}
 
 void func_global_asm_8065F49C(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     GlobalASMStruct58 *phi_v0 = D_global_asm_807F93C0;
@@ -470,7 +553,7 @@ void func_global_asm_8066164C(void) {
 
 void func_global_asm_80661658(u8 arg0) {
     // Texture (Uncompressed)
-    D_global_asm_80748A9C[arg0].unk0 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3C5, 1, 0);
+    D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3C5, 1, 0);
 }
 
 // Displaylist stuff, similar to below
@@ -526,7 +609,7 @@ typedef struct {
 
 Gfx *func_global_asm_806618A0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     gDPPipeSync(dl++);
-    gDPLoadTextureBlock(dl++, D_global_asm_80748A9C[arg2].unk0, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, 14, 14);
+    gDPLoadTextureBlock(dl++, D_global_asm_80748A90[arg2].unkC[0], G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, 14, 14);
     gDPSetCombineLERP(dl++, TEXEL1, 0, TEXEL0, 0, 0, 0, 0, TEXEL0, COMBINED, 0, SHADE, 0, COMBINED, 0, PRIMITIVE, 0);
     gDPSetPrimColor(dl++, 0, 0, 0, 0, 0, arg1->unk0->unk64);
     gDPSetCycleType(dl++, G_CYC_2CYCLE);
@@ -542,7 +625,7 @@ Gfx *func_global_asm_806618A0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     return dl;
 }
 
-void func_global_asm_80661AB4(Struct80661AB4_1 *arg0) {
+void func_global_asm_80661AB4(GlobalASMStruct58 *arg0) {
     arg0->unk0->unk3C -= arg0->unk0->unk34;
     if (arg0->unk0->unk3C < 0.0) {
         arg0->unk0->unk3C = 255.0f;
@@ -563,7 +646,7 @@ void func_global_asm_80661B84(u8 arg0) {
     D_global_asm_80748A90[arg0].unkC[1] = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x2EF, 1, 0);
 }
 
-Gfx *func_global_asm_80661BF0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
+Gfx *func_global_asm_80661BF0(Gfx *dl, GlobalASMStruct58 *arg1, u8 arg2) {
     GlobalASMStruct18 *temp_v0 = &D_global_asm_80748A90[arg2];
 
     gDPPipeSync(dl++);
@@ -582,7 +665,7 @@ Gfx *func_global_asm_80661BF0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     return dl;
 }
 
-void func_global_asm_80661E34(Struct80661AB4_1 *arg0) {
+void func_global_asm_80661E34(GlobalASMStruct58 *arg0) {
     arg0->unk0->unk3C -= arg0->unk0->unk34;
     if (arg0->unk0->unk3C < 0.0) {
         arg0->unk0->unk3C = 255.0f;
@@ -595,12 +678,12 @@ void func_global_asm_80661E34(Struct80661AB4_1 *arg0) {
 
 void func_global_asm_80661EC4(u8 arg0) {
     // Texture
-    D_global_asm_80748A9C[arg0].unk0 = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0xF0, 1, 0);
+    D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0xF0, 1, 0);
 }
 
 Gfx *func_global_asm_80661F0C(Gfx *dl, s32 arg1, u8 arg2) {
     gDPPipeSync(dl++);
-    gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, D_global_asm_80748A9C[arg2].unk0);
+    gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, D_global_asm_80748A90[arg2].unkC[0]);
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOLOD);
     gDPLoadSync(dl++);
     gDPLoadBlock(dl++, G_TX_LOADTILE, 0, 0, 1359, 0);
@@ -628,7 +711,7 @@ void func_global_asm_80662108(s32 arg0) {
 
 void func_global_asm_80662110(u8 arg0) {
     // Texture
-    D_global_asm_80748A9C[arg0].unk0 = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0xAF4, 1, 0);
+    D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0xAF4, 1, 0);
 }
 
 void func_global_asm_80662158(Gfx *dl, s32 arg1, u8 arg2) {
@@ -641,12 +724,12 @@ void func_global_asm_80662180(s32 arg0) {
 
 void func_global_asm_80662188(u8 arg0) {
     // Texture
-    D_global_asm_80748A9C[arg0].unk0 = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x75C, 1, 0);
+    D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x75C, 1, 0);
 }
 
 Gfx *func_global_asm_806621D0(Gfx *dl, s32 arg1, u8 arg2) {
     gDPPipeSync(dl++);
-    gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, D_global_asm_80748A9C[arg2].unk0);
+    gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, D_global_asm_80748A90[arg2].unkC[0]);
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOLOD);
     gDPLoadSync(dl++);
     gDPLoadBlock(dl++, G_TX_LOADTILE, 0, 0, 1359, 0);
@@ -674,7 +757,7 @@ void func_global_asm_806623CC(s32 arg0) {
 
 void func_global_asm_806623D4(u8 arg0) {
     // Texture (Uncompressed)
-    D_global_asm_80748A9C[arg0].unk0 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3B9, 1, 0);
+    D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3B9, 1, 0);
 }
 
 typedef struct {
@@ -688,7 +771,7 @@ typedef struct {
 
 Gfx *func_global_asm_8066241C(Gfx *dl, Struct8066241C_arg1 *arg1, u8 arg2) {
     gDPPipeSync(dl++);
-    gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, D_global_asm_80748A9C[arg2].unk0);
+    gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, D_global_asm_80748A90[arg2].unkC[0]);
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_WRAP, 5, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_WRAP, 5, G_TX_NOLOD);
     gDPLoadSync(dl++);\
     gDPLoadBlock(dl++, G_TX_LOADTILE, 0, 0, 1023, 256);\
@@ -709,12 +792,12 @@ Gfx *func_global_asm_8066241C(Gfx *dl, Struct8066241C_arg1 *arg1, u8 arg2) {
 
 void func_global_asm_806625D0(u8 arg0) {
     // Texture (Uncompressed)
-    D_global_asm_80748A9C[arg0].unk0 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3D2, 1, 0);
+    D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3D2, 1, 0);
 }
 
-Gfx *func_global_asm_80662618(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
+Gfx *func_global_asm_80662618(Gfx *dl, GlobalASMStruct58 *arg1, u8 arg2) {
     gDPPipeSync(dl++);
-    gDPLoadTextureBlock(dl++, D_global_asm_80748A9C[arg2].unk0, G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
+    gDPLoadTextureBlock(dl++, D_global_asm_80748A90[arg2].unkC[0], G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
     gDPSetCombineMode(dl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
     gDPSetCycleType(dl++, G_CYC_1CYCLE);
     gSPClearGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
@@ -736,7 +819,7 @@ void func_global_asm_806627CC(u8 arg0) {
 // Displaylist stuff
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_80662838.s")
 
-void func_global_asm_80662AB4(Struct80661AB4_1 *arg0) {
+void func_global_asm_80662AB4(GlobalASMStruct58 *arg0) {
     arg0->unk0->unk3C -= arg0->unk0->unk34;
     if (arg0->unk0->unk3C < 0.0) {
         arg0->unk0->unk3C = 255.0f;

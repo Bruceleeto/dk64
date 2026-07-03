@@ -1971,7 +1971,7 @@ us,asm,func_global_asm_806F8004,364,yes
 us,asm,func_global_asm_80688FC0,164,yes
 us,asm,func_global_asm_8061892C,60,yes
 us,asm,__n_vsPan,140,yes
-us,asm,func_global_asm_8065F1C0,732,no
+us,asm,func_global_asm_8065F1C0,732,yes
 us,asm,func_global_asm_806A5EAC,152,yes
 us,asm,func_global_asm_80673FDC,164,yes
 us,asm,func_global_asm_806D7DF8,144,yes

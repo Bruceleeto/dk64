@@ -3975,5 +3975,84 @@ typedef struct {
     s32 unkC;
 } Struct8070DDDC;
 
+typedef struct {
+    s16 unk00;
+    s16 unk02;
+    s16 unk04;
+    s16 unk06;
+    s16 unk08;
+    s16 unk0A;
+    u8  pad0C[0x0F - 0x0C];
+    u8  unk0F;
+} GlobalASMStruct58_unk1C; // size = 0x10
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    s32 unk14;
+    s32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    f32 unk28;
+    s32 unk2C;
+    s32 unk30;
+    f32 unk34;
+    f32 unk38;
+    f32 unk3C;
+    f32 unk40;
+    s16 unk44;
+    s16 unk46; // Used
+    s16 unk48;
+    s16 unk4A;
+    s16 unk4C;
+    s16 unk4E; // Used
+    s16 unk50[2]; // TODO: How many?
+    u8  unk54[0x60 - 0x54];
+    u8  unk60;
+    u8  unk61; // Used
+    u8  unk62; // Used
+    u8  unk63; // Used
+    u8  unk64;
+    u8  unk65;
+    u8  unk66;
+    u8  unk67;
+    u8  unk68;
+    u8  unk69[0x6C - 0x69];
+} GlobalASMStruct58_unk0; // size = 0x6C
+
+struct global_asm_struct_58 {
+    GlobalASMStruct58_unk0 *unk0; // used, at least 0x65 big (func_global_asm_80661264, func_global_asm_8065F5F0), not sure what datatype though
+    f32 unk4; // used
+    f32 unk8; // used
+    f32 unkC; // used
+    f32 unk10; // used
+    f32 unk14; // used
+    f32 unk18; // used
+    GlobalASMStruct58_unk1C *unk1C[2]; // TODO: How many?
+    Gfx *unk24[2];
+    s16 unk2C;
+    s16 unk2E;
+    s32 unk30;
+    s32 unk34;
+    s32 unk38;
+    s32 unk3C;
+    s16 unk40;
+    s16 unk42;
+    s16 unk44;
+    s16 unk46;
+    s16 unk48;
+    s8 unk4A; // used
+    s8 unk4B; // used
+    u8 unk4C; // used
+    s8 unk4D;
+    s16 unk4E;
+    struct global_asm_struct_58 *next; // used
+}; // size = 0x54
+
+typedef struct global_asm_struct_58 GlobalASMStruct58;
 
 #endif

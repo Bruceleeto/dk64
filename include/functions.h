@@ -1376,7 +1376,7 @@ void func_global_asm_8065EFF0(void);
 void func_global_asm_8065F134(s32 arg0, u8 arg1);
 
 // global_asm/code_63EC0.c
-// TODO: func_global_asm_8065F1C0 has no documented signature
+void func_global_asm_8065F1C0(MapGeometryHeader *arg0);
 void func_global_asm_8065F49C(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
 void func_global_asm_8065F4F4(GlobalASMStruct58 *arg0);
 u8 func_global_asm_8065F5F0(GlobalASMStruct58 *arg0);
@@ -1388,10 +1388,10 @@ void func_global_asm_8065F964(GlobalASMStruct58 *arg0, f32 arg1, f32 arg2, f32 a
 // TODO: func_global_asm_8065FD88 has no documented signature
 // TODO: func_global_asm_8065FEB8 has no documented signature but has been matched
 // TODO: func_global_asm_80660070 has no documented signature
-// TODO: func_global_asm_80660520 has no documented signature
+void func_global_asm_80660520(GlobalASMStruct58_unk1C * arg0, GlobalASMStruct58 *arg1);
 // TODO: func_global_asm_80660830 has no documented signature
 // TODO: func_global_asm_806608FC has no documented signature
-// TODO: func_global_asm_80660D38 has no documented signature
+void func_global_asm_80660D38(GlobalASMStruct58_unk1C * arg0, GlobalASMStruct58 *arg1);
 s32 func_global_asm_8066104C(s32 arg0);
 // TODO: func_global_asm_80661054 has no documented signature
 void func_global_asm_80661264(s32 arg0, u8 arg1);
