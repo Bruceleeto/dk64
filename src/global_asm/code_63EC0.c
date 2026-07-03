@@ -18,8 +18,6 @@ typedef struct global_asm_struct_18 {
     u8 unk14[4];
 } GlobalASMStruct18;
 
-// TODO: Could this just be an array of void*?
-// The offsets overlap in weird ways
 extern GlobalASMStruct18 D_global_asm_80748A90[];
 
 /*
@@ -238,13 +236,6 @@ extern f32 *D_global_asm_8076A0B4;
 extern s32 D_global_asm_807F78C0;
 extern f32 D_807F7EEC[];
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} Struct8065FB64;
-
 extern f32 *D_global_asm_8076A0B8;
 extern f32 *D_global_asm_8076A0BC;
 extern f32 D_global_asm_807F7EEC;
@@ -257,7 +248,7 @@ void func_global_asm_8065FB64(f32 arg0, f32 arg1, f32 arg2) {
     u8 sp8F;
     f32 temp_f2;
     s16 temp_s1;
-    Struct8065FB64 *temp_a0;
+    GlobalASMStruct58_unk1C *temp_a0;
     s32 temp_v0_3;
 
     for (current = D_global_asm_807F93C0; current != NULL; current = current->next) {
@@ -304,37 +295,14 @@ Gfx* func_global_asm_8065FD88(Gfx* dl, u8 arg1, u8 arg2) {
     return dl;
 }
 
-typedef struct {
-    u8 unk0[0x50 - 0x0];
-    s16 unk50; // Used
-    s16 unk52;
-    s32 unk54;
-    s32 unk58;
-    s32 unk5C;
-    s32 unk60;
-    u8 unk64;
-    u8 unk65;
-    u8 unk66;
-    u8 unk67; // Used
-} Struct8065FEB8_arg1_unk0;
-
-typedef struct {
-    Struct8065FEB8_arg1_unk0 *unk0; // Used
-    u8 unk4[0x40 - 0x4];
-    s16 unk40; // Used
-    s16 unk42; // Used
-    s16 unk44; // Used
-    s16 unk46; // Used
-} Struct8065FEB8_arg1;
-
 Gfx *func_global_asm_8065FEB8(Gfx *dl, GlobalASMStruct58 *arg1) {
     s16 chunkIndex;
-    Struct8065FEB8_arg1_unk0 *temp_v1;
+    GlobalASMStruct58_unk0 *temp_v1;
 
     gDPPipeSync(dl++);
     temp_v1 = arg1->unk0;
     if (temp_v1->unk67 == 1) {
-        chunkIndex = temp_v1->unk50;
+        chunkIndex = temp_v1->unk50[0];
         gDPSetScissor(
             dl++,
             G_SC_NON_INTERLACE,

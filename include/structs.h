@@ -3982,7 +3982,9 @@ typedef struct {
     s16 unk06;
     s16 unk08;
     s16 unk0A;
-    u8  pad0C[0x0F - 0x0C];
+    u8  unk0C;
+    u8  unk0D;
+    u8  unk0E;
     u8  unk0F;
 } GlobalASMStruct58_unk1C; // size = 0x10
 
