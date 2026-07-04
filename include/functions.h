@@ -2185,7 +2185,7 @@ s32 func_global_asm_8069EF50(s16 arg0, s16 arg1, s16 arg2, s16 arg3, f32 arg4);
 void func_global_asm_8069F020(void);
 void func_global_asm_8069F904(Gfx *dl, Actor *arg1);
 Gfx *func_global_asm_8069FA40(Gfx *dl, Actor *arg1);
-// TODO: func_global_asm_8069FDA0 has no documented signature
+void func_global_asm_8069FDA0(void);
 void func_global_asm_806A018C(void);
 void func_global_asm_806A02F0(void);
 void func_global_asm_806A0310(void);
