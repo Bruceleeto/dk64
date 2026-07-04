@@ -841,12 +841,8 @@ void func_critter_80025F8C(CritterStruct7 *arg0, CritterStruct7 *arg1, s32 arg2)
     arg1->unk10 += arg0->unk4;
 }
 
-// regalloc, close
-#pragma GLOBAL_ASM("asm/nonmatchings/critter/code_0/func_critter_8002601C.s")
-
 extern CritterStruct5 *D_critter_80029BA4;
 
-/*
 void func_critter_8002601C(Critter *arg0) {
     CharacterChange *cc;
     f32 temp_f12;
@@ -875,12 +871,10 @@ void func_critter_8002601C(Critter *arg0) {
         }
         arg0->unk58->unk25 = var_a3_2;
         arg0->unk58->unk24 = D_global_asm_807444FC;
-        cc = &character_change_array[cc_player_index];
-        temp = arg0->unk58;
         arg0->unk58->unk20 = temp_f12 = 
-            SQ(temp->z_position - cc->look_at_eye_z) + 
-            (SQ(temp->x_position - cc->look_at_eye_x) + 
-            SQ(temp->y_position - cc->look_at_eye_y));
+        SQ(arg0->unk58->x_position - character_change_array[cc_player_index].look_at_eye_x) + 
+        SQ(arg0->unk58->y_position - character_change_array[cc_player_index].look_at_eye_y) +
+        SQ(arg0->unk58->z_position - character_change_array[cc_player_index].look_at_eye_z);
         if (temp_f12 < temp_f2) {
             var_f0 = (temp_f2 - temp_f12) * 0.000051020408f; // float = 1/19600
             if (var_f0 > 1) {
@@ -895,7 +889,6 @@ void func_critter_8002601C(Critter *arg0) {
         arg0->unk1E1 &= ~1;
     }
 }
-*/
 
 CritterStruct0 *func_critter_80026298(CritterStruct1 *arg0, u8 arg1) {
     CritterStruct0 *temp_v1 = arg0->unk4;

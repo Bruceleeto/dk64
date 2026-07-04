@@ -4455,7 +4455,7 @@ void func_critter_800258B0(f32 arg0[4][4], s16 arg1, s16 arg2, s16 arg3, f32 arg
 // TODO: func_critter_80025DB8 has no documented signature but has been matched
 void func_critter_80025F3C(CritterStruct6 *arg0, CritterStruct6 *arg1, s32 arg2, u8 arg3);
 // TODO: func_critter_80025F8C has no documented signature but has been matched
-// TODO: func_critter_8002601C has no documented signature
+void func_critter_8002601C(Critter *arg0);
 // TODO: func_critter_80026298 has no documented signature but has been matched
 // TODO: func_critter_800262C0 has no documented signature but has been matched
 // TODO: func_critter_80026338 has no documented signature but has been matched

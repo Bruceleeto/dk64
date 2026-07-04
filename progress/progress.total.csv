@@ -3937,7 +3937,7 @@ us,.bonus,func_bonus_80027548,688,yes
 us,.bonus,func_bonus_80024D3C,80,yes
 us,.bonus,func_bonus_800271B4,340,yes
 version,section,function,length,matching
-us,.critter,func_critter_8002601C,636,no
+us,.critter,func_critter_8002601C,636,yes
 us,.critter,func_critter_8002646C,196,yes
 us,.critter,func_critter_80026904,344,yes
 us,.critter,func_critter_800255C4,528,yes
