@@ -1360,7 +1360,9 @@ typedef struct {
     s16 unk1C;
     u8 pad1E[2];
     u8 unk20;
-    u8 unk21[0x38 - 0x21];
+    u8 unk21[0x24 - 0x21];
+    f32 unk24;
+    u8 unk28[0x38 - 0x28];
     f32 unk38;
 } Actor_unk0;
 

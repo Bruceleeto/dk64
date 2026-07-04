@@ -2320,7 +2320,7 @@ void func_global_asm_806AFA60(u8 arg0);
 void func_global_asm_806B02EC(void);
 void func_global_asm_806B0354(void);
 s32 func_global_asm_806B0770(void);
-// TODO: func_global_asm_806B0848 has no documented signature
+void func_global_asm_806B0848(void);
 
 // global_asm/code_B5EC0.c
 void func_global_asm_806B11C0(u8 arg0);
