@@ -4059,4 +4059,11 @@ struct global_asm_struct_58 {
 
 typedef struct global_asm_struct_58 GlobalASMStruct58;
 
+typedef struct GlobalASMStruct90 {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+} GlobalASMStruct90;
+
 #endif

@@ -2213,7 +2213,7 @@ void func_global_asm_806A2328(void);
 void func_global_asm_806A285C(void);
 
 // global_asm/code_A7710.c
-// TODO: func_global_asm_806A2A10 has no documented signature
+void func_global_asm_806A2A10(s16 arg0, s16 arg1, u8 arg2);
 void func_global_asm_806A2B08(Actor *arg0);
 void func_global_asm_806A2B20(Actor *arg0);
 // TODO: func_global_asm_806A2B38 has no documented signature
@@ -2384,8 +2384,8 @@ void func_global_asm_806B7660(void);
 void func_global_asm_806B76B0(Gfx *dl, Actor *arg1);
 Gfx *func_global_asm_806B7830(Gfx *dl, Actor *arg1);
 void func_global_asm_806B7BB8(s32 arg0);
-// TODO: func_global_asm_806B7C74 has no documented signature but has been matched
-// TODO: func_global_asm_806B7EA0 has no documented signature
+void func_global_asm_806B7C74(GlobalASMStruct90 *arg0, f32 arg1, f32 arg2);
+void func_global_asm_806B7EA0(void);
 void func_global_asm_806B83E4(void);
 void func_global_asm_806B86AC(void);
 void func_global_asm_806B8878(void);
