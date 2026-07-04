@@ -3728,7 +3728,7 @@ void func_global_asm_8072B79C(s16 arg0, s16 arg1, s16 arg2);
 void func_global_asm_8072B7CC(s32 arg0);
 u8 func_global_asm_8072C670(u8 arg0, s8 *arg1);
 void func_global_asm_8072C870(u8 arg0, u8 arg1, s32 arg2);
-// TODO: func_global_asm_8072C918 has no documented signature
+void func_global_asm_8072C918(s32, s16, s16);
 void func_global_asm_8072CFE8(s16 *arg0, s16 *arg1, s16 *arg2);
 void func_global_asm_8072D08C(void);
 u8 func_global_asm_8072D13C(u8 arg0, s32 arg1);

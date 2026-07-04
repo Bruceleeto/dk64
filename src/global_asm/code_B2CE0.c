@@ -87,8 +87,6 @@ void func_global_asm_806AE394(f32 arg0, f32 arg1) {
 // https://decomp.me/scratch/zfcEP
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_B2CE0/func_global_asm_806AE588.s")
 
-void func_global_asm_8072C918(s16, s16, s16);
-
 void func_global_asm_8072A450(void);
 
 /*
