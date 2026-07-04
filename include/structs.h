@@ -37,7 +37,118 @@ typedef struct OverlayInfoStruct {
     void *rdram_data_end;
 } OverlayInfoStruct;
 
-typedef struct Critter Critter;
+typedef struct CritterStruct6 {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+} CritterStruct6;
+
+typedef struct {
+    u8 pad0[0x2C];
+} CritterStruct0;
+
+typedef struct {
+    u8 pad0[0x4];
+    CritterStruct0 *unk4;
+} CritterStruct1;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+} CritterStruct7;
+
+typedef struct CritterStruct5Sub8 {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s32 unkC;
+    s32 unk10;
+} CritterStruct5Sub8;
+
+typedef struct CritterStruct5 {
+    s16 x_position; // 0x00
+    s16 y_position; // 0x02
+    s16 z_position; // 0x04
+    s16 unk6;
+    CritterStruct5Sub8 unk8;
+    u8 unk1C;
+    u8 pad1D[0x20 - 0x1D];
+    f32 unk20;
+    u8 unk24;
+    u8 unk25;
+    u8 unk26[0x2C - 0x26];
+} CritterStruct5;
+
+typedef struct Critter {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 unk6[2];
+    f32 x_pos; // 0x8
+    f32 y_pos; // 0xC
+    f32 z_pos; // 0x10
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    f32 unk28;
+    u8 unk2C[0x30-0x2C];
+    f32 unk30;
+    f32 unk34; // Used
+    f32 unk38; // Used
+    f32 unk3C; // Used
+    u8 unk40; // Used
+    u8 unk41;
+    s16 unk42;
+    s16 unk44;
+    u8 unk46[0x48-0x46];
+    f32 unk48;
+    f32 unk4C;
+    u8 unk50[0x54-0x50];
+    CritterStruct5 *unk54;
+    CritterStruct5 *unk58;
+    u8 unk5C[0x1E0-0x5C];
+    u8 unk1E0;
+    u8 unk1E1;
+    u8 unk1E2;
+    u8 unk1E3;
+    s16 unk1E4[2];
+    void *unk1E8[2];
+} Critter;
+
+typedef struct CritterControllerSub4 {
+    u8 unk0;
+    u8 pad1[0xC - 0x1];
+} CritterControllerSub4;
+
+typedef struct CritterController {
+    u8 critter_count;
+    u8 unk1;
+    u8 unk2; // Also a count?
+    u8 unk3;
+    CritterControllerSub4 *unk4;
+    Critter *critter;
+} CritterController;
 
 typedef struct {
     u8 unk0;
@@ -148,6 +259,15 @@ struct HeapHeader {
     u8 unkB; // Used
     s32 unkC;
 };
+
+typedef struct HeapArenaMeta {
+    void *  index;
+    void *  start;
+    void *  tail;
+    s32     bin_size;
+    s16     chunk_size;
+    u8      pad12[2];
+} HeapArenaMeta;
 
 typedef struct character_progress {
     u8 moves; // at 0x00

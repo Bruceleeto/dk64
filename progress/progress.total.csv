@@ -3969,7 +3969,7 @@ us,.critter,func_critter_80025F8C,144,yes
 us,.critter,func_critter_80024F28,580,yes
 us,.critter,func_critter_800245B8,572,yes
 us,.critter,func_critter_80025DB8,388,yes
-us,.critter,func_critter_80027118,552,no
+us,.critter,func_critter_80027118,548,yes
 us,.critter,func_critter_800296DC,264,yes
 us,.critter,func_critter_80026874,144,yes
 us,.critter,func_critter_80024518,96,yes

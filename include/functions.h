@@ -4453,7 +4453,7 @@ void func_critter_800258B0(f32 arg0[4][4], s16 arg1, s16 arg2, s16 arg3, f32 arg
 // TODO: func_critter_80025AD0 has no documented signature but has been matched
 // TODO: func_critter_80025D1C has no documented signature but has been matched
 // TODO: func_critter_80025DB8 has no documented signature but has been matched
-// TODO: func_critter_80025F3C has no documented signature but has been matched
+void func_critter_80025F3C(CritterStruct6 *arg0, CritterStruct6 *arg1, s32 arg2, u8 arg3);
 // TODO: func_critter_80025F8C has no documented signature but has been matched
 // TODO: func_critter_8002601C has no documented signature
 // TODO: func_critter_80026298 has no documented signature but has been matched
@@ -4471,8 +4471,8 @@ void func_critter_800258B0(f32 arg0[4][4], s16 arg1, s16 arg2, s16 arg3, f32 arg
 // TODO: func_critter_80026E0C has no documented signature but has been matched
 void func_critter_80026FD0(void *arg0);
 Gfx *func_critter_80027034(Gfx *dl);
-// TODO: func_critter_8002708C has no documented signature but has been matched
-// TODO: func_critter_80027118 has no documented signature
+void func_critter_8002708C(CritterController *arg0);
+void func_critter_80027118(CritterController *arg0);
 
 // critter/code_3340.c
 void func_critter_80027340(s32 arg0);
