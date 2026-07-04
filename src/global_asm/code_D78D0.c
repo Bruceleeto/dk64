@@ -2211,12 +2211,6 @@ void func_global_asm_806D91A4(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// Jumptable, close, float
-// https://decomp.me/scratch/WkVsv
-// https://decomp.me/scratch/tJQ9F
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/func_global_asm_806D9320.s")
-
-/*
 extern f32 D_global_asm_80753CD0[];
 
 void func_global_asm_806D9320(void) {
@@ -2227,7 +2221,6 @@ void func_global_asm_806D9320(void) {
     f32 var_f0;
     f32 var_f12;
     s32 var_a1;
-    f64 why;
 
     switch (gCurrentActorPointer->control_state_progress) {
         case 0:
@@ -2249,7 +2242,7 @@ void func_global_asm_806D9320(void) {
                 gCurrentActorPointer->unkB8 *= 0.25;
             }
             if (gCurrentActorPointer->unkB8 < var_a1) {
-                gCurrentActorPointer->unkB8 = 0.0f;
+                gCurrentActorPointer->unkB8 = 0;
             } else {
                 gCurrentActorPointer->unkB8 -= var_a1;
             }
@@ -2262,21 +2255,20 @@ void func_global_asm_806D9320(void) {
             d = sqrtf(SQ(var_f0) + SQ(extra_player_info_pointer->unkB0_f32 - gPlayerPointer->x_position)) / (gPlayerPointer->animation_state->scale[1] * 0.16666666675);
             var_f12 = gPlayerPointer->unkB8;
             if (var_f12 == 0.0) {
-                var_f12 = 1.0f;
+                var_f12 = 1;
             }
-            var_f0 = (d / var_f12) - 1.0f;
-            if (var_f0 < 1.0f) {
-                var_f0 = 1.0f;
+            var_f0 = (d / var_f12) - 1;
+            if (var_f0 < 1) {
+                var_f0 = 1;
             }
-            why = D_global_asm_80753CD0[D_global_asm_807FD584] * 0.5;
-            gPlayerPointer->y_velocity = ((0.0 - why * SQ(var_f0)) - dy) / var_f0;
+            gPlayerPointer->y_velocity = (0.0 - ((((D_global_asm_80753CD0[D_global_asm_807FD584] / 2.0) * (var_f0 * var_f0))) - dy)) / var_f0;
             gPlayerPointer->y_acceleration = -0.001f;
-            if ((var_f0 < 2.0f) || (var_f12 < 2.0)) {
+            if ((var_f0 < 2) || (var_f12 < 2.0)) {
                 setYAccelerationFrom80753578();
                 gCurrentActorPointer->control_state_progress++;
             }
             if (gCurrentActorPointer->unkFC != 0) {
-                gCurrentActorPointer->unkB8 = 0.0f;
+                gCurrentActorPointer->unkB8 = 0;
                 setYAccelerationFrom80753578();
                 gCurrentActorPointer->control_state_progress++;
             }
@@ -2305,7 +2297,6 @@ void func_global_asm_806D9320(void) {
     func_global_asm_806CC948();
     renderActor(gCurrentActorPointer, 0);
 }
-*/
 
 void func_global_asm_806D97A4(void) {
     handleInputsForControlState(5);
