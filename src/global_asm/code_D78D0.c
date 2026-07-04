@@ -2028,15 +2028,10 @@ void func_global_asm_806D8A64(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// Jumptable, very close
-// https://decomp.me/scratch/6V0uT
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/func_global_asm_806D8B08.s")
-
 extern s16 D_global_asm_80753A78[];
 extern s16 D_global_asm_80753A88[];
 extern f32 D_global_asm_80753AE0[];
 
-/*
 void func_global_asm_806D8B08(void) {
     f32 temp_f14;
     f32 temp_f0;
@@ -2058,7 +2053,7 @@ void func_global_asm_806D8B08(void) {
             }
             func_global_asm_806CC5DC();
             func_global_asm_80684D98(1);
-            break;
+            goto ihatethis;
         case 1:
             handleInputsForControlState(0x4F);
             func_global_asm_806CC638(0);
@@ -2075,7 +2070,7 @@ void func_global_asm_806D8B08(void) {
             if (gCurrentActorPointer->unkAC < (D_global_asm_807538C8[D_global_asm_807FD584] + gCurrentActorPointer->y_position)) {
                 gCurrentActorPointer->y_position = gCurrentActorPointer->unkAC - D_global_asm_807538C8[D_global_asm_807FD584];
             }
-            break;
+            goto ihatethis;
         default:
             handleInputsForControlState(0x54);
             func_global_asm_806CC638(D_global_asm_80753A5C[D_global_asm_807FD584]);
@@ -2091,7 +2086,7 @@ void func_global_asm_806D8B08(void) {
                 }
             }
             func_global_asm_806D0EBC(gCurrentActorPointer);
-            break;
+            goto ihatethis;
         case 3:
             handleInputsForControlState(0x50);
             func_global_asm_806CC638(0);
@@ -2122,15 +2117,17 @@ void func_global_asm_806D8B08(void) {
             func_global_asm_806CC638(0);
             break;
     }
+
     if ((gCurrentActorPointer->unkB8 == 0) || (extra_player_info_pointer->unk18 != 0)) {
         extra_player_info_pointer->unk50 = D_global_asm_80753A78[D_global_asm_807FD584];
         func_global_asm_80614D00(gCurrentActorPointer, 0.5f, extra_player_info_pointer->unk50);
         gCurrentActorPointer->control_state_progress = 2;
     }
     func_global_asm_806D0EBC(gCurrentActorPointer);
+
+    ihatethis:
     renderActor(gCurrentActorPointer, 0);
 }
-*/
 
 void func_global_asm_806D8FCC(void) {
     extra_player_info_pointer->unk24 = 0;
