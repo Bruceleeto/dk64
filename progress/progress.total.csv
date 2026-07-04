@@ -1084,7 +1084,7 @@ us,asm,func_global_asm_806E9D1C,196,yes
 us,asm,func_global_asm_8067605C,304,yes
 us,asm,func_global_asm_806150F8,60,yes
 us,asm,func_global_asm_8067BDB8,64,yes
-us,asm,func_global_asm_806DE264,1740,no
+us,asm,func_global_asm_806DE264,1740,yes
 us,asm,n_alCSeqNew,384,yes
 us,asm,func_global_asm_8062F388,24,yes
 us,asm,func_global_asm_806C6884,716,yes
