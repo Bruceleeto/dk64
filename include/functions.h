@@ -2147,7 +2147,7 @@ void func_global_asm_80699914(void);
 // TODO: func_global_asm_8069A7C8 has no documented signature
 // TODO: func_global_asm_8069AB74 has no documented signature
 void func_global_asm_8069AFF0(void);
-// TODO: func_global_asm_8069B010 has no documented signature
+void func_global_asm_8069B010(void);
 void func_global_asm_8069B3FC(void);
 s32 func_global_asm_8069B85C(void);
 // TODO: func_global_asm_8069B908 has no documented signature

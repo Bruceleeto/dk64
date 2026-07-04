@@ -458,7 +458,7 @@ void func_global_asm_806789E4(void) {
     for (i = 0; i < 4; i++) {
         D_global_asm_807FBFE0[i] = NULL;
     }
-    for (D_global_asm_807FBB3C = 0 ; D_global_asm_807FBB3C < D_global_asm_807FBB34; D_global_asm_807FBB3C++) {
+    for (D_global_asm_807FBB3C = 0; D_global_asm_807FBB3C < D_global_asm_807FBB34; D_global_asm_807FBB3C++) {
         gCurrentActorPointer = D_global_asm_807FB930[D_global_asm_807FBB3C].unk0;
         if (gCurrentActorPointer->unk64 & 2) {
             func_global_asm_80678BBC(gCurrentActorPointer);
