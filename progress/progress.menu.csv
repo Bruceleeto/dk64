@@ -97,7 +97,7 @@ us,.menu,func_menu_8002A088,740,no
 us,.menu,func_menu_8002B708,2496,yes
 us,.menu,func_menu_80025E04,432,yes
 us,.menu,func_menu_800324CC,124,yes
-us,.menu,func_menu_80024EF0,956,no
+us,.menu,func_menu_80024EF0,956,yes
 us,.menu,func_menu_80032550,252,yes
 us,.menu,func_menu_8002AB28,88,yes
 us,.menu,func_menu_8002F980,520,no
