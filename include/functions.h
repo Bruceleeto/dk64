@@ -4176,7 +4176,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3);
 // TODO: func_menu_80031980 has no documented signature
 void func_menu_80031A5C(void);
 void func_menu_80031B08(void);
-// TODO: func_menu_80032024 has no documented signature
+void func_menu_80032024(void);
 s32 func_menu_800322D0(s32 fileIndex);
 s32 func_menu_80032304(void);
 void func_menu_800324CC(void);
