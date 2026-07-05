@@ -4072,7 +4072,7 @@ void func_menu_800241E8(void);
 // TODO: func_menu_80024224 has no documented signature but has been matched
 // TODO: func_menu_80024418 has no documented signature but has been matched
 Gfx *func_menu_800244EC(Gfx *dl, Actor *arg1);
-// TODO: func_menu_80024788 has no documented signature
+void func_menu_80024788(SnideAaD180 *arg0);
 // TODO: func_menu_80024BFC has no documented signature but has been matched
 void func_menu_80024CB0(void);
 // TODO: func_menu_80024EF0 has no documented signature

@@ -303,8 +303,8 @@ Gfx *func_menu_800244EC(Gfx *dl, Actor *arg1) {
     return dl;
 }
 
-// doable
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_0/func_menu_80024788.s")
+extern s16 D_menu_800330D8;
+extern u8 D_menu_80032F50;
 
 typedef struct {
     u8 unk0;
@@ -320,7 +320,8 @@ typedef struct {
     s8 unk19; // Used
 } Struct80024788;
 
-/*
+extern u8 D_menu_800330C0[];
+
 void func_menu_80024788(SnideAaD180 *arg0) {
     s32 temp_v0;
     s32 sp40;
@@ -389,7 +390,7 @@ void func_menu_80024788(SnideAaD180 *arg0) {
             break;
         default:
             if (D_global_asm_807FD610[cc_player_index].unk2C & B_BUTTON) {
-                new_screen = 1;
+                arg0->screen = 1;
             } else {
                 if ((D_global_asm_807ECDEC->stick_y >= 0x29) && (arg0->previous_y < 0x29)) {
                     arg0->screen--;
@@ -399,11 +400,10 @@ void func_menu_80024788(SnideAaD180 *arg0) {
                     arg0->screen++;
                     playSound(0x2A0, 0x7FFF, 64.0f, 1.0f, 0, 0);
                 }
-                new_screen = ((arg0->screen - 4) & 7) + 4;
+                arg0->screen = ((arg0->screen - 4) & 7) + 4;
             }
-            arg0->screen = new_screen;
             if (D_global_asm_807FD610[cc_player_index].unk2C & A_BUTTON) {
-                func_global_asm_80712774(D_menu_800330C0[new_screen]);
+                func_global_asm_80712774(D_menu_800330C0[arg0->screen]);
                 D_menu_80032F50 = 1;
                 arg0->screen = 0x37;
             }
@@ -412,7 +412,6 @@ void func_menu_80024788(SnideAaD180 *arg0) {
     }
     arg0->previous_y = D_global_asm_807ECDEC->stick_y;
 }
-*/
 
 void func_menu_80024BFC(MenuStruct0 *arg0) {
     switch (arg0->unk1) {
