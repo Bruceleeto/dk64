@@ -3617,7 +3617,7 @@ us,.menu,func_menu_80026250,64,yes
 us,.menu,func_menu_8002CFA4,1404,yes
 us,.menu,func_menu_8002A468,464,yes
 us,.menu,func_menu_800261C0,144,yes
-us,.menu,func_menu_800270E0,1292,no
+us,.menu,func_menu_800270E0,1292,yes
 us,.menu,func_menu_80029D30,456,yes
 us,.menu,func_menu_8002907C,152,yes
 us,.menu,func_menu_80024BFC,180,yes

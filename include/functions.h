@@ -4098,7 +4098,7 @@ Gfx *func_menu_80025B64(Gfx *dl, Actor *arg1);
 // TODO: func_menu_80026B28 has no documented signature
 // TODO: func_menu_80026DAC has no documented signature
 // TODO: func_menu_80027028 has no documented signature but has been matched
-// TODO: func_menu_800270E0 has no documented signature
+void func_menu_800270E0(void);
 s32 func_menu_800275EC(s32 arg0);
 void func_menu_800275FC(void);
 void func_menu_80027738(void);
