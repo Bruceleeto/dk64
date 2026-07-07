@@ -106,7 +106,7 @@ us,.race,func_race_8002E644,680,yes
 us,.race,func_race_8002B180,920,no
 us,.race,setupRaceOnMapLoad,204,yes
 us,.race,func_race_8002C2E8,852,no
-us,.race,func_race_8002A0AC,1444,no
+us,.race,func_race_8002A0AC,1432,yes
 us,.race,func_race_8002F90C,68,yes
 us,.race,func_race_8002A080,44,yes
 us,.race,func_race_800280E8,496,yes
