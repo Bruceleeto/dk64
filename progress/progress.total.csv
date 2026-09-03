@@ -1322,7 +1322,7 @@ us,asm,func_global_asm_8060D768,32,yes
 us,asm,func_global_asm_80713EA8,8,yes
 us,asm,setAction,184,yes
 us,asm,func_global_asm_80714C08,184,yes
-us,asm,func_global_asm_80731784,120,no
+us,asm,func_global_asm_80731784,120,yes
 us,asm,func_global_asm_806F014C,56,yes
 us,asm,func_global_asm_8060A1B0,488,yes
 us,asm,func_global_asm_806903BC,180,yes
