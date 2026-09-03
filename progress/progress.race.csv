@@ -13,7 +13,7 @@ us,.race,func_race_8002ED04,208,yes
 us,.race,func_race_80024000,1588,no
 us,.race,func_race_8002BBD0,92,yes
 us,.race,func_race_8002BCB0,36,yes
-us,.race,func_race_8002C76C,860,no
+us,.race,func_race_8002C76C,860,yes
 us,.race,func_race_8002DE78,192,yes
 us,.race,func_race_8002D2C0,120,yes
 us,.race,func_race_8002E1C8,256,yes
@@ -111,4 +111,4 @@ us,.race,func_race_8002F90C,68,yes
 us,.race,func_race_8002A080,44,yes
 us,.race,func_race_800280E8,496,yes
 us,.race,func_race_80026098,328,yes
-us,.race,func_race_8002CBEC,1028,no
+us,.race,func_race_8002CBEC,1028,yes

@@ -469,6 +469,28 @@ void func_global_asm_8070DD44(void) {
 }
 
 typedef struct Struct8070E548 Struct8070E548;
+typedef struct Struct8070E34C Struct8070E34C;
+struct Struct8070E34C {
+    s16 unk0;
+    u8 unk2[0x10 - 0x2];
+    u16 unk10;
+    u8 unk12;
+    u8 unk13[0xA0 - 0x13];
+    Struct8070E34C *unkA0;
+    s32 unkA4;
+};
+typedef struct {
+    u16 unk0;
+    u8 unk2;
+    u8 unk3;
+} Struct8070E548_unk4_unk8_unk4;
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    Struct8070E548_unk4_unk8_unk4 *unk4;
+} Struct8070E548_unk4_unk8;
 
 typedef struct {
     u8 unk0;
@@ -476,7 +498,7 @@ typedef struct {
     u8 unk2;
     u8 unk3;
     s32 unk4;
-    s32 unk8;
+    Struct8070E548_unk4_unk8 *unk8;
     f32 unkC; // f32?
 } Struct8070E548_unk4;
 
@@ -637,7 +659,37 @@ void func_global_asm_8070E548(Actor *arg0, u16 arg1, u8 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_112080/getTextString.s")
+typedef struct {
+    s32 offset;
+    u16 len;
+} TextStringDesc;
+
+u8 *getTextString(s32 fileIndex, s32 stringIndex, s32 arg2) {
+    u32 new_var4;
+    Struct8070E548_unk4_unk8 *new_var2;
+    s32 pad;
+    void *new_var5;
+    u32 len;
+    u8 *sp18;
+    Struct8070E548_unk4 *new_var3;
+    Struct8070DDDC *temp_v0;
+    TextStringDesc *temp_v1;
+
+    temp_v0 = func_global_asm_8070DDDC(fileIndex, 1);
+    new_var3 = temp_v0->unk4[stringIndex].unk4;
+    new_var2 = &new_var3->unk8[D_global_asm_807550C8];
+    temp_v1 = (TextStringDesc *) new_var2->unk4;
+    new_var5 = temp_v1->offset + temp_v0->unkC;
+    len = temp_v1->len;
+    sp18 = malloc(len + 1); // +1 for null-terminator
+    if (arg2 & 1) {
+        func_global_asm_8061134C(sp18);
+    }
+    new_var4 = len;
+    memcpy(sp18, new_var5, new_var4);
+    sp18[new_var4] = '\0';
+    return sp18;
+}
 
 typedef struct {
     u8 unk0[0x54 - 0x0];

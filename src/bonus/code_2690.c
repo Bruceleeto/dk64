@@ -1031,8 +1031,79 @@ void func_bonus_80028E3C(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_80029364.s")
 
-// Displaylist stuff, close, doable
-#pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_80029B9C.s")
+typedef struct KrazyKKAAD {
+    u8 pad0[0x25];
+    u8 unk25;
+    u8 unk26;
+    u8 unk27;
+    s16 unk28;
+    s16 unk2A;
+} KrazyKKAAD;
+
+typedef struct KrazyKKAAD178 {
+    u8 pad0[0x3];
+    u8 unk3;
+    u8 pad4[0x6 - 0x4];
+    u8 unk6;
+    u8 unk7;
+    s16 unk8;
+    s16 unkA;
+    u8 padC[0x11 - 0xC];
+    u8 unk11;
+    u8 unk12;
+    u8 unk13;
+    s16 unk14;
+    s16 unk16;
+} KrazyKKAAD178;
+
+Gfx* func_bonus_80029B9C(Gfx* dl, Actor* arg1) {
+    KrazyKKAAD* aad_copy;
+    KrazyKKAAD178* aad178_copy;
+    KrazyKKAAD178* aad178;
+    KrazyKKAAD* aad;
+
+    aad = arg1->AAD_as_array[0];
+    aad_copy = arg1->AAD_as_array[0];
+    aad178_copy = arg1->AAD_as_array[1];
+    aad178 = arg1->AAD_as_array[1];
+    if (arg1->unk58 != ACTOR_FLYSWATTER && arg1->control_state == 0 && aad_copy->unk26) {
+        dl = func_bonus_80026690(dl, arg1);
+    }
+    gSPDisplayList(dl++, &D_1000118);
+    gDPPipeSync(dl++);
+    gDPSetPrimColor(dl++, 0, 0, 0xC8, 0xC8, 0xC8, 0xFF);
+    gDPSetCombineMode(dl++, G_CC_MODULATEIDECALA_PRIM, G_CC_MODULATEIDECALA_PRIM);
+    gDPSetRenderMode(dl++, G_RM_TEX_EDGE, G_RM_TEX_EDGE2);
+    gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    switch (arg1->unk58) {
+        case ACTOR_BARRELGUN_KRAZYKONGKLAMOUR:
+            if (arg1->control_state != 3) {
+                dl = func_global_asm_806FE078(dl, aad178_copy->unk11, 8, 30.0f, 36.0f, 0.0f, 1.5f);
+                dl = func_global_asm_8068DC54(dl, 0x26, 0x32, &aad178_copy->unk14, aad178_copy->unk16, &aad178_copy->unk12);
+            }
+            break;
+        case ACTOR_BARRELGUN_PERILPATHPANIC:
+            if (arg1->control_state != 3) {
+                dl = func_global_asm_806FE078(dl, aad178->unk3, 8, 30.0f, 36.0f, 0.0f, 1.5f);
+                dl = func_global_asm_8068DC54(dl, 0x26, 0x32, &aad178->unk8, aad178->unkA, &aad178->unk6);
+                break;
+            }
+            break;
+        case ACTOR_FLYSWATTER:
+            switch (arg1->control_state) {
+                case 7:
+                    break;
+                case 0:
+                case 1:
+                case 2:
+                    dl = func_global_asm_806FE078(dl, aad->unk25, 8, 30.0f, 36.0f, 0.0f, 1.5f);
+                    dl = func_global_asm_8068DC54(dl, 0x26, 0x32, &aad->unk28, aad->unk2A, &aad->unk26);
+                    break;
+            }
+            break;
+        }
+    return dl;
+}
 
 typedef struct {
     u8 unk0[0x25 - 0x0]; // Unused
@@ -1665,11 +1736,7 @@ void func_bonus_8002C8EC(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// Displaylist stuff, doable, close, rodata
-#pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002CC08.s")
-
 extern f32 D_bonus_8002DEB4;
-
 typedef struct {
     u8 unk0[0x23 - 0x0];
     u8 unk23;
@@ -1680,21 +1747,18 @@ typedef struct {
     s16 unk28;
 } AAD_8002CC08;
 
-/*
 Gfx *func_bonus_8002CC08(Gfx *dl, Actor *arg1) {
     AAD_8002CC08 *aaD;
     f32 sp80;
     f32 sp7C;
     f32 temp_f20;
-    s16 temp_f16;
     s16 temp_f18;
-    u8 temp_v0;
-    u8 temp_v1_3;
+    s16 temp_f16;
 
     aaD = arg1->additional_actor_data;
     func_global_asm_80626F8C(arg1->x_position, arg1->y_position, arg1->z_position, &sp80, &sp7C, 0, 1.0f, cc_player_index);
-    temp_f16 = (f32)(sp7C * 4.0);
     temp_f18 = (f32)(sp80 * 4.0);
+    temp_f16 = (f32)(sp7C * 4.0);
     gDPPipeSync(dl++);
     gDPSetCombineMode(dl++, G_CC_DECALRGBA, G_CC_DECALRGBA);
     gDPSetRenderMode(dl++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
@@ -1702,10 +1766,10 @@ Gfx *func_bonus_8002CC08(Gfx *dl, Actor *arg1) {
     gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     if ((arg1->control_state == 0) || (arg1->control_state == 1)) {
         temp_f20 = D_bonus_8002DEB4;
-        dl = displayImage(dl, ((((u32)object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (s16)(temp_f18 - 0x34), (s16)(temp_f16 - 0x34), temp_f20, temp_f20, 0xE1, 0.0f);
-        dl = displayImage(dl, ((((u32)object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (s16)(temp_f18 + 0x34), (s16)(temp_f16 - 0x34), temp_f20, temp_f20, 0x13B, 0.0f);
-        dl = displayImage(dl, ((((u32)object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (s16)(temp_f18 + 0x34), (s16)(temp_f16 + 0x34), temp_f20, temp_f20, 0x2D, 0.0f);
-        dl = displayImage(dl, ((((u32)object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (s16)(temp_f18 - 0x34), (s16)(temp_f16 + 0x34), temp_f20, temp_f20, 0x87, 0.0f);
+        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 - 0x34), (temp_f16 - 0x34), temp_f20, temp_f20, 0xE1, 0.0f);
+        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 + 0x34), (temp_f16 - 0x34), temp_f20, temp_f20, 0x13B, 0.0f);
+        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 + 0x34), (temp_f16 + 0x34), temp_f20, temp_f20, 0x2D, 0.0f);
+        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 - 0x34), (temp_f16 + 0x34), temp_f20, temp_f20, 0x87, 0.0f);
     }
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     switch (arg1->control_state) {
@@ -1719,4 +1783,3 @@ Gfx *func_bonus_8002CC08(Gfx *dl, Actor *arg1) {
     }
     return dl;
 }
-*/

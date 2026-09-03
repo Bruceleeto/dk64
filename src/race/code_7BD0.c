@@ -344,8 +344,69 @@ Gfx *func_race_8002C63C(Gfx *dl, Struct8002C63C_arg1 *arg1) {
     return dl;
 }
 
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/race/code_7BD0/func_race_8002C76C.s")
+extern s32 D_race_8002FCC0[];
+typedef struct Struct8002C67C_AAD {
+    u8 unk0;
+    u8 pad1[0x1E - 0x1];
+    u8 unk1E;
+    u8 pad1F[0x24 - 0x1F];
+    u8 unk24;
+} Struct8002C67C_AAD;
+
+Gfx* func_race_8002C76C(Gfx* dl, RaceAdditionalActorData* arg1) {
+    Struct8002C67C_AAD* temp_t1;
+    s32 pad;
+    s32 pad2;
+    u8* sp68;
+    u8 var_t0;
+    u8 var_v0;
+    s32 sp60;
+    s32 sp5C;
+
+    var_t0 = arg1->unk37;
+    temp_t1 = arg1->unk30->AAD_as_array[0];
+    sp60 = arg1->unk48[2] + 8;
+    sp5C = arg1->unk48[5] - 0x10;
+    gDPPipeSync(dl++);
+    gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
+
+    if (temp_t1->unk0 & 4) {
+        if (var_t0 < temp_t1->unk24) {
+            var_t0 &= var_t0; // ????
+        } else {
+            var_t0 = temp_t1->unk24;
+        }
+        var_t0 = MAX(var_t0, 1);
+        // do while(0) required here as we need the scoped sp50/4C/48 
+        do {
+            u8 *sp50 = getTextString(0x26U, 0xB, 1);
+            u8 *sp4C = getTextString(0x26U, 0xC, 1);
+            s32 sp48 = strlen(sp50);
+            sp48 += strlen(sp4C);
+            sp68 = malloc(sp48 + 8);
+            func_global_asm_8061134C(sp68);
+            _sprintf(sp68, "%s %d %s %d", sp50, var_t0, sp4C, temp_t1->unk24);
+            dl = printStyledText(dl, 1, 2.0f * (sp60 * 4), 2.0f * (sp5C * 4), sp68, 4U);
+            gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+            gSPMatrix(dl++, &arg1->unk50[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_MUL | G_MTX_PROJECTION);
+            sp5C -= (0.5f * func_global_asm_806FD894(1));
+        } while (0);
+    }
+    if (temp_t1->unk0 & 2) {
+        var_v0 = arg1->unk36;
+        if (temp_t1->unk1E == (var_v0 + 1)) {
+            var_v0 = 3;
+        }
+        if (arg1->unk45) {
+            var_v0 = 4;
+        }
+        dl = printStyledText(dl, 1, 2.0f * (sp60 * 4), 2.0f * (sp5C * 4), getTextString(0x26U, D_race_8002FCC0[var_v0], 1), 4U);
+    }
+    if ((arg1->unk34 > 2) && (arg1->unk34 < 5)) {
+        dl = func_global_asm_806FE078(dl, arg1->unk46, 2, 160.0f, 100.0f, 0.0f, 1.5f);
+    }
+    return dl;
+}
 
 Gfx *func_race_8002C2E8(Gfx*, RaceAdditionalActorData *);
 Gfx *func_race_8002C76C(Gfx*, RaceAdditionalActorData *);
@@ -379,8 +440,94 @@ Gfx *func_race_8002CAC8(Gfx *dl, Actor *arg1, RaceAdditionalActorData *arg2) {
     return dl;
 }
 
-// Displaylist stuff, actor arg1, doable
-#pragma GLOBAL_ASM("asm/nonmatchings/race/code_7BD0/func_race_8002CBEC.s")
+Gfx* func_race_8002BDDC(Gfx*, Actor*, f32, f32, s32, s32, s32); /* extern */
+
+typedef struct Struct8002CBEC_AAD_20_0_4 {
+    u8 pad0[0x27];
+    u8 unk27;
+    u8 pad28[0x2C - 0x28];
+    Actor *unk2C;
+} Struct8002CBEC_AAD_20_0_4;
+typedef struct Struct8002CBEC_AAD_20_0 {
+    Actor *unk0;
+    Struct8002CBEC_AAD_20_0_4 *unk4;
+} Struct8002CBEC_AAD_20_0;
+typedef struct Struct8002CBEC_AAD_20 {
+    Struct8002CBEC_AAD_20_0 unk0[2];
+} Struct8002CBEC_AAD_20;
+typedef struct Struct8002CBEC_AAD {
+    u8 unk0;
+    u8 pad1[0x14 - 0x1];
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    u8 pad1C[2];
+    u8 unk1E;
+    u8 unk1F;
+    Struct8002CBEC_AAD_20 *unk20;
+} Struct8002CBEC_AAD;
+
+Gfx* func_race_8002CBEC(Gfx* dl, Actor* arg1) {
+    s32 var_s3;
+    s32 var_v0;
+    s32 var_v1;
+    Struct8002CBEC_AAD_20_0_4* temp_s0;
+    Struct8002CBEC_AAD* temp_s5;
+    Struct8002CBEC_AAD_20* temp_s6;
+    Actor* temp_t0;
+
+    temp_s5 = arg1->AAD_as_array[0];
+    if (temp_s5->unk0 & 1) {
+        temp_s6 = temp_s5->unk20;
+        gDPPipeSync(dl++);
+        gSPTexture(dl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_OFF);
+        gDPSetRenderMode(dl++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
+        dl = func_global_asm_805FD030(dl);
+        gDPSetPrimColor(dl++, 0, 0, 0x00, 0x00, 0x3C, 0xA0);
+        gDPSetCycleType(dl++, G_CYC_1CYCLE);
+        gDPSetCombineMode(dl++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+        gDPFillRectangle(dl++, 18, 28, 82, 92);
+        gDPPipeSync(dl++);
+        gDPSetPrimColor(dl++, 0, 0, 0x80, 0x00, 0xFF, 0x64);
+        gDPFillRectangle(dl++, 16, 26, 84, 28);
+        gDPFillRectangle(dl++, 16, 92, 84, 94);
+        gDPFillRectangle(dl++, 16, 28, 18, 92);
+        gDPFillRectangle(dl++, 82, 28, 84, 92);
+        gDPPipeSync(dl++);
+        gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xB4);
+        gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
+        gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+        gSPTexture(dl++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
+        dl = displayImage(dl, temp_s5->unk14, 3, 1, 0x40, 0x40, 0x88, 0x130, 2.0f, 2.0f, 0, 0);
+        dl = displayImage(dl, temp_s5->unk16, 3, 1, 0x40, 0x40, 0x108, 0x130, 2, 2, 0, 0);
+        dl = displayImage(dl, temp_s5->unk18, 3, 1, 0x40, 0x40, 0x88, 0xB0, 2.0f, 2.0f, 0, 0);
+        dl = displayImage(dl, temp_s5->unk1A, 3, 1, 0x40, 0x40, 0x108, 0xB0, 2, 2, 0, 0);
+        for (var_s3 = 0; var_s3 < temp_s5->unk1E; var_s3++) {
+            temp_t0 = temp_s6->unk0[var_s3].unk0;
+            if (temp_t0 == NULL) {
+                continue;
+            }
+            temp_s0 = temp_s6->unk0[var_s3].unk4;
+            if (temp_s0->unk27 == 0) {
+                var_v0 = 0x80;
+                var_v1 = 0x80;
+            } else if (temp_s0->unk27 == 1) {
+                var_v0 = 0xFF;
+                var_v1 = 0;
+            } else {
+                continue;
+            }
+
+            dl = func_race_8002BDDC(dl, arg1, temp_t0->x_position, temp_t0->z_position, var_v0, 0, var_v1);
+            if (temp_s0->unk2C != NULL) {
+                dl = func_race_8002BDDC(dl, arg1, temp_s0->unk2C->x_position, temp_s0->unk2C->z_position, 0xFF, 0xC8, 0);
+            }
+        }
+    }
+    return func_race_8002BEE8(dl, arg1);
+}
 
 void func_race_8002CFF0(void) {
     TempAAD *temp_v0;

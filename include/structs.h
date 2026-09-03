@@ -777,7 +777,8 @@ typedef struct race_additional_actor_data {
     u8 unk43;
     u8 unk44;
     u8 unk45; // Used
-    u8 pad46[2];
+    u8 unk46;
+    u8 unk47;
     s16* unk48;
     u8 pad4C[4];
     Mtx unk50[2];
@@ -982,7 +983,7 @@ typedef struct player_additional_actor_data {
     u8 unkD9;
     u8 unkDA;
     u8 unkDB;
-    Actor *unkDC; // Used
+    Actor* unkDC; // Used
     f32 unkE0; // Used
     f32 unkE4; // Used
     u8 unkE8; // Used
@@ -1010,15 +1011,17 @@ typedef struct player_additional_actor_data {
         s32 unkFC_s32; // Used
     };
     s32 unk100;
-    Actor *unk104; // Used, Actor*?
+    Actor* unk104; // Used, Actor*?
     f32 unk108; // Used
     s8 unk10C; // Used
     u8 unk10D;
     s16 unk10E;
     s16 unk110;
     s16 unk112;
-    s32 unk114;
-    s32 unk118;
+    s16 unk114;
+    s16 unk116;
+    s16 unk118;
+    s16 unk11A;
     u8 unk11C; // Used, VehicleAdditionalActorData?
     u8 unk11D;
     s16 unk11E; // Used
@@ -1026,7 +1029,7 @@ typedef struct player_additional_actor_data {
     f32 unk124; // Used
     s32 unk128;
     s32 unk12C;
-    Actor *unk130;
+    Actor* unk130;
     s8 unk134;
     s8 unk135;
     s8 unk136;
@@ -1040,7 +1043,7 @@ typedef struct player_additional_actor_data {
     f32 unk150; // Used
     s16 unk154; // Used
     s16 unk156;
-    Actor *unk158;
+    Actor* unk158;
     s32 unk15C;
     s32 unk160;
     s32 unk164;
@@ -1066,9 +1069,9 @@ typedef struct player_additional_actor_data {
     u8  unk1A5;
     u8  unk1A6;
     u8  unk1A7;
-    Actor *unk1A8;
-    Actor *unk1AC; // TODO: Is this correct?
-    Actor *unk1B0; // Used
+    Actor* unk1A8;
+    Actor* unk1AC; // TODO: Is this correct?
+    Actor* unk1B0; // Used
     s32 unk1B4;
     u16 unk1B8; // Used
     s16 unk1BA;
@@ -1093,7 +1096,7 @@ typedef struct player_additional_actor_data {
     f32 unk1DC; // Used
     f32 unk1E0; // Used
     s32 unk1E4;
-    s32 unk1E8;
+    f32 unk1E8;
     u8 unk1EC;
     u8 unk1ED;
     s16 unk1EE; // Used
@@ -1137,10 +1140,10 @@ typedef struct player_additional_actor_data {
     u16 unk24C; // Used // TODO: s16? func_global_asm_806CA1B4 uses this as u16
     u16 unk24E; // Used // TODO: s16? func_global_asm_806CA1B4 uses this as u16
     s32 unk250;
-    otherSpriteControl *unk254;
+    otherSpriteControl* unk254;
     f32 unk258; // Used
     f32 unk25C; // Used
-    void *unk260; // Used (multiplayer)
+    void* unk260; // Used (multiplayer)
     s32 unk264; // Used
     u8 unk268; // Used
 } PlayerAdditionalActorData;
@@ -1227,15 +1230,12 @@ typedef struct {
     s32 unk28;
     s32 unk2C;
     s32 unk30;
-    void *unk34; // Used
+    Mtx *unk34; // Used
     s16 unk38;
     s16 unk3A;
     s32 unk3C;
     f32 unk40; // Used
-    f32 unk44; // Used
-    f32 unk48; // Used
-    f32 unk4C; // Used
-    f32 unk50;
+    f32 unk44[4];
     u8 unk54;
     u8 unk55; // Used
 } AAD_global_asm_806A4DDC;
@@ -1274,8 +1274,8 @@ typedef struct {
 } FloorTriangle;
 
 typedef struct {
-    Actor *unk0;
-    Actor *unk4;
+    Actor* unk0;
+    Actor* unk4;
     s16 unk8;
     s16 unkA;
     s16 unkC;
@@ -1289,26 +1289,72 @@ typedef struct {
 
 typedef struct {
     Actor *unk0;
-    u8 pad4[0x20 - 0x4];
+    u8 pad4[0x8 - 0x4];
+    u16 unk8;
+    u16 unkA;
+    f32 unkC;
+    s16 unk10;
+    u8 pad12[0x20 - 0x12];
     f32 unk20;
     f32 unk24;
     f32 unk28;
     f32 unk2C;
     f32 unk30;
     f32 unk34;
-    u8 pad38[0x44 - 0X38];
+    f32 unk38;
+    f32 unk3C;
+    f32 unk40;
     CameraPaad_unk44 * unk44;
     s32 unk48;
-    u8 pad4C[0x90 - 0x4C];
+    u8 pad4C[0x6C - 0x4C];
+    f32 unk6C;
+    f32 unk70;
+    u8 pad74[0x78 - 0x74];
+    f32 unk78;
+    f32 unk7C;
+    f32 unk80;
+    f32 unk84;
+    f32 unk88;
+    f32 unk8C;
     f32 unk90;
-    u8 pad94[0xAC - 0x94];
+    f32 unk94;
+    f32 unk98;
+    u8 pad9C[0x9E - 0x9C];
+    s16 unk9E;
+    f32 unkA0;
+    f32 unkA4;
+    u8 padA8[0xAC - 0xA8];
     s32 unkAC;
-    u8 padB0[0xF3 - 0xB0];
+    s16 unkB0;
+    s16 unkB2;
+    u8 padB4[0xB8 - 0xB4];
+    f32 unkB8;
+    u8 padBC[0xC0 - 0xBC];
+    s32 unkC0;
+    u8 padC4[0xC8 - 0xC4];
+    s16 unkC8;
+    s16 unkCA;
+    tuple_f unkCC;
+    tuple_f unkD8;
+    u8 padE4[0xEE - 0xE4];
+    u8 unkEE;
+    u8 unkEF;
+    u8 unkF0;
+    u8 unkF1;
+    u8 unkF2;
     u8 unkF3;
-    u8 padF4[0xFA - 0xF4];
+    u8 unkF4;
+    u8 unkF5;
+    u8 unkF6;
+    u8 unkF7;
+    u8 padF8[0xFA - 0xF8];
     u8 unkFA;
     u8 unkFB;
+    u8 unkFC;
+    u8 padFD[0xFF - 0xFD];
+    u8 unkFF;
 } CameraPaad;
+
 
 typedef struct {
     // Small header on top of DisplayList Pointer
@@ -1642,7 +1688,7 @@ typedef struct {
     Actor*  playerPointer;    // 0x04
     Mtx     unk8[2];
     Mtx     unk88[2];
-    u8      pad108[0x188 - 0x108];
+    Mtx     unk108[2];
     u16     unk188;
     u8      pad18A[0x190 - 0x18A];
     LookAt  unk190[2];
@@ -3185,23 +3231,30 @@ typedef struct {
 
 typedef struct {
     s32 unk0;
-    u8 unk4[0x16 - 0x4];
+    u8 unk4[0xA - 0x4];
+    u8 unkA;
+    u8 unkB;
+    s16 unkC;
+    s16 unkE;
+    u8 pad10[0x14 - 0x10];
+    u8 unk14;
+    u8 unk15;
     s16 unk16;
 } Struct80717D84_unk330;
 
 typedef struct Struct80717D84 Struct80717D84;
 
 typedef struct {
-    void *unk0;
-    void *unk4;
+    void **unk0[2];
 } Struct80717D84_unk0;
 
 struct Struct80717D84 {
     Struct80717D84_unk0 unk0[4]; // TODO: How many?
     u8 unk20;
-    u8 unk21[0x128 - 0x21];
-    float unk128[2][4][4]; // TODO: How many?
-    u8 unk1A8[0x328 - 0x1A8];
+    u8 unk21;
+    u8 unk22[0x28 - 0x22];
+    Vtx unk28[4 * 4];
+    float unk128[4][2][4][4];
     void *unk328;
     u8 unk32C;
     u8 unk32D[0x330 - 0x32D];
@@ -3240,7 +3293,7 @@ struct Struct80717D84 {
     u8 unk36D;
     u8 unk36E;
     u8 unk36F;
-    u8 unk370[0x380 - 0x370];
+    s32 unk370[4];
     s32 unk380;
     union {
         Struct80717D84_unk384 *unk384;
@@ -3253,10 +3306,10 @@ struct Struct80717D84 {
     s8 unk38A;
     s8 unk38B;
     u16 unk38C;
-    u16 unk38E;
-    u16 unk390;
-    u16 unk392;
-    u16 unk394;
+    s16 unk38E;
+    s16 unk390;
+    s16 unk392;
+    s16 unk394;
     Struct80717D84 *unk398; // Prev?
     Struct80717D84 *unk39C; // Next?
 };

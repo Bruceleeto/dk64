@@ -723,21 +723,79 @@ void func_global_asm_806F9CD0(s32 arg0) {
 }
 
 // Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806F9D8C.s")
+
+typedef struct {
+    s32 unk0; // screen x
+    s32 unk4; // screen y
+    Mtx unk8[2];
+} Struct806F9D8C_arg14;
+
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    f32 unk8;
+    s32 unkC;
+    s16 unk10;
+    s16 unk12;
+    void *unk14;
+} Struct806FA504_arg1;
+
+extern u8 D_global_asm_807FD7E4;
+extern s16 D_global_asm_80744490;
+
+Gfx *func_global_asm_806F9D8C(s32 arg0, Struct806FA504_arg1 *arg1, Gfx *dl) {
+    Struct806F9D8C_arg14 *sp74;
+    Struct80750948 *temp_v0_3;
+    char sp6C[4];
+    u8 sp6B;
+    f32 temp_f0;
+    s32 var_a2;
+    s32 sp5C;
+
+    sp74 = arg1->unk14;
+    temp_f0 = func_global_asm_80612794(arg1->unk10);
+    sp6B = temp_f0 * 255.0;
+    sp5C = 0;
+    gSPMatrix(dl++, &D_2000080, G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+    guTranslate(&sp74->unk8[D_global_asm_807444FC], arg1->unk4 * (1.0f - temp_f0), arg1->unk8 * (1.0f - temp_f0), 0.0f);
+
+    switch (D_global_asm_80754280->hud_item[arg0].unk_2c) { /* irregular */
+        case 1:
+            _sprintf(sp6C, "o");
+            break;
+        case 2:
+            _sprintf(sp6C, "NA");
+            break;
+        default:
+            if (arg0 == 5) {
+                var_a2 = func_global_asm_80612E40(D_global_asm_80754280->hud_item[arg0].hud_count * 0.006666667f);
+            } else {
+                var_a2 = D_global_asm_80754280->hud_item[arg0].hud_count;
+            }
+            _sprintf(sp6C, "%d", var_a2);
+            break;
+    }
+    gSPMatrix(dl++, &sp74->unk8[D_global_asm_807444FC], G_MTX_MODELVIEW | G_MTX_MUL | G_MTX_PUSH);
+    gDPPipeSync(dl++);
+    gDPSetPrimColor(dl++, 0, 0, 0, 0, 0, sp6B);
+    D_global_asm_807FD7E4 = sp6B;
+    gSPDisplayList(dl++, &D_1000118);
+    gDPSetCombine(dl++, 0xFF97FF, 0xFF2CFE7F); // some combiner stuff to decode still
+    temp_v0_3 = func_global_asm_806C7C94(0U);
+    gDPSetScissor(dl++, G_SC_NON_INTERLACE, temp_v0_3->unk4, temp_v0_3->unk6, temp_v0_3->unk8, temp_v0_3->unkA);
+
+    if ((D_global_asm_80744490 * 0.5) < D_global_asm_80754280->hud_item[arg0].screen_x) {
+        sp5C = getCenterOfString(0x81, sp6C);
+    }
+    dl = printStyledText(dl, 0x81, (s16) ((sp74->unk0 - sp5C) * 4), (s16) (sp74->unk4 * 4), (u8 *) sp6C, 0U);
+    gSPPopMatrix(dl++, G_MTX_MODELVIEW);
+    gDPPipeSync(dl++);
+    return dl;
+}
 
 // Displaylist stuff
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806FA1A4.s")
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    void *unk14;
-} Struct806FA504_arg1;
-
-Gfx *func_global_asm_806F9D8C(s32, void*, Gfx*);
 Gfx *func_global_asm_806FA1A4(s32, void*, Gfx*);
 
 // TODO: Which struct is arg1?

@@ -118,8 +118,102 @@ Gfx *func_global_asm_8068DBA4(Gfx *dl, Struct8068DBA4_arg1 *arg1) {
 }
 */
 
-// Displaylist stuff, huge
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_910A0/func_global_asm_8068DC54.s")
+#define MATH_HALF_PI_D 1.5707963705062866
+
+Gfx* func_global_asm_8068DC54(Gfx* dl, s16 arg1, s16 arg2, s16* arg3, s16 arg4, u8* arg5) {
+    f32 sp74;
+    s16 temp_s0;
+    u8 sp70[2];
+    s16 temp_v1;
+    u8 sp6C[2];
+    s16 var_s0;
+    u8 sp68[2];
+    s16 temp_f6;
+    u8 sp64[2];
+    s8 sp60[4];
+    s16 sp5E;
+    s16 var_v1;
+    s32 var_v1_2;
+    s16 temp_f18;
+    u8 temp;
+
+    sp5E = arg4 < arg3[0] ? -1 : 1;
+    if (arg4 != arg3[0]) {
+        if (arg5[0] != 0) {
+            arg5[0]--;
+            if (!arg5[0]) {
+                arg3[0] += sp5E;
+                if (arg4 != arg3[0]) {
+                    arg5[0] = 0xC;
+                }
+            }
+        } else {
+            arg5[0] = 0xC;
+        }
+    }
+    dl = func_global_asm_805FD030(dl);
+    gDPSetScissor(dl++, G_SC_NON_INTERLACE, arg1, arg2, arg1 + 0x34, arg2 + 0x1B);
+    var_s0 = 0;
+    for (var_v1 = arg3[0]; var_v1 >= 0x64; var_v1 -= 0x64, var_s0++) {
+    }
+    if (var_v1 == 0x63) {
+        var_s0++;
+    }
+    sp70[0] = (var_v1 / 10) + 0x30;
+    sp70[1] = 0;
+    sp6C[0] = (var_v1 % 10) + 0x30;
+    sp6C[1] = 0;
+    sp68[0] = ((var_v1 + sp5E) / 10) + 0x30;
+    sp68[1] = 0;
+    sp64[0] = ((var_v1 + sp5E) % 10) + 0x30;
+    sp64[1] = 0;
+    sp74 = func_global_asm_80612D1C((((arg5[0] / 12.0) * MATH_HALF_PI_D) + MATH_HALF_PI_D)) * 96.0;
+    if (arg4 == arg3[0]) {
+        dl = printStyledText(dl, 3, arg1 * 4, arg2 * 4, &sp70, 1U);
+        dl = printStyledText(dl, 3, (s16) ((arg1 * 4) + 0x50), (s16) arg2 * 4, &sp6C, 1U);
+    } else if (sp70[0] != sp68[0]) {
+        temp_f6 = ((arg2 * 4) - 0x60) + sp74;
+        temp_f18 = ((arg2 * 4) + 4) + sp74;
+        dl = printStyledText(dl, 3, arg1 * 4, temp_f6, &sp68, 1U);
+        dl = printStyledText(dl, 3, arg1 * 4, temp_f18, &sp70, 1U);
+        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, temp_f6, &sp64, 1U);
+        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, temp_f18, &sp6C, 1U);
+    } else {
+        dl = printStyledText(dl, 3, arg1 * 4, arg2 * 4, &sp70, 1U);
+        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, ((arg2 * 4) - 0x60) + sp74, &sp64, 1U);
+        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, ((arg2 * 4) + 4) + sp74, &sp6C, 1U);
+    }
+    if ((arg3[0] + sp5E) >= 0x64) {
+        var_v1_2 = arg1 - 0x14;
+        if (var_v1_2 < 0) {
+            var_v1_2 = 0;
+        }
+        gDPSetScissor(dl++, G_SC_NON_INTERLACE,
+            var_v1_2,
+            arg2,
+            arg1 + 0x34,
+            arg2 + 0x1B
+        );
+        _sprintf(&sp60, "%d", var_s0);
+        if ((arg3[0] >= 0x64) && (arg3[0] != 0xC7)) {
+            dl = printStyledText(dl, 3, ((arg1 * 4) - 0x50), (arg2 * 4), &sp60, 1U);
+        } else if ((arg3[0] == 0x63) || (arg3[0] == 0xC7)) {
+            temp_s0 = (arg1 * 4) - 0x50;
+            dl = printStyledText(dl, 3, temp_s0, ((arg2 * 4) - 0x60) + sp74, &sp60, 1U);
+            if (arg3[0] == 0xC7) {
+                dl = printStyledText(dl, 3, temp_s0, ((arg2 * 4) + 4) + sp74, "1", 1U);
+            }
+        }
+    }
+    gDPPipeSync(dl++);
+    gDPSetScissor(dl++, G_SC_NON_INTERLACE,
+        character_change_array->unk270[0],
+        character_change_array->unk270[1],
+        character_change_array->unk270[2],
+        character_change_array->unk270[3]
+    );
+    return dl;
+}
 
 typedef struct {
     u8 unk0;

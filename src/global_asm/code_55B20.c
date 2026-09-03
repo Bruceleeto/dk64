@@ -73,31 +73,16 @@ extern s32 D_global_asm_807F6C28;
 extern u8 D_global_asm_807F713A;
 
 typedef struct {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-    f32 unk10;
-    f32 unk14;
-    f32 unk18;
-    f32 unk1C;
-    f32 unk20;
-    f32 unk24;
-    f32 unk28;
-    f32 unk2C;
+    f32 unk0[4];
+    f32 unk10[4];
+    f32 unk20[4];
 } Struct807F6C14;
 
 extern Struct807F6C14 *D_global_asm_807F6C14;
 
 typedef struct {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-    f32 unk10;
-    f32 unk14;
-    f32 unk18;
-    f32 unk1C;
+    f32 unk0[4];
+    f32 unk10[4];
     f32 unk20;
     f32 unk24;
     f32 unk28;
@@ -148,7 +133,7 @@ extern Struct807F72B8 D_global_asm_807F7290[];
 Chunk14* func_global_asm_80630890(Chunk14*, f32, f32, f32, void*);
 void func_global_asm_8063B4C0(Chunk14*, u8);
 s32 func_global_asm_806545D4(s32, s32, s32, s32, f32, f32, f32, s32, f32 (*)[4], u8 *, void *);
-void func_global_asm_80656F14(s16, s32, s16, s16, s32, s32, f32, f32, f32);
+void func_global_asm_80656F14(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, f32 arg8);
 void func_global_asm_80657974(s32 arg0, f32 arg1, f32 arg2, f32 arg3, Struct80657974_arg4 *arg4);
 
 typedef struct global_asm_struct_18 {
@@ -267,8 +252,7 @@ typedef struct {
     u8 unk1;
     s16 unk2;
     s16 unk4;
-    u8 unk6;
-    u8 unk7;
+    s16 unk6;
     u8 unk8;
     u8 unk9;
 } Struct807F6C1C;
@@ -1108,8 +1092,201 @@ s32 func_global_asm_80655CF8(s16 arg0, s32 arg1) {
     return FALSE;
 }
 
-// Displaylist stuff, rodata
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80655DD0.s")
+Gfx* func_global_asm_8062CEA8(Gfx*, void*, u8);      /* extern */
+Gfx* func_global_asm_8063A968(Gfx*, s32);           /* extern */
+void* func_global_asm_80656B98(Gfx*, s32, s32);       /* extern */
+Gfx* func_global_asm_8065D994(Gfx*, s16);           /* extern */
+void* func_global_asm_8065FD88(Gfx*, s32, s32);       /* extern */
+
+typedef struct Struct807F6C0C {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 pad6[0x8 - 0x6];
+    s32 unk8;
+    s32 unkC;
+} Struct807F6C0C;
+
+extern void* D_global_asm_807F5DE8;
+extern void* D_global_asm_807F5DEC;
+extern u8 D_global_asm_807F5FEC;
+extern Struct80630B70* D_global_asm_807F5FFC;
+extern u8 D_global_asm_807F6009;
+extern s32 D_global_asm_807F600C;
+extern s16 D_global_asm_807F6BF0[];
+extern u8 D_global_asm_807F6C08;
+extern Struct807F6C0C* D_global_asm_807F6C0C;
+extern s16 D_global_asm_807F6C58[];
+extern s32 D_global_asm_807F6C80;
+extern void* D_global_asm_807F7074;
+
+typedef struct Struct80655DD0_arg1 {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} Struct80655DD0_arg1;
+
+Gfx *func_global_asm_80655DD0(Gfx * dl, Struct80655DD0_arg1 * arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
+    s32 i;
+    s32 var_s6;
+    s32 var_a1;
+    s32 sp60;
+
+    var_s6 = 0;
+    sp60 = D_global_asm_807F5FEC && character_change_array[cc_player_index].fov_y == 45.0;
+    gDPPipeSync(dl++);
+    if (arg5 & 0x10) {
+        gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPSegment(dl++, 0x06, osVirtualToPhysical(D_global_asm_807F5DE8));
+        gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
+        dl = func_global_asm_8062CEA8(dl, arg1, 1);
+        if (arg1->unk8 != -1) {
+            gDPPipeSync(dl++);
+            gSPDisplayList(dl++, osVirtualToPhysical(arg1->unk8));
+        }
+        dl = func_global_asm_8065FD88(dl, 0, 0);
+        for (i = 0; i < D_global_asm_807F6C08; i++) {
+            if (D_global_asm_807F6C0C[D_global_asm_807F6BF0[i]].unk8 != -1) {
+                gDPPipeSync(dl++);
+                gSPDisplayList(dl++, osVirtualToPhysical(D_global_asm_807F6C0C[D_global_asm_807F6BF0[i]].unk8));
+            }
+            if (D_global_asm_807F6C0C[D_global_asm_807F6BF0[i]].unkC != -1) {
+                gDPPipeSync(dl++);
+                gSPDisplayList(dl++, osVirtualToPhysical(D_global_asm_807F6C0C[D_global_asm_807F6BF0[i]].unkC));
+            }
+        }
+        gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    }
+    for (i = D_global_asm_807F6C80 - 1; i >= 0; i--) {
+        var_s6 = D_global_asm_807F6C58[i];
+        if (chunk_array_pointer[var_s6].loaded == 1) {
+            if (chunk_array_pointer[var_s6].unk2 != 0) {
+                func_global_asm_8062EE48(var_s6);
+                chunk_array_pointer[var_s6].unk2 = 0;
+            }
+            gDPPipeSync(dl++);
+            gDPSetScissorFrac(dl++, G_SC_NON_INTERLACE,
+                chunk_array_pointer[var_s6].deload1 * 4.0f,
+                chunk_array_pointer[var_s6].deload2 * 4.0f,
+                chunk_array_pointer[var_s6].deload3 * 4.0f,
+                chunk_array_pointer[var_s6].deload4 * 4.0f);
+            func_global_asm_80658E58(
+                chunk_array_pointer[var_s6].deload1,
+                chunk_array_pointer[var_s6].deload2,
+                chunk_array_pointer[var_s6].deload3,
+                chunk_array_pointer[var_s6].deload4);
+            dl = func_global_asm_806592B4(dl);
+            if (arg5 & 0x10) {
+                dl = func_global_asm_8062EDA8(dl, var_s6);
+                if (chunk_array_pointer[var_s6].unk2C != -1) {
+                    gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+                    gSPSegment(dl++, 0x06, osVirtualToPhysical(chunk_array_pointer[var_s6].unk58));
+                    gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
+                    dl = func_global_asm_80656B98(dl, var_s6, 0);
+                    gDPPipeSync(dl++);
+                    gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+                }
+                if (chunk_array_pointer[var_s6].unk34 != -1) {
+                    gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+                    gSPSegment(dl++, 0x06, osVirtualToPhysical(chunk_array_pointer[var_s6].unk58));
+                    gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
+                    dl = func_global_asm_80656B98(dl, var_s6, 2);
+                    gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+                }
+            }
+            gDPPipeSync(dl++);
+            if (!(D_global_asm_807FBB64 & 0x01000000)) {
+                dl = func_global_asm_8065D994(dl, var_s6);
+            }
+            dl = func_global_asm_8063A968(dl, chunk_array_pointer[var_s6].unk24);
+            D_global_asm_807F6009 = 0xFF;
+            var_a1 = ((u8)sp60) ? chunk_array_pointer[var_s6].unk18 : chunk_array_pointer[var_s6].unk14;
+            dl = func_global_asm_80630B70(dl, var_a1, arg2, arg3, arg4, arg5, var_s6, sp60);
+            if (arg5 & 0x10) {
+                gSPLoadGeometryMode(dl++, 0);
+                gSPSetGeometryMode(dl++, G_SHADE | G_SHADING_SMOOTH);
+                dl = func_global_asm_806592B4(dl);
+                dl = func_global_asm_8062EDA8(dl, var_s6);
+                if (chunk_array_pointer[var_s6].unk30 != -1) {
+                    gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+                    gSPSegment(dl++, 0x06, osVirtualToPhysical(chunk_array_pointer[var_s6].unk58));
+                    gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
+                    dl = func_global_asm_80656B98(dl, var_s6, 1);
+                    gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+                    gDPPipeSync(dl++);
+                }
+                if (chunk_array_pointer[var_s6].unk38 != -1) {
+                    gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+                    gSPSegment(dl++, 0x06, osVirtualToPhysical(chunk_array_pointer[var_s6].unk58));
+                    gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
+                    dl = func_global_asm_80656B98(dl, var_s6, 3);
+                    gDPPipeSync(dl++);
+                    gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+                }
+            }
+        }
+    }
+    if (arg5 & 0x10) {
+        gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPSegment(dl++, 0x06, osVirtualToPhysical(D_global_asm_807F5DE8));
+        gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
+        dl = func_global_asm_8062CEA8(dl, arg1, 2);
+        if (D_global_asm_807FBB64 & 0x1000) {
+            gDPPipeSync(dl++);
+            dl = func_critter_80027034(dl);
+            gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        }
+        dl = func_global_asm_8065FD88(dl, var_s6, 1);
+        gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gDPPipeSync(dl++);
+        dl = func_global_asm_806634A4(dl);
+    }
+    for (i = D_global_asm_807F6C80 - 1; i >= 0; i--) {
+        var_s6 = D_global_asm_807F6C58[i];
+        if (chunk_array_pointer[var_s6].loaded == 1) {
+            gDPPipeSync(dl++);
+            gDPSetScissorFrac(dl++, G_SC_NON_INTERLACE,
+                chunk_array_pointer[var_s6].deload1 * 4.0f,
+                chunk_array_pointer[var_s6].deload2 * 4.0f,
+                chunk_array_pointer[var_s6].deload3 * 4.0f,
+                chunk_array_pointer[var_s6].deload4 * 4.0f);
+            func_global_asm_80658E58(
+                chunk_array_pointer[var_s6].deload1,
+                chunk_array_pointer[var_s6].deload2,
+                chunk_array_pointer[var_s6].deload3,
+                chunk_array_pointer[var_s6].deload4);
+            D_global_asm_807F6009 = 0xFF;
+            var_a1 = ((u8)sp60) ? chunk_array_pointer[var_s6].unk20 : chunk_array_pointer[var_s6].unk1C;
+            dl = func_global_asm_80630B70(dl, var_a1, arg2, arg3, arg4, arg5, var_s6, sp60);
+            if (D_global_asm_807FBB64 & 0x01000000) {
+                dl = func_global_asm_8065D994(dl, var_s6);
+            }
+        }
+    }
+    if (arg5 & 0x10) {
+        gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPSegment(dl++, 0x06, osVirtualToPhysical(D_global_asm_807F5DE8));
+        gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
+        dl = func_global_asm_8062CEA8(dl, arg1, 3);
+        gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gDPPipeSync(dl++);
+    }
+    gDPPipeSync(dl++);
+    gDPSetScissorFrac(dl++, G_SC_NON_INTERLACE,
+        character_change_array[cc_player_index].unk270[0] * 4.0f,
+        character_change_array[cc_player_index].unk270[1] * 4.0f,
+        character_change_array[cc_player_index].unk270[2] * 4.0f,
+        character_change_array[cc_player_index].unk270[3] * 4.0f);
+    func_global_asm_80658E58(
+        character_change_array[cc_player_index].unk270[0],
+        character_change_array[cc_player_index].unk270[1],
+        character_change_array[cc_player_index].unk270[2],
+        character_change_array[cc_player_index].unk270[3]);
+    D_global_asm_807F600C = 0;
+    dl = func_global_asm_80630B70(dl, D_global_asm_807F5FFC, arg2, arg3, arg4, arg5, -1, 0U);
+    dl = func_global_asm_8065D994(dl, -1);
+    return dl;
+}
 
 // Displaylist stuff, chunks
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80656B98.s")
@@ -1129,7 +1306,113 @@ void func_global_asm_80656E58(s16 arg0, s16 arg1, u8 arg2, u8 arg3) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80656F14.s")
+s32 func_global_asm_806574B8(s32);                  /* extern */
+s32 func_global_asm_80658134(s32, f32, f32, f32);   /* extern */
+
+extern Struct807F6C0C *D_global_asm_807F6C0C;
+extern s32 D_global_asm_807F6C10;
+extern Struct807F6C1C *D_global_asm_807F6C1C;
+extern s32 D_global_asm_807F6C20;
+extern u8 *D_global_asm_807F6C2C;
+extern s16 D_global_asm_807F6C30[];
+extern u8 D_global_asm_807F7078[];
+
+void func_global_asm_80656F14(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, f32 arg8) {
+    s32 temp_s1;
+    s32 temp_v0;
+    s32 var_s0;
+    s32 spC8;
+    s32 spC4;
+    s32 spC0;
+    s32 spBC;
+    s32 spB8;
+    s32 spB4;
+    s32 spB0;
+    s32 spAC;
+    s32 spA8;
+    s32 spA4;
+    s32 spA0;
+    s32 sp9C;
+    u8 cond2;
+    u8 cond3;
+    s32 cond1;
+    s32 var_s2;
+    s32 var_v1;
+
+    func_global_asm_8065756C(arg0);
+    for (var_s2 = 0; var_s2 < D_global_asm_807F6C20; var_s2++) {
+        if ((arg0 == D_global_asm_807F6C1C[var_s2].unk2) && (!func_global_asm_80655CF8(D_global_asm_807F6C1C[var_s2].unk4, arg1))) {
+            if (D_global_asm_807F6C1C[var_s2].unk9) {
+                D_global_asm_807F6C1C[var_s2].unk8 = 1;
+                temp_s1 = var_s2 / 2;
+                if (func_global_asm_806574B8(temp_s1)) {
+                    cond3 = func_global_asm_806575D0(temp_s1, arg6, arg7, arg8);
+                    if (cond3) {
+                        spB0 = arg4;
+                        spB8 = arg2;
+                        spB4 = arg3;
+                        spAC = arg5;
+                    } else if (func_global_asm_80658000(temp_s1, arg6, arg7, arg8, D_global_asm_807F6C1C[var_s2].unk6)) {
+                        cond1 = func_global_asm_80658134(temp_s1, arg6, arg7, arg8);
+                        if (cond1) {
+                            func_global_asm_80658624(cond1, &spC8, &spC4, &spC0, &spBC);
+                            cond2 = func_global_asm_80657F14(spC8, spC4, spC0, spBC, arg2, arg3, arg4, arg5, &spB8, &spB4, &spB0, &spAC);
+                        }
+                    } else {
+                        cond1 = 0;
+                        var_v1 = FALSE;
+                        var_s0 = 0;
+                        while (!var_v1 && (var_s0 < D_global_asm_807F6C10)) {
+                            if ((var_s2 == D_global_asm_807F6C0C[var_s0].unk2) && (D_global_asm_807F6C0C[var_s0].unk0 == D_global_asm_807F6C1C[var_s2].unk4)) {
+                                var_v1 = TRUE;
+                            } else {
+                                var_s0++;
+                            }
+                        }
+                        if ((var_v1 != 0) && (func_global_asm_80658000(temp_s1, arg6, arg7, arg8, D_global_asm_807F6C0C[var_s0].unk4))) {
+                            temp_v0 = func_global_asm_80658134(temp_s1, arg6, arg7, arg8);
+                            if (temp_v0) {
+                                func_global_asm_80658624(temp_v0, &spC8, &spC4, &spC0, &spBC);
+                                if (func_global_asm_80657F14(spC8, spC4, spC0, spBC, arg2, arg3, arg4, arg5, &spB8, &spB4, &spB0, &spAC) != 0) {
+                                    func_global_asm_80657508(var_s0);
+                                }
+                            }
+                        }
+                        if (func_global_asm_80663040(var_s2)) {
+                            temp_v0 = func_global_asm_80658134(temp_s1, arg6, arg7, arg8);
+                            if (temp_v0) {
+                                func_global_asm_80658624(temp_v0, &spC8, &spC4, &spC0, &spBC);
+                                if (func_global_asm_80657F14(spC8, spC4, spC0, spBC, arg2, arg3, arg4, arg5, &spB8, &spB4, &spB0, &spAC)) {
+                                    D_global_asm_807F6C2C[var_s2] = 1;
+                                }
+                            }
+                        }
+                    }
+                    if (((cond1) && (cond2)) || (cond3)) {
+                        D_global_asm_807F6C2C[var_s2] = 1;
+                        temp_s1 = D_global_asm_807F6C1C[var_s2].unk4;
+                        if (D_global_asm_807F7078[temp_s1]) {
+                            chunk_array_pointer[temp_s1].loaded = 1;
+                            chunk_array_pointer[temp_s1].unk1 |= 1 << cc_player_index;
+                            func_global_asm_80657E24(spB8, spB4, spB0, spAC,
+                                chunk_array_pointer[temp_s1].deload1,
+                                chunk_array_pointer[temp_s1].deload2,
+                                chunk_array_pointer[temp_s1].deload3,
+                                chunk_array_pointer[temp_s1].deload4,
+                                &spA8, &spA4, &spA0, &sp9C);
+                            chunk_array_pointer[temp_s1].deload1 = spA8;
+                            chunk_array_pointer[temp_s1].deload2 = spA4;
+                            chunk_array_pointer[temp_s1].deload3 = spA0;
+                            chunk_array_pointer[temp_s1].deload4 = sp9C;
+                            D_global_asm_807F6C30[arg1] = arg0;
+                            func_global_asm_80656F14(temp_s1, arg1 + 1, spB8, spB4, spB0, spAC, arg6, arg7, arg8);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern u8 D_global_asm_807F7060[];
 extern u8 D_global_asm_807F7070;
@@ -1171,7 +1454,7 @@ void func_global_asm_8065756C(s16 arg0) {
     D_global_asm_807F6C58[D_global_asm_807F6C80++] = arg0;
 }
 
-s32 func_global_asm_806575D0(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+u8 func_global_asm_806575D0(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 var_f2;
     s32 temp;
     f32 sp7C;
@@ -1203,51 +1486,37 @@ s32 func_global_asm_806575D0(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_8065776C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80657974.s")
+void func_global_asm_80657974(s32 arg0, f32 arg1, f32 arg2, f32 arg3, Struct80657974_arg4* arg4) {
+    s32 i;
 
-/*
-// TODO: Hmm, not sure what's missing here...
-void func_global_asm_80657974(s32 arg0, f32 arg1, f32 arg2, f32 arg3, Struct80657974_arg4 *arg4) {
     switch (D_global_asm_807F6C24[arg0].unk28) {
         case 0:
             arg4->unk20 = arg1;
             arg4->unk24 = arg2;
-            arg4->unk0 = D_global_asm_807F6C14[arg0].unk0;
-            arg4->unk10 = D_global_asm_807F6C14[arg0].unk10;
-            arg4->unk4 = D_global_asm_807F6C14[arg0].unk4;
-            arg4->unk14 = D_global_asm_807F6C14[arg0].unk14;
-            arg4->unk8 = D_global_asm_807F6C14[arg0].unk8;
-            arg4->unk18 = D_global_asm_807F6C14[arg0].unk18;
-            arg4->unkC = D_global_asm_807F6C14[arg0].unkC;
-            arg4->unk1C = D_global_asm_807F6C14[arg0].unk1C;
+            for (i = 0; i < 4; i++) {
+                arg4->unk0[i] = D_global_asm_807F6C14[arg0].unk0[i];
+                arg4->unk10[i] = D_global_asm_807F6C14[arg0].unk10[i];
+            }
             break;
         case 1:
             arg4->unk20 = arg1;
             arg4->unk24 = arg3;
-            arg4->unk0 = D_global_asm_807F6C14[arg0].unk0;
-            arg4->unk10 = D_global_asm_807F6C14[arg0].unk20;
-            arg4->unk4 = D_global_asm_807F6C14[arg0].unk4;
-            arg4->unk14 = D_global_asm_807F6C14[arg0].unk24;
-            arg4->unk8 = D_global_asm_807F6C14[arg0].unk8;
-            arg4->unk18 = D_global_asm_807F6C14[arg0].unk28;
-            arg4->unkC = D_global_asm_807F6C14[arg0].unkC;
-            arg4->unk1C = D_global_asm_807F6C14[arg0].unk2C;
+            for (i = 0; i < 4; i++) {
+                arg4->unk0[i] = D_global_asm_807F6C14[arg0].unk0[i];
+                arg4->unk10[i] = D_global_asm_807F6C14[arg0].unk20[i];
+            }
             break;
         case 2:
             arg4->unk20 = arg2;
             arg4->unk24 = arg3;
-            arg4->unk0 = D_global_asm_807F6C14[arg0].unk10;
-            arg4->unk10 = D_global_asm_807F6C14[arg0].unk20;
-            arg4->unk4 = D_global_asm_807F6C14[arg0].unk14;
-            arg4->unk14 = D_global_asm_807F6C14[arg0].unk24;
-            arg4->unk8 = D_global_asm_807F6C14[arg0].unk18;
-            arg4->unk18 = D_global_asm_807F6C14[arg0].unk28;
-            arg4->unkC = D_global_asm_807F6C14[arg0].unk1C;
-            arg4->unk1C = D_global_asm_807F6C14[arg0].unk2C;
+            for (i = 0; i < 4; i++) {
+                arg4->unk0[i] = D_global_asm_807F6C14[arg0].unk10[i];
+                arg4->unk10[i] = D_global_asm_807F6C14[arg0].unk20[i];
+            }
             break;
     }
 }
-*/
+
 
 void func_global_asm_80657CB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 *arg4, f32 *arg5, f32 *arg6) {
     s32 temp;

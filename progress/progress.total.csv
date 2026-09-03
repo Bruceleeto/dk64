@@ -22,7 +22,7 @@ us,asm,func_global_asm_80666090,496,no
 us,asm,func_global_asm_806925AC,148,yes
 us,asm,func_global_asm_8067B280,8,yes
 us,asm,func_global_asm_8072E0A8,252,yes
-us,asm,func_global_asm_80703CF8,984,no
+us,asm,func_global_asm_80703CF8,984,yes
 us,asm,func_global_asm_80652858,292,yes
 us,asm,func_global_asm_8070C2D8,696,yes
 us,asm,func_global_asm_8060AB38,16,yes
@@ -106,7 +106,7 @@ us,asm,func_global_asm_80675E3C,164,yes
 us,asm,func_global_asm_80713B40,332,yes
 us,asm,func_global_asm_8064ED68,160,yes
 us,asm,func_global_asm_806EB194,292,yes
-us,asm,getTextString,184,no
+us,asm,getTextString,184,yes
 us,asm,changeActorColor,52,yes
 us,asm,func_global_asm_80636380,188,yes
 us,asm,func_global_asm_806FBB9C,152,yes
@@ -248,7 +248,7 @@ us,asm,func_global_asm_80676BCC,68,yes
 us,asm,func_global_asm_806A615C,116,yes
 us,asm,func_global_asm_806500E0,1084,no
 us,asm,func_global_asm_806ADFE0,720,yes
-us,asm,func_global_asm_806AB4EC,796,no
+us,asm,func_global_asm_806AB4EC,796,yes
 us,asm,func_global_asm_8072DAA4,196,yes
 us,asm,func_global_asm_806EFF34,312,yes
 us,asm,func_global_asm_805FC98C,216,yes
@@ -263,7 +263,7 @@ us,asm,func_global_asm_80615134,136,yes
 us,asm,func_global_asm_806836D0,944,no
 us,asm,func_global_asm_806FD7A8,236,yes
 us,asm,func_global_asm_806F9608,100,yes
-us,asm,func_global_asm_807069A4,1516,no
+us,asm,func_global_asm_807069A4,1516,yes
 us,asm,func_global_asm_806DD874,572,yes
 us,asm,func_global_asm_8068EF54,2008,no
 us,asm,func_global_asm_806F5DF8,188,yes
@@ -302,7 +302,7 @@ us,asm,func_global_asm_806A3B78,244,yes
 us,asm,func_global_asm_80618104,812,yes
 us,asm,func_global_asm_8067881C,8,yes
 us,asm,func_global_asm_806732A8,124,yes
-us,asm,func_global_asm_8070A934,832,no
+us,asm,func_global_asm_8070A934,832,yes
 us,asm,func_global_asm_806ED6B0,2376,no
 us,asm,func_global_asm_8067E764,32,yes
 us,asm,func_global_asm_806783BC,108,yes
@@ -317,7 +317,7 @@ us,asm,func_global_asm_8066CB88,336,yes
 us,asm,func_global_asm_806E225C,2244,no
 us,asm,func_global_asm_806A2B80,16,yes
 us,asm,func_global_asm_8064BB4C,44,yes
-us,asm,func_global_asm_807007B8,572,no
+us,asm,func_global_asm_807007B8,572,yes
 us,asm,func_global_asm_8062A274,212,yes
 us,asm,func_global_asm_806E84A4,28,yes
 us,asm,func_global_asm_8065297C,140,yes
@@ -482,7 +482,7 @@ us,asm,func_global_asm_806EC044,356,yes
 us,asm,func_global_asm_80630DCC,2144,no
 us,asm,func_global_asm_806E78F8,8,yes
 us,asm,func_global_asm_8069B85C,172,yes
-us,asm,func_global_asm_80657974,828,no
+us,asm,func_global_asm_80657974,828,yes
 us,asm,func_global_asm_8066B06C,112,yes
 us,asm,func_global_asm_8070CD8C,68,yes
 us,asm,func_global_asm_80632F20,84,yes
@@ -606,7 +606,7 @@ us,asm,func_global_asm_80659600,16,yes
 us,asm,func_global_asm_8060B84C,172,yes
 us,asm,func_global_asm_806FB480,8,yes
 us,asm,func_global_asm_80649E00,52,yes
-us,asm,func_global_asm_80656F14,1444,no
+us,asm,func_global_asm_80656F14,1444,yes
 us,asm,func_global_asm_806018D4,104,yes
 us,asm,func_global_asm_80647170,168,yes
 us,asm,func_global_asm_806F3950,44,yes
@@ -636,7 +636,7 @@ us,asm,func_global_asm_806845B8,252,yes
 us,asm,func_global_asm_8070033C,848,no
 us,asm,func_global_asm_806D3AC8,32,yes
 us,asm,func_global_asm_806896D0,32,yes
-us,asm,func_global_asm_80620628,1296,no
+us,asm,func_global_asm_80620628,1296,yes
 us,asm,func_global_asm_806133C8,128,yes
 us,asm,func_global_asm_8062EFA0,176,yes
 us,asm,func_global_asm_8070DC40,100,yes
@@ -875,7 +875,7 @@ us,asm,func_global_asm_8070CC1C,56,yes
 us,asm,func_global_asm_80712628,12,yes
 us,asm,func_global_asm_8073B5D0,112,yes
 us,asm,func_global_asm_8070DB9C,164,yes
-us,asm,func_global_asm_806F9D8C,1048,no
+us,asm,func_global_asm_806F9D8C,1048,yes
 us,asm,func_global_asm_80685210,180,yes
 us,asm,func_global_asm_8061F164,40,yes
 us,asm,func_global_asm_806A62B4,32,yes
@@ -1022,7 +1022,7 @@ us,asm,func_global_asm_80618D68,228,yes
 us,asm,func_global_asm_8062E040,440,yes
 us,asm,func_global_asm_806BB400,516,yes
 us,asm,func_global_asm_806ED050,172,yes
-us,asm,func_global_asm_806A4284,1752,no
+us,asm,func_global_asm_806A4284,1752,yes
 us,asm,func_global_asm_806438B8,620,yes
 us,asm,func_global_asm_8067A908,148,yes
 us,asm,func_global_asm_80674B90,644,no
@@ -1148,7 +1148,7 @@ us,asm,func_global_asm_807318AC,176,yes
 us,asm,func_global_asm_807215D0,28,yes
 us,asm,func_global_asm_806A7BB8,36,yes
 us,asm,func_global_asm_80611534,96,yes
-us,asm,func_global_asm_8065FD88,304,no
+us,asm,func_global_asm_8065FD88,304,yes
 us,asm,func_global_asm_806EAF6C,128,yes
 us,asm,func_global_asm_80647B74,384,yes
 us,asm,func_global_asm_80612790,112,yes
@@ -1284,7 +1284,7 @@ us,asm,func_global_asm_806A92B4,3560,no
 us,asm,func_global_asm_806ECDD4,88,yes
 us,asm,func_global_asm_80665AE4,308,yes
 us,asm,func_global_asm_8062B86C,56,yes
-us,asm,func_global_asm_80611730,276,no
+us,asm,func_global_asm_80611730,276,yes
 us,asm,func_global_asm_8066308C,1048,no
 us,asm,func_global_asm_8066466C,456,yes
 us,asm,func_global_asm_8062BAE4,72,yes
@@ -1324,7 +1324,7 @@ us,asm,setAction,184,yes
 us,asm,func_global_asm_80714C08,184,yes
 us,asm,func_global_asm_80731784,120,no
 us,asm,func_global_asm_806F014C,56,yes
-us,asm,func_global_asm_8060A1B0,488,no
+us,asm,func_global_asm_8060A1B0,488,yes
 us,asm,func_global_asm_806903BC,180,yes
 us,asm,func_global_asm_8066BE20,172,yes
 us,asm,func_global_asm_806ED5C0,240,yes
@@ -1486,7 +1486,7 @@ us,asm,func_global_asm_806B1F08,32,yes
 us,asm,func_global_asm_807271F4,436,yes
 us,asm,func_global_asm_80680908,232,yes
 us,asm,func_global_asm_806595F0,16,yes
-us,asm,func_global_asm_806ABC94,424,no
+us,asm,func_global_asm_806ABC94,424,yes
 us,asm,func_global_asm_806C7240,8,yes
 us,asm,func_global_asm_8063E5B4,256,yes
 us,asm,func_global_asm_806D1E90,152,yes
@@ -1610,7 +1610,7 @@ us,asm,func_global_asm_80688EE4,144,yes
 us,asm,func_global_asm_80674884,472,yes
 us,asm,func_global_asm_806822FC,1976,no
 us,asm,func_global_asm_806F8CFC,92,yes
-us,asm,func_global_asm_8061D1FC,744,no
+us,asm,func_global_asm_8061D1FC,744,yes
 us,asm,func_global_asm_8071497C,16,yes
 us,asm,func_global_asm_806B5A90,2384,no
 us,asm,func_global_asm_8071AF30,636,yes
@@ -1669,7 +1669,7 @@ us,asm,func_global_asm_806307CC,196,yes
 us,asm,func_global_asm_806EA26C,108,yes
 us,asm,func_global_asm_806CD8EC,156,yes
 us,asm,func_global_asm_8067B288,8,yes
-us,asm,func_global_asm_80715E94,4220,no
+us,asm,func_global_asm_80715E94,4220,yes
 us,asm,func_global_asm_80642480,128,yes
 us,asm,func_global_asm_8067457C,268,yes
 us,asm,func_global_asm_8070AC74,688,yes
@@ -1797,7 +1797,7 @@ us,asm,func_global_asm_806E5E60,8,yes
 us,asm,func_global_asm_806BF920,364,yes
 us,asm,func_global_asm_806D57F0,68,yes
 us,asm,func_global_asm_805FFE50,168,yes
-us,asm,func_global_asm_8070B7EC,2580,no
+us,asm,func_global_asm_8070B7EC,2572,yes
 us,asm,func_global_asm_8070D3CC,152,yes
 us,asm,func_global_asm_806C9974,364,yes
 us,asm,func_global_asm_80616318,92,yes
@@ -1872,7 +1872,7 @@ us,asm,playCutscene,740,no
 us,asm,func_global_asm_806B513C,416,yes
 us,asm,func_global_asm_807238D4,964,no
 us,asm,func_global_asm_8060B968,104,yes
-us,asm,func_global_asm_807138CC,476,no
+us,asm,func_global_asm_807138CC,476,yes
 us,asm,func_global_asm_806F5FA0,72,yes
 us,asm,func_global_asm_806EC8C4,208,yes
 us,asm,func_global_asm_806A1580,808,yes
@@ -2138,7 +2138,7 @@ us,asm,func_global_asm_80689E98,12,yes
 us,asm,func_global_asm_806644B0,264,yes
 us,asm,func_global_asm_80627388,264,yes
 us,asm,func_global_asm_8062A850,244,yes
-us,asm,func_global_asm_807035C4,652,no
+us,asm,func_global_asm_807035C4,652,yes
 us,asm,func_global_asm_806F1350,40,yes
 us,asm,func_global_asm_806CF0D0,104,yes
 us,asm,func_global_asm_80658CCC,224,yes
@@ -2420,7 +2420,7 @@ us,asm,func_global_asm_8062B220,420,no
 us,asm,func_global_asm_806E0050,44,yes
 us,asm,func_global_asm_806F3DC8,68,yes
 us,asm,func_global_asm_80714B84,132,yes
-us,asm,func_global_asm_8062BF24,668,no
+us,asm,func_global_asm_8062BF24,668,yes
 us,asm,func_global_asm_806ECBD4,116,yes
 us,asm,func_global_asm_8060EDD0,136,yes
 us,asm,func_global_asm_80665F24,144,yes
@@ -2515,7 +2515,7 @@ us,asm,func_global_asm_806B1EE8,32,yes
 us,asm,func_global_asm_80624978,812,no
 us,asm,func_global_asm_806833DC,756,no
 us,asm,func_global_asm_8068452C,32,yes
-us,asm,func_global_asm_8062DBDC,1124,no
+us,asm,func_global_asm_8062DBDC,1124,yes
 us,asm,func_global_asm_80697184,160,yes
 us,asm,func_global_asm_806D205C,392,yes
 us,asm,alSeqpStop,64,yes
@@ -2673,7 +2673,7 @@ us,asm,func_global_asm_806FDB8C,912,yes
 us,asm,func_global_asm_806AE588,2176,no
 us,asm,func_global_asm_8068C12C,224,yes
 us,asm,func_global_asm_8068EB3C,440,yes
-us,asm,func_global_asm_80707980,2524,no
+us,asm,func_global_asm_80707980,2524,yes
 us,asm,func_global_asm_807311C4,216,yes
 us,asm,func_global_asm_805FB944,792,yes
 us,asm,func_global_asm_80714778,460,yes
@@ -2772,7 +2772,7 @@ us,asm,func_global_asm_80625A80,188,yes
 us,asm,func_global_asm_80667174,12,yes
 us,asm,func_global_asm_806D01AC,160,yes
 us,asm,func_global_asm_806CEC04,608,yes
-us,asm,func_global_asm_80655DD0,3528,no
+us,asm,func_global_asm_80655DD0,3528,yes
 us,asm,func_global_asm_806D8308,516,yes
 us,asm,func_global_asm_806A6004,144,yes
 us,asm,func_global_asm_80618D20,72,yes
@@ -2844,7 +2844,7 @@ us,asm,func_global_asm_805FE634,232,yes
 us,asm,func_global_asm_80699284,1604,no
 us,asm,func_global_asm_8068A1B8,20,yes
 us,asm,func_global_asm_8073CFB0,176,yes
-us,asm,func_global_asm_806FF75C,976,no
+us,asm,func_global_asm_806FF75C,976,yes
 us,asm,func_global_asm_8072A450,708,no
 us,asm,func_global_asm_806BE09C,1496,yes
 us,asm,func_global_asm_80625994,104,yes
@@ -2898,7 +2898,7 @@ us,asm,func_global_asm_806D1278,84,yes
 us,asm,func_global_asm_8069AFF0,32,yes
 us,asm,func_global_asm_807381D8,88,yes
 us,asm,func_global_asm_80632084,828,no
-us,asm,func_global_asm_80704B20,4084,no
+us,asm,func_global_asm_80704B20,4084,yes
 us,asm,alLink,52,yes
 us,asm,func_global_asm_80674080,208,yes
 us,asm,func_global_asm_80704484,1244,no
@@ -3058,7 +3058,7 @@ us,asm,func_global_asm_80690A28,136,yes
 us,asm,func_global_asm_8064E428,100,yes
 us,asm,func_global_asm_80652B04,196,yes
 us,asm,func_global_asm_80666AA0,12,yes
-us,asm,func_global_asm_80703AB0,584,no
+us,asm,func_global_asm_80703AB0,584,yes
 us,asm,func_global_asm_806EA600,40,yes
 us,asm,func_global_asm_806E0694,84,yes
 us,asm,func_global_asm_806970CC,184,yes
@@ -3187,12 +3187,12 @@ us,asm,func_global_asm_806F03C4,608,no
 us,asm,func_global_asm_8060A60C,40,yes
 us,asm,func_global_asm_806C5C20,972,yes
 us,asm,func_global_asm_806EBA04,112,yes
-us,asm,func_global_asm_8070835C,536,no
+us,asm,func_global_asm_8070835C,536,yes
 us,asm,func_global_asm_806CA2E4,604,yes
 us,asm,func_global_asm_806C13AC,368,yes
 us,asm,func_global_asm_80675478,304,yes
 us,asm,func_global_asm_806FFC04,680,no
-us,asm,func_global_asm_80627C5C,588,no
+us,asm,func_global_asm_80627C5C,588,yes
 us,asm,func_global_asm_806EB5C8,272,yes
 us,asm,func_global_asm_8067BCC8,32,yes
 us,asm,func_global_asm_80714A68,52,yes
@@ -3221,7 +3221,7 @@ us,asm,func_global_asm_8060A500,268,yes
 us,asm,func_global_asm_806392BC,1576,no
 us,asm,func_global_asm_805FD030,88,yes
 us,asm,func_global_asm_8067E510,396,yes
-us,asm,func_global_asm_80620F00,628,no
+us,asm,func_global_asm_80620F00,628,yes
 us,asm,func_global_asm_806EAB44,328,yes
 us,asm,func_global_asm_806B7EA0,1348,no
 us,asm,func_global_asm_8071827C,260,yes
@@ -3271,7 +3271,7 @@ us,asm,func_global_asm_8062A348,168,yes
 us,asm,func_global_asm_806A734C,32,yes
 us,asm,func_global_asm_806EF830,276,yes
 us,asm,func_global_asm_806E63B8,280,yes
-us,asm,func_global_asm_8068DC54,2080,no
+us,asm,func_global_asm_8068DC54,2080,yes
 us,asm,func_global_asm_8066EC6C,484,no
 us,asm,func_global_asm_80665E48,76,yes
 us,asm,func_global_asm_80647D7C,644,yes
@@ -3343,7 +3343,7 @@ us,asm,func_global_asm_806DF5A0,208,yes
 us,asm,func_global_asm_806D24E4,232,yes
 us,asm,func_global_asm_8065054C,164,yes
 us,asm,func_global_asm_8073239C,132,yes
-us,asm,func_global_asm_80709BC4,1628,no
+us,asm,func_global_asm_80709BC4,1628,yes
 us,asm,func_global_asm_80716F10,164,yes
 us,asm,func_global_asm_8066A584,200,yes
 us,asm,func_global_asm_8067641C,188,yes
@@ -3604,7 +3604,7 @@ us,asm,func_global_asm_806EE2B8,412,yes
 version,section,function,length,matching
 us,.menu,func_menu_8002FE08,180,yes
 us,.menu,func_menu_8002FB88,148,yes
-us,.menu,func_menu_800297B8,756,no
+us,.menu,func_menu_800297B8,756,yes
 us,.menu,func_menu_80025AF0,116,yes
 us,.menu,func_menu_80030A90,388,yes
 us,.menu,func_menu_80028EA8,468,yes
@@ -3789,7 +3789,7 @@ us,.race,func_race_8002ED04,208,yes
 us,.race,func_race_80024000,1588,no
 us,.race,func_race_8002BBD0,92,yes
 us,.race,func_race_8002BCB0,36,yes
-us,.race,func_race_8002C76C,860,no
+us,.race,func_race_8002C76C,860,yes
 us,.race,func_race_8002DE78,192,yes
 us,.race,func_race_8002D2C0,120,yes
 us,.race,func_race_8002E1C8,256,yes
@@ -3887,11 +3887,11 @@ us,.race,func_race_8002F90C,68,yes
 us,.race,func_race_8002A080,44,yes
 us,.race,func_race_800280E8,496,yes
 us,.race,func_race_80026098,328,yes
-us,.race,func_race_8002CBEC,1028,no
+us,.race,func_race_8002CBEC,1028,yes
 version,section,function,length,matching
 us,.bonus,func_bonus_800261B8,808,yes
 us,.bonus,func_bonus_80024E38,1116,yes
-us,.bonus,func_bonus_80029B9C,696,no
+us,.bonus,func_bonus_80029B9C,696,yes
 us,.bonus,func_bonus_800240F0,104,yes
 us,.bonus,func_bonus_8002BF98,2388,no
 us,.bonus,func_bonus_80026940,944,yes
@@ -3905,7 +3905,7 @@ us,.bonus,func_bonus_80026690,688,yes
 us,.bonus,func_bonus_8002A398,1804,no
 us,.bonus,func_bonus_80026CF0,1220,yes
 us,.bonus,func_bonus_800253E4,156,yes
-us,.bonus,func_bonus_8002CC08,1032,no
+us,.bonus,func_bonus_8002CC08,1024,yes
 us,.bonus,func_bonus_80028E3C,1320,no
 us,.bonus,func_bonus_800265C0,200,yes
 us,.bonus,func_bonus_8002AED8,2632,no

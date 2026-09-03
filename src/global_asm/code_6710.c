@@ -1266,7 +1266,47 @@ void func_global_asm_8060956C(f32 arg0, f32 arg1, f32 arg2, s16 arg3, u8 arg4, f
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80609B80.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_8060A1B0.s")
+void func_global_asm_80737F40(ALSeqPlayer*);
+void func_global_asm_8060A398(s32 arg0);
+extern void *D_global_asm_8076BF38[];
+extern s32 D_global_asm_8076D200[];
+extern u8 D_global_asm_80770560[];
+extern f32 D_global_asm_80770568[];
+extern u8 D_global_asm_80770598[];
+extern ALCSeq D_global_asm_8076BF48[];
+
+void func_global_asm_8060A1B0(s32 arg0, u8 arg1, f32 arg2) {
+    u32 i;
+    u8* temp_s0;
+    s32 temp_a0;
+    s32 temp_a1;
+    
+    i = 0;
+    alSeqpStop(D_global_asm_8076BF20[arg0]);
+    while (func_global_asm_80737E30(D_global_asm_8076BF20[arg0]) && i < 2000000) i++;
+    if (i >= 2000000) {
+        alSeqpStop(D_global_asm_8076BF20[arg0]);
+        while (func_global_asm_80737E30(D_global_asm_8076BF20[arg0]) && i < 4000000) i++;
+    }
+    D_global_asm_80770598[arg0] = 0;
+    D_global_asm_80770568[arg0] = arg2;
+    D_global_asm_80770560[arg0] = arg1;
+    temp_s0 = malloc(0x8000);
+    temp_a0 = gOverlayTable[11].rom_code_start + D_global_asm_8076D200[arg1];
+    temp_a1 = D_global_asm_8076D200[arg1 + 1] - D_global_asm_8076D200[arg1];
+    if (temp_a1 & 1) {
+        temp_a1++;
+    }
+    func_global_asm_8060B140(
+        temp_a0,
+        D_global_asm_8076BF38[arg0], &temp_a1, 0x80U, 0U, 1U, temp_s0);
+    free(temp_s0);
+    n_alCSeqNew(&D_global_asm_8076BF48[arg0], D_global_asm_8076BF38[arg0]);
+    alSeqpSetSeq(D_global_asm_8076BF20[arg0], &D_global_asm_8076BF48[arg0]);
+    func_global_asm_80737F40(D_global_asm_8076BF20[arg0]);
+    func_global_asm_8060A398(arg0);
+    func_global_asm_80737E50((ALCSPlayer* ) D_global_asm_8076BF20[arg0]);
+}
 
 extern s16 D_global_asm_807454F0[];
 extern s8 D_global_asm_8074583C;
