@@ -1072,7 +1072,41 @@ void *func_global_asm_806FACE8(u32 arg0) {
     return sprite;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806FAFE4.s")
+void func_global_asm_806FAFE4(void) {
+    s32 i;
+    GlobalASMStruct71 **var_a2 = &D_global_asm_80754284;
+
+    while (*var_a2 != NULL) {
+        var_a2 = &(*var_a2)->unk4;
+    }
+
+    *var_a2 = malloc(8);
+    func_global_asm_80611690(*var_a2); // memset
+    if (((D_global_asm_80754280->hud_item[0].hud_state == 1) || (D_global_asm_80754280->hud_item[0].hud_state == 2)) && (D_global_asm_80754280->hud_item[0].freeze_timer != 0)) {
+        (*var_a2)->unk0 |= 1;
+    }
+    if (((D_global_asm_80754280->hud_item[1].hud_state == 1) || (D_global_asm_80754280->hud_item[1].hud_state == 2)) && (D_global_asm_80754280->hud_item[1].freeze_timer != 0)) {
+        (*var_a2)->unk0 |= 2;
+    }
+    if (((D_global_asm_80754280->hud_item[2].hud_state == 1) || (D_global_asm_80754280->hud_item[2].hud_state == 2)) && (D_global_asm_80754280->hud_item[2].freeze_timer != 0)) {
+        (*var_a2)->unk0 |= 4;
+    }
+
+    for (i = 3; i < 0xF; i += 4) {
+        if (((D_global_asm_80754280->hud_item[i].hud_state == 1) || (D_global_asm_80754280->hud_item[i].hud_state == 2)) && (D_global_asm_80754280->hud_item[i].freeze_timer != 0)) {
+            (*var_a2)->unk0 |= 1 << i;
+        }
+        if (((D_global_asm_80754280->hud_item[i+1].hud_state == 1) || (D_global_asm_80754280->hud_item[i+1].hud_state == 2)) && (D_global_asm_80754280->hud_item[i+1].freeze_timer != 0)) {
+            (*var_a2)->unk0 |= 1 << (i + 1);
+        }
+        if (((D_global_asm_80754280->hud_item[i+2].hud_state == 1) || (D_global_asm_80754280->hud_item[i+2].hud_state == 2)) && (D_global_asm_80754280->hud_item[i+2].freeze_timer != 0)) {
+            (*var_a2)->unk0 |= 1 << (i + 2);
+        }
+        if (((D_global_asm_80754280->hud_item[i+3].hud_state == 1) || (D_global_asm_80754280->hud_item[i+3].hud_state == 2)) && (D_global_asm_80754280->hud_item[i+3].freeze_timer != 0)) {
+            (*var_a2)->unk0 |= 1 << (i + 3);
+        }
+    }
+}
 
 void func_global_asm_806FB218(void) {
     s32 i;
