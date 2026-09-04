@@ -865,7 +865,68 @@ Gfx *func_global_asm_806FA504(s32 arg0, Struct806FA504_arg1 *arg1, s32 arg2, Gfx
     return dl;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806FA5A4.s")
+Gfx *func_global_asm_806FA5A4(s32 HUDItemIndex, Gfx *dl) {
+    GlobalASMStruct71 *counter;
+    s32 var_s2;
+    s32 var_s1;
+    s32 var_s3;
+
+    counter = D_global_asm_80754280->hud_item[HUDItemIndex].counter_pointer;
+    var_s2 = 0;
+    var_s3 = 0;
+    var_s1 = 0;
+    if (D_global_asm_80754280->hud_item[HUDItemIndex].counter_timer != 0) {
+        D_global_asm_80754280->hud_item[HUDItemIndex].counter_timer--;
+        return dl;
+    }
+    if (counter == NULL) {
+        switch (HUDItemIndex) {
+            case 8:
+                func_global_asm_806F9B64(HUDItemIndex);
+                // fake match
+                if (1) {
+                }
+                return dl;
+            case 10:
+            case 12:
+                func_global_asm_806F9CD0(HUDItemIndex);
+                return dl;
+            default:
+                func_global_asm_806F9848(HUDItemIndex);
+                return dl;
+        }
+    }
+    while (counter) {
+        var_s3++;
+        if (counter->unkC != 0) {
+            counter->unkC--;
+        } else {
+            if (counter->unk10 < 0x400) {
+                counter->unk10 = counter->unk10 + 102.4f;
+            } else {
+                var_s2++;
+            }
+            if (counter->unk10 > 0x400) {
+                counter->unk10 = 0x400;
+            }
+            dl = func_global_asm_806FA504(HUDItemIndex, counter, var_s1, dl);
+        }
+        if (counter->unk0 == 1) {
+            var_s1++;
+        }
+        counter = counter->unk18;
+    }
+
+    if (var_s2 == var_s3) {
+        if (((HUDItemIndex * 0x30) == 0x180) || ((HUDItemIndex * 0x30) == 0x1B0)) {
+            D_global_asm_80754280->hud_item[HUDItemIndex].counter_timer = 0x5A;
+        } else {
+            D_global_asm_80754280->hud_item[HUDItemIndex].counter_timer = 0x1E;
+        }
+        D_global_asm_80754280->hud_item[HUDItemIndex].hud_state = 2;
+    }
+    return dl;
+}
 
 // TODO: This matches but is ugly, can we minify it somehow
 // Ternary doesn't work
