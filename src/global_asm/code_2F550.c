@@ -1905,7 +1905,90 @@ void func_global_asm_8062F538(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062F640.s")
+s32 func_global_asm_8062F640(f32 arg0[3][3], f32 arg1[3][3], s32 arg2) {
+    s32 rowA;
+    s32 rowB;
+    s32 pivot2;
+    s32 pivot1;
+    s32 i;
+    f32 absA;
+    f32 absB;
+    f32 inv;
+    f32 factor;
+
+    if (arg2 == 0) {
+        rowA = 1;
+        rowB = 2;
+    } else {
+        inv = 1.0 / arg0[pivot1][1];
+        if (arg2 == 1) {
+            rowA = 0;
+            rowB = 2;
+        } else {
+            rowA = 0;
+            rowB = 1;
+        }
+    }
+    pivot1 = rowB;
+    pivot2 = rowA;
+    absA = arg0[rowA][1];
+    if (absA < 0.0f) {
+        absA = -absA;
+    }
+    absB = arg0[rowB][1];
+    if (absB < 0.0f) {
+        absB = -absB;
+    }
+    if (absB < absA) {
+        pivot1 = rowA;
+    } else {
+        pivot1 = rowB;
+    }
+    if (pivot1 == rowA) {
+        pivot2 = rowB;
+    } else {
+        pivot2 = rowA;
+    }
+    if ((arg0[pivot1][1] < 1.0E-8) && (-1.0E-8 < arg0[pivot1][1])) {
+        return 0;
+    }
+    inv = 1.0 / arg0[pivot1][1];
+    arg0[pivot1][1] = 1.0f;
+    arg0[pivot1][2] *= inv;
+    arg1[pivot1][pivot1] = inv;
+    arg1[pivot1][arg2] *= inv;
+    for (i = 0; i < 3; i++) {
+        if (i != pivot1) {
+            factor = -arg0[i][1];
+            arg0[i][1] = 0.0f;
+            arg0[i][2] += factor * arg0[pivot1][2];
+            arg1[i][pivot1] = arg1[pivot1][pivot1] * factor;
+            arg1[i][arg2] += factor * arg1[pivot1][arg2];
+        }
+    }
+
+    if ((arg0[pivot2][2] < 1.0E-8) && (-1.0E-8 < arg0[pivot2][2])) {
+        return FALSE;
+    }
+
+    inv = 1.0 / arg0[pivot2][2];
+    arg0[pivot2][2] = 1.0f;
+    arg1[pivot2][pivot2] = inv;
+    arg1[pivot2][arg2] *= inv;
+    arg1[pivot2][pivot1] *= inv;
+    for (i = 0; i < 3; i++) {
+        if (i != pivot2) {
+            factor = -arg0[i][2];
+            arg0[i][2] = 0.0f;
+            arg1[i][arg2] += factor * arg1[pivot2][arg2];
+            arg1[i][pivot1] += factor * arg1[pivot2][pivot1];
+            arg1[i][pivot2] += factor * arg1[pivot2][pivot2];
+        }
+    }
+
+    func_global_asm_8062F538(arg1, arg2, pivot1, pivot2);
+    return TRUE;
+}
 
 // Doable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062F998.s")
