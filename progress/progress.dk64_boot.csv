@@ -148,7 +148,7 @@ us,boot,__osPfsRWInode,724,yes
 us,boot,func_dk64_boot_80003120,192,no
 us,boot,osViSetSpecialFeatures,440,yes
 us,boot,__f_to_ll,28,yes
-us,boot,vsprintf,4884,no
+us,boot,vsprintf,4872,yes
 us,boot,guAlignF,448,yes
 us,boot,__osDequeueThread,64,yes
 us,boot,send_mesg,232,yes
