@@ -382,7 +382,7 @@ segments:
       - [0x21332B0, c, done/triggers]
       - [0x2133A90, c, code_133A90]
       - [0x2135D30, c, done/code_135D30]
-      - [0x2136820, c, code_136820]
+      - [0x2136820, c, done/code_136820]
       - [0x2137120, c, audio/heap]
       - [0x21371D0, c, audio/bnkf]
       - [0x2137630, c, audio/code_137630]
@@ -449,7 +449,7 @@ segments:
       - [0x215A390, .data, code_1295B0]
       - [0x215A4A0, .data, done/triggers]
       - [0x215A720, .data, done/code_135D30]
-      - [0x215AE30, .data, code_136820]
+      - [0x215AE30, .data, done/code_136820]
       - [0x215B0C0, .data, audio/n_sndplayer]
       - [0x215B0E0, data, data_15B0E0] # TODO: Audio
       - [0x215B190, .data, audio/n_env]
@@ -551,7 +551,7 @@ segments:
       - [0x2163880, rodata] # code_1295B0, code12E800?
       - [0x2164880, rodata] # code_12E800
       - [0x2164C50, .rodata, code_133A90]
-      - [0x2164CF0, .rodata, code_136820]
+      - [0x2164CF0, .rodata, done/code_136820]
       - [0x2164E90, .rodata, audio/code_137630]
       - [0x2164EA0, .rodata, audio/n_csplayer]
       - [0x2165150, .rodata, audio/n_sndplayer]
