@@ -1,7 +1,7 @@
 #include "common.h"
 
 typedef struct PathPoint {
-    u8 pad0[2];
+    s16 unk0;
     s16 x;
     s16 y;
     s16 z;
@@ -234,7 +234,26 @@ void func_global_asm_80724154(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 *arg4,
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_127B00/func_global_asm_80724308.s")
+f32 func_global_asm_80724308(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, f32 arg5) {
+    u8 temp[4];
+    PathUnk *path;
+    f32 x;
+    f32 y;
+    f32 z;
+
+    path = D_global_asm_807FDB90[arg0];
+    if (arg4 >= path->unk4) {
+        arg4 = path->unk4 - 1;
+    }
+    temp[0] = MAX(0, arg4 - 1);
+    temp[1] = arg4;
+    temp[2] = ((arg4 + 1) >= path->unk4) ? (path->unk4 - 1) : (arg4 + 1);
+    temp[3] = ((arg4 + 2) >= path->unk4) ? (path->unk4 - 1) : (arg4 + 2);
+    x = func_global_asm_80627A00(arg5, path->unk0[temp[0]].x, path->unk0[temp[1]].x, path->unk0[temp[2]].x, path->unk0[temp[3]].x);
+    y = func_global_asm_80627A00(arg5, path->unk0[temp[0]].unk0, path->unk0[temp[1]].unk0, path->unk0[temp[2]].unk0, path->unk0[temp[3]].unk0);
+    z = func_global_asm_80627A00(arg5, path->unk0[temp[0]].z, path->unk0[temp[1]].z, path->unk0[temp[2]].z, path->unk0[temp[3]].z);
+    return sqrtf((SQ(arg1 - x) + SQ(arg2 - y)) + SQ(arg3 - z));
+}
 
 s16 func_global_asm_807245D8(s32 arg0) {
     return D_global_asm_807FDB90[arg0]->unk4;

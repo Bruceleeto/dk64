@@ -442,7 +442,7 @@ us,asm,func_global_asm_8061CB80,24,yes
 us,asm,func_global_asm_8061324C,268,no
 us,asm,func_global_asm_80724154,436,yes
 us,asm,func_global_asm_8061C2D8,24,yes
-us,asm,func_global_asm_80724308,720,no
+us,asm,func_global_asm_80724308,720,yes
 us,asm,func_global_asm_8060AA04,84,yes
 us,asm,func_global_asm_8061B5C4,76,yes
 us,asm,func_global_asm_806BC080,100,yes

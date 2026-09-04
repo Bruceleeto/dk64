@@ -1090,6 +1090,7 @@ void func_global_asm_8060866C(Actor *arg0, s16 arg1, u8 arg2, f32 arg3, u8 arg4,
     func_global_asm_8060956C(arg0->x_position, arg0->y_position, arg0->z_position, arg1, arg2, arg3, arg4, arg5);
 }
 
+// https://decomp.me/scratch/JkiWe
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/playSoundAtPosition.s")
 
 void func_global_asm_807375E0(N_ALVoice *, u8);
