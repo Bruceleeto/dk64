@@ -3223,7 +3223,7 @@ us,asm,func_global_asm_805FD030,88,yes
 us,asm,func_global_asm_8067E510,396,yes
 us,asm,func_global_asm_80620F00,628,yes
 us,asm,func_global_asm_806EAB44,328,yes
-us,asm,func_global_asm_806B7EA0,1348,no
+us,asm,func_global_asm_806B7EA0,1348,yes
 us,asm,func_global_asm_8071827C,260,yes
 us,asm,func_global_asm_80600044,60,yes
 us,asm,func_global_asm_8067AA58,96,yes
