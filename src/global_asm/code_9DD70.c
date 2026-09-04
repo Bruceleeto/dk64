@@ -27,10 +27,6 @@ void func_global_asm_80699128(Gfx *dl, Struct80699128_arg1 *arg1) {
     func_global_asm_80614B34(func_global_asm_8065D008(dl, arg1->unk128, 1), arg1);
 }
 
-// doable, matrix nonsense, close
-// https://decomp.me/scratch/NUaRm
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_9DD70/func_global_asm_80699284.s")
-
 u16 *func_global_asm_806FFF88();
 
 typedef struct {
@@ -40,22 +36,16 @@ typedef struct {
     u16 unk10;
 } AAD_80699284;
 
-/*
 void func_global_asm_80699284(void) {
     AAD_80699284 *aaD;
-    f32 temp_f0_2;
-    f32 var_f0;
     s16 spEA;
     s16 spE8;
     f32 spA8[4][4];
     f32 sp68[4][4];
     s16 sp66;
-    u8 sp5F;
-    f64 temp_f0;
-    f64 var_f2;
     s32 temp_v0;
-    s32 var_v1;
-    s32 var_v1_2;
+    u8 sp5F;
+    f32 var_f0;
 
     aaD = gCurrentActorPointer->additional_actor_data;
     sp5F = 0;
@@ -76,20 +66,7 @@ void func_global_asm_80699284(void) {
         func_global_asm_80605314(gCurrentActorPointer, 0);
     }
     temp_v0 = sp66 - 0x1E;
-    if (temp_v0 < 0) {
-        var_v1 = 0;
-    } else {
-        var_v1 = temp_v0;
-    }
-    if (((var_v1 / 60.0f) * 5.0) > 1.0) {
-        var_f0 = 1.0;
-    } else {
-        var_v1_2 = temp_v0;
-        if (temp_v0 < 0) {
-            var_v1_2 = 0;
-        }
-        var_f0 = (var_v1_2 / 60.0f) * 5.0;
-    }
+    var_f0 = MIN(1.0, (MAX(0, temp_v0) / 60.0f) * 5.0);
     if ((var_f0 < 1.0) && (gCurrentActorPointer->unk58 != ACTOR_UNKNOWN_217)) {
         func_global_asm_807002AC(aaD->unk4, &aaD->unk8[D_global_asm_807444FC], var_f0);
         func_global_asm_80688320(gCurrentActorPointer, 0, 0, aaD->unk8[D_global_asm_807444FC]);
@@ -100,6 +77,9 @@ void func_global_asm_80699284(void) {
                 changeCollectableCount(0xC, extra_player_info_pointer->unk1A4, 1);
                 playSong(MUSIC_46_FAIRY_TICK, 1.0f);
             } else if (extra_player_info_pointer->unk1EC == 2) {
+                // fake match
+                if (1) {
+                }
                 playSound(0x98, 0x7FFF, 63.0f, 1.0f, 0, 0x80);
             }
             gCurrentActorPointer->control_state_progress++;
@@ -109,21 +89,15 @@ void func_global_asm_80699284(void) {
         }
     }
     func_global_asm_80699070(&spE8, &spEA, character_change_array->look_at_eye_x, character_change_array->look_at_eye_y, character_change_array->look_at_eye_z, character_change_array->look_at_at_x, character_change_array->look_at_at_y, character_change_array->look_at_at_z);
-    temp_f0 = sp66;
-    if (temp_f0 > 30.0) {
-        var_f2 = 30.0;
-    } else {
-        var_f2 = temp_f0;
-    }
+    var_f0 = MIN(30.0, sp66) / 30.0;
     gCurrentActorPointer->y_rotation = spEA;
-    temp_f0_2 = var_f2 / 30.0;
-    gCurrentActorPointer->z_rotation = spE8 - (2048.0f + (-2048.0f * temp_f0_2));
+    gCurrentActorPointer->z_rotation = spE8 - (2048.0f + (-2048.0f * var_f0));
     guRotateF(spA8, (spE8 / 4095.0) * 360.0, 1.0f, 0.0f, 0.0f);
     guRotateF(sp68, (spEA / 4095.0) * 360.0, 0.0f, 1.0f, 0.0f);
     guMtxCatF(spA8, sp68, spA8);
     guTranslateF(sp68, character_change_array->look_at_eye_x, character_change_array->look_at_eye_y, character_change_array->look_at_eye_z);
     guMtxCatF(spA8, sp68, spA8);
-    guMtxXFMF(spA8, 0.0f, 0.0f, -30.0f * temp_f0_2, &gCurrentActorPointer->x_position, &gCurrentActorPointer->y_position, &gCurrentActorPointer->z_position);
+    guMtxXFMF(spA8, 0.0f, 0.0f, -30.0f * var_f0, &gCurrentActorPointer->x_position, &gCurrentActorPointer->y_position, &gCurrentActorPointer->z_position);
     if (aaD->unk10 != 0) {
         aaD->unk10--;
     } else {
@@ -153,7 +127,6 @@ void func_global_asm_80699284(void) {
     renderActor(gCurrentActorPointer, 1);
     addActorToTextOverlayRenderArray(func_global_asm_80699128, gCurrentActorPointer, 3);
 }
-*/
 
 void func_global_asm_806998C8(void) {
     func_global_asm_80699284();

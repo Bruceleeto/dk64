@@ -551,7 +551,7 @@ void func_menu_80026874(MenuStruct1 *arg0, CharacterProgress *arg1) {
 extern s16 D_menu_800334E4[];
 
 // Jumptable, very close
-// https://decomp.me/scratch/ssEq8
+// https://decomp.me/scratch/GSBjO
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80026DAC.s")
 
 /*
@@ -562,8 +562,7 @@ void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
     s32 sp28;
     s32 sp24;
     s32 var_v0;
-    s32 temp;
-    s32 temp2;
+    s32 var_v0_2;
 
     switch (arg0->unkE) {
         case 0:
@@ -612,10 +611,11 @@ void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
                             var_v0 = 4;
                         }
                         if ((var_v0 >= 0) && ((u8*)arg1)[var_v0] & 1) {
-                            // Problem is here
-                            temp = func_global_asm_806F8AD4(sp24, 0);
-                            temp2 = func_global_asm_806F8EDC(sp24, 0);
-                            if (temp < temp2) {
+                            var_v0_2 = func_global_asm_806F8AD4(sp24, 0);
+                            var_v0 = func_global_asm_806F8EDC(sp24, 0);
+                            // FAKE
+                            if (var_v0_2);
+                            if (var_v0 > var_v0_2) {
                                 loadText(gCurrentActorPointer, sp2C, sp28);
                                 changeCollectableCount(sp24, 0, 999);
                                 arg0->unkE = 0;
@@ -628,13 +628,16 @@ void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
                 playCutscene(NULL, cutsceneIndex, 1);
             }
             break;
-        case 3:
         case 4:
             if (func_global_asm_80629148()) {
                 func_global_asm_80629174();
-                func_global_asm_805FF898();
-                arg0->unkE = 0xA;
+            } else {
+                break;
             }
+        // fallthrough
+        case 3:
+            func_global_asm_805FF898();
+            arg0->unkE = 0xA;
             break;
     }
 }
