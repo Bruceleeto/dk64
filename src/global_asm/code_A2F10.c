@@ -522,23 +522,19 @@ Gfx *func_global_asm_8069FA40(Gfx *dl, Actor *arg1) {
     return printStyledText(dl, style, center * -2, 0, sp68, 0);
 }
 
-// close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A2F10/func_global_asm_8069FDA0.s")
-
-/*
 void func_global_asm_8069FDA0(void) {
-    s16 sp22;
     f32 temp_f12;
+    s16 sp22;
     f64 temp_f2;
     s32 temp_v1;
 
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->unkEE = gCurrentActorPointer->unk160;
     }
-    temp_f2 = (u32)D_global_asm_80744478 * 0.5;
+    temp_f2 = (u32) D_global_asm_80744478 * 0.5;
     if (temp_f2 < gCurrentActorPointer->unk160) {
         gCurrentActorPointer->unk160 = gCurrentActorPointer->unk160 - temp_f2;
-        temp_f12 = gCurrentActorPointer->unk160 / gCurrentActorPointer->unkEE;
+        temp_f12 = gCurrentActorPointer->unk160 / (f32) gCurrentActorPointer->unkEE;
         gCurrentActorPointer->unkE0 = (temp_f12 * -8.0) + 12.0;
         gCurrentActorPointer->y_rotation = 255.0f * temp_f12;
         if ((gCurrentActorPointer->unk15F >= 0x14) && (gCurrentActorPointer->unk15F < 0x1E)) {
@@ -546,8 +542,8 @@ void func_global_asm_8069FDA0(void) {
         } else {
             addActorToTextOverlayRenderArray(func_global_asm_8069FA40, gCurrentActorPointer, 3);
         }
-        if ((gCurrentActorPointer->unk15F == 0) && (gCurrentActorPointer->unk160 == 3)) {
-            spawnActor(ACTOR_TEXT_OVERLAY, 0);
+        if ((gCurrentActorPointer->unk15F == 0) && ((s16) gCurrentActorPointer->unk160 == 3)) {
+            spawnActor(ACTOR_BOSS_KROOL_OVERLAY, 0);
             gLastSpawnedActor->unk160 = gCurrentActorPointer->unkEE;
             gLastSpawnedActor->unk15F = D_global_asm_80750AD4;
             gLastSpawnedActor->y_position = 80.0f;
@@ -555,8 +551,8 @@ void func_global_asm_8069FDA0(void) {
             playSound(D_global_asm_80750AD4 + 0x3F3, 0x7FFF, 63.0f, 1.0f, 0, 0);
             return;
         }
-        if ((gCurrentActorPointer->unk15F >= 0x1E) && (gCurrentActorPointer->unk15F < 0x25) && (gCurrentActorPointer->unk160 == 5)) {
-            spawnActor(ACTOR_TEXT_OVERLAY, 0);
+        if ((gCurrentActorPointer->unk15F >= 0x1E) && (gCurrentActorPointer->unk15F < 0x25) && ((s16) gCurrentActorPointer->unk160 == 5)) {
+            spawnActor(ACTOR_BOSS_KROOL_OVERLAY, 0);
             gLastSpawnedActor->unk160 = gCurrentActorPointer->unkEE;
             if (gCurrentActorPointer->unk15F == 0x23) {
                 gLastSpawnedActor->unk15F = 0x24;
@@ -572,9 +568,10 @@ void func_global_asm_8069FDA0(void) {
         temp_v1 = gCurrentActorPointer->unk15F & 0x3F;
         if ((gCurrentActorPointer->unk15F & 0xC0) && (temp_v1 != 0)) {
             sp22 = 0x3FC - temp_v1;
-            spawnActor(ACTOR_TEXT_OVERLAY, 0);
+            temp_v1 = 0x3F;
+            spawnActor(ACTOR_BOSS_KROOL_OVERLAY, 0);
             gLastSpawnedActor->unk160 = gCurrentActorPointer->unkEE;
-            gLastSpawnedActor->unk15F = ((gCurrentActorPointer->unk15F & 0xC0) + (gCurrentActorPointer->unk15F & 0x3F)) - 1;
+            gLastSpawnedActor->unk15F = ((gCurrentActorPointer->unk15F & 0xC0) + (gCurrentActorPointer->unk15F & temp_v1)) - 1;
             if (gCurrentActorPointer->unk15F & 0x80) {
                 sp22 += 2;
             }
@@ -585,7 +582,6 @@ void func_global_asm_8069FDA0(void) {
         deleteActor(gCurrentActorPointer);
     }
 }
-*/
 
 // TODO: Add to aaD union
 typedef struct {
