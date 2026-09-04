@@ -793,10 +793,63 @@ Gfx *func_global_asm_806F9D8C(s32 arg0, Struct806FA504_arg1 *arg1, Gfx *dl) {
     return dl;
 }
 
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806FA1A4.s")
+extern s16 D_global_asm_807505AE[];
+extern u16 D_global_asm_807FC992[][47];
+extern u8 D_global_asm_807FD7E4;
 
-Gfx *func_global_asm_806FA1A4(s32, void*, Gfx*);
+Gfx *func_global_asm_806FA1A4(s32 arg0, GS71_F32 *arg1, Gfx *dl) {
+    f32 scale;
+    s32 hudCount;
+    s32 savedUnk4;
+    f32 startX;
+    f32 initialRowSpacing;
+    s32 kongIndex;
+    GlobalASMStruct71 *counter;
+    s32 levelIndex;
+    s32 i;
+    s8 shouldDraw;
+
+    counter = arg1->unk14;
+    levelIndex = getLevelIndex(D_global_asm_8076A0AB, 1U);
+    kongIndex = func_global_asm_806C8DE0(0);
+    hudCount = D_global_asm_80754280->hud_item[arg0].hud_count;
+    savedUnk4 = counter->unk4;
+    startX = counter->unk0 * 4.0;
+    initialRowSpacing = counter->unk4 * 4.0;
+
+    startX -= 4.0 * (6.0 - ((1.0 - func_global_asm_80612794(arg1->unk10)) * arg1->unk4));
+    initialRowSpacing += 92.0;
+
+    for (i = 0; i < 5; i++) {
+        shouldDraw = 1;
+        if (i > 0) {
+            shouldDraw = isFlagSet(D_global_asm_807505AE[i], FLAG_TYPE_PERMANENT);
+        }
+        if (shouldDraw != 0) {
+            if (i == kongIndex) {
+                scale = 2.0f;
+                D_global_asm_80754280->hud_item[arg0].hud_count = (u16) hudCount;
+            } else {
+                scale = 1.5f;
+                D_global_asm_80754280->hud_item[arg0].hud_count = D_global_asm_807FC992[i][levelIndex];
+            }
+            dl = func_global_asm_806F9D8C(arg0, arg1, dl);
+            if (i != kongIndex) {
+                gDPSetPrimColor(dl++, 0, 0, 0, 0, 0, D_global_asm_807FD7E4 >> 1);
+            }
+            D_global_asm_807FD7A0[i] = startX - (10.0 * scale);
+            D_global_asm_807FD7B8[i] = initialRowSpacing - (30.0 * scale);
+            D_global_asm_807FD7D0[i] = scale * 1.15;
+            initialRowSpacing += 136.0;
+            counter->unk4 += 0x22;
+        }
+    }
+
+    D_global_asm_80754280->hud_item[arg0].hud_count = (u16) hudCount;
+    counter->unk4 = savedUnk4;
+    gSPMatrix(dl++, &D_2000180, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    return dl;
+}
 
 // TODO: Which struct is arg1?
 Gfx *func_global_asm_806FA504(s32 arg0, Struct806FA504_arg1 *arg1, s32 arg2, Gfx *dl) {
