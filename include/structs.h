@@ -1173,41 +1173,39 @@ typedef struct TempAAD {
 
 typedef struct struct806A57C0_2 Struct806A57C0_2;
 typedef struct struct806A57C0_3 Struct806A57C0_3;
-
 typedef struct struct806A57C0_3_sub10 {
-    s16 unk0;
-    s16 unk2;
+    u16 unk0;
+    u8 unk2;
+    u8 unk3;
     void *unk4;
     Mtx unk8[2];
     f32 unk88;
 } struct806A57C0_3_sub10;
-
 struct struct806A57C0_3 {
     s16 unk0;
-    u8 unk2; // Used
+    u8 unk2;
     u8 unk3;
-    f32 unk4; // Used
-    f32 unk8; // Used
+    f32 unk4;
+    f32 unk8;
     s32 unkC;
     struct806A57C0_3_sub10 unk10;
-    Struct806A57C0_3 *unkA0; // Used
+    Struct806A57C0_3 *unkA0;
+    s32 padA4;
 };
-
 struct struct806A57C0_2 {
-    u8 unk0; // Used
+    u8 unk0;
     u8 unk1;
     u8 unk2;
     u8 unk3;
     s32 unk4;
     s32 unk8;
     Struct806A57C0_3 *unkC;
-    u16 unk10; // Used
+    u16 unk10;
     u16 unk12;
-    s32 unk14;
+    f32 unk14;
     f32 unk18;
-    Struct806A57C0_2 *next; // 0x1C
+    Struct806A57C0_2 *next;
 };
-
 typedef struct {
     u16 unk0; // Used
     s16 unk2;
@@ -3900,5 +3898,82 @@ typedef struct {
     unsigned char initials[3];
     unsigned char pad;
 } Struct80757044;
+
+typedef struct Struct8070E548 Struct8070E548;
+typedef struct Struct8070E34C Struct8070E34C;
+struct Struct8070E34C {
+    s16 unk0;
+    u8 unk2[0x10 - 0x2];
+    u16 unk10;
+    u8 unk12;
+    u8 unk13[0xA0 - 0x13];
+    Struct8070E34C *unkA0;
+    s32 unkA4;
+};
+typedef struct {
+    u16 unk0;
+    u8 unk2;
+    u8 unk3;
+} Struct8070E548_unk4_unk8_unk4;
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    Struct8070E548_unk4_unk8_unk4 *unk4;
+} Struct8070E548_unk4_unk8;
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    s32 unk4;
+    Struct8070E548_unk4_unk8 *unk8;
+    f32 unkC; // f32?
+} Struct8070E548_unk4;
+
+struct Struct8070E548 {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    Struct8070E548_unk4 *unk4;
+    s32 unk8;
+    Struct8070E34C *unkC;
+    u16 unk10; // f32?
+    s16 unk12;
+    f32 unk14;
+    f32 unk18;
+    Struct8070E548 *unk1C; // Next
+};
+
+typedef struct {
+    u8 unk0;
+    s32 unk4;
+    u16 unk8;
+    Struct8070E548 *unkC;
+} AAD_global_asm_8070E548;
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    Struct8070E548_unk4 *unk4;
+} Struct8070DDDC_unk4;
+
+typedef struct {
+    u16 unk0;
+    u8 unk2;
+    u8 unk3;
+    Struct8070DDDC_unk4 *unk4;
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+    u8 unkB;
+    s32 unkC;
+} Struct8070DDDC;
+
 
 #endif

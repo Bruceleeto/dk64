@@ -975,7 +975,7 @@ us,asm,func_global_asm_806D2330,72,yes
 us,asm,func_global_asm_806F0238,68,yes
 us,asm,func_global_asm_806F7FD0,52,yes
 us,asm,getPointerTableFile,812,yes
-us,asm,func_global_asm_8070E34C,508,no
+us,asm,func_global_asm_8070E34C,508,yes
 us,asm,func_global_asm_8066BECC,64,yes
 us,asm,func_global_asm_80604D70,724,no
 us,asm,func_global_asm_8066F06C,396,yes
@@ -3158,7 +3158,7 @@ us,asm,func_global_asm_8071ABDC,852,no
 us,asm,func_global_asm_8061EA78,140,yes
 us,asm,func_global_asm_8066635C,156,yes
 us,asm,func_global_asm_8062FF10,1008,no
-us,asm,func_global_asm_8070DED4,984,no
+us,asm,func_global_asm_8070DED4,984,yes
 us,asm,func_global_asm_806524A0,244,yes
 us,asm,func_global_asm_80737F40,152,yes
 us,asm,func_global_asm_806E6318,80,yes

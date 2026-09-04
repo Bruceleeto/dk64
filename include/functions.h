@@ -421,7 +421,7 @@ void func_global_asm_80610B84(s32 arg0, s32 arg1, u32 arg2);
 // TODO: func_global_asm_80610C74 has no documented signature
 // TODO: func_global_asm_80610DCC has no documented signature
 // TODO: func_global_asm_80610E84 has no documented signature
-void *malloc(s32 size);
+void *malloc(u32 size);
 u8 func_global_asm_80611154(void);
 void func_global_asm_80611160(void);
 s32 func_global_asm_8061116C(void);
@@ -3408,7 +3408,7 @@ void func_global_asm_8070DA74(Actor *arg0);
 s32 func_global_asm_8070DDDC(u16 arg0, s32 arg1);
 // TODO: func_global_asm_8070DED4 has no documented signature
 // TODO: func_global_asm_8070E2AC has no documented signature but has been matched
-void func_global_asm_8070E34C(void *arg0, void *arg1, s32 arg2);
+void func_global_asm_8070E34C(AAD_global_asm_8070E548 *arg0, Struct8070E548_unk4 *arg1, Struct8070DDDC *arg2);
 void func_global_asm_8070E548(Actor *arg0, u16 arg1, u8 arg2);
 u8 *getTextString(s32 fileIndex, s32 stringIndex, s32 arg2);
 void func_global_asm_8070E808(Actor *arg0, Actor *arg1);

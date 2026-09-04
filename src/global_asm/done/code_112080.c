@@ -468,79 +468,7 @@ void func_global_asm_8070DD44(void) {
     }
 }
 
-typedef struct Struct8070E548 Struct8070E548;
-typedef struct Struct8070E34C Struct8070E34C;
-struct Struct8070E34C {
-    s16 unk0;
-    u8 unk2[0x10 - 0x2];
-    u16 unk10;
-    u8 unk12;
-    u8 unk13[0xA0 - 0x13];
-    Struct8070E34C *unkA0;
-    s32 unkA4;
-};
-typedef struct {
-    u16 unk0;
-    u8 unk2;
-    u8 unk3;
-} Struct8070E548_unk4_unk8_unk4;
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    Struct8070E548_unk4_unk8_unk4 *unk4;
-} Struct8070E548_unk4_unk8;
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    s32 unk4;
-    Struct8070E548_unk4_unk8 *unk8;
-    f32 unkC; // f32?
-} Struct8070E548_unk4;
-
-struct Struct8070E548 {
-    s32 unk0;
-    Struct8070E548_unk4 *unk4;
-    s32 unk8;
-    s32 unkC;
-    u16 unk10; // f32?
-    s16 unk12;
-    s32 unk14;
-    s32 unk18;
-    Struct8070E548 *unk1C; // Next
-};
-
-typedef struct {
-    u8 unk0;
-    s32 unk4;
-    u16 unk8;
-    Struct8070E548 *unkC;
-} AAD_global_asm_8070E548;
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    Struct8070E548_unk4 *unk4;
-} Struct8070DDDC_unk4;
-
-typedef struct {
-    u16 unk0;
-    u8 unk2;
-    u8 unk3;
-    Struct8070DDDC_unk4 *unk4;
-    u8 unk8;
-    u8 unk9;
-    u8 unkA;
-    u8 unkB;
-    s32 unkC;
-} Struct8070DDDC;
-
+extern u8 *D_global_asm_80755390[];
 s32 func_global_asm_8070DDDC(u16 arg0, s32 arg1) {
     Struct8070DDDC *phi_v0_2;
     s32 sp20;
@@ -577,7 +505,107 @@ s32 func_global_asm_8070DDDC(u16 arg0, s32 arg1) {
     return phi_a0->unk4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_112080/func_global_asm_8070DED4.s")
+s16 func_global_asm_806FD7A8(s32, u8);
+extern char* D_global_asm_8074E780[];
+extern u16 D_global_asm_80750AC8;
+
+void func_global_asm_8070DED4(AAD_global_asm_806A4DDC* arg0, u8 *arg1, u16 arg2) {
+    s32 pad2;
+    Struct806A57C0_3** var_fp;
+    Struct806A57C0_3** var_s1;
+    Struct806A57C0_3* sp88;
+    u16 var_s5;
+    u16 var_s2;
+    s32 var_s6;
+    Struct806A57C0_2** var_s3;
+    s16 pad;
+    u8 sp79;
+    u8 sp6C[12];
+    u8* var_s0;
+    f32 var_f6; // 64
+    Struct806A57C0_3* var_a0;
+
+    var_s3 = &arg0->unkC;
+    sp88 = NULL;
+    var_s1 = &sp88;
+    var_s5 = 0;
+    var_s2 = 0;
+    sp79 = TRUE;
+    var_f6 = func_global_asm_806FD894(6);
+    while (*var_s3) {
+        var_s3 = &(*var_s3)->next;
+    }
+    *var_s3 = malloc(sizeof(Struct806A57C0_2));
+    func_global_asm_80611690(*var_s3);
+    (*var_s3)->unk0 = 1;
+    (*var_s3)->unk18 = var_f6;
+    var_fp = &(*var_s3)->unkC;
+    for (var_s6 = 0; var_s6 <= arg2; var_s6++) {
+        if ((var_s6 == arg2) || ((arg1[var_s6] == ' ') && (!sp79))) {
+            if (((*var_s3)->unk14 == 0.0f) || ((*var_s3)->unk14 + var_s2) < 124.80000305175781) {
+                sp79 = TRUE;
+                (*var_s3)->unk14 = (f32) ((*var_s3)->unk14 + var_s2);
+                var_s2 = 0;
+            } else {
+                sp79 = TRUE;
+                var_s2 = 0;
+                while ((sp88 != NULL) && (sp88->unk10.unk2 == ' ')) {
+                    var_a0 = sp88;
+                    sp88 = sp88->unkA0;
+                    func_global_asm_8061134C(var_a0);
+                }
+                if (sp88 != NULL) {
+                    var_s3 = &(*var_s3)->next;
+                    *var_s3 = malloc(sizeof(Struct806A57C0_2));
+                    func_global_asm_80611690(*var_s3);
+                    (*var_s3)->unk0 = 1;
+                    (*var_s3)->unk18 = var_f6;
+                    var_fp = &(*var_s3)->unkC;
+                    (*var_s3)->unk14 = 0.0f;
+                    var_a0 = sp88;
+                    while (var_a0 != NULL) {
+                        (*var_s3)->unk14 += (f32) var_a0->unk0;
+                        var_a0 = var_a0->unkA0;
+                    }
+                }
+            }
+            if (sp88 != NULL) {
+                *var_fp = sp88;
+                var_fp = var_s1;
+            }
+            sp88 = NULL;
+            var_s1 = &sp88;
+            if (var_s6 != arg2) {
+                var_s6--;
+            }
+        } else if ((arg1[var_s6] > 0) && (arg1[var_s6] < 0x10)) { // control character
+            var_s5 ^= (1 << arg1[var_s6]);
+        } else {
+            sp79 = FALSE;
+            switch (arg1[var_s6]) {
+                case '~':
+                    _sprintf(sp6C, "%s", D_global_asm_8074E780[gCurrentPlayer->unk58 - 2]);
+                    break;
+                case '@':
+                    _sprintf(sp6C, "%d", D_global_asm_80750AC8);
+                    break;
+                default:
+                    _sprintf(sp6C, "%c", arg1[var_s6]);
+                    break;
+            }
+            var_s0 = &sp6C;
+            while (*var_s0) {
+                *var_s1 = malloc(sizeof(Struct806A57C0_3));
+                func_global_asm_80611690(*var_s1);
+                (*var_s1)->unk0 = func_global_asm_806FD7A8(6, *var_s0);
+                (*var_s1)->unk10.unk0 = var_s5;
+                (*var_s1)->unk10.unk2 = *var_s0++;
+                var_s2 += (*var_s1)->unk0;
+                var_s1 = &(*var_s1)->unkA0;
+            }
+        }
+    }
+}
 
 extern u8 D_global_asm_807550C8;
 
@@ -622,7 +650,51 @@ void func_global_asm_8070E2AC(s32 arg0, Struct8070E2AC_arg1 *arg1, Struct8070E2A
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_112080/func_global_asm_8070E34C.s")
+void func_global_asm_8070E34C(AAD_global_asm_8070E548 *arg0, Struct8070E548_unk4 *arg1, Struct8070DDDC *arg2) {
+    Struct8070E548 *temp_v0_2;
+    Struct8070E34C **var_s0;
+    Struct8070E548_unk4_unk8 *temp_s4;
+    Struct8070E548 **var_s1;
+    Struct8070E548_unk4_unk8_unk4 *temp_s2;
+    s32 i;
+    s16 sp56;
+    s16 sp54;
+
+    var_s1 = &arg0->unkC;
+    temp_s4 = arg1->unk8;
+    while (*var_s1 != NULL) {
+        var_s1 = &(*var_s1)->unk1C;
+    }
+
+    *var_s1 = malloc(sizeof(Struct8070E548));
+    func_global_asm_80611690(*var_s1);
+    (*var_s1)->unk0 = 2;
+    var_s0 = &(*var_s1)->unkC;
+    for (i = 0; i < ((s32) temp_s4->unk0); i++, var_s0 = &(*var_s0)->unkA0) {
+        temp_s2 = &temp_s4->unk4[i];
+        func_global_asm_80714708(D_global_asm_80755390[temp_s2->unk0], &sp56, &sp54);
+        temp_v0_2 = *var_s1;
+        if (((f64) (temp_v0_2->unk14 + ((f32) sp56))) >= 124.80000305175781) {
+            var_s1 = &temp_v0_2->unk1C;
+            temp_v0_2 = *var_s1;
+            *var_s1 = malloc(sizeof(Struct8070E548));
+            func_global_asm_80611690(*var_s1);
+            (*var_s1)->unk0 = 2;
+            var_s0 = &(*var_s1)->unkC;
+        }
+        *var_s0 = malloc(sizeof(Struct8070E34C));
+        func_global_asm_80611690(*var_s0);
+        (*var_s0)->unk0 = sp56;
+        (*var_s0)->unk10 = temp_s2->unk0;
+        (*var_s0)->unk12 = temp_s2->unk2;
+        (*var_s1)->unk14 += (f32) (*var_s0)->unk0;
+        if (((f32) sp54) < (*var_s1)->unk18) {
+            (*var_s1)->unk18 = (*var_s1)->unk18;
+        } else {
+            (*var_s1)->unk18 = (f32) sp54;
+        }
+    }
+}
 
 void func_global_asm_8070E548(Actor *arg0, u16 arg1, u8 arg2) {
     Struct8070DDDC *temp_s2;
