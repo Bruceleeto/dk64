@@ -1870,7 +1870,7 @@ us,asm,func_global_asm_806CE7A0,392,yes
 us,asm,func_global_asm_8064F1C4,76,yes
 us,asm,playCutscene,740,no
 us,asm,func_global_asm_806B513C,416,yes
-us,asm,func_global_asm_807238D4,964,no
+us,asm,func_global_asm_807238D4,964,yes
 us,asm,func_global_asm_8060B968,104,yes
 us,asm,func_global_asm_807138CC,476,yes
 us,asm,func_global_asm_806F5FA0,72,yes

@@ -32,10 +32,12 @@ typedef struct PathFile {
 
 typedef struct {
     Actor *unk0;
-    u8 pad4[0x14 - 0x4];
+    PathUnk unk4;
+    f32 unkC;
+    s32 unk10;
     s8 unk14;
     s8 unk15;
-    s8 unk16;
+    u8 unk16;
     s8 unk17;
     s32 unk18;
     s32 unk1C;
@@ -155,7 +157,31 @@ void func_global_asm_80723428(s32 arg0) {
 // rodata
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_127B00/func_global_asm_80723484.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_127B00/func_global_asm_807238D4.s")
+f32 func_global_asm_80627A00(f64, f32, f32, f32, f32);
+void func_global_asm_807238D4(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+    u8 temp[4];
+    GlobalASMStruct00 *temp_a0;
+    PathUnk *sub;
+
+    if ((arg0 != -1) && (D_global_asm_807FDBF8[arg0] != NULL)) {
+        func_global_asm_80627B58(0.5f);
+        temp_a0 = D_global_asm_807FDBF8[arg0];
+        sub = &temp_a0->unk4;
+        if (temp_a0->unk16 == 0) {
+            temp[0] = ((temp_a0->unk10 - 1) < 0) ? 0 : temp_a0->unk10 - 1;
+            temp[2] = ((temp_a0->unk10 + 1) >= sub->unk4) ? sub->unk4 - 1 : temp_a0->unk10 + 1;
+            temp[3] = ((temp_a0->unk10 + 2) >= sub->unk4) ? sub->unk4 - 1 : temp_a0->unk10 + 2;
+        } else {
+            temp[0] = ((temp_a0->unk10 - 1) < 0) ? sub->unk4 - 1 : temp_a0->unk10 - 1;
+            temp[2] = ((temp_a0->unk10 + 1) >= sub->unk4) ? (temp_a0->unk10 + 1) % sub->unk4 : temp_a0->unk10 + 1;
+            temp[3] = ((temp_a0->unk10 + 2) >= sub->unk4) ? (temp_a0->unk10 + 2) % sub->unk4 : temp_a0->unk10 + 2;
+        }
+        temp[1] = (u8) temp_a0->unk10;
+        *arg1 = func_global_asm_80627A00((f64) temp_a0->unkC, sub->unk0[temp[0]].x, sub->unk0[temp[1]].x, sub->unk0[temp[2]].x, sub->unk0[temp[3]].x);
+        *arg2 = func_global_asm_80627A00((f64) temp_a0->unkC, sub->unk0[temp[0]].y, sub->unk0[temp[1]].y, sub->unk0[temp[2]].y, sub->unk0[temp[3]].y);
+        *arg3 = func_global_asm_80627A00((f64) temp_a0->unkC, sub->unk0[temp[0]].z, sub->unk0[temp[1]].z, sub->unk0[temp[2]].z, sub->unk0[temp[3]].z);
+    }
+}
 
 u8 func_global_asm_80723C98(s32 arg0) {
     if (arg0 == -1 || !D_global_asm_807FDBF8[arg0]) {
