@@ -43,7 +43,87 @@ void func_global_asm_806FB8B0(s32 arg0) {
 s8 func_global_asm_806FB914(s16, u8 *);
 
 // Jumptable, doable, string processing
+// Matches outside of rodata
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/func_global_asm_806FB914.s")
+
+typedef struct {
+    u8 unk0[57];
+} Struct806FB914_0;
+
+typedef struct {
+    u8 unk0[58];
+} Struct806FB914_1;
+
+typedef struct {
+    u8 unk0[48];
+} Struct806FB914_2;
+
+typedef struct {
+    u8 unk0[13];
+} Struct806FB914_3;
+
+extern Struct806FB914_0 D_global_asm_80754A64;
+extern Struct806FB914_2 D_global_asm_80754AA0;
+
+/*
+s8 func_global_asm_806FB914(s16 arg0, u8 *arg1) {
+    s8 ret;
+    Struct806FB914_0 spA4;
+    Struct806FB914_2 sp74;
+
+    ret = 0;
+    switch (arg0) {
+        case 0:
+            switch (*arg1) {
+                case 0x2E:
+                case 0x67:
+                case 0x70:
+                case 0x71:
+                case 0x80:
+                    ret = 2;
+                    break;
+                case 0x61:
+                case 0x79:
+                    ret = 1;
+                    break;
+            }
+            *arg1 -= 0x21;
+            break;
+        case 1:
+            spA4 = D_global_asm_80754A64;
+            *arg1 = _strchr(spA4.unk0, *arg1) - spA4.unk0;
+            break;
+        case 6:
+            sp74 = D_global_asm_80754AA0;
+            *arg1 = _strchr(sp74.unk0, *arg1) - sp74.unk0;
+            break;
+        case 2:
+        {
+            const char sp38[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ.-?{}:=0123456789<>m)!@#$%^&cab";
+            *arg1 = _strchr(sp38, *arg1) - sp38;
+            break;
+        }
+        case 3:
+        case 7:
+        {
+            const char sp28[] = "0123456789%/";
+            *arg1 = _strchr(sp28, *arg1) - sp28;
+            break;
+        }
+        case 4:
+            if (*arg1 == 0x40) {
+                *arg1 = 0x60;
+            } else {
+                *arg1 = *arg1 - 0x21;
+            }
+            break;
+        case 5:
+            *arg1 -= 0x21;
+            break;
+    }
+    return ret;
+}
+*/
 
 void func_global_asm_806FBB58(void) {
     D_global_asm_807FD7F0 = malloc(sizeof(s32) * 43);

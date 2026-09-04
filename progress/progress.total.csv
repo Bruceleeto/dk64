@@ -1129,7 +1129,7 @@ us,asm,func_global_asm_8071496C,16,yes
 us,asm,rand,44,yes
 us,asm,func_global_asm_80605314,108,yes
 us,asm,func_global_asm_80737C20,212,yes
-us,asm,func_global_asm_806618A0,532,no
+us,asm,func_global_asm_806618A0,532,yes
 us,asm,func_global_asm_806E88AC,44,yes
 us,asm,func_global_asm_8073D060,220,yes
 us,asm,func_global_asm_806E854C,472,yes
