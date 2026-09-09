@@ -4220,7 +4220,7 @@ us,.boss,func_boss_8002FF74,2324,yes
 us,.boss,func_boss_8002E9B8,92,yes
 us,.boss,func_boss_8002D230,2600,yes
 us,.boss,func_boss_800253AC,292,yes
-us,.boss,func_boss_80029468,3544,no
+us,.boss,func_boss_80029468,3536,yes
 us,.boss,func_boss_800334A4,540,yes
 us,.boss,func_boss_8002C8B4,176,yes
 us,.boss,func_boss_80028878,2140,yes
@@ -4251,12 +4251,12 @@ us,.boss,func_boss_8002DCE0,156,yes
 us,.boss,func_boss_80030888,140,yes
 us,.boss,func_boss_8002C964,2244,yes
 us,.boss,func_boss_8002DD7C,136,yes
-us,.boss,func_boss_80027BA8,2224,no
+us,.boss,func_boss_80027BA8,2224,yes
 us,.boss,func_boss_8002E82C,396,yes
 us,.boss,func_boss_8002A92C,7156,no
 us,.boss,func_boss_80024300,524,yes
 us,.boss,func_boss_8002C520,212,yes
-us,.boss,func_boss_80024568,2372,no
+us,.boss,func_boss_80024568,2372,yes
 us,.boss,func_boss_80024FA8,504,yes
 us,.boss,func_boss_8002EA14,104,yes
 us,.boss,func_boss_8002A240,476,yes

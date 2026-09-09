@@ -169,8 +169,14 @@ u8 D_boss_80035994[] = {
 };
 
 typedef struct {
-    u8 unk0[0x6 - 0x0];
-    u8 unk6[1]; // TODO: How many elements?
+    u8 unk0;
+    u8 unk1[5];
+    u8 unk6[5];
+    u8 unkB;
+    s16 unkC[5];
+    u8 unk16[2];
+    f32 unk18[5];
+    f32 unk2C[5];
 } Struct8002450C;
 
 s32 func_boss_80024568(Struct8002450C*, u8, f32, f32, f32);
@@ -324,8 +330,134 @@ void func_boss_80024524(u8 arg0, s16 arg1) {
     temp_v0->unk2 = arg1;
 }
 
-// Jumptable
-#pragma GLOBAL_ASM("asm/nonmatchings/boss/ArmyDillo/func_boss_80024568.s")
+s32 func_boss_80024568(Struct8002450C *arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
+    u8 sp5F;
+    AnimationStateUnk24 *unk24;
+    AnimationStateUnk20 *unk20;
+    Struct800358E0 *temp;
+    f32 temp_f0;
+    f32 var_f2;
+
+    sp5F = FALSE;
+    unk24 = &gCurrentActorPointer->animation_state->unk24[arg1];
+    unk20 = &gCurrentActorPointer->animation_state->unk20[arg1];
+    switch (arg0->unk6[arg1]) {
+        case 5:
+            arg0->unk18[arg1] = 30.0f;
+            arg0->unkC[arg1] = (arg1 << 0xB) + 0x400;
+            arg0->unk2C[arg1] = 100.0f;
+            arg0->unk6[arg1] = 6;
+            // fallthrough
+        case 6:
+            unk24->unk4 += arg0->unk18[arg1] * func_global_asm_80612794(arg0->unkC[arg1]);
+            unk24->unkC += arg0->unk18[arg1] * func_global_asm_80612790(arg0->unkC[arg1]);
+            unk24->unk8 += arg0->unk2C[arg1];
+            arg0->unk2C[arg1] -= 10.0f;
+            if (arg0->unk2C[arg1] < -200.0f) {
+                arg0->unk2C[arg1] = -200.0f;
+            }
+            if (unk24->unk8 < -300.0f) {
+                unk24->unk8 = -300.0f;
+                if (arg0->unk2C[arg1] > -50.0f) {
+                    func_global_asm_8067E2E4(gCurrentActorPointer, arg1 + 1, 1.5f);
+                    func_global_asm_8068A784(gCurrentActorPointer, arg1);
+                    arg0->unk6[arg1] = 0;
+                    sp5F = TRUE;
+                } else {
+                    if (!arg1) {
+                        playSoundAtPosition(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0x36, MIN(255.0f, 120.0f - arg0->unk2C[arg1]), 0x7F, 0x28, 0, 0.3f, 0);
+                    }
+                    arg0->unk2C[arg1] *= -0.5;
+                }
+            }
+            break;
+        case 1:
+            switch (arg1) {
+                case 0:
+                    func_global_asm_80604CBC(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.0f, 0);
+                    break;
+                case 2:
+                    func_global_asm_80604CBC(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.1f, 0);
+                    break;
+                case 4:
+                    func_global_asm_80604CBC(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.3f, 0);
+                    break;
+            }
+            func_global_asm_8068A764(gCurrentActorPointer, arg1);
+            arg0->unk6[arg1] = 2;
+            arg0->unk1[arg1] = 0;
+            // fallthrough
+        case 2:
+            arg0->unk1[arg1]++;
+            if (arg0->unk1[arg1] < arg2) {
+                temp_f0 = arg0->unk1[arg1] / arg2;
+                temp = &D_boss_800358E0[0][arg1];
+                unk24->unk4 = (-temp->unk0 * temp_f0) + temp->unk0;
+                unk24->unk8 = (-temp->unk1 * temp_f0) + temp->unk1;
+                unk24->unkC = (-temp->unk2 * temp_f0) + temp->unk2;
+            } else if (arg2 == arg0->unk1[arg1]) {
+                if ((arg1 == 0) || (arg1 == 2) || (arg1 == 4)) {
+                    func_global_asm_80605314(gCurrentActorPointer, 1);
+                }
+            } else if (arg3 == arg0->unk1[arg1]) {
+                switch (gCurrentActorPointer->control_state) {
+                    case 0x27:
+                        playActorAnimation(gCurrentActorPointer, 0x264);
+                        break;
+                    case 0x2E:
+                        playActorAnimation(gCurrentActorPointer, 0x265);
+                        break;
+                    default:
+                        playActorAnimation(gCurrentActorPointer, 0x266);
+                        break;
+                }
+            } else if ((arg3 + 1.0f) == arg0->unk1[arg1]) {
+                unk20->unk4 = 1.0f;
+                unk20->unk8 = 1.0f;
+                unk20->unkC = 1.0f;
+            } else if (arg4 < arg0->unk1[arg1]) {
+                sp5F = TRUE;
+                arg0->unk6[arg1] = 0;
+            }
+            break;
+        case 3:
+            switch (arg1) {
+                case 0:
+                    func_global_asm_80604CBC(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.0f, 0);
+                    break;
+                case 2:
+                    func_global_asm_80604CBC(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.1f, 0);
+                    break;
+            }
+            arg0->unk6[arg1] = 4;
+            arg0->unk1[arg1] = arg4;
+            // fallthrough
+        case 4:
+            arg0->unk1[arg1]--;
+            if (arg2 < arg0->unk1[arg1]) {
+                temp = &D_boss_800358E0[0][arg1];
+                unk20->unk4 = ((temp->unk4 - unk20->unk4) * 0.08) + unk20->unk4;
+                unk20->unk8 = ((temp->unk8 - unk20->unk8) * 0.08) + unk20->unk8;
+                unk20->unkC = ((temp->unkC - unk20->unkC) * 0.09) + unk20->unkC;
+            } else if (arg0->unk1[arg1] > 0) {
+                temp_f0 = arg0->unk1[arg1] / arg2;
+                temp = &D_boss_800358E0[0][arg1];
+                unk24->unk4 = (-temp->unk0 * temp_f0) + temp->unk0;
+                unk24->unk8 = (-temp->unk1 * temp_f0) + temp->unk1;
+                unk24->unkC = (-temp->unk2 * temp_f0) + temp->unk2;
+            } else {
+                func_global_asm_8068A784(gCurrentActorPointer, arg1);
+                arg0->unk6[arg1] = 0;
+                if ((arg1 == 0) || (arg1 == 2)) {
+                    func_global_asm_80605314(gCurrentActorPointer, 1);
+                }
+                sp5F = TRUE;
+            }
+            break;
+    }
+    return sp5F;
+}
+
 
 void func_boss_80024EAC(void) {
     s32 temp_v0;
