@@ -314,7 +314,7 @@ us,asm,func_global_asm_8060E930,40,yes
 us,asm,func_global_asm_8062B8E4,296,yes
 us,asm,func_global_asm_8060D7A8,1172,yes
 us,asm,func_global_asm_8066CB88,336,yes
-us,asm,func_global_asm_806E225C,2244,no
+us,asm,func_global_asm_806E225C,2244,yes
 us,asm,func_global_asm_806A2B80,16,yes
 us,asm,func_global_asm_8064BB4C,44,yes
 us,asm,func_global_asm_807007B8,572,yes
@@ -1699,8 +1699,8 @@ us,asm,func_global_asm_806EC3BC,240,yes
 us,asm,func_global_asm_8069D0F8,436,yes
 us,asm,func_global_asm_80615328,84,yes
 us,asm,func_global_asm_806EA0A4,348,yes
-us,asm,func_global_asm_806EE634,44,yes
 us,asm,playSoundAtPosition,1756,no
+us,asm,func_global_asm_806EE634,44,yes
 us,asm,func_global_asm_8065776C,520,no
 us,asm,func_global_asm_807215EC,144,yes
 us,asm,func_global_asm_80654418,444,yes

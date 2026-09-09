@@ -920,8 +920,190 @@ void func_global_asm_806E2140(void) {
     }
 }
 
-// handle gunshots, jumptable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/func_global_asm_806E225C.s")
+u8 func_global_asm_806E2B20(Actor*);          /* extern */
+extern f32 D_global_asm_80753E2C[];
+extern s16 D_global_asm_80753E64[];
+
+void func_global_asm_806E225C(u8 arg0, u8 arg1) {
+    s16 sp6E;
+    f32 sp68;
+    u16 var_v0;
+    u8 var_v1;
+    f32 temp_f0;
+    f32 temp_f2;
+    f32 sp58;
+    f32 sp54;
+    f32 sp50;
+    s32 temp_t1;
+    s32 sp48;
+    s16 var_a1;
+    f32 temp_f0_2;
+
+    if ((D_global_asm_807FD610[cc_player_index].unk2C & 0x4000) || (arg1)) {
+        temp_t1 = D_global_asm_807FD568->weapon;
+        if ((temp_t1 & 2) && (func_global_asm_806F8AD4(3, cc_player_index))) {
+            sp48 = 3;
+        } else {
+            temp_t1 &= ~2;
+            sp48 = 2;
+        }
+        if (!arg0) {
+            temp_t1 &= ~4;
+        }
+        func_global_asm_806F8BC4(sp48, 0, 0);
+        if (func_global_asm_806F8AD4(sp48, cc_player_index)) {
+            if (func_global_asm_8067ACDC(gCurrentActorPointer, 4, func_global_asm_806951B0) < D_global_asm_80753E64[D_global_asm_807FD584]) {
+                changeCollectableCount(sp48, cc_player_index, -1);
+                if (!arg0) {
+                    if (extra_player_info_pointer->unk8F + 1 > 0x14) {
+                        extra_player_info_pointer->unk8F = 0x14;
+                    } else {
+                        extra_player_info_pointer->unk8F += 1;
+                    }
+                }
+                func_global_asm_8060E7EC(extra_player_info_pointer->unk1A4, 0xFF, 3);
+                switch (gCurrentActorPointer->unk58) {
+                    case ACTOR_KRUSHA:
+                        sp6E = 0xAB;
+                        sp68 = 0.5f;
+                        extra_player_info_pointer->unk8E = 0x1A;
+                        var_v0 = 0x2A5;
+                        var_v1 = 5;
+                        if (!arg0) {
+                            func_global_asm_8061F0B0(extra_player_info_pointer->unk104, 7, 7);
+                            var_v0 = 0x2A5;
+                            var_v1 = 5;
+                        }
+                        break;
+                    case ACTOR_CHUNKY:
+                        sp6E = 0x26;
+                        sp68 = 0.5f;
+                        extra_player_info_pointer->unk8E = 0x1A;
+                        var_v0 = 0x2A5;
+                        var_v1 = 5;
+                        if (!arg0) {
+                            func_global_asm_8061F0B0(extra_player_info_pointer->unk104, 7, 7);
+                            var_v0 = 0x2A5;
+                            var_v1 = 5;
+                        }
+                        break;
+                    case ACTOR_LANKY:
+                        var_v0 = 0x77;
+                        var_v1 = 2;
+                        sp6E = 0x2A;
+                        sp68 = 0.5f;
+                        break;
+                    case ACTOR_TINY:
+                        sp6E = 0x2B;
+                        sp68 = 0.36f;
+                        var_v0 = 0xEF;
+                        var_v1 = 0;
+                        extra_player_info_pointer->unk8E = 4;
+                        break;
+                    case ACTOR_DK:
+                        sp6E = 0x30;
+                        sp68 = 0.3f;
+                        var_v0 = 0x7B;
+                        var_v1 = 5;
+                        extra_player_info_pointer->unk8E = 0x1A;
+                        break;
+                    default:
+                        sp6E = 0x24;
+                        sp68 = 0.3f;
+                        var_v0 = 0x7A;
+                        var_v1 = 5;
+                        extra_player_info_pointer->unk8E = 0x1A;
+                        break;
+                }
+                if (arg0) {
+                    playSound(var_v0, 0x7FFF, 63.0f, 1.0f, var_v1, 0);
+                } else {
+                    playSoundAtActorPosition(gCurrentActorPointer, var_v0, 0xFF, 0x7F, var_v1);
+                }
+                if (temp_t1 & 2) {
+                    if (arg0) {
+                        playSound(0x1EE, 0x7FFF, 63.0f, 1.0f, 0x1E, 0);
+                    } else {
+                        playSoundAtActorPosition(gCurrentActorPointer, 0x1EE, 0xFF, 0x7F, 0xA);
+                    }
+                }
+                extra_player_info_pointer->unk91 = extra_player_info_pointer->unk90;
+                if (arg0) {
+                    var_a1 = func_global_asm_80665DE0(character_change_array[cc_player_index].look_at_at_x, character_change_array[cc_player_index].look_at_at_z, character_change_array[cc_player_index].look_at_eye[0], character_change_array[cc_player_index].look_at_eye[2]);
+                } else {
+                    var_a1 = gCurrentActorPointer->y_rotation;
+                }
+                if (gCurrentActorPointer->unk58 == ACTOR_LANKY) {
+                    if ((!arg0 && (func_global_asm_806E2B20(gCurrentActorPointer))) || (func_global_asm_80672630(gCurrentActorPointer, var_a1, 0) == 0)) {
+                        func_global_asm_806907E0();
+                    }
+                } else if (func_global_asm_80672630(gCurrentActorPointer, var_a1, 0) == 0) {
+                    func_global_asm_806907E0();
+                }
+                if (arg0) {
+                    temp_f0_2 = character_change_array[cc_player_index].look_at_eye[2];
+                    func_global_asm_806907F0(character_change_array[cc_player_index].look_at_eye[0], character_change_array[cc_player_index].look_at_eye[1], temp_f0_2);
+                    temp_f0 = character_change_array[cc_player_index].look_at_at_z - character_change_array[cc_player_index].look_at_eye[2];
+                    temp_f2 = character_change_array[cc_player_index].look_at_at_x - character_change_array[cc_player_index].look_at_eye[0];
+                    sp58 = func_global_asm_80611BB4(character_change_array[cc_player_index].look_at_at_y - character_change_array[cc_player_index].look_at_eye[1], sqrtf((temp_f0 * temp_f0) + (temp_f2 * temp_f2)));
+                    sp50 = D_global_asm_80753E2C[D_global_asm_807FD584] * func_global_asm_80612D1C(sp58);
+                    sp54 = D_global_asm_80753E2C[D_global_asm_807FD584] * func_global_asm_80612D10(sp58);
+                    func_global_asm_8069084C(sp6E, temp_t1, sp68, func_global_asm_80665DE0(character_change_array[cc_player_index].look_at_at_x, character_change_array[cc_player_index].look_at_at_z, character_change_array[cc_player_index].look_at_eye[0], character_change_array[cc_player_index].look_at_eye[2]), sp54, sp50, gCurrentPlayer);
+                } else {
+                    if ((gCurrentActorPointer->unk58 == ACTOR_DK) || (gCurrentActorPointer->unk58 == ACTOR_DIDDY) || (gCurrentActorPointer->unk58 == ACTOR_CHUNKY) || (gCurrentActorPointer->unk58 == ACTOR_KRUSHA)) {
+                        func_global_asm_807149B8(1);
+                        func_global_asm_80714950(0x50);
+                        func_global_asm_8071498C(func_global_asm_8071A8B0);
+                        func_global_asm_80714C08(&D_global_asm_807200D4, 0.5f, gCurrentPlayer, extra_player_info_pointer->unk90 + 9, 2);
+                        if (((gCurrentActorPointer->unk58 == ACTOR_CHUNKY)) || (gCurrentActorPointer->unk58 == ACTOR_KRUSHA)) {
+                            func_global_asm_807149B8(1);
+                            func_global_asm_80714950(0x50);
+                            func_global_asm_8071498C(func_global_asm_8071A8B0);
+                            func_global_asm_80714C08(&D_global_asm_8071FBC8, 0.5f, gCurrentPlayer, 9, 2);
+                        }
+                    }
+                    func_global_asm_80690814(gCurrentPlayer, extra_player_info_pointer->unk90 + 9);
+                    func_global_asm_8069084C(sp6E, temp_t1, sp68, gCurrentPlayer->y_rotation, D_global_asm_80753E2C[D_global_asm_807FD584], 0.0f, gCurrentPlayer);
+                }
+                if ((func_global_asm_80714608(0)) && (func_global_asm_806F8AD4(sp48, cc_player_index) == 0)) {
+                    func_global_asm_806F0C18(gCurrentActorPointer);
+                    func_global_asm_806CFF9C(gCurrentActorPointer);
+                }
+                func_global_asm_806E2C74(gCurrentActorPointer);
+            }
+        } else {
+            switch (gCurrentActorPointer->unk58) {
+                case ACTOR_CHUNKY:
+                case ACTOR_KRUSHA:
+                    var_v0 = 0x190;
+                    var_v1 = 5;
+                    break;
+                case ACTOR_LANKY:
+                    var_v0 = 0x77;
+                    var_v1 = 2;
+                    break;
+                case ACTOR_TINY:
+                    var_v0 = 0x7C;
+                    var_v1 = 0;
+                    break;
+                case ACTOR_DK:
+                    var_v0 = 0xB0;
+                    var_v1 = 0xA;
+                    extra_player_info_pointer->unk8E = 0x1A;
+                    break;
+                default:
+                    var_v0 = 0x83;
+                    var_v1 = 5;
+                    break;
+            }
+            if (arg0) {
+                playSound(var_v0, 0x7FFF, 63.0f, 1.0f, var_v1, 0);
+                return;
+            }
+            playSoundAtActorPosition(gCurrentActorPointer, var_v0, 0xFF, 0x7F, var_v1);
+        }
+    }
+}
 
 u8 func_global_asm_806E2B20(Actor *arg0) {
     f32 x;
