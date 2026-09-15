@@ -15,7 +15,7 @@ extern u8 D_global_asm_807F94B4;
 extern u8 D_global_asm_807FBC55;
 extern u8 D_global_asm_807FBE08;
 extern u8 D_global_asm_807FBE09;
-extern Actor *D_global_asm_807FBE10;
+extern Actor *D_global_asm_807FBE10[];
 extern s16 D_global_asm_807FBF10;
 
 extern u16 D_global_asm_8074D624[];
@@ -260,11 +260,11 @@ s32 func_global_asm_806782E8(Actor *arg0) {
             D_global_asm_807FBE08 = 1;
         }
         for (i = 0; i < D_global_asm_807FBF10; i++) {
-            if (arg0 == (&D_global_asm_807FBE10)[i]) {
+            if (arg0 == D_global_asm_807FBE10[i]) {
                 return FALSE;
             }
         }
-        (&D_global_asm_807FBE10)[D_global_asm_807FBF10] = arg0;
+        D_global_asm_807FBE10[D_global_asm_807FBF10] = arg0;
         D_global_asm_807FBF10++;
     } else {
         func_global_asm_806785D4(arg0);
@@ -272,19 +272,12 @@ s32 func_global_asm_806782E8(Actor *arg0) {
     return TRUE;
 }
 
-// TODO: Cleanup
 void func_global_asm_806783BC(void) {
     s32 *var_s1;
     s32 i;
 
-    i = 0;
-    if (D_global_asm_807FBF10 > 0) {
-        var_s1 = &D_global_asm_807FBE10;
-        do {
-            func_global_asm_806785D4(*var_s1);
-            i++;
-            var_s1++;
-        } while (i < D_global_asm_807FBF10);
+    for (i = 0; i < D_global_asm_807FBF10; i++) {
+        func_global_asm_806785D4(D_global_asm_807FBE10[i]);
     }
     D_global_asm_807FBF10 = 0;
 }
