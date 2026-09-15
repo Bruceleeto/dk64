@@ -453,18 +453,14 @@ void func_global_asm_8067889C(u8 arg0) {
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/func_global_asm_806789E4.s")
 
 /*
-void (*D_global_asm_8074C0A0[])();
-
-extern u16 D_807FBB3C;
-
 void func_global_asm_806789E4(void) {
     s32 i;
+    
     for (i = 0; i < 4; i++) {
         D_global_asm_807FBFE0[i] = NULL;
     }
-    D_global_asm_807FBB3C = 0;
-    while (D_807FBB3C < D_global_asm_807FBB34) {
-        gCurrentActorPointer = D_global_asm_807FB930[D_807FBB3C].unk0;
+    for (D_global_asm_807FBB3C = 0 ; D_global_asm_807FBB3C < D_global_asm_807FBB34; D_global_asm_807FBB3C++) {
+        gCurrentActorPointer = D_global_asm_807FB930[D_global_asm_807FBB3C].unk0;
         if (gCurrentActorPointer->unk64 & 2) {
             func_global_asm_80678BBC(gCurrentActorPointer);
             D_global_asm_8074C0A0[gCurrentActorPointer->unk58]();
@@ -473,7 +469,6 @@ void func_global_asm_806789E4(void) {
         if (gCurrentActorPointer->animation_state != NULL) {
             func_global_asm_80614A64(gCurrentActorPointer);
         }
-        D_807FBB3C++;
     }
     func_global_asm_806790F4(1);
     func_global_asm_80678B04();
