@@ -1990,8 +1990,81 @@ s32 func_global_asm_8062F640(f32 arg0[3][3], f32 arg1[3][3], s32 arg2) {
     return TRUE;
 }
 
-// Doable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062F998.s")
+s32 func_global_asm_8062F998(f32 in[3][3], f32 out[3][3]) {
+    f32 absX;
+    f32 absY;
+    f32 absZ;
+    f32 factor;
+    f32 temp;
+    s32 pivot;
+    f32(*a0)[3];
+    s32 i;
+
+    out[2][1] = 0.0f;
+    out[2][0] = 0.0f;
+    out[1][2] = 0.0f;
+    out[1][0] = 0.0f;
+    out[0][2] = 0.0f;
+    out[0][1] = 0.0f;
+    out[2][2] = 1.0f;
+    out[1][1] = 1.0f;
+    out[0][0] = 1.0f;
+
+    absX = in[0][0];
+    if (absX < 0.0f) {
+        absX = -absX;
+    }
+    absY = in[1][0];
+    if (absY < 0.0f) {
+        absY = -absY;
+    }
+    absZ = in[2][0];
+    a0 = in;
+    if (absZ < 0.0f) {
+        absZ = -absZ;
+    }
+    if (absY < absX) {
+        if (absZ < absX) {
+            pivot = 0;
+        } else {
+            pivot = 2;
+        }
+    } else {
+        pivot = 2;
+        if (absZ < absY) {
+            pivot = 1;
+        } else {
+            pivot = 2;
+        }
+    }
+
+    if ((a0[pivot][0] < 1.0E-8) && (-1.0E-8 < a0[pivot][0])) {
+        return 0;
+    }
+
+    factor = 1.0 / a0[pivot][0];
+    in[pivot][0] = 1.0f;
+    in[pivot][1] *= factor;
+    in[pivot][2] *= factor;
+    out[pivot][pivot] = factor;
+
+    for (i = 0; i != 3; i++) {
+        if (i != pivot) {
+            temp = -in[i][0];
+            in[i][0] = 0.0f;
+            in[i][1] += temp * in[pivot][1];
+            in[i][2] += temp * in[pivot][2];
+            out[i][pivot] = out[pivot][pivot] * temp;
+        }
+    }
+
+    // Finish the next 2 columns
+    if (func_global_asm_8062F640(in, out, pivot) == 0) {
+        return FALSE;
+    }
+
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062FBC8.s")
 
