@@ -1491,7 +1491,7 @@ void func_global_asm_80666290(Actor *arg0, void *arg1, void *arg2, void *arg3, v
 u8 func_global_asm_8066635C(Actor *arg0, f32 x, f32 y, f32 z, f32 *arg4);
 void func_global_asm_806663F8(void);
 u8 func_global_asm_8066641C(void);
-void func_global_asm_80666428(Actor *arg0, f32 x, f32 y, f32 z, void *arg4, void *arg5, void *arg6, void *arg7, u8 arg8);
+u8 func_global_asm_80666428(Actor *arg0, f32 x, f32 y, f32 z, void *arg4, void *arg5, void *arg6, void *arg7, u8 arg8);
 u8 func_global_asm_80666A88(void);
 u8 func_global_asm_80666A94(void);
 u8 func_global_asm_80666AA0(void);
