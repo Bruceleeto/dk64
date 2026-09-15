@@ -194,7 +194,7 @@ us,asm,func_global_asm_807197B4,600,yes
 us,asm,_getRate,528,yes
 us,asm,func_global_asm_8068C2EC,12,yes
 us,asm,func_global_asm_8065F678,748,no
-us,asm,func_global_asm_8067889C,328,no
+us,asm,func_global_asm_8067889C,328,yes
 us,asm,func_global_asm_806761EC,28,yes
 us,asm,func_global_asm_8066F274,396,yes
 us,asm,func_global_asm_80679DC4,728,yes
