@@ -1,17 +1,310 @@
 #include "common.h"
 
 extern s8 D_global_asm_80745844;
-extern s8 opening_cutscene_transition;
 extern s8 D_global_asm_80745844;
-extern s8 inputs_enabled_timer;
-extern s8 is_in_submenu;
 extern s8 is_night;
 extern s8 is_raining;
 extern s8 menu_cutscene_index;
 extern s16 menu_cutscene_timer;
-extern s16 D_menu_800336A4[];
 extern s8 current_file_selection;
-extern s8 menu_selection_available;
+extern const char D_menu_80033BE0[];
+extern const char D_menu_80033BE4[];
+extern const char D_menu_80033BE8[];
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} Struct800337FC;
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+} Menu80033894;
+
+typedef struct DKTheatreWarpStruct {
+    s16 map;
+    s16 cutscene;
+} DKTheatreWarpStruct;
+
+typedef struct MysteryMenuWarpStruct {
+    s16 map;
+    s16 kong;
+} MysteryMenuWarpStruct;
+
+typedef struct MysteryMenuMovesStruct {
+    MysteryMenuWarpStruct warp;
+    s8 special_moves;
+    s8 slam;
+    s8 instrument;
+    s8 melons;
+} MysteryMenuMovesStruct;
+
+static s16 D_menu_80033670 = 0;
+static s16 D_menu_80033674 = 250;
+static f32 D_menu_80033678[] = {
+    0.0f,
+    -0.02f,
+    0.04f,
+    -0.04f,
+    0.06f,
+    0.06f,
+    -0.06f,
+    -0.06f,
+};
+static s8 barrel_visibility_timer = 0;
+static f32 dk_screen_transition_height = 0.0f;
+static s16 D_menu_800336A0 = 0;
+static s16 D_menu_800336A4[64] = {
+    -10,
+    150,
+    -1,
+    9,
+    90,
+    -7,
+    170,
+    -6,
+    150,
+    -1,
+    -10,
+    150,
+    -1,
+    1,
+    55,
+    -13,
+    450,
+    -1,
+    2,
+    25,
+    -13,
+    390,
+    -1,
+    3,
+    300,
+    -1,
+    4,
+    280,
+    -13,
+    330,
+    -1,
+    5,
+    210,
+    -9,
+    165,
+    -13,
+    450,
+    -1,
+    6,
+    80,
+    -13,
+    95,
+    -11,
+    420,
+    -1,
+    -4,
+    180,
+    -12,
+    604,
+    -5,
+    150,
+    -1,
+    -2,
+    30,
+    -8,
+    300,
+    -3,
+    150,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    0,
+};
+static s16 D_menu_80033724[] = {
+    0x034B,
+    0x034C,
+    0x034D,
+    0x034E,
+    0x034F,
+    0x0350,
+    0x0351,
+    0x0352,
+};
+static s8 opening_cutscene_transition = 0;
+static s8 D_menu_80033738 = 0;
+static f32 D_menu_8003373C[20] = {
+    0,
+    100,
+    0,
+    0,
+    100,
+    85,
+    0,
+    0,
+    85,
+    -85,
+    0,
+    0,
+    -85,
+    -100,
+    0,
+    0,
+    -100,
+    0,
+    0,
+    0,
+};
+static f32 D_menu_8003378C[20] = {
+    -60,
+    -10,
+    0,
+    0,
+    -10,
+    60,
+    0,
+    0,
+    60,
+    60,
+    0,
+    0,
+    60,
+    -10,
+    0,
+    0,
+    -10,
+    -60,
+    0,
+    0,
+};
+static rgba D_menu_800337DC[5] = {
+    { 0xFF, 0x00, 0x00, 0xFF },
+    { 0xFF, 0x00, 0x00, 0xFF },
+    { 0x16, 0x99, 0xFF, 0xFF },
+    { 0xB0, 0x45, 0xFF, 0xFF },
+    { 0x41, 0xFF, 0x25, 0xFF },
+};
+static s8 menu_selection_available = 0;
+static s8 inputs_enabled_timer = 0;
+static s8 is_in_submenu = 0;
+static Struct800337FC D_menu_800337FC = {
+    0x0003FFFF,
+    0x00C80000,
+};
+static s8 D_menu_80033804[5] = {
+    TRUE, FALSE, FALSE, FALSE,
+    FALSE
+};
+static s32 D_menu_8003380C = 0;
+static s32 D_menu_80033810 = 0;
+static u32 D_menu_80033814 = 0;
+static u8 D_menu_80033818 = 0; // Current input index
+static u16 D_menu_8003381C[7] = {
+    U_JPAD, L_JPAD,
+    U_JPAD, D_JPAD,
+    R_JPAD, D_JPAD, 
+    Z_TRIG
+}; // Required input sequence
+static s32 D_menu_8003382C[2] = {
+    1, 0, 
+};
+static s32 D_menu_80033834[6] = {
+    4, 2, 1, 0, 3, 5
+};
+static u8 D_menu_8003384C[4] = {
+    2, 1, 4, 0
+};
+static s8 D_menu_80033850[8] = {
+    0, 1, 3, 1,
+    1, 2, 0, 0,
+};
+static s32 D_menu_80033858 = 0;
+static s32 D_menu_8003385C[4] = {
+    0, 0, 0, 0
+};
+static s16 D_menu_8003386C[] = {
+    0x0004,
+    0x0001,
+    0x0006,
+    0x0009,
+    0x000C,
+    0x00DB,
+};
+static u8 D_menu_80033878 = 0;
+static u8 D_menu_8003387C[24] = { // TODO: How many elements here?
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+};
+static Menu80033894 D_menu_80033894[4] = {
+    { 160, 70  }, 
+    { 210, 120 }, 
+    { 160, 170 }, 
+    { 110, 120 }, 
+};
+static s32 D_menu_800338B4[3][6] = {
+    { 0x06F, 0x133, 0x16C, 0x19E, 0x1DB, 0x1DC },
+    { 0x42F, 0x430, 0x431, 0x432, 0x433, 0x434 },
+    { 0x435, 0x436, 0x437, 0x438, 0x439, 0x43A },
+};
+static s8 D_menu_800338FC = 4;
+
+static DKTheatreWarpStruct D_menu_80033900[14] = {
+    { MAP_DK_RAP,                       0  },
+    { MAP_DK_ISLES_DK_THEATRE,          0  },
+    { MAP_HELM_LEVEL_INTROS_GAME_OVER,  15 },
+    { MAP_HELM_LEVEL_INTROS_GAME_OVER,  16 },
+    { MAP_HELM_LEVEL_INTROS_GAME_OVER,  17 },
+    { MAP_HELM_LEVEL_INTROS_GAME_OVER,  18 },
+    { MAP_HELM_LEVEL_INTROS_GAME_OVER,  19 },
+    { MAP_HELM_LEVEL_INTROS_GAME_OVER,  20 },
+    { MAP_HELM_LEVEL_INTROS_GAME_OVER,  21 },
+    { MAP_HELM_LEVEL_INTROS_GAME_OVER,  22 },
+    { MAP_HELM_LEVEL_INTROS_GAME_OVER,  24 },
+    { MAP_DK_ISLES_DK_THEATRE,          9  },
+    { MAP_HELM_LEVEL_INTROS_GAME_OVER,  23 },
+    { MAP_DK_ISLES_DK_THEATRE,          11 },
+};
+
+static MysteryMenuMovesStruct D_menu_80033938[8] = {
+    { { MAP_JAPES_ARMY_DILLO,        KONG_DK     }, 1, 3, 1, 1 },
+    { { MAP_AZTEC_DOGADON,           KONG_DIDDY  }, 1, 3, 1, 2 },
+    { { MAP_FACTORY_MAD_JACK,        KONG_TINY   }, 2, 3, 1, 2 },
+    { { MAP_GALLEON_PUFFTOSS,        KONG_LANKY  }, 1, 3, 1, 2 },
+    { { MAP_FUNGI_DOGADON,           KONG_CHUNKY }, 3, 3, 1, 2 },
+    { { MAP_CAVES_ARMY_DILLO,        KONG_DK     }, 1, 3, 1, 3 },
+    { { MAP_CASTLE_KING_KUT_OUT,     KONG_LANKY  }, 1, 3, 1, 3 },
+    { { MAP_KROOL_FIGHT_DK_PHASE,    KONG_DK     }, 3, 3, 1, 3 },
+};
+static MysteryMenuWarpStruct D_menu_80033978[] = {
+    { MAP_RAMBI_ARENA,      KONG_RAMBI       },
+    { MAP_ENGUARDE_ARENA,   KONG_ENGUARDE    },
+    { MAP_DK_ARCADE,        KONG_DK          },
+    { MAP_JETPAC,           KONG_DK          },
+};
+static s8 D_menu_80033988[5] = {
+    14, 4, 8, 1, 7
+}; // Mys Menu Vertical Max
+static s8 D_menu_80033990[5] = {
+    2, 6, 10, 15, 20
+};
+static s16 D_menu_80033998[5] = {
+    0, 0, 0, 0, 0
+};
+static s16 D_menu_800339A4 = -1;
+static s8 D_menu_800339A8 = 0;
+static char *D_menu_800339AC[] = {
+    // TODO: Replace these with the strings?
+    D_menu_80033BE0,
+    D_menu_80033BE4,
+    D_menu_80033BE8,
+};
+static MysteryMenuWarpStruct D_menu_800339B8[] = {
+    { MAP_RAMBI_ARENA,      KONG_RAMBI       },
+    { MAP_ENGUARDE_ARENA,   KONG_ENGUARDE    },
+};
+static s8 D_menu_800339C0 = 0;
+static char D_menu_800339C4[] = "???";
 
 // Rodata
 // const char D_menu_80033B30[] = "%s";
@@ -175,14 +468,6 @@ void func_menu_80027F40(Actor *arg0, s32 arg1) {
     global_properties_bitfield |= 0x10000;
 }
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Struct800337FC;
-
-extern s16 D_menu_800336A0;
-extern s16 D_menu_80033724[];
-extern Struct800337FC D_menu_800337FC;
 
 void func_menu_8002FC1C(Actor*, MenuAdditionalActorData*, s32);
 void func_menu_8002FD38(MenuAdditionalActorData*, s32, s32);
@@ -542,8 +827,6 @@ void func_menu_80028EA8(Actor *arg0, s32 arg1) {
     func_menu_80030894(MaaD, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2, 0);
 }
 
-extern u8 D_menu_80033818; // Current input index
-extern u16 D_menu_8003381C[] ;//= {U_JPAD, L_JPAD, U_JPAD, D_JPAD, R_JPAD, D_JPAD, Z_TRIG}; // Required input sequence
 extern s8 gCrashDebuggerEnabled; // Enable stack trace upon crash
 
 // Button code on controller to enable stack trace upon crash
@@ -585,10 +868,6 @@ void func_menu_80029114(Actor *arg0, s32 arg1) {
 // Displaylist stuff
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_800291CC.s")
 
-extern s8 D_menu_80033804[];
-extern s32 D_menu_8003380C;
-extern s32 D_menu_80033810;
-extern u32 D_menu_80033814;
 extern f32 D_menu_80033F4C;
 extern s8 D_menu_80033F51;
 extern s32 func_menu_8002FB88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4);
@@ -875,10 +1154,8 @@ void func_menu_8002A36C(Actor *arg0, s32 arg1) {
     func_menu_80030894(MaaD, &D_global_asm_80720C34, 0xA0, 0xD2, 0.75f, 2, 0);
 }
 
-extern s16 D_menu_80033670;
 extern s8 D_global_asm_80744538;
 extern s8 D_global_asm_8076A104;
-extern s8 barrel_visibility_timer;
 
 void func_menu_8002A468(Actor *arg0, s32 arg1) {
     MenuAdditionalActorData *MaaD = arg0->MaaD;
@@ -1139,8 +1416,6 @@ extern u8 D_menu_80033F20[];
 extern u8 D_menu_80033F24[];
 extern s16 D_80744524[];
 extern s8 D_global_asm_8076A105;
-extern u8 D_menu_80033878;
-extern u8 D_menu_8003387C[];
 
 typedef struct MultiKongAAD {
     Actor *controller;
@@ -1187,14 +1462,6 @@ void func_menu_8002C91C(Actor *arg0, s32 arg1) {
 
 extern u8 D_menu_80033F24[];
 extern u8 D_menu_80033878;
-
-typedef struct {
-    f32 unk0;
-    f32 unk4;
-} Menu80033894;
-
-extern Menu80033894 D_menu_80033894[];
-extern s32 D_menu_800338B4[3][6];
 
 /*
 void func_menu_8002CB18(void) {
@@ -1375,7 +1642,6 @@ Gfx *func_menu_8002F980(Gfx *, Struct800317E8 *, s8 **, s8, u32 *, s32, f32 *, f
 extern s8 D_global_asm_8074583C;
 extern s8 D_global_asm_80745840;
 extern s8 D_global_asm_80745844;
-extern s16 D_menu_80033674;
 
 Gfx *func_menu_8002D520(Actor *arg0, Gfx *dl) {
     MenuAdditionalActorData *MaaD = arg0->MaaD;
@@ -1430,7 +1696,6 @@ extern u8 D_global_asm_80744530;
 extern s16 D_global_asm_80744544;
 extern u8 D_global_asm_807550C8;
 extern s16 D_menu_80033670;
-extern s8 D_menu_800338FC;
 
 typedef struct {
     f32 unk0;
@@ -1573,34 +1838,10 @@ void func_menu_8002DEE8(Actor *arg0, s32 arg1) {
     func_menu_80030894(MaaD, &D_global_asm_80720D38, 0xA0, 0xC8, 1.0f, 2, 0xC);
 }
 
-typedef struct DKTheatreWarpStruct {
-    s16 map;
-    s16 cutscene;
-} DKTheatreWarpStruct;
-
-typedef struct MysteryMenuWarpStruct {
-    s16 map;
-    s16 kong;
-} MysteryMenuWarpStruct;
-
-typedef struct MysteryMenuMovesStruct {
-    MysteryMenuWarpStruct warp;
-    s8 special_moves;
-    s8 slam;
-    s8 instrument;
-    s8 melons;
-} MysteryMenuMovesStruct;
-
 extern u8 D_global_asm_80744514;
 extern s8 D_8074453C[];
 extern s16 D_global_asm_80744544;
 extern s16 D_menu_80033670;
-extern DKTheatreWarpStruct D_menu_80033900[];
-extern MysteryMenuMovesStruct D_menu_80033938[];
-extern MysteryMenuWarpStruct D_menu_80033978[];
-extern s8 D_menu_80033988[]; // Mys Menu Vertical Max
-extern s16 D_menu_80033998[];
-extern s8 D_menu_800339A8;
 extern s8 barrel_visibility_timer;
 
 void func_menu_8002DFA8(Actor *arg0, s32 arg1) {
@@ -1722,8 +1963,6 @@ void func_menu_8002DFA8(Actor *arg0, s32 arg1) {
 extern s8 D_8074453D;
 extern s8 D_8074453E;
 extern s8 D_80744540;
-extern s8 D_menu_80033990[];
-extern s16 D_menu_800339A4;
 
 Gfx *func_menu_8002E420(Actor *arg0, Gfx *dl) {
     MenuAdditionalActorData *MaaD;
@@ -1778,43 +2017,31 @@ const char D_menu_80033BE0[] = "-"; // Not yet matched
 const char D_menu_80033BE4[] = "  -"; // Not yet matched
 const char D_menu_80033BE8[] = "    -"; // Not yet matched
 
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002E8B8.s")
-
-extern s8 D_menu_80033989;
-extern s8 D_menu_8003398A;
-extern s8 D_menu_8003398B;
-extern s8 D_menu_8003398C;
-extern s16 D_menu_800339A4;
-
-/*
 void func_menu_8002E8B8(Actor *arg0, s32 arg1) {
     MenuAdditionalActorData *MaaD;
     s32 i;
     s32 j;
-    s8 *var_a1;
-    s16 *var_a2;
 
     MaaD = arg0->MaaD;
     MaaD->unk17 = D_8076A0D0[10];
     switch (D_global_asm_80744514) {
         case 0:
-        break;
+            break;
         default:
-        MaaD->unk17 = 0;
-        break;
+            MaaD->unk17 = 0;
+            break;
         case 4:
-        MaaD->unk17 = 2;
-        break;
+            MaaD->unk17 = 2;
+            break;
         case 5:
-        MaaD->unk17 = 1;
-        break;
+            MaaD->unk17 = 1;
+            break;
     }
     func_menu_80030894(MaaD, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2U, 0);
     func_menu_80030894(MaaD, &D_global_asm_80720C34, 0xA0, 0x78, 0.75f, 2U, 4);
     func_menu_80030894(MaaD, &D_global_asm_80721094, 0x78, 0x50, 1.25f, 2U, 0xE);
     func_menu_80030894(MaaD, &D_global_asm_80720D38, 0x11D, 0xD2, 0.75f, 2U, 0x11);
     func_menu_80030894(MaaD, &D_global_asm_80720CF0, 0x11D, 0xD2, 0.75f, 2U, 0x10);
-    var_a1 = &D_menu_80033988[0];
     D_menu_80033988[0] = 0xE;
     D_menu_80033988[1] = 4;
     D_menu_80033988[2] = 8;
@@ -1837,7 +2064,7 @@ void func_menu_8002E8B8(Actor *arg0, s32 arg1) {
             j <<= 1;
         }
     } else {
-        var_a1[0] = 0;
+        D_menu_80033988[0] = 0;
     }
     if (isFlagSet(0xE, 1U)) {
         D_menu_800339A4 |= 2;
@@ -1849,7 +2076,7 @@ void func_menu_8002E8B8(Actor *arg0, s32 arg1) {
             j <<= 1;
         }
     } else {
-        D_menu_80033989 = 0;
+        D_menu_80033988[1] = 0;
     }
     if (isFlagSet(0x13, 1U)) {
         D_menu_800339A4 |= 4;
@@ -1861,15 +2088,15 @@ void func_menu_8002E8B8(Actor *arg0, s32 arg1) {
             j <<= 1;
         }
     } else {
-        D_menu_8003398A = 0;
+        D_menu_80033988[2] = 0;
     }
     if (!isFlagSet(0x21, 1U)) {
-        D_menu_8003398B = 0;
+        D_menu_80033988[3] = 0;
     } else {
         D_menu_800339A4 |= 8;
     }
     if (!isFlagSet(0x22, 1U)) {
-        D_menu_8003398C = 0;
+        D_menu_80033988[4] = 0;
     } else {
         D_menu_800339A4 |= 0x10;
     }
@@ -1883,8 +2110,6 @@ void func_menu_8002E8B8(Actor *arg0, s32 arg1) {
         }
     }
 }
-*/
-
 
 void func_menu_8002ECE8(void) {
     s32 i;
@@ -1919,13 +2144,6 @@ void func_menu_8002EE18(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002EF68.s")
 
-typedef struct Struct800339B8 {
-    s16 map_id;
-    s16 exit_id;
-} Struct800339B8;
-
-extern Struct800339B8 D_menu_800339B8[];
-extern s8 D_menu_800339C0;
 extern s8 D_menu_80033F60;
 extern s8 D_menu_80033F61;
 
@@ -1946,7 +2164,7 @@ void func_menu_8002EF68(Actor *arg0, s32 arg1) {
     if (MaaD->unk0 == 0.0f) {
         if (D_menu_80033F60 < 0) {
             if (arg1 & 1) {
-                func_global_asm_807126B0(D_menu_800339B8[D_menu_800339A8].map_id, 0, D_menu_800339B8[D_menu_800339A8].exit_id, 3, 3, 1, 3);
+                func_global_asm_807126B0(D_menu_800339B8[D_menu_800339A8].map, 0, D_menu_800339B8[D_menu_800339A8].kong, 3, 3, 1, 3);
                 D_global_asm_80744514 = D_menu_800339A8 + 6;
             }
             if (arg1 & 2) {
@@ -2073,8 +2291,6 @@ void func_menu_8002F8EC(void) {
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002F980.s")
-
-extern s32 D_menu_800339C4; // TODO: Datatype
 
 typedef struct {
     s32 unk0;
@@ -2205,12 +2421,9 @@ void func_menu_8002FE08(MenuAdditionalActorData *MaaD, s32 arg1) {
 extern s8 D_menu_80033F30;
 extern void *D_menu_80033F34;
 
-extern s8 D_menu_80033738;
 extern s8 D_menu_800339A8;
 extern s8 D_menu_80033F50;
 extern s8 D_menu_80033F60;
-extern f32 dk_screen_transition_height;
-extern f32 menu_icon_transition_scale;
 
 // Main Menu Controller Code
 void func_menu_8002FEBC(void) {
@@ -2735,7 +2948,6 @@ void func_menu_80031A5C(void) {
 }
 
 extern s16 D_global_asm_80754CE0;
-extern f32 D_menu_80033678[];
 extern f32 dk_screen_transition_height;
 extern s8 D_menu_80033738;
 
@@ -2842,31 +3054,6 @@ void func_menu_80031B08(void) {
 // https://decomp.me/scratch/Rb4u3
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_80032024.s")
 
-typedef struct {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-    f32 unk10;
-    f32 unk14;
-    f32 unk18;
-    f32 unk1C;
-    f32 unk20;
-    f32 unk24;
-    f32 unk28;
-    f32 unk2C;
-    f32 unk30;
-    f32 unk34;
-    f32 unk38;
-    f32 unk3C;
-    f32 unk40;
-    f32 unk44;
-    f32 unk48;
-    f32 unk4C;
-} Struct8003378C;
-
-extern Struct8003378C D_menu_8003378C;
-
 /*
 void func_menu_80032024(void) {
     MenuAdditionalActorData *MaaD;
@@ -2910,8 +3097,8 @@ void func_menu_80032024(void) {
             func_global_asm_80626F8C(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, &sp54, &sp50, 0, 1.0f, 0);
             sp50 -= 120.0f;
             if (sp50 < -35.0f && sp50 > -75.0f) {
-                D_menu_8003378C.unk0 = sp50;
-                D_menu_8003378C.unk44 = sp50;
+                D_menu_8003378C[0] = sp50;
+                D_menu_8003378C[17] = sp50;
             }
         }
     } else {

@@ -378,7 +378,7 @@ void func_global_asm_806F54E0(u8 playerIndex, s32 actorBehaviourIndex, u8 arg2) 
         case 0xDF:
         case 0xE0:
         case 0xE1:
-            lvl = getLevelIndex(D_global_asm_8076A0AB, 1);
+            lvl = getLevelIndex(current_map, 1);
             setFlag(func_global_asm_807319D8(PERMFLAG_ITEM_BLUEPRINT_JAPES_DK, lvl, current_character_index[playerIndex]), 1, 0);
         case 0x74:
         case 0x288:

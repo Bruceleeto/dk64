@@ -246,9 +246,9 @@ void func_global_asm_806B1DD4(u8 arg0) {
 
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         phi_v1 = 0;
-        levelIndex = func_global_asm_805FF000(D_global_asm_8076A0AB);
+        levelIndex = func_global_asm_805FF000(current_map);
         if ((levelIndex != 9) && (levelIndex != 0xA)) {
-            levelIndex = getLevelIndex(D_global_asm_8076A0AB, TRUE);
+            levelIndex = getLevelIndex(current_map, TRUE);
             phi_v1 = !func_global_asm_80731A04(0x1D5, levelIndex, levelIndex, D_global_asm_80750600[arg0]);
         }
         func_global_asm_806B1D78(phi_v1 != 0 ? arg0 : 5);

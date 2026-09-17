@@ -1603,7 +1603,7 @@ void func_global_asm_8071D0F0(Struct80717D84 *arg0, s8 *arg1) {
     var_t0->unk0 -= 1.0f;
     if (var_t0->unk0 == 0.0f) {
         extra_player_info_pointer->unk1F0 |= 0x20000;
-        temp_v1 = &D_global_asm_807FC930[getLevelIndex(D_global_asm_8076A0AB, 0)];
+        temp_v1 = &D_global_asm_807FC930[getLevelIndex(current_map, 0)];
         *temp_v1 += 1;
         *arg1 = 1;
     }

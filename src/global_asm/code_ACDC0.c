@@ -281,7 +281,7 @@ void func_global_asm_806AA304(Struct806AA304_arg0 *arg0, s32 arg1) {
         case 0:
             sp84 = temp_t0;
             current_character_index[0] = sp8C;
-            temp_v0_3 = getLevelIndex(D_global_asm_8076A0AB, 1);
+            temp_v0_3 = getLevelIndex(current_map, 1);
             sp7C = temp_v0_3;
             if (temp_v0_3 >= 9) {
                 sp7C = 7;

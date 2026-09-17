@@ -102,7 +102,7 @@ void func_global_asm_806BE09C(void) {
     s32 count = 0;
 
     sp4C = gPlayerPointer->additional_actor_data;
-    levelIndex = getLevelIndex(D_global_asm_8076A0AB, 0);
+    levelIndex = getLevelIndex(current_map, 0);
     sp44 = D_global_asm_807FC930[levelIndex] / (f32)D_global_asm_807446C0[levelIndex];
     if (func_global_asm_806BDD90() == 1) {
         D_global_asm_807FDC90->unk2C = func_global_asm_806F8AD4(0, 0);

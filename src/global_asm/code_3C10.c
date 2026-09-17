@@ -273,7 +273,7 @@ u8 getLevelIndex(u8 map, u8 arg1) {
 }
 
 u8 func_global_asm_805FF0C8(void) {
-    s32 levelIndex = getLevelIndex(D_global_asm_8076A0AB, FALSE);
+    s32 levelIndex = getLevelIndex(current_map, FALSE);
     return D_global_asm_807FC930[levelIndex] >= D_global_asm_807446C0[levelIndex];
 }
 
@@ -347,7 +347,7 @@ void func_global_asm_805FF2F4(void) {
 
     if (current_map != MAP_DK_ISLES_OVERWORLD) {
         func_global_asm_805FFFC8();
-        map = D_global_asm_80744734[getLevelIndex(D_global_asm_8076A0AB, FALSE)];
+        map = D_global_asm_80744734[getLevelIndex(current_map, FALSE)];
         exit = 1;
     } else {
         map = current_map;
