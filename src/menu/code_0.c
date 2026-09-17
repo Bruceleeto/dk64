@@ -20,19 +20,106 @@ typedef struct menu_struct_0 {
 
 extern s16 D_global_asm_80750AC8;
 
-typedef struct {
-    s32 unk0[6];
-} Struct80032F48;
+// .data
+typedef struct RGB {
+    u8 red;
+    u8 green;
+    u8 blue;
+} RGB;
 
-extern Struct80032F48 D_menu_80032F48[];
-extern s32 D_menu_800330A0[];
+static u8 D_menu_80032F50 = FALSE;
+static s32 Struct80032F54[0xE][6] = {
+    {3,  0,  0,  0,  0,  0}, // Japes
+    {4,  0,  0,  0,  0,  0}, // Aztec
+    {6,  0,  0,  0,  0,  0}, // Factory
+    {8,  0,  0,  0,  0,  0}, // Galleon
+    {10, 0,  0,  0,  0,  0}, // Fungi
+    {6,  10, 0,  0,  0,  0}, // Caves
+    {3,  4,  8,  0,  0,  0}, // Castle
+    {6,  3,  4,  10, 8,  0}, // Isles
+    {6,  3,  4,  10, 8,  0}, // Helm
+    {6,  3,  4,  10, 8,  0}, // Bonus
+    {6,  3,  4,  10, 8,  0}, // Multiplayer
+    {6,  3,  4,  10, 8,  0}, // Story
+    {0,  0,  0,  0,  0,  0}, // Test
+    {0,  0,  0,  0,  0,  0}, // Shared
+};
+static s32 D_menu_800330A4[7] = {
+    0x04, 0x02, 0x03,
+    0x10, 0x12, 0x13, 0x14
+};
+static u8 D_menu_800330C0[16] = {
+    MAP_TEST_MAP,
+    MAP_TEST_MAP,
+    MAP_TEST_MAP,
+    MAP_AZTEC_FIVE_DOOR_TEMPLE_DIDDY,
+    MAP_KREMLING_KOSH_HARD,
+    MAP_BATTY_BARREL_BANDIT_HARD,
+    MAP_BEAVER_BOTHER_HARD,
+    MAP_SEARCHLIGHT_SEEK_EASY,
+    MAP_KRAZY_KONG_KLAMOUR_INSANE,
+    MAP_PERIL_PATH_PANIC_NORMAL,
+    MAP_BIG_BUG_BASH_HARD,
+    MAP_TEETERING_TURTLE_TROUBLE_HARD,
+    MAP_TEST_MAP,
+    MAP_TEST_MAP,
+    MAP_TEST_MAP,
+    MAP_TEST_MAP,
+};
+static Mtx *D_menu_800330D0 = NULL;
+static Vtx *D_menu_800330D4 = NULL;
+static s16 D_menu_800330D8 = NULL;
+static Vtx D_menu_800330E0[20] = {
+    {{{120,  132,  -10}, 0, {0x0000, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{1160, 132,  -10}, 0, {0x2800, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{1120, 180,  -10}, 0, {0x2000, 0x0800}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{160,  180,  -10}, 0, {0x0800, 0x0800}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{120,  828,  -10}, 0, {0x0000, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{1160, 828,  -10}, 0, {0x2800, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{1120, 780,  -10}, 0, {0x2000, 0x0800}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{160,  780,  -10}, 0, {0x0800, 0x0800}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{1160, 132,  -10}, 0, {0x0000, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{1160, 828,  -10}, 0, {0x2800, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{1120, 780,  -10}, 0, {0x2000, 0x0800}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{1120, 180,  -10}, 0, {0x0800, 0x0800}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{120,  132,  -10}, 0, {0x0000, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{120,  828,  -10}, 0, {0x2800, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{160,  780,  -10}, 0, {0x2000, 0x0800}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{160,  180,  -10}, 0, {0x0800, 0x0800}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{320,  240,  -10}, 0, {0x0000, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{960,  240,  -10}, 0, {0x1000, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{960,  720,  -10}, 0, {0x1000, 0x1000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+    {{{320,  720,  -10}, 0, {0x0000, 0x1000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
+};
+static s16 D_menu_80033220[4] = {
+    0, 5, 25, 30
+};
+static RGB D_menu_80033228[16] = {
+    { 0xFF, 0xFF, 0x00 },
+    { 0xFF, 0xFF, 0x00 },
+    { 0xFF, 0xFF, 0x00 },
+    { 0xFF, 0x80, 0x00 },
+    { 0xFF, 0x00, 0x00 },
+    { 0xFF, 0x00, 0x00 },
+    { 0x80, 0x80, 0x80 },
+    { 0x00, 0xFF, 0xFF },
+    { 0x00, 0xFF, 0xFF },
+    { 0x80, 0x80, 0xFF },
+    { 0xFF, 0x00, 0xFF },
+    { 0xFF, 0x00, 0xFF },
+    { 0x80, 0x80, 0x80 },
+    { 0x00, 0xFF, 0x00 },
+    { 0x00, 0xFF, 0x00 },
+    { 0x00, 0xFF, 0x00 },
+};
+static s8 D_menu_80033258 = FALSE;
 
 void func_menu_80024000(MenuStruct80024000 *arg0) {
     s32 temp_v1;
 
-    temp_v1 = D_menu_80032F48[getLevelIndex(D_global_asm_8076A0AB, 0)].unk0[arg0->unk1];
+    temp_v1 = Struct80032F54[getLevelIndex(current_map, 0)][arg0->unk1 - 3];
     if (temp_v1 == 0) {
-        func_global_asm_8063DA40(D_menu_800330A0[arg0->unk1A], 9);
+        func_global_asm_8063DA40(D_menu_800330A4[arg0->unk1A - 1], 9);
         arg0->unk0 = 4;
         arg0->unk1 = 0;
         return;
@@ -219,9 +306,6 @@ Gfx *func_menu_800244EC(Gfx *dl, Actor *arg1) {
 // doable
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_0/func_menu_80024788.s")
 
-extern s16 D_menu_800330D8;
-extern s8 D_menu_80032F50;
-
 typedef struct {
     u8 unk0;
     u8 unk1; // Used
@@ -235,8 +319,6 @@ typedef struct {
     s8 unk18; // Used
     s8 unk19; // Used
 } Struct80024788;
-
-extern u8 D_menu_800330C0[];
 
 /*
 void func_menu_80024788(SnideAaD180 *arg0) {
@@ -442,20 +524,7 @@ void func_menu_80024CB0(void) {
 // close
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_0/func_menu_80024EF0.s")
 
-typedef struct RGB {
-    u8 red;
-    u8 green;
-    u8 blue;
-} RGB;
-
 extern Vtx *D_menu_80033F10;
-extern Mtx *D_menu_800330D0;
-extern void *D_menu_800330D4;
-extern s16 D_menu_800330D8;
-extern u8 D_menu_800330E0[0x140]; // Is this the BoM image?
-extern s16 D_menu_80033220[];
-extern RGB D_menu_80033228[];
-extern s8 D_menu_80033258;
 Gfx *func_menu_800252AC(Gfx *, Actor *);
 
 /*
@@ -557,9 +626,6 @@ void func_menu_80024EF0(void) {
 typedef struct snide_menu_aad_174 {
     f32 unk0;
 } snide_menu_aad_174;
-
-extern void *D_menu_800330D4;
-extern s8 D_menu_80033258;
 
 /*
 Good start, but lots wrong

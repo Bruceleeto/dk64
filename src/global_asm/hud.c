@@ -148,7 +148,7 @@ void func_global_asm_806F833C(s32 arg0) {
     CharacterProgress *sp84;
 
     sp96 = D_global_asm_80744544;
-    levelIndex = getLevelIndex(D_global_asm_8076A0AB, 1);
+    levelIndex = getLevelIndex(current_map, 1);
     if (cc_number_of_players > 1) {
         sp96 = 0;
     }
@@ -311,7 +311,7 @@ u16 func_global_asm_806F8AD4(u8 arg0, u8 playerIndex) {
                 phi_a2 = *((u16*)HUDItem->actual_count_pointer);
             } else {
                 kong = func_global_asm_806C8DE0(playerIndex);
-                levelIndex = getLevelIndex(D_global_asm_8076A0AB, TRUE);
+                levelIndex = getLevelIndex(current_map, TRUE);
                 phi_a2 = 0;
                 switch (arg0) {
                     case 0xC:
@@ -389,7 +389,7 @@ void func_global_asm_806F8DC4(u8 *arg0, s32 arg1, s32 arg2) {
     s32 levelIndex;
     s32 kongIndex;
 
-    levelIndex = getLevelIndex(D_global_asm_8076A0AB, TRUE);
+    levelIndex = getLevelIndex(current_map, TRUE);
     kongIndex = func_global_asm_806C8DE0(0);
     *arg0 = 0x7F;
     switch (arg2) {
@@ -510,7 +510,7 @@ void changeCollectableCount(s32 HUDItemIndex, u8 playerIndex, s16 amount) {
                     setFlag(flagIndex, TRUE, FLAG_TYPE_PERMANENT);
                 }
                 if ((amount > 0) && (HUDItemIndex == 0)) {
-                    levelIndex = getLevelIndex(D_global_asm_8076A0AB, 1);
+                    levelIndex = getLevelIndex(current_map, 1);
                     amountBefore = sp48->coloured_bananas[levelIndex] + sp48->coloured_bananas_fed_to_tns[levelIndex];
                     if ((amountBefore >= 75) && ((amountBefore - amount) < 75)) {
                         // Award banana medal
@@ -810,7 +810,7 @@ Gfx *func_global_asm_806FA1A4(s32 arg0, GS71_F32 *arg1, Gfx *dl) {
     s8 shouldDraw;
 
     counter = arg1->unk14;
-    levelIndex = getLevelIndex(D_global_asm_8076A0AB, 1U);
+    levelIndex = getLevelIndex(current_map, 1U);
     kongIndex = func_global_asm_806C8DE0(0);
     hudCount = D_global_asm_80754280->hud_item[arg0].hud_count;
     savedUnk4 = counter->unk4;
@@ -1014,7 +1014,7 @@ Gfx *func_global_asm_806FAB20(Gfx *dl) {
 }
 
 void func_global_asm_806FAC64(u8 arg0) {
-    D_global_asm_80754280->hud_item[0xD].actual_count_pointer = &D_global_asm_807FC950[0].character_progress[arg0].coloured_bananas_fed_to_tns[getLevelIndex(D_global_asm_8076A0AB, 0)];
+    D_global_asm_80754280->hud_item[0xD].actual_count_pointer = &D_global_asm_807FC950[0].character_progress[arg0].coloured_bananas_fed_to_tns[getLevelIndex(current_map, 0)];
     D_global_asm_80754280->hud_item[0xD].hud_count = *D_global_asm_80754280->hud_item[0xD].actual_count_pointer;
     D_global_asm_80754288 = arg0;
 }

@@ -645,7 +645,7 @@ Gfx* func_global_asm_80704484(Gfx *dl, u8 arg1) {
         }
         D_global_asm_807FD888 += loading_zone_transition_speed * var_v0;
         if (D_global_asm_807FD888 < 0.0f) {
-            func_global_asm_805FF000(D_global_asm_8076A0AB);
+            func_global_asm_805FF000(current_map);
             if (((D_global_asm_8076A0B1 & 0x20) == 0) && (func_global_asm_80600454(D_global_asm_8076A0AA, &sp5B))) {
                 func_global_asm_8069D2AC(1, 0, 0x64, getTextString(0x23, sp5B, 1), 0, 0x28, 6, 8);
                 D_global_asm_8076A0B1 |= 0x20;

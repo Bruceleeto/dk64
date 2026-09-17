@@ -1,7 +1,8 @@
 #include "common.h"
 
 typedef struct menu_struct_1 {
-    u32 unk0;
+    s16 unk0;
+    s16 unk2;
     s16 unk4;
     u16 unk6;
     u16 unk8;
@@ -33,6 +34,254 @@ typedef struct {
     s16 unk6;
 } MenuStruct80033A50;
 
+typedef struct PurchaseStruct {
+    s16 purchase_type;
+    s16 purchase_value;
+    s16 price;
+} PurchaseStruct;
+
+typedef enum PurchaseTypes {
+    /* 0x000 */ PURCHASE_TYPE_SPECIAL,
+    /* 0x001 */ PURCHASE_TYPE_SLAM,
+    /* 0x002 */ PURCHASE_TYPE_GUN,
+    /* 0x003 */ PURCHASE_TYPE_AMMOBELT,
+    /* 0x004 */ PURCHASE_TYPE_INSTRUMENT
+} PurchaseTypes;
+
+typedef struct MoveNameStruct {
+    s32 main;
+    s32 latin;
+} MoveNameStruct;
+
+#define OFFER_SPECIAL_MOVE(lvl, price) { PURCHASE_TYPE_SPECIAL, lvl, price }
+#define OFFER_SLAM(lvl, price) { PURCHASE_TYPE_SLAM, lvl, price }
+#define OFFER_NOTHING() { -1, 0, 0 }
+#define OFFER_INSTRUMENT(lvl, price) { PURCHASE_TYPE_INSTRUMENT, lvl, price }
+#define OFFER_GUN(lvl, price) { PURCHASE_TYPE_GUN, lvl, price }
+#define OFFER_AMMOBELT(lvl, price) { PURCHASE_TYPE_AMMOBELT, lvl, price }
+
+static PurchaseStruct D_menu_80033260[5][7] = {
+    {
+        OFFER_SPECIAL_MOVE(1, 3),
+        OFFER_SPECIAL_MOVE(2, 5),
+        OFFER_SPECIAL_MOVE(3, 7),
+        OFFER_NOTHING(),
+        OFFER_SLAM(2, 5),
+        OFFER_NOTHING(),
+        OFFER_SLAM(3, 7),
+    },
+    {
+        OFFER_SPECIAL_MOVE(1, 3),
+        OFFER_SPECIAL_MOVE(2, 5),
+        OFFER_SPECIAL_MOVE(3, 7),
+        OFFER_NOTHING(),
+        OFFER_SLAM(2, 5),
+        OFFER_NOTHING(),
+        OFFER_SLAM(3, 7),
+    },
+    {
+        OFFER_SPECIAL_MOVE(1, 3),
+        OFFER_NOTHING(),
+        OFFER_SPECIAL_MOVE(2, 5),
+        OFFER_NOTHING(),
+        OFFER_SLAM(2, 5),
+        OFFER_SPECIAL_MOVE(3, 7),
+        OFFER_SLAM(3, 7),
+    },
+    {
+        OFFER_SPECIAL_MOVE(1, 3),
+        OFFER_NOTHING(),
+        OFFER_SPECIAL_MOVE(2, 5),
+        OFFER_NOTHING(),
+        OFFER_SLAM(2, 5),
+        OFFER_SPECIAL_MOVE(3, 7),
+        OFFER_SLAM(3, 7),
+    },
+    {
+        OFFER_SPECIAL_MOVE(1, 3),
+        OFFER_NOTHING(),
+        OFFER_SPECIAL_MOVE(2, 5),
+        OFFER_NOTHING(),
+        OFFER_SLAM(2, 5),
+        OFFER_SPECIAL_MOVE(3, 7),
+        OFFER_SLAM(3, 7),
+    },
+};
+static PurchaseStruct D_menu_80033334[5][7] = {
+    {
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(1, 3),
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(2, 5),
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(3, 7),
+        OFFER_INSTRUMENT(4, 9),
+    },
+    {
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(1, 3),
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(2, 5),
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(3, 7),
+        OFFER_INSTRUMENT(4, 9),
+    },
+    {
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(1, 3),
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(2, 5),
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(3, 7),
+        OFFER_INSTRUMENT(4, 9),
+    },
+    {
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(1, 3),
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(2, 5),
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(3, 7),
+        OFFER_INSTRUMENT(4, 9),
+    },
+    {
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(1, 3),
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(2, 5),
+        OFFER_NOTHING(),
+        OFFER_INSTRUMENT(3, 7),
+        OFFER_INSTRUMENT(4, 9),
+    },
+};
+static PurchaseStruct D_menu_80033408[5][7] = {
+    {
+        OFFER_GUN(1, 3),
+        OFFER_NOTHING(),
+        OFFER_AMMOBELT(1, 3),
+        OFFER_NOTHING(),
+        OFFER_GUN(2, 5),
+        OFFER_AMMOBELT(2, 5),
+        OFFER_GUN(3, 7),
+    },
+    {
+        OFFER_GUN(1, 3),
+        OFFER_NOTHING(),
+        OFFER_AMMOBELT(1, 3),
+        OFFER_NOTHING(),
+        OFFER_GUN(2, 5),
+        OFFER_AMMOBELT(2, 5),
+        OFFER_GUN(3, 7),
+    },
+    {
+        OFFER_GUN(1, 3),
+        OFFER_NOTHING(),
+        OFFER_AMMOBELT(1, 3),
+        OFFER_NOTHING(),
+        OFFER_GUN(2, 5),
+        OFFER_AMMOBELT(2, 5),
+        OFFER_GUN(3, 7),
+    },
+    {
+        OFFER_GUN(1, 3),
+        OFFER_NOTHING(),
+        OFFER_AMMOBELT(1, 3),
+        OFFER_NOTHING(),
+        OFFER_GUN(2, 5),
+        OFFER_AMMOBELT(2, 5),
+        OFFER_GUN(3, 7),
+    },
+    {
+        OFFER_GUN(1, 3),
+        OFFER_NOTHING(),
+        OFFER_AMMOBELT(1, 3),
+        OFFER_NOTHING(),
+        OFFER_GUN(2, 5),
+        OFFER_AMMOBELT(2, 5),
+        OFFER_GUN(3, 7),
+    },
+};
+static u8 D_menu_800334DC[8] = {2, 2, 2, 3, 3, 3};
+static s16 D_menu_800334E4[4] = {0, 0x12, 0x13, 0x14};
+static s16 D_menu_800334EC[10] = {
+    0,  3,  4,  5,
+    6,  7,  8,  9,
+    28, 0
+};
+static s16 D_menu_80033500[10] = {
+    1,  2,  3,  7,
+    10, 11, 12, 14,
+    0,  0
+};
+static s16 D_menu_80033514[10] = {
+    1,  2,  3,  4,
+    9,  10, 11, 12,
+    0,  0
+};
+static u16 D_menu_80033528[10] = {
+    1,  2,  7,  8,
+    9,  10, 13, 14,
+    0,  0
+};
+static s32 D_menu_8003353C[2] = {
+    1, 6
+};
+static MoveNameStruct D_menu_80033544[5][4] = {
+    {
+        { 0,  0  },
+        { 6,  7  },
+        { 8,  9  },
+        { 10, 11 },
+    },
+    {
+        { 0,  0  },
+        { 12, 13 },
+        { 14, 15 },
+        { 16, 17 },
+    },
+    {
+        { 0,  0  },
+        { 18, 19 },
+        { 20, 21 },
+        { 22, 23 },
+    },
+    {
+        { 0,  0  },
+        { 24, 25 },
+        { 26, 27 },
+        { 28, 29 },
+    },
+    {
+        { 0,  0  },
+        { 30, 31 },
+        { 32, 33 },
+        { 34, 35 },
+    },
+};
+static MoveNameStruct D_menu_800335E4[4] = {
+    { 0, 0 },
+    { 0, 1 },
+    { 2, 3 },
+    { 4, 5 },
+};
+static s32 D_menu_80033604[5] = {
+    36, 37, 38, 39, 40
+};
+static s32 D_menu_80033618[4] = {
+    0, 0, 46, 47
+};
+static s32 D_menu_80033628[3] = {
+    0, 48, 49
+};
+static s32 D_menu_80033634[5] = {
+    41, 42, 43, 44, 45
+};
+static s32 D_menu_80033648[5] = {
+    0, 0, 51, 0, 52
+};
+static s32 D_menu_8003365C = -1;
+static s32 D_menu_80033660 = -1;
+
 const MenuStruct80033A50 D_menu_80033A50[] = {
     {0x0000, 0x000B, 0x000F, 0x0014}, // Donkey
     {0x0000, 0x000C, 0x0010, 0x0015}, // Diddy
@@ -42,7 +291,6 @@ const MenuStruct80033A50 D_menu_80033A50[] = {
     {0x0000, 0x0019, 0x001A, 0x001B}, // Krusha
 };
 
-extern u8 D_menu_800334DC[];
 
 void func_menu_80025FB4(MenuStruct1*, CharacterProgress*, s32);
 void func_menu_80026B28(MenuStruct1*, CharacterProgress*, s32);
@@ -171,24 +419,7 @@ void func_menu_80025E04(MenuStruct1 *arg0, CharacterProgress *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80025FB4.s")
 
-typedef struct PurchaseStruct {
-    s16 purchase_type;
-    s16 purchase_value;
-    s16 price;
-} PurchaseStruct;
-
-typedef enum PurchaseTypes {
-    /* 0x000 */ PURCHASE_TYPE_SPECIAL,
-    /* 0x001 */ PURCHASE_TYPE_SLAM,
-    /* 0x002 */ PURCHASE_TYPE_GUN,
-    /* 0x003 */ PURCHASE_TYPE_AMMOBELT,
-    /* 0x004 */ PURCHASE_TYPE_INSTRUMENT
-} PurchaseTypes;
-
 extern u8 D_807FCC4C;
-extern PurchaseStruct D_menu_80033260[5][7];
-extern PurchaseStruct D_menu_80033334[5][7];
-extern PurchaseStruct D_menu_80033408[5][7];
 extern u16 D_global_asm_80750AC8;
 
 /*
@@ -207,7 +438,7 @@ void func_menu_80025FB4(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
         latest_level_entered--;
     }
     latest_level_entered++;
-    arg0->unkC = getLevelIndex(D_global_asm_8076A0AB, FALSE);
+    arg0->unkC = getLevelIndex(current_map, FALSE);
     i = 0;
     switch (gCurrentActorPointer->unk58) {
         default:
@@ -290,10 +521,6 @@ void func_menu_80026290(MenuStruct1 *arg0, u32 *arg1) {
 // doable
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_800262A8.s")
 
-extern MenuStruct1 D_menu_800334EC;
-extern MenuStruct1 D_menu_80033500;
-extern MenuStruct1 D_menu_80033514;
-extern u16 D_menu_80033528;
 
 extern u8 D_menu_800334DD[];
 
@@ -392,7 +619,11 @@ void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
                 sp44 = &D_menu_80033514;
                 var_v1 = 3;
                 if (arg0->unkB == 3) {
-                    sp44 = &D_menu_80033528;
+                    sp44 = &[] = {
+                    1, 2, 7, 8
+                    9, 10, 13, 14
+            ,
+            0, 0};
                 } else {
                     var_a0 = 4;
                     if ((arg0->unkB >= 0) && (((u8*)arg1)[arg0->unkB] & 1)) {
@@ -548,7 +779,6 @@ void func_menu_80026874(MenuStruct1 *arg0, CharacterProgress *arg1) {
 // Jumptable
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80026B28.s")
 
-extern s16 D_menu_800334E4[];
 
 // Jumptable, very close
 // https://decomp.me/scratch/GSBjO
@@ -702,7 +932,7 @@ void func_menu_800270E0(void) {
         }
         if (gCurrentActorPointer->control_state_progress != 0xFF) {
             sp1C = PERMFLAG_PROGRESS_TRAINING_SPAWNED;
-            if (getLevelIndex(D_global_asm_8076A0AB, 0) != 7) {
+            if (getLevelIndex(current_map, 0) != 7) {
                 sp1C = PERMFLAG_CUTSCENE_CRANKY_FTCS;
             }
             if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
@@ -873,13 +1103,6 @@ void func_menu_80027738(void) {
 }
 
 typedef struct {
-    s16 unk0;
-    s16 unk2; // Text style
-} Struct8003353C;
-
-extern Struct8003353C D_menu_8003353C[];
-
-typedef struct {
     s32 unk0[2];
     u8 unk8; // Used
     u8 unk9;
@@ -902,7 +1125,7 @@ Gfx *func_menu_80027808(Gfx *dl, Actor *arg1) {
     for (i = 0; i < 2; i++) {
         if (aaD->unk0[i] != NULL) {
             gSPMatrix(dl++, &aaD->unk10[i], G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-            dl = printStyledText(dl, D_menu_8003353C[i].unk2, 0, 0, aaD->unk0[i], 0x80);
+            dl = printStyledText(dl, D_menu_8003353C[i], 0, 0, aaD->unk0[i], 0x80);
             gSPPopMatrix(dl++, G_MTX_MODELVIEW);
         }
     }

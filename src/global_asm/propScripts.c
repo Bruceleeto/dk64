@@ -1478,7 +1478,7 @@ void func_global_asm_806491F4(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg
     s8 temp;
 
     if (arg2 == 0) {
-        levelIndex = getLevelIndex(D_global_asm_8076A0AB, 0);
+        levelIndex = getLevelIndex(current_map, 0);
         if (levelIndex >= 8) {
             levelIndex = 0;
         }
@@ -1531,7 +1531,7 @@ void func_global_asm_8064954C(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
     s32 var_s2;
     s32 var_v1;
 
-    levelIndex = getLevelIndex(D_global_asm_8076A0AB, 0);
+    levelIndex = getLevelIndex(current_map, 0);
     if (levelIndex >= 8) {
         levelIndex = 7;
     }
@@ -2277,9 +2277,9 @@ void func_global_asm_8064BB4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_global_asm_805FF0C8();
 }
 
-// This function checks whether the key has been turned in for the map stored at D_global_asm_8076A0AB
+// This function checks whether the key has been turned in for the map stored at current_map
 s32 func_global_asm_8064BB78(s32 arg0, s32 arg1, s32 levelIndex, s32 arg3) {
-    levelIndex = getLevelIndex(D_global_asm_8076A0AB, FALSE);
+    levelIndex = getLevelIndex(current_map, FALSE);
     if (levelIndex >= 8) {
         levelIndex = 0;
     }
@@ -2819,7 +2819,7 @@ void func_global_asm_8064D880(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
     f32 phi_f0;
     s32 levelIndex;
 
-    levelIndex = getLevelIndex(D_global_asm_8076A0AB, FALSE);
+    levelIndex = getLevelIndex(current_map, FALSE);
     phi_f0 = (f32)D_global_asm_807FC930[levelIndex] / D_global_asm_807446C0[levelIndex];
     if (phi_f0 > 1.0) {
         phi_f0 = 1.0f;
@@ -2843,7 +2843,7 @@ void func_global_asm_8064D978(Struct8064D978 *arg0, s16 arg1, s16 arg2, s32 arg3
     u8 sp2F;
     f32 var_f0;
 
-    levelIndex = getLevelIndex(D_global_asm_8076A0AB, 0);
+    levelIndex = getLevelIndex(current_map, 0);
     var_f0 = (f32)D_global_asm_807FC930[levelIndex] / D_global_asm_807446C0[levelIndex];
     if (var_f0 > 1.0) {
         var_f0 = 1.0f;
@@ -3270,7 +3270,7 @@ s32 func_global_asm_8064EB3C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 u8 func_global_asm_8064EB9C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 levelIndex = getLevelIndex(D_global_asm_8076A0AB, FALSE);
+    s32 levelIndex = getLevelIndex(current_map, FALSE);
     s32 temp;
     if (levelIndex >= 8) {
         levelIndex = 0;
@@ -3458,7 +3458,7 @@ void func_global_asm_8064F308(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 u8 func_global_asm_8064F358(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     PlayerProgress *temp = &D_global_asm_807FC950[cc_player_index];
-    return temp->character_progress[current_character_index[cc_player_index]].coloured_bananas[getLevelIndex(D_global_asm_8076A0AB, 0)] > 0;
+    return temp->character_progress[current_character_index[cc_player_index]].coloured_bananas[getLevelIndex(current_map, 0)] > 0;
 }
 
 u8 func_global_asm_8064F404(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {

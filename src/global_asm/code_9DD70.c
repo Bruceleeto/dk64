@@ -837,7 +837,7 @@ void func_global_asm_8069DD40(void) {
 
     temp_s1 = gCurrentActorPointer->additional_actor_data;
     if (((gCurrentActorPointer->object_properties_bitfield & 0x10) == 0) || (extra_player_info_pointer->unk1F0 & 0x20000)) {
-        levelIndex = getLevelIndex(D_global_asm_8076A0AB, FALSE);
+        levelIndex = getLevelIndex(current_map, FALSE);
         if (levelIndex >= 8) {
             levelIndex = 0;
         }

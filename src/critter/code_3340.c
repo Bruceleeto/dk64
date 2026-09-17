@@ -78,7 +78,7 @@ void func_critter_80027448(void) {
     aaD = gCurrentActorPointer->additional_actor_data;
     sp46 = 0;
     sp47 = 0;
-    levelIndex = getLevelIndex(D_global_asm_8076A0AB, 0);
+    levelIndex = getLevelIndex(current_map, 0);
     if (levelIndex >= 8) {
         levelIndex = 7;
     }

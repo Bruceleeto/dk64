@@ -1229,4 +1229,15 @@ typedef enum pointertable_e {
     TABLE_31_UNUSED
 } pointertable_e;
 
+typedef enum kongs_e {
+    KONG_DK,
+    KONG_DIDDY,
+    KONG_LANKY,
+    KONG_TINY,
+    KONG_CHUNKY,
+    KONG_KRUSHA,
+    KONG_RAMBI,
+    KONG_ENGUARDE
+} kongs_e;
+
 #endif
