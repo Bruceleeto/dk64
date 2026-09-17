@@ -1,11 +1,5 @@
 #include "common.h"
 
-// TODO: Is there a file split somewhere in here? Rodata messes up around D_bonus_8002DDD4
-// .rodata
-extern const f32 D_bonus_8002DD20; // = 3.2f;
-extern const f32 D_bonus_8002DD28; // = 385.0f;
-extern const f32 D_bonus_8002DDEC; // = 0.8f;
-
 // .data
 static s16 D_bonus_8002D8C0[] = {
     0x01B3,
@@ -81,7 +75,7 @@ Gfx *func_bonus_80026690(Gfx *dl, Actor *arg1) {
     gDPSetCombineMode(dl++, G_CC_DECALRGBA, G_CC_DECALRGBA);
     gDPSetRenderMode(dl++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
     gSPDisplayList(dl++, &D_1000118);
-    temp_f20 = D_bonus_8002DD20;
+    temp_f20 = 3.2f;
     gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
 
     dl =   displayImage(dl, (((object_timer / 2U) % 12U) + 0x83), 0, 2, 0x20, 0x10, (s16)(sp6A - 0x34), (s16)(sp68 - 0x34), temp_f20, temp_f20, 0xE1, 0.0f);
@@ -90,7 +84,6 @@ Gfx *func_bonus_80026690(Gfx *dl, Actor *arg1) {
     return displayImage(dl, (((object_timer / 2U) % 12U) + 0x83), 0, 2, 0x20, 0x10, (s16)(sp6A - 0x34), (s16)(sp68 + 0x34), temp_f20, temp_f20, 0x87, 0.0f);
 }
 
-Gfx *func_global_asm_8068DC54(Gfx *, s32, s32, void *, s32, void *);
 extern s16 D_global_asm_80744490;
 extern s16 D_global_asm_80744494;
 
@@ -195,9 +188,6 @@ Gfx *func_bonus_80026940(Gfx *dl, Actor *KoshController) {
     }
     return dl;
 }
-
-u8 func_global_asm_806FDB8C(s16, s32, s32, f32, f32, f32);
-extern f32 D_bonus_8002DD24;
 
 typedef struct TTTAAD_0 {
     u8 pad0[0x24];
@@ -304,7 +294,7 @@ Gfx *func_bonus_80026CF0(Gfx *dl, Actor *arg1) {
                 temp_s1_5->x_position,
                 temp_s1_5->y_position + 20.0f,
                 temp_s1_5->z_position,
-                D_bonus_8002DD24);
+                0.1f);
         } else {
             if (temp_s2_2->unk8 >= 0) {
                 func_global_asm_806FDAEC(temp_s2_2->unk8);
@@ -417,11 +407,9 @@ void func_bonus_8002733C(Struct8002733C *arg0) {
 void func_bonus_800274A0(f32 arg0, f32 arg1, f32 arg2) {
     playSound(0x59, 0x7FFF, 63.0f, 1.0f, 0x1E, 0);
     func_global_asm_806907F0(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position - 10.0f, gCurrentActorPointer->z_position);
-    func_global_asm_80690A28(0x23, 1, 0.6f, arg0, arg1, arg2, D_bonus_8002DD28, gCurrentActorPointer);
+    func_global_asm_80690A28(0x23, 1, 0.6f, arg0, arg1, arg2, 385.0f, gCurrentActorPointer);
 }
 
-extern f64 D_bonus_8002DD30;
-extern f64 D_bonus_8002DD38;
 extern Struct807FD610 D_global_asm_807FD610[];
 
 typedef struct {
@@ -463,7 +451,7 @@ u8 func_bonus_80027548(f32 arg0, f32 arg1, f32 arg2) {
     aaD->unk20 = sp4C[1];
     gCurrentActorPointer->y_rotation = func_global_asm_806CC190(gCurrentActorPointer->y_rotation, func_global_asm_80665DE0(arg0, arg2, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position), 10.0f);
     d = sqrtf(SQ(gCurrentActorPointer->x_position - arg0) + SQ(gCurrentActorPointer->z_position - arg2));
-    gCurrentActorPointer->z_rotation = func_global_asm_806CC190(gCurrentActorPointer->z_rotation, ((func_global_asm_80611BB4(gCurrentActorPointer->y_position - arg1, d) * 2048.0) / D_bonus_8002DD30) + D_bonus_8002DD38, 5.0f);
+    gCurrentActorPointer->z_rotation = func_global_asm_806CC190(gCurrentActorPointer->z_rotation, ((func_global_asm_80611BB4(gCurrentActorPointer->y_position - arg1, d) * 2048.0) / M_PIF) + 150.0, 5.0f);
     if ((D_global_asm_807FD610[0].unk2C & 0xE000) && (gCurrentActorPointer->control_state == 0)) {
         sp40 = 1;
         if (aaD->unk22) {
@@ -664,8 +652,6 @@ void func_bonus_800277F8(void) {
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_80027F14.s")
 
 extern u8 D_global_asm_807FBB85;
-
-void func_global_asm_8072881C(s32, void*);
 
 void func_bonus_800284C0(void) {
     AAD_bonus_800284C0 *temp_a2;
@@ -1178,12 +1164,6 @@ Gfx *func_bonus_80029B9C(Gfx *dl, Actor *arg1) {
 }
 */
 
-// rodata, regalloc, stack
-// https://decomp.me/scratch/sacJ1
-#pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_80029E54.s")
-
-extern f32 D_bonus_8002DDB8;
-
 typedef struct KrazyKK_KongAAD {
     Actor *unk0;
     u8 unk4;
@@ -1203,19 +1183,17 @@ typedef struct KrazyKK_ControllerAAD178 {
     s16 unk16;
 } KrazyKK_ControllerAAD178;
 
-/*
 void func_bonus_80029E54(Actor *arg0) {
     KrazyKK_KongAAD *aaD;
     f32 temp_f22;
-    KrazyKK_ControllerAAD178 *temp_s7; // 44
+    KrazyKK_ControllerAAD178 *temp_s7;
     f32 var_f0;
     s16 *a17C;
     Actor *new_var;
     s32 i;
     tuple_f *temp_a0;
-
-    temp_f22 = D_bonus_8002DDB8;
     new_var = arg0;
+
     temp_s7 = new_var->unk178;
     for (i = 1; i < 7; i++) {
         if (spawnActor(ACTOR_MINIGAME_KRAZYKONGKLAMOUR_KONG, D_bonus_8002D8C8[i - 1])) {
@@ -1236,14 +1214,17 @@ void func_bonus_80029E54(Actor *arg0) {
                 func_global_asm_806F0C18(gLastSpawnedActor);
                 playActorAnimation(gLastSpawnedActor, D_bonus_8002D8D4[i - 1]);
             }
-            var_f0 = i != 6 ? temp_f22 : 0.25f;
+            if (i != 6) {
+                var_f0 = 0.25f;
+            } else {
+                var_f0 = 0.04f;
+            }
             gLastSpawnedActor->animation_state->scale[0] = var_f0;
             gLastSpawnedActor->animation_state->scale[1] = var_f0;
             gLastSpawnedActor->animation_state->scale[2] = var_f0;
         }
     }
 }
-*/
 
 // rodata, doable
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002A010.s")
@@ -1438,7 +1419,7 @@ void func_bonus_8002AD10(void) {
             if (var_t0->unk4 == 3) {
                 playSound(0x2D2, 0x7FFF, 63.0f, 7.12f, 0, 1);
             }
-            temp = D_bonus_8002DDEC;
+            temp = 0.8f;
             gCurrentActorPointer->animation_state->scale_x *= temp;
             gCurrentActorPointer->animation_state->scale_y *= temp;
             gCurrentActorPointer->animation_state->scale_z *= temp;
@@ -1450,8 +1431,235 @@ void func_bonus_8002AD10(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// Jumptable
-#pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002AED8.s")
+typedef struct {
+    /* 0x00 */ f32 x_position;
+    /* 0x04 */ f32 z_position;
+    /* 0x08 */ f32 x_velocity;
+    /* 0x0C */ f32 z_velocity;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ u8  unk1A[0x1C - 0x1A];
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ u8  unk20[0x22 - 0x20];
+    /* 0x22 */ s16 seconds_left;
+    /* 0x24 */ u8  unk24;
+    /* 0x25 */ u8  unk25;
+    /* 0x26 */ s8  unk26;
+    /* 0x27 */ u8  unk27[0x28 - 0x27];
+    /* 0x28 */ s16 flys_left;
+    /* 0x2A */ s16 flys_to_swat;
+    /* 0x2C */ s8  unk2C;
+    /* 0x2D */ s8  unk2D[1];
+} BigBugBashAAD;
+
+typedef struct {
+    /* 0x00 */ Actor *parent;
+    /* 0x04 */ f32 x_position;
+    /* 0x08 */ f32 z_position;
+    /* 0x0C */ u8 unkC[0xE - 0xC];
+    /* 0x0E */ u16 unkE;
+} BigBugBashBugAAD;
+
+typedef struct {
+    /* 0x00 */ Actor *parent;
+} BigBugBashFlyswatterAAD;
+
+void func_bonus_8002AED8(void) {
+    f32 temp_f0;
+    f32 temp_f2;
+    f32 temp_f20;
+    f32 pad2;
+    f32 temp_f22_2;
+    f32 temp_f22;
+    f32 temp_f16; // sp6C
+    AnimationStateUnk0 *sp68;
+    f32 copy;
+    s32 var_s3;
+    BigBugBashBugAAD *temp_s0;
+    BigBugBashFlyswatterAAD *blah;
+    BigBugBashAAD *temp_s4;
+    s16 temp_v1;
+
+    sp68 = gCurrentActorPointer->animation_state->unk0;
+    temp_s4 = (BigBugBashAAD*) gCurrentActorPointer->additional_actor_data;
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+        gPlayerPointer->control_state = 0x77;
+        gPlayerPointer->control_state_progress = 0;
+        temp_s4->x_position = gCurrentActorPointer->x_position + 10.0;
+        temp_s4->z_position = gCurrentActorPointer->z_position + 8.0;
+        gCurrentActorPointer->y_position += 50.0;
+        switch (current_map) {                      /* switch 1; irregular */
+        case MAP_BIG_BUG_BASH_VERY_EASY:            /* switch 1 */
+            temp_s4->flys_to_swat = 4;
+            break;
+        case MAP_BIG_BUG_BASH_EASY:                 /* switch 1 */
+            temp_s4->flys_to_swat = 6;
+            break;
+        case MAP_BIG_BUG_BASH_NORMAL:               /* switch 1 */
+            temp_s4->flys_to_swat = 8;
+            break;
+        case MAP_BIG_BUG_BASH_HARD:                 /* switch 1 */
+            temp_s4->flys_to_swat = 0xA;
+            break;
+        }
+        temp_s4->unk26 = 0;
+        temp_s4->seconds_left = 0x3C;
+        temp_s4->flys_left = temp_s4->flys_to_swat;
+        temp_s4->unk25 = func_global_asm_806FDB8C(1, getTextString(0x1AU, 2, 1), 8, 0, 0, 0);
+        func_global_asm_806FDAB8(temp_s4->unk25, 0);
+        func_global_asm_80659670(1.0f, 1.0f, 1.0f, -1);
+        gCurrentActorPointer->z_rotation = 0;
+        gCurrentActorPointer->y_rotation = 0x800;
+        func_global_asm_80613C48(gCurrentActorPointer, 0x5FB, 0.0f, 0.0f);
+        gCurrentActorPointer->animation_state->scale[0] = 0.2f;
+        gCurrentActorPointer->animation_state->scale[1] = 0.2f;
+        gCurrentActorPointer->animation_state->scale[2] = 0.2f;
+        playCutscene(0, 0, 1U);
+        gCurrentActorPointer->control_state = 3;
+        temp_s4->unk1C = 0.0f;
+        temp_s4->unk10 = 0.0f;
+        temp_s4->unk14 = 0.0f;
+        temp_s4->x_velocity = 0.0f;
+        temp_s4->z_velocity = 0.0f;
+        spawnActor(ACTOR_FLYSWATTER_SHADOW, 0x55);
+        blah = (BigBugBashFlyswatterAAD*)gLastSpawnedActor->additional_actor_data;
+        blah->parent = (Actor *) gCurrentActorPointer;
+        temp_s4->unk2C = 0x3C;
+        for (var_s3 = 0; var_s3 < 1; var_s3++) temp_s4->unk2D[var_s3] = 1;
+    }
+
+    for (var_s3 = 0; var_s3 < 1; var_s3++) {
+        if (temp_s4->unk2D[var_s3] > 0) {
+            temp_s4->unk2D[var_s3]--;
+            if ((temp_s4->unk2D[var_s3] == 0) && (spawnActor(ACTOR_MINIGAME_BIGBUGBASH_BUG, 0x53) != 0)) {
+                temp_s0 = (BigBugBashBugAAD*) gLastSpawnedActor->additional_actor_data;
+                temp_s0->parent = (Actor *) gCurrentActorPointer;
+                temp_s0->x_position = gLastSpawnedActor->x_position;
+                temp_s0->z_position = gLastSpawnedActor->z_position;
+                temp_s0->unkE = 2;
+                temp_v1 = func_global_asm_80665DE0(temp_s4->x_position, temp_s4->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position) + 0x800;
+                temp_s0->x_position = (func_global_asm_80612794(temp_v1) * 70.0) + temp_s4->x_position;
+                temp_s0->z_position = (func_global_asm_80612790(temp_v1) * 70.0) + temp_s4->z_position;
+                if (temp_s4->unk2C == 0) {
+                    gLastSpawnedActor->x_position = temp_s0->x_position;
+                    gLastSpawnedActor->y_position = gCurrentActorPointer->y_position - 30.0;
+                    gLastSpawnedActor->z_position = temp_s0->z_position;
+                } else {
+                    gLastSpawnedActor->x_position = temp_s4->x_position - 30.0;
+                    gLastSpawnedActor->z_position = temp_s4->x_position;
+                    gLastSpawnedActor->y_position = gCurrentActorPointer->y_position - 30.0;
+                }
+            }
+        }
+    }
+    if (temp_s4->unk2C != 0) {
+        temp_s4->unk2C--;
+    }
+    temp_s4->unk18 += 0x19;
+    if (gCurrentActorPointer->control_state < 2) {
+        temp_f22_2  = func_global_asm_80612794(character_change_array[cc_player_index].unk2C8);
+        temp_f0  = func_global_asm_80612790(character_change_array[cc_player_index].unk2C8);
+        temp_f20 = D_global_asm_807ECDEC->stick_x * 0.04f;
+        temp_f2 = D_global_asm_807ECDEC->stick_y * 0.04f;
+        temp_f16 = ((temp_f20 * temp_f0) - (temp_f2 * temp_f22_2)) - temp_s4->unk10;
+        temp_s4->unk10 += temp_f16 * 0.125f;
+        temp_s4->unk14 += (((temp_f20 * temp_f22_2) + (temp_f2 * temp_f0)) - temp_s4->unk14) * 0.25f;
+        temp_s4->x_velocity += temp_s4->unk10;
+        temp_s4->z_velocity -= temp_s4->unk14;
+    }
+
+    switch (gCurrentActorPointer->control_state) {
+    case 0:
+        copy = temp_s4->unk1C;
+        temp_s4->unk1C += ((-temp_f16 * 4.0f) - copy) * 0.125f;
+        if (temp_s4->unk1C < 0.0f) {
+            if (temp_s4->unk1C < -8.0f) {
+                temp_s4->unk1C = -8.0f;
+            }
+            if (copy >= 0.0f) {
+                func_global_asm_80613C48(gCurrentActorPointer, 0x5FC, 0.0f, 0.0f);
+            }
+            if (sp68 != 0) {
+                func_global_asm_80614644(gCurrentActorPointer, sp68, -temp_s4->unk1C);
+            }
+        } else {
+            if (temp_s4->unk1C > 8.0f) {
+                temp_s4->unk1C = 8.0f;
+            }
+            if (copy < 0.0f) {
+                func_global_asm_80613C48(gCurrentActorPointer, 0x5FB, 0.0f, 0.0f);
+            }
+            if (sp68 != 0) {
+                func_global_asm_80614644(gCurrentActorPointer, sp68, temp_s4->unk1C);
+            }
+        }
+        if (temp_s4->flys_left == 0) {
+            gCurrentActorPointer->control_state = 5;
+        }
+        if (gCurrentActorPointer->unk11C->control_state == 5) {
+            gCurrentActorPointer->control_state = 6;
+        }
+        if ((gCurrentActorPointer->control_state == 0) && (character_change_array[cc_player_index].new_controller_inputs->button & 0xE000)) {
+            playSound(0x25, 0x7FFF, 63.0f, 0.51f, 0U, 0U);
+            func_global_asm_80613C48(gCurrentActorPointer, 0x5FD, 0.0f, 1.0f);
+            gCurrentActorPointer->control_state = 1;
+        }
+        break;
+    case 1:
+    case 2:
+        if ((sp68->unk4 > 10.0f) && (sp68->unk4 < 14.0f)) {
+            gCurrentActorPointer->control_state = 2;
+        } else {
+            gCurrentActorPointer->control_state = 1;
+        }
+        if (sp68->unk24 == 0.0f) {
+            func_global_asm_80613C48(gCurrentActorPointer, 0x5FC, 0.0f, 1.0f);
+            gCurrentActorPointer->control_state = 0;
+            temp_s4->unk1C = 0.0f;
+        }
+        break;
+    case 3:
+        if (is_cutscene_active != 1) {
+            gCurrentActorPointer->control_state = 4;
+            func_global_asm_806A2A10(0xDC, 0x2A, temp_s4->seconds_left);
+            loadText(gCurrentActorPointer, 0U, 0xAU);
+        }
+        break;
+    case 4:
+        if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
+            gCurrentActorPointer->control_state = 0;
+            func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+            playSong(MUSIC_8_BONUS_MINIGAMES, 1.0f);
+        }
+        break;
+    case 5:
+    case 6:
+        if (gCurrentActorPointer->control_state == 6) {
+            func_bonus_800265C0(0U, 1U);
+        } else {
+            func_bonus_800264E0(0U, 0U);
+        }
+        playCutscene(0, 1, 0x11U);
+        gCurrentActorPointer->control_state = 7;
+        break;
+    }
+    temp_f20 = temp_s4->x_velocity * 0.85;
+    temp_f22 = temp_s4->z_velocity - 40.0;
+    temp_f16 = sqrtf((temp_f20 * temp_f20) + (temp_f22 * temp_f22));
+    if (temp_f16 > 80.0f) {
+        temp_f16 = 80.0f / temp_f16;
+        temp_s4->x_velocity = (temp_f20 * temp_f16) / 0.85;
+        temp_s4->z_velocity = (temp_f22 * temp_f16) + 40.0;
+    }
+    gCurrentActorPointer->x_position = (5.0 * func_global_asm_80612794(temp_s4->unk18))     + (temp_s4->x_position + (temp_s4->x_velocity * 0.8));
+    gCurrentActorPointer->z_position = (2.0 * func_global_asm_80612790(temp_s4->unk18 * 2)) + (temp_s4->z_position + (temp_s4->z_velocity * 0.9));
+    gPlayerPointer->x_position = temp_s4->x_position + (temp_s4->x_velocity * 0.5f);
+    gPlayerPointer->y_position = gCurrentActorPointer->y_position;
+    gPlayerPointer->z_position = temp_s4->z_position + (temp_s4->z_velocity * 0.5f);
+    addActorToTextOverlayRenderArray(func_bonus_80029B9C, gCurrentActorPointer, 3U);
+    renderActor(gCurrentActorPointer, 0U);
+}
 
 // regalloc, stack
 // https://decomp.me/scratch/kcLfg
@@ -1580,11 +1788,6 @@ void func_bonus_8002B920(void) {
 }
 */
 
-void func_global_asm_80614644(Actor *, AnimationStateUnk0 *, f32);
-
-extern f32 D_bonus_8002DE50;
-extern f64 D_bonus_8002DE58;
-
 typedef struct BonusStruct1 {
     s32 unk0;
     s32 unk4;
@@ -1621,13 +1824,13 @@ void func_bonus_8002BE44(void) {
         gCurrentActorPointer->z_rotation = 0;
         gCurrentActorPointer->y_rotation = 0x800;
         func_global_asm_80613C48(gCurrentActorPointer, 0x5FB, 0, 0);
-        temp_f0 = D_bonus_8002DE50;
+        temp_f0 = 0.2f;
         gCurrentActorPointer->animation_state->scale_x = temp_f0;
         gCurrentActorPointer->animation_state->scale_y = temp_f0;
         gCurrentActorPointer->animation_state->scale_z = temp_f0;
     }
     gCurrentActorPointer->x_position = new_var7->x_position;
-    gCurrentActorPointer->y_position = new_var7->y_position - D_bonus_8002DE58;
+    gCurrentActorPointer->y_position = new_var7->y_position - 35.0;
     gCurrentActorPointer->z_position = new_var7->z_position;
     if (sp24 && temp_t8) {
         phi_a1 = temp_t8->unk10;
@@ -1642,8 +1845,208 @@ void func_bonus_8002BE44(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// Jumptable
-#pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002BF98.s")
+typedef struct {
+    /* 0x00 */ f32 x_position;
+    /* 0x04 */ f32 y_position;
+    /* 0x08 */ f32 z_position;
+    /* 0x0C */ f32 unk0C;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ f32 unk18;
+    /* 0x1C */ s16 unk1C;
+    /* 0x1E */ s16 unk1E;
+    /* 0x20 */ s16 seconds_left;
+    /* 0x22 */ u8  unk22;
+    /* 0x23 */ u8  unk23;
+    /* 0x24 */ u8  unk24;
+    /* 0x25 */ u8  unk25;
+    /* 0x26 */ s16 kalptraps_left;
+    /* 0x28 */ s16 kalptraps_to_find;
+    /* 0x2A */ s8  unk2A[1];
+} SearchlightSeekAAD;
+
+typedef struct {
+    /* 0x00 */ Actor *parent;
+    /* 0x04 */ s16 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ s16 unkC;
+} SearchlightSeekKlaptrapAAD;
+
+void func_bonus_8002BF98(void) {
+    f32 sp84;
+    f32 temp_f0;
+    f32 sp7C;
+    f32 sp78;
+    f32 sp74;
+    f32 temp_f12;
+    f32 temp_f14;
+    f32 temp_f16;
+    f32 temp_f18;
+    s32 var_s2;
+    SearchlightSeekKlaptrapAAD *temp_s0;
+    s16 temp_a0;
+    SearchlightSeekAAD *temp_s5;
+    temp_s5 = (SearchlightSeekAAD *) gCurrentActorPointer->additional_data_pointer;
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+        gPlayerPointer->control_state = 0x77;
+        gPlayerPointer->control_state_progress = 0;
+        gPlayerPointer->noclip_byte = 1;
+        temp_s5->x_position = 1.0f;
+        temp_s5->y_position = gCurrentActorPointer->x_position;
+        temp_s5->z_position = gCurrentActorPointer->z_position;
+        switch (current_map) {
+            case MAP_SEARCHLIGHT_SEEK_VERY_EASY:
+                temp_s5->kalptraps_to_find = 4;
+                D_bonus_8002D90C = 1.0f;
+                break;
+
+            case MAP_SEARCHLIGHT_SEEK_EASY:
+                temp_s5->kalptraps_to_find = 6;
+                D_bonus_8002D90C = 1.3f;
+                break;
+
+            case MAP_SEARCHLIGHT_SEEK_NORMAL:
+                temp_s5->kalptraps_to_find = 8;
+                D_bonus_8002D90C = 1.6f;
+                break;
+
+            case MAP_SEARCHLIGHT_SEEK_HARD:
+                temp_s5->kalptraps_to_find = 0xA;
+                D_bonus_8002D90C = 1.9f;
+                break;
+        }
+
+        temp_s5->unk24 = 0;
+        temp_s5->kalptraps_left = temp_s5->kalptraps_to_find;
+        temp_s5->seconds_left = 0x3C;
+        temp_s5->unk23 = func_global_asm_806FDB8C(1, getTextString(0x1AU, 2, 1), 8, 0, 0, 0);
+        func_global_asm_806FDAB8(temp_s5->unk23, 0);
+        gCurrentActorPointer->animation_state->scale[0] = 0.33f;
+        gCurrentActorPointer->animation_state->scale[1] = 0.33f;
+        gCurrentActorPointer->animation_state->scale[2] = 0.33f;
+        func_global_asm_8061C464(extra_player_info_pointer->unk104, gCurrentActorPointer, 4U, 0x800, 0x1A, 0, 0x1F, 0x15, 0x10, 0, 0.05f);
+        playCutscene(0, 0, 1U);
+        gCurrentActorPointer->control_state = 3;
+        temp_s5->unk14 = 0.0f;
+        temp_s5->unk18 = 0.0f;
+        temp_s5->unk0C = 0.0f;
+        temp_s5->unk10 = 0.0f;
+        temp_s5->x_position = 1.0f;
+        for (var_s2 = 0; var_s2 < 1; var_s2++) temp_s5->unk2A[var_s2] = 1;
+    }
+
+    for (var_s2 = 0; var_s2 < 1; var_s2++) {
+        if (temp_s5->unk2A[var_s2] > 0) {
+            temp_s5->unk2A[var_s2]--;
+            if ((temp_s5->unk2A[var_s2] == 0) && (spawnActor(ACTOR_MINIGAME_SEARCHLIGHTSEEK_KLAPTRAP, 0x21) != 0)) {
+                temp_s0 = (SearchlightSeekKlaptrapAAD *) gLastSpawnedActor->additional_data_pointer;
+                temp_s0->parent = gCurrentActorPointer;
+                temp_s0->unkC = 2;
+                temp_s0->unkC = (func_global_asm_806119A0() % 64) + 0xF;
+                temp_s0->unk4 = func_global_asm_806119A0() % 16;
+                temp_s0->unk8 = (func_global_asm_806119FC() * 40.0) + 15.0;
+                temp_a0 = (temp_s0->unk4 * 0xC8) - 0x578;
+                gLastSpawnedActor->x_position = (func_global_asm_80612794(temp_a0) * temp_s0->unk8) + temp_s5->y_position;
+                gLastSpawnedActor->y_position = gCurrentActorPointer->y_position;
+                gLastSpawnedActor->z_position = (func_global_asm_80612790(temp_a0) * temp_s0->unk8) + temp_s5->z_position;
+            }
+        }
+    }
+
+    temp_s5->unk1C += 0x19;
+    if ((gCurrentActorPointer->control_state == 0) || (gCurrentActorPointer->control_state == 1)) {
+        temp_s5->x_position -= 0.03333333333333333;
+        if (temp_s5->x_position < 0.0) {
+            temp_s5->x_position = 0.0f;
+        }
+    }
+    else {
+        temp_s5->x_position += 0.03333333333333333;
+        if (temp_s5->x_position > 1.0) {
+            temp_s5->x_position = 1.0f;
+        }
+    }
+    func_global_asm_80659670(temp_s5->x_position, temp_s5->x_position, temp_s5->x_position, -1);
+    switch (gCurrentActorPointer->control_state) {
+        case 0:
+            sp84 = func_global_asm_80612794(character_change_array[cc_player_index].unk2C8);
+            temp_f0 = func_global_asm_80612790(character_change_array[cc_player_index].unk2C8);
+            sp74 = D_global_asm_807ECDEC->stick_x * 0.06f;
+            temp_f12 = D_global_asm_807ECDEC->stick_y * 0.06f;
+            temp_f18 = temp_f12;
+            temp_f12 = ((sp74 * temp_f0) - (temp_f18 * sp84)) - temp_s5->unk14;
+            temp_s5->unk14 += temp_f12 * 0.155f;
+            temp_s5->unk18 += (((sp74 * sp84) + (temp_f18 * temp_f0)) - temp_s5->unk18) * 0.25f;
+            temp_s5->unk0C += temp_s5->unk14;
+            temp_s5->unk10 -= temp_s5->unk18;
+            if (temp_s5->kalptraps_left == 0) {
+                gCurrentActorPointer->control_state = 5;
+            }
+            if (gCurrentActorPointer->unk11C->control_state == 5) {
+                gCurrentActorPointer->control_state = 6;
+            }
+            if (temp_s5->unk1E > 0) {
+                temp_s5->unk1E--;
+            }
+            if ((temp_s5->unk1E <= 0) && (character_change_array[cc_player_index].new_controller_inputs->button & 0xE000)) {
+                playSound(0x59, 0x7FFF, 63.0f, 1.0f, 0x1EU, 0U);
+                sp7C = character_change_array->look_at_eye[0] + (func_global_asm_80612794(character_change_array->unk2C8) * 30.0f);
+                sp78 = character_change_array->look_at_eye[1] - 25.0f;
+                sp74 = character_change_array->look_at_eye[2] + (func_global_asm_80612790(character_change_array->unk2C8) * 30.0f);
+                func_global_asm_806907F0(sp7C, sp78, sp74);
+                func_global_asm_80690A28(0x23, 1, 0.8f, gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 625.0f, gCurrentActorPointer);
+                temp_s5->unk1E = 0x1E;
+            }
+            break;
+
+        case 3:
+            if (is_cutscene_active != 1) {
+                gCurrentActorPointer->control_state = 4;
+                func_global_asm_806A2A10(0xDC, 0x2A, temp_s5->seconds_left);
+                loadText(gCurrentActorPointer, 0U, 0xCU);
+            }
+            break;
+
+        case 4:
+            if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
+                gCurrentActorPointer->control_state = 0;
+                func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+                playSong(MUSIC_8_BONUS_MINIGAMES, 1.0f);
+            }
+            break;
+
+        case 5:
+        case 6:
+            if (gCurrentActorPointer->control_state == 6) {
+                func_bonus_800265C0(0U, 1U);
+            }
+            else {
+                func_bonus_800264E0(0U, 0U);
+            }
+            playCutscene(0, 1, 0x11U);
+            gCurrentActorPointer->control_state = 7;
+            break;
+    }
+
+    sp7C = temp_s5->unk0C;
+    sp74 = temp_s5->unk10;
+    temp_f0 = sqrtf((sp7C * sp7C) + (sp74 * sp74));
+    if (temp_f0 > 110.0f) {
+        temp_f12 = 110.0f / temp_f0;
+        temp_s5->unk0C = sp7C * temp_f12;
+        temp_s5->unk10 = sp74 * temp_f12;
+    }
+    gCurrentActorPointer->x_position = (func_global_asm_80612794(temp_s5->unk1C) * 5.0) + (temp_s5->y_position + temp_s5->unk0C);
+    gCurrentActorPointer->z_position = (2.0 * func_global_asm_80612790(temp_s5->unk1C * 2)) + (temp_s5->z_position + temp_s5->unk10);
+    gPlayerPointer->x_position = temp_s5->y_position + (temp_s5->unk0C * 0.5f);
+    gPlayerPointer->y_position = gCurrentActorPointer->y_position;
+    gPlayerPointer->z_position = temp_s5->z_position + (temp_s5->unk10 * 0.5f);
+    addActorToTextOverlayRenderArray(func_bonus_8002CC08, gCurrentActorPointer, 3U);
+    temp_f12 = gCurrentActorPointer->x_position;
+    sp74 = gCurrentActorPointer->y_position;
+    temp_f0 = gCurrentActorPointer->z_position;
+    createLight(temp_f12, sp74 + 25.0, temp_f0, temp_f12, sp74, temp_f0, 25.0f, 1U, 0xFFU, 0xFFU, 0xFFU);
+}
 
 extern f32 D_bonus_8002D90C;
 extern u8 D_global_asm_807FBB85;

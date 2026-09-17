@@ -21,7 +21,6 @@ static s8 D_critter_80029FA8 = 0;
 extern u16 D_global_asm_807FCC44;
 
 s32 func_global_asm_806A2A10(s32, s32, u8);
-u8 func_global_asm_806FDB8C(s16, s32, s32, f32, f32, f32);
 s32 (*func_critter_80029110(s32))(s32 *, s32);
 
 // rodata

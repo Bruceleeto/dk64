@@ -576,8 +576,6 @@ void func_race_8002D0FC(void) {
     RaaD->unk24 = 1;
 }
 
-s8 func_global_asm_806FDB8C(s32, s32, s32, f32, f32, f32);
-
 void func_race_8002D148(Struct8002D148 *arg0, u8 arg1) {
     u8 var_a3;
     RaceAdditionalActorData *aaD;

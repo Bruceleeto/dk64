@@ -1192,7 +1192,8 @@ D_menu_80033FB2 = 0x80033FB2; // segment:menu
 
 D_minecart_80028C30 = 0x80028C30; // segment:minecart
 
-D_bonus_8002DDD4 = 0x8002DDD4; // segment:bonus
+D_bonus_8002DDD4 = 0x8002DDD4; // segment:bonus type:f32 size:0x4
+D_bonus_8002DDD8 = 0x8002DDD8; // segment:bonus type:f32 size:0x4
 D_bonus_8002DEF0 = 0x8002DEF0; // segment:bonus
 
 D_boss_80035AD0 = 0x80035AD0; // segment:boss

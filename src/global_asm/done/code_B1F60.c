@@ -1,7 +1,5 @@
 #include "common.h"
 
-s32 func_global_asm_8072881C(s32, s32);
-
 // Not 100% on these signatures
 void func_global_asm_8072C918(s16, s16, s16);
 
