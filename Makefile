@@ -303,6 +303,14 @@ $(UNCOMPRESSED_Z64) : $(ELF)
 #$(FINAL_Z64) : $(UNCOMPRESSED_Z64) $(ELF) $(BK_ROM_COMPRESS)
 #	@$(BK_ROM_COMPRESS) $(ELF) $(UNCOMPRESSED_Z64) $@
 
+# Generate the matching build target/expected objects for objdiff.
+# Make sure to run on a clean, matching tree.
+diff-init: all
+	$(call print0,Snapshotting expected objects for objdiff)
+	@$(RM) -rf expected/$(BUILD_DIR)
+	@$(MKDIR) -p expected/$(BUILD_DIR)
+	@$(CP) -r $(BUILD_DIR)/* expected/$(BUILD_DIR)
+
 clean:
 	$(call print0,Cleaning build artifacts)
 	@$(RM) -rf $(BUILD_ROOT)
@@ -372,7 +380,7 @@ MAKEFLAGS += -r
 .SUFFIXES:
 
 # Phony targets
-.PHONY: all clean verify $(OVERLAYS) progress $(addprefix progress-,$(OVERLAYS))
+.PHONY: all clean verify diff-init $(OVERLAYS) progress $(addprefix progress-,$(OVERLAYS))
 
 # Set up pipefail
 SHELL = /bin/bash -e -o pipefail
