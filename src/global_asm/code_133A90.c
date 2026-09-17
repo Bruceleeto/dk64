@@ -140,13 +140,9 @@ void func_global_asm_8072F120(void) {
     }
 }
 
-// close, beq vs beql and beqz vs beqzl, rodata
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/func_global_asm_8072F230.s")
-
 void func_global_asm_8072FCC4(void *arg0, s32 arg1, f32 arg2, f32 *arg3);
 u8 func_global_asm_8072F59C(void *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *arg3);
 
-/*
 void func_global_asm_8072F230(Actor *arg0, u8 arg1, u8 arg2) {
     s32 pad;
     f32 sp90; // sp90
@@ -177,7 +173,7 @@ void func_global_asm_8072F230(Actor *arg0, u8 arg1, u8 arg2) {
         dy = (arg0->y_position - sp8C);
         dz = (arg0->z_position - sp88);
         if (sqrtf(SQ(dx) + SQ(dy) + SQ(dz)) < current->unk1C) {
-            if (!current->unk31 || (!(current->unk6 == 1) && arg2 && current->unk0->object_properties_bitfield & 0x04000000)) {
+            if (current->unk31 && ((current->unk6 == 1) || (arg2 && current->unk0->object_properties_bitfield & 0x04000000))) {
                 if (!temp_s1 || !var_s4) {
                     if (func_global_asm_8072F59C(arg0, current, &sp7C, &sp72)) {
                         if (sp7C < least) {
@@ -209,7 +205,6 @@ void func_global_asm_8072F230(Actor *arg0, u8 arg1, u8 arg2) {
         }
     }
 }
-*/
 
 u8 func_global_asm_8072F4A8(Actor *arg0, u8 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     s16 propIndex;

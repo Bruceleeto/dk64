@@ -343,8 +343,32 @@ Gfx *func_global_asm_807138A4(Gfx *dl) {
     return func_global_asm_807135B4(func_global_asm_807132DC(dl));
 }
 
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_117880/func_global_asm_807138CC.s")
+extern u32 D_global_asm_80755320;
+Gfx *func_global_asm_806FF144(Gfx *);
+
+Gfx *func_global_asm_807138CC(Gfx *dl) {
+    void *temp_v0;
+    f32 temp_f0;
+    u8 temp_t2;
+
+    temp_v0 = malloc(0x10);
+    func_global_asm_8061134C(temp_v0);
+    func_global_asm_8062C99C(temp_v0, 0xA, 0xA, 0x135, 0xE5);
+    dl = func_global_asm_807132DC(dl);
+    dl = func_global_asm_807135B4(dl);
+    dl = func_global_asm_8071338C(dl);
+    D_global_asm_80755320++;
+    if (D_global_asm_80755320 < 0xD3U) {
+        temp_f0 = ((f32) (0xD2 - D_global_asm_80755320)) * 0.033333335f;
+        temp_f0 = CLAMP(temp_f0, 0.0f, 1.0f);
+        temp_t2 = 255.0f * temp_f0;
+        dl = func_global_asm_80713438(dl, temp_t2);
+        dl = func_global_asm_80713764(dl, temp_t2, 0);
+    }
+    gSPViewport(dl++, temp_v0);
+    dl = func_global_asm_806FF144(dl);
+    return dl;
+}
 
 Gfx *func_global_asm_80713AA8(Gfx *dl) {
     gDPPipeSync(dl++);

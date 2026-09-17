@@ -723,22 +723,133 @@ void func_global_asm_806F9CD0(s32 arg0) {
 }
 
 // Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806F9D8C.s")
 
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806FA1A4.s")
+typedef struct {
+    s32 unk0; // screen x
+    s32 unk4; // screen y
+    Mtx unk8[2];
+} Struct806F9D8C_arg14;
 
 typedef struct {
     s32 unk0;
-    s32 unk4;
-    s32 unk8;
+    f32 unk4;
+    f32 unk8;
     s32 unkC;
-    s32 unk10;
+    s16 unk10;
+    s16 unk12;
     void *unk14;
 } Struct806FA504_arg1;
 
-Gfx *func_global_asm_806F9D8C(s32, void*, Gfx*);
-Gfx *func_global_asm_806FA1A4(s32, void*, Gfx*);
+extern u8 D_global_asm_807FD7E4;
+extern s16 D_global_asm_80744490;
+
+Gfx *func_global_asm_806F9D8C(s32 arg0, Struct806FA504_arg1 *arg1, Gfx *dl) {
+    Struct806F9D8C_arg14 *sp74;
+    Struct80750948 *temp_v0_3;
+    char sp6C[4];
+    u8 sp6B;
+    f32 temp_f0;
+    s32 var_a2;
+    s32 sp5C;
+
+    sp74 = arg1->unk14;
+    temp_f0 = func_global_asm_80612794(arg1->unk10);
+    sp6B = temp_f0 * 255.0;
+    sp5C = 0;
+    gSPMatrix(dl++, &D_2000080, G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+    guTranslate(&sp74->unk8[D_global_asm_807444FC], arg1->unk4 * (1.0f - temp_f0), arg1->unk8 * (1.0f - temp_f0), 0.0f);
+
+    switch (D_global_asm_80754280->hud_item[arg0].unk_2c) { /* irregular */
+        case 1:
+            _sprintf(sp6C, "o");
+            break;
+        case 2:
+            _sprintf(sp6C, "NA");
+            break;
+        default:
+            if (arg0 == 5) {
+                var_a2 = func_global_asm_80612E40(D_global_asm_80754280->hud_item[arg0].hud_count * 0.006666667f);
+            } else {
+                var_a2 = D_global_asm_80754280->hud_item[arg0].hud_count;
+            }
+            _sprintf(sp6C, "%d", var_a2);
+            break;
+    }
+    gSPMatrix(dl++, &sp74->unk8[D_global_asm_807444FC], G_MTX_MODELVIEW | G_MTX_MUL | G_MTX_PUSH);
+    gDPPipeSync(dl++);
+    gDPSetPrimColor(dl++, 0, 0, 0, 0, 0, sp6B);
+    D_global_asm_807FD7E4 = sp6B;
+    gSPDisplayList(dl++, &D_1000118);
+    gDPSetCombine(dl++, 0xFF97FF, 0xFF2CFE7F); // some combiner stuff to decode still
+    temp_v0_3 = func_global_asm_806C7C94(0U);
+    gDPSetScissor(dl++, G_SC_NON_INTERLACE, temp_v0_3->unk4, temp_v0_3->unk6, temp_v0_3->unk8, temp_v0_3->unkA);
+
+    if ((D_global_asm_80744490 * 0.5) < D_global_asm_80754280->hud_item[arg0].screen_x) {
+        sp5C = getCenterOfString(0x81, sp6C);
+    }
+    dl = printStyledText(dl, 0x81, (s16) ((sp74->unk0 - sp5C) * 4), (s16) (sp74->unk4 * 4), (u8 *) sp6C, 0U);
+    gSPPopMatrix(dl++, G_MTX_MODELVIEW);
+    gDPPipeSync(dl++);
+    return dl;
+}
+
+extern s16 D_global_asm_807505AE[];
+extern u16 D_global_asm_807FC992[][47];
+extern u8 D_global_asm_807FD7E4;
+
+Gfx *func_global_asm_806FA1A4(s32 arg0, GS71_F32 *arg1, Gfx *dl) {
+    f32 scale;
+    s32 hudCount;
+    s32 savedUnk4;
+    f32 startX;
+    f32 initialRowSpacing;
+    s32 kongIndex;
+    GlobalASMStruct71 *counter;
+    s32 levelIndex;
+    s32 i;
+    s8 shouldDraw;
+
+    counter = arg1->unk14;
+    levelIndex = getLevelIndex(D_global_asm_8076A0AB, 1U);
+    kongIndex = func_global_asm_806C8DE0(0);
+    hudCount = D_global_asm_80754280->hud_item[arg0].hud_count;
+    savedUnk4 = counter->unk4;
+    startX = counter->unk0 * 4.0;
+    initialRowSpacing = counter->unk4 * 4.0;
+
+    startX -= 4.0 * (6.0 - ((1.0 - func_global_asm_80612794(arg1->unk10)) * arg1->unk4));
+    initialRowSpacing += 92.0;
+
+    for (i = 0; i < 5; i++) {
+        shouldDraw = 1;
+        if (i > 0) {
+            shouldDraw = isFlagSet(D_global_asm_807505AE[i], FLAG_TYPE_PERMANENT);
+        }
+        if (shouldDraw != 0) {
+            if (i == kongIndex) {
+                scale = 2.0f;
+                D_global_asm_80754280->hud_item[arg0].hud_count = (u16) hudCount;
+            } else {
+                scale = 1.5f;
+                D_global_asm_80754280->hud_item[arg0].hud_count = D_global_asm_807FC992[i][levelIndex];
+            }
+            dl = func_global_asm_806F9D8C(arg0, arg1, dl);
+            if (i != kongIndex) {
+                gDPSetPrimColor(dl++, 0, 0, 0, 0, 0, D_global_asm_807FD7E4 >> 1);
+            }
+            D_global_asm_807FD7A0[i] = startX - (10.0 * scale);
+            D_global_asm_807FD7B8[i] = initialRowSpacing - (30.0 * scale);
+            D_global_asm_807FD7D0[i] = scale * 1.15;
+            initialRowSpacing += 136.0;
+            counter->unk4 += 0x22;
+        }
+    }
+
+    D_global_asm_80754280->hud_item[arg0].hud_count = (u16) hudCount;
+    counter->unk4 = savedUnk4;
+    gSPMatrix(dl++, &D_2000180, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    return dl;
+}
 
 // TODO: Which struct is arg1?
 Gfx *func_global_asm_806FA504(s32 arg0, Struct806FA504_arg1 *arg1, s32 arg2, Gfx *dl) {
@@ -754,7 +865,68 @@ Gfx *func_global_asm_806FA504(s32 arg0, Struct806FA504_arg1 *arg1, s32 arg2, Gfx
     return dl;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806FA5A4.s")
+Gfx *func_global_asm_806FA5A4(s32 HUDItemIndex, Gfx *dl) {
+    GlobalASMStruct71 *counter;
+    s32 var_s2;
+    s32 var_s1;
+    s32 var_s3;
+
+    counter = D_global_asm_80754280->hud_item[HUDItemIndex].counter_pointer;
+    var_s2 = 0;
+    var_s3 = 0;
+    var_s1 = 0;
+    if (D_global_asm_80754280->hud_item[HUDItemIndex].counter_timer != 0) {
+        D_global_asm_80754280->hud_item[HUDItemIndex].counter_timer--;
+        return dl;
+    }
+    if (counter == NULL) {
+        switch (HUDItemIndex) {
+            case 8:
+                func_global_asm_806F9B64(HUDItemIndex);
+                // fake match
+                if (1) {
+                }
+                return dl;
+            case 10:
+            case 12:
+                func_global_asm_806F9CD0(HUDItemIndex);
+                return dl;
+            default:
+                func_global_asm_806F9848(HUDItemIndex);
+                return dl;
+        }
+    }
+    while (counter) {
+        var_s3++;
+        if (counter->unkC != 0) {
+            counter->unkC--;
+        } else {
+            if (counter->unk10 < 0x400) {
+                counter->unk10 = counter->unk10 + 102.4f;
+            } else {
+                var_s2++;
+            }
+            if (counter->unk10 > 0x400) {
+                counter->unk10 = 0x400;
+            }
+            dl = func_global_asm_806FA504(HUDItemIndex, counter, var_s1, dl);
+        }
+        if (counter->unk0 == 1) {
+            var_s1++;
+        }
+        counter = counter->unk18;
+    }
+
+    if (var_s2 == var_s3) {
+        if (((HUDItemIndex * 0x30) == 0x180) || ((HUDItemIndex * 0x30) == 0x1B0)) {
+            D_global_asm_80754280->hud_item[HUDItemIndex].counter_timer = 0x5A;
+        } else {
+            D_global_asm_80754280->hud_item[HUDItemIndex].counter_timer = 0x1E;
+        }
+        D_global_asm_80754280->hud_item[HUDItemIndex].hud_state = 2;
+    }
+    return dl;
+}
 
 // TODO: This matches but is ugly, can we minify it somehow
 // Ternary doesn't work
@@ -1014,7 +1186,41 @@ void *func_global_asm_806FACE8(u32 arg0) {
     return sprite;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806FAFE4.s")
+void func_global_asm_806FAFE4(void) {
+    s32 i;
+    GlobalASMStruct71 **var_a2 = &D_global_asm_80754284;
+
+    while (*var_a2 != NULL) {
+        var_a2 = &(*var_a2)->unk4;
+    }
+
+    *var_a2 = malloc(8);
+    func_global_asm_80611690(*var_a2); // memset
+    if (((D_global_asm_80754280->hud_item[0].hud_state == 1) || (D_global_asm_80754280->hud_item[0].hud_state == 2)) && (D_global_asm_80754280->hud_item[0].freeze_timer != 0)) {
+        (*var_a2)->unk0 |= 1;
+    }
+    if (((D_global_asm_80754280->hud_item[1].hud_state == 1) || (D_global_asm_80754280->hud_item[1].hud_state == 2)) && (D_global_asm_80754280->hud_item[1].freeze_timer != 0)) {
+        (*var_a2)->unk0 |= 2;
+    }
+    if (((D_global_asm_80754280->hud_item[2].hud_state == 1) || (D_global_asm_80754280->hud_item[2].hud_state == 2)) && (D_global_asm_80754280->hud_item[2].freeze_timer != 0)) {
+        (*var_a2)->unk0 |= 4;
+    }
+
+    for (i = 3; i < 0xF; i += 4) {
+        if (((D_global_asm_80754280->hud_item[i].hud_state == 1) || (D_global_asm_80754280->hud_item[i].hud_state == 2)) && (D_global_asm_80754280->hud_item[i].freeze_timer != 0)) {
+            (*var_a2)->unk0 |= 1 << i;
+        }
+        if (((D_global_asm_80754280->hud_item[i+1].hud_state == 1) || (D_global_asm_80754280->hud_item[i+1].hud_state == 2)) && (D_global_asm_80754280->hud_item[i+1].freeze_timer != 0)) {
+            (*var_a2)->unk0 |= 1 << (i + 1);
+        }
+        if (((D_global_asm_80754280->hud_item[i+2].hud_state == 1) || (D_global_asm_80754280->hud_item[i+2].hud_state == 2)) && (D_global_asm_80754280->hud_item[i+2].freeze_timer != 0)) {
+            (*var_a2)->unk0 |= 1 << (i + 2);
+        }
+        if (((D_global_asm_80754280->hud_item[i+3].hud_state == 1) || (D_global_asm_80754280->hud_item[i+3].hud_state == 2)) && (D_global_asm_80754280->hud_item[i+3].freeze_timer != 0)) {
+            (*var_a2)->unk0 |= 1 << (i + 3);
+        }
+    }
+}
 
 void func_global_asm_806FB218(void) {
     s32 i;

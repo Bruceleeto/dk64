@@ -2,7 +2,7 @@
 
 typedef struct {
     void *unk0; // Used
-    s8 unk4; // Used
+    u8 unk4; // Used
     s8 unk5;
     s8 unk6;
     s8 unk7;
@@ -256,6 +256,7 @@ void func_global_asm_8061134C(void *arg0) {
         }
     }
 }
+void func_global_asm_80611730(void);
 
 void func_global_asm_8061138C(void *arg0) {
     while (D_global_asm_807F5A58 >= 0xA00) {
@@ -370,8 +371,32 @@ void func_global_asm_80611724(s32 arg0, s32 arg1) {
 
 }
 
-// TODO: Blursed, maybe anti piracy?
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80611730.s")
+void func_global_asm_80611730(void) {
+    s32 var_s2;
+    s32 var_s3;
+    s32 temp_s0;
+    s32 temp_s1;
+
+    temp_s0 = 0x3791DFFF;
+    temp_s1 = 0x4BFFD668;
+    var_s2 = 0;
+    var_s3 = FALSE;
+    func_global_asm_80611724(temp_s0, temp_s1);
+    if (~temp_s0 != *(s32*)(temp_s1 + 0x54002C80)) { // Anti tamper check
+        var_s3 = TRUE;
+    }
+    while (var_s2 < D_global_asm_807F5A58) {
+        D_global_asm_807F0A58[var_s2].unk4--;
+        if ((D_global_asm_807F0A58[var_s2].unk4 == 0) && (var_s3 == 0)) {
+            func_global_asm_80611408(D_global_asm_807F0A58[var_s2].unk0);
+            D_global_asm_807F5A58--;
+            D_global_asm_807F0A58[var_s2].unk0 = D_global_asm_807F0A58[D_global_asm_807F5A58].unk0;
+            D_global_asm_807F0A58[var_s2].unk4 = D_global_asm_807F0A58[D_global_asm_807F5A58].unk4;
+        } else {
+            var_s2++;
+        }
+    }
+}
 
 void func_global_asm_80611844(void) {
 

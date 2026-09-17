@@ -506,24 +506,19 @@ u8 func_global_asm_80731654(s16 arg0, s16 arg1) {
     return 0;
 }
 
-// close, doable, extra cast to s16 somewhere
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_135D30/func_global_asm_80731784.s")
-
-/*
 s16 func_global_asm_80731784(s16 map, s16 spawnerID, s32 *arg2) {
-    s16 i;
-    s32 max = 0x1F;
+    s16 max = 0x1F;
 
-    for (i = 0, *arg2 = i; i < max; *arg2 = ++i) {
-        if (map == D_global_asm_80755DA8[i].map) {
-            if (spawnerID == D_global_asm_80755DA8[i].spawnerID) {
-                return D_global_asm_80755DA8[i].flagIndex;
+    for (*arg2 = 0; *arg2 < max; *arg2 = *arg2 + 1) {
+        if (map == D_global_asm_80755DA8[*arg2].map) {
+            if (spawnerID == D_global_asm_80755DA8[*arg2].spawnerID) {
+                return D_global_asm_80755DA8[*arg2].flagIndex;
             }
         }
+        
     }
     return -1;
 }
-*/
 
 s32 func_global_asm_807317FC(s16 arg0, s16 arg1) {
     s32 flagIndex;

@@ -9,7 +9,7 @@
     </mask>
     <g mask="url(#anybadge_1)">
         <path fill="#555" d="M0 0h37v20H0z"/>
-        <path fill="#a3c000" d="M37 0h156v20H37z"/>
+        <path fill="#94c000" d="M37 0h156v20H37z"/>
         <path fill="url(#b)" d="M0 0h193v20H0z"/>
     </g>
     <g fill="#fff" text-anchor="middle" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11">
@@ -17,7 +17,7 @@
         <text x="18.5" y="14">race</text>
     </g>
     <g fill="#fff" text-anchor="middle" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11">
-        <text x="116.0" y="15" fill="#010101" fill-opacity=".3">57.5927% | 93/113 funcs</text>
-        <text x="115.0" y="14">57.5927% | 93/113 funcs</text>
+        <text x="116.0" y="15" fill="#010101" fill-opacity=".3">61.5352% | 95/113 funcs</text>
+        <text x="115.0" y="14">61.5352% | 95/113 funcs</text>
     </g>
 </svg>
