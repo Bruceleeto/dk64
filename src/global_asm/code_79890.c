@@ -3,8 +3,6 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_79890/func_global_asm_80674B90.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_79890/func_global_asm_80674E14.s")
-
 typedef struct Struct80675478_node {
     u8 unk0[0x20 - 0x0];
     u32 unk20;
@@ -34,12 +32,108 @@ typedef struct {
     s32 unk14;
 } Struct80675478_arg1;
 
-typedef struct {
-    u8 unk0[0x20 - 0x0];
-    u32 unk20;
-} Struct80675180_arg4;
+typedef struct Struct_806752D4 Struct806752D4;
 
-void func_global_asm_80675180(Struct80675180_arg0 *arg0, f32 arg1, f32 arg2, f32 arg3, Struct80675180_arg4 *arg4, f32 *arg5, f32 *arg6, f32 *arg7) {
+struct Struct_806752D4 {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+    Struct806752D4 *next;
+};
+
+extern Struct806752D4 *D_global_asm_807FB620;
+extern Struct806752D4 *D_global_asm_807FB624;
+extern s32 D_global_asm_807FB628;
+
+void func_global_asm_80671880(Actor *arg0, s32 arg1);
+s32 func_global_asm_80674ADC(s32, s32, s32, s32, s32, s32, s32, s32);
+void func_global_asm_80675180(LedgeInfo *arg0, f32 arg1, f32 arg2, f32 arg3, LedgeInfo8C *arg4, f32 *arg5, f32 *arg6, f32 *arg7);
+
+void func_global_asm_80674E14(Actor *arg0) {
+    s32 i;
+    Actor *other;
+    LedgeInfo *otherLedge;
+    LedgeInfo8C *myNode;
+    LedgeInfo8C *otherNode;
+    s32 myZ;
+    s32 myR;
+    s32 myIdx;
+    s32 otherIdx;
+    u8 alreadyPaired;
+    s32 myX;
+    LedgeInfo *myLedge;
+    s32 myY;
+    f32 localX;
+    f32 localY;
+    f32 localZ;
+    f32 dist;
+    u16 myMask;
+    u16 otherMask;
+
+    myLedge = arg0->ledge_info_pointer;
+    myX = myLedge->unk0, myY = myLedge->unk4, myZ = myLedge->unk8, myR = myLedge->unkC;
+    for (i = 0; i < D_global_asm_807FBB34; ++i) {
+        D_global_asm_807FB620 = NULL;
+        D_global_asm_807FB624 = NULL;
+        D_global_asm_807FB628 = 0;
+        other = D_global_asm_807FB930[i].unk0;
+        alreadyPaired = FALSE;
+        otherLedge = other->ledge_info_pointer;
+        if (other->unk114 && (other->object_properties_bitfield & 0x40)) {
+            if (func_global_asm_80679010(other, arg0)) {
+                alreadyPaired = TRUE;
+            }
+        }
+        if (arg0->object_properties_bitfield & 0x80) {
+            if (func_global_asm_80679010(arg0, other)) {
+                alreadyPaired = TRUE;
+            }
+        }
+        if (!(other->object_properties_bitfield & 0x2000)
+            && (myLedge != otherLedge)
+            && (other->noclip_byte != 1)
+            && (other->object_properties_bitfield & 0x10)
+            && !alreadyPaired
+            && func_global_asm_80674ADC(myX, myY, myZ, myR, otherLedge->unk0, otherLedge->unk4, otherLedge->unk8, otherLedge->unkC)) {
+            func_global_asm_80671880(arg0, 0);
+            myIdx = 1;
+            func_global_asm_80671880(other, 0);
+            myNode = myLedge->unk8C;
+            while (myNode) {
+                if (myNode->unk26 && !(myNode->unk27 & 8)) {
+                    otherNode = otherLedge->unk8C;
+                    otherIdx = 1;
+                    while (otherNode) {
+                        if (otherNode->unk26 && !(otherNode->unk27 & 8)) {
+                            if (func_global_asm_80674ADC(myNode->unk10, myNode->unk14, myNode->unk18, myNode->unk1C, otherNode->unk10, otherNode->unk14, otherNode->unk18, otherNode->unk1C)) {
+                                myMask = ~myNode->unk24;
+                                otherMask = ~otherNode->unk24;
+                                if ((myMask & other->interactable) && (otherMask & arg0->interactable)) {
+                                    dist = func_global_asm_80675234(myX, myY, myZ, otherNode->unk10, otherNode->unk14, otherNode->unk18, otherNode->unk1C);
+                                    func_global_asm_80675180(otherLedge, arg0->x_position, arg0->y_position, arg0->z_position, otherNode, &localX, &localY, &localZ);
+                                    func_global_asm_806752D4(arg0->unk54, dist, localX, localY, localZ, myIdx, otherIdx);
+                                }
+                            }
+                        }
+                        otherNode = otherNode->next;
+                        otherIdx++;
+                    }
+                }
+                myNode = myNode->next;
+                myIdx++;
+            }
+        }
+        if (D_global_asm_807FB620) {
+            func_global_asm_80675380(arg0, other);
+        }
+    }
+}
+
+void func_global_asm_80675180(LedgeInfo *arg0, f32 arg1, f32 arg2, f32 arg3, LedgeInfo8C *arg4, f32 *arg5, f32 *arg6, f32 *arg7) {
     f32 sp70[4][4];
     f32 sp30[4][4];
     Mtx* temp = arg0->unk74[D_global_asm_807444FC];
@@ -68,23 +162,6 @@ f32 func_global_asm_80675234(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s
     }
     return var_f12 / 8;
 }
-
-typedef struct Struct_806752D4 Struct806752D4;
-
-struct Struct_806752D4 {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    Struct806752D4 *next;
-};
-
-extern Struct806752D4 *D_global_asm_807FB620;
-extern Struct806752D4 *D_global_asm_807FB624;
-extern s32 D_global_asm_807FB628;
 
 void func_global_asm_806752D4(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6) {
     Struct806752D4 *temp_v0;
