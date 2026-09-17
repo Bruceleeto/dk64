@@ -1421,10 +1421,15 @@ s32 func_global_asm_806574B8(s32 arg0) {
     u8 *ptr;
     ptr = D_global_asm_807F7060;
     if (D_global_asm_807F7070 > 0) {
-        // fake match, whitespace matters here so formatting is disabled.
-        // clang-format off
-        do { do { if (arg0 == (*ptr)) { return 0; } ptr++; if (ptr) { } } while (ptr < (&D_global_asm_807F7060[D_global_asm_807F7070])); } while (0);
-        // clang-format on
+        do {
+            do {
+                if (arg0 == (*ptr)) {
+                    return 0;
+                }
+                ptr++; \
+                if (ptr) { }
+            } while (ptr < (&D_global_asm_807F7060[D_global_asm_807F7070]));
+        } while (0);
     }
     return 1;
 }

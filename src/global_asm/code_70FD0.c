@@ -537,14 +537,15 @@ s32 func_global_asm_8066DB40(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg
     sp4C.sp4C[7] = arg0->unk0[7];
     sp4C.sp4C[8] = arg0->unk0[8];
 
-    // fake match, whitespace matters here so formatting is disabled.
-    // clang-format off
-    sp4C.sp4C[0] *= 8;sp4C.sp4C[1] *= 8;sp4C.sp4C[2] *= 8;
+    sp4C.sp4C[0] *= 8; \
+    sp4C.sp4C[1] *= 8; \
+    sp4C.sp4C[2] *= 8;
     sp4C.sp4C[3] *= 8;
     sp4C.sp4C[4] *= 8;
     sp4C.sp4C[5] *= 8;
-    sp4C.sp4C[6] *= 8;sp4C.sp4C[7] *= 8;sp4C.sp4C[8] *= 8;
-    // clang-format on
+    sp4C.sp4C[6] *= 8; \
+    sp4C.sp4C[7] *= 8; \
+    sp4C.sp4C[8] *= 8;
 
     sp4C.sp70 = arg0->unk12;
     sp4C.sp74 = arg0->unk14;

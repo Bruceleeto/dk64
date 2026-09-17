@@ -2043,14 +2043,12 @@ void func_menu_8002F75C(void) {
 
     for (i = 0; i < 5; i++) {
         if (D_global_asm_80744518 >= var_v0[i].score) {
-            // clang-format off
             for (var_a2 = 4; var_a2 > i; var_a2--) {\
                 var_v0[var_a2].score = var_v0[var_a2 - 1].score;\
                 var_v0[var_a2].initials[0] = var_v0[var_a2 - 1].initials[0];\
                 var_v0[var_a2].initials[1] = var_v0[var_a2 - 1].initials[1];\
                 var_v0[var_a2].initials[2] = var_v0[var_a2 - 1].initials[2];
             }
-            // clang-format on
 
             var_v0[i].score = D_global_asm_80744518;
             var_v0[i].initials[0] = '.';
