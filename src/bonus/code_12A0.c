@@ -35,7 +35,6 @@ static const u8 *D_bonus_8002D8B0[] = {
     D_bonus_8002DCA8,
 };
 
-Gfx *func_global_asm_8068DC54(Gfx *, s32, s32, void *, s32, void *);
 void func_global_asm_80717404(otherSpriteControl *, s8 *); // TODO: Signature
 
 Gfx *func_bonus_800252A0(Gfx *dl, Actor *arg1) {
@@ -114,7 +113,6 @@ typedef struct HandleAAD {
 } HandleAAD;
 
 void func_global_asm_806A2A10(s32, s32, s32);
-s16 func_global_asm_806FDB8C(s16, u8*, u8, f32, f32, f32);
 void func_global_asm_80737924(s32);
 extern SoundState *D_global_asm_807457E4[];
 

@@ -106,7 +106,6 @@ void func_boss_80030E58(void) {
 
 u8 func_boss_80027BA8(u8 *, u16, f32);
 void func_global_asm_806D0468(Actor *arg0, u8 arg1);
-s32 func_global_asm_8072881C(s32, s32 *);
 extern u8 D_global_asm_807FBD70;
 
 void func_boss_80030EC4(void) {

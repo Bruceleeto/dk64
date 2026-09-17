@@ -641,7 +641,7 @@ segments:
       - [0x2187480, .data, code_9010]
       - [0x21874B0, .rodata, code_0]
       - [0x2187800, .rodata, code_12A0]
-      - [0x2187890, rodata] # code_2690
+      - [0x2187890, .rodata, code_2690]
       - [0x2187A30, .rodata, code_9010]
       - { start: 0x2187A60, type: bss, vram: 0x8002DEF0, name: bonus_BSS }
       

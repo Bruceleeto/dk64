@@ -324,7 +324,6 @@ void func_global_asm_806C4EE0(u8 textIndex, u8 arg1) {
     gCurrentActorPointer->unkF0 = 0;
 }
 
-s32 func_global_asm_8072881C(s32, s32 *);
 void func_global_asm_8072A450(void);
 
 typedef struct {

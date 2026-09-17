@@ -647,8 +647,6 @@ typedef struct {
     u8 unkA;
 } GlobalASMStruct_8069D0F8;
 
-u8 func_global_asm_806FDB8C(s16, s32, s32, f32, f32, f32);
-
 void func_global_asm_8069D0F8(u8 arg0, s16 arg1, s16 arg2, char *arg3, u16 arg4, u16 arg5, u8 arg6, u8 arg7) {
     GlobalASMStruct_8069D0F8 *temp_s0;
 

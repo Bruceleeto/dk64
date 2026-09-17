@@ -76,7 +76,6 @@ void func_boss_8002DD7C(void) {
 }
 
 u8 func_boss_80027BA8(u8 *, u16, f32);
-s32 func_global_asm_8072881C(s32, s32 *);
 void func_global_asm_8072A450(void);
 
 typedef struct KRoolDiddyAAD178 {

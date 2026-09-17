@@ -58,10 +58,8 @@ typedef struct {
     u16 unk18;
 } A178_80024E38;
 
-Gfx *func_global_asm_8068DC54(Gfx*, s32, s32, void *, s32, void *);
 void func_global_asm_806A2A10(s32, s32, s32);
 void func_global_asm_806C8E58(s16 arg0);
-u8 func_global_asm_806FDB8C(s32, s8 *, s32, f32, f32, f32);
 
 Gfx *func_bonus_80024000(Gfx *dl, Actor *arg1) {
     A178_80024000 *a178;
