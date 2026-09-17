@@ -69,13 +69,10 @@ void func_global_asm_8065CE4C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, 
     f32 dx;
     f32 dz;
 
-    // fake match, whitespace matters here so formatting is disabled.
-    // clang-format off
-    new_var2 = arg2 - character_change_array[cc_player_index].unk224; dx = arg0 - character_change_array[cc_player_index].unk21C; dy = arg1 - character_change_array[cc_player_index].unk220;
-    // clang-format on
-
-    dz = new_var2;
-    distance = sqrtf((SQ(dx) + SQ(dy)) + (dz * (dz = dz)));
+    distance = sqrtf(
+        SQ(arg0 - character_change_array[cc_player_index].unk21C) + 
+        SQ(arg1 - character_change_array[cc_player_index].unk220) +
+        SQ(arg2 - character_change_array[cc_player_index].unk224));
     if (current_map == MAP_AZTEC) {
         arg3 = func_global_asm_8065CFB8(arg4, arg3);
         if (arg3 < distance) {

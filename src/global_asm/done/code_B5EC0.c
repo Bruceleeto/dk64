@@ -13,10 +13,9 @@ void func_global_asm_806B11C0(u8 boneIndex) {
 }
 
 void func_global_asm_806B1290(void) {
-    // TODO: Hahahaha clean this up
     if (D_global_asm_807FDC90->unk18 >= 0x65
-        && ((D_global_asm_807FDC90->unk1A & 0x80) && (rand() >> 0xF) % 1000 >= 981
-            || !RandClamp(1000 < 991)
+        && ((D_global_asm_807FDC90->unk1A & 0x80) && RandChance(0.02)
+            || RandChance(0.01)
             && gCurrentActorPointer->object_properties_bitfield & 0x100)) {
         gCurrentActorPointer->control_state = 0x28;
         gCurrentActorPointer->control_state_progress = 0;
