@@ -386,13 +386,7 @@ void func_global_asm_80732158(OSThread *arg0) {
     D_global_asm_807563B8++;
 }
 
-// close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_136820/func_global_asm_80732280.s")
-
-/*
-// TODO: Matches except for some extra NOPs being inserted in this version
-// No idea why
-void func_global_asm_80732280(void* arg0) {
+void func_global_asm_80732280(void *arg0) {
     OSMesg *sp3C;
     s32 *pad;
     OSThread *faulted_thread;
@@ -406,7 +400,7 @@ void func_global_asm_80732280(void* arg0) {
         faulted_thread = __osGetCurrFaultedThread();
     } while (!faulted_thread);
 
-    while (TRUE) {
+    while(TRUE & 0xFFFFFFFFFU) {
         for (temp = 0; temp < 2; temp++) {
             osViBlack(0);
             D_global_asm_807FEF80 = D_global_asm_80744470[temp];
@@ -415,7 +409,6 @@ void func_global_asm_80732280(void* arg0) {
         }
     }
 }
-*/
 
 void raiseException(u8 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_global_asm_807FF01C = arg0;

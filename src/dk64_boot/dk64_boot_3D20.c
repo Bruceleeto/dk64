@@ -20,881 +20,717 @@ int _sprintf(char *str, const char *format, ...) {
     return ret;
 }
 
-// Jumptable
-#pragma GLOBAL_ASM("asm/nonmatchings/dk64_boot/dk64_boot_3D20/vsprintf.s")
+#define outchar(x) do{ \
+    done++;          \
+    (*s++) = x;      \
+} while(0)
 
-/*
-#define isdigit(x) (((x) >= '0' && (x) <= '9'))
-#define LDSIGN(x) (((unsigned short*)&(x))[0] & 0x8000)
-
-#define ATOI(i, a)                \
-    for (i = 0; isdigit(*a); a++) \
-        if (i < 999)              \
-            i = *a + i * 10 - '0';
-
-#define PUT(fmt, _size)             \
-    if (_size > 0) {                \
-        arg = pfn(arg, fmt, _size); \
-        if (arg != NULL)            \
-            x.nchar += _size;       \
-        else                        \
-            return x.nchar;         \
+#define PAD(x) \
+    while(width > 0) { \
+        width--;\
+        outchar(x); \
     }
 
-#define MAX_PAD ((int)sizeof(spaces) - 1)
+#define HAVE_LONGLONG 0
 
-#define PAD(src, m)                    \
-    if (m > 0) {                       \
-        int i;                         \
-        int j;                         \
-        for (j = m; j > 0; j -= i) {   \
-            if ((unsigned)j > MAX_PAD) \
-                i = MAX_PAD;           \
-            else                       \
-                i = j;                 \
-            PUT(src, i);               \
-        }                              \
-    }
+#define PTR void*
 
-void *func_dk64_boot_80003120(s32, s32, u8 **, s32, s32);
+/* Cast the next arg, of type ARGTYPE, into CASTTYPE, and put it in VAR.  */
+#define	castarg(var, argtype, casttype) \
+ var = (casttype) va_arg(args, argtype)
 
-s32 vsprintf(u8 *arg, u8 *fmt, va_list arg2) {
-    u8 *sp1B4;
-    u8 sp1A4;
-    s32 sp1A0;
-    s32 sp19C;
-    u8 sp19A;
-    s32 sp194;
-    s32 sp18C;
-    s32 sp188;
-    u32 sp184;
-    s32 sp180;
-    u8 *sp17C;
-    u8 sp17B;
-    u8 *spF8;
-    f64 spE0;
-    f64 spD0;
-    s32 spC8;
-    f64 temp_f2;
-    f64 temp_f6;
-    f64 var_f0;
-    f64 var_f0_2;
-    f64 var_f0_3;
-    f64 var_f0_4;
-    f64 var_f0_5;
-    f64 var_f12;
-    f64 var_f12_2;
-    f64 var_f14;
-    f64 var_f16;
-    f64 var_f2;
-    s32 temp_a0;
-    s32 temp_a0_2;
-    s32 temp_a1_2;
-    s32 temp_a1_3;
-    s32 temp_a2;
-    s32 temp_a2_2;
-    s32 temp_s4;
-    s32 temp_t1;
-    s32 temp_t2;
-    s32 temp_t7;
-    s32 temp_v0_2;
-    s32 temp_v1;
-    s32 var_a0;
-    s32 var_a0_10;
-    s32 var_a0_5;
-    s32 var_a0_8;
-    s32 var_a1;
-    s32 var_a1_2;
-    s32 var_a1_3;
-    s32 has_h;
-    s32 var_a2_2;
-    s32 var_a3;
-    s32 has_hash;
-    s32 var_s2;
-    s32 var_s3;
-    s32 has_plus;
-    s32 has_space;
-    s32 has_hyphen;
-    s32 var_t0;
-    s32 var_t0_10;
-    s32 var_t0_2;
-    s32 var_t0_3;
-    s32 var_t0_4;
-    s32 var_t0_5;
-    s32 var_t0_6;
-    s32 var_t0_7;
-    s32 var_t0_8;
-    s32 var_t0_9;
-    s32 counter;
-    s32 var_t2;
-    s32 var_t2_2;
-    s32 var_t7;
-    s32 var_t8;
-    s32 var_v0_10;
-    s32 var_v0_3;
-    s32 var_v0_4;
-    s32 var_v0_5;
-    s32 var_v0_8;
-    s32 var_v0_9;
-    s32 var_v1_4;
-    s32 var_v1_7;
-    s8 *temp_a1;
-    s8 *var_a0_2;
-    s8 *var_s0_2;
-    s8 *var_s0_3;
-    s8 var_a0_6;
-    s8 var_v0_7;
-    s8 var_v1_5;
-    u32 var_a0_9;
-    u8 *temp_a1_4;
-    u8 *var_a0_11;
-    u8 *var_a0_3;
-    u8 *var_a1_4;
-    u8 var_t4;
-    u8 var_v0_11;
-    u8 var_v0_12;
-    u8 var_v0_13;
-    u8 var_v0_6;
-    u8 var_v0_2;
-    u8 *temp_s0;
-    u8 *temp_v0;
-    void *var_a0_4;
-    void *var_a0_7;
-    u32 *var_v1_3;
-    u32 *var_v1_6;
+/* Get the next arg, of type TYPE, and put it in VAR.  */
+#define	nextarg(var, type)	castarg(var, type, type)
 
-    counter = 0;
-    var_f16 = spE0;
-    var_s3 = spC8;
-    while (*fmt) {
-        if (*fmt != '%') {
-            while ((*fmt != '%') && (*fmt != 0)) {
-                *arg = *fmt++;
-                counter++;
-                arg++;
+#define BUFSIZ 100
+
+#define isdigit(c) ((c >= '0') && (c <= '9'))
+
+// Returns the total number of characters written.
+int vsprintf(u8* s, u8* format, va_list args) {
+    /* Pointer into the format string.  */
+    u8 *f;
+
+    /* The string describing the size of groups of digits.  */
+    u8 *grouping; 
+    
+    /* Number of u8acters written.  */
+    int done = 0;
+
+    f = format;
+    while (*f != '\0') {
+          /* Type modifiers.  */
+          u8 is_short, is_long, is_long_double;
+
+#ifdef	HAVE_LONGLONG
+        /* We use the `L' modifier for `long long int'.  */
+#define	is_longlong	is_long_double
+#else
+#define	is_longlong	0
+#endif
+        
+        /* Format spec modifiers.  */
+        u8 space, showsign, left, alt;
+        
+        /* Padding u8acter: ' ' or '0'.  */
+        u8 pad;
+        /* Width of a field.  */
+        int width;
+
+        /* Precision of a field.  */
+        int prec;
+        
+        /* Decimal integer is negative.  */
+        u8 is_neg;
+
+
+        
+        /* Current u8acter of the format.  */
+        u8 fc;
+        
+        /* Base of a number to be written.  */
+        int base;
+
+        /* Integral values to be written.  */
+        u64 num;
+        s64 signed_num;
+        
+        /* String to be written.  */
+        u8 *str;
+        
+        u8 work[BUFSIZ]; // sp17B
+
+        s32 a1;
+        s32 i;
+        s32 unused2;
+        s32 v1;
+        s32 a0;
+        s32 digit;
+
+        if (*f != '%') {
+	        /*   This isn't a format spec, so write everything out until the
+	             next one.  To properly handle multibyte u8acters, we cannot
+	             just search for a '%'.  Since multibyte u8acters are hairy
+	             (and dealt with above), if we hit any byte above 127 (only
+	             those can start a multibyte u8acter) we just punt back to
+	             that code.  */
+            while (*f != '%' && *f != '\0') {
+	            outchar (*f++);
             }
+            continue;
+        }
+
+        ++f;
+
+        /* Check for "%%".  Note that although the ANSI standard lists
+            '%' as a conversion specifier, it says "The complete format
+            specification shall be `%%'," so we can avoid all the width
+            and precision processing.  */
+        if (*f == '%') {
+            ++f;
+            outchar('%');
+            continue;
+        }
+
+        /* Check for spec modifiers.  */
+        space = showsign = left = alt = 0;
+        pad = ' ';
+        while (*f == ' ' || *f == '+' || *f == '-' || *f == '#' || *f == '0') {
+            switch (*f++) {
+                case ' ':
+                    /* Output a space in place of a sign, when there is no sign.  */
+                    space = 1;
+                    break;
+                case '+':
+                    /* Always output + or - for numbers.  */
+                    showsign = 1;
+                    break;
+                case '-':
+                    /* Left-justify things.  */
+                    left = 1;
+                    break;
+                case '#':
+                    /* Use the "alternate form":
+                    Hex has 0x or 0X, FP always has a decimal point.  */
+                    alt = 1;
+                    break;
+                case '0':
+                    /* Pad with 0s.  */
+                    pad = '0';
+                    break;
+            }
+        }
+        // end of while loop
+        
+        if (left) {
+            pad = ' ';
+        }
+
+        /* Get the field width.  */
+        width = 0;
+        if (*f == '*') {
+            /* The field width is given in an argument.
+               A negative field width indicates left justification.  */
+            nextarg(width, int);
+            if (width < 0) {
+                width = -width;
+                left = 1;
+            }
+            ++f;
         } else {
-            var_v0_2 = fmt[-1];
-            fmt++;
-            has_hash = 0;
-            if (var_v0_2 == '%') {
-                *arg = '%';
-                fmt++;
-                counter++;
-                arg += 1;
-            } else {
-                has_hyphen = FALSE;
-                has_plus = FALSE;
-                has_space = FALSE;
-                var_t4 = ' ';
-                var_t0 = 0;
-                var_t2 = -1;
-                var_a0 = 0;
-                var_a1 = 0;
-                has_h = 0;
-                while ((var_v0_2 == ' ') || (var_v0_2 == '+') || (var_v0_2 == '-') || (var_v0_2 == '#') || (var_v0_2 == '0')) {
-                    fmt++;
-                    switch (var_v0_2) {
-                        case ' ':
-                            has_space = TRUE;
-                            break;
-                        case '+':
-                            has_plus = TRUE;
-                            break;
-                        case '-':
-                            has_hyphen = TRUE;
-                            break;
-                        case '#':
-                            has_hash = TRUE;
-                            break;
-                        case '0':
-                            var_t4 = '0';
-                            break;
-                    }
-                    var_v0_2 = *fmt;
+            while (isdigit(*f)) {
+                width *= 10;
+                width += *f++ - '0';
+            }
+        }
+
+        /* Get the precision.  */
+        /* -1 means none given; 0 means explicit 0.  */
+        prec = -1;
+        if (*f == '.') {
+            ++f;
+            if (*f == '*') {
+                /* The precision is given in an argument.  */
+                nextarg(prec, int);
+                /* Avoid idiocy.  */
+                if (prec < 0) {
+                    prec = -1;
                 }
-                if (has_hyphen) {
-                    var_t4 = ' ';
-                }
-                if (var_v0_2 == '*') {
-                    arg2 = (u32*)(((u32)arg2 + 3) & ~3) + 4;
-                    var_t0 = arg2[-1];
-                    if (var_t0 < 0) {
-                        var_t0 = -var_t0;
-                        has_hyphen = TRUE;
-                    }
-                    var_v0_2 = fmt[1];
-                    fmt++;
-                } else {
-                    while (isdigit(var_v0_2)) {
-                        var_v0_2 = fmt[1];
-                        var_t0 = ((var_t0 * 0xA) + var_v0_2) - '0';
-                        fmt++;
-                    }
-                }
-                if (var_v0_2 == '.') {
-                    var_v0_2 = fmt[1];
-                    fmt++;
-                    if (var_v0_2 == '*') {
-                        arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                        var_t2 = arg2[-1];
-                        if (var_t2 < 0) {
-                            var_t2 = -1;
-                        }
-                        var_v0_2 = fmt[1];
-                        fmt++;
-                    } else if (isdigit(var_v0_2)) {
-                        var_t2 = 0;
-                        while (isdigit(var_v0_2)) {
-                            var_v0_2 = fmt[1];
-                            var_t2 = ((var_t2 * 0xA) + var_v0_2) - '0';
-                            fmt++;
-                        }
-                    }
-                }
-                while ((var_v0_2 == 'h') || (var_v0_2 == 'l') || (var_v0_2 == 'L') || (var_v0_2 == 'Z') || (var_v0_2 == 'q')) {
-                    fmt++;
-                    switch (var_v0_2) {
-                    case 'h':
-                        has_h = TRUE;
-                        break;
-                    case 'l':
-                        if (var_a1 != 0) {
-                        case 'q':
-block_61:
-                            var_a0 = TRUE;
-                        } else {
-                            var_a1 = TRUE;
-                        }
-                        break;
-                    case 'L':
-                        goto block_61;
-                    case 'Z':
-                        var_a1 = TRUE;
-                        break;
-                    }
-                    var_v0_2 = *fmt;
-                }
-                fmt++;
-                sp19A = var_v0_2;
-                switch (var_v0_2) {
-                case 'd':
-                case 'i':
-                    var_a3 = 0xA;
-                    if (var_a0 != 0) {
-                        arg2 = ((s32) (arg2 + 7) & ~7) + 8;
-                        sp180 = arg2[-2];
-                        sp184 = arg2[-1];
-                    } else {
-                        if (var_a1 != 0) {
-                            arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                            var_t7 = arg2[-1];
-                            sp180 = var_t7 >> 0x1F;
-                        } else if (has_h == 0) {
-                            arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                            var_t7 = arg2[-1];
-                            sp180 = var_t7 >> 0x1F;
-                        } else {
-                            arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                            var_t7 = (s32) ((s16*)arg2)[-1];
-                            sp180 = var_t7 >> 0x1F;
-                        }
-                        sp184 = var_t7;
-                    }
-                    var_v0_3 = sp180 < 0;
-                    if ((var_v0_3 <= 0) && (sp180 <= 0)) {
-                        var_v0_3 = (u32) sp184 < 0U;
-                    }
-                    var_s2 = var_v0_3 & 0xFF;
-                    if (var_v0_3 & 0xFF) {
-                        sp18C = -sp184;
-                        sp188 = ~sp180 + (sp184 == 0);
-                    } else {
-                        sp188 = sp180;
-                        sp18C = sp184;
-                    }
-block_94:
-                    if (var_t2 >= 0) {
-                        var_t4 = ' ';
-                    }
-                    if (var_t2 == -1) {
-                        var_t2 = 1;
-                    }
-                    spF8 = &sp17B;
-                    sp194 = var_a3;
-                    sp1A0 = var_t0;
-                    sp19C = var_t2;
-                    sp1B4 = fmt;
-                    sp1A4 = var_t4;
-                    spE0 = var_f16;
-                    temp_v0 = func_dk64_boot_80003120(sp188, sp18C, &sp17C, var_a3, var_v0_2 == 'X');
-                    temp_a1 = temp_v0 - 1;
-                    temp_v1 = (&sp17B - temp_v0) + 1;
-                    temp_a2 = has_hash != 0;
-                    var_a0_2 = temp_a1;
-                    fmt = sp1B4;
-                    var_f16 = spE0;
-                    var_t0_2 = sp1A0 - temp_v1;
-                    temp_t2 = sp19C - temp_v1;
-                    if ((temp_a2 != 0) && (sp194 == 8) && (temp_t2 <= 0)) {
-                        temp_v0[-1] = '0';
-                        var_a0_2 = temp_a1 - 1;
-                        var_t0_2--;
-                    }
-                    if (temp_t2 > 0) {
-                        var_t0_2 -= temp_t2;
-                        var_t2_2 = temp_t2 - 1;
-                        while (temp_t2 > 0) {
-                            var_t2_2 -= 1;
-                            *var_a0_2 = 0x30;
-                            var_a0_2 -= 1;
-                        }
-                    }
-                    var_a0_3 = var_a0_2 + 1;
-                    if ((temp_a2) && (sp194 == 0x10)) {
-                        var_t0_2 -= 2;
-                    }
-                    if ((var_s2) || (has_plus) || (has_space)) {
-                        var_t0_2--;
-                    }
-                    if ((has_hyphen == 0) && (sp1A4 == ' ')) {
-                        var_t0_2--;
-                        while (var_t0_2 > 0) {
-                            counter++;
-                            *arg++ = ' ';
-                            var_t0_2--;
-                        }
-                    }
-                    if (var_s2) {
-                        counter++;
-                        *arg++ = '-';
-                    } else if (has_plus) {
-                        counter++;
-                        *arg++ = '+';
-                    } else if (has_space) {
-                        counter++;
-                        *arg++ = ' ';
-                    }
-                    if ((temp_a2) && (sp194 == 0x10)) {
-                        *arg = '0';
-                        counter += 2;
-                        arg += 2;
-                        arg[-1] = sp19A;
-                    }
-                    if ((has_hyphen == 0) && (sp1A4 == '0')) {
-                        var_t0_2--;
-                        while (var_t0_2 > 0) {
-                            var_t0_2--;
-                            *arg = '0';
-                            counter++;
-                            arg += 1;
-                        }
-                    }
-                    while ((u32)spF8 >= (u32)var_a0_3) {
-                        counter++;
-                        *arg++ = *var_a0_3++;
-                    }
-                    if (has_hyphen != 0) {
-                        var_t0_3 = var_t0_2 - 1;
-                        while (var_t0_2 > 0) {
-                            var_t0_3 -= 1;
-                            counter++;
-                            *arg = 0x20;
-                            arg += 1;
-                        }
-                    }
-                    break;
-                case 'u':
-                    var_a3 = '\n';
-                    has_plus = 0;
-                    has_space = 0;
-                    var_s2 = 0;
-block_86:
-                    if (var_a0 != 0) {
-                        arg2 = ((s32) (arg2 + 7) & ~7) + 8;
-                        sp188 = arg2[-2];
-                        sp18C = arg2[-1];
-                    } else {
-                        if (var_a1 != 0) {
-                            arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                            var_t8 = arg2[-1];
-                            sp188 = 0;
-                        } else if (has_h == 0) {
-                            arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                            var_t8 = arg2[-1];
-                            sp188 = 0;
-                        } else {
-                            arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                            var_t8 = (s32) ((s16 *)arg2)[-1];
-                            sp188 = 0;
-                        }
-                        sp18C = var_t8;
-                    }
-                    goto block_94;
-                case 'o':
-                    var_a3 = 8;
-                    has_plus = FALSE;
-                    has_space = FALSE;
-                    var_s2 = 0;
-                    goto block_86;
-                case 'X':
-                case 'x':
-                    var_a3 = 0x10;
-                    has_plus = FALSE;
-                    has_space = FALSE;
-                    var_s2 = 0;
-                    goto block_86;
-                case 'E':
-                case 'e':
-                    var_a1_2 = 0;
-                    if (var_t2 < 0) {
-                        var_t2 = 6;
-                    }
-                    if (has_h != 0) {
-                        arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                        spD0 = (f64) arg2[-1];
-                    } else {
-                        if ((s32) arg2 & 1) {
-                            arg2 += 7;
-                            var_v1_3 = arg2 - 0x16;
-                        } else {
-                            if ((s32) arg2 & 2) {
-                                arg2 += 0xA;
-                                var_a0_4 = arg2 - 0x28;
-                            } else {
-                                arg2 = ((s32) (arg2 + 7) & ~7) + 8;
-                                var_a0_4 = arg2;
-                            }
-                            var_v1_3 = var_a0_4;
-                        }
-                        spD0 = var_v1_3[-2];
-                    }
-                    if (spD0 < 0) {
-                        var_a1_2 = 1;
-                        spD0 = -spD0;
-                    }
-                    temp_a0 = -(var_t2 & 3);
-                    if (spD0 == 0.0) {
-                        var_s3 = 0;
-                        var_f16 = 1.0;
-                    } else if (spD0 < 1.0) {
-                        var_s3 = 0;
-                        var_f16 = 1.0;
-                        while (spD0 < var_f16) {
-                            var_f16 /= 10.0;
-                            var_s3 -= 1;
-                        }
-                    }
-                    if (spD0 >= 1.0) {
-                        var_s3 = 0;
-                        var_f16 = 1.0;
-                        var_f0 = 10.0;
-                        while (var_f0 <= spD0) {
-                            var_f16 = var_f0;
-                            var_f0 *= 10.0;
-                            var_s3 += 1;
-                        }
-                    }
-                    var_f0_2 = var_f16 * 0.5;
-                    var_v0_4 = var_t2;
-                    if (var_t2 > 0) {
-                        if (temp_a0 != 0) {
-                            do {
-                                var_v0_4 -= 1;
-                                var_f0_2 /= 10.0;
-                            } while ((temp_a0 + var_t2) != var_v0_4);
-                            if (var_v0_4 != 0) {
-                                goto block_164;
-                            }
-                        } else {
-block_164:
-                            var_v0_5 = var_v0_4 - 4;
-                            var_f0_3 = var_f0_2 / 10.0;
-                            while (var_v0_5 != 0) {
-                                var_v0_5 -= 4;
-                                var_f0_3 = (((var_f0_3 / 10.0) / 10.0) / 10.0) / 10.0;
-                            }
-                            var_f0_2 = ((var_f0_3 / 10.0) / 10.0) / 10.0;
-                        }
-                    }
-                    temp_f2 = var_f16 * 10.0;
-                    temp_v0_2 = var_a1_2 != 0;
-                    var_a0_5 = temp_v0_2;
-                    temp_f6 = spD0 + var_f0_2;
-                    spD0 = temp_f6;
-                    if (temp_f2 <= temp_f6) {
-                        var_f16 = temp_f2;
-                        var_s3 += 1;
-                    }
-                    var_a2_2 = (var_s3 < 0x64) ^ 1;
-                    if (temp_v0_2 == 0) {
-                        var_a0_5 = has_plus != 0;
-                        if (var_a0_5 == 0) {
-                            var_a0_5 = has_space != 0;
-                        }
-                    }
-                    var_v1_4 = var_t2 > 0;
-                    if (var_t2 <= 0) {
-                        var_v1_4 = has_hash != 0;
-                    }
-                    temp_a1_2 = var_v1_4 + var_a0_5 + var_t2 + var_a2_2 + 5;
-                    if ((has_hyphen == 0) && (var_t4 == ' ')) {
-                        var_t0 -= 1;
-                        while (temp_a1_2 < var_t0) {
-                            var_t0 -= 1;
-                            counter++;
-                            *arg++ = var_t4;
-                        }
-                    }
-                    if (temp_v0_2 != 0) {
-                        counter++;
-                        *arg++ = '-';
-                    } else if (has_plus != 0) {
-                        counter++;
-                        *arg++ = '+';
-                    } else if (has_space != 0) {
-                        counter++;
-                        *arg++ = ' ';
-                    }
-                    if ((has_hyphen == 0) && (var_t4 == '0')) {
-                        var_t0--;
-                        while (temp_a1_2 < var_t0) {
-                            var_t0--;
-                            counter++;
-                            *arg++ = var_t4;
-                        }
-                    }
-                    var_v0_6 = '0';
-                    counter++;
-                    while (var_f16 <= spD0) {
-                        var_v0_6++;
-                        spD0 -= var_f16;
-                    }
-                    *arg = var_v0_6;
-                    var_s0_2 = arg + 1;
-                    var_f16 /= 10.0;
-                    if ((var_t2 > 0) || (has_hash != 0)) {
-                        counter++;
-                        *var_s0_2 = '.';
-                        var_s0_2++;
-                    }
-                    while (var_t2 > 0) {
-                        var_v0_7 = '0';
-                        counter++;
-                        var_t2--;
-                        while (var_f16 <= spD0) {
-                            var_v0_7++;
-                            spD0 -= var_f16;
-                        }
-                        *var_s0_2 = var_v0_7;
-                        var_s0_2++;
-                        var_f16 /= 10.0;
-                    }
-                    counter++;
-                    temp_s0 = var_s0_2 + 1;
-                    temp_s0[-1] = sp19A;
-                    if (var_s3 < 0) {
-                        var_s3 = -var_s3;
-                        var_a2_2 = (var_s3 < 100) ^ 1;
-                        var_v1_5 = ((s32) (var_s3 / 10) % 10) + '0';
-                        counter++;
-                        var_a0_6 = (var_s3 % 10) + '0';
-                        *temp_s0 = '-';
-                    } else {
-                        *temp_s0 = '+';
-                        var_v1_5 = ((s32) (var_s3 / 10) % 10) + '0';
-                        counter++;
-                        var_a0_6 = (var_s3 % 10) + '0';
-                    }
-                    var_s0_3 = temp_s0 + 1;
-                    if (var_a2_2 != 0) {
-                        *var_s0_3 = (var_s3 / 100) + '0';
-                        counter++;
-                        var_s0_3 += 1;
-                    }
-                    *var_s0_3 = var_v1_5;
-                    counter += 2;
-                    var_s0_3[1] = var_a0_6;
-                    arg = var_s0_3 + 2;
-                    if (has_hyphen != 0) {
-                        var_t0_4 = var_t0 - 1;
-                        while (temp_a1_2 < var_t0) {
-                            var_t0_4--;
-                            counter++;
-                            *arg++ = ' ';
-                        }
-                    }
-                    break;
-                case 'G':
-                case 'g':
-                    break;
-                case 'f':
-                    var_f12 = 1.0;
-                    var_a1_3 = 0;
-                    var_f14 = 10.0;
-                    if (var_t2 < 0) {
-                        var_t2 = 6;
-                    }
-                    var_v0_8 = 0;
-                    if (var_t2 > 0) {
-                        temp_a0_2 = var_t2 & 3;
-                        if (temp_a0_2 != 0) {
-                            do {
-                                var_v0_8 += 1;
-                                var_f12 /= 10.0;
-                            } while (temp_a0_2 != var_v0_8);
-                            if (var_v0_8 != var_t2) {
-                                goto block_216;
-                            }
-                        } else {
-block_216:
-                            var_v0_9 = var_v0_8 + 4;
-                            var_f12_2 = var_f12 / 10.0;
-                            while (var_v0_9 != var_t2) {
-                                var_v0_9 += 4;
-                                var_f12_2 = (((var_f12_2 / 10.0) / 10.0) / 10.0) / 10.0;
-                            }
-                            var_f12 = ((var_f12_2 / 10.0) / 10.0) / 10.0;
-                        }
-                    }
-                    if (has_h != 0) {
-                        arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                        var_f0_4 = (f64) arg2[-1];
-                    } else {
-                        if ((s32) arg2 & 1) {
-                            arg2 += 7;
-                            var_v1_6 = arg2 - 0x16;
-                        } else {
-                            if ((s32) arg2 & 2) {
-                                arg2 += 0xA;
-                                var_a0_7 = arg2 - 0x28;
-                            } else {
-                                arg2 = ((s32) (arg2 + 7) & ~7) + 8;
-                                var_a0_7 = arg2;
-                            }
-                            var_v1_6 = var_a0_7;
-                        }
-                        var_f0_4 = var_v1_6[-2];
-                    }
-                    if (var_f0_4 < 0.0) {
-                        var_a1_3 = 1;
-                        var_f0_4 = -var_f0_4;
-                    }
-                    var_f0_5 = var_f0_4 + (var_f12 * 0.5);
-                    var_v0_10 = 1;
-                    var_f2 = 1.0;
-                    temp_a2_2 = var_a1_3 != 0;
-                    while (var_f14 <= var_f0_5) {
-                        var_f2 = var_f14;
-                        var_f14 *= 10.0;
-                        var_v0_10 += 1;
-                    }
-                    var_a0_8 = temp_a2_2;
-                    if (temp_a2_2 == 0) {
-                        var_a0_8 = has_plus != 0;
-                        if (var_a0_8 == 0) {
-                            var_a0_8 = has_space != 0;
-                        }
-                    }
-                    var_v1_7 = var_t2 > 0;
-                    if (var_t2 <= 0) {
-                        var_v1_7 = has_hash != 0;
-                    }
-                    temp_a1_3 = var_v1_7 + var_a0_8 + var_v0_10 + var_t2;
-                    if ((has_hyphen == 0) && (var_t4 == 0x20)) {
-                        var_t0 -= 1;
-                        while (temp_a1_3 < var_t0) {
-                            var_t0 -= 1;
-                            counter++;
-                            *arg = var_t4;
-                            arg += 1;
-                        }
-                    }
-                    if (temp_a2_2 != 0) {
-                        counter++;
-                        *arg++ = '-';
-                    } else if (has_plus != 0) {
-                        counter++;
-                        *arg++ = '+';
-                    } else if (has_space != 0) {
-                        counter++;
-                        *arg++ = ' ';
-                    }
-                    if ((has_hyphen == 0) && (var_t4 == '0')) {
-                        var_t0--;
-                        while (temp_a1_3 < var_t0) {
-                            var_t0--;
-                            counter++;
-                            *arg++ = var_t4;
-                        }
-                    }
-                    do {
-                        var_v0_11 = '0';
-                        while (var_f2 <= var_f0_5) {
-                            var_f0_5 -= var_f2;
-                            var_v0_11++;
-                        }
-                        var_f2 /= 10.0;
-                        counter++;
-                        *arg++ = var_v0_11;
-                    } while (var_f2 >= 1.0);
-                    if ((var_t2 > 0) || (has_hash != 0)) {
-                        counter++;
-                        *arg++ = '.';
-                    }
-                    while (var_t2 > 0) {
-                        var_v0_12 = '0';
-                        counter++;
-                        var_t2 -= 1;
-                        while (var_f2 <= var_f0_5) {
-                            var_f0_5 -= var_f2;
-                            var_v0_12++;
-                        }
-                        *arg = var_v0_12;
-                        arg++;
-                        var_f2 /= 10.0;
-                    }
-                    if (has_hyphen != 0) {
-                        var_t0_5 = var_t0 - 1;
-                        while (temp_a1_3 < var_t0) {
-                            var_t0_5 -= 1;
-                            counter++;
-                            *arg++ = ' ';
-                        }
-                    }
-                    break;
-                case 'c':
-                    arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                    temp_t7 = arg2[-1];
-                    sp188 = temp_t7 >> 0x1F;
-                    sp18C = temp_t7;
-                    if (has_hyphen == 0) {
-                        var_t0 -= 1;
-                        while (var_t0 > 0) {
-                            var_t0 -= 1;
-                            counter++;
-                            *arg++ = var_t4;
-                        }
-                    }
-                    counter++;
-                    arg += 1;
-                    arg[-1] = (s8) sp18C;
-                    if (has_hyphen != 0) {
-                        var_t0_6 = var_t0 - 1;
-                        while (var_t0_6 > 0) {
-                            var_t0_6 -= 1;
-                            counter++;
-                            *arg++ = ' ';
-                        }
-                    }
-                    break;
-                case 's':
-                    arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                    temp_a1_4 = arg2[-1];
-                    if (temp_a1_4 == NULL) {
-                        if ((var_t2 == -1) || (var_a0_9 = 0, ((var_t2 < 6) == 0))) {
-                            var_a1_4 = &D_dk64_boot_80010364;
-                            var_a0_9 = 6;
-                        } else {
-                            var_a1_4 = &D_dk64_boot_80010360;
-                        }
-                    } else {
-                        sp17C = temp_a1_4;
-                        sp1A0 = var_t0;
-                        sp19C = var_t2;
-                        sp1B4 = fmt;
-                        spE0 = var_f16;
-                        var_a1_4 = temp_a1_4;
-                        var_a0_9 = strlen(temp_a1_4);
-                    }
-                    if ((var_t2 != -1) && (var_t2 < var_a0_9)) {
-                        var_a0_9 = var_t2;
-                    }
-                    var_t0_7 = var_t0 - var_a0_9;
-                    if (!has_hyphen) {
-                        var_t0_7--;
-                        while (var_t0_7 > 0) {
-                            var_t0_7--;
-                            counter++;
-                            *arg++ = ' ';
-                        }
-                    }
-                    var_a0_10 = var_a0_9 - 1;
-                    while ((!var_a0_9) ^ 1) {
-                        var_a0_10--;
-                        counter++;
-                        *arg++ = *var_a1_4++;
-                    }
-                    if (has_hyphen) {
-                        while (var_t0_8-- > 0) {
-                            counter++;
-                            *arg++ = ' ';
-                        }
-                    }
-                    break;
-                case 'p':
-                    arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                    var_a0_11 = &D_dk64_boot_8001036C;
-                    if (arg2[-1]) {
-                        var_a3 = 0x10;
-                        sp19A = 0x78;
-                        has_hash = 1;
-                        sp188 = 0;
-                        sp18C = arg2[-1];
-                        var_s2 = 0;
-                        var_v0_2 = 0x78;
-                        goto block_94;
-                    }
-                    var_t0_9 = var_t0 - 5;
-                    if (!has_hyphen) {
-                        var_t0_9--;
-                        while (var_t0_9 > 0) {
-                            var_t0_9--;
-                            counter++;
-                            *arg++ = ' ';
-                        }
-                    }
-                    var_v0_13 = D_dk64_boot_8001036C;
-                    while (var_v0_13) {
-                        *arg++ = var_v0_13;
-                        var_v0_13 = var_a0_11[1];
-                        counter++;
-                        var_a0_11++;
-                    }
-                    if (has_hyphen) {
-                        var_t0_10 = var_t0_9 - 1;
-                        while (var_t0_9 > 0) {
-                            var_t0_10--;
-                            counter++;
-                            *arg++ = ' ';
-                        }
-                    }
-                    break;
-                case 'n':
-                    if (var_a0) {
-                        arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                        arg2[-1] = (s32) (counter >> 0x1F);
-                        arg2[0] = counter;
-                    } else if (var_a1) {
-                        arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                        arg2[-1] = counter;
-                    } else if (!has_h) {
-                        arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                        arg2[-1] = counter;
-                    } else {
-                        arg2 = ((s32) (arg2 + 3) & ~3) + 4;
-                        arg2[-1] = (s16) counter;
-                    }
-                    break;
-                default:
-                    break;
+                ++f;
+            } else if (isdigit (*f)) {
+                prec = 0;
+                while (isdigit(*f)) {
+                    prec *= 10;
+                    prec += *f++ - '0';
                 }
             }
         }
+
+        /* Check for type modifiers.  */
+        is_short = is_long = is_long_double = 0;
+        while (*f == 'h' || *f == 'l' || *f == 'L' || *f == 'Z' || *f == 'q') {
+            switch (*f++) {
+                case 'h':
+                    /* int's are short int's.  */
+                    is_short = 1;
+                    break;
+                case 'l':
+#ifdef	HAVE_LONGLONG
+                    if (is_long) {
+                        /* A double `l' is equivalent to an `L'.  */
+                        is_longlong = 1;
+                    } else {
+#endif
+                    /* int's are long int's.  */
+                        is_long = 1;
+                    }
+                    break;
+                case 'L':
+                    /* double's are long double's, and int's are long long int's.  */
+                    is_long_double = 1;
+                    break;
+                case 'Z':
+                    /* int's are size_t's.  */
+#ifdef	HAVE_LONGLONG
+                    //assert (sizeof(size_t) <= sizeof(unsigned long long int));
+                    //is_longlong = sizeof(size_t) > sizeof(unsigned long int);
+#endif
+                    is_long = TRUE; //sizeof(size_t) > sizeof(unsigned int);
+                    break;
+                case 'q':
+                    is_longlong = 1;
+                    break;
+            }
+        }
+
+        /* Format specification.  */
+        fc = *f++;
+        switch (fc) {
+            case 'i':
+            case 'd':
+                /* Decimal integer.  */
+                base = 10;
+                if (is_longlong) {
+                    nextarg(signed_num, s64);
+                } else if (is_long) {
+                    nextarg(signed_num, long int);
+                } else if (!is_short) {
+                    castarg(signed_num, int, long int);
+                } else {
+                    castarg(signed_num, int, short int);
+                }
+                    
+                is_neg = signed_num < 0;
+                num = is_neg ? (- signed_num) : signed_num;
+                goto number;
+            case 'u':
+                /* Decimal unsigned integer.  */
+                base = 10;
+                goto unsigned_number;
+            case 'o':
+                /* Octal unsigned integer.  */
+                base = 8;
+                goto unsigned_number;
+            case 'X':
+                /* Hexadecimal unsigned integer.  */
+                base = 16;
+                // goto unsigned_number; // this is not commented out in diddy kong racing
+            case 'x':
+                /* Hex with lower-case digits.  */
+                base = 16;
+
+            unsigned_number:
+                /* Unsigned number of base BASE.  */
+                if (is_longlong) {
+                    castarg(num, s64, u64);
+                } else if (is_long) {
+                    castarg(num, long int, unsigned long int);
+                } else if (!is_short) {
+	                castarg(num, int, unsigned int);
+                } else {
+	                castarg(num, int, unsigned short int);
+                }
+                /* ANSI only specifies the `+' and
+                   ` ' flags for signed conversions.  */
+                is_neg = showsign = space = 0;
+
+            number:
+                /* Number of base BASE.  */
+                {
+	                u8 *w;
+	                u8 *workend = &work[sizeof(work) - 1]; // spF8
+
+                    //if (D_800E2EF0) {
+                    //    outchar(0x84);
+                    //}
+                    if (prec >= 0) {
+                        pad = ' ';
+                    }
+	                  /* Supply a default precision if none was given.  */
+	                if (prec == -1) {
+		                prec = 1;
+                    }
+
+	                /* Put the number in WORK.  */
+	                w = func_dk64_boot_80003120(num, workend + 1, base, fc == 'X') - 1;
+	                width -= workend - w;
+	                prec -= workend - w;
+
+	                if (alt && base == 8 && prec <= 0) {
+		                *w-- = '0';
+		                width--;
+		            }
+
+	                if (prec > 0) {
+		                width -= prec;
+		                while (prec-- > 0) {
+		                    *w-- = '0';
+                        }
+		            }
+
+	                if (alt && base == 16) {
+		                width -= 2;
+                    }
+
+	                if (is_neg || showsign || space) {
+		                width--;
+                    }
+
+	                if (!left && pad == ' ') {
+		                while (width-- > 0) {
+		                    outchar(' ');
+                        }
+                    }
+                    
+	                if (is_neg) {
+		                outchar('-');
+                    } else if (showsign) {
+		                outchar('+');
+                    } else if (space) {
+		                outchar(' ');
+                    }
+
+	                if (alt && base == 16) {
+		                outchar('0');
+		                outchar(fc);
+		            }
+
+	                if (!left && pad == '0') {
+		                while (width-- > 0) {
+		                    outchar('0');
+                        }
+                    }
+
+	                /* Write the number.  */
+	                while (++w <= workend) {
+		                outchar(*w);
+                    }
+
+	                if (left) {
+	                    while (width-- > 0) {
+		                    outchar(' ');
+                        }
+                    }
+	            }
+	            break;
+
+	        case 'e':
+	        case 'E':
+	        {
+                s32 showDash; // a1 in this scope
+                s32 a05;
+                f64 f02;
+                f64 f16;
+                f64 f0;
+                f64 spD0;
+                s32 pad2;
+                s32 s4; // spC8
+
+                showDash = FALSE;
+                //if (D_800E2EF0) {
+                //     outchar(0x84);
+                //}
+
+                if (prec < 0) {
+                    prec = 6;
+                }
+
+                if (is_short) {
+                    castarg(spD0, f32, f64);
+                } else {
+                    nextarg(spD0, f64);
+                }
+
+                if (*((s8*)&spD0) < 0) {
+                    showDash = TRUE;
+                    spD0 = -spD0;
+                }
+
+                if (spD0 == 0.0) {
+                    s4 = 0;
+                    f16 = 1.0;
+                } else if (spD0 < 1.0){
+                    s4 = 0;
+                    f16 = 1.0;
+                    while (spD0 < f16) {
+                        f16 /= 10.0;
+                        s4--;
+                    }
+                }
+
+                if (spD0 >= 1.0) {
+                    s4 = 0;
+                    f16 = 1.0;
+                    f0 = 10.0;
+                    
+                    while (f0 <= spD0) {
+                        f16 = f0;
+                        f0 *= 10.0;
+                        s4++;
+                    }
+                }
+
+                f02 = f16 * 0.5;
+                
+                for (digit = prec; digit > 0; digit--) {
+                    f02 /= 10.0;
+                }
+
+                
+                spD0 += f02;
+                f02 = f16 * 10.0;
+                if (spD0 >= f02) {
+                    f16 = f02;
+                    s4++;
+                }
+
+                a1 = (showDash || showsign || space) + prec + (prec > 0 || alt) + (s4 >= 100) + 5 ;
+
+                if (!left && pad == ' ') {
+                    while (width-- > a1) {
+                        outchar(pad);
+                    }
+                }
+
+                if (showDash) {
+                    outchar('-');
+                } else if (showsign) {
+                    outchar('+');
+                } else if (space) {
+                    outchar(' ');
+                }
+
+                if (!left && pad == '0') {
+                    while (width-- > a1) {
+                        outchar(pad);
+                    }
+                }
+
+                digit = '0';
+                while (spD0 >= f16) {
+                    spD0 -= f16;
+                    digit++;
+                }
+                outchar(digit);
+                f16 /= 10.0;
+
+                if (prec > 0 || alt) {
+                    outchar('.');
+                }
+
+                while (prec > 0) {
+                    digit = '0';
+                    while (spD0 >= f16) {
+                        spD0 -= f16;
+                        digit++;
+                    }
+                    outchar(digit);
+                    f16 /= 10.0;
+                    prec--;
+                }
+
+                outchar(fc);
+
+                if (s4 < 0) { \
+                    s4 = -s4; \
+                    outchar('-'); \
+                } else { \
+                    outchar('+');
+                }
+
+                if (s4 >= 100) {
+                    outchar('0' + (s4 / 100));
+                }
+
+                outchar('0' + ((s4 / 10) % 10));
+                outchar('0' + (s4 % 10));
+                
+                if (left) {
+                    while (width-- > a1) {
+                        outchar(' ');
+                    }
+                }
+                break;
+            }
+            case 'G':
+            case 'g':
+                break;
+            case 'f':
+            {
+                f64 f12 = 1.0;
+                f64 f14;
+                f64 f2;
+                s32 pad_spE4;
+                s32 showDash;
+                s32 a05;
+                s32 i;
+                f64 spD0;
+
+                showDash = FALSE;
+                
+                //if (D_800E2EF0) {
+                //     outchar(0x84);
+                //}
+                if (prec < 0) {
+                    prec = 6;
+                }
+                
+                for (digit = 0; digit < prec; digit++) {
+		            f12 /= 10.0;
+                }
+
+                if (is_short) {
+                    castarg(spD0, f32, f64);
+                } else {
+                    nextarg(spD0, f64);
+                }
+
+                if (spD0 < 0.0) {
+                    showDash = TRUE;
+                    spD0 = -spD0;
+                }
+
+                spD0 += f12 * 0.5;
+
+                digit = 1;
+                f2 = 1.0;
+                f14 = 10.0;
+                while (spD0 >= f14) {
+                    f2 = f14;
+                    f14 *= 10.0;
+                    digit++;
+                }
+
+                pad_spE4 = (showDash || showsign || space) + (prec > 0 || alt) + digit + prec;
+                
+                if (!left && pad == ' ') {
+                    while (width-- > pad_spE4) {
+                        outchar(pad);
+                    }
+                }
+                
+                if (showDash) {
+                    outchar('-');
+                } else if (showsign) {
+                    outchar('+');
+                } else if (space) {
+                    outchar(' ');
+                }
+
+                if (!left && pad == '0') {
+                    while (width-- > pad_spE4) { outchar(pad); }
+                }
+                
+                do {
+                    digit = '0';
+                    while (spD0 >= f2) {
+                        spD0 -= f2;
+                        digit++;
+                    }
+                    f2 /= 10.0;
+                    outchar(digit);
+                } while (f2 >= 1.0);
+
+                if (prec > 0 || alt) {
+                    outchar('.');
+                }
+
+                while (prec > 0) {
+                    digit = '0';
+                    while (spD0 >= f2) {
+                        spD0 -= f2;
+                        digit++;
+                    }
+                    outchar(digit);
+                    f2 /= 10.0;
+                    prec--;
+                }
+
+                if (left) {
+                    while (pad_spE4 < width--) {outchar(' ');}
+                }
+                break;
+            }
+	        case 'c':
+	            /* Character.  */
+	            nextarg(num, int);
+	            if (!left) {
+	                while (--width > 0) {
+	                    outchar(pad);
+                    }
+                }
+	            outchar((u8) num);
+	            if (left) {
+	                while (--width > 0) {
+	                    outchar(' ');
+                    }
+                }
+	            break;
+
+	        case 's':
+	        {
+                u32 len; // in diddy kong racing this is s32
+
+	            nextarg(str, u8 *);
+	            if (str == NULL) {
+		            /* Write "(null)" if there's space.  */
+		            if (prec == -1 || prec >= (int) sizeof(D_dk64_boot_80010364) - 1) {
+		                str = D_dk64_boot_80010364;
+		                len = sizeof(D_dk64_boot_80010364) - 1;
+		            } else {
+		                str = D_dk64_boot_80010360;
+		                len = 0;
+		            }
+                } else {
+		            len = strlen(str);
+                }
+
+	            if (prec != -1 && prec < len) {
+		            len = prec;
+                }
+	            width -= len;
+
+	            if (!left) {
+		            while (width-- > 0) {
+                        outchar(' ');
+                    }
+                } // problem here
+                while (len-- > 0) {
+                    outchar(*str++);
+                }
+                    
+	            if (left) {
+		            while (width-- > 0) {
+                        outchar(' ');
+                    }
+                }
+	        }
+	        break;
+
+	        case 'p':
+	            /* Generic pointer.  */
+	        {
+	            PTR ptr;
+	            nextarg(ptr, PTR);
+	            if (ptr != NULL) {
+		            /* If the pointer is not NULL, write it as a %#x spec.  */
+		            base = 16;
+		            fc = 'x';
+		            alt = 1;
+		            num = (unsigned long int) ptr;
+		            is_neg = 0;
+		            goto number;
+    		    } else {
+    		        /* Write "(nil)" for a nil pointer.  */
+    		        u8 *p;
+    
+    		        width -= sizeof (D_dk64_boot_8001036C) - 1;
+    		        if (!left) {
+        		        while (width-- > 0) {
+        		            outchar(' ');
+                        }
+                    }
+                    grouping = D_dk64_boot_8001036C;
+    		        while (*grouping != '\0') {
+    		            outchar(*grouping++);
+                    }
+    		        if (left) {
+    		            while (width-- > 0) {
+    		                outchar(' ');
+                        }
+                    }
+    		    }
+    	    }
+    	    break;
+
+	        case 'n':
+	            /* Answer the count of u8acters written.  */
+	            if (is_longlong) {
+	                s64 *p;
+	                nextarg(p, s64 *);
+		            *p = done;
+	            } else if (is_long) {
+	                long int *p;
+	                nextarg(p, long int *);
+	                *p = done;
+                } else if (!is_short) {
+	                int *p;
+	                nextarg(p, int *);
+	                *p = done;
+	            } else {
+	                short int *p;
+	                nextarg(p, short int *);
+		            *p = done;
+	            }
+	            break;
+	        default:
+	            /* Unrecognized format specifier.  */
+	            break;
+	    }
+        //if (D_800E2EF0) {
+        //    outchar(0x83);
+        //} 
     }
-    spE0 = var_f16;
-    spC8 = var_s3;
-    *arg = 0;
-    return counter;
+    *s = '\0';
+    return done;
 }
-*/

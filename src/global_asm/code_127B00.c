@@ -1,7 +1,7 @@
 #include "common.h"
 
 typedef struct PathPoint {
-    u8 pad0[2];
+    s16 unk0;
     s16 x;
     s16 y;
     s16 z;
@@ -32,10 +32,12 @@ typedef struct PathFile {
 
 typedef struct {
     Actor *unk0;
-    u8 pad4[0x14 - 0x4];
+    PathUnk unk4;
+    f32 unkC;
+    s32 unk10;
     s8 unk14;
     s8 unk15;
-    s8 unk16;
+    u8 unk16;
     s8 unk17;
     s32 unk18;
     s32 unk1C;
@@ -155,7 +157,31 @@ void func_global_asm_80723428(s32 arg0) {
 // rodata
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_127B00/func_global_asm_80723484.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_127B00/func_global_asm_807238D4.s")
+f32 func_global_asm_80627A00(f64, f32, f32, f32, f32);
+void func_global_asm_807238D4(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+    u8 temp[4];
+    GlobalASMStruct00 *temp_a0;
+    PathUnk *sub;
+
+    if ((arg0 != -1) && (D_global_asm_807FDBF8[arg0] != NULL)) {
+        func_global_asm_80627B58(0.5f);
+        temp_a0 = D_global_asm_807FDBF8[arg0];
+        sub = &temp_a0->unk4;
+        if (temp_a0->unk16 == 0) {
+            temp[0] = ((temp_a0->unk10 - 1) < 0) ? 0 : temp_a0->unk10 - 1;
+            temp[2] = ((temp_a0->unk10 + 1) >= sub->unk4) ? sub->unk4 - 1 : temp_a0->unk10 + 1;
+            temp[3] = ((temp_a0->unk10 + 2) >= sub->unk4) ? sub->unk4 - 1 : temp_a0->unk10 + 2;
+        } else {
+            temp[0] = ((temp_a0->unk10 - 1) < 0) ? sub->unk4 - 1 : temp_a0->unk10 - 1;
+            temp[2] = ((temp_a0->unk10 + 1) >= sub->unk4) ? (temp_a0->unk10 + 1) % sub->unk4 : temp_a0->unk10 + 1;
+            temp[3] = ((temp_a0->unk10 + 2) >= sub->unk4) ? (temp_a0->unk10 + 2) % sub->unk4 : temp_a0->unk10 + 2;
+        }
+        temp[1] = (u8) temp_a0->unk10;
+        *arg1 = func_global_asm_80627A00((f64) temp_a0->unkC, sub->unk0[temp[0]].x, sub->unk0[temp[1]].x, sub->unk0[temp[2]].x, sub->unk0[temp[3]].x);
+        *arg2 = func_global_asm_80627A00((f64) temp_a0->unkC, sub->unk0[temp[0]].y, sub->unk0[temp[1]].y, sub->unk0[temp[2]].y, sub->unk0[temp[3]].y);
+        *arg3 = func_global_asm_80627A00((f64) temp_a0->unkC, sub->unk0[temp[0]].z, sub->unk0[temp[1]].z, sub->unk0[temp[2]].z, sub->unk0[temp[3]].z);
+    }
+}
 
 u8 func_global_asm_80723C98(s32 arg0) {
     if (arg0 == -1 || !D_global_asm_807FDBF8[arg0]) {
@@ -208,7 +234,26 @@ void func_global_asm_80724154(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 *arg4,
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_127B00/func_global_asm_80724308.s")
+f32 func_global_asm_80724308(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, f32 arg5) {
+    u8 temp[4];
+    PathUnk *path;
+    f32 x;
+    f32 y;
+    f32 z;
+
+    path = D_global_asm_807FDB90[arg0];
+    if (arg4 >= path->unk4) {
+        arg4 = path->unk4 - 1;
+    }
+    temp[0] = MAX(0, arg4 - 1);
+    temp[1] = arg4;
+    temp[2] = ((arg4 + 1) >= path->unk4) ? (path->unk4 - 1) : (arg4 + 1);
+    temp[3] = ((arg4 + 2) >= path->unk4) ? (path->unk4 - 1) : (arg4 + 2);
+    x = func_global_asm_80627A00(arg5, path->unk0[temp[0]].x, path->unk0[temp[1]].x, path->unk0[temp[2]].x, path->unk0[temp[3]].x);
+    y = func_global_asm_80627A00(arg5, path->unk0[temp[0]].unk0, path->unk0[temp[1]].unk0, path->unk0[temp[2]].unk0, path->unk0[temp[3]].unk0);
+    z = func_global_asm_80627A00(arg5, path->unk0[temp[0]].z, path->unk0[temp[1]].z, path->unk0[temp[2]].z, path->unk0[temp[3]].z);
+    return sqrtf((SQ(arg1 - x) + SQ(arg2 - y)) + SQ(arg3 - z));
+}
 
 s16 func_global_asm_807245D8(s32 arg0) {
     return D_global_asm_807FDB90[arg0]->unk4;

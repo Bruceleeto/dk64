@@ -588,7 +588,7 @@ void func_menu_80029114(Actor *arg0, s32 arg1) {
 extern s8 D_menu_80033804[];
 extern s32 D_menu_8003380C;
 extern s32 D_menu_80033810;
-extern s32 D_menu_80033814;
+extern u32 D_menu_80033814;
 extern f32 D_menu_80033F4C;
 extern s8 D_menu_80033F51;
 extern s32 func_menu_8002FB88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4);
@@ -661,15 +661,20 @@ s32 func_menu_800297A8(s32 arg0) {
     return arg0 + INSTRUCTION_OBSFUSCATE;
 }
 
-// Suspect, CRC, polymorphic code? Tamper protection?
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_800297B8.s")
-
 extern void *D_global_asm_80750518[];
 extern s16 D_global_asm_807505B0[];
 extern u32 D_global_asm_80750AB0;
-extern s32 func_global_asm_80671880;
 
-/*
+extern u32 D_global_asm_80750AB0;
+extern s8 D_menu_80033804[];
+extern s32 D_menu_8003380C;
+extern s32 D_menu_80033810;
+extern f32 D_menu_80033F4C;
+extern s8 D_menu_80033F51;
+extern void func_global_asm_80671880(void);
+
+#define INSTRUCTION_OBSFUSCATE 0x1EFF0
+
 void func_menu_800297B8(Actor *arg0, s32 arg1) {
     MenuAdditionalActorData *MaaD;
     CharacterProgress *var_s4;
@@ -677,8 +682,8 @@ void func_menu_800297B8(Actor *arg0, s32 arg1) {
     s32 k;
     s32 j;
     s32 i;
-    u32 sp64;
-    s16 *kong_flags;
+    s32 sp64;
+    s32 temp2;
     u8 temp;
 
     MaaD = arg0->MaaD;
@@ -689,10 +694,8 @@ void func_menu_800297B8(Actor *arg0, s32 arg1) {
     D_menu_80033F4C = 1600.0f;
     func_global_asm_8060DC3C(D_menu_80033F48, 0);
     D_menu_80033804[0] = 1;
-    kong_flags = &D_global_asm_807505B0[2];
     for (i = 1; i < 5; i++) {
-        temp = isFlagSet(kong_flags[-1], 0U);
-        kong_flags++;
+        temp = isFlagSet(D_global_asm_807505B0[i - 1], 0U);
         D_menu_80033804[i] = temp;
     }
     for (i = 0; i < 5; i++) {
@@ -700,8 +703,10 @@ void func_menu_800297B8(Actor *arg0, s32 arg1) {
         func_menu_80030894(MaaD, var_a1, i, i, 0.8f, 2U, 0xF);
     }
     osPiReadIo(func_menu_800297A8(0xB0000454 - INSTRUCTION_OBSFUSCATE), &sp64);
-    if (func_menu_800297A8(0x0109082B - INSTRUCTION_OBSFUSCATE) != sp64) {
-        func_global_asm_80671880 = 0x03E00008;
+    temp2 = func_menu_800297A8(0x0109082B - INSTRUCTION_OBSFUSCATE);
+    if (sp64 != temp2) {
+        // stub func
+        *(s32*)func_global_asm_80671880 = 0x03E00008;
     }
     D_menu_8003380C = 0;
     for (j = 0; j < 5; j++) {
@@ -715,7 +720,6 @@ void func_menu_800297B8(Actor *arg0, s32 arg1) {
     D_menu_80033814 -= (D_menu_80033810 * 60);
     D_menu_80033F51 = func_menu_80032304();
 }
-*/
 
 
 void func_menu_80029AAC(Actor *arg0, s32 arg1) {
@@ -2642,7 +2646,7 @@ void func_menu_80030A90(Struct80717D84 *arg0, s32 arg1) {
     arg0->unk344 += var_v0->unk4;
     var_v0->unk8 += var_v0->unkC;
     guRotateF(sp30, var_v0->unk8, 0, 0, 1.0f);
-    guMtxF2L(sp30, &arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp30, &arg0->unk128[0][D_global_asm_807444FC]);
 }
 
 // Jumptable

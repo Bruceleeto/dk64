@@ -53,12 +53,12 @@ void func_global_asm_80666290(Actor *actor, void *arg1, void *arg2, void *arg3, 
     func_global_asm_80666428(actor, x, y, z, arg1, arg2, arg3, arg4, arg5);
 }
 
-// BUG: Missing return?
 u8 func_global_asm_8066635C(Actor *arg0, f32 x, f32 y, f32 z, f32 *arg4) {
     u8 sp3F;
     u8 sp3E;
     s32 sp38;
     s32 sp34;
+    u8 tmp;
 
     if (arg0->unk58 == ACTOR_CAMERA) {
         D_global_asm_807F94B3 = 1;
@@ -66,8 +66,9 @@ u8 func_global_asm_8066635C(Actor *arg0, f32 x, f32 y, f32 z, f32 *arg4) {
         D_global_asm_807F94B3 = 0;
     }
     D_global_asm_807F94BC = 1;
-    func_global_asm_80666428(NULL, x, y, z, &sp3F, &sp38, &sp3E, &sp34, 0);
+    tmp = func_global_asm_80666428(NULL, x, y, z, &sp3F, &sp38, &sp3E, &sp34, 0);
     *arg4 = D_global_asm_807F948C;
+    return tmp;
 }
 
 void func_global_asm_806663F8(void) {

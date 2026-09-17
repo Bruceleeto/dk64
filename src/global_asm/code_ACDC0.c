@@ -70,7 +70,7 @@ typedef struct TempStruct807FC7F8 {
 } TempStruct807FC7F8;
 
 extern TempStruct807FC7F0 D_global_asm_807FC7F0;
-extern TempStruct807FC7F8 D_global_asm_807FC7F8;
+extern s8 D_global_asm_807FC7F8[];
 
 void func_global_asm_806A9124(void) {
     s32 temp_t8;
@@ -85,8 +85,8 @@ void func_global_asm_806A9124(void) {
     free(D_global_asm_807FC7F0.unk0);
     D_global_asm_807FC7F0.unk0 = 0;
     D_global_asm_807FC7F0.unk4 = 0;
-    D_global_asm_807FC7F8.unk0 = 0;
-    D_global_asm_807FC7F8.unk1 = 0;
+    D_global_asm_807FC7F8[0] = 0;
+    D_global_asm_807FC7F8[1] = 0;
     for (i = 0; i < 27; i++) {
         func_global_asm_8061134C(D_global_asm_807FC7E0[i]);
     }
@@ -538,8 +538,121 @@ void func_global_asm_806AA304(Struct806AA304_arg0 *arg0, s32 arg1) {
 }
 */
 
-// Jumptable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_ACDC0/func_global_asm_806AB4EC.s")
+extern s8 D_global_asm_807FC80F;
+extern void func_global_asm_806AC07C(Struct80717D84 *, u8 *);
+
+typedef struct PauseAAD {
+    f32 unk0;
+    f32 unk4;
+    s16 unk8[2];
+    s16 unkC[2];
+    s16 unk10;
+    s8 unk12;
+    u8 unk13;
+    s8 unk14;
+    s8 unk15;
+    s8 unk16;
+    s8 unk17;
+    u8 unk18;
+} PauseAAD;
+
+typedef struct Struct80717D84_unk384_806AB4EC {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+} Struct80717D84_unk384_806AB4EC;
+
+void func_global_asm_806AB4EC(PauseAAD *arg0, SpriteData *arg1, s32 arg2, s32 arg3, f32 arg4, u8 arg5, s32 arg6) {
+    Struct80717D84* var_v0;
+    Struct80717D84_unk384_806AB4EC* temp_v0;
+    f32 temp_f14;
+    f32 temp_f16;
+    f32 temp_f0_3;
+    s32 var_v0_2;
+    void* temp_a0;
+
+    func_global_asm_80714998(arg5);
+    func_global_asm_8071495C();
+    func_global_asm_807149FC(-1);
+    func_global_asm_80714950(arg0);
+    func_global_asm_8071498C(&func_global_asm_806AC07C);
+    func_global_asm_80714A28(0x101U);
+    if ((s32)arg1 < 0) {
+        var_v0 = drawSpriteAtPosition(arg1, arg4, arg2, arg3, -10.0f);
+    } else {
+        temp_a0 = func_global_asm_806FACE8((u32) arg1);
+        var_v0 = drawSpriteAtPosition(temp_a0, arg4, arg2, arg3, -10.0f);
+    }
+    var_v0_2 = 7;
+    if (arg6 == 6) {
+        var_v0_2 = 0xA;
+    }
+    temp_v0 = malloc(var_v0_2 * 4);
+    var_v0->unk384 = temp_v0;
+    if (arg6 == 9) {
+        arg6 = 7;
+        var_v0->unk360 = -var_v0->unk360;
+    }
+    temp_v0->unk0 = arg6;
+    temp_v0->unk4 = arg0->unk15;
+    temp_v0->unk8 = var_v0->unk340;
+    temp_v0->unkC = var_v0->unk344;
+    switch (arg6) {
+    case 1:
+    case 2:
+    case 7:
+    case 13:
+        temp_f14 = 640.0f - temp_v0->unk8;;
+        temp_f16 = 480.0f - temp_v0->unkC;
+        temp_f0_3 = sqrtf((temp_f14 * temp_f14) + (temp_f16 * temp_f16));
+        temp_v0->unk10 = (f32) (-(temp_f14 / temp_f0_3) * (1040.0f - temp_f0_3));
+        temp_v0->unk14 = (f32) (-(temp_f16 / temp_f0_3) * (1040.0f - temp_f0_3));
+        temp_v0->unk18 = (f32) var_v0->unk364;
+        if (arg6 == 0xD) {
+            temp_v0->unk0 = 2.0f;
+            var_v0->unk36C = 0;
+            var_v0->unk36B = 0;
+            var_v0->unk36A = 0xFF;
+        }
+        break;
+    case 6:
+        temp_v0->unk10 = 0.0f;
+        temp_v0->unk14 = 0.0f;
+        temp_v0->unk18 = 0.0f;
+        temp_v0->unk1C = 0.0f;
+        temp_v0->unk20 = (f32) (func_global_asm_806119FC() * 4096.0f);
+        if (arg2 < 0xA0) {
+            var_v0->unk360 = -var_v0->unk360;
+        }
+        temp_v0->unk24 = 0.0f;
+        break;
+    case 10:
+        temp_v0->unk8 = arg2;
+        break;
+    case 14:
+        temp_v0->unk0 = 3.0f;
+        var_v0->unk36C = 0;
+        var_v0->unk36B = 0;
+        var_v0->unk36A = 0xFF;
+    default:
+        temp_v0->unk10 = arg4;
+        temp_v0->unk14 = 0.0f;
+        break;
+    }
+    if (D_global_asm_807FC80F == 0) {
+        var_v0->unk36A = 0x64;
+        var_v0->unk36B = 0x64;
+        var_v0->unk36C = 0x64;
+    }
+    D_global_asm_807FC80F = 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_ACDC0/func_global_asm_806AB808.s")
 
@@ -644,8 +757,60 @@ Gfx *printText(Gfx *dl, s16 x, s16 y, f32 scale, char *string) {
     return dl;
 }
 
-// doable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_ACDC0/func_global_asm_806ABC94.s")
+void func_global_asm_806AA304(PauseAAD*, u8);
+extern s8 D_global_asm_8075052C;
+extern s8 D_global_asm_807505D0;
+   
+s32 func_global_asm_806ABC94(PauseAAD* arg0, s32 arg1, s32 arg2) {
+    s32 var_v1;
+    s32 var_v0;
+
+    if (arg1 == 0) {
+        var_v1 = 0;
+        if (arg2 & 8) {
+            var_v1 = 1;
+        } else if (arg2 & 4) {
+            var_v1 = -1;
+        }
+        if (var_v1 != 0) {
+            var_v0 = arg0->unk8[arg0->unk15] + var_v1;
+            // FAKE
+            if (var_v0) {}
+            if (var_v0 < 0) {
+                var_v0 = D_global_asm_807505D0;
+            }
+            if (D_global_asm_807505D0 < var_v0) {
+                var_v0 = 0;
+            }
+            if (var_v0 != arg0->unk8[arg0->unk15]) {
+                arg0->unk15 = 1 - arg0->unk15;
+                arg0->unk8[arg0->unk15] = var_v0;
+                arg0->unkC[arg0->unk15] = var_v1 * 250;
+                func_global_asm_806AA304(arg0, 0);
+                playSound(0x2C9, 0x7FFF, 63, 1, 0, 0);
+            }
+        }
+    }
+    if (arg1 != 0) {
+        var_v1 = arg0->unkC[arg0->unk15];
+        if (var_v1 > 0x14) {
+            var_v1 = 0x14;
+        }
+        if (var_v1 < -0x14) {
+            var_v1 = -0x14;
+        }
+        arg0->unkC[0] -= var_v1;
+        arg0->unkC[1] -= var_v1;
+        if (arg0->unkC[arg0->unk15] == 0) {
+            arg0->unk8[1 - arg0->unk15] = arg0->unk8[arg0->unk15];
+            D_global_asm_807FC7F8[1 - arg0->unk15] = 0;
+            arg1 = 0;
+            playSound(0x97, 0x4650, 63, 1, 0, 0);
+            D_global_asm_8075052C = 3;
+        }
+    }
+    return arg1;
+}
 
 extern s16 D_global_asm_807505B0[]; // TODO: Is this a real symbol?
 

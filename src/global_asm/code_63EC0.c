@@ -14,12 +14,8 @@ typedef struct global_asm_struct_18 {
     void* unk0; // Texture pointer usually
     void* unk4;
     void* unk8;
-    void* unkC; // Texture pointer usually
-    void* unk10; // Texture pointer usually
-    u8 unk14;
-    u8 unk15;
-    u8 unk16;
-    u8 unk17;
+    void* unkC[2];
+    u8 unk14[4];
 } GlobalASMStruct18;
 
 // TODO: Could this just be an array of void*?
@@ -69,7 +65,7 @@ void func_global_asm_8065F4F4(GlobalASMStruct58 *arg0) {
 }
 
 u8 func_global_asm_8065F5F0(GlobalASMStruct58 *arg0) {
-    return D_global_asm_80748A90[arg0->unk0->unk66].unk15;
+    return D_global_asm_80748A90[arg0->unk0->unk66].unk14[1];
 }
 
 void func_global_asm_8065F614(void) {
@@ -203,8 +199,27 @@ void func_global_asm_8065FB64(f32 arg0, f32 arg1, f32 arg2) {
     }
 }
 
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_8065FD88.s")
+Gfx *func_global_asm_8065FEB8(Gfx *, GlobalASMStruct58*); /* extern */
+void func_global_asm_80660070(Gfx *, s32, GlobalASMStruct58*); /* extern */
+
+Gfx* func_global_asm_8065FD88(Gfx* dl, u8 arg1, u8 arg2) {
+    GlobalASMStruct58* var_s0;
+    void* temp_v0;
+
+    var_s0 = D_global_asm_807F93C0;
+    while (var_s0) {
+        if ((var_s0->unk4C & 1) && (arg2 == D_global_asm_80748A90[var_s0->unk0->unk66].unk14[2])) {
+            dl = func_global_asm_8065FEB8(dl, var_s0);
+            gSPDisplayList(dl++, osVirtualToPhysical(var_s0->unk24[D_global_asm_807444FC]));
+            if (!(var_s0->unk4C & 4)) {
+                func_global_asm_80660070(var_s0->unk24[D_global_asm_807444FC], var_s0->unk1C[D_global_asm_807444FC], var_s0);
+                var_s0->unk4C |= 4;
+            }
+        }
+        var_s0 = var_s0->next;
+    }
+    return dl;
+}
 
 typedef struct {
     u8 unk0[0x50 - 0x0];
@@ -229,7 +244,7 @@ typedef struct {
     s16 unk46; // Used
 } Struct8065FEB8_arg1;
 
-Gfx *func_global_asm_8065FEB8(Gfx *dl, Struct8065FEB8_arg1 *arg1) {
+Gfx *func_global_asm_8065FEB8(Gfx *dl, GlobalASMStruct58 *arg1) {
     s16 chunkIndex;
     Struct8065FEB8_arg1_unk0 *temp_v1;
 
@@ -461,9 +476,10 @@ void func_global_asm_80661658(u8 arg0) {
 // Displaylist stuff, similar to below
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_806616A0.s")
 
-// Displaylist stuff, close
-// https://decomp.me/scratch/BWl97
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_806618A0.s")
+// TODO: Could this just be an array of void*?
+// The offsets overlap in weird ways
+extern GlobalASMStruct18 D_global_asm_80748A9C[];
+extern GlobalASMStruct18 D_global_asm_80748A90[];
 
 typedef struct {
     s32 unk0;
@@ -507,7 +523,7 @@ typedef struct {
     s32 unk40;
 } Struct80661AB4_1;
 
-/*
+
 Gfx *func_global_asm_806618A0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     gDPPipeSync(dl++);
     gDPLoadTextureBlock(dl++, D_global_asm_80748A9C[arg2].unk0, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, 14, 14);
@@ -521,11 +537,10 @@ Gfx *func_global_asm_806618A0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     gDPSetRenderMode(dl++, G_RM_FOG_SHADE_A, G_RM_ZB_XLU_SURF2);
     gDPSetTileSize(dl++, 1, 0, (s32)arg1->unk0->unk3C, 0x007C, 0x007C);
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_32b, 8, 0x0000, 1, 0, G_TX_NOMIRROR | G_TX_WRAP, 5, 14, G_TX_NOMIRROR | G_TX_WRAP, 5, 14);
-    gDPSetTileSize(dl++, 2, (s32)arg1->unk0->unk40, (s32)arg1->unk0->unk40, 0x007C, 0x007C);
+    gDPSetTileSize(dl++, 2, (s32)arg1->unk0->unk40, (s32)(*arg1).unk0->unk40, 0x007C, 0x007C);
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_32b, 8, 0x0000, 2, 0, G_TX_NOMIRROR | G_TX_WRAP, 5, 13, G_TX_NOMIRROR | G_TX_WRAP, 5, 13);
     return dl;
 }
-*/
 
 void func_global_asm_80661AB4(Struct80661AB4_1 *arg0) {
     arg0->unk0->unk3C -= arg0->unk0->unk34;
@@ -544,15 +559,15 @@ void func_global_asm_80661AB4(Struct80661AB4_1 *arg0) {
 
 void func_global_asm_80661B84(u8 arg0) {
     // Textures
-    D_global_asm_80748A90[arg0].unkC = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x2EE, 1, 0);
-    D_global_asm_80748A90[arg0].unk10 = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x2EF, 1, 0);
+    D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x2EE, 1, 0);
+    D_global_asm_80748A90[arg0].unkC[1] = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x2EF, 1, 0);
 }
 
 Gfx *func_global_asm_80661BF0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     GlobalASMStruct18 *temp_v0 = &D_global_asm_80748A90[arg2];
 
     gDPPipeSync(dl++);
-    gDPLoadTextureBlock_4b(dl++, temp_v0->unkC, G_IM_FMT_CI, 64, 64, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
+    gDPLoadTextureBlock_4b(dl++, temp_v0->unkC[0], G_IM_FMT_CI, 64, 64, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
     gDPSetCombineMode(dl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
     gDPSetCycleType(dl++, G_CYC_1CYCLE);
     gSPClearGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
@@ -562,7 +577,7 @@ Gfx *func_global_asm_80661BF0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     gDPSetRenderMode(dl++, G_RM_ZB_OPA_SURF, G_RM_ZB_OPA_SURF2);
     gDPSetTileSize(dl++, G_TX_RENDERTILE, 0, (s32)arg1->unk0->unk3C, 0x00FC, 0x00FC);
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_32b, 8, 0x0000, 1, 0, G_TX_NOMIRROR | G_TX_WRAP, 5, 14, G_TX_NOMIRROR | G_TX_WRAP, 5, 14);
-    gDPLoadTLUT_pal16(dl++, 0, temp_v0->unk10);
+    gDPLoadTLUT_pal16(dl++, 0, temp_v0->unkC[1]);
     gDPSetTextureLUT(dl++, G_TT_RGBA16);
     return dl;
 }
@@ -714,8 +729,8 @@ Gfx *func_global_asm_80662618(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
 
 void func_global_asm_806627CC(u8 arg0) {
     // Texture (Uncompressed)
-    D_global_asm_80748A90[arg0].unkC = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3BA, 1, 0);
-    D_global_asm_80748A90[arg0].unk10 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3DB, 1, 0);
+    D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3BA, 1, 0);
+    D_global_asm_80748A90[arg0].unkC[1] = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3DB, 1, 0);
 }
 
 // Displaylist stuff

@@ -15,7 +15,7 @@ extern u8 D_global_asm_807F94B4;
 extern u8 D_global_asm_807FBC55;
 extern u8 D_global_asm_807FBE08;
 extern u8 D_global_asm_807FBE09;
-extern Actor *D_global_asm_807FBE10;
+extern Actor *D_global_asm_807FBE10[];
 extern s16 D_global_asm_807FBF10;
 
 extern u16 D_global_asm_8074D624[];
@@ -260,11 +260,11 @@ s32 func_global_asm_806782E8(Actor *arg0) {
             D_global_asm_807FBE08 = 1;
         }
         for (i = 0; i < D_global_asm_807FBF10; i++) {
-            if (arg0 == (&D_global_asm_807FBE10)[i]) {
+            if (arg0 == D_global_asm_807FBE10[i]) {
                 return FALSE;
             }
         }
-        (&D_global_asm_807FBE10)[D_global_asm_807FBF10] = arg0;
+        D_global_asm_807FBE10[D_global_asm_807FBF10] = arg0;
         D_global_asm_807FBF10++;
     } else {
         func_global_asm_806785D4(arg0);
@@ -272,19 +272,12 @@ s32 func_global_asm_806782E8(Actor *arg0) {
     return TRUE;
 }
 
-// TODO: Cleanup
 void func_global_asm_806783BC(void) {
     s32 *var_s1;
     s32 i;
 
-    i = 0;
-    if (D_global_asm_807FBF10 > 0) {
-        var_s1 = &D_global_asm_807FBE10;
-        do {
-            func_global_asm_806785D4(*var_s1);
-            i++;
-            var_s1++;
-        } while (i < D_global_asm_807FBF10);
+    for (i = 0; i < D_global_asm_807FBF10; i++) {
+        func_global_asm_806785D4(D_global_asm_807FBE10[i]);
     }
     D_global_asm_807FBF10 = 0;
 }
@@ -439,25 +432,35 @@ void func_global_asm_80678824(void) {
 }
 */
 
-// Jumptable, can auto decompile for some reason... Doable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/func_global_asm_8067889C.s")
+void (*D_global_asm_8074C0A0[])();
+extern u16 D_global_asm_807FBB3C;
+
+void func_global_asm_8067889C(u8 arg0) {
+    for (D_global_asm_807FBB3C = 0; D_global_asm_807FBB3C < D_global_asm_807FBB34; D_global_asm_807FBB3C++) {
+        D_global_asm_807FBE08 = 0;
+        gCurrentActorPointer = D_global_asm_807FB930[D_global_asm_807FBB3C].unk0;
+        if (((arg0 == 1) && ((gCurrentActorPointer->object_properties_bitfield & 0x100000) == 0)) || 
+            ((arg0 == 2) && ((gCurrentActorPointer->object_properties_bitfield & 0x100000) != 0))
+        ) {
+            func_global_asm_80678BBC(gCurrentActorPointer);
+            D_global_asm_8074C0A0[gCurrentActorPointer->unk58]();
+            func_global_asm_80678CC8(gCurrentActorPointer);
+        }
+    }
+}
 
 // Jumptable, close
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/func_global_asm_806789E4.s")
 
 /*
-void (*D_global_asm_8074C0A0[])();
-
-extern u16 D_807FBB3C;
-
 void func_global_asm_806789E4(void) {
     s32 i;
+    
     for (i = 0; i < 4; i++) {
         D_global_asm_807FBFE0[i] = NULL;
     }
-    D_global_asm_807FBB3C = 0;
-    while (D_807FBB3C < D_global_asm_807FBB34) {
-        gCurrentActorPointer = D_global_asm_807FB930[D_807FBB3C].unk0;
+    for (D_global_asm_807FBB3C = 0 ; D_global_asm_807FBB3C < D_global_asm_807FBB34; D_global_asm_807FBB3C++) {
+        gCurrentActorPointer = D_global_asm_807FB930[D_global_asm_807FBB3C].unk0;
         if (gCurrentActorPointer->unk64 & 2) {
             func_global_asm_80678BBC(gCurrentActorPointer);
             D_global_asm_8074C0A0[gCurrentActorPointer->unk58]();
@@ -466,7 +469,6 @@ void func_global_asm_806789E4(void) {
         if (gCurrentActorPointer->animation_state != NULL) {
             func_global_asm_80614A64(gCurrentActorPointer);
         }
-        D_807FBB3C++;
     }
     func_global_asm_806790F4(1);
     func_global_asm_80678B04();

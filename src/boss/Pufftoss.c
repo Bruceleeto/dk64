@@ -62,10 +62,6 @@ void func_boss_800293C0(void) {
     func_global_asm_8068588C(gCurrentActorPointer, (RandClamp(32767) % 16) + 3, 2.0f, 0.0f, 0.0f, 0.0f, -0x96);
 }
 
-// Jumptable, doable
-// https://decomp.me/scratch/hG5eF
-#pragma GLOBAL_ASM("asm/nonmatchings/boss/Pufftoss/func_boss_80029468.s")
-
 s32 func_boss_80027BA8(void*, s32, f32);
 typedef struct {
     union {
@@ -86,18 +82,17 @@ typedef struct {
     u8 unk19;
 } A178_80029468;
 
-/*
 void func_boss_80029468(void) {
-    f32 temp_f2;
-    u8 temp_t8;
-    A178_80029468 *a178; // 4C
-    TEMP_U8_4 sp44;
+    A178_80029468 *a178;
+    u8 *nextScript;
+    u8 *script;
     s16 sp42;
     s16 sp40;
     f32 sp3C;
+    f32 sp38;
 
     a178 = gCurrentActorPointer->unk178;
-    sp44.unk0_s32 = D_boss_80035A00[a178->unk14].unk0_s32;
+    script = D_boss_80035A00[a178->unk14];
     sp42 = func_global_asm_80665DE0(gPlayerPointer->x_position, gPlayerPointer->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position);
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
@@ -113,19 +108,19 @@ void func_boss_80029468(void) {
         gCurrentActorPointer->control_state_progress = 0;
     }
     func_global_asm_80724A20();
-    switch (gCurrentActorPointer->control_state) { // switch 5; irregular
-        case 0x2D: // switch 5
-            switch (gCurrentActorPointer->control_state_progress) { // switch 6; irregular
-                case 0: // switch 6
+    switch (gCurrentActorPointer->control_state) {
+        case 0x2D:
+            switch (gCurrentActorPointer->control_state_progress) {
+                case 0:
                     playActorAnimation(gCurrentActorPointer, 0x219);
                     gCurrentActorPointer->control_state_progress++;
                     break;
-                case 2: // switch 6
+                case 2:
                     func_boss_800292B0(1.8f);
                     D_global_asm_807FDC90->unk2C = 0x14;
                     gCurrentActorPointer->control_state_progress++;
                     break;
-                case 3: // switch 6
+                case 3:
                     if (D_global_asm_807FDC90->unk2C != 0) {
                         D_global_asm_807FDC90->unk2C--;
                     } else {
@@ -133,134 +128,129 @@ void func_boss_80029468(void) {
                         gCurrentActorPointer->control_state_progress++;
                     }
                     break;
-                case 5: // switch 6
-                    gCurrentActorPointer->control_state = sp44.unk0[a178->unk15];
-                    a178->unk15++;
+                case 5:
+                    gCurrentActorPointer->control_state = script[a178->unk15++];
                     gCurrentActorPointer->control_state_progress = 0;
                     break;
             }
             break;
-        case 0x1E: // switch 5
-            switch (gCurrentActorPointer->control_state_progress) { // switch 2
-                case 0: // switch 2
+        case 0x1E:
+            switch (gCurrentActorPointer->control_state_progress) {
+                case 0:
                     if (func_global_asm_80629148()) {
                         playActorAnimation(gPlayerPointer, 0x3B1);
                         playActorAnimation(extra_player_info_pointer->vehicle_actor_pointer, 0x3B7);
                         gCurrentActorPointer->control_state_progress++;
                     }
                     break;
-                case 1: // switch 2
+                case 1:
                     if (func_global_asm_80629148()) {
                         playActorAnimation(gPlayerPointer, 0x3B2);
                         playActorAnimation(extra_player_info_pointer->vehicle_actor_pointer, 0x3B8);
                         gCurrentActorPointer->control_state_progress++;
                     }
                     break;
-                case 2: // switch 2
+                case 2:
                     if (func_global_asm_80629148()) {
                         playActorAnimation(gPlayerPointer, 0x3B3);
                         playActorAnimation(extra_player_info_pointer->vehicle_actor_pointer, 0x3B9);
                         gCurrentActorPointer->control_state_progress++;
                     }
                     break;
-                case 3: // switch 2
+                case 3:
                     if (func_global_asm_80629148()) {
                         playActorAnimation(gCurrentActorPointer, 0x217);
                         gCurrentActorPointer->control_state_progress++;
                     }
                     break;
-                case 4: // switch 2
+                case 4:
                     if (func_global_asm_80629148()) {
                         playActorAnimation(gPlayerPointer, 0x3B4);
                         playActorAnimation(extra_player_info_pointer->vehicle_actor_pointer, 0x3BA);
                         gCurrentActorPointer->control_state_progress++;
                     }
                     break;
-                case 5: // switch 2
+                case 5:
                     if (func_global_asm_80629148()) {
                         func_global_asm_80613C48(gPlayerPointer, 0x1C7, 0.0f, 0.0f);
-                        gCurrentActorPointer->control_state = sp44.unk0[a178->unk15];
-                        a178->unk15++;
+                        gCurrentActorPointer->control_state = script[a178->unk15++];
                         gCurrentActorPointer->control_state_progress = 0;
                     }
                     break;
             }
             break;
-        case 0x2C: // switch 5
-            func_global_asm_8063DA40(sp44.unk0[a178->unk15++], 0xA);
-            gCurrentActorPointer->control_state = sp44.unk0[a178->unk15++];
+        case 0x2C:
+            func_global_asm_8063DA40(script[a178->unk15++], 0xA);
+            gCurrentActorPointer->control_state = script[a178->unk15++];
             gCurrentActorPointer->control_state_progress = 0;
             break;
-        case 0x2B: // switch 5
-            a178->unk15++;
-            func_global_asm_8063DA40(sp44.unk0[a178->unk15], 0);
-            gCurrentActorPointer->control_state = sp44.unk0[a178->unk15];
-            a178->unk15++;
+        case 0x2B:
+            func_global_asm_8063DA40(script[a178->unk15++], 0);
+            gCurrentActorPointer->control_state = script[a178->unk15++];
             gCurrentActorPointer->control_state_progress = 0;
             break;
-        case 0x4D: // switch 5
+        case 0x4D:
             if (a178->unk14 == 4) {
                 gCurrentActorPointer->control_state = 0x37;
                 gCurrentActorPointer->control_state_progress = 0;
                 playCutscene(gCurrentActorPointer, 4, 1);
                 func_global_asm_80697184();
             } else {
-                switch (gCurrentActorPointer->control_state_progress) { // switch 3
-                    case 0: // switch 3
+                switch (gCurrentActorPointer->control_state_progress) {
+                    case 0:
                         gCurrentActorPointer->y_rotation = 0;
                         playActorAnimation(gCurrentActorPointer, 0x213);
                         playCutscene(gCurrentActorPointer, 2, 1);
                         func_global_asm_80697184();
-                        gCurrentActorPointer->control_state_progress += 1;
+                        gCurrentActorPointer->control_state_progress++;
                         break;
-                    case 1: // switch 3
+                    case 1:
                         if (func_global_asm_80629148()) {
                             playActorAnimation(gCurrentActorPointer, 0x21A);
-                            gCurrentActorPointer->control_state_progress += 1;
+                            gCurrentActorPointer->control_state_progress++;
                         }
                         break;
-                    case 2: // switch 3
+                    case 2:
                         func_global_asm_8068780C(3, 6, 7, 0xA);
                         func_global_asm_8068780C(0xB, 0xE, 0xF, 0x12);
                         break;
-                    case 3: // switch 3
+                    case 3:
                         if (!(object_timer & 3)) {
                             func_boss_800293C0();
                         }
                         break;
-                    case 4: // switch 3
+                    case 4:
                         func_global_asm_8063DA40(0, 0);
                         func_global_asm_8063DA40(6, 0);
                         func_global_asm_8063DA40(7, 0);
                         func_global_asm_8063DA40(9, 0);
                         func_global_asm_8063DA40(0xB, 0);
                         a178->unk15 = 0;
-                        gCurrentActorPointer->control_state = D_boss_80035A00[++a178->unk14].unk0[0];
-                        a178->unk15++;
+                        a178->unk14++;
+                        nextScript = D_boss_80035A00[a178->unk14];
+                        gCurrentActorPointer->control_state = nextScript[a178->unk15++];
                         gCurrentActorPointer->control_state_progress = 0;
                         break;
                 }
             }
             break;
-        case 0x28: // switch 5
-        case 0x2A: // switch 5
+        case 0x28:
+        case 0x2A:
             func_global_asm_8072E1A4(0x14, D_global_asm_807FDC94);
             goto block_61;
-        case 0x46: // switch 5
+        case 0x46:
             gCurrentActorPointer->y_rotation += D_global_asm_807FDC90->unk2E;
             if (func_global_asm_806CC10C(gCurrentActorPointer->y_rotation, sp42) > 0) {
-                D_global_asm_807FDC90->unk2E = MAX(0x32, D_global_asm_807FDC90->unk2E + 2);
+                D_global_asm_807FDC90->unk2E = MIN(D_global_asm_807FDC90->unk2E + 2, 0x32);
             } else {
-                D_global_asm_807FDC90->unk2E = MIN(-0x32, D_global_asm_807FDC90->unk2E - 2);
+                D_global_asm_807FDC90->unk2E = MAX(D_global_asm_807FDC90->unk2E - 2, -0x32);
             }
 block_61:
-            switch (gCurrentActorPointer->control_state_progress) { // switch 4
-                case 0: // switch 4
-                    temp_t8 = sp44.unk0[a178->unk15];
-                    a178->unk15++;
-                    a178->unk18 = temp_t8;
-                    a178->unk19 = temp_t8;
-                    a178->unk8 = sp44.unk0[a178->unk15++];
+            switch (gCurrentActorPointer->control_state_progress) {
+                case 0:
+                    a178->unk18 = script[a178->unk15++];
+                    a178->unk19 = a178->unk18;
+                    a178->unk8 = script[a178->unk15++];
                     if (gCurrentActorPointer->control_state == 0x46) {
                         gCurrentActorPointer->control_state_progress = 2;
                     } else {
@@ -268,7 +258,7 @@ block_61:
                         gCurrentActorPointer->control_state_progress++;
                     }
                     break;
-                case 2: // switch 4
+                case 2:
                     if (func_global_asm_8061CB50() == 0) {
                         if (gCurrentActorPointer->control_state == 0x46) {
                             if (func_global_asm_806CC14C(gCurrentActorPointer->y_rotation, func_global_asm_80665DE0(gPlayerPointer->x_position, gPlayerPointer->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position)) < 0x320) {
@@ -281,44 +271,43 @@ block_61:
                         }
                     }
                     break;
-                case 4: // switch 4
+                case 4:
                     playSoundAtPosition(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0xF6, 0x37, 0x7F, 1, 0x1E, 0.3f, 0);
                     func_global_asm_80690814(gCurrentActorPointer, 2);
-                    switch (gCurrentActorPointer->control_state) { // switch 7; irregular
-                        case 0x2A: // switch 7
+                    switch (gCurrentActorPointer->control_state) {
+                        case 0x2A:
                             func_global_asm_80690A28(0xA9, 1, 1.0f, gPlayerPointer->x_position, gPlayerPointer->y_position + 2.0f, gPlayerPointer->z_position, 450.0f, gCurrentActorPointer);
                             playActorAnimation(gCurrentActorPointer, 0x213);
-                            gCurrentActorPointer->control_state = sp44.unk0[a178->unk15];
-                            a178->unk15++;
+                            gCurrentActorPointer->control_state = script[a178->unk15++];
                             gCurrentActorPointer->control_state_progress = 0;
                             break;
-                        case 0x46: // switch 7
+                        case 0x46:
                             func_global_asm_8069084C(0x1E, 0x63, 0.7f, gCurrentActorPointer->y_rotation, 300.0f, 0.0f, gCurrentActorPointer);
                             D_global_asm_807FDC90->unk2C = a178->unk8;
                             gCurrentActorPointer->control_state_progress = 8;
                             break;
-                        default: // switch 7
+                        default:
                             func_global_asm_8069084C(0x1E, 5, 0.7f, gCurrentActorPointer->y_rotation, 600.0f, 500.0f, gCurrentActorPointer);
                             gCurrentActorPointer->control_state_progress++;
                             break;
                     }
                     break;
-                case 6: // switch 4
+                case 6:
                     playActorAnimation(gCurrentActorPointer, 0x213);
                     gCurrentActorPointer->control_state_progress++;
                     a178->unk18 = a178->unk19;
                     break;
-                case 7: // switch 4
+                case 7:
                     sp40 = RandClamp(1024) - 0x200;
                     sp3C = (func_global_asm_80612794(D_global_asm_807FDC94->y_rotation + sp40) * (D_global_asm_807FDC94->unkB8 * 1.2)) + D_global_asm_807FDC94->x_position;
-                    temp_f2 = (func_global_asm_80612790(D_global_asm_807FDC94->y_rotation + sp40) * (D_global_asm_807FDC94->unkB8 * 1.2)) + D_global_asm_807FDC94->z_position;
-                    func_global_asm_806907F0(sp3C, D_global_asm_807FDC94->y_position + 500.0f, temp_f2);
-                    func_global_asm_80690A28(0x1E, 0x1E, 1.0f, sp3C, D_global_asm_807FDC94->y_position, temp_f2, 600.0f, gCurrentActorPointer);
+                    sp38 = (func_global_asm_80612790(D_global_asm_807FDC94->y_rotation + sp40) * (D_global_asm_807FDC94->unkB8 * 1.2)) + D_global_asm_807FDC94->z_position;
+                    func_global_asm_806907F0(sp3C, D_global_asm_807FDC94->y_position + 500.0f, sp38);
+                    func_global_asm_80690A28(0x1E, 0x1E, 1.0f, sp3C, D_global_asm_807FDC94->y_position, sp38, 600.0f, gCurrentActorPointer);
                     D_global_asm_807FDC90->unk2C = a178->unk8;
                     gCurrentActorPointer->control_state_progress = 9;
                     // fallthrough
-                case 9: // switch 4
-                case 10: // switch 4
+                case 9:
+                case 10:
                     if (D_global_asm_807FDC90->unk2C != 0) {
                         D_global_asm_807FDC90->unk2C--;
                     } else {
@@ -331,42 +320,40 @@ block_61:
                             }
                         } else {
                             playActorAnimation(gCurrentActorPointer, 0x213);
-                            gCurrentActorPointer->control_state = sp44.unk0[a178->unk15];
-                            a178->unk15++;
+                            gCurrentActorPointer->control_state = script[a178->unk15++];
                             gCurrentActorPointer->control_state_progress = 0;
                         }
                     }
                     break;
             }
             break;
-        case 0x37: // switch 5
+        case 0x37:
             if (func_global_asm_80629148()) {
-                func_boss_80028478(0xA8, (s16)gCurrentActorPointer->x_position, (s16)gCurrentActorPointer->y_position, (s16)gCurrentActorPointer->z_position, 0x5DC, 1);
+                func_boss_80028478(0xA8, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0x5DC, 1);
                 gCurrentActorPointer->control_state = 0x40;
             }
             break;
-        case 0x0: // switch 5
+        case 0x0:
             switch (gCurrentActorPointer->control_state_progress) {
                 case 0:
                 case 1:
                     playActorAnimation(gCurrentActorPointer, 0x213);
-                    a178->unk8 = sp44.unk0[++a178->unk15];
+                    a178->unk8 = script[a178->unk15++];
                     gCurrentActorPointer->control_state_progress = 2;
                     break;
                 default:
                     if (a178->unk8 != 0) {
                         a178->unk8--;
                     } else {
-                        gCurrentActorPointer->control_state = sp44.unk0[a178->unk15];
-                        a178->unk15++;
+                        gCurrentActorPointer->control_state = script[a178->unk15++];
                         gCurrentActorPointer->control_state_progress = 0;
                     }
                     break;
             }
             func_global_asm_8072AB74(0x23, 0.0f, 0.0f, 0x202, 0.0f);
             break;
-        default: // switch 5
-            func_boss_80027BA8(sp44.unk0_s32, 0, 0);
+        default:
+            func_boss_80027BA8(script, 0, 0.0f);
             break;
     }
     if (gCurrentActorPointer->y_position < gCurrentActorPointer->unkAC) {
@@ -375,4 +362,3 @@ block_61:
     }
     renderActor(gCurrentActorPointer, 0);
 }
-*/

@@ -50,60 +50,39 @@ void func_global_asm_80627C10(u8 arg0) {
     gLastSpawnedActor->unk16C = D_global_asm_80757F70[index + 2];
 }
 
-// doable, struct on stack?
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2C910/func_global_asm_80627C5C.s")
-
-/*
-void func_global_asm_80627C5C(s32 arg0, s16 arg1, u8 arg2) {
-    ? sp98;
-    ? sp58;
-    ? sp44;
+void func_global_asm_80627C5C(u8 arg0, s16 arg1, u8 arg2) {
+    u8 sp98[64];
+    u8 sp58[64];
+    u8 *var_s0;
+    u8 sp44[16];
     s16 sp42;
-    s32 sp38;
-    void *sp34;
-    ? *temp_v0;
-    ? *var_s0;
-    s16 temp_a3_2;
-    s16 var_v1;
-    s32 temp_a1;
-    s32 temp_a3;
 
-    temp_a3 = arg0 & 0xFF;
-    temp_v0 = getTextString(1, temp_a3, 1, temp_a3);
-    var_s0 = temp_v0;
-    if (_strchr(temp_v0, ':') != 0) {
-        temp_a3_2 = _strcspn(var_s0, ":") + 1;
-        sp42 = temp_a3_2;
-        _strncpy(&sp44, var_s0, temp_a3_2, temp_a3_2);
-        *(&sp44 + sp42) = 0;
-        func_global_asm_8069D2AC(0xA, 0x14, 0x18, &sp44, 0, arg1, 0x32, 0x32);
+    var_s0 = getTextString(1, arg0, 1);
+    if (_strchr(var_s0, 0x3A) != NULL) {
+        _strncpy(sp44, var_s0, sp42 = _strcspn(var_s0, ":") + 1);
+        sp44[sp42] = 0;
+        func_global_asm_8069D2AC(0xAU, 0x14, 0x18, sp44, 0U, arg1, 0x32U, 0x32U);
         func_global_asm_80627C10(arg2);
-        var_s0 += strlen(&sp44);
+        var_s0 += strlen(sp44);
     }
-    sp38 = arg1;
-    if (getCenterOfString(6, var_s0) >= 0x12D) {
-        temp_a1 = strlen(var_s0) / 2;
-        var_v1 = temp_a1;
-        if (*(temp_a1 + var_s0) != 0x20) {
-            do {
-                var_v1 -= 1;
-            } while (*(var_v1 + var_s0) != 0x20);
+    if (((s16) getCenterOfString(6, var_s0)) >= 0x12D) {
+        sp42 = ((s32) strlen(var_s0)) / 2;
+        while (var_s0[sp42] != ' ') {
+            sp42--;
         }
-        sp34 = var_v1 + var_s0;
-        sp42 = var_v1;
-        _strncpy(&sp98, var_s0, var_v1);
-        (sp + sp42)->unk98 = 0;
-        _strncpy(&sp58, sp34 + 1, 0xFF);
-        func_global_asm_8069D2AC(0, 0, 0xCD, &sp98, 0, sp38, 0x32, 0x32);
+
+        _strncpy(sp98, var_s0, sp42);
+        sp98[sp42] = 0;
+        _strncpy(sp58, (&var_s0[sp42]) + 1, 0xFFU);
+        func_global_asm_8069D2AC(0U, 0, 0xCD, sp98, 0U, arg1, 0x32U, 0x32U);
         func_global_asm_80627C10(arg2);
-        func_global_asm_8069D2AC(0, 0, 0xD7, &sp58, 0, sp38, 0x32, 0x32);
+        func_global_asm_8069D2AC(0U, 0, 0xD7, sp58, 0U, arg1, 0x32U, 0x32U);
         func_global_asm_80627C10(arg2);
         return;
     }
-    func_global_asm_8069D2AC(0, 0, 0xCD, var_s0, 0, sp38, 0x32, 0x32);
+    func_global_asm_8069D2AC(0U, 0, 0xCD, var_s0, 0U, arg1, 0x32U, 0x32U);
     func_global_asm_80627C10(arg2);
 }
-*/
 
 Actor *func_global_asm_80627EA8(s16 spawn_trigger) {
     Actor *actor;

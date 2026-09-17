@@ -271,6 +271,7 @@ void func_global_asm_8062A348(void) {
     D_global_asm_80747B38 = 0;
 }
 
+// https://decomp.me/scratch/LCH91
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2DE90/func_global_asm_8062A3F0.s")
 
 void func_global_asm_8062A774(void) {

@@ -286,7 +286,7 @@ segments:
       # - [0x201E2D0, c, code_1E2D0] # Hasm, has some issues trying to get it to compile with this
       #- [0x201F9A0, bin, code_1F9A0] # Float to Array
       - [0x20201B0, c, code_201B0]
-      - [0x202C700, c, code_2C700]
+      - [0x202C700, c, done/code_2C700]
       - [0x202C910, c, code_2C910]
       - [0x202DE90, c, code_2DE90]
       - [0x202F550, c, code_2F550]
@@ -306,7 +306,7 @@ segments:
       - [0x2067890, c, code_67890]
       - [0x20684C0, c, done/code_684C0]
       - [0x2068960, c, done/code_68960]
-      - [0x2068AA0, c, code_68AA0]
+      - [0x2068AA0, c, done/code_68AA0]
       - [0x2068EA0, c, done/code_68EA0]
       - [0x20699B0, c, done/code_699B0]
       - [0x2069E60, c, code_69E60]
@@ -324,10 +324,10 @@ segments:
       - [0x208CA50, c, done/code_8CA50]
       - [0x208D3E0, c, code_8D3E0]
       - [0x208F050, c, done/code_8F050]
-      - [0x208F4B0, c, code_8F4B0]
+      - [0x208F4B0, c, done/code_8F4B0]
       - [0x20910A0, c, code_910A0]
       - [0x20936B0, c, code_936B0]
-      - [0x209BF30, c, code_9BF30]
+      - [0x209BF30, c, done/code_9BF30]
       - [0x209CE20, c, code_9CE20]
       - [0x209DD70, c, code_9DD70]
       - [0x20A2F10, c, code_A2F10]
@@ -338,7 +338,7 @@ segments:
       - [0x20ACDC0, c, code_ACDC0]
       - [0x20B1F60, c, done/code_B1F60]
       - [0x20B2CE0, c, code_B2CE0]
-      - [0x20B5EC0, c, code_B5EC0]
+      - [0x20B5EC0, c, done/code_B5EC0]
       - [0x20B6C50, c, done/code_B6C50]
       - [0x20B7490, c, code_B7490]
       - [0x20BA790, c, code_BA790]
@@ -367,7 +367,7 @@ segments:
       - [0x210D2D0, c, code_10D2D0]
       - [0x210E1D0, c, code_10E1D0]
       - [0x2110F00, c, code_110F00]
-      - [0x2112080, c, code_112080]
+      - [0x2112080, c, done/code_112080]
       - [0x21135F0, c, code_1135F0]
       - [0x2114270, c, code_114270]
       - [0x2117880, c, code_117880]
@@ -381,8 +381,8 @@ segments:
       - [0x212E800, c, code_12E800]
       - [0x21332B0, c, done/triggers]
       - [0x2133A90, c, code_133A90]
-      - [0x2135D30, c, code_135D30]
-      - [0x2136820, c, code_136820]
+      - [0x2135D30, c, done/code_135D30]
+      - [0x2136820, c, done/code_136820]
       - [0x2137120, c, audio/heap]
       - [0x21371D0, c, audio/bnkf]
       - [0x2137630, c, audio/code_137630]
@@ -448,8 +448,8 @@ segments:
       - [0x215A380, .data, code_126260]
       - [0x215A390, .data, code_1295B0]
       - [0x215A4A0, .data, done/triggers]
-      - [0x215A720, .data, code_135D30]
-      - [0x215AE30, .data, code_136820]
+      - [0x215A720, .data, done/code_135D30]
+      - [0x215AE30, .data, done/code_136820]
       - [0x215B0C0, .data, audio/n_sndplayer]
       - [0x215B0E0, data, data_15B0E0] # TODO: Audio
       - [0x215B190, .data, audio/n_env]
@@ -497,10 +497,10 @@ segments:
       - [0x215E090, .rodata, code_80150]
       - [0x215E790, .rodata, code_89250]
       - [0x215E8B0, .rodata, code_8D3E0]
-      - [0x215EA00, .rodata, code_8F4B0]
+      - [0x215EA00, .rodata, done/code_8F4B0]
       - [0x215EC30, .rodata, code_910A0]
       - [0x215EC70, .rodata, code_936B0]
-      - [0x215EEF0, .rodata, code_9BF30]
+      - [0x215EEF0, .rodata, done/code_9BF30]
       - [0x215EF40, .rodata, code_9CE20]
       - [0x215EFD0, .rodata, code_9DD70]
       - [0x215F110, .rodata, code_A2F10]
@@ -511,7 +511,7 @@ segments:
       - [0x215F780, .rodata, code_ACDC0]
       - [0x215FA20, .rodata, done/code_B1F60]
       - [0x215FB20, .rodata, code_B2CE0]
-      - [0x215FFA0, .rodata, code_B5EC0]
+      - [0x215FFA0, .rodata, done/code_B5EC0]
       - [0x21600C0, .rodata, done/code_B6C50]
       - [0x21600F0, .rodata, code_B7490]
       - [0x2160420, .rodata, code_BA790]
@@ -540,7 +540,7 @@ segments:
       - [0x21630F0, .rodata, code_10D2D0]
       - [0x2163130, .rodata, code_10E1D0]
       - [0x2163170, .rodata, code_110F00]
-      - [0x2163190, .rodata, code_112080]
+      - [0x2163190, .rodata, done/code_112080]
       - [0x21631B0, .rodata, code_114270]
       - [0x21632C0, .rodata, code_117880]
       - [0x21633A0, .rodata, code_119370]
@@ -551,7 +551,7 @@ segments:
       - [0x2163880, rodata] # code_1295B0, code12E800?
       - [0x2164880, rodata] # code_12E800
       - [0x2164C50, .rodata, code_133A90]
-      - [0x2164CF0, .rodata, code_136820]
+      - [0x2164CF0, .rodata, done/code_136820]
       - [0x2164E90, .rodata, audio/code_137630]
       - [0x2164EA0, .rodata, audio/n_csplayer]
       - [0x2165150, .rodata, audio/n_sndplayer]
@@ -571,7 +571,7 @@ segments:
       - { start: 0x2165D50, type: bss, vram: 0x807655F0, name: global_asm_BSS2 }
       - { start: 0x2165D50, type: .bss, vram: 0x807F02D0, name: code_131B0 }
       - { start: 0x2165D50, type: bss, vram: 0x807F0570, name: global_asm_BSS3 }
-      - { start: 0x2165D50, type: .bss, vram: 0x807FDCD0, name: code_135D30 }
+      - { start: 0x2165D50, type: .bss, vram: 0x807FDCD0, name: done/code_135D30 }
       - { start: 0x2165D50, type: bss, vram: 0x807FDDA0, name: global_asm_BSS4 }
 
   - name: menu

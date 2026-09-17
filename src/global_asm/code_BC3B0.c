@@ -100,28 +100,21 @@ void func_global_asm_806B7C74(GlobalASMStruct90 *arg0, f32 arg1, f32 arg2) {
     }
 }
 
-// close
-// https://decomp.me/scratch/3u9KS
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_BC3B0/func_global_asm_806B7EA0.s")
-
-extern s32 D_global_asm_807FBB68;
-
 typedef struct {
     s32 unk0;
     s32 unk4;
     s32 unk8;
     s32 unkC;
-    s16 unk10; // X Position
-    s16 unk12; // Y Position
-    s16 unk14; // Z Position
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
     s16 unk16;
     f32 unk18;
 } Actor178_806B7EA0;
-
+extern s32 D_global_asm_807FBB68;
 void func_global_asm_806A2A10(s16 arg0, s16 arg1, u8 arg2);
 void func_global_asm_806B7C74(GlobalASMStruct90 *arg0, f32 arg1, f32 arg2);
 
-/*
 void func_global_asm_806B7EA0(void) {
     Actor178_806B7EA0 *a178;
     f32 sp40;
@@ -133,73 +126,72 @@ void func_global_asm_806B7EA0(void) {
         D_global_asm_807FDC98->unk46 |= 0x60;
         D_global_asm_807FBB64 |= 2;
         func_global_asm_806A2A10(0xDC, 0x2A, D_global_asm_807FDC9C->unkA_s16 != 0 ? D_global_asm_807FDC9C->unkA_s16 : 0xA);
-        D_global_asm_807FDC90->unk2E       = D_global_asm_807FDC9C->unkA_s16 != 0 ? 0xF : 0x78;
-        a178->unk18          = D_global_asm_807FDC9C->unkA_s16 != 0 ? D_global_asm_807FDC9C->unkA_s16 : 10.0f;
+        D_global_asm_807FDC90->unk2E = D_global_asm_807FDC9C->unkA_s16 != 0 ? 0xF : 0x78;
+        a178->unk18 = D_global_asm_807FDC9C->unkA_s16 != 0 ? D_global_asm_807FDC9C->unkA_s16 : 10.0f;
     }
 
     if (D_global_asm_807FDC90->unk2E != 0) {
         if (!func_global_asm_8061CB50()) {
             D_global_asm_807FDC90->unk2E--;
         }
-    }
-
-    if (D_global_asm_807FDC90->unk2E == 0) {
+        if (D_global_asm_807FDC90->unk2E != 0) {
+            return;
+        }
         gCurrentActorPointer->control_state = 0x23;
         gCurrentActorPointer->control_state_progress = 0;
         playSound(0x1A2, 0x7FFF, 63.0f, 1.0f, 0, 0);
         func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
         D_global_asm_807FBB68 |= 1;
         D_global_asm_807FBB64 |= 2;
-        if ((gCurrentActorPointer->unk11C->control_state == 5) && (gCurrentActorPointer->control_state != 0x11)) {
-            if (D_global_asm_807FDC94->unkFC != 0) {
-                D_global_asm_807FDC94->y_rotation = func_global_asm_80672A70(D_global_asm_807FDC94->unkF4, D_global_asm_807FDC94->unkF6);
-            }
-            playCutscene(NULL, 6, 5);
-            gCurrentActorPointer->control_state = 0x11;
-            gCurrentActorPointer->control_state_progress = 0;
-            a178->unk10 = D_global_asm_807FDC94->x_position;
-            a178->unk12 = D_global_asm_807FDC94->y_position + D_global_asm_807FDC94->unk15E;
-            a178->unk14 = D_global_asm_807FDC94->z_position;
-            D_global_asm_807FDC90->unk2C = 0x14;
+    }
+    if ((gCurrentActorPointer->unk11C->control_state == 5) && (gCurrentActorPointer->control_state != 0x11)) {
+        if (D_global_asm_807FDC94->unkFC != 0) {
+            D_global_asm_807FDC94->y_rotation = func_global_asm_80672A70(D_global_asm_807FDC94->unkF4, D_global_asm_807FDC94->unkF6);
         }
-        gCurrentActorPointer->unk6E[0]++;
-        if (a178->unk18 < gCurrentActorPointer->unk6E[0]) {
-            playSound(0x15B, 0x7FFF, 63.0f, 1.0f, 0, 0x80);
-            gCurrentActorPointer->unk6E[0] = 0;
-            if (a178->unk18 > 2.0f) {
-                a178->unk18 -= 0.18;
-            }
-        }
-        switch (gCurrentActorPointer->control_state) {
-            case 0x23:
-                if (!func_global_asm_8061CC00()) {
-                    func_global_asm_80626F8C(D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->y_position + D_global_asm_807FDC94->unk15E, D_global_asm_807FDC94->z_position, &sp40, &sp3C, 0, 1.0f, 0);
-                    func_global_asm_806B7C74(a178, sp40, sp3C);
-                }
-                break;
-            case 0x11:
-                if (!func_global_asm_8061CC00()) {
-                    addActorToTextOverlayRenderArray(func_global_asm_806B7830, gCurrentActorPointer, 3);
-                }
-                if (D_global_asm_807FDC90->unk2C != 0) {
-                    D_global_asm_807FDC90->unk2C--;
-                    if (D_global_asm_807FDC90->unk2C == 5) {
-                        playSound(0x175, 0x7FFF, 63.0f, 1.0f, 0, 0);
-                    }
-                } else {
-                    func_global_asm_806B7BB8(a178);
-                    D_global_asm_807FDC90->unk2E = 0x64;
-                    a178->unk18 = D_global_asm_807FDC9C->unkA_s16 != 0 ? D_global_asm_807FDC9C->unkA_s16 : 10.0f;
-                }
-                func_global_asm_80626F8C(a178->unk10, a178->unk12, a178->unk14, a178, &a178->unk4, 0, 1.0f, 0);
-                break;
-        }
-        if (!func_global_asm_8061CC00()) {
-            addActorToTextOverlayRenderArray(func_global_asm_806B76B0, gCurrentActorPointer, 3);
+        playCutscene(NULL, 6, 5);
+        gCurrentActorPointer->control_state = 0x11;
+        gCurrentActorPointer->control_state_progress = 0;
+        a178->unk10 = D_global_asm_807FDC94->x_position;
+        a178->unk12 = D_global_asm_807FDC94->y_position + D_global_asm_807FDC94->unk15E;
+        a178->unk14 = D_global_asm_807FDC94->z_position;
+        D_global_asm_807FDC90->unk2C = 0x14;
+    }
+    gCurrentActorPointer->unk6E[0]++;
+    if (a178->unk18 < gCurrentActorPointer->unk6E[0]) {
+        playSound(0x15B, 0x7FFF, 63.0f, 1.0f, 0, 0x80);
+        gCurrentActorPointer->unk6E[0] = 0;
+        if (a178->unk18 > 2.0f) {
+            a178->unk18 -= 0.18;
         }
     }
+    switch (gCurrentActorPointer->control_state) {
+        case 0x23:
+            if (!func_global_asm_8061CC00()) {
+                func_global_asm_80626F8C(D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->y_position + D_global_asm_807FDC94->unk15E, D_global_asm_807FDC94->z_position, &sp40, &sp3C, 0, 1.0f, 0);
+                func_global_asm_806B7C74(a178, sp40, sp3C);
+            }
+            break;
+        case 0x11:
+            if (!func_global_asm_8061CC00()) {
+                addActorToTextOverlayRenderArray(func_global_asm_806B7830, gCurrentActorPointer, 3);
+            }
+            if (D_global_asm_807FDC90->unk2C != 0) {
+                D_global_asm_807FDC90->unk2C--;
+                if (D_global_asm_807FDC90->unk2C == 5) {
+                    playSound(0x175, 0x7FFF, 63.0f, 1.0f, 0, 0);
+                }
+            } else {
+                func_global_asm_806B7BB8(a178);
+                D_global_asm_807FDC90->unk2E = 0x64;
+                a178->unk18 = D_global_asm_807FDC9C->unkA_s16 != 0 ? D_global_asm_807FDC9C->unkA_s16 : 10.0f;
+            }
+            func_global_asm_80626F8C(a178->unk10, a178->unk12, a178->unk14, a178, &a178->unk4, 0, 1.0f, 0);
+            break;
+    }
+    if (!func_global_asm_8061CC00()) {
+        addActorToTextOverlayRenderArray(func_global_asm_806B76B0, gCurrentActorPointer, 3);
+    }
 }
-*/
 
 void func_global_asm_806B83E4(void) {
     u8 temp;

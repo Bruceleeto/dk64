@@ -363,7 +363,7 @@ void func_global_asm_8071827C(Struct80717D84 *arg0, s32 arg1) {
     } else {
         arg0->unk36D = 0;
     }
-    guMtxF2L(sp70, &arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp70, &arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 3;
 }
 
@@ -391,7 +391,7 @@ void func_global_asm_80718380(Struct80717D84 *arg0, s8 *arg1) {
     } else {
         arg0->unk36D = 0;
     }
-    guMtxF2L(sp70, &arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp70, &arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 3;
     if (arg0->unk36D == 0) {
         *arg1 = 1;
@@ -424,7 +424,7 @@ void func_global_asm_807184F4(Struct80717D84 *arg0, s32 arg1) {
     }
     guTranslateF(sp30, arg0->unk340, arg0->unk344, arg0->unk348);
     guMtxCatF(sp70, sp30, sp70);
-    guMtxF2L(sp70, arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp70, arg0->unk128[0][D_global_asm_807444FC]);
     if (arg0->unk35C != 0) {
         arg0->unk384_f32->unk0 += arg0->unk384_f32->unk4;
         arg0->unk360 -= 0.02;
@@ -841,7 +841,7 @@ void func_global_asm_8071A038(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp78, arg0->unk360, arg0->unk364, 0.0f);
     guTranslateF(sp38, arg0->unk340 + (sp34 * 0.5), arg0->unk344 - (sp24 * 15.0f), arg0->unk348);
     guMtxCatF(sp78, sp38, sp78);
-    guMtxF2L(sp78, arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp78, arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 3;
 }
 
@@ -1066,7 +1066,7 @@ void func_global_asm_8071AF30(Struct80717D84 *arg0, s8 *arg1) {
         if (temp_s1->unk58 == ACTOR_CUTSCENE_OBJECT) {
             arg0->unk344 -= 0.6;
         }
-        memcpy(arg0->unk128[D_global_asm_807444FC], arg0->unk384, 0x40);
+        memcpy(arg0->unk128[0][D_global_asm_807444FC], arg0->unk384, 0x40);
         arg0->unk32C = 2;
         return;
     }
@@ -1233,7 +1233,7 @@ void func_global_asm_8071BB14(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp70, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp30, arg0->unk384->unk0, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp70, sp30, sp70);
-    guMtxF2L(sp70, arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp70, arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -1308,7 +1308,7 @@ void func_global_asm_8071BE04(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp70, arg0->unk360, var_f12, 0.0f);
     guTranslateF(sp30, arg0->unk340 + (sp28->unk4 * sp20), arg0->unk344 + (sp28->unk8 * sp20), arg0->unk348);
     guMtxCatF(sp70, sp30, sp70);
-    guMtxF2L(sp70, arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp70, arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 3;
 }
 
@@ -1459,7 +1459,7 @@ void func_global_asm_8071C818(Struct80717D84 *arg0, s8 *arg1) {
     guScaleF(sp70, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp30, arg0->unk35C, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp70, sp30, sp70);
-    guMtxF2L(sp70, &arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp70, &arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -1474,7 +1474,7 @@ void func_global_asm_8071C914(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp70, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp30, arg0->unk35C, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp70, sp30, sp70);
-    guMtxF2L(sp70, arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp70, arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -1699,7 +1699,7 @@ void func_global_asm_8071D5BC(Struct80717D84 *arg0, s8 *arg1) {
     }
     arg0->unk360 *= 1.08;
     arg0->unk364 = arg0->unk360;
-    guMtxF2L(sp80, arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp80, arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 3;
 }
 
@@ -1857,7 +1857,7 @@ void func_global_asm_8071E028(Struct80717D84 *arg0, s32 arg1) {
     guMtxCatF(sp68, sp28, sp68);
     guRotateF(sp28, arg0->unk35C, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp68, sp28, sp68);
-    guMtxF2L(sp68, arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp68, arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -2109,7 +2109,7 @@ void func_global_asm_8071EEE0(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp6C, arg0->unk360, arg0->unk364, 0.0f);
     func_global_asm_80612CA0(sp2C, var_v1->unk8);
     guMtxCatF(sp6C, sp2C, sp6C);
-    guMtxF2L(sp6C, arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp6C, arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -2247,7 +2247,7 @@ void func_global_asm_8071F660(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp68, arg0->unk360, arg0->unk364, 0.0f);
     func_global_asm_80612CA0(sp28, sp24 * 180.0f);
     guMtxCatF(sp68, sp28, sp68);
-    guMtxF2L(sp68, arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp68, arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -2278,7 +2278,7 @@ void func_global_asm_8071F758(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp6C, arg0->unk360, arg0->unk364, 0.0f);
     func_global_asm_80612CA0(sp2C, var_v1->unk8);
     guMtxCatF(sp6C, sp2C, sp6C);
-    guMtxF2L(sp6C, arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp6C, arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -2319,7 +2319,7 @@ void func_global_asm_8071F8E4(Struct80717D84 *arg0, u8 *arg1) {
         guScaleF(sp78, arg0->unk360, arg0->unk364, 0.0f);
         guRotateF(sp38, temp_v0->unk4, 0.0f, 0.0f, 1.0f);
         guMtxCatF(sp78, sp38, sp78);
-        guMtxF2L(sp78, arg0->unk128[D_global_asm_807444FC]);
+        guMtxF2L(sp78, arg0->unk128[0][D_global_asm_807444FC]);
         arg0->unk32C = 2;
     }
 }
