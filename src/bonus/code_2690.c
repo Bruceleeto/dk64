@@ -2139,7 +2139,6 @@ void func_bonus_8002C8EC(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-extern f32 D_bonus_8002DEB4;
 typedef struct {
     u8 unk0[0x23 - 0x0];
     u8 unk23;
@@ -2168,11 +2167,10 @@ Gfx *func_bonus_8002CC08(Gfx *dl, Actor *arg1) {
     gSPDisplayList(dl++, &D_1000118);
     gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     if ((arg1->control_state == 0) || (arg1->control_state == 1)) {
-        temp_f20 = D_bonus_8002DEB4;
-        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 - 0x34), (temp_f16 - 0x34), temp_f20, temp_f20, 0xE1, 0.0f);
-        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 + 0x34), (temp_f16 - 0x34), temp_f20, temp_f20, 0x13B, 0.0f);
-        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 + 0x34), (temp_f16 + 0x34), temp_f20, temp_f20, 0x2D, 0.0f);
-        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 - 0x34), (temp_f16 + 0x34), temp_f20, temp_f20, 0x87, 0.0f);
+        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 - 0x34), (temp_f16 - 0x34), 3.2f, 3.2f, 0xE1, 0.0f);
+        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 + 0x34), (temp_f16 - 0x34), 3.2f, 3.2f, 0x13B, 0.0f);
+        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 + 0x34), (temp_f16 + 0x34), 3.2f, 3.2f, 0x2D, 0.0f);
+        dl = displayImage(dl, (((object_timer >> 1) % 12) + 0x83), 0, 2, 0x20, 0x10, (temp_f18 - 0x34), (temp_f16 + 0x34), 3.2f, 3.2f, 0x87, 0.0f);
     }
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     switch (arg1->control_state) {

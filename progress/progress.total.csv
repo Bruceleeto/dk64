@@ -1840,7 +1840,7 @@ us,asm,func_global_asm_80703850,608,yes
 us,asm,func_global_asm_806F8AD4,240,yes
 us,asm,func_global_asm_806D22C0,112,yes
 us,asm,func_global_asm_80639968,668,no
-us,asm,func_global_asm_80674E14,876,no
+us,asm,func_global_asm_80674E14,876,yes
 us,asm,func_global_asm_80732280,212,yes
 us,asm,func_global_asm_80659574,60,yes
 us,asm,func_global_asm_80645F40,280,yes

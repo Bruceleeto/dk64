@@ -2060,7 +2060,7 @@ void func_global_asm_8068D8C8(Gfx *dl, s32 arg1);
 // TODO: func_global_asm_8068D9DC has no documented signature
 Gfx *func_global_asm_8068DAF4(Gfx *dl, u8 *arg1);
 // TODO: func_global_asm_8068DBA4 has no documented signature
-Gfx *func_global_asm_8068DC54(Gfx *, s32, s32, void *, s32, void *);
+Gfx *func_global_asm_8068DC54(Gfx *, s16, s16, s16 *, s16, u8 *);
 Gfx *func_global_asm_8068E474(Gfx *dl, Actor *arg1);
 Gfx *func_global_asm_8068E7B4(Gfx *dl, f32 arg1, f32 arg2, s32 seconds);
 
