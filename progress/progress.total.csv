@@ -583,7 +583,7 @@ us,asm,func_global_asm_806C27DC,220,yes
 us,asm,func_global_asm_806AC048,52,yes
 us,asm,func_global_asm_8063FA48,7388,no
 us,asm,func_global_asm_8063D494,16,yes
-us,asm,func_global_asm_8066FC0C,352,no
+us,asm,func_global_asm_8066FC0C,352,yes
 us,asm,func_global_asm_8070D9AC,124,yes
 us,asm,func_global_asm_8072D714,648,no
 us,asm,func_global_asm_806A285C,428,yes
