@@ -1503,6 +1503,14 @@ void func_global_asm_8066B5F4(s32 pointerTableIndex) {
 
 typedef struct global_asm_struct_40 GlobalASMStruct40;
 
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    u8 unk10;
+} Struct8066BFF0;
+
 struct global_asm_struct_40 {
     s32 unk0;
     s32 unk4;
@@ -1531,7 +1539,7 @@ GlobalASMStruct40 *func_global_asm_8066B924(GlobalASMStruct40 *arg0, u32 arg1, s
 void func_global_asm_8066B7F4(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 *arg3);
 void func_global_asm_8066BECC(GlobalASMStruct40 *arg0);
 GlobalASMStruct40 *func_global_asm_8066BF0C(GlobalASMStruct65 *arg0, s32 arg1, s32 arg2);
-void func_global_asm_8066BFF0(GlobalASMStruct40 *arg0, GlobalASMStruct40 *arg1, s32 *arg2);
+void func_global_asm_8066BFF0(GlobalASMStruct40 *arg0, Struct8066BFF0 *arg1, s32 *arg2);
 
 extern s32 D_global_asm_807F9628[];
 
@@ -1816,22 +1824,19 @@ GlobalASMStruct40 *func_global_asm_8066BF0C(GlobalASMStruct65 *arg0, s32 arg1, s
 }
 
 // close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_8066BFF0.s")
-
-/*
-void func_global_asm_8066BFF0(GlobalASMStruct40 *arg0, GlobalASMStruct40 *arg1, s32 *arg2) {
-    while (arg0) {
-        arg1[*arg2].unk0 = arg0->unk0;
-        arg1[*arg2].unk4 = arg0->unk4;
-        arg1[*arg2].unk8 = arg0->unk8;
-        arg1[*arg2].unkC = arg0->unkC;
-        arg1[*arg2].unk10 = arg0->unk10;
-        *arg2 += 1;
-        func_global_asm_8066BFF0(arg0->unk14, arg1, arg2);
-        arg0 = arg0->unk18;
+void func_global_asm_8066BFF0(GlobalASMStruct40 *arg0, Struct8066BFF0 *arg1, s32 *arg2) {
+    if (arg0 == NULL) {
+        return;
     }
+    arg1[*arg2].unk0 = arg0->unk0;
+    arg1[*arg2].unk4 = arg0->unk4;
+    arg1[*arg2].unk8 = arg0->unk8;
+    arg1[*arg2].unkC = arg0->unkC;
+    arg1[*arg2].unk10 = arg0->unk10;
+    *arg2 += 1;
+    func_global_asm_8066BFF0(arg0->unk14, arg1, arg2);
+    func_global_asm_8066BFF0(arg0->unk18, arg1, arg2);
 }
-*/
 
 // Doable but kinda annoying
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_8066C0DC.s")
