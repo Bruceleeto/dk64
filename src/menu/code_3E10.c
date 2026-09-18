@@ -832,8 +832,8 @@ extern s8 gCrashDebuggerEnabled; // Enable stack trace upon crash
 // Button code on controller to enable stack trace upon crash
 // Accessible from the sound menu
 void func_menu_8002907C(void) {
-    if (D_menu_8003381C[D_menu_80033818] == *(u16*)(&newly_pressed_input[0])) {
-        D_menu_80033818 = D_menu_80033818 + 1;
+    if (D_menu_8003381C[D_menu_80033818] == newly_pressed_input[0]) {
+        D_menu_80033818++;
         if (D_menu_80033818 > 6U) {
             gCrashDebuggerEnabled = TRUE;
             playSound(0x23C, 0x7FFF, 63.0f, 1.0f, 0, 0);
@@ -866,6 +866,7 @@ void func_menu_80029114(Actor *arg0, s32 arg1) {
 }
 
 // Displaylist stuff
+// https://decomp.me/scratch/KMnAm
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_800291CC.s")
 
 extern f32 D_menu_80033F4C;
@@ -874,28 +875,33 @@ extern s32 func_menu_8002FB88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4);
 
 /*
 Gfx *func_menu_800291CC(Actor *arg0, Gfx *dl) {
+    s32 pad[4];
+    MenuAdditionalActorData *MaaD;
+    f32 temp_f22_2;
+    f32 var_f20;
     f32 spD0;
     f32 spCC;
-    s8 spA4;
-    MenuAdditionalActorData *MaaD;
     f32 temp_f20;
     s16 temp_f22;
     f32 temp_f24;
     f32 temp_f28;
     f32 temp_f2;
-    f32 var_f20;
     s16 temp_s0;
     s32 i;
+    s32 pad3;
     s16 temp_s0_2;
+    s8 pad2;
+    s8 spA4;
 
     var_f20 = 66.0f;
+    temp_f22_2 = 3.0f;
     MaaD = arg0->MaaD;
     for (i = 0; i < 5; i++) {
         func_menu_800317E8(MaaD, var_f20, 85.0f, &spD0, &spCC, 4, 0, 1.5f);
         if (D_menu_80033804[i]) {
-            dl = func_menu_8002FB88(dl, i, spD0, spCC, 3.0f * 0.85);
+            dl = func_menu_8002FB88(dl, i, spD0, spCC, temp_f22_2 * 0.85);
         } else {
-            dl = func_menu_8002FB88(dl, i | 0x80, spD0, spCC, 3.0f);
+            dl = func_menu_8002FB88(dl, i | 0x80, spD0, spCC, temp_f22_2);
         }
         var_f20 += 55.0f;
     }
@@ -1111,23 +1117,25 @@ void func_menu_80029EF8(Actor *arg0, s32 arg1) {
 }
 
 // Displaylist stuff, close, doable
+// https://decomp.me/scratch/6uUtt
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002A088.s")
 
 /*
 Gfx *func_menu_8002A088(Actor *arg0, Gfx *dl) {
+    MenuAdditionalActorData *aaD;
+    s32 pad[3];
+    u32 temp_f4;
     f32 sp118;
     f32 sp114;
     u8 unk108[0x114 - 0x108];
     s16 sp106;
     s8 sp3C[0x106 - 0x3C];
-    Struct800317E8 *aaD;
-    s16 temp_f4;
 
     aaD = arg0->additional_actor_data;
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
     func_menu_800317E8(aaD, 160.0f, 25.0f, &sp118, &sp114, 5, 0, 0.45f);
     sp106 = sp118 * 4.0f;
-    temp_f4 = (sp114 * 4.0f);
+    temp_f4 = (s16)(sp114 * 4.0f);
     if (func_menu_800322D0(D_menu_80033F48)) {
         _sprintf(&sp3C, "%s", label_string_pointer_array[6]);
     } else {
@@ -1195,8 +1203,48 @@ void func_menu_8002A468(Actor *arg0, s32 arg1) {
     func_menu_8002FC1C(arg0, MaaD, 1);
 }
 
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002A638.s")
+Gfx *func_menu_8002A638(Actor* arg0, Gfx* dl) {
+    MenuAdditionalActorData* MaaD;
+    s32 i;
+    s32 var_s0;
+    s32 temp_v0;
+    s32 pad[2];
+    f32 sp174;
+    f32 sp170;
+    char sp98[0x170 - 0x98];
+    s32 temp_v0_2;
+
+    MaaD = arg0->MaaD;
+    global_properties_bitfield &= ~0x10;
+    gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
+    temp_v0 = func_menu_800317E8(MaaD, 160.0f, 20.0f, &sp174, &sp170, 2, 1, 0.7f);
+    dl = printStyledText(dl, 1, sp174 * 4.0f, sp170 * 4.0f, label_string_pointer_array[12 + temp_v0], 0x81U);
+    if (temp_v0 == 0) {
+        _sprintf(&sp98, "%s %d", label_string_pointer_array[14], D_global_asm_80744538 + 1);
+        func_menu_800317E8(MaaD, 160.0f, 207.0f, &sp174, &sp170, 2, 0, 0.7f);
+        dl = printText(dl, sp174 * 4.0f, sp170 * 4.0f, 0.6f, &sp98);
+    }
+    gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
+    for (i = 0; i < 0x1000; i += 0x800) {
+        temp_v0_2 = i - (MaaD->unk17 * 0x800);
+        temp_v0_2 -= (s32) (MaaD->unk4 * 2048.0);
+        sp174 = 160.0 - (func_global_asm_80612794(temp_v0_2) * 50.0);
+        sp170 = 120.0 - (func_global_asm_80612790(temp_v0_2) * 50.0);
+        func_menu_800317E8(MaaD, sp174, sp170, &sp174, &sp170, 2, 0, 1.5f);
+        sp174 += 12.0;
+        sp174 *= 4.0f;
+        sp170 += 28.0;
+        sp170 *= 4.0f;
+        if (i == 0) {
+            var_s0 = D_global_asm_80744538 + 0xB2;
+        } else {
+            var_s0 = 0xB1;
+        }
+        dl = displayImage(dl, var_s0, 0, 2, 0x20, 0x40, sp174 - 96.0, sp170, 3.0f, -3.0f, 0, 0.0f);
+        dl = displayImage(dl, var_s0 + 4, 0, 2, 0x20, 0x40, sp174, sp170, 3.0f, -3.0f, 0, 0.0f);
+    }
+    return dl;
+}
 
 typedef struct {
     s8 unk0[4];
