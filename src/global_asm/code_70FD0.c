@@ -1077,7 +1077,32 @@ void func_global_asm_8066F400(Actor *arg0) {
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066F84C.s")
 
 // 64 bit stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066FC0C.s")
+typedef struct {
+    s64 unk0;
+    s64 unk8;
+    s64 unk10;
+    s64 unk18;
+    u8 unk20[0x48 - 0x20];
+    s16 unk48;
+} Struct8066FC0C;
+
+void func_global_asm_8066FC0C(Actor *arg0, Struct8066FC0C *arg1, LedgeInfo *arg2) {
+    PlayerAdditionalActorData *PaaD = arg0->PaaD;
+    s64 sum;
+
+    PaaD->unkEA = arg1->unk48;
+    sum = (arg1->unk0 * arg2->unk0) + (arg1->unk8 * arg2->unk4) + (arg1->unk10 * arg2->unk8) + arg1->unk18;
+    if (arg1->unk18 > 0) {
+        if (sum <= 0) {
+            PaaD->unkEA += 0x800;
+        }
+    } else {
+        if (sum >= 0) {
+            PaaD->unkEA += 0x800;
+        }
+    }
+    PaaD->unkEA &= 0xFFF;
+}
 
 s32 func_global_asm_8066FD6C(Actor *arg0) {
     PlayerAdditionalActorData *PaaD;
@@ -1210,7 +1235,7 @@ void func_global_asm_806710E0(Struct806710E0_arg0 *arg0, s32 arg1, s32 arg2, s32
 
 void func_global_asm_806713E4(Actor *arg0, u8 arg1);
 void func_global_asm_80671528(Actor *, f32 *, f32 *, f32 *, s32);
-s32 func_global_asm_806732A8(s32, s16);
+Struct8066FC0C *func_global_asm_806732A8(s32, s16);
 extern s16 D_global_asm_80753D50[];
 extern s16 D_global_asm_80753D60[];
 
