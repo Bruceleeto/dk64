@@ -1356,7 +1356,9 @@ typedef struct {
 
 typedef struct {
     // Small header on top of DisplayList Pointer
-    u8 unk0[0x1C - 0x0];
+    u8 unk0[0x4 - 0x0];
+    void *unk4;
+    u8 unk8[0x1C - 0x8];
     s16 unk1C;
     u8 pad1E[2];
     u8 unk20;
