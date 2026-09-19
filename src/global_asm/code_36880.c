@@ -1800,9 +1800,41 @@ void func_global_asm_80636C00(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636D38.s")
 
-// Appears to parse a displaylist looking for 0xFD commands
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636EFC.s")
+s32 func_global_asm_80636EFC(Gfx *arg0, Gfx *arg1, GlobalASMStruct35 *arg2, u8 arg3) {
+    s32 ret;
+    s32 found;
+    GlobalASMStruct35 *node;
+    u32 cmd;
+    u32 op;
+
+    ret = 0;
+    while (arg0 != arg1) {
+        found = 0;
+        cmd = arg0->words.w0;
+        op = cmd >> 24;
+        if (0xFD == op) {
+            if (arg2 != NULL) {
+                node = arg2;
+                do {
+                    if (node->unk5C == arg0->words.w1) {
+                        found = 1;
+                    } else {
+                        node = (GlobalASMStruct35 *) node->unkD4;
+                    }
+                } while (!found && (node != NULL));
+            }
+            if (!found) {
+                arg0->words.w1 = (u32) getPointerTableFile(0x19, arg0->words.w1, arg3 == 0, 0);
+                if (arg0->words.w1 & 7) {
+                    arg0->words.w1 = arg0->words.w1 & ~0xF;
+                    ret = 1;
+                }
+            }
+        }
+        arg0++;
+    }
+    return ret;
+}
 
 // Displaylist stuff
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636FFC.s")
