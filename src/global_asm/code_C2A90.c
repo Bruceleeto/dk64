@@ -20,7 +20,6 @@ extern u16 D_global_asm_807FC930[];
 void func_global_asm_8061F510(s32, s32);
 void func_global_asm_8072A450(void);
 
-int func_global_asm_807035C4(); // TODO: Signature
 int func_global_asm_807197B4(); // TODO: Signature
 
 u8 func_global_asm_806BDD90(void) {

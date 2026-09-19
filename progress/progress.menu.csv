@@ -21,7 +21,7 @@ us,.menu,func_menu_80024BFC,180,yes
 us,.menu,func_menu_8002ECE8,304,yes
 us,.menu,func_menu_80028C18,8,yes
 us,.menu,func_menu_80024000,188,yes
-us,.menu,func_menu_80026DAC,636,no
+us,.menu,func_menu_80026DAC,636,yes
 us,.menu,func_menu_80027F34,12,yes
 us,.menu,func_menu_80032304,456,yes
 us,.menu,func_menu_8002ACD4,124,yes

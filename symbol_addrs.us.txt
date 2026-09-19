@@ -628,6 +628,11 @@ D_global_asm_80744538 = 0x80744538;
 D_global_asm_807446E0 = 0x807446E0;
 D_global_asm_80745844 = 0x80745844;
 
+D_global_asm_80758F70 = 0x80758F70; // segment:global_asm type:f32 size:0x4
+D_global_asm_80758F78 = 0x80758F78; // segment:global_asm type:f64 size:0x8
+D_global_asm_80758FE4 = 0x80758FE4; // segment:global_asm type:f32 size:0x4
+D_global_asm_80758FE8 = 0x80758FE8; // segment:global_asm type:f64 size:0x8
+
 gStackCanary = 0x80761680;
 
 D_global_asm_807655E0 = 0x807655E0;

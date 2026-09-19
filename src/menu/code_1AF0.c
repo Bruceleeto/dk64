@@ -1,32 +1,5 @@
 #include "common.h"
 
-typedef struct menu_struct_1 {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u16 unk6;
-    u16 unk8;
-    u8  unkA;
-    s8  unkB;
-    union {
-        struct {
-            u8  unkC;
-            u8  unkD;
-        };
-        s16 unkC_s16;
-    };
-    union {
-        struct {
-            u8  unkE;
-            u8  unkF;
-        };
-        s16 unkE_s16;
-    };
-    u8  unk10;
-    u8  unk11;
-    u8  unk12;
-} MenuStruct1;
-
 typedef struct {
     s16 unk0; // TODO: Is this an array[4]?
     s16 unk2;
@@ -326,7 +299,7 @@ Gfx *func_menu_80025B64(Gfx *dl, Actor *arg1) {
         gSPDisplayList(dl++, &D_1000118);
         gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
         gDPPipeSync(dl++);
-        gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM)
+        gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
         switch (a178->unkE) {
             case 1:
                 arg1->unk15F = 0;
@@ -780,11 +753,6 @@ void func_menu_80026874(MenuStruct1 *arg0, CharacterProgress *arg1) {
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80026B28.s")
 
 
-// Jumptable, very close
-// https://decomp.me/scratch/GSBjO
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80026DAC.s")
-
-/*
 void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagIndex) {
     s32 var_a0;
     s32 cutsceneIndex;
@@ -807,7 +775,8 @@ void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
                 var_a0 = -1;
                 func_global_asm_8061CB08();
                 arg0->unkE = 4;
-                switch (gCurrentActorPointer->unk58) {
+                var_v0_2 = gCurrentActorPointer->unk58;
+                switch (var_v0_2) {
                 case ACTOR_FUNKY:
                     var_a0 = 2;
                     // fallthrough
@@ -843,8 +812,6 @@ void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
                         if ((var_v0 >= 0) && ((u8*)arg1)[var_v0] & 1) {
                             var_v0_2 = func_global_asm_806F8AD4(sp24, 0);
                             var_v0 = func_global_asm_806F8EDC(sp24, 0);
-                            // FAKE
-                            if (var_v0_2);
                             if (var_v0 > var_v0_2) {
                                 loadText(gCurrentActorPointer, sp2C, sp28);
                                 changeCollectableCount(sp24, 0, 999);
@@ -871,7 +838,6 @@ void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
             break;
     }
 }
-*/
 
 void func_menu_80027028(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagIndex) {
     s32 flagIsNotSet = !isFlagSet(flagIndex, FLAG_TYPE_PERMANENT);

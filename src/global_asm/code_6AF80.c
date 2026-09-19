@@ -118,10 +118,6 @@ u8 func_global_asm_80666AEC(void) {
     return D_global_asm_807F94AA;
 }
 
-extern f64 D_global_asm_80758EE8;
-extern f32 D_global_asm_80758EF0;
-extern f64 D_global_asm_80758EF8;
-extern f32 D_global_asm_80758F00;
 extern s16 D_global_asm_807F9498[];
 extern u8 D_global_asm_807F949E[];
 extern s16 D_global_asm_807F94A6;
@@ -146,10 +142,10 @@ void func_global_asm_80666AF8(s32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u
     } else {
         var_f14 = -arg3;
     }
-    if (var_f14 < D_global_asm_80758EE8) {
+    if (var_f14 < 0.01) {
         var_v0 = 0x400;
     } else {
-        var_v0 = (func_global_asm_80611BB4(ABS(arg1), var_f14) / D_global_asm_80758EF0) * 2048.0f;
+        var_v0 = (func_global_asm_80611BB4(ABS(arg1), var_f14) / M_PIF) * 2048.0f;
     }
     if ((arg1 >= 0.0) && (arg3 >= 0.0)) {
         var_v0 -= 0x800;
@@ -163,10 +159,10 @@ void func_global_asm_80666AF8(s32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u
     }
     D_global_asm_807F94A6 = var_v0 & 0xFFF;
     temp_f0_2 = sqrtf((arg1 * arg1) + (arg3 * arg3));
-    if (temp_f0_2 < D_global_asm_80758EF8) {
+    if (temp_f0_2 < 0.01) {
         var_v0 = 0x400;
     } else {
-        var_v0 = (func_global_asm_80611BB4(ABS(arg2), temp_f0_2) / D_global_asm_80758F00) * 2048.0f;
+        var_v0 = (func_global_asm_80611BB4(ABS(arg2), temp_f0_2) / M_PIF) * 2048.0f;
     }
     if (*new_var != 0) {
         D_global_asm_807F9498[arg6] = var_v0;
@@ -242,7 +238,7 @@ s32 func_global_asm_80666F04(f32 arg0, f32 arg1, u8 arg2, u8 arg3) {
 
     phi_v1 = 0;
     if (arg3 == 0xFF && arg0 < arg1) {
-        phi_f0 = arg2 == 1 ? D_global_asm_80758F08 : 25;
+        phi_f0 = arg2 == 1 ? 150.0 : 25;
         if ((arg1 - arg0) < phi_f0) {
             D_global_asm_807F946C = 1;
             D_global_asm_807F9468 = arg1 - phi_f0;
@@ -374,11 +370,6 @@ u8 func_global_asm_80667180(f32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_8066785C.s")
 
 /*
-extern f64 D_global_asm_80758F18;
-extern f64 D_global_asm_80758F20;
-extern f64 D_global_asm_80758F28;
-extern f64 D_global_asm_80758F30;
-
 f32 func_global_asm_8066785C(void *arg0, f32 arg1, f32 arg2) {
     f64 temp_f0;
     f64 temp_f12;
@@ -401,23 +392,21 @@ f32 func_global_asm_8066785C(void *arg0, f32 arg1, f32 arg2) {
     temp_v1 = arg0->unk2;
     temp_v0 = arg0->unk0;
     temp_a3 = arg0->unkC;
-    temp_f18 = temp_a1 - temp_a2;
+    temp_f18 = (f64) (temp_a1 - temp_a2);
     temp_t0 = arg0->unkE;
-    temp_f16 = temp_v0 - temp_v1;
-    temp_f2_2 = temp_a3 - arg0->unk10;
-    temp_f0 = temp_a3 - temp_t0;
-    temp_f22 = temp_a1 - arg0->unkA;
-    temp_f20 = temp_v0 - arg0->unk4;
+    temp_f16 = (f64) (temp_v0 - temp_v1);
+    temp_f2_2 = (f64) (temp_a3 - arg0->unk10);
+    temp_f0 = (f64) (temp_a3 - temp_t0);
+    temp_f22 = (f64) (temp_a1 - arg0->unkA);
+    temp_f20 = (f64) (temp_v0 - arg0->unk4);
     temp_f24 = (temp_f18 * temp_f2_2) - (temp_f0 * temp_f22);
     temp_f12 = (temp_f0 * temp_f20) - (temp_f16 * temp_f2_2);
     temp_f2 = (temp_f16 * temp_f22) - (temp_f18 * temp_f20);
-    return (D_global_asm_80758F28 * (0.0 - (((arg1 * temp_f24) + (temp_f12 * D_global_asm_80758F18) + (temp_f2 * arg2) + -((temp_t0 * temp_f2) + ((temp_f24 * temp_v1) + (temp_f12 * temp_a2)))) / (temp_f12 * *0x80758F20)))) - D_global_asm_80758F30;
+    return (f32) ((2000.0 * (0.0 - ((((f64) arg1 * temp_f24) + (temp_f12 * -1000.0) + (temp_f2 * (f64) arg2) + -(((f64) temp_t0 * temp_f2) + ((temp_f24 * (f64) temp_v1) + (temp_f12 * (f64) temp_a2)))) / (temp_f12 * 2000.0)))) - 1000.0);
 }
 */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_806679BC.s")
-
-extern f64 D_global_asm_80758F68;
 
 s32 func_global_asm_80668520(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3) {
     f32 var_f12;
@@ -425,10 +414,10 @@ s32 func_global_asm_80668520(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3) {
 
     // TODO: Can we use any macros here? ABS? MIN? MAX?
     temp_f0 = arg2 * 6.0f;
-    if (D_global_asm_80758F68 < temp_f0) {
-        var_f12 = temp_f0 - D_global_asm_80758F68;
+    if (1614.0 < temp_f0) {
+        var_f12 = temp_f0 - 1614.0;
     } else {
-        var_f12 = -(temp_f0 - D_global_asm_80758F68);
+        var_f12 = -(temp_f0 - 1614.0);
     }
     if (var_f12 < 40.0f) {
         D_global_asm_807F94AE = 1;
@@ -868,7 +857,7 @@ void func_global_asm_80669A6C(Actor *arg0) {
         temp_v1 = D_global_asm_807F6000[sp42].unk7C;
         if (temp_v1 != NULL) {
             if (arg0->unkFC == 0) {
-                arg0->y_rotation += ((temp_v1->unk34 * D_global_asm_80758FE0) / 360.0f);
+                arg0->y_rotation += ((temp_v1->unk34 * 4095.0f) / 360.0f);
                 if (arg0->y_rotation >= 0x1000) {
                     arg0->y_rotation -= 0x1000;
                 }
