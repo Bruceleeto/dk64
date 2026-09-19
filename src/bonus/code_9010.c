@@ -64,8 +64,6 @@ static s8 D_bonus_8002D930 = 0;
 
 extern s8 D_bonus_8002DEF0[];
 
-s32 func_global_asm_806A2A10(s32, s32, u8);
-
 Gfx *func_bonus_8002D010(Gfx *dl, Actor *arg1) {
     s16 pad;
     s16 i;

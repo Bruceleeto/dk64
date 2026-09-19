@@ -211,7 +211,7 @@ void func_race_800294A8(void) {
 // Jumptable
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_52B0/func_race_8002978C.s")
 
-void func_race_80029F88(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+void func_race_80029F88(Actor *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
     s32 temp_f2;
     f32 var_f12;
     f64 var_f2;
@@ -240,9 +240,6 @@ s32 func_race_8002A080(Struct8002E8EC_arg0 *arg0, Struct8002E8EC_arg1 *arg1) {
     return D_race_8002FC5C[func_race_8002E8EC(arg0, arg1, 0xA)];
 }
 
-// Jumptable, doable, close, stack
-#pragma GLOBAL_ASM("asm/nonmatchings/race/code_52B0/func_race_8002A0AC.s")
-
 extern s16 D_global_asm_80750AC8;
 
 typedef struct {
@@ -270,16 +267,16 @@ typedef struct {
     u16 unk1C;
 } AAD_8002A0AC;
 
-/*
 void func_race_8002A0AC(void) {
+    Actor *actor;
     void *sp50;
     A180_8002A0AC *a180; // 4C
     f32 sp48;
-    AAD_8002A0AC *aaD;
-    A178_8002A0AC *a178;
-    Struct8002E8EC_arg1 *sp34;
     ActorAnimationState *aaS;
+    A178_8002A0AC *a178;
+    AAD_8002A0AC *aaD;
     f32 var_f2;
+    Struct8002E8EC_arg1 *sp34;
     s32 pad;
     s32 sp2C;
     u16 temp_a0;
@@ -291,7 +288,8 @@ void func_race_8002A0AC(void) {
     sp48 = 0.0f;
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        aaD = a178->unk30->additional_actor_data;
+        actor = a178->unk30;
+        aaD = actor->additional_actor_data;
         a178->unk10 = 1.0f;
         gCurrentActorPointer->object_properties_bitfield &= 0xFFFDFFFE;
         gCurrentActorPointer->draw_distance = 1500;
@@ -328,8 +326,7 @@ void func_race_8002A0AC(void) {
             }
         }
         func_global_asm_8068F72C(a178, sp50, 0, 0);
-    }
-    if (a178->unk34 == 5) {
+    } else if (a178->unk34 == 5) {
         switch (a178->unk35) {
             case 0:
                 if (!isFlagSet(PERMFLAG_ITEM_GB_GALLEON_SEALRACE, FLAG_TYPE_PERMANENT)) {
@@ -356,6 +353,7 @@ void func_race_8002A0AC(void) {
                 break;
             case 3:
                 if (func_global_asm_80629148()) {
+                    if (a180->unk4) {}
                     sp2C = func_race_8002A080(a178, a180->unk4);
                     func_global_asm_80629174();
                     if (!sp2C) {
@@ -376,20 +374,18 @@ void func_race_8002A0AC(void) {
                 }
                 break;
         }
-    } else {
-        //
     }
     aaS = gCurrentActorPointer->animation_state;
     switch (aaS->unk64) {
         case 0x29E:
         case 0x2A2:
-            var_f2 = MAX(0.1, gCurrentActorPointer->unkB8 * 0.0025f);
+            var_f2 = gCurrentActorPointer->unkB8 * 0.0025f;
+            var_f2 = MAX(0.1, var_f2);
             func_global_asm_80614D00(gCurrentActorPointer, var_f2, 10.0f);
             break;
         case 0x2A0:
             if (aaS->unk0->unk10 == 0x4A7) {
-                // TODO: a1 is wrong
-                func_race_80029F88(gCurrentActorPointer, 0, gCurrentActorPointer->unkB8 - a180->unk0->unkB8, (sp48 - D_race_8002FC30[0].unk0) * 40.0f, 23.0f);
+                func_race_80029F88(gCurrentActorPointer, a178, gCurrentActorPointer->unkB8 - a180->unk0->unkB8, (sp48 - D_race_8002FC30[0].unk0) * 40.0f, 23.0f);
                 break;
             }
         default:
@@ -401,4 +397,3 @@ void func_race_8002A0AC(void) {
     renderActor(gCurrentActorPointer, 0);
     func_global_asm_8072881C(0, &D_global_asm_807FDC90->unk28);
 }
-*/

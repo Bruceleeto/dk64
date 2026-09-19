@@ -961,7 +961,6 @@ void func_global_asm_8061F510(u8, u8);
 // void func_global_asm_80641DA0(GlobalASMStruct44 *, s16, s16, s16);
 // void func_global_asm_80642748(s16, s16, Struct80642844 *, s32, u8);
 // void func_global_asm_80642844(s16, s16, Struct80642844 *, s32, u8);
-void func_global_asm_806A2A10(s32, s32, s32);
 void func_global_asm_806F4F50(s16, f32, f32, f32);
 void func_global_asm_807238D4(s32, f32 *, f32 *, f32 *);
 extern s8 D_global_asm_80744824;

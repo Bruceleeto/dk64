@@ -94,6 +94,13 @@ static Vtx D_menu_800330E0[20] = {
 static s16 D_menu_80033220[4] = {
     0, 5, 25, 30
 };
+
+/*
+In an ideal world, `D_menu_80033228` would be an array of `RGB` entries.
+But that just doesn't work for the purpose of getting a byte-for-byte match of func_menu_80024EF0.
+Its hard to imagine the original function looking how it looks decomped though,
+the match is a result of some crazy compiler tickling on our part.
+
 static RGB D_menu_80033228[16] = {
     { 0xFF, 0xFF, 0x00 },
     { 0xFF, 0xFF, 0x00 },
@@ -112,6 +119,27 @@ static RGB D_menu_80033228[16] = {
     { 0x00, 0xFF, 0x00 },
     { 0x00, 0xFF, 0x00 },
 };
+*/
+
+static u8 D_menu_80033228[48] = {
+    0xFF, 0xFF, 0x00,
+    0xFF, 0xFF, 0x00,
+    0xFF, 0xFF, 0x00,
+    0xFF, 0x80, 0x00,
+    0xFF, 0x00, 0x00,
+    0xFF, 0x00, 0x00,
+    0x80, 0x80, 0x80,
+    0x00, 0xFF, 0xFF,
+    0x00, 0xFF, 0xFF,
+    0x80, 0x80, 0xFF,
+    0xFF, 0x00, 0xFF,
+    0xFF, 0x00, 0xFF,
+    0x80, 0x80, 0x80,
+    0x00, 0xFF, 0x00,
+    0x00, 0xFF, 0x00,
+    0x00, 0xFF, 0x00,
+};
+
 static s8 D_menu_80033258 = FALSE;
 
 void func_menu_80024000(MenuStruct80024000 *arg0) {
@@ -303,8 +331,8 @@ Gfx *func_menu_800244EC(Gfx *dl, Actor *arg1) {
     return dl;
 }
 
-// doable
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_0/func_menu_80024788.s")
+extern s16 D_menu_800330D8;
+extern u8 D_menu_80032F50;
 
 typedef struct {
     u8 unk0;
@@ -320,7 +348,8 @@ typedef struct {
     s8 unk19; // Used
 } Struct80024788;
 
-/*
+extern u8 D_menu_800330C0[];
+
 void func_menu_80024788(SnideAaD180 *arg0) {
     s32 temp_v0;
     s32 sp40;
@@ -389,7 +418,7 @@ void func_menu_80024788(SnideAaD180 *arg0) {
             break;
         default:
             if (D_global_asm_807FD610[cc_player_index].unk2C & B_BUTTON) {
-                new_screen = 1;
+                arg0->screen = 1;
             } else {
                 if ((D_global_asm_807ECDEC->stick_y >= 0x29) && (arg0->previous_y < 0x29)) {
                     arg0->screen--;
@@ -399,11 +428,10 @@ void func_menu_80024788(SnideAaD180 *arg0) {
                     arg0->screen++;
                     playSound(0x2A0, 0x7FFF, 64.0f, 1.0f, 0, 0);
                 }
-                new_screen = ((arg0->screen - 4) & 7) + 4;
+                arg0->screen = ((arg0->screen - 4) & 7) + 4;
             }
-            arg0->screen = new_screen;
             if (D_global_asm_807FD610[cc_player_index].unk2C & A_BUTTON) {
-                func_global_asm_80712774(D_menu_800330C0[new_screen]);
+                func_global_asm_80712774(D_menu_800330C0[arg0->screen]);
                 D_menu_80032F50 = 1;
                 arg0->screen = 0x37;
             }
@@ -412,7 +440,6 @@ void func_menu_80024788(SnideAaD180 *arg0) {
     }
     arg0->previous_y = D_global_asm_807ECDEC->stick_y;
 }
-*/
 
 void func_menu_80024BFC(MenuStruct0 *arg0) {
     switch (arg0->unk1) {
@@ -520,25 +547,21 @@ void func_menu_80024CB0(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// Checks if all blueprints turned in, malloc, gCurrentActorPointer, playSFX
-// close
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_0/func_menu_80024EF0.s")
-
 extern Vtx *D_menu_80033F10;
+extern Mtx *D_menu_800330D0;
+extern s16 D_menu_800330D8;
+extern s16 D_menu_80033220[];
+extern s8 D_menu_80033258;
 Gfx *func_menu_800252AC(Gfx *, Actor *);
 
-/*
+
 void func_menu_80024EF0(void) {
+    s16 *var_s0;
+    u8 *color_data;
     s32 color_index;
     s32 i, j, k;
-    s32 var_s3;
-    s32 var_s5;
-    s32 var_s6;
-    s32 var_s7;
     s32 vtx_i;
-    s8 all_bps_turned;
-    s16 *var_s0;
-    RGB *color_data;
+    s32 all_bps_turned;
 
     var_s0 = gCurrentActorPointer->additional_actor_data;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
@@ -550,49 +573,42 @@ void func_menu_80024EF0(void) {
         *var_s0 = -1000;
         D_menu_80033F10 = malloc(0x1400);
         all_bps_turned = countSetFlags(PERMFLAG_ITEM_GB_JAPES_BLUEPRINT_DK, 40, FLAG_TYPE_PERMANENT) == 40;
-        var_s7 = 0;
         vtx_i = 0;
-        for (i = 0; i != 0x96; i += 0x1E) {
-            var_s3 = 0;
-            var_s5 = 0x28;
-            var_s6 = 0x46;
-            for (k = 0x1E; k < 0x10E; k += 0x1E) {
-                color_index = var_s7;
-                for (j = 0; j < 5; j++) {
+        for (i = 0; i < 5; i++) { // for each kong?
+            for (k = 0; k < 8; k++) { // for each blueprint?
+                color_index = 9*i;
+                for (j = 0; j < 4; j++) { // for each vertex?
                     if (all_bps_turned) {
                         color_index = 0x15;
                     }
-                    color_data = &D_menu_80033228[color_index++];
-                    D_menu_80033F10[vtx_i].v.ob[0] = var_s5 << 2;
-                    D_menu_80033F10[vtx_i].v.ob[1] = (D_menu_80033220[j] + i + 0x2D) << 2;
+                    D_menu_80033F10[vtx_i].v.ob[0] = (0x28 + 0x1E*k) << 2;
+                    D_menu_80033F10[vtx_i].v.ob[1] = (D_menu_80033220[j] + (0x1E * i) + 0x2D) << 2;
                     D_menu_80033F10[vtx_i].v.ob[2] = -10;
-                    D_menu_80033F10[vtx_i].v.tc[0] = var_s3 << 6;
-                    D_menu_80033F10[vtx_i].v.tc[1] = (D_menu_80033220[j] + i) << 6;
-                    D_menu_80033F10[vtx_i].v.cn[0] = color_data->red;
-                    D_menu_80033F10[vtx_i].v.cn[1] = color_data->green;
-                    D_menu_80033F10[vtx_i].v.cn[2] = color_data->blue;
+                    D_menu_80033F10[vtx_i].v.tc[0] = (0x1E * k) << 6;
+                    D_menu_80033F10[vtx_i].v.tc[1] = (D_menu_80033220[j] + (0x1E * i)) << 6;
+                    D_menu_80033F10[vtx_i].v.cn[0] = D_menu_80033228[color_index];
+                    D_menu_80033F10[vtx_i].v.cn[1] = D_menu_80033228[color_index + 1];
+                    D_menu_80033F10[vtx_i].v.cn[2] = D_menu_80033228[color_index + 2];
                     D_menu_80033F10[vtx_i].v.cn[3] = 0xFF;
                     D_menu_80033F10[vtx_i].v.flag = 0;
                     vtx_i++;
+                    color_index += 2;
                     // Might not be needed
-                    D_menu_80033F10[vtx_i].v.ob[0] = var_s6 << 2;
-                    D_menu_80033F10[vtx_i].v.ob[1] = (D_menu_80033220[j] + i + 0x2D) << 2;
+                    D_menu_80033F10[vtx_i].v.ob[0] = (0x46 + 0x1E*k) << 2;
+                    D_menu_80033F10[vtx_i].v.ob[1] = (D_menu_80033220[j] + (0x1E * i) + 0x2D) << 2;
                     D_menu_80033F10[vtx_i].v.ob[2] = 0x16;
-                    D_menu_80033F10[vtx_i].v.tc[0] = k << 6;
-                    D_menu_80033F10[vtx_i].v.tc[1] = (D_menu_80033220[j] + i) << 6;
-                    D_menu_80033F10[vtx_i].v.cn[0] = color_data->red;
-                    D_menu_80033F10[vtx_i].v.cn[1] = color_data->green;
-                    D_menu_80033F10[vtx_i].v.cn[2] = color_data->blue;
+                    D_menu_80033F10[vtx_i].v.tc[0] = (0x1E * k + 0x1E) << 6;
+                    D_menu_80033F10[vtx_i].v.tc[1] = (D_menu_80033220[j] + (0x1E * i)) << 6;
+                    D_menu_80033F10[vtx_i].v.cn[0] = D_menu_80033228[color_index - 2];
+                    if (color_index) {}
+                    D_menu_80033F10[vtx_i].v.cn[1] = D_menu_80033228[color_index - 1];
+                    D_menu_80033F10[vtx_i].v.cn[2] = D_menu_80033228[color_index];
                     D_menu_80033F10[vtx_i].v.cn[3] = 0xFF;
                     D_menu_80033F10[vtx_i].v.flag = 0;
                     vtx_i++;
+                    color_index++;
                 }
-                // Loop stuff
-                var_s3 += 0x1E;
-                var_s5 += 0x1E;
-                var_s6 += 0x1E;
             }
-            var_s7 += 9;
         }
         D_menu_80033258 = all_bps_turned;
     }
@@ -618,7 +634,6 @@ void func_menu_80024EF0(void) {
         addActorToTextOverlayRenderArray(&func_menu_800252AC, gCurrentActorPointer, 3U);
     }
 }
-*/
 
 // Displaylist stuff
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_0/func_menu_800252AC.s")

@@ -1,118 +1,5 @@
 #include "common.h"
 
-typedef struct CritterStruct5Sub8 {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s32 unkC;
-    s32 unk10;
-} CritterStruct5Sub8;
-
-typedef struct CritterStruct5 {
-    s16 x_position; // 0x00
-    s16 y_position; // 0x02
-    s16 z_position; // 0x04
-    s16 unk6;
-    CritterStruct5Sub8 unk8;
-    u8 unk1C;
-    u8 pad1D[0x20 - 0x1D];
-    f32 unk20;
-    u8 unk24;
-    u8 unk25;
-    u8 unk26[0x2C - 0x26];
-} CritterStruct5;
-
-struct Critter {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 unk6[2];
-    f32 x_pos; // 0x8
-    f32 y_pos; // 0xC
-    f32 z_pos; // 0x10
-    f32 unk14;
-    f32 unk18;
-    f32 unk1C;
-    f32 unk20;
-    f32 unk24;
-    f32 unk28;
-    u8 unk2C[0x30-0x2C];
-    f32 unk30;
-    f32 unk34; // Used
-    f32 unk38; // Used
-    f32 unk3C; // Used
-    u8 unk40; // Used
-    u8 unk41;
-    s16 unk42;
-    s16 unk44;
-    u8 unk46[0x48-0x46];
-    f32 unk48;
-    f32 unk4C;
-    u8 unk50[0x54-0x50];
-    CritterStruct5 *unk54;
-    CritterStruct5 *unk58;
-    u8 unk5C[0x1E0-0x5C];
-    u8 unk1E0;
-    u8 unk1E1;
-    u8 unk1E2;
-    u8 unk1E3;
-    s16 unk1E4[2];
-    void *unk1E8[2];
-};
-
-typedef struct CritterControllerSub4 {
-    u8 unk0;
-    u8 pad1[0xC - 0x1];
-} CritterControllerSub4;
-
-typedef struct CritterController {
-    u8 critter_count;
-    u8 unk1;
-    u8 unk2; // Also a count?
-    u8 unk3;
-    CritterControllerSub4 *unk4;
-    Critter *critter;
-} CritterController;
-
-typedef struct CritterStruct6 {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s32 unk14;
-    f32 unk18;
-    f32 unk1C;
-    f32 unk20;
-} CritterStruct6;
-
-typedef struct {
-    u8 pad0[0x2C];
-} CritterStruct0;
-
-typedef struct {
-    u8 pad0[0x4];
-    CritterStruct0 *unk4;
-} CritterStruct1;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    f32 unk8;
-    f32 unkC;
-    f32 unk10;
-} CritterStruct7;
-
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -954,12 +841,8 @@ void func_critter_80025F8C(CritterStruct7 *arg0, CritterStruct7 *arg1, s32 arg2)
     arg1->unk10 += arg0->unk4;
 }
 
-// regalloc, close
-#pragma GLOBAL_ASM("asm/nonmatchings/critter/code_0/func_critter_8002601C.s")
-
 extern CritterStruct5 *D_critter_80029BA4;
 
-/*
 void func_critter_8002601C(Critter *arg0) {
     CharacterChange *cc;
     f32 temp_f12;
@@ -988,12 +871,10 @@ void func_critter_8002601C(Critter *arg0) {
         }
         arg0->unk58->unk25 = var_a3_2;
         arg0->unk58->unk24 = D_global_asm_807444FC;
-        cc = &character_change_array[cc_player_index];
-        temp = arg0->unk58;
         arg0->unk58->unk20 = temp_f12 = 
-            SQ(temp->z_position - cc->look_at_eye_z) + 
-            (SQ(temp->x_position - cc->look_at_eye_x) + 
-            SQ(temp->y_position - cc->look_at_eye_y));
+        SQ(arg0->unk58->x_position - character_change_array[cc_player_index].look_at_eye_x) + 
+        SQ(arg0->unk58->y_position - character_change_array[cc_player_index].look_at_eye_y) +
+        SQ(arg0->unk58->z_position - character_change_array[cc_player_index].look_at_eye_z);
         if (temp_f12 < temp_f2) {
             var_f0 = (temp_f2 - temp_f12) * 0.000051020408f; // float = 1/19600
             if (var_f0 > 1) {
@@ -1008,7 +889,6 @@ void func_critter_8002601C(Critter *arg0) {
         arg0->unk1E1 &= ~1;
     }
 }
-*/
 
 CritterStruct0 *func_critter_80026298(CritterStruct1 *arg0, u8 arg1) {
     CritterStruct0 *temp_v1 = arg0->unk4;
@@ -1304,8 +1184,6 @@ void func_critter_80026C9C(CritterController *arg0) {
     }
 }
 
-void func_critter_80027118(CritterController *arg0);
-
 void func_critter_80026E0C(CritterController *arg0) {
     s32 j;
     CritterController *var_s2;
@@ -1385,24 +1263,21 @@ void func_critter_8002708C(CritterController *arg0) {
     arg0->unk2 = 0;
 }
 
-// Jumptable, regalloc, close
-// https://decomp.me/scratch/gO0lz
-#pragma GLOBAL_ASM("asm/nonmatchings/critter/code_0/func_critter_80027118.s")
 
-/*
 void func_critter_80027118(CritterController *arg0) {
     s32 i;
     u32 rnd;
     void *temp_hi;
     void (*sp50)(CritterController *);
     Critter *critter;
-    s16 var_s2;
-    s16 var_s3;
+    u8 var_s3;
+    u32 one;
 
     if (arg0->unk2 == 0) {
         arg0->critter = NULL;
         return;
     }
+    one = 1;
     switch (arg0->critter_count) {
         case 0:
         case 1:
@@ -1421,12 +1296,15 @@ void func_critter_80027118(CritterController *arg0) {
     arg0->critter = malloc(arg0->unk2 * sizeof(Critter));
     func_global_asm_80611690(arg0->critter);
     critter = arg0->critter;
-    var_s3 = arg0->unk1 == 1U ? 0 : 1;
+    if (arg0->unk1 == 1) {
+        var_s3 = 0;
+    } else {
+        var_s3 = one;
+    }
     for (i = 0; i < arg0->unk2; i++) {
-        var_s2 = var_s3;
-        func_critter_80025F8C(arg0->unk4, critter, 1);
+        func_critter_80025F8C(arg0->unk4, critter, one);
         if (!gameIsInDKTVMode()) {
-            func_critter_80025F3C(arg0->unk4, critter, 1, 1);
+            func_critter_80025F3C(arg0->unk4, critter, one, one);
         }
         temp_hi = arg0->unk4;
         critter->unk58 = temp_hi;
@@ -1439,10 +1317,9 @@ void func_critter_80027118(CritterController *arg0) {
         critter->unk38 = 1 - ((rnd % 1000U) / 4000.0f);
         critter->unk38 *= D_critter_80029F7C;
         critter++;
-        if (var_s2 == 1U) {
+        if (var_s3 == 1) {
             var_s3 = 2;
         }
     }
     sp50(arg0);
 }
-*/

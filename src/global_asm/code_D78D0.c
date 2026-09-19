@@ -2028,15 +2028,10 @@ void func_global_asm_806D8A64(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// Jumptable, very close
-// https://decomp.me/scratch/6V0uT
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/func_global_asm_806D8B08.s")
-
 extern s16 D_global_asm_80753A78[];
 extern s16 D_global_asm_80753A88[];
 extern f32 D_global_asm_80753AE0[];
 
-/*
 void func_global_asm_806D8B08(void) {
     f32 temp_f14;
     f32 temp_f0;
@@ -2058,7 +2053,7 @@ void func_global_asm_806D8B08(void) {
             }
             func_global_asm_806CC5DC();
             func_global_asm_80684D98(1);
-            break;
+            goto ihatethis;
         case 1:
             handleInputsForControlState(0x4F);
             func_global_asm_806CC638(0);
@@ -2075,7 +2070,7 @@ void func_global_asm_806D8B08(void) {
             if (gCurrentActorPointer->unkAC < (D_global_asm_807538C8[D_global_asm_807FD584] + gCurrentActorPointer->y_position)) {
                 gCurrentActorPointer->y_position = gCurrentActorPointer->unkAC - D_global_asm_807538C8[D_global_asm_807FD584];
             }
-            break;
+            goto ihatethis;
         default:
             handleInputsForControlState(0x54);
             func_global_asm_806CC638(D_global_asm_80753A5C[D_global_asm_807FD584]);
@@ -2091,7 +2086,7 @@ void func_global_asm_806D8B08(void) {
                 }
             }
             func_global_asm_806D0EBC(gCurrentActorPointer);
-            break;
+            goto ihatethis;
         case 3:
             handleInputsForControlState(0x50);
             func_global_asm_806CC638(0);
@@ -2122,15 +2117,17 @@ void func_global_asm_806D8B08(void) {
             func_global_asm_806CC638(0);
             break;
     }
+
     if ((gCurrentActorPointer->unkB8 == 0) || (extra_player_info_pointer->unk18 != 0)) {
         extra_player_info_pointer->unk50 = D_global_asm_80753A78[D_global_asm_807FD584];
         func_global_asm_80614D00(gCurrentActorPointer, 0.5f, extra_player_info_pointer->unk50);
         gCurrentActorPointer->control_state_progress = 2;
     }
     func_global_asm_806D0EBC(gCurrentActorPointer);
+
+    ihatethis:
     renderActor(gCurrentActorPointer, 0);
 }
-*/
 
 void func_global_asm_806D8FCC(void) {
     extra_player_info_pointer->unk24 = 0;
@@ -2214,20 +2211,13 @@ void func_global_asm_806D91A4(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// Jumptable, close, float
-// https://decomp.me/scratch/WkVsv
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/func_global_asm_806D9320.s")
-
 extern f32 D_global_asm_80753CD0[];
 
-/*
 void func_global_asm_806D9320(void) {
-    f32 temp_f0;
-    f32 dz;
-    f32 dy;
-    f32 d;
-    f32 temp_f2;
     f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 d;
     f32 var_f0;
     f32 var_f12;
     s32 var_a1;
@@ -2252,32 +2242,33 @@ void func_global_asm_806D9320(void) {
                 gCurrentActorPointer->unkB8 *= 0.25;
             }
             if (gCurrentActorPointer->unkB8 < var_a1) {
-                gCurrentActorPointer->unkB8 = 0.0f;
+                gCurrentActorPointer->unkB8 = 0;
             } else {
                 gCurrentActorPointer->unkB8 -= var_a1;
             }
             gCurrentActorPointer->z_rotation = (func_global_asm_80611BB4(gCurrentActorPointer->unkB8, gCurrentActorPointer->y_velocity) * 4096.0f) / MATH_2PI_F;
-            gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation = (func_global_asm_80665DE0(gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, extra_player_info_pointer->unkB0_f32, extra_player_info_pointer->unkB8) + 0x800) % 4095;
-            dz = extra_player_info_pointer->unkB8 - gPlayerPointer->z_position;
-            dy = (extra_player_info_pointer->unkB4 - gPlayerPointer->y_position) / (gPlayerPointer->animation_state->scale[1] * 0.16666666675);
-            dx = extra_player_info_pointer->unkB0_f32 - gPlayerPointer->x_position;
+            gCurrentActorPointer->y_rotation = (func_global_asm_80665DE0(gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, extra_player_info_pointer->unkB0_f32, extra_player_info_pointer->unkB8) + 0x800) % 4095;
+            gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
+            dy = (extra_player_info_pointer->unkB4 - gPlayerPointer->y_position);
+            dy /= (gPlayerPointer->animation_state->scale[1] * 0.16666666675);
+            var_f0 = extra_player_info_pointer->unkB8 - gPlayerPointer->z_position;
+            d = sqrtf(SQ(var_f0) + SQ(extra_player_info_pointer->unkB0_f32 - gPlayerPointer->x_position)) / (gPlayerPointer->animation_state->scale[1] * 0.16666666675);
             var_f12 = gPlayerPointer->unkB8;
-            d = sqrtf(SQ(dz) + SQ(dx)) / (gPlayerPointer->animation_state->scale[1] * 0.16666666675);
             if (var_f12 == 0.0) {
-                var_f12 = 1.0f;
+                var_f12 = 1;
             }
-            var_f0 = (d / var_f12) - 1.0f;
-            if (var_f0 < 1.0f) {
-                var_f0 = 1.0f;
+            var_f0 = (d / var_f12) - 1;
+            if (var_f0 < 1) {
+                var_f0 = 1;
             }
-            gPlayerPointer->y_velocity = ((0.0 - D_global_asm_80753CD0[D_global_asm_807FD584] * 0.5 * (var_f0 * var_f0)) - dy) / var_f0;
+            gPlayerPointer->y_velocity = (0.0 - ((((D_global_asm_80753CD0[D_global_asm_807FD584] / 2.0) * (var_f0 * var_f0))) - dy)) / var_f0;
             gPlayerPointer->y_acceleration = -0.001f;
-            if ((var_f0 < 2.0f) || (var_f12 < 2.0)) {
+            if ((var_f0 < 2) || (var_f12 < 2.0)) {
                 setYAccelerationFrom80753578();
                 gCurrentActorPointer->control_state_progress++;
             }
             if (gCurrentActorPointer->unkFC != 0) {
-                gCurrentActorPointer->unkB8 = 0.0f;
+                gCurrentActorPointer->unkB8 = 0;
                 setYAccelerationFrom80753578();
                 gCurrentActorPointer->control_state_progress++;
             }
@@ -2306,7 +2297,6 @@ void func_global_asm_806D9320(void) {
     func_global_asm_806CC948();
     renderActor(gCurrentActorPointer, 0);
 }
-*/
 
 void func_global_asm_806D97A4(void) {
     handleInputsForControlState(5);
@@ -3752,10 +3742,6 @@ void func_global_asm_806DDAB0(void) {
 }
 */
 
-// Jumptable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/func_global_asm_806DE264.s")
-
-/*
 void func_global_asm_806DE264(void) {
     f32 z;
     f32 y;
@@ -3784,7 +3770,8 @@ void func_global_asm_806DE264(void) {
                 case ACTOR_LANKY:
                     if (gCurrentActorPointer->animation_state->unk0->unk4 < 25.0f) {
                         getBonePosition(gCurrentActorPointer, 7, &x, &y, &z);
-                        gCurrentActorPointer->y_position = extra_player_info_pointer->unkF0_f32 - (y - gCurrentActorPointer->y_position);
+                        var_f2 = y - gCurrentActorPointer->y_position;
+                        gCurrentActorPointer->y_position = extra_player_info_pointer->unkF0_f32 - var_f2;
                     }
                     if (gCurrentActorPointer->animation_state->unk0->unk4 < 25.0f) {
                         gCurrentActorPointer->x_position = extra_player_info_pointer->unkE0;
@@ -3800,7 +3787,8 @@ void func_global_asm_806DE264(void) {
                 case ACTOR_TINY:
                     if (gCurrentActorPointer->animation_state->unk0->unk4 < 17.0f) {
                         getBonePosition(gCurrentActorPointer, 7, &x, &y, &z);
-                        gCurrentActorPointer->y_position = extra_player_info_pointer->unkF0_f32 - (y - gCurrentActorPointer->y_position);
+                        var_f2 = y - gCurrentActorPointer->y_position;
+                        gCurrentActorPointer->y_position = extra_player_info_pointer->unkF0_f32 - var_f2;
                     }
                     if (gCurrentActorPointer->animation_state->unk0->unk4 < 19.0f) {
                         gCurrentActorPointer->x_position = extra_player_info_pointer->unkE0;
@@ -3815,7 +3803,8 @@ void func_global_asm_806DE264(void) {
                     break;
                 case ACTOR_DK:
                     getBonePosition(gCurrentActorPointer, 7, &x, &y, &z);
-                    gCurrentActorPointer->y_position = extra_player_info_pointer->unkF0_f32 - (y - gCurrentActorPointer->y_position);
+                        var_f2 = y - gCurrentActorPointer->y_position;
+                        gCurrentActorPointer->y_position = extra_player_info_pointer->unkF0_f32 - var_f2;
                     if (gCurrentActorPointer->animation_state->unk0->unk4 > 16.0f) {
                         gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
                         gCurrentActorPointer->y_position = extra_player_info_pointer->unkF0_f32;
@@ -3829,7 +3818,8 @@ void func_global_asm_806DE264(void) {
                 case ACTOR_KRUSHA:
                     if (gCurrentActorPointer->animation_state->unk0->unk4 < 18.0f) {
                         getBonePosition(gCurrentActorPointer, 7, &x, &y, &z);
-                        gCurrentActorPointer->y_position = extra_player_info_pointer->unkF0_f32 - (y - gCurrentActorPointer->y_position);
+                        var_f2 = y - gCurrentActorPointer->y_position;
+                        gCurrentActorPointer->y_position = extra_player_info_pointer->unkF0_f32 - var_f2;
                         gCurrentActorPointer->x_position = extra_player_info_pointer->unkE0;
                         gCurrentActorPointer->z_position = extra_player_info_pointer->unkE4;
                     } else if (gCurrentActorPointer->animation_state->unk0->unk4 < 26.0f) {
@@ -3846,7 +3836,8 @@ void func_global_asm_806DE264(void) {
                     break;
                 default:
                     getBonePosition(gCurrentActorPointer, 7, &x, &y, &z);
-                    gCurrentActorPointer->y_position = extra_player_info_pointer->unkF0_f32 - (y - gCurrentActorPointer->y_position);
+                        var_f2 = y - gCurrentActorPointer->y_position;
+                        gCurrentActorPointer->y_position = extra_player_info_pointer->unkF0_f32 - var_f2;
                     if (gCurrentActorPointer->animation_state->unk0->unk4 > 14.0f) {
                         gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
                         gCurrentActorPointer->unkB8 = 10.0f;
@@ -3874,7 +3865,6 @@ void func_global_asm_806DE264(void) {
     renderActor(gCurrentActorPointer, 0);
     func_global_asm_80614A64(gCurrentActorPointer);
 }
-*/
 
 void func_global_asm_806DE930(void) {
     extra_player_info_pointer->unk4 = 0.0f;

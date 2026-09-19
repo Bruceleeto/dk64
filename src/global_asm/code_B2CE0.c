@@ -87,8 +87,6 @@ void func_global_asm_806AE394(f32 arg0, f32 arg1) {
 // https://decomp.me/scratch/zfcEP
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_B2CE0/func_global_asm_806AE588.s")
 
-void func_global_asm_8072C918(s16, s16, s16);
-
 void func_global_asm_8072A450(void);
 
 /*
@@ -629,10 +627,6 @@ s32 func_global_asm_806B0770(void) {
     return found;
 }
 
-// Jumptable, very close, needs actor->unk0 shape
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_B2CE0/func_global_asm_806B0848.s")
-
-/*
 void func_global_asm_806B0848(void) {
     s32 var_a1;
     Actor *var_s0;
@@ -649,18 +643,10 @@ void func_global_asm_806B0848(void) {
         gCurrentActorPointer->unk131 = MIN(255, (gCurrentActorPointer->animation_state->scale_y / 0.15) * 100.0);
         func_global_asm_8072B79C(0x35E, 0x35F, 0x360);
     }
-    if (D_global_asm_807FBB70.unk200 != 9) {
-        if (D_global_asm_807FBB70.unk15 != 0) {
-            goto block_10;
-        }
-        goto block_12;
-    }
-block_10:
-    if (gCurrentActorPointer->control_state != 0x37) {
+    if (((D_global_asm_807FBB70.unk200 == 9) || (D_global_asm_807FBB70.unk15 != 0)) && (gCurrentActorPointer->control_state != 0x37)) {
         func_global_asm_8072D714(D_global_asm_807FBB70.unk1FC, 0x367);
         gCurrentActorPointer->unk138 &= 0xFFFF7FFF;
     } else {
-block_12:
         if (D_global_asm_807FBB70.unk200 == 4) {
             func_global_asm_8072DEA8(0x365, 0x31, D_global_asm_807FBB70.unk1FC);
         } else if (D_global_asm_807FBB70.unk200 == 5) {
@@ -690,12 +676,7 @@ block_12:
             }
             break;
         case 0x31:
-            if (gCurrentActorPointer->unk0 == 0) {
-                // if (gCurrentActorPointer->unk0->unk24 == 0.0f) {
-                    // goto block_31;
-                // }
-            } else {
-block_31:
+            if ((gCurrentActorPointer->control_state_progress != 0) || (gCurrentActorPointer->animation_state->unk0->unk24 == 0.0f)){
                 func_global_asm_8072DE44(0x35F);
             }
             func_global_asm_8072AB74(0, 0.0f, 0.0f, 0x4200, 0.0f);
@@ -709,18 +690,10 @@ block_31:
                     gCurrentActorPointer->control_state_progress = 1;
                     break;
                 case 2:
-                    if (gCurrentActorPointer->animation_state->unk64 != 0x362) {
-                        gCurrentActorPointer->unk132 = 2;
-                    } else {
-                        gCurrentActorPointer->unk132 = 4;
-                    }
+                    gCurrentActorPointer->unk132 = (gCurrentActorPointer->animation_state->unk64 == 0x362) ? 4 : 2;
                     break;
                 case 3:
-                    if (gCurrentActorPointer->animation_state->unk64 != 0x362) {
-                        gCurrentActorPointer->unk132 = 1;
-                    } else {
-                        gCurrentActorPointer->unk132 = 8;
-                    }
+                    gCurrentActorPointer->unk132 = (gCurrentActorPointer->animation_state->unk64 == 0x362) ? 8 : 1;
                     break;
                 case 4:
                     gCurrentActorPointer->unk132 = 1;
@@ -812,4 +785,3 @@ block_31:
     }
     renderActor(gCurrentActorPointer, 0);
 }
-*/

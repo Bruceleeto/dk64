@@ -1376,7 +1376,7 @@ void func_global_asm_8065EFF0(void);
 void func_global_asm_8065F134(s32 arg0, u8 arg1);
 
 // global_asm/code_63EC0.c
-// TODO: func_global_asm_8065F1C0 has no documented signature
+void func_global_asm_8065F1C0(MapGeometryHeader *arg0);
 void func_global_asm_8065F49C(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
 void func_global_asm_8065F4F4(GlobalASMStruct58 *arg0);
 u8 func_global_asm_8065F5F0(GlobalASMStruct58 *arg0);
@@ -1386,12 +1386,12 @@ void func_global_asm_8065F964(GlobalASMStruct58 *arg0, f32 arg1, f32 arg2, f32 a
 // TODO: func_global_asm_8065FB04 has no documented signature but has been matched
 // TODO: func_global_asm_8065FB64 has no documented signature
 // TODO: func_global_asm_8065FD88 has no documented signature
-// TODO: func_global_asm_8065FEB8 has no documented signature but has been matched
-// TODO: func_global_asm_80660070 has no documented signature
-// TODO: func_global_asm_80660520 has no documented signature
+Gfx *func_global_asm_8065FEB8(Gfx *dl, GlobalASMStruct58 *arg1);
+void func_global_asm_80666AF8(s32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, u8 arg6);
+void func_global_asm_80660520(GlobalASMStruct58_unk1C * arg0, GlobalASMStruct58 *arg1);
 // TODO: func_global_asm_80660830 has no documented signature
 // TODO: func_global_asm_806608FC has no documented signature
-// TODO: func_global_asm_80660D38 has no documented signature
+void func_global_asm_80660D38(GlobalASMStruct58_unk1C * arg0, GlobalASMStruct58 *arg1);
 s32 func_global_asm_8066104C(s32 arg0);
 // TODO: func_global_asm_80661054 has no documented signature
 void func_global_asm_80661264(s32 arg0, u8 arg1);
@@ -1598,7 +1598,7 @@ void func_global_asm_8066E5F8(Actor *arg0, s32 arg1, u8 arg2);
 void func_global_asm_8066E62C(Actor *arg0, s32 arg1, u8 arg2);
 void func_global_asm_8066E664(Actor *arg0, s32 arg1, u8 arg2);
 void func_global_asm_8066E6C8(Actor *arg0, s32 arg1, u8 arg2);
-void func_global_asm_8066E72C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6, void *arg7, s32 arg8);
+LedgeInfo *func_global_asm_8066E72C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6, void *arg7, s32 arg8);
 void func_global_asm_8066E854(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4);
 void func_global_asm_8066E8E4(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5);
 void func_global_asm_8066E990(Actor *arg0);
@@ -1776,7 +1776,7 @@ void func_global_asm_8067880C(void);
 void func_global_asm_80678814(void);
 void func_global_asm_8067881C(void);
 // TODO: func_global_asm_80678824 has no documented signature
-// TODO: func_global_asm_8067889C has no documented signature
+void func_global_asm_8067889C(u8 arg0);
 // TODO: func_global_asm_806789E4 has no documented signature
 void func_global_asm_80678B04(void);
 void func_global_asm_80678BBC(Actor *arg0);
@@ -2147,7 +2147,7 @@ void func_global_asm_80699914(void);
 // TODO: func_global_asm_8069A7C8 has no documented signature
 // TODO: func_global_asm_8069AB74 has no documented signature
 void func_global_asm_8069AFF0(void);
-// TODO: func_global_asm_8069B010 has no documented signature
+void func_global_asm_8069B010(void);
 void func_global_asm_8069B3FC(void);
 s32 func_global_asm_8069B85C(void);
 // TODO: func_global_asm_8069B908 has no documented signature
@@ -2185,7 +2185,7 @@ s32 func_global_asm_8069EF50(s16 arg0, s16 arg1, s16 arg2, s16 arg3, f32 arg4);
 void func_global_asm_8069F020(void);
 void func_global_asm_8069F904(Gfx *dl, Actor *arg1);
 Gfx *func_global_asm_8069FA40(Gfx *dl, Actor *arg1);
-// TODO: func_global_asm_8069FDA0 has no documented signature
+void func_global_asm_8069FDA0(void);
 void func_global_asm_806A018C(void);
 void func_global_asm_806A02F0(void);
 void func_global_asm_806A0310(void);
@@ -2213,7 +2213,7 @@ void func_global_asm_806A2328(void);
 void func_global_asm_806A285C(void);
 
 // global_asm/code_A7710.c
-// TODO: func_global_asm_806A2A10 has no documented signature
+void func_global_asm_806A2A10(s16 arg0, s16 arg1, u8 arg2);
 void func_global_asm_806A2B08(Actor *arg0);
 void func_global_asm_806A2B20(Actor *arg0);
 // TODO: func_global_asm_806A2B38 has no documented signature
@@ -2320,7 +2320,7 @@ void func_global_asm_806AFA60(u8 arg0);
 void func_global_asm_806B02EC(void);
 void func_global_asm_806B0354(void);
 s32 func_global_asm_806B0770(void);
-// TODO: func_global_asm_806B0848 has no documented signature
+void func_global_asm_806B0848(void);
 
 // global_asm/code_B5EC0.c
 void func_global_asm_806B11C0(u8 arg0);
@@ -2384,8 +2384,8 @@ void func_global_asm_806B7660(void);
 void func_global_asm_806B76B0(Gfx *dl, Actor *arg1);
 Gfx *func_global_asm_806B7830(Gfx *dl, Actor *arg1);
 void func_global_asm_806B7BB8(s32 arg0);
-// TODO: func_global_asm_806B7C74 has no documented signature but has been matched
-// TODO: func_global_asm_806B7EA0 has no documented signature
+void func_global_asm_806B7C74(GlobalASMStruct90 *arg0, f32 arg1, f32 arg2);
+void func_global_asm_806B7EA0(void);
 void func_global_asm_806B83E4(void);
 void func_global_asm_806B86AC(void);
 void func_global_asm_806B8878(void);
@@ -3728,7 +3728,7 @@ void func_global_asm_8072B79C(s16 arg0, s16 arg1, s16 arg2);
 void func_global_asm_8072B7CC(s32 arg0);
 u8 func_global_asm_8072C670(u8 arg0, s8 *arg1);
 void func_global_asm_8072C870(u8 arg0, u8 arg1, s32 arg2);
-// TODO: func_global_asm_8072C918 has no documented signature
+void func_global_asm_8072C918(s32, s16, s16);
 void func_global_asm_8072CFE8(s16 *arg0, s16 *arg1, s16 *arg2);
 void func_global_asm_8072D08C(void);
 u8 func_global_asm_8072D13C(u8 arg0, s32 arg1);
@@ -4072,10 +4072,10 @@ void func_menu_800241E8(void);
 // TODO: func_menu_80024224 has no documented signature but has been matched
 // TODO: func_menu_80024418 has no documented signature but has been matched
 Gfx *func_menu_800244EC(Gfx *dl, Actor *arg1);
-// TODO: func_menu_80024788 has no documented signature
+void func_menu_80024788(SnideAaD180 *arg0);
 // TODO: func_menu_80024BFC has no documented signature but has been matched
 void func_menu_80024CB0(void);
-// TODO: func_menu_80024EF0 has no documented signature
+void func_menu_80024EF0(void);
 // TODO: func_menu_800252AC has no documented signature
 void func_menu_80025AE0(void);
 
@@ -4098,7 +4098,7 @@ Gfx *func_menu_80025B64(Gfx *dl, Actor *arg1);
 // TODO: func_menu_80026B28 has no documented signature
 // TODO: func_menu_80026DAC has no documented signature
 // TODO: func_menu_80027028 has no documented signature but has been matched
-// TODO: func_menu_800270E0 has no documented signature
+void func_menu_800270E0(void);
 s32 func_menu_800275EC(s32 arg0);
 void func_menu_800275FC(void);
 void func_menu_80027738(void);
@@ -4176,7 +4176,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3);
 // TODO: func_menu_80031980 has no documented signature
 void func_menu_80031A5C(void);
 void func_menu_80031B08(void);
-// TODO: func_menu_80032024 has no documented signature
+void func_menu_80032024(void);
 s32 func_menu_800322D0(s32 fileIndex);
 s32 func_menu_80032304(void);
 void func_menu_800324CC(void);
@@ -4351,9 +4351,9 @@ void func_race_800292D0(Actor *arg0);
 void sealRaceSetup(void);
 void func_race_800294A8(void);
 f32 func_race_8002978C(void);
-void func_race_80029F88(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+void func_race_80029F88(Actor *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4);
 // TODO: func_race_8002A080 has no documented signature but has been matched
-// TODO: func_race_8002A0AC has no documented signature
+void func_race_8002A0AC(void);
 
 // race/code_6650.c
 void initializeCastleCarRace(Actor *arg0);
@@ -4453,9 +4453,9 @@ void func_critter_800258B0(f32 arg0[4][4], s16 arg1, s16 arg2, s16 arg3, f32 arg
 // TODO: func_critter_80025AD0 has no documented signature but has been matched
 // TODO: func_critter_80025D1C has no documented signature but has been matched
 // TODO: func_critter_80025DB8 has no documented signature but has been matched
-// TODO: func_critter_80025F3C has no documented signature but has been matched
+void func_critter_80025F3C(CritterStruct6 *arg0, CritterStruct6 *arg1, s32 arg2, u8 arg3);
 // TODO: func_critter_80025F8C has no documented signature but has been matched
-// TODO: func_critter_8002601C has no documented signature
+void func_critter_8002601C(Critter *arg0);
 // TODO: func_critter_80026298 has no documented signature but has been matched
 // TODO: func_critter_800262C0 has no documented signature but has been matched
 // TODO: func_critter_80026338 has no documented signature but has been matched
@@ -4471,8 +4471,8 @@ void func_critter_800258B0(f32 arg0[4][4], s16 arg1, s16 arg2, s16 arg3, f32 arg
 // TODO: func_critter_80026E0C has no documented signature but has been matched
 void func_critter_80026FD0(void *arg0);
 Gfx *func_critter_80027034(Gfx *dl);
-// TODO: func_critter_8002708C has no documented signature but has been matched
-// TODO: func_critter_80027118 has no documented signature
+void func_critter_8002708C(CritterController *arg0);
+void func_critter_80027118(CritterController *arg0);
 
 // critter/code_3340.c
 void func_critter_80027340(s32 arg0);

@@ -10,13 +10,6 @@ typedef struct {
     f32 unk4;
 } A178_806B76B0;
 
-typedef struct GlobalASMStruct90 {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-} GlobalASMStruct90;
-
 extern s16 D_global_asm_80744490;
 extern s16 D_global_asm_80744494;
 
@@ -100,6 +93,8 @@ void func_global_asm_806B7C74(GlobalASMStruct90 *arg0, f32 arg1, f32 arg2) {
     }
 }
 
+extern s32 D_global_asm_807FBB68;
+
 typedef struct {
     s32 unk0;
     s32 unk4;
@@ -111,9 +106,6 @@ typedef struct {
     s16 unk16;
     f32 unk18;
 } Actor178_806B7EA0;
-extern s32 D_global_asm_807FBB68;
-void func_global_asm_806A2A10(s16 arg0, s16 arg1, u8 arg2);
-void func_global_asm_806B7C74(GlobalASMStruct90 *arg0, f32 arg1, f32 arg2);
 
 void func_global_asm_806B7EA0(void) {
     Actor178_806B7EA0 *a178;
@@ -134,9 +126,7 @@ void func_global_asm_806B7EA0(void) {
         if (!func_global_asm_8061CB50()) {
             D_global_asm_807FDC90->unk2E--;
         }
-        if (D_global_asm_807FDC90->unk2E != 0) {
-            return;
-        }
+        if (D_global_asm_807FDC90->unk2E != 0) return;
         gCurrentActorPointer->control_state = 0x23;
         gCurrentActorPointer->control_state_progress = 0;
         playSound(0x1A2, 0x7FFF, 63.0f, 1.0f, 0, 0);

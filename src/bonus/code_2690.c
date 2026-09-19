@@ -524,8 +524,6 @@ typedef struct {
     f32 unk2C;
 } A178_800277F8;
 
-void func_global_asm_806A2A10(s16 arg0, s16 arg1, u8 arg2);
-
 /*
 void func_bonus_800277F8(void) {
     AAD_bonus_800277F8 *aaD;

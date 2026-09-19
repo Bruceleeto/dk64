@@ -1,8 +1,5 @@
 #include "common.h"
 
-// Not 100% on these signatures
-void func_global_asm_8072C918(s16, s16, s16);
-
 void func_global_asm_806AD260(s16 arg0, u8 arg1, s32 arg2) {
     if (arg0 != 0) {
         if (D_global_asm_807FBB70.unk200 == 9 || D_global_asm_807FBB70.unk15 != 0) {

@@ -37,7 +37,118 @@ typedef struct OverlayInfoStruct {
     void *rdram_data_end;
 } OverlayInfoStruct;
 
-typedef struct Critter Critter;
+typedef struct CritterStruct6 {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+} CritterStruct6;
+
+typedef struct {
+    u8 pad0[0x2C];
+} CritterStruct0;
+
+typedef struct {
+    u8 pad0[0x4];
+    CritterStruct0 *unk4;
+} CritterStruct1;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+} CritterStruct7;
+
+typedef struct CritterStruct5Sub8 {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s32 unkC;
+    s32 unk10;
+} CritterStruct5Sub8;
+
+typedef struct CritterStruct5 {
+    s16 x_position; // 0x00
+    s16 y_position; // 0x02
+    s16 z_position; // 0x04
+    s16 unk6;
+    CritterStruct5Sub8 unk8;
+    u8 unk1C;
+    u8 pad1D[0x20 - 0x1D];
+    f32 unk20;
+    u8 unk24;
+    u8 unk25;
+    u8 unk26[0x2C - 0x26];
+} CritterStruct5;
+
+typedef struct Critter {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 unk6[2];
+    f32 x_pos; // 0x8
+    f32 y_pos; // 0xC
+    f32 z_pos; // 0x10
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    f32 unk28;
+    u8 unk2C[0x30-0x2C];
+    f32 unk30;
+    f32 unk34; // Used
+    f32 unk38; // Used
+    f32 unk3C; // Used
+    u8 unk40; // Used
+    u8 unk41;
+    s16 unk42;
+    s16 unk44;
+    u8 unk46[0x48-0x46];
+    f32 unk48;
+    f32 unk4C;
+    u8 unk50[0x54-0x50];
+    CritterStruct5 *unk54;
+    CritterStruct5 *unk58;
+    u8 unk5C[0x1E0-0x5C];
+    u8 unk1E0;
+    u8 unk1E1;
+    u8 unk1E2;
+    u8 unk1E3;
+    s16 unk1E4[2];
+    void *unk1E8[2];
+} Critter;
+
+typedef struct CritterControllerSub4 {
+    u8 unk0;
+    u8 pad1[0xC - 0x1];
+} CritterControllerSub4;
+
+typedef struct CritterController {
+    u8 critter_count;
+    u8 unk1;
+    u8 unk2; // Also a count?
+    u8 unk3;
+    CritterControllerSub4 *unk4;
+    Critter *critter;
+} CritterController;
 
 typedef struct {
     u8 unk0;
@@ -148,6 +259,15 @@ struct HeapHeader {
     u8 unkB; // Used
     s32 unkC;
 };
+
+typedef struct HeapArenaMeta {
+    void *  index;
+    void *  start;
+    void *  tail;
+    s32     bin_size;
+    s16     chunk_size;
+    u8      pad12[2];
+} HeapArenaMeta;
 
 typedef struct character_progress {
     u8 moves; // at 0x00
@@ -1360,7 +1480,9 @@ typedef struct {
     s16 unk1C;
     u8 pad1E[2];
     u8 unk20;
-    u8 unk21[0x38 - 0x21];
+    u8 unk21[0x24 - 0x21];
+    f32 unk24;
+    u8 unk28[0x38 - 0x28];
     f32 unk38;
 } Actor_unk0;
 
@@ -3975,5 +4097,93 @@ typedef struct {
     s32 unkC;
 } Struct8070DDDC;
 
+typedef struct {
+    s16 unk00;
+    s16 unk02;
+    s16 unk04;
+    s16 unk06;
+    s16 unk08;
+    s16 unk0A;
+    u8  unk0C;
+    u8  unk0D;
+    u8  unk0E;
+    u8  unk0F;
+} GlobalASMStruct58_unk1C; // size = 0x10
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    s32 unk14;
+    s32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    f32 unk28;
+    s32 unk2C;
+    s32 unk30;
+    f32 unk34;
+    f32 unk38;
+    f32 unk3C;
+    f32 unk40;
+    s16 unk44;
+    s16 unk46; // Used
+    s16 unk48;
+    s16 unk4A;
+    s16 unk4C;
+    s16 unk4E; // Used
+    s16 unk50[2]; // TODO: How many?
+    u8  unk54[0x60 - 0x54];
+    u8  unk60;
+    u8  unk61; // Used
+    u8  unk62; // Used
+    u8  unk63; // Used
+    u8  unk64;
+    u8  unk65;
+    u8  unk66;
+    u8  unk67;
+    u8  unk68;
+    u8  unk69[0x6C - 0x69];
+} GlobalASMStruct58_unk0; // size = 0x6C
+
+struct global_asm_struct_58 {
+    GlobalASMStruct58_unk0 *unk0; // used, at least 0x65 big (func_global_asm_80661264, func_global_asm_8065F5F0), not sure what datatype though
+    f32 unk4; // used
+    f32 unk8; // used
+    f32 unkC; // used
+    f32 unk10; // used
+    f32 unk14; // used
+    f32 unk18; // used
+    GlobalASMStruct58_unk1C *unk1C[2]; // TODO: How many?
+    Gfx *unk24[2];
+    s16 unk2C;
+    s16 unk2E;
+    s32 unk30;
+    s32 unk34;
+    s32 unk38;
+    s32 unk3C;
+    s16 unk40;
+    s16 unk42;
+    s16 unk44;
+    s16 unk46;
+    s16 unk48;
+    s8 unk4A; // used
+    s8 unk4B; // used
+    u8 unk4C; // used
+    s8 unk4D;
+    s16 unk4E;
+    struct global_asm_struct_58 *next; // used
+}; // size = 0x54
+
+typedef struct global_asm_struct_58 GlobalASMStruct58;
+
+typedef struct GlobalASMStruct90 {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+} GlobalASMStruct90;
 
 #endif

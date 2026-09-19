@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="199" height="20">
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="20">
     <linearGradient id="b" x2="0" y2="100%">
         <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
         <stop offset="1" stop-opacity=".1"/>
     </linearGradient>
     <mask id="anybadge_1">
-        <rect width="199" height="20" rx="3" fill="#fff"/>
+        <rect width="168" height="20" rx="3" fill="#fff"/>
     </mask>
     <g mask="url(#anybadge_1)">
         <path fill="#555" d="M0 0h50v20H0z"/>
-        <path fill="#14c000" d="M50 0h149v20H50z"/>
-        <path fill="url(#b)" d="M0 0h199v20H0z"/>
+        <path fill="#00c000" d="M50 0h118v20H50z"/>
+        <path fill="url(#b)" d="M0 0h168v20H0z"/>
     </g>
     <g fill="#fff" text-anchor="middle" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11">
         <text x="26.0" y="15" fill="#010101" fill-opacity=".3">critter</text>
         <text x="25.0" y="14">critter</text>
     </g>
     <g fill="#fff" text-anchor="middle" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11">
-        <text x="125.5" y="15" fill="#010101" fill-opacity=".3">94.7228% | 53/55 funcs</text>
-        <text x="124.5" y="14">94.7228% | 53/55 funcs</text>
+        <text x="110.0" y="15" fill="#010101" fill-opacity=".3">101% 🍌 | 55 funcs</text>
+        <text x="109.0" y="14">101% 🍌 | 55 funcs</text>
     </g>
 </svg>

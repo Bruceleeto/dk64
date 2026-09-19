@@ -4,7 +4,6 @@
 // Jumptable, doable, switch case is not detected by mips2c
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_BA790/func_global_asm_806B5A90.s")
 
-void func_global_asm_8072C918(s32, s16, s32);
 extern s16 D_global_asm_80770710[];
 extern s16 D_global_asm_80770628[];
 extern u8 D_global_asm_807FBB85;

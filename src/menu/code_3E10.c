@@ -3192,11 +3192,6 @@ void func_menu_80031B08(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// TODO: float & stack nonsense, close
-// https://decomp.me/scratch/Rb4u3
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_80032024.s")
-
-/*
 void func_menu_80032024(void) {
     MenuAdditionalActorData *MaaD;
     f32 sp70;
@@ -3209,10 +3204,9 @@ void func_menu_80032024(void) {
     f32 sp54;
     f32 sp50;
     f32 newX;
+    f32 newY;
     f32 newZ;
-    s32 pad3;
-    s32 pad2;
-    s32 pad;
+    f32 pad[2];
 
     MaaD = gCurrentActorPointer->MaaD;
     if (gPlayerPointer->control_state_progress < 6) {
@@ -3226,17 +3220,19 @@ void func_menu_80032024(void) {
         } else if (D_menu_80033738 == 0x15) {
             getBonePosition(gPlayerPointer, 2, &sp6C, &sp64, &sp5C);
             getBonePosition(gPlayerPointer, 3, &sp70, &sp68, &sp60);
-            newX = (sp70 + sp6C);
-            newZ = (sp60 + sp5C);
-            gCurrentActorPointer->x_position = newX * 0.5f;
-            gCurrentActorPointer->y_position = sp64;
-            gCurrentActorPointer->z_position = newZ * 0.5f;
+            newX = (sp70 + sp6C) / 2.0f;
+            newY = sp64;
+            if (!newZ) {}
+            newZ = (sp60 + sp5C) / 2.0f;
+            gCurrentActorPointer->x_position = newX;
+            gCurrentActorPointer->y_position = newY;
+            gCurrentActorPointer->z_position = newZ;
             MaaD->unk0 = gCurrentActorPointer->x_position;
             MaaD->unk4 = gCurrentActorPointer->y_position;
             MaaD->unk8 = gCurrentActorPointer->z_position;
-            gCurrentActorPointer->y_rotation = 0;
+            gCurrentActorPointer->y_rotation = 0.0f;
             gCurrentActorPointer->z_rotation = 0x400;
-            func_global_asm_80626F8C(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, &sp54, &sp50, 0, 1.0f, 0);
+            func_global_asm_80626F8C(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, &sp54, &sp50, 0.0f, 1.0f, 0.0f);
             sp50 -= 120.0f;
             if (sp50 < -35.0f && sp50 > -75.0f) {
                 D_menu_8003378C[0] = sp50;
@@ -3255,7 +3251,6 @@ void func_menu_80032024(void) {
         gCurrentActorPointer->object_properties_bitfield |= 4;
     }
 }
-*/
 
 s32 func_menu_800322D0(s32 fileIndex) {
     return !func_global_asm_8060C6B8(0xD, 0, 0, fileIndex);

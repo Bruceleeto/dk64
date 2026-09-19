@@ -326,7 +326,7 @@ Gfx *func_menu_80025B64(Gfx *dl, Actor *arg1) {
         gSPDisplayList(dl++, &D_1000118);
         gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
         gDPPipeSync(dl++);
-        gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM)
+        gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
         switch (a178->unkE) {
             case 1:
                 arg1->unk15F = 0;
@@ -891,10 +891,6 @@ void func_menu_80027028(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
     }
 }
 
-// Jumptable, very close, stack, regalloc
-// https://decomp.me/scratch/BWUlC
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_800270E0.s")
-
 typedef struct {
     s32 unk0;
     s16 unk4; // Used
@@ -909,18 +905,18 @@ typedef struct {
     s8 unk11; // Used
 } A178_800270E0;
 
-/*
 void func_menu_800270E0(void) {
-    s32 cutsceneIndex;
-    s32 count;
-    A178_800270E0 *a178;
     s32 i;
+    s32 count;
+    s32 cutsceneIndex;
+    A178_800270E0 *a178;
+    s32 pad;
     CharacterProgress *characterProgress;
     s32 sp1C;
-    s32 var_a3;
 
     initializeCharacterSpawnerActor();
     if (current_map == MAP_CRANKYS_LAB) {
+        s32 var_a3;
         a178 = gCurrentActorPointer->unk178;
         characterProgress = &D_global_asm_807FC950->character_progress[current_character_index[0]];
         if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
@@ -944,32 +940,31 @@ void func_menu_800270E0(void) {
             }
             func_menu_80027028(a178, characterProgress, sp1C);
         } else {
+            sp1C = 1;
             if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
                 a178->unkC = 7;
                 if (!isFlagSet(PERMFLAG_PROGRESS_TRAINING_SPAWNED, FLAG_TYPE_PERMANENT)) {
                     playActorAnimation(gCurrentActorPointer, 0x26E);
-                    playCutscene(NULL, 5, 1);
+                    playCutscene(NULL, 5, sp1C);
                     gCurrentActorPointer->control_state = 0;
                     setFlag(TEMPFLAG_TRAINING_SPAWN_PENDING, TRUE, FLAG_TYPE_TEMPORARY);
                 } else {
                     count = 0;
-                    for (i = 0; i != 4; i++) {
-                        count += isFlagSet(i + PERMFLAG_ITEM_MOVE_DIVING, FLAG_TYPE_PERMANENT) != 0;
-                    }
+                    for (i = 0; i < 4; i++) count += isFlagSet(i + PERMFLAG_ITEM_MOVE_DIVING, FLAG_TYPE_PERMANENT) != 0;
                     if (count != 4) {
                         cutsceneIndex = 0;
                         gCurrentActorPointer->control_state = 3;
                     } else {
                         cutsceneIndex = 6;
                         gCurrentActorPointer->control_state = 4;
-                        a178->unkB = 1;
+                        a178->unkB = sp1C;
                         a178->unk4 = 0;
-                        a178->unk11 = 1;
+                        a178->unk11 = sp1C;
                         func_menu_80025E04(a178, characterProgress);
                         setFlag(PERMFLAG_PROGRESS_GIVEN_FIRST_SLAM, TRUE, FLAG_TYPE_PERMANENT);
                     }
                     func_global_asm_806F397C(gPlayerPointer, gCurrentActorPointer, 0, 0x1B);
-                    playCutscene(NULL, cutsceneIndex, 1);
+                    playCutscene(NULL, cutsceneIndex, sp1C);
                     func_global_asm_80629174();
                     playActorAnimation(gCurrentActorPointer, 0x26E);
                 }
@@ -978,14 +973,14 @@ void func_menu_800270E0(void) {
                 case 0:
                     if (func_global_asm_80629148()) {
                         loadText(gCurrentActorPointer, 8, 0x1C);
-                        gCurrentActorPointer->control_state = 1;
+                        gCurrentActorPointer->control_state = sp1C;
                     }
                     break;
                 case 1:
                     if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
                         func_global_asm_806CFF9C(gPlayerPointer);
                         func_global_asm_80629174();
-                        playCutscene(NULL, 1, 1);
+                        playCutscene(NULL, sp1C, sp1C);
                         func_global_asm_805FF898();
                         gCurrentActorPointer->control_state = 2;
                     }
@@ -993,7 +988,7 @@ void func_menu_800270E0(void) {
                 case 3:
                     if (func_global_asm_80629148()) {
                         loadText(gCurrentActorPointer, 8, 0x1D);
-                        gCurrentActorPointer->control_state = 1;
+                        gCurrentActorPointer->control_state = sp1C;
                     }
                     break;
                 case 4:
@@ -1015,7 +1010,7 @@ void func_menu_800270E0(void) {
                         character_change_array->playerPointer->object_properties_bitfield |= 0x40000000;
                         gCurrentActorPointer->control_state = 7;
                         func_global_asm_80629174();
-                        playCutscene(character_change_array->playerPointer, 2, 1);
+                        playCutscene(character_change_array->playerPointer, 2, sp1C);
                     }
                     break;
                 case 7:
@@ -1023,7 +1018,7 @@ void func_menu_800270E0(void) {
                         global_properties_bitfield |= 0x10030;
                         D_global_asm_80750AC8 = 0xF;
                         loadText(gCurrentActorPointer, 8, 0x1F);
-                        gCurrentActorPointer->control_state = 1;
+                        gCurrentActorPointer->control_state = sp1C;
                     }
                     break;
             }
@@ -1035,7 +1030,6 @@ void func_menu_800270E0(void) {
     }
     renderActor(gCurrentActorPointer, 0);
 }
-*/
 
 s32 func_menu_800275EC(s32 arg0) {
     return arg0 + 0x21F44F;

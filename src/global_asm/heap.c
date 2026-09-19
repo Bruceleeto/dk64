@@ -90,16 +90,40 @@ void func_global_asm_80610B84(s32 arg0, s32 arg1, u32 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610BD8.s")
+extern HeapArenaMeta D_global_asm_807F0988[];
+extern s32 D_global_asm_807F0A28;
 
-typedef struct HeapArenaMeta {
-    void *  index;
-    void *  start;
-    void *  tail;
-    s32     bin_size;
-    s16     chunk_size;
-    u8      pad12[2];
-} HeapArenaMeta;
+#ifdef NONMATCHING
+void func_global_asm_80610BD8(void *arg0, HeapHeader *arg1, s32 arg2) {
+    HeapArenaMeta *temp_a3;
+    HeapHeader *temp_t0;
+    s32 i;
+
+    temp_a3 = &D_global_asm_807F0988[D_global_asm_807F0A28];
+    temp_a3->index = arg0;
+    temp_a3->start = arg1;
+    temp_a3->tail = arg1;
+    temp_a3->bin_size = arg2;
+    temp_a3->chunk_size = 0;
+    arg1->size = 0;
+    arg1->prev = 0;
+    arg1->unk8 = 0;
+    arg1->unkC = 0;
+    arg1->size = arg2 - 0x20;
+
+    for (i = 0; i < 1; i++) {
+        arg1[arg2].prev = NULL;
+        arg1[arg2].prev = arg1;
+        arg1[arg2].size = 0;
+        arg1[arg2].unk8 = 0;
+        arg1[arg2].unkB = 2;
+        arg1[arg2].unkC = 0;
+    }
+    D_global_asm_807F0A28 += 1;
+}
+#else
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610BD8.s")
+#endif
 
 typedef struct Struct80610BD8_arg1 {
     s32 unk0;
@@ -115,9 +139,6 @@ typedef struct Struct80610BD8_arg1 {
     };
     s32 unkC;
 } Struct80610BD8_arg1;
-
-extern HeapArenaMeta D_global_asm_807F0988[];
-extern s32 D_global_asm_807F0A28;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610C74.s")
 

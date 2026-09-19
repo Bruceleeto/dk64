@@ -526,7 +526,6 @@ void func_global_asm_8069FDA0(void) {
     f32 temp_f12;
     s16 sp22;
     f64 temp_f2;
-    s32 temp_v1;
 
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->unkEE = gCurrentActorPointer->unk160;
@@ -565,13 +564,11 @@ void func_global_asm_8069FDA0(void) {
             gLastSpawnedActor->x_position = 500.0f;
         }
     } else {
-        temp_v1 = gCurrentActorPointer->unk15F & 0x3F;
-        if ((gCurrentActorPointer->unk15F & 0xC0) && (temp_v1 != 0)) {
-            sp22 = 0x3FC - temp_v1;
-            temp_v1 = 0x3F;
+        if ((gCurrentActorPointer->unk15F & 0xC0) && ((gCurrentActorPointer->unk15F & 0x3F) != 0)) {
+            sp22 = 0x3FC - (gCurrentActorPointer->unk15F & 0x3F);
             spawnActor(ACTOR_BOSS_KROOL_OVERLAY, 0);
             gLastSpawnedActor->unk160 = gCurrentActorPointer->unkEE;
-            gLastSpawnedActor->unk15F = ((gCurrentActorPointer->unk15F & 0xC0) + (gCurrentActorPointer->unk15F & temp_v1)) - 1;
+            gLastSpawnedActor->unk15F = ((gCurrentActorPointer->unk15F & 0xC0) + (gCurrentActorPointer->unk15F & 0x3F)) - 1;
             if (gCurrentActorPointer->unk15F & 0x80) {
                 sp22 += 2;
             }

@@ -4,7 +4,6 @@ extern u8 D_global_asm_807FBD70;
 extern u8 D_global_asm_80750628[];
 
 void func_global_asm_8072A450(void);
-void func_global_asm_8072C918(s16, s16, s16);
 extern s16 D_global_asm_80770628[];
 extern f32 D_global_asm_80770B68[];
 extern f32 D_global_asm_80770BC0[];

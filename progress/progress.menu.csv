@@ -14,7 +14,7 @@ us,.menu,func_menu_80026250,64,yes
 us,.menu,func_menu_8002CFA4,1404,yes
 us,.menu,func_menu_8002A468,464,yes
 us,.menu,func_menu_800261C0,144,yes
-us,.menu,func_menu_800270E0,1292,no
+us,.menu,func_menu_800270E0,1292,yes
 us,.menu,func_menu_80029D30,456,yes
 us,.menu,func_menu_8002907C,152,yes
 us,.menu,func_menu_80024BFC,180,yes
@@ -45,7 +45,7 @@ us,.menu,func_menu_800297A8,16,yes
 us,.menu,func_menu_8002C0C8,1212,yes
 us,.menu,func_menu_8002FEBC,916,yes
 us,.menu,func_menu_8002E420,1176,yes
-us,.menu,func_menu_80024788,1140,no
+us,.menu,func_menu_80024788,1140,yes
 us,.menu,func_menu_800252AC,2100,no
 us,.menu,func_menu_80027738,208,yes
 us,.menu,func_menu_80024154,148,yes
@@ -67,7 +67,7 @@ us,.menu,func_menu_80030258,232,yes
 us,.menu,func_menu_8002A36C,252,yes
 us,.menu,func_menu_80027988,1124,no
 us,.menu,func_menu_8002E8B8,1072,yes
-us,.menu,func_menu_80032024,684,no
+us,.menu,func_menu_80032024,684,yes
 us,.menu,func_menu_80024CB0,576,yes
 us,.menu,func_menu_80029114,184,yes
 us,.menu,func_menu_80025AE0,8,yes
@@ -97,7 +97,7 @@ us,.menu,func_menu_8002A088,740,no
 us,.menu,func_menu_8002B708,2496,yes
 us,.menu,func_menu_80025E04,432,yes
 us,.menu,func_menu_800324CC,124,yes
-us,.menu,func_menu_80024EF0,956,no
+us,.menu,func_menu_80024EF0,956,yes
 us,.menu,func_menu_80032550,252,yes
 us,.menu,func_menu_8002AB28,88,yes
 us,.menu,func_menu_8002F980,520,no
