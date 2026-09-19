@@ -3242,7 +3242,7 @@ us,asm,printText,252,yes
 us,asm,func_global_asm_8060E8CC,32,yes
 us,asm,func_global_asm_806F22A8,1196,no
 us,asm,func_global_asm_806C7200,8,yes
-us,asm,func_global_asm_80613358,112,no
+us,asm,func_global_asm_80613358,112,yes
 us,asm,func_global_asm_8064431C,200,yes
 us,asm,func_global_asm_806595B0,60,yes
 us,asm,func_global_asm_80697CEC,1072,yes
