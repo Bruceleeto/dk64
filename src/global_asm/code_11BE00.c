@@ -92,9 +92,6 @@ void func_global_asm_8071720C(Struct80717D84 *arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_11BE00/func_global_asm_80717404.s")
-
-/*
 void func_global_asm_80717404(otherSpriteControl *arg0, s8 *arg1) {
     s32 pad;
     f64 sp28;
@@ -107,7 +104,7 @@ void func_global_asm_80717404(otherSpriteControl *arg0, s8 *arg1) {
         var_s1 = malloc(sizeof(Struct80717D84_unk384_80717404));
         arg0->unk384 = var_s1;
         if (temp_s2[0]) {
-            var_s1->unk0 = (RandClamp(200) + temp_s2[0]) - 100;
+            var_s1->unk0 = (temp_s2[0] + RandClamp(200)) - 100;
         } else {
             var_s1->unk0 = (rand() >> 0xF) % 4095;
         }
@@ -135,7 +132,7 @@ void func_global_asm_80717404(otherSpriteControl *arg0, s8 *arg1) {
     }
     temp_s2[1] += var_s1->unk4;
 }
-*/
+
 
 void func_global_asm_80717760(Struct80717D84 *arg0, s8 *arg1) {
     s32 temp_v0;
