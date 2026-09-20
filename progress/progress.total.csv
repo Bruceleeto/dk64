@@ -3022,7 +3022,7 @@ us,asm,func_global_asm_80689BAC,116,yes
 us,asm,func_global_asm_806FBC34,296,yes
 us,asm,func_global_asm_80614014,284,yes
 us,asm,func_global_asm_80610A88,252,yes
-us,asm,func_global_asm_80636EFC,256,no
+us,asm,func_global_asm_80636EFC,256,yes
 us,asm,func_global_asm_806AE2B0,228,yes
 us,asm,func_global_asm_8066B75C,80,yes
 us,asm,func_global_asm_806227F0,204,yes
