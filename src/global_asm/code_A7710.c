@@ -43,16 +43,14 @@ void func_global_asm_806A2B20(Actor *arg0) {
 }
 
 // close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A7710/func_global_asm_806A2B38.s")
 
-extern OSTime D_global_asm_807FC7D0;
+OSTime D_global_asm_807FC7D0;
 
-/*
 void func_global_asm_806A2B38(Actor *arg0) {
     D_global_asm_807FC7D0 = osGetTime() - 
         ((AAD_global_asm_806A2A10 *)arg0->additional_actor_data)->unk0;
 }
-*/
+
 
 void func_global_asm_806A2B80(Actor *arg0) {
     arg0->control_state = 3;
@@ -113,8 +111,7 @@ Gfx *func_global_asm_806A2B90(Gfx *dl, Actor *arg1) {
     return dl;
 }
 
-extern u32 D_807FC7D4;
-extern u8 D_global_asm_807FC7D8;
+u8 D_global_asm_807FC7D8;
 extern OSTime D_global_asm_807445B0;
 extern OSTime D_global_asm_807476C8;
 
