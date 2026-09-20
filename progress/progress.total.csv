@@ -3022,7 +3022,7 @@ us,asm,func_global_asm_80689BAC,116,yes
 us,asm,func_global_asm_806FBC34,296,yes
 us,asm,func_global_asm_80614014,284,yes
 us,asm,func_global_asm_80610A88,252,yes
-us,asm,func_global_asm_80636EFC,256,no
+us,asm,func_global_asm_80636EFC,256,yes
 us,asm,func_global_asm_806AE2B0,228,yes
 us,asm,func_global_asm_8066B75C,80,yes
 us,asm,func_global_asm_806227F0,204,yes
@@ -3242,7 +3242,7 @@ us,asm,printText,252,yes
 us,asm,func_global_asm_8060E8CC,32,yes
 us,asm,func_global_asm_806F22A8,1196,no
 us,asm,func_global_asm_806C7200,8,yes
-us,asm,func_global_asm_80613358,112,no
+us,asm,func_global_asm_80613358,112,yes
 us,asm,func_global_asm_8064431C,200,yes
 us,asm,func_global_asm_806595B0,60,yes
 us,asm,func_global_asm_80697CEC,1072,yes
@@ -3327,7 +3327,7 @@ us,asm,func_global_asm_806B7BB8,188,yes
 us,asm,func_global_asm_806B86AC,460,yes
 us,asm,alEvtqNextEvent,164,yes
 us,asm,func_global_asm_80683A80,88,yes
-us,asm,func_global_asm_80717404,860,no
+us,asm,func_global_asm_80717404,860,yes
 us,asm,func_global_asm_8066AEE4,92,yes
 us,asm,__n_resetPerfChanState,592,yes
 us,asm,func_global_asm_8060E574,240,yes
