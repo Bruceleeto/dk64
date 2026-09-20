@@ -27,13 +27,6 @@ typedef struct menu_struct_1 {
     u8  unk12;
 } MenuStruct1;
 
-typedef struct {
-    s16 unk0; // TODO: Is this an array[4]?
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} MenuStruct80033A50;
-
 typedef struct PurchaseStruct {
     s16 purchase_type;
     s16 purchase_value;
@@ -202,7 +195,7 @@ static PurchaseStruct D_menu_80033408[5][7] = {
     },
 };
 static u8 D_menu_800334DC[8] = {2, 2, 2, 3, 3, 3};
-static s16 D_menu_800334E4[4] = {0, 0x12, 0x13, 0x14};
+static u16 D_menu_800334E4[4] = {0, 0x12, 0x13, 0x14};
 static s16 D_menu_800334EC[10] = {
     0,  3,  4,  5,
     6,  7,  8,  9,
@@ -282,7 +275,7 @@ static s32 D_menu_80033648[5] = {
 static s32 D_menu_8003365C = -1;
 static s32 D_menu_80033660 = -1;
 
-const MenuStruct80033A50 D_menu_80033A50[] = {
+const u16 D_menu_80033A50[6][4] = {
     {0x0000, 0x000B, 0x000F, 0x0014}, // Donkey
     {0x0000, 0x000C, 0x0010, 0x0015}, // Diddy
     {0x0000, 0x000E, 0x0013, 0x0016}, // Lanky
