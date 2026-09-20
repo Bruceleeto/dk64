@@ -94,7 +94,25 @@ void func_global_asm_80613214(Actor *actor) {
 // Displaylist stuff, looks for 0xDE (G_DL) commands in a loop
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_17B90/func_global_asm_8061324C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_17B90/func_global_asm_80613358.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} Struct80613358;
+
+void func_global_asm_80613358(Actor *arg0, s32 arg1, Struct80613358 *arg2) {
+    Struct80613358 *dst;
+    Struct80613358 *base;
+
+    if (arg0->object_properties_bitfield & 0x10) {
+        return;
+    }
+    base = ((Struct80613358 **) arg0->unk0->unk4)[0];
+    dst = &base[arg1];
+    if ((arg2->unk0 == dst->unk0) && (arg2->unk4 == dst->unk4)) {
+        return;
+    }
+    memcpy(dst, arg2, 8);
+}
 
 // Displaylist stuff, looks for 0xFD (G_SETTIMG) commands in a loop
 // Possibly the code responsible for loading textures dynamically
