@@ -179,7 +179,36 @@ void func_global_asm_8061B840(CameraPaad *arg0, s8 arg1) {
     arg0->unkF7 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061B84C.s")
+typedef struct {
+    f32 unk0;
+    s16 unk4;
+    u8 unk6;
+    s8 unk7;
+} Struct807F94C0;
+
+extern Struct807F94C0 D_global_asm_807F94C0[];
+extern u8 D_global_asm_807F9510;
+
+void func_global_asm_8061B84C(void) {
+    s16 i;
+    s16 j;
+    Struct807F94C0 temp;
+
+    for (i = 1; i < D_global_asm_807F9510; i++) {
+        if (D_global_asm_807F94C0[i - 1].unk0 > 10000.0f) {
+            D_global_asm_807F94C0[i - 1].unk6 = 0;
+        }
+        j = i;
+        temp = D_global_asm_807F94C0[i];
+        while (((j > 0) && (temp.unk0 < D_global_asm_807F94C0[j - 1].unk0)) || ((temp.unk0 == D_global_asm_807F94C0[j - 1].unk0) && (D_global_asm_807F94C0[j - 1].unk6 & 1))) {
+            D_global_asm_807F94C0[j] = D_global_asm_807F94C0[j - 1];
+            j--;
+        }
+        if (j != i) {
+            D_global_asm_807F94C0[j] = temp;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061B9B0.s")
 
