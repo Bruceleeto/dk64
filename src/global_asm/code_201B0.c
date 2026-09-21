@@ -1402,16 +1402,58 @@ void func_global_asm_8062210C(Struct8062210C *arg0, f32 *arg1, s32 arg2, f32 *ar
     *arg3 += arg4 * func_global_asm_80612790(arg0->unk9E);
 }
 
-// doable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8062217C.s")
 
 typedef struct {
-    s16 unk0;
+    u16 unk0;
     u16 unk2;
 } Struct80747B60;
 
 extern Struct80747B60 D_global_asm_80747B60[][4];
 extern s32 D_global_asm_807FBB68;
+
+u8 func_global_asm_8062217C(Actor *arg0, s16 arg1) {
+    CameraPaad *CaaD;
+    u8 temp_v0;
+    s16 mode;
+    u8 temp_v0_2;
+    u8 old;
+
+    CaaD = arg0->AAD_as_array[0];
+    temp_v0 = CaaD->unkFB;
+    mode = (current_character_index[temp_v0] * 2) + (character_change_array[temp_v0].unk2C0 != 1) + 7;
+    old = CaaD->unkEF;
+    if ((CaaD->unkAC & 0x2000) && (arg1 >= 2)) {
+        arg1 = 1;
+    }
+    if ((D_global_asm_807FBB64 & 0x10) && (arg1 >= 2)) {
+        arg1 = 1;
+    }
+    if (current_map == MAP_FACTORY_MAD_JACK) {
+        mode = 0;
+    } else if (D_global_asm_807FBB68 & 2) {
+        mode = 2;
+    } else if ((D_global_asm_807FBB64 & 1) && (current_map != MAP_GALLEON_PUFFTOSS)) {
+        mode = 3;
+    } else if (D_global_asm_807FBB64 & 0x80) {
+        mode = 4;
+    } else {
+        if ((CaaD->unkAC & 0x20000) != 0) {
+            mode = 5;
+        } else if (D_global_asm_807FBB64 & 0x04000000) {
+            mode = 6;
+        } else {
+            temp_v0_2 = CaaD->unkF3;
+            if (((temp_v0_2 == 5) || (temp_v0_2 == 0xC)) || (temp_v0_2 == 0xA)) {
+                mode = 1;
+            }
+        }
+    }
+    CaaD->unkA4 = D_global_asm_80747B60[mode][arg1].unk2;
+    CaaD->unkB8 = D_global_asm_80747B60[mode][arg1].unk0;
+    CaaD->unkEF = arg1;
+    return old;
+}
+
 
 void func_global_asm_80622334(Actor *arg0, s16 arg1) {
     s16 var_a2;
