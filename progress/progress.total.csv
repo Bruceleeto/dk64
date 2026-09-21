@@ -1446,7 +1446,7 @@ us,asm,func_global_asm_80650998,108,yes
 us,asm,getFlagBlockAddress,340,yes
 us,asm,func_global_asm_8070CBA4,120,yes
 us,asm,func_global_asm_8064AC28,1264,yes
-us,asm,func_global_asm_8072F59C,824,no
+us,asm,func_global_asm_8072F59C,824,yes
 us,asm,func_global_asm_806F13C8,100,yes
 us,asm,func_global_asm_806EE06C,160,yes
 us,asm,func_global_asm_80617D94,104,yes
