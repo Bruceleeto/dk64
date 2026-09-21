@@ -1232,7 +1232,7 @@ us,asm,func_global_asm_80672680,92,yes
 us,asm,func_global_asm_806742C0,112,yes
 us,asm,func_global_asm_8068A074,152,yes
 us,asm,func_global_asm_80699070,184,yes
-us,asm,func_global_asm_8072FE60,604,no
+us,asm,func_global_asm_8072FE60,604,yes
 us,asm,func_global_asm_806E077C,124,yes
 us,asm,func_global_asm_8070DD18,44,yes
 us,asm,func_global_asm_80714608,48,yes
@@ -2558,7 +2558,7 @@ us,asm,func_global_asm_8072DC7C,120,yes
 us,asm,func_global_asm_80644A18,680,no
 us,asm,func_global_asm_806D4010,556,yes
 us,asm,changeCollectableCount,568,yes
-us,asm,func_global_asm_807300BC,844,no
+us,asm,func_global_asm_807300BC,844,yes
 us,asm,func_global_asm_80726E60,128,yes
 us,asm,func_global_asm_80675180,180,yes
 us,asm,func_global_asm_805FEF74,140,yes

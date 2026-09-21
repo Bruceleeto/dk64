@@ -391,9 +391,135 @@ void func_global_asm_8072FDD4(Struct807FDCC0 *arg0, f32 arg1, s8 *arg2, f32 *arg
     *arg3 = arg1 / arg0->unk34[i].unk4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/func_global_asm_8072FE60.s")
+void func_global_asm_8072FE60(f32 arg0) {
+    s32 found;
+    Struct807FDCC0 *current;
+    f32 frames;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/func_global_asm_807300BC.s")
+    current = D_global_asm_807FDCC0;
+    found = FALSE;
+    while ((current != NULL) && !found) {
+        if ((current->unk0 == extra_player_info_pointer->unk130) && (current->unk5 == extra_player_info_pointer->unk134)) {
+            found = TRUE;
+        } else {
+            current = current->next;
+        }
+    }
+    if (!found || !current->unk31) {
+        gCurrentPlayer->unk6A &= ~0x40;
+        return;
+    }
+    extra_player_info_pointer->unk124 = current->unk28;
+    extra_player_info_pointer->unk128 = current->unk2C;
+    extra_player_info_pointer->unk12C = current->unk30;
+    frames = D_global_asm_80744478 * 0.5;
+    extra_player_info_pointer->unk138 = extra_player_info_pointer->unk138 + (current->unk14 * frames * arg0);
+    gCurrentPlayer->unk6A &= ~0x80;
+    if (current->unkC < extra_player_info_pointer->unk138) {
+        if ((current->unk18 == 1) || (current->unk18 == 3)) {
+            gCurrentPlayer->unkEE = gCurrentPlayer->y_rotation;
+            setAction(0xD, NULL, extra_player_info_pointer->unk1A4);
+        }
+        extra_player_info_pointer->unk138 = current->unkC;
+    }
+    if (extra_player_info_pointer->unk138 < current->unk8) {
+        if ((current->unk18 == 2) || (current->unk18 == 3)) {
+            gCurrentPlayer->unkEE = gCurrentPlayer->y_rotation;
+            func_global_asm_806CFF9C(gCurrentPlayer);
+        }
+        extra_player_info_pointer->unk138 = current->unk8;
+    }
+    if ((current->unkC <= extra_player_info_pointer->unk138) || (extra_player_info_pointer->unk138 <= current->unk8)) {
+        gCurrentPlayer->unk6A |= 0x80;
+    }
+}
+
+void func_global_asm_80730E18(Mtx *, Mtx *, f32, Mtx *);
+extern void func_global_asm_80730408(Actor *, PlayerAdditionalActorData *, Struct807FDCC0 *, u8, f32);
+
+typedef struct {
+    Actor *unk0;
+} Struct807300BC;
+
+void func_global_asm_807300BC(Struct807300BC *arg0) {
+    Actor *actor;
+    PlayerAdditionalActorData *PaaD;
+    u8 seg;
+    f32 frac;
+    Struct807FDCC0 *current;
+    Mtx *mtx1;
+    Mtx *mtx2;
+    s32 found;
+    Mtx blend;
+    f32 spA0[4][4];
+    f32 sp60[4][4];
+    f32 dx;
+    f32 dz;
+    s16 angle;
+    f32 sp50;
+    f32 sp4C;
+    f32 sp48;
+    s32 boneIndex;
+    f32 dy;
+    u8 bone1;
+    u8 bone2;
+
+    actor = arg0->unk0;
+    PaaD = actor->additional_actor_data;
+    current = D_global_asm_807FDCC0;
+    found = FALSE;
+    while ((current != NULL) && !found) {
+        if ((current->unk0 == PaaD->unk130) && (current->unk5 == PaaD->unk134)) {
+            found = TRUE;
+        } else {
+            current = current->next;
+        }
+    }
+    if (!found || (actor->unk64 & 0x2000)) {
+        actor->unk6A &= ~0x40;
+        return;
+    }
+    func_global_asm_8072FDD4(current, PaaD->unk138, &seg, &frac);
+    bone1 = current->unk34[seg].unk0;
+    bone2 = current->unk34[seg].unk1;
+    switch (current->unk6) {
+        case 0:
+            func_global_asm_80730D60(current->unk0, current->unk4, bone1, bone2, &mtx1, &mtx2);
+            func_global_asm_80730E18(mtx1, mtx2, 1.0 - frac, &blend);
+            angle = (actor->y_rotation - PaaD->unk130->y_rotation) & 0xFFF;
+            guRotateF(sp60, (angle / 4095.0) * 360.0, 0.0f, 1.0f, 0.0f);
+            guTranslateF(spA0, 0.0f, PaaD->unk138 + -80.0, 0.0f);
+            guMtxCatF(sp60, spA0, spA0);
+            guMtxL2F(&actor->unkC, &blend);
+            guMtxCatF(spA0, &actor->unkC, &actor->unkC);
+            getBonePosition(actor, 8, &actor->x_position, &actor->y_position, &actor->z_position);
+            PaaD->unk19C = 0;
+            PaaD->unk19E = 0xFFF;
+            if (gCurrentActorPointer->unk6A & 0x40) {
+                switch (actor->unk58) {
+                    case ACTOR_DK:
+                    case ACTOR_TINY:
+                        boneIndex = 0xF;
+                        break;
+                    default:
+                        boneIndex = 0xD;
+                        break;
+                }
+                getBonePosition(actor, boneIndex, &sp50, &sp4C, &sp48);
+                dy = sp4C - actor->y_position;
+                dx = sp50 - actor->x_position;
+                dz = sp48 - actor->z_position;
+                actor->z_rotation = 0.0 - ((func_global_asm_80611BB4(sqrtf(SQ(dx) + SQ(dz)), dy) * 2048.0) / M_PIF);
+            } else {
+                actor->z_rotation = 0;
+            }
+            break;
+        case 1:
+            func_global_asm_80730408(actor, PaaD, current, seg, frac);
+            getBonePosition(actor, 1, &actor->x_position, &actor->y_position, &actor->z_position);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/func_global_asm_80730408.s")
 
