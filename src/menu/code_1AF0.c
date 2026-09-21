@@ -769,7 +769,8 @@ void func_menu_80026874(MenuStruct1 *arg0, CharacterProgress *arg1) {
     }
 }
 
-// Jumptable
+// Jumptable, very close. stack
+// https://decomp.me/scratch/dnwD4
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80026B28.s")
 
 
