@@ -140,7 +140,7 @@ void func_global_asm_8072F120(void) {
     }
 }
 
-void func_global_asm_8072FCC4(void *arg0, s32 arg1, f32 arg2, f32 *arg3);
+void func_global_asm_8072FCC4(Struct807FDCC0 *arg0, u8 arg1, f32 arg2, f32 *arg3);
 u8 func_global_asm_8072F59C(void *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *arg3);
 
 void func_global_asm_8072F230(Actor *arg0, u8 arg1, u8 arg2) {
@@ -308,7 +308,15 @@ f32 func_global_asm_8072FA14(Actor *arg0, PlayerAdditionalActorData *arg1, Struc
     return var_f2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/func_global_asm_8072FCC4.s")
+void func_global_asm_8072FCC4(Struct807FDCC0 *arg0, u8 arg1, f32 arg2, f32 *arg3) {
+    s32 i;
+
+    *arg3 = 0.0f;
+    for (i = 0; i < arg1; i++) {
+        *arg3 = *arg3 + arg0->unk34[i].unk4;
+    }
+    *arg3 = *arg3 + (arg0->unk34[arg1].unk4 * arg2);
+}
 
 // TODO: Any cleanup possible? This is an odd one...
 void func_global_asm_8072FDD4(Struct807FDCC0 *arg0, f32 arg1, s8 *arg2, f32 *arg3) {
