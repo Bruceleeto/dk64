@@ -728,7 +728,7 @@ void func_global_asm_8061F2B8(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, 
 // TODO: func_global_asm_8062133C has no documented signature
 // TODO: func_global_asm_80621E9C has no documented signature
 // TODO: func_global_asm_8062210C has no documented signature but has been matched
-void func_global_asm_8062217C(Actor*, s16);
+u8 func_global_asm_8062217C(Actor*, s16);
 // TODO: func_global_asm_80622334 has no documented signature
 void func_global_asm_806224CC(Actor *arg0, Actor *arg1);
 void func_global_asm_806225C0(Actor *arg0);
