@@ -1996,7 +1996,7 @@ us,asm,func_global_asm_806B50F4,72,yes
 us,asm,func_global_asm_80721560,76,yes
 us,asm,func_global_asm_806CFDEC,68,yes
 us,asm,func_global_asm_80612CA0,112,yes
-us,asm,func_global_asm_8072FCC4,272,no
+us,asm,func_global_asm_8072FCC4,272,yes
 us,asm,func_global_asm_8060CBBC,1260,no
 us,asm,func_global_asm_806E9070,284,yes
 us,asm,func_global_asm_8062F328,96,yes
