@@ -381,4 +381,27 @@ void func_global_asm_80730D60(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, void **arg
 }
 
 // Matrix stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/func_global_asm_80730E18.s")
+void func_global_asm_80730E18(Mtx *arg0, Mtx *arg1, f32 arg2, Mtx *arg3) {
+    f32 sp70[4][4];
+    f32 sp30[4][4];
+    s32 i, j;
+
+    guMtxL2F(sp70, arg0);
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            sp70[i][j] *= arg2;
+        }
+    }
+    guMtxL2F(sp30, arg1);
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            sp30[i][j] *= 1.0 - arg2;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            sp70[i][j] += sp30[i][j];
+        }
+    }
+    guMtxF2L(sp70, arg3);
+}
