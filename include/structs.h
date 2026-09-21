@@ -1027,10 +1027,11 @@ typedef struct player_additional_actor_data {
     s16 unk11E; // Used
     s32 unk120;
     f32 unk124; // Used
-    s32 unk128;
-    s32 unk12C;
+    f32 unk128;
+    u8 unk12C;
+    u8 pad12D[3];
     Actor* unk130;
-    s8 unk134;
+    u8 unk134;
     s8 unk135;
     s8 unk136;
     s8 unk137;
@@ -3576,7 +3577,7 @@ struct Struct807FDCC0 {
     f32 unk24;
     f32 unk28;
     f32 unk2C;
-    s8 unk30;
+    u8 unk30;
     u8 unk31;
     s8 unk32;
     s8 unk33;

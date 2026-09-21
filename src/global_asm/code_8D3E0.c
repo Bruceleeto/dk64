@@ -283,7 +283,42 @@ void func_global_asm_80688CF4(Actor *arg0, s16 arg1, s32 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_8D3E0/func_global_asm_80688D20.s")
+typedef struct {
+    u8 pad0[0x10];
+    f32 unk10[9];
+    s16 unk34;
+    s16 unk36;
+} Struct80688D20;
+
+void func_global_asm_80688D20(s16 arg0, s16 arg1, s16 arg2, f32 arg3) {
+    s32 parent_idx;
+    s32 count;
+    s32 sp34;
+    s32 *sp30;
+    s32 pad1;
+    s32 pad2;
+    u8 found;
+    Struct80688D20 *entry;
+
+    found = FALSE;
+    parent_idx = func_global_asm_80600080(arg0);
+    if (parent_idx != -1) {
+        func_global_asm_80631F58(D_global_asm_8076A160[parent_idx].unk18, &sp34, &sp30);
+        count = *sp30;
+        sp30++;
+        entry = (Struct80688D20 *) sp30;
+        if (count != 0) {
+            do {
+                if (entry->unk34 == arg1) {
+                    entry->unk10[arg2] = arg3;
+                    found = TRUE;
+                }
+                count--;
+                entry++;
+            } while ((count != 0) && !found);
+        }
+    }
+}
 
 // TODO: Any way to clean this up?
 s32 func_global_asm_80688E08(void) {
