@@ -330,7 +330,48 @@ void func_global_asm_8072FDD4(Struct807FDCC0 *arg0, f32 arg1, s8 *arg2, f32 *arg
     *arg3 = arg1 / arg0->unk34[i].unk4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/func_global_asm_8072FE60.s")
+void func_global_asm_8072FE60(f32 arg0) {
+    s32 found;
+    Struct807FDCC0 *current;
+    f32 frames;
+
+    current = D_global_asm_807FDCC0;
+    found = FALSE;
+    while ((current != NULL) && !found) {
+        if ((current->unk0 == extra_player_info_pointer->unk130) && (current->unk5 == extra_player_info_pointer->unk134)) {
+            found = TRUE;
+        } else {
+            current = current->next;
+        }
+    }
+    if (!found || !current->unk31) {
+        gCurrentPlayer->unk6A &= ~0x40;
+        return;
+    }
+    extra_player_info_pointer->unk124 = current->unk28;
+    extra_player_info_pointer->unk128 = current->unk2C;
+    extra_player_info_pointer->unk12C = current->unk30;
+    frames = D_global_asm_80744478 * 0.5;
+    extra_player_info_pointer->unk138 = extra_player_info_pointer->unk138 + (current->unk14 * frames * arg0);
+    gCurrentPlayer->unk6A &= ~0x80;
+    if (current->unkC < extra_player_info_pointer->unk138) {
+        if ((current->unk18 == 1) || (current->unk18 == 3)) {
+            gCurrentPlayer->unkEE = gCurrentPlayer->y_rotation;
+            setAction(0xD, NULL, extra_player_info_pointer->unk1A4);
+        }
+        extra_player_info_pointer->unk138 = current->unkC;
+    }
+    if (extra_player_info_pointer->unk138 < current->unk8) {
+        if ((current->unk18 == 2) || (current->unk18 == 3)) {
+            gCurrentPlayer->unkEE = gCurrentPlayer->y_rotation;
+            func_global_asm_806CFF9C(gCurrentPlayer);
+        }
+        extra_player_info_pointer->unk138 = current->unk8;
+    }
+    if ((current->unkC <= extra_player_info_pointer->unk138) || (extra_player_info_pointer->unk138 <= current->unk8)) {
+        gCurrentPlayer->unk6A |= 0x80;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/func_global_asm_807300BC.s")
 
