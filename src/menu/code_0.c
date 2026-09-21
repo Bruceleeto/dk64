@@ -303,9 +303,6 @@ Gfx *func_menu_800244EC(Gfx *dl, Actor *arg1) {
     return dl;
 }
 
-// doable
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_0/func_menu_80024788.s")
-
 typedef struct {
     u8 unk0;
     u8 unk1; // Used
@@ -320,36 +317,36 @@ typedef struct {
     s8 unk19; // Used
 } Struct80024788;
 
-/*
 void func_menu_80024788(SnideAaD180 *arg0) {
     s32 temp_v0;
     s32 sp40;
     CharacterProgress *sp3C;
     s32 i;
-    s32 new_screen;
 
-    sp40 = 0;
+    sp40 = FALSE;
     D_menu_800330D8 = 0;
     switch (arg0->screen) {
         case 0x2:
         case 0x37:
             break;
+
         case 0x0:
             if (func_global_asm_806F70A8(4) != 0) {
                 sp3C = &D_global_asm_807FC950->character_progress[*current_character_index];
                 for (i = 0; i < 8; i++) {
-                    if (isFlagSet(func_global_asm_807319D8(PERMFLAG_ITEM_BLUEPRINT_JAPES_DK, i, *current_character_index), FLAG_TYPE_PERMANENT) != 0) {
+                    if (isFlagSet(func_global_asm_807319D8(PERMFLAG_ITEM_BLUEPRINT_JAPES_DK, i, *current_character_index), FLAG_TYPE_PERMANENT) != FALSE) {
                         temp_v0 = func_global_asm_807319D8(PERMFLAG_ITEM_GB_JAPES_BLUEPRINT_DK, i, *current_character_index);
                         if (isFlagSet(temp_v0, FLAG_TYPE_PERMANENT) == FALSE) {
                             setFlag(temp_v0, TRUE, FLAG_TYPE_PERMANENT);
                             sp3C->golden_bananas[i] += 1;
-                            sp40 = 1;
+                            sp40 = TRUE;
                         }
                     }
                 }
+
                 func_global_asm_806F8278(0);
             }
-            if (sp40 != 0) {
+            if (sp40) {
                 // Save the game
                 func_global_asm_8060DEC8();
             }
@@ -358,8 +355,8 @@ void func_menu_80024788(SnideAaD180 *arg0) {
                 setAction(0x55, NULL, 0);
             }
             break;
+
         case 0x1:
-            // Issue starts here, it's wanting to use sll/subu instead of multu for the offset of 807fd610
             if (D_global_asm_807FD610[cc_player_index].unk2C & A_BUTTON) {
                 gCurrentActorPointer->unk15F = 0;
                 arg0->screen = 3;
@@ -371,7 +368,7 @@ void func_menu_80024788(SnideAaD180 *arg0) {
                         i = 0x224;
                     }
                 }
-                gCurrentActorPointer->unk15F += 0xFF - gCurrentActorPointer->unk15F >= 9 ? 8 : 0xFF - gCurrentActorPointer->unk15F;
+                gCurrentActorPointer->unk15F += ((0xFF - gCurrentActorPointer->unk15F) >= 9) ? 8 : (0xFF - gCurrentActorPointer->unk15F);
                 addActorToTextOverlayRenderArray(func_menu_800244EC, gCurrentActorPointer, 3);
                 if (D_global_asm_807FD610[cc_player_index].unk2C & B_BUTTON) {
                     func_menu_800241E8();
@@ -381,15 +378,17 @@ void func_menu_80024788(SnideAaD180 *arg0) {
                 }
             }
             break;
+
         case 0x3:
             D_menu_800330D8 = 1;
             if (D_global_asm_807FD610[cc_player_index].unk2C & (A_BUTTON | B_BUTTON)) {
                 arg0->screen = 1;
             }
             break;
+
         default:
             if (D_global_asm_807FD610[cc_player_index].unk2C & B_BUTTON) {
-                new_screen = 1;
+                arg0->screen = 1;
             } else {
                 if ((D_global_asm_807ECDEC->stick_y >= 0x29) && (arg0->previous_y < 0x29)) {
                     arg0->screen--;
@@ -399,20 +398,20 @@ void func_menu_80024788(SnideAaD180 *arg0) {
                     arg0->screen++;
                     playSound(0x2A0, 0x7FFF, 64.0f, 1.0f, 0, 0);
                 }
-                new_screen = ((arg0->screen - 4) & 7) + 4;
+                arg0->screen = ((arg0->screen - 4) & 7) + 4;
             }
-            arg0->screen = new_screen;
             if (D_global_asm_807FD610[cc_player_index].unk2C & A_BUTTON) {
-                func_global_asm_80712774(D_menu_800330C0[new_screen]);
-                D_menu_80032F50 = 1;
+                sp40 = TRUE;
+                func_global_asm_80712774(D_menu_800330C0[arg0->screen]);
+                D_menu_80032F50 = sp40;
                 arg0->screen = 0x37;
             }
             addActorToTextOverlayRenderArray(func_menu_800244EC, gCurrentActorPointer, 3);
             break;
     }
+
     arg0->previous_y = D_global_asm_807ECDEC->stick_y;
 }
-*/
 
 void func_menu_80024BFC(MenuStruct0 *arg0) {
     switch (arg0->unk1) {
