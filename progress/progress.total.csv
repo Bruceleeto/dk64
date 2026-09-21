@@ -1446,7 +1446,7 @@ us,asm,func_global_asm_80650998,108,yes
 us,asm,getFlagBlockAddress,340,yes
 us,asm,func_global_asm_8070CBA4,120,yes
 us,asm,func_global_asm_8064AC28,1264,yes
-us,asm,func_global_asm_8072F59C,824,no
+us,asm,func_global_asm_8072F59C,824,yes
 us,asm,func_global_asm_806F13C8,100,yes
 us,asm,func_global_asm_806EE06C,160,yes
 us,asm,func_global_asm_80617D94,104,yes
@@ -1630,7 +1630,7 @@ us,asm,func_global_asm_80617D14,12,yes
 us,asm,func_global_asm_8064B260,76,yes
 us,asm,func_global_asm_8063D5AC,92,yes
 us,asm,func_global_asm_8072ECFC,136,yes
-us,asm,func_global_asm_80688D20,232,no
+us,asm,func_global_asm_80688D20,232,yes
 us,asm,func_global_asm_8061B660,384,yes
 us,asm,func_global_asm_80618728,148,yes
 us,asm,func_global_asm_80657F14,236,yes
@@ -1996,7 +1996,7 @@ us,asm,func_global_asm_806B50F4,72,yes
 us,asm,func_global_asm_80721560,76,yes
 us,asm,func_global_asm_806CFDEC,68,yes
 us,asm,func_global_asm_80612CA0,112,yes
-us,asm,func_global_asm_8072FCC4,272,no
+us,asm,func_global_asm_8072FCC4,272,yes
 us,asm,func_global_asm_8060CBBC,1260,no
 us,asm,func_global_asm_806E9070,284,yes
 us,asm,func_global_asm_8062F328,96,yes

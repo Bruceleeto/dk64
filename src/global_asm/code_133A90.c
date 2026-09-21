@@ -140,8 +140,8 @@ void func_global_asm_8072F120(void) {
     }
 }
 
-void func_global_asm_8072FCC4(void *arg0, s32 arg1, f32 arg2, f32 *arg3);
-u8 func_global_asm_8072F59C(void *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *arg3);
+void func_global_asm_8072FCC4(Struct807FDCC0 *arg0, u8 arg1, f32 arg2, f32 *arg3);
+u8 func_global_asm_8072F59C(Actor *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *arg3);
 
 void func_global_asm_8072F230(Actor *arg0, u8 arg1, u8 arg2) {
     s32 pad;
@@ -231,7 +231,60 @@ u8 func_global_asm_8072F4A8(Actor *arg0, u8 arg1, f32 *arg2, f32 *arg3, f32 *arg
     return phi_t0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/func_global_asm_8072F59C.s")
+extern s16 D_global_asm_80753B74[];
+
+u8 func_global_asm_8072F59C(Actor *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *arg3) {
+    f32 least;
+    f32 z2, y2, x2;
+    f32 z1, y1, x1;
+    f32 rangeSq;
+    u8 found;
+    s32 i;
+    u8 boneIndex1;
+    u8 boneIndex2;
+    f32 cx, cy, cz;
+
+    found = FALSE;
+    least = 999999.0f;
+    if ((arg0->control_state == 0x5A) || (arg0->control_state == 0x58)) {
+        rangeSq = arg1->unk24 * arg1->unk24;
+    } else {
+        rangeSq = arg1->unk20 * arg1->unk20;
+    }
+    if (arg1->unk6 == 1) {
+        rangeSq += D_global_asm_80753B74[D_global_asm_807FD584];
+    }
+    for (i = 0; i < arg1->unk7; i++) {
+        if ((u8) arg1->unk34[i].unk18 == 0) {
+            boneIndex1 = arg1->unk34[i].unk0;
+            boneIndex2 = arg1->unk34[i].unk1;
+            switch (arg1->unk4) {
+                case 0:
+                    getBonePosition(arg1->unk0, boneIndex1, &x1, &y1, &z1);
+                    getBonePosition(arg1->unk0, boneIndex2, &x2, &y2, &z2);
+                    break;
+                case 1:
+                case 2:
+                    func_global_asm_806335B0(arg1->unk0, 1, boneIndex1, &x1, &y1, &z1);
+                    func_global_asm_806335B0(arg1->unk0, 1, boneIndex2, &x2, &y2, &z2);
+                    break;
+            }
+            func_global_asm_8061F2B8(arg0->x_position, arg0->y_position, arg0->z_position, x1, y1, z1, x2, y2, z2, &cx, &cy, &cz);
+            *arg2 = SQ(arg0->x_position - cx) + SQ(arg0->y_position - cy) + SQ(arg0->z_position - cz);
+            if ((*arg2 < rangeSq) && (*arg2 < least)) {
+                if (func_global_asm_806CC14C((func_global_asm_80611BB4(cx - arg0->x_position, cz - arg0->z_position) * 4096.0) / TWO_PI, arg0->y_rotation) < 0x2BC) {
+                    if (func_global_asm_8072F8D4(arg1, i, arg0->y_rotation)) {
+                        least = *arg2;
+                        found = TRUE;
+                        *arg3 = i;
+                    }
+                }
+            }
+        }
+    }
+    *arg2 = sqrtf(least);
+    return found;
+}
 
 s32 func_global_asm_8072F8D4(Struct807FDCC0 *arg0, s32 arg1, s16 arg2) {
     s16 propIndex;
@@ -308,7 +361,15 @@ f32 func_global_asm_8072FA14(Actor *arg0, PlayerAdditionalActorData *arg1, Struc
     return var_f2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/func_global_asm_8072FCC4.s")
+void func_global_asm_8072FCC4(Struct807FDCC0 *arg0, u8 arg1, f32 arg2, f32 *arg3) {
+    s32 i;
+
+    *arg3 = 0.0f;
+    for (i = 0; i < arg1; i++) {
+        *arg3 = *arg3 + arg0->unk34[i].unk4;
+    }
+    *arg3 = *arg3 + (arg0->unk34[arg1].unk4 * arg2);
+}
 
 // TODO: Any cleanup possible? This is an odd one...
 void func_global_asm_8072FDD4(Struct807FDCC0 *arg0, f32 arg1, s8 *arg2, f32 *arg3) {
