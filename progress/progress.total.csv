@@ -1232,7 +1232,7 @@ us,asm,func_global_asm_80672680,92,yes
 us,asm,func_global_asm_806742C0,112,yes
 us,asm,func_global_asm_8068A074,152,yes
 us,asm,func_global_asm_80699070,184,yes
-us,asm,func_global_asm_8072FE60,604,no
+us,asm,func_global_asm_8072FE60,604,yes
 us,asm,func_global_asm_806E077C,124,yes
 us,asm,func_global_asm_8070DD18,44,yes
 us,asm,func_global_asm_80714608,48,yes
