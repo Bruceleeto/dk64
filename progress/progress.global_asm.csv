@@ -1269,7 +1269,7 @@ us,asm,func_global_asm_806EB744,392,yes
 us,asm,func_global_asm_806F544C,76,yes
 us,asm,func_global_asm_80653EA8,192,yes
 us,asm,func_global_asm_806D1110,236,yes
-us,asm,func_global_asm_8060A6A0,288,no
+us,asm,func_global_asm_8060A6A0,276,yes
 us,asm,func_global_asm_80722294,2924,no
 us,asm,func_global_asm_8060B6CC,52,yes
 us,asm,func_global_asm_806E6EE0,148,yes
