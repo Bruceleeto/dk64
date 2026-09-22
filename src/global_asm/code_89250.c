@@ -244,13 +244,9 @@ void func_global_asm_806852C4(f32 scale, f32 x, f32 y, f32 z) {
     }
 }
 
-// doable, fiddly
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_89250/func_global_asm_80685390.s")
 
 typedef struct {
-    f32 *unk0;
-    s32 unk4;
-    s32 unk8;
+    f32 unk0[3];
 } Struct8074E88C;
 
 extern Struct8074E88C D_global_asm_8074E88C;
@@ -261,7 +257,6 @@ typedef struct {
     u8 unk6;
 } AAD_global_asm_80685390;
 
-/*
 void func_global_asm_80685390(void) {
     AAD_global_asm_80685390 *aaD;
     Struct8074E88C sp20;
@@ -274,7 +269,7 @@ void func_global_asm_80685390(void) {
     aaD->unk4++;
     switch (gCurrentActorPointer->control_state) {
         case 0:
-            gCurrentActorPointer->animation_state->scale_y = sp20.unk0[aaD->unk6] * (aaD->unk4 * aaD->unk0 * 0.3333333433f);
+            gCurrentActorPointer->animation_state->scale_y = sp20.unk0[aaD->unk6] * (aaD->unk0 * aaD->unk4 * 0.3333333433f);
             if (aaD->unk4 > 3.0f) {
                 gCurrentActorPointer->control_state = 1;
                 aaD->unk4 = 0;
@@ -290,7 +285,6 @@ void func_global_asm_80685390(void) {
     }
     renderActor(gCurrentActorPointer, 0);
 }
-*/
 
 void func_global_asm_80685520(f32 scale, u8 arg1, f32 x, f32 y, f32 z) {
     s32 temp_s0;
