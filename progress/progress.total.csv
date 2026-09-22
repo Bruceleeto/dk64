@@ -1269,7 +1269,7 @@ us,asm,func_global_asm_806EB744,392,yes
 us,asm,func_global_asm_806F544C,76,yes
 us,asm,func_global_asm_80653EA8,192,yes
 us,asm,func_global_asm_806D1110,236,yes
-us,asm,func_global_asm_8060A6A0,288,no
+us,asm,func_global_asm_8060A6A0,276,yes
 us,asm,func_global_asm_80722294,2924,no
 us,asm,func_global_asm_8060B6CC,52,yes
 us,asm,func_global_asm_806E6EE0,148,yes
@@ -2906,7 +2906,7 @@ us,asm,func_global_asm_80625C30,1248,no
 us,asm,_bnkfPatchSound,160,yes
 us,asm,func_global_asm_80617D20,80,yes
 us,asm,func_global_asm_80647610,316,yes
-us,asm,func_global_asm_80610DCC,184,no
+us,asm,func_global_asm_80610DCC,184,yes
 us,asm,func_global_asm_806EC708,248,yes
 us,asm,func_global_asm_806C7258,8,yes
 us,asm,func_global_asm_8064C9F8,324,yes
@@ -3505,7 +3505,7 @@ us,asm,func_global_asm_8068C0B4,120,yes
 us,asm,func_global_asm_806907E0,16,yes
 us,asm,playSound,1068,no
 us,asm,func_global_asm_80612A14,64,yes
-us,asm,func_global_asm_80610BD8,156,no
+us,asm,func_global_asm_80610BD8,156,yes
 us,asm,func_global_asm_8061EDA0,428,yes
 us,asm,func_global_asm_8073CDD0,300,yes
 us,asm,func_global_asm_8066B7AC,72,yes
@@ -4428,7 +4428,7 @@ us,boot,func_dk64_boot_800004B4,64,yes
 us,boot,__osPackEepReadData,140,yes
 us,boot,osContInit,368,yes
 us,boot,__osPfsRWInode,724,yes
-us,boot,func_dk64_boot_80003120,192,no
+us,boot,func_dk64_boot_80003120,192,yes
 us,boot,osViSetSpecialFeatures,440,yes
 us,boot,__f_to_ll,28,yes
 us,boot,vsprintf,4872,yes
