@@ -163,7 +163,7 @@ void func_global_asm_806AD9F4(void) {
     s32 tmp_t0;
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        D_global_asm_807FDC98->unk46 |= 0x200;
+        D_global_asm_807FDC98->properties_bitfield |= 0x200;
         func_global_asm_8072B79C(0x2F4, 0x2F4, 0x2F4);
         if (gCurrentActorPointer->y_position != gCurrentActorPointer->floor) {
             gCurrentActorPointer->control_state = 0x1E;
@@ -238,7 +238,7 @@ void func_global_asm_806AD9F4(void) {
 void func_global_asm_806ADDD8(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        D_global_asm_807FDC98->unk46 |= 0x40;
+        D_global_asm_807FDC98->properties_bitfield |= 0x40;
         D_global_asm_807FDC98->unk28 = 0x31AU;
     }
     switch (gCurrentActorPointer->control_state) {

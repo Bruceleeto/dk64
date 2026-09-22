@@ -117,7 +117,7 @@ void func_bonus_80024158(void) {
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         boolVal2 = FALSE;
         func_global_asm_80629174();
-        D_global_asm_807FDC98->unk46 |= 0x80;
+        D_global_asm_807FDC98->properties_bitfield |= 0x80;
         func_global_asm_806FB370(2, 0, 1);
         func_global_asm_806FB370(5, 0, 1);
         func_global_asm_806FB370(4, 0, 2);

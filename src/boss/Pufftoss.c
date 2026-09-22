@@ -98,7 +98,7 @@ void func_boss_80029468(void) {
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->unkCE = 0x64;
         gCurrentActorPointer->unk15F = 0;
-        D_global_asm_807FDC98->unk46 |= 0x20;
+        D_global_asm_807FDC98->properties_bitfield |= 0x20;
         gCurrentActorPointer->unk64 |= 4;
         gCurrentActorPointer->noclip_byte = 0x24;
         func_global_asm_80659670(0.0f, 0.0f, 0.0f, -1);

@@ -863,31 +863,31 @@ void func_global_asm_80727958(void) {
     }
 }
 
-u8 func_global_asm_80727F20(EnemyInfo *arg0, s32 arg1) {
-    return (((character_change_array[0].look_at_eye_x - arg0->x_position) * (character_change_array[0].look_at_eye_x - arg0->x_position))
-        + ((character_change_array[0].look_at_eye_y - arg0->y_position) * (character_change_array[0].look_at_eye_y - arg0->y_position))
-        + ((character_change_array[0].look_at_eye_z - arg0->z_position) * (character_change_array[0].look_at_eye_z - arg0->z_position)) < arg1)
-        && ((D_global_asm_80755698[arg0->unk44] == 6)
-            || (arg0->unk46 & 0x20)
-            || func_global_asm_80652F24(0, arg0->unk40));
+u8 func_global_asm_80727F20(EnemySpawner *arg0, s32 arg1) {
+    return (((character_change_array[0].look_at_eye_x - arg0->init.x_pos) * (character_change_array[0].look_at_eye_x - arg0->init.x_pos))
+        + ((character_change_array[0].look_at_eye_y - arg0->init.y_pos) * (character_change_array[0].look_at_eye_y - arg0->init.y_pos))
+        + ((character_change_array[0].look_at_eye_z - arg0->init.z_pos) * (character_change_array[0].look_at_eye_z - arg0->init.z_pos)) < arg1)
+        && ((D_global_asm_80755698[arg0->alternative_enemy_spawn] == 6)
+            || (arg0->properties_bitfield & 0x20)
+            || func_global_asm_80652F24(0, arg0->chunk));
 }
 
-u8 func_global_asm_80728004(EnemyInfo *arg0, s32 arg1) {
-    return (arg1 > (((character_change_array[0].look_at_eye_x - arg0->unk18->x_position) * (character_change_array[0].look_at_eye_x - arg0->unk18->x_position))
-        + ((character_change_array[0].look_at_eye_y - arg0->unk18->y_position) * (character_change_array[0].look_at_eye_y - arg0->unk18->y_position))
-        + ((character_change_array[0].look_at_eye_z - arg0->unk18->z_position) * (character_change_array[0].look_at_eye_z - arg0->unk18->z_position))))
-        && ((arg0->unk18->interactable & 0x40)
-            || (arg0->unk46 & 0x20)
-            || func_global_asm_80652F24(0, arg0->unk40));
+u8 func_global_asm_80728004(EnemySpawner *arg0, s32 arg1) {
+    return (arg1 > (((character_change_array[0].look_at_eye_x - arg0->tied_actor->x_position) * (character_change_array[0].look_at_eye_x - arg0->tied_actor->x_position))
+        + ((character_change_array[0].look_at_eye_y - arg0->tied_actor->y_position) * (character_change_array[0].look_at_eye_y - arg0->tied_actor->y_position))
+        + ((character_change_array[0].look_at_eye_z - arg0->tied_actor->z_position) * (character_change_array[0].look_at_eye_z - arg0->tied_actor->z_position))))
+        && ((arg0->tied_actor->interactable & 0x40)
+            || (arg0->properties_bitfield & 0x20)
+            || func_global_asm_80652F24(0, arg0->chunk));
 }
 
-u8 func_global_asm_807280C8(EnemyInfo *arg0, s32 arg1) {
-    return (arg1 < (((character_change_array[0].look_at_eye_x - arg0->unk18->x_position) * (character_change_array[0].look_at_eye_x - arg0->unk18->x_position))
-        + ((character_change_array[0].look_at_eye_y - arg0->unk18->y_position) * (character_change_array[0].look_at_eye_y - arg0->unk18->y_position))
-        + ((character_change_array[0].look_at_eye_z - arg0->unk18->z_position) * (character_change_array[0].look_at_eye_z - arg0->unk18->z_position))))
-        || (!(arg0->unk18->interactable & 0x40)
-            && !(arg0->unk46 & 0x20)
-            && !func_global_asm_80652F24(0, arg0->unk40));
+u8 func_global_asm_807280C8(EnemySpawner *arg0, s32 arg1) {
+    return (arg1 < (((character_change_array[0].look_at_eye_x - arg0->tied_actor->x_position) * (character_change_array[0].look_at_eye_x - arg0->tied_actor->x_position))
+        + ((character_change_array[0].look_at_eye_y - arg0->tied_actor->y_position) * (character_change_array[0].look_at_eye_y - arg0->tied_actor->y_position))
+        + ((character_change_array[0].look_at_eye_z - arg0->tied_actor->z_position) * (character_change_array[0].look_at_eye_z - arg0->tied_actor->z_position))))
+        || (!(arg0->tied_actor->interactable & 0x40)
+            && !(arg0->properties_bitfield & 0x20)
+            && !func_global_asm_80652F24(0, arg0->chunk));
 }
 
 u8 func_global_asm_8072818C(EnemySpawner *arg0, s32 arg1) {

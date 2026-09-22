@@ -11,7 +11,7 @@ extern f64 D_global_asm_8075FF38;
 extern s8 D_global_asm_807FBB85;
 
 typedef struct {
-    EnemyInfo *unk0;
+    EnemySpawner *unk0;
     Actor *unk4;
     s32 unk8;
     s32 unkC;
@@ -36,7 +36,7 @@ void initializeCharacterSpawnerActor(void) {
         }
     }
     if (gCurrentActorPointer->interactable & 2) {
-        if (((is_cutscene_active == 1) && (D_global_asm_807FDC98->unk46 & 8)) || ((D_global_asm_807FDC94 != NULL) && (D_global_asm_807FDC94->control_state == 0x42))) {
+        if (((is_cutscene_active == 1) && (D_global_asm_807FDC98->properties_bitfield & 8)) || ((D_global_asm_807FDC94 != NULL) && (D_global_asm_807FDC94->control_state == 0x42))) {
             if ((gCurrentActorPointer->control_state >= 0x23) && (gCurrentActorPointer->control_state < 0x36)) {
                 gCurrentActorPointer->noclip_byte = 1;
                 gCurrentActorPointer->control_state = 0x3A;
@@ -44,7 +44,7 @@ void initializeCharacterSpawnerActor(void) {
             }
         }
         if ((D_global_asm_807FBB70.unk1B != 0) && (gCurrentActorPointer->control_state != 0x39)) {
-            if (D_global_asm_807FDC98->unk46 & 0x800) {
+            if (D_global_asm_807FDC98->properties_bitfield & 0x800) {
                 D_global_asm_807FBB70.unk15 = 1;
             } else {
                 func_global_asm_8067AC38();
@@ -58,7 +58,7 @@ void initializeCharacterSpawnerActor(void) {
                 gCurrentActorPointer->y_velocity = -220.0f;
             }
         }
-        if ((D_global_asm_807FDC98->unk46 & 0x4000)) {
+        if ((D_global_asm_807FDC98->properties_bitfield & 0x4000)) {
             if ((gCurrentActorPointer->unk6A & 4)) {
                 if ((gCurrentActorPointer->y_position + gCurrentActorPointer->unk15E) < gCurrentActorPointer->unkAC) {
                     D_global_asm_807FBB70.unk15 = 1;
@@ -111,7 +111,7 @@ void func_global_asm_8072A450(void) {
     if (!(gCurrentActorPointer->object_properties_bitfield & 4)) {
         return;
     }
-    if (D_global_asm_807FDC98->unk46 & 0x100) {
+    if (D_global_asm_807FDC98->properties_bitfield & 0x100) {
         return;
     }
     temp_v0_2 = gCurrentActorPointer->animation_state;
@@ -221,7 +221,7 @@ u8 func_global_asm_8072AB74(u8 arg0, f32 x, f32 z, u16 arg3, f32 arg4) {
     if ((SQ(dx) + SQ(dz)) < (SQ(40.0f) * temp_f12)) {
         D_global_asm_807FDC90->unk1A |= 0x80;
         if (func_global_asm_806CC14C(*sp4C, gCurrentActorPointer->y_rotation) >= 0x191) {
-            gCurrentActorPointer->unkB8 *= D_global_asm_807FDC98->unk34;
+            gCurrentActorPointer->unkB8 *= D_global_asm_807FDC98->animation_speed;
         }
     }
     func_global_asm_8067ACB4(gCurrentActorPointer);
@@ -231,10 +231,10 @@ u8 func_global_asm_8072AB74(u8 arg0, f32 x, f32 z, u16 arg3, f32 arg4) {
     if (!(arg3 & 0x1001)) {
         func_global_asm_80729E6C();
     }
-    if (!(D_global_asm_807FDC98->unk46 & 0x200)) {
+    if (!(D_global_asm_807FDC98->properties_bitfield & 0x200)) {
         func_global_asm_80666280(2);
     }
-    if ((D_global_asm_807FDCA0->unk19 == 1) && ((arg0 != 0x37) || !(D_global_asm_807FDC98->unk46 & 0x10))) {
+    if ((D_global_asm_807FDCA0->unk19 == 1) && ((arg0 != 0x37) || !(D_global_asm_807FDC98->properties_bitfield & 0x10))) {
         func_global_asm_80666280(1);
     }
     if (arg3 & 0x4000) {
@@ -279,10 +279,10 @@ u8 func_global_asm_8072AB74(u8 arg0, f32 x, f32 z, u16 arg3, f32 arg4) {
     }
     gCurrentActorPointer->unkFC = 0;
     gCurrentActorPointer->unkFD = 0;
-    if ((D_global_asm_807FDC98->unk46 & 0x20) || (gCurrentActorPointer->interactable & 0x40)) {
+    if ((D_global_asm_807FDC98->properties_bitfield & 0x20) || (gCurrentActorPointer->interactable & 0x40)) {
         return 0;
     }
-    if ((arg0 == 0x37) && (D_global_asm_807FDC98->unk46 & 0x10)) {
+    if ((arg0 == 0x37) && (D_global_asm_807FDC98->properties_bitfield & 0x10)) {
         if (func_global_asm_80725BA4(gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, D_global_asm_807FDCA0) == 0) {
             var_v1_2 = -1;
             if (gCurrentActorPointer->unkB8 >= 0.0f) {
@@ -786,7 +786,7 @@ void func_global_asm_8072E320(f32 arg0) {
 u8 func_global_asm_8072E54C(void) {
     s32 var_v1;
 
-    var_v1 = (D_global_asm_807FDC98->unk46 & 0x2000) == 0;
+    var_v1 = (D_global_asm_807FDC98->properties_bitfield & 0x2000) == 0;
     if (var_v1 != 0) {
         var_v1 = (RandClamp(1000) < 0x3E4) ^ 1;
     }

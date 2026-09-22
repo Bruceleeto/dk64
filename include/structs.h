@@ -1608,39 +1608,6 @@ struct actor {
     void* unk184;
 };
 
-typedef struct enemy_info {
-    u8 enemy_type; // at 0x00
-    u8 unk1;
-    u16 y_rotation; // at 0x02
-    s16 x_position; // at 0x04
-    s16 y_position; // at 0x06
-    s16 z_position; // at 0x08
-    u8 cutscene_model_index; // at 0x0A
-    u8 unkB;
-    u32 unkC;
-    u16 unk10;
-    u8 unk12;
-    u8 unk13;
-    u32 unk14;
-    Actor *unk18; // TODO: Is this accurate?
-    u32 unk1C;
-    Struct80027840 *unk20;
-    u16 unk24;
-    u16 unk26;
-    u16 unk28; // Used
-    s16 unk2A; // Used
-    u32 unk2C;
-    f32 unk30; // Used
-    f32 unk34; // Used
-    f32 unk38; // Used
-    f32 unk3C; // at 0x3C
-    s16 unk40; // Used
-    s16 unk42;
-    u8 unk44; // Used
-    u8 unk45;
-    u16 unk46; // Used
-} EnemyInfo;
-
 typedef struct {
     s32 unk0;
     s32 unk4;
@@ -2778,13 +2745,14 @@ typedef struct {
 	EnemyMovementBox *movement_box_pointer; // 0x1C
 	SpawnerData_unk20 *unk20; // 0x20
 	s16 respawn_time; // 0x24
-    s16 unk26;
-    s32 unk28;
+    u16 unk26;
+    u16 unk28;
+    s16 unk2A;
 	f32 unk2C; // 0x2C initially written to 0.01
 	f32 unk30; // 0x30 initially written to 1
 	f32 animation_speed; // 0x34
-	u32 unk38; // 0x38 TODO: maybe float, based on alt enemy type
-	u32 unk3C;
+	f32 unk38; // 0x38
+	f32 unk3C;
     s16 chunk; // 0x40
 	u8 spawn_state; // 0x42
 	u8 counter; // 0x43

@@ -136,7 +136,7 @@ void func_global_asm_806C6BC8(void) {
         gCurrentActorPointer->control_state_progress = 0;
         D_global_asm_807FDC90->unk30 = gCurrentActorPointer->animation_state->scale[1];
         D_global_asm_807FDC90->unk2E = 0x96;
-        D_global_asm_807FDC98->unk46 |= 0x60;
+        D_global_asm_807FDC98->properties_bitfield |= 0x60;
         func_global_asm_806A2A10(0xDC, 0x2A, 0x64, &D_global_asm_807FDC90);
         func_global_asm_806A2B08(gLastSpawnedActor);
     }

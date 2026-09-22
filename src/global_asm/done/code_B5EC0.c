@@ -37,7 +37,7 @@ void func_global_asm_806B13B4(u8 arg0) {
     if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
         if (current_map == MAP_STASH_SNATCH_NORMAL) {
             D_global_asm_807FDC9C->unkD = 0x82;
-            D_global_asm_807FDC98->unk46 |= 0x40;
+            D_global_asm_807FDC98->properties_bitfield |= 0x40;
         }
         func_global_asm_8072B79C(0x205, 0x203, 0x204);
         func_global_asm_80724CA4(2, 1);
