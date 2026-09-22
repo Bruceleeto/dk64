@@ -3305,7 +3305,7 @@ us,asm,func_global_asm_807380CC,76,yes
 us,asm,func_global_asm_806AD7AC,160,yes
 us,asm,func_global_asm_806A0F78,144,yes
 us,asm,__n_nextSampleTime,160,yes
-us,asm,func_global_asm_8062CEA8,492,no
+us,asm,func_global_asm_8062CEA8,492,yes
 us,asm,func_global_asm_806DA4D8,788,yes
 us,asm,func_global_asm_80642BF0,136,yes
 us,asm,func_global_asm_80737A4C,40,yes
