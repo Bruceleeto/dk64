@@ -3505,7 +3505,7 @@ us,asm,func_global_asm_8068C0B4,120,yes
 us,asm,func_global_asm_806907E0,16,yes
 us,asm,playSound,1068,no
 us,asm,func_global_asm_80612A14,64,yes
-us,asm,func_global_asm_80610BD8,156,no
+us,asm,func_global_asm_80610BD8,156,yes
 us,asm,func_global_asm_8061EDA0,428,yes
 us,asm,func_global_asm_8073CDD0,300,yes
 us,asm,func_global_asm_8066B7AC,72,yes
