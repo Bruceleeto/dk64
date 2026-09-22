@@ -735,7 +735,43 @@ void func_global_asm_806335B0(s32 arg0, u8 arg1, s32 boneIndex, f32 *x, f32 *y, 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063367C.s")
 
 // Matrix stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063373C.s")
+void func_global_asm_8063373C(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9) {
+    Prop_unk74 *node;
+    Prop_unk74 **tail;
+    Struct806333F8_entry *entry;
+    f32 mtx[4][4];
+    s32 count;
+    s32 pad[16];
+
+    node = NULL;
+    tail = &D_global_asm_807F6000[arg0].unk74;
+    if (arg9 == 0) {
+        *tail = NULL;
+    }
+    count = *(s32 *)(arg1->unk58 + (u8 *)arg1);
+    entry = (Struct806333F8_entry *)((s32 *)(arg1->unk58 + (u8 *)arg1) + 1);
+    while (count != 0) {
+        switch (arg9) {
+            case 0:
+                node = malloc(sizeof(Prop_unk74));
+                *tail = node;
+                tail = &node->next;
+                node->next = NULL;
+                break;
+            case 1:
+                if (node == NULL) {
+                    node = *tail;
+                } else {
+                    node = node->next;
+                }
+                break;
+        }
+        func_global_asm_8066C610(arg0, entry->bone, mtx);
+        guMtxXFMF(mtx, entry->x, entry->y, entry->z, &node->unk0, &node->unk4, &node->unk8);
+        count--;
+        entry++;
+    }
+}
 
 void func_global_asm_806338B4(Prop_unk74 *current) {
     Prop_unk74 *next;
