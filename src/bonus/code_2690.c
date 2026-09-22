@@ -478,16 +478,6 @@ u8 func_bonus_80027548(f32 arg0, f32 arg1, f32 arg2) {
     return sp40;
 }
 
-// close, doable
-// https://decomp.me/scratch/Rfh5H
-#pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_800277F8.s")
-
-extern f32 D_bonus_8002DD40;
-extern f32 D_bonus_8002DD44;
-extern f32 D_bonus_8002DD48;
-extern f32 D_bonus_8002DD4C;
-extern f32 D_bonus_8002DD50;
-
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -526,7 +516,6 @@ typedef struct {
 
 void func_global_asm_806A2A10(s16 arg0, s16 arg1, u8 arg2);
 
-/*
 void func_bonus_800277F8(void) {
     AAD_bonus_800277F8 *aaD;
     A178_800277F8 *a178;
@@ -537,55 +526,55 @@ void func_bonus_800277F8(void) {
 
     aaD = gCurrentActorPointer->additional_actor_data;
     a178 = ((A178_800277F8*)gCurrentActorPointer->unk178);
-    if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
         a178->unk25 = func_global_asm_806FDB8C(1, getTextString(0x1A, 2, 1), 8, 0.0f, 0.0f, 0.0f);
         func_global_asm_806FDAB8(a178->unk25, 0.0f);
         aaD->unk23 = 5;
         aaD->unk0 = -2;
         aaD->unk22 = 0;
         setAction(0x48, NULL, 0);
-        func_global_asm_8061C464(extra_player_info_pointer->unk104, gCurrentActorPointer, 4, 0x800, -7, 0, 0x16, 0x2C, 4, 0, D_bonus_8002DD40);
+        func_global_asm_8061C464(extra_player_info_pointer->unk104, gCurrentActorPointer, 4, 0x800, -7, 0, 0x16, 0x2C, 4, 0, 0.05f);
         playCutscene(NULL, 0, 1);
         gCurrentActorPointer->z_rotation = 0x310;
         switch (current_map) {
             case MAP_KREMLING_KOSH_VERY_EASY:
                 a178->unk27 = 0x55;
                 a178->unk28 = 0x46;
-                a178->unk2C = D_bonus_8002DD44;
-                a178->unk29 = 0x3C;
+                a178->unk2C = 0.85f;
                 a178->unk20 = 0x12;
                 a178->unk22 = a178->unk20;
+                a178->unk29 = 0x3C;
                 break;
             case MAP_KREMLING_KOSH_EASY:
                 a178->unk27 = 0x5A;
                 a178->unk28 = 0x46;
-                a178->unk29 = 0x3C;
                 a178->unk2C = 1.0f;
                 a178->unk20 = 0x16;
                 a178->unk22 = a178->unk20;
+                a178->unk29 = 0x3C;
                 break;
             case MAP_KREMLING_KOSH_NORMAL:
                 a178->unk27 = 0x57;
                 a178->unk28 = 0x50;
-                a178->unk2C = D_bonus_8002DD48;
-                a178->unk29 = 0x3C;
+                a178->unk2C = 1.2f;
                 a178->unk20 = 0x19;
                 a178->unk22 = a178->unk20;
+                a178->unk29 = 0x3C;
                 break;
             case MAP_KREMLING_KOSH_HARD:
                 a178->unk27 = 0x5C;
                 a178->unk28 = 0x50;
-                a178->unk2C = D_bonus_8002DD4C;
-                a178->unk29 = 0x3C;
+                a178->unk2C = 1.3f;
                 a178->unk20 = 0x1C;
                 a178->unk22 = a178->unk20;
+                a178->unk29 = 0x3C;
                 break;
         }
     }
     if (aaD->unk0 > 0) {
         aaD->unk22 = 0;
         if ((gCurrentActorPointer->control_state == 0) && ((D_global_asm_807FD610->unk30 >= 0x1F) || (D_global_asm_807FD610->unk31 >= 0x1F))) {
-            temp_f2 = ((func_global_asm_80611BB4(D_global_asm_807FD610->unk2F, D_global_asm_807FD610->unk2E) / D_bonus_8002DD50) * 8.0) + 5.5;
+            temp_f2 = ((func_global_asm_80611BB4(D_global_asm_807FD610->unk2F, D_global_asm_807FD610->unk2E) / MATH_2PI_F) * 8.0) + 5.5;
             var_f12 = temp_f2;
             if (temp_f2 > 9.0f) {
                 var_f12 = temp_f2 - 8.0f;
@@ -606,8 +595,8 @@ void func_bonus_800277F8(void) {
                     playCutscene(NULL, 1, 0x11);
                     gCurrentActorPointer->control_state = 1;
                 } else {
-                    if (a178->unk27 < RandClamp(100)) {
-                        temp_t2 = RandClamp(255) % 8;
+                    if (a178->unk27 < ((rand() >> 0xF) % 100)) {
+                        temp_t2 = ((rand() >> 0xF) % 255) % 8;
                         if (a178->unk0[temp_t2] == 0) {
                             temp_v0 = &D_global_asm_807F5FD4->unk0[0][temp_t2 + 1];
                             func_bonus_800271B4(temp_v0->unk0, temp_v0->unk4, temp_v0->unk8, temp_t2, a178);
@@ -629,24 +618,28 @@ void func_bonus_800277F8(void) {
                 gCurrentActorPointer->control_state = 1;
                 break;
         }
-    } else if (aaD->unk0 != -2 && aaD->unk0 != -1) {
-        if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-            aaD->unk0 = 1;
-            func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
-            func_bonus_8002733C(aaD);
-            playSong(MUSIC_8_BONUS_MINIGAMES, 1.0f);
-        }
-    } else if (is_cutscene_active != 1) {
-        aaD->unk0++;
-        func_global_asm_806A2A10(0xDC, 0x2A, a178->unk29);
-        loadText(gCurrentActorPointer, 0, 1);
+    } else switch (aaD->unk0) {
+        case -2:
+            if (is_cutscene_active != 1) {
+                aaD->unk0++;
+                func_global_asm_806A2A10(0xDC, 0x2A, a178->unk29);
+                loadText(gCurrentActorPointer, 0, 1);
+            }
+            break;
+        case -1:
+            if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
+                aaD->unk0 = 1;
+                func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+                func_bonus_8002733C(aaD);
+                playSong(8, 1.0f);
+            }
+            break;
     }
     if (aaD->unk0 >= -1) {
         addActorToTextOverlayRenderArray(func_bonus_80026940, gCurrentActorPointer, 3);
     }
     renderActor(gCurrentActorPointer, 0);
 }
-*/
 
 // TODO: Similar to above but for TTT
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_80027F14.s")
