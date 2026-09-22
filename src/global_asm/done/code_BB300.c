@@ -136,7 +136,7 @@ void func_global_asm_806B6DB0(s32 arg0) {
 
     
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        D_global_asm_807FDC98->unk34 = 1.0f;
+        D_global_asm_807FDC98->animation_speed = 1.0f;
         func_global_asm_80724CA4(2, 2);
         gCurrentActorPointer->unkB8 = D_global_asm_807FDC9C->unkC;
     }

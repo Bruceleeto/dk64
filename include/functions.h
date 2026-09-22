@@ -3696,9 +3696,9 @@ void func_global_asm_8072752C(s16 arg0, s16 x1, s16 y1, s16 z1, s16 x2, s16 y2, 
 void func_global_asm_80727678(void);
 void func_global_asm_807278C0(EnemySpawner *arg0);
 void func_global_asm_80727958(void);
-u8 func_global_asm_80727F20(EnemyInfo *arg0, s32 arg1);
-u8 func_global_asm_80728004(EnemyInfo *arg0, s32 arg1);
-u8 func_global_asm_807280C8(EnemyInfo *arg0, s32 arg1);
+u8 func_global_asm_80727F20(EnemySpawner *arg0, s32 arg1);
+u8 func_global_asm_80728004(EnemySpawner *arg0, s32 arg1);
+u8 func_global_asm_807280C8(EnemySpawner *arg0, s32 arg1);
 // TODO: func_global_asm_8072818C has no documented signature
 // TODO: func_global_asm_8072827C has no documented signature but has been matched
 // TODO: func_global_asm_80728300 has no documented signature

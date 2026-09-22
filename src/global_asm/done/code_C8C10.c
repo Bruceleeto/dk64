@@ -5,7 +5,7 @@ void func_global_asm_806C3F10(u8 arg0, u8 arg1, u8 arg2) {
 
     a178 = gCurrentActorPointer->unk178;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        D_global_asm_807FDC98->unk46 |= 0x20;
+        D_global_asm_807FDC98->properties_bitfield |= 0x20;
         if (arg2) {
             playCutscene(gCurrentActorPointer, arg2, 1);
         } else {
@@ -258,7 +258,7 @@ u8 func_global_asm_806C4AC4(u16 arg0, u16 arg1) {
     a178 = gCurrentActorPointer->unk178;
     a180 = gCurrentActorPointer->unk180;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        D_global_asm_807FDC98->unk46 |= 0x20;
+        D_global_asm_807FDC98->properties_bitfield |= 0x20;
         gCurrentActorPointer->unkB8 = D_global_asm_807FDC9C->unkC;
     }
     a178->unk0 = MAX(0, D_global_asm_807FDC90->unkC - D_global_asm_807FDC9C->unk6);
@@ -355,7 +355,7 @@ void func_global_asm_806C4F5C(void) {
         if (func_global_asm_80629148() != 0) {
             func_global_asm_8063DA40(0x2D, 0x14);
             gCurrentActorPointer->draw_distance = 0x3E8;
-            D_global_asm_807FDC98->unk46 |= 0x24;
+            D_global_asm_807FDC98->properties_bitfield |= 0x24;
             loadText(gCurrentActorPointer, 0xFU, 0U);
             playActorAnimation(gCurrentActorPointer, 0x244);
             gCurrentActorPointer->control_state = 0x27;
@@ -430,7 +430,7 @@ void func_global_asm_806C4F5C(void) {
             gCurrentActorPointer->y_position += 3.0f;
             D_global_asm_807FDC90->unk2E += 1;
             if (D_global_asm_807FDC90->unk2E >= 0x83) {
-                D_global_asm_807FDC98->unk46 &= 0xFFFB;
+                D_global_asm_807FDC98->properties_bitfield &= 0xFFFB;
                 func_global_asm_806C4EB4();
                 gCurrentActorPointer->control_state = 0x3C;
             }
@@ -489,7 +489,7 @@ void func_global_asm_806C55E0(void) {
     }
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         func_global_asm_8072B79C(0x357, 0x357, 0x359);
-        D_global_asm_807FDC98->unk46 |= 0x20;
+        D_global_asm_807FDC98->properties_bitfield |= 0x20;
         gCurrentActorPointer->control_state = 0x1E;
         gCurrentActorPointer->draw_distance = 0x3E8;
         func_global_asm_80728950(0);
@@ -548,7 +548,7 @@ void func_global_asm_806C55E0(void) {
                     break;
                 case 2:
                     func_global_asm_8061CB08();
-                    D_global_asm_807FDC98->unk46 |= 0x24;
+                    D_global_asm_807FDC98->properties_bitfield |= 0x24;
                     gCurrentActorPointer->control_state = 2;
                     func_global_asm_806FB370(5, 0, 1);
                     func_global_asm_806F8BC4(5, 1, 0);
@@ -645,7 +645,7 @@ void func_global_asm_806C5C20(void) {
     initializeCharacterSpawnerActor();
     func_global_asm_80672C30(gCurrentActorPointer);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        D_global_asm_807FDC98->unk46 |= 0x40;
+        D_global_asm_807FDC98->properties_bitfield |= 0x40;
         gCurrentActorPointer->draw_distance = 0xFA;
         func_global_asm_80724CA4(2, 1);
     }

@@ -123,7 +123,7 @@ void func_global_asm_806B7EA0(void) {
     a178 = gCurrentActorPointer->unk178;
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        D_global_asm_807FDC98->unk46 |= 0x60;
+        D_global_asm_807FDC98->properties_bitfield |= 0x60;
         D_global_asm_807FBB64 |= 2;
         func_global_asm_806A2A10(0xDC, 0x2A, D_global_asm_807FDC9C->unkA_s16 != 0 ? D_global_asm_807FDC9C->unkA_s16 : 0xA);
         D_global_asm_807FDC90->unk2E = D_global_asm_807FDC9C->unkA_s16 != 0 ? 0xF : 0x78;
@@ -228,11 +228,11 @@ void func_global_asm_806B83E4(void) {
 void func_global_asm_806B86AC(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        D_global_asm_807FDC90->unk2E = D_global_asm_807FDC98->unkB;
+        D_global_asm_807FDC90->unk2E = D_global_asm_807FDC98->init.unkB;
     }
     if (D_global_asm_807FDC90->unk2E == 0) {
-        D_global_asm_807FDC90->unk2C = D_global_asm_807FDC98->cutscene_model_index;
-        D_global_asm_807FDC90->unk2E = D_global_asm_807FDC98->unkB;
+        D_global_asm_807FDC90->unk2C = D_global_asm_807FDC98->init.cs_model;
+        D_global_asm_807FDC90->unk2E = D_global_asm_807FDC98->init.unkB;
         playSoundAtActorPosition(gCurrentActorPointer, 0x182, 0xFF, 0x7F, 0x1E);
     }
     D_global_asm_807FDC90->unk2E--;

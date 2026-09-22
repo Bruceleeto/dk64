@@ -244,7 +244,7 @@ void func_global_asm_806BE8BC(void) {
     }
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         func_global_asm_80724CA4(2, 1);
-        D_global_asm_807FDC98->unk46 |= 0x20;
+        D_global_asm_807FDC98->properties_bitfield |= 0x20;
         playActorAnimation(gCurrentActorPointer, 0x306);
         func_global_asm_80728950(0);
         gCurrentActorPointer->control_state = 0x1E;
@@ -266,7 +266,7 @@ void func_global_asm_806BE8BC(void) {
                 func_global_asm_8063DA40(0x1F, 3);
                 func_global_asm_80672C30(gPlayerPointer);
                 func_global_asm_80726EE0(1);
-                D_global_asm_807FDC98->unk46 |= 4;
+                D_global_asm_807FDC98->properties_bitfield |= 4;
                 func_global_asm_806BE674(1);
                 func_global_asm_807289B0(0, 0);
                 if (sp37) {
@@ -541,7 +541,7 @@ void func_global_asm_806C10A0(u8 textIndex, u16 fileIndex, s16 animationIndex) {
 
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         func_global_asm_806F0C18(gCurrentActorPointer);
-        D_global_asm_807FDC98->unk46 |= 0x200;
+        D_global_asm_807FDC98->properties_bitfield |= 0x200;
         func_global_asm_8072B324(gCurrentActorPointer, 0);
     }
     func_global_asm_80724A20();
@@ -649,7 +649,7 @@ void func_global_asm_806C151C(u16 fileIndex, u8 textIndex, s16 tempFlagIndex) {
 }
 
 void func_global_asm_806C15E8(void) {
-    D_global_asm_807FDC98->unk46 |= 0x1000;
+    D_global_asm_807FDC98->properties_bitfield |= 0x1000;
     gCurrentActorPointer->unk146 = 0;
     func_global_asm_8072B324(gCurrentActorPointer, 0);
     gCurrentActorPointer->unkCC = 1;

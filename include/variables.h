@@ -21,7 +21,7 @@ extern Actor *gCurrentPlayer;
 extern GlobalASMStruct35 D_global_asm_807FBB70;
 extern Actor *D_global_asm_807FBD6C;
 extern Actor *D_global_asm_807FDC94;
-extern EnemyInfo *D_global_asm_807FDC98;
+extern EnemySpawner *D_global_asm_807FDC98;
 extern u8 current_character_index[];
 extern CharacterChange *character_change_array;
 extern Actor *gPlayerPointer;

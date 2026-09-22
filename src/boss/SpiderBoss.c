@@ -92,8 +92,8 @@ void func_boss_8002C964(void) {
         func_boss_8002C748(0);
         func_boss_8002C748(1);
         D_global_asm_807FDC98->unk30 = 2.5f;
-        D_global_asm_807FDC98->unk46 &= 0xFFF7;
-        D_global_asm_807FDC98->unk46 |= 0x200;
+        D_global_asm_807FDC98->properties_bitfield &= 0xFFF7;
+        D_global_asm_807FDC98->properties_bitfield |= 0x200;
         gCurrentActorPointer->object_properties_bitfield |= 0x400;
         gCurrentActorPointer->unk132 = 4;
         gCurrentActorPointer->control_state = 0x1E;

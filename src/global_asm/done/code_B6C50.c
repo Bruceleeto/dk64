@@ -7,7 +7,7 @@ void func_global_asm_806B1F50(void) {
 
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        D_global_asm_807FDC98->unk46 |= 0xA0;
+        D_global_asm_807FDC98->properties_bitfield |= 0xA0;
         gCurrentActorPointer->object_properties_bitfield |= 0x400;
         gCurrentActorPointer->control_state = 0;
         gCurrentActorPointer->control_state_progress = 0;

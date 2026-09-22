@@ -13,7 +13,7 @@ void func_global_asm_806B2790(void) {
     initializeCharacterSpawnerActor();
     if (((D_global_asm_807FBB70.unk200 == 9) || (D_global_asm_807FBB70.unk15 != 0)) && (gCurrentActorPointer->control_state != 0x37)) {
         func_global_asm_8072D714(D_global_asm_807FBB70.unk1FC, 0x2E1);
-        D_global_asm_807FDC98->unk46 |= 8;
+        D_global_asm_807FDC98->properties_bitfield |= 8;
     }
     func_global_asm_80685020(0x1F, 0);
     switch (gCurrentActorPointer->control_state) {
@@ -110,7 +110,7 @@ void func_global_asm_806B2D64(void) {
     initializeCharacterSpawnerActor();
     func_global_asm_80685020(0x1F, 2);
     if (((D_global_asm_807FBB70.unk200 == 9) || (D_global_asm_807FBB70.unk15 != 0)) && (gCurrentActorPointer->control_state != 0x37)) {
-        D_global_asm_807FDC98->unk46 |= 8;
+        D_global_asm_807FDC98->properties_bitfield |= 8;
         func_global_asm_8072D714(D_global_asm_807FBB70.unk1FC, 0x2E7);
     } else if (D_global_asm_807FBB70.unk200 == 4) {
         func_global_asm_8072DEA8(0x2E5, 0x31, D_global_asm_807FBB70.unk1FC);
@@ -736,7 +736,7 @@ void func_global_asm_806B4DCC(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->object_properties_bitfield |= 0x400;
-        D_global_asm_807FDC98->unk46 |= 0x40;
+        D_global_asm_807FDC98->properties_bitfield |= 0x40;
         gCurrentActorPointer->unk16A = 0xFA;
         gCurrentActorPointer->unk16B = 0xFA;
         gCurrentActorPointer->unk16C = 0xFA;
@@ -832,8 +832,8 @@ void func_global_asm_806B513C(void) {
 void func_global_asm_806B52DC(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        D_global_asm_807FDC98->unk46 |= 0x60;
-        D_global_asm_807FDC98->unk46 &= ~0x08;
+        D_global_asm_807FDC98->properties_bitfield |= 0x60;
+        D_global_asm_807FDC98->properties_bitfield &= ~0x08;
         gCurrentActorPointer->unkB8 = RandClamp(100) + 0x12C;
         gCurrentActorPointer->y_position += (rand() >> 0xF) % 30;
         gCurrentActorPointer->object_properties_bitfield &= ~0x8000;
@@ -893,8 +893,8 @@ void func_global_asm_806B54BC(void) {
         playSoundAtActorPosition(gPlayerPointer, 0x16, 0xFF, 0x7F, 0x1E);
     }
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        D_global_asm_807FDC98->unk46 |= 0x20;
-        D_global_asm_807FDC98->unk46 &= 0xFFF7;
+        D_global_asm_807FDC98->properties_bitfield |= 0x20;
+        D_global_asm_807FDC98->properties_bitfield &= 0xFFF7;
         gCurrentActorPointer->unkB8 = 40.0f;
         gCurrentActorPointer->control_state = 0x23;
         gCurrentActorPointer->control_state_progress = 0;

@@ -468,7 +468,7 @@ void func_global_asm_806BB400(void) {
         gCurrentActorPointer->unk15F = 0;
         gCurrentActorPointer->y_rotation = func_global_asm_80665DE0(gPlayerPointer->x_position, gPlayerPointer->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position);
         playActorAnimation(gCurrentActorPointer, 0x21B);
-        D_global_asm_807FDC98->unk46 |= 8;
+        D_global_asm_807FDC98->properties_bitfield |= 8;
         D_global_asm_807FDC98->unk28 = 0x21C;
     }
     switch (gCurrentActorPointer->control_state) {
