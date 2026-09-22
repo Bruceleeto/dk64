@@ -823,7 +823,7 @@ struct Struct8062CA70_arg1 {
     u8 pad72[0x88 - 0x72];
     s16 unk88[1]; // Unknown count, same as unk70
     u8 pad8A[0xAC - 0x8A];
-    u8 unkAC;
+    u8 unkAC[1]; // Unknown count, same as unk70
     u8 padAD[0xB8 - 0xAD];
     u8 unkB8;
     u8 unkB9[1]; // Unknown count, same as unk70
@@ -1015,10 +1015,6 @@ Gfx *func_global_asm_8062CA70(Gfx *dl, Struct8062CA70_arg1 *arg1, Struct8062CA70
 }
 */
 
-// Displaylist stuff, close, regalloc s5 s6
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062CEA8.s")
-
-/*
 Gfx *func_global_asm_8062CEA8(Gfx *dl, Struct8062CA70_arg1 *arg1, u8 arg2) {
     s32 i;
     u8 temp_v1;
@@ -1027,7 +1023,7 @@ Gfx *func_global_asm_8062CEA8(Gfx *dl, Struct8062CA70_arg1 *arg1, u8 arg2) {
         if ((arg1->unkB9[i] == arg2) && (((arg1->unk88[i] == -1)) || (func_global_asm_80652EBC(arg1->unk88[i])))) {
             dl = func_global_asm_8063C418(dl, arg1->unk70[i]);
             gSPClearGeometryMode(dl++, G_CULL_BACK);
-            temp_v1 = arg1->unkAC;
+            temp_v1 = arg1->unkAC[i];
             if ((D_global_asm_807F5FB8[temp_v1].unk80 != 0.0) && (D_global_asm_807F5FB8[temp_v1].unk8C)) {
                 gSPMatrix(dl++, osVirtualToPhysical(&D_global_asm_807F5FB8[temp_v1].unk0[D_global_asm_807444FC]), G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
                 gSPDisplayList(dl++, osVirtualToPhysical(arg1->unk1C[i]));
@@ -1040,7 +1036,6 @@ Gfx *func_global_asm_8062CEA8(Gfx *dl, Struct8062CA70_arg1 *arg1, u8 arg2) {
     }
     return dl;
 }
-*/
 
 typedef struct Struct8062D0CC_arg0 Struct8062D0CC_arg0;
 typedef struct Struct8062D0CC_arg1 Struct8062D0CC_arg1;
