@@ -97,7 +97,7 @@ typedef struct HeapArenaMeta {
     void *  start;
     void *  tail;
     s32     bin_size;
-    s16     chunk_size;
+    u16     chunk_size;
     u8      pad12[2];
 } HeapArenaMeta;
 
@@ -121,7 +121,26 @@ extern s32 D_global_asm_807F0A28;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610C74.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610DCC.s")
+extern u16 D_global_asm_807F0A30[];
+extern u16 D_global_asm_807F0A40[];
+extern u32 D_global_asm_807F0A50;
+
+void func_global_asm_80610DCC(void) {
+    u32 i;
+    u32 j;
+    u32 prev;
+
+    for (i = 1; i <= D_global_asm_807F0A50; i++) {
+        prev = D_global_asm_807F0A30[i - 1];
+        D_global_asm_807F0A30[i] = 0xFFFF;
+        for (j = 0; j < D_global_asm_807F0A28; j++) {
+            if ((prev < D_global_asm_807F0988[j].chunk_size) && (D_global_asm_807F0988[j].chunk_size < D_global_asm_807F0A30[i])) {
+                D_global_asm_807F0A30[i] = D_global_asm_807F0988[j].chunk_size;
+                D_global_asm_807F0A40[i] = j;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610E84.s")
 
