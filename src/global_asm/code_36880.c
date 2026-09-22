@@ -652,7 +652,50 @@ void func_global_asm_806330C4(s16 arg0, void *arg1, f32 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_806333F8.s")
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s8 bone;
+    s8 unk7;
+} Struct806333F8_entry;
+
+void func_global_asm_806333F8(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9) {
+    GlobalASMStruct83 *node;
+    GlobalASMStruct83 **tail;
+    Struct806333F8_entry *entry;
+    f32 mtx[4][4];
+    s32 count;
+
+    node = NULL;
+    tail = &D_global_asm_807F6000[arg0].unk70;
+    if (arg9 == 0) {
+        *tail = NULL;
+    }
+    count = *(s32 *)(arg1->unk54 + (u8 *)arg1);
+    entry = (Struct806333F8_entry *)((s32 *)(arg1->unk54 + (u8 *)arg1) + 1);
+    while (count != 0) {
+        switch (arg9) {
+            case 0:
+                node = malloc(sizeof(GlobalASMStruct83));
+                *tail = node;
+                tail = &node->next;
+                node->next = NULL;
+                break;
+            case 1:
+                if (node == NULL) {
+                    node = *tail;
+                } else {
+                    node = node->next;
+                }
+                break;
+        }
+        func_global_asm_8066C610(arg0, entry->bone, mtx);
+        guMtxXFMF(mtx, entry->x, entry->y, entry->z, (f32 *)&node->unk0, (f32 *)&node->unk4, (f32 *)&node->unk8);
+        count--;
+        entry++;
+    }
+}
 
 void func_global_asm_80633570(GlobalASMStruct83 *arg0) {
     GlobalASMStruct83 *next;
