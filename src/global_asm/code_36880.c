@@ -732,7 +732,27 @@ void func_global_asm_806335B0(s32 arg0, u8 arg1, s32 boneIndex, f32 *x, f32 *y, 
 }
 
 // Matrix stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063367C.s")
+Mtx *func_global_asm_8063367C(s32 arg0, u8 arg1, s32 boneIndex) {
+    Prop_unk24 *model;
+    f32 mtx[4][4];
+    Mtx *m;
+    Struct806333F8_entry *entry;
+
+    if (arg1 == 1) {
+        arg0 = func_global_asm_80659470(arg0);
+    }
+    model = D_global_asm_807F6000[arg0].unk24;
+    entry = (Struct806333F8_entry *)((s32 *)(model->unk58 + (u8 *)model) + 1);
+    boneIndex--;
+    while (entry != NULL && boneIndex != 0) {
+        entry++;
+        boneIndex--;
+    }
+    func_global_asm_8066C610(arg0, entry->bone, mtx);
+    m = malloc(sizeof(Mtx));
+    guMtxF2L(mtx, m);
+    return m;
+}
 
 // Matrix stuff
 void func_global_asm_8063373C(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9) {
