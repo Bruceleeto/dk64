@@ -284,17 +284,10 @@ void func_global_asm_806B3420(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// close, switch case woes, stack
-// https://decomp.me/scratch/NO9ZZ
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_B7490/func_global_asm_806B3680.s")
-
 extern s32 D_global_asm_8071ABDC;
 
-/*
 void func_global_asm_806B3680(void) {
     f32 var_f12;
-    f32 dx;
-    f32 dz;
     f32 scale;
     f32 sp54;
     f32 dy;
@@ -313,7 +306,7 @@ void func_global_asm_806B3680(void) {
     }
     scale *= scale;
     initializeCharacterSpawnerActor();
-    if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
         gCurrentActorPointer->unk64 |= 4;
         func_global_asm_8067ACB4(gCurrentActorPointer);
     }
@@ -321,10 +314,7 @@ void func_global_asm_806B3680(void) {
         gCurrentActorPointer->control_state = 0x27;
         gCurrentActorPointer->control_state_progress = 0;
     } else if (gCurrentActorPointer->control_state != 0x27) {
-        dx = D_global_asm_807FDC94->x_position - gCurrentActorPointer->x_position;
-        dy = D_global_asm_807FDC94->y_position - gCurrentActorPointer->y_position;
-        dz = D_global_asm_807FDC94->z_position - gCurrentActorPointer->z_position;
-        if ((SQ(dx) + SQ(dy) + SQ(dz)) < scale) {
+        if ((SQ(D_global_asm_807FDC94->x_position - gCurrentActorPointer->x_position) + SQ(D_global_asm_807FDC94->y_position - gCurrentActorPointer->y_position) + SQ(D_global_asm_807FDC94->z_position - gCurrentActorPointer->z_position)) < scale) {
             gCurrentActorPointer->control_state = 0x27;
             gCurrentActorPointer->control_state_progress = 0;
         }
@@ -341,12 +331,11 @@ void func_global_asm_806B3680(void) {
         case 0:
             func_global_asm_8072E1A4(0xA, D_global_asm_807FDC94);
             break;
-        default:
+        case 0x27:
             switch (gCurrentActorPointer->control_state_progress) {
                 case 0:
                     playSoundAtActorPosition(gCurrentActorPointer, 0x1C2, 0xFF, 0x7F, 0);
                     D_global_asm_807FDC90->unk30 = 2.0 * gCurrentActorPointer->animation_state->scale_y;
-                default:
                     gCurrentActorPointer->control_state_progress++;
                 case 1:
                     if (gCurrentActorPointer->animation_state->scale_y < D_global_asm_807FDC90->unk30) {
@@ -366,12 +355,15 @@ void func_global_asm_806B3680(void) {
                         func_global_asm_8066E9EC(gCurrentActorPointer, 1, gCurrentActorPointer->ledge_info_pointer->unkC * sp54);
                         func_global_asm_8066EB40(gCurrentActorPointer, gCurrentActorPointer->ledge_info_pointer->unkC * sp54);
                         gCurrentActorPointer->object_properties_bitfield &= ~4;
+                        gCurrentActorPointer->control_state_progress++;
                     }
-                    gCurrentActorPointer->control_state_progress++;
                     break;
                 case 5:
                     gCurrentActorPointer->control_state = 0x40;
                     break;
+                default:
+                    gCurrentActorPointer->control_state_progress++;
+                    // No break??
             }
             break;
         case 2:
@@ -379,7 +371,7 @@ void func_global_asm_806B3680(void) {
             var_f12 = MIN(D_global_asm_807FDC90->unkC, gCurrentActorPointer->unkAC - gCurrentActorPointer->unk15E);
             func_global_asm_8072A920(gCurrentActorPointer->control_state, 0, D_global_asm_807FDC90->unkA, var_f12, D_global_asm_807FDC90->unkE, 0x1E, 3.3f, 100.0f, 0x2040);
             break;
-        case 0x27:
+        default:
             func_global_asm_8072B7CC(0x32E);
             break;
     }
@@ -390,7 +382,6 @@ void func_global_asm_806B3680(void) {
     }
     renderActor(gCurrentActorPointer, 0);
 }
-*/
 
 void func_global_asm_806B3C30(u8 arg0) {
     func_global_asm_80690814(gCurrentActorPointer, arg0);
