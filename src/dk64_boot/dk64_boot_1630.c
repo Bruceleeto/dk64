@@ -16,25 +16,19 @@ extern OSThread D_dk64_boot_800138C0;
 extern u8* D_dk64_boot_80013A70; // pointer to the stack for D_dk64_boot_800138C0
 
 extern u16 D_dk64_boot_80100000[0];
-extern u8 D_dk64_boot_80133E80[]; // stack for D_dk64_boot_800138C0
 
 typedef struct{
     s32 unk0;
     s32 unk4;
 } dk64_boot_struct_1_s;
 
-// close, regalloc. might need -O3??
-// https://decomp.me/scratch/WtY0n
-#pragma GLOBAL_ASM("asm/nonmatchings/dk64_boot/dk64_boot_1630/func_dk64_boot_80000A30.s")
 
-/*
 void func_dk64_boot_80000A30(void) {
-    D_dk64_boot_80013A70 = &D_dk64_boot_80133E80;
-    osCreateThread(&D_dk64_boot_800138C0, 2, func_dk64_boot_80000AA0, NULL, D_dk64_boot_80013A70, 0xA);
+    D_dk64_boot_80013A70 = (u8 *)0x80130000;
+    osCreateThread(&D_dk64_boot_800138C0, 2, func_dk64_boot_80000AA0, NULL, D_dk64_boot_80013A70 + 0x3E80, 0xA);
     osStartThread(&D_dk64_boot_800138C0);
     while (TRUE) {};
 }
-*/
 
 #pragma GLOBAL_ASM("asm/nonmatchings/dk64_boot/dk64_boot_1630/func_dk64_boot_80000AA0.s")
 

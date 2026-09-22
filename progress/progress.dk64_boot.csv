@@ -206,7 +206,7 @@ us,boot,osCreateViManager,384,yes
 us,boot,__ll_rem,60,yes
 us,boot,guRotateF,404,yes
 us,boot,func_dk64_boot_80005010,96,yes
-us,boot,func_dk64_boot_80000A30,112,no
+us,boot,func_dk64_boot_80000A30,112,yes
 us,boot,guMtxCatF,360,yes
 us,boot,osContStartReadData,132,yes
 us,boot,osYieldThread,76,yes
