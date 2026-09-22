@@ -3931,7 +3931,7 @@ us,.bonus,func_bonus_80024000,240,yes
 us,.bonus,func_bonus_8002733C,356,yes
 us,.bonus,func_bonus_80024158,3044,yes
 us,.bonus,func_bonus_80024D8C,172,yes
-us,.bonus,func_bonus_800277F8,1820,no
+us,.bonus,func_bonus_800277F8,1820,yes
 us,.bonus,func_bonus_80028648,468,yes
 us,.bonus,func_bonus_80027548,688,yes
 us,.bonus,func_bonus_80024D3C,80,yes
