@@ -2126,7 +2126,44 @@ s32 func_global_asm_80639F1C(PropModel50_B8 *arg0, s32 *arg1, s32 *arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063A38C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063A848.s")
+typedef struct Struct8063A848 {
+    u32 unk0;
+    u8 pad4[0x34 - 0x4];
+    struct Struct8063A848 *unk34;
+} Struct8063A848;
+
+Struct8063A848 *func_global_asm_8063A848(Struct8063A848 *arg0, Struct8063A848 *arg1) {
+    Struct8063A848 *prev;
+    Struct8063A848 *head;
+    s32 inserted;
+
+    prev = NULL;
+    head = arg0;
+    inserted = FALSE;
+    while ((arg0 != NULL) && !inserted) {
+        if (!(arg0->unk0 < arg1->unk0)) {
+            inserted = TRUE;
+            arg1->unk34 = arg0;
+            if (prev != NULL) {
+                prev->unk34 = arg1;
+            } else {
+                head = arg1;
+            }
+        }
+        prev = arg0;
+        if (!inserted) {
+            arg0 = arg0->unk34;
+        }
+    }
+    if (!inserted) {
+        if (prev == NULL) {
+            head = arg1;
+        } else {
+            prev->unk34 = arg1;
+        }
+    }
+    return head;
+}
 
 void func_global_asm_8063A8C4(s16 arg0, u8 arg1, f32 arg2) {
     PropModel *temp_v1;
