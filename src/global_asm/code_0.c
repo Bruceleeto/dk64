@@ -1,5 +1,15 @@
 #include "common.h"
 
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} Struct80744464;
+s8 D_global_asm_80744460 = FALSE;
+static Struct80744464 D_global_asm_80744464 = {
+    0xF, 0x2, 0x1E
+};
+
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_0/func_global_asm_805FB300.s")
 
 void func_global_asm_805FB5C4(OSMesgQueue *, s32);
@@ -77,16 +87,9 @@ void func_global_asm_805FB300(OSMesgQueue* arg0, s32 arg1) {
 }
 */
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} Struct80744464;
 
 void __osSpSetStatus(u32);
 extern OSThread D_global_asm_80761430;
-extern s8 D_global_asm_80744460;
-extern Struct80744464 D_global_asm_80744464;
 #define BUFFER_TIME OS_NSEC_TO_CYCLES(48484843)
 
 
@@ -103,11 +106,11 @@ void func_global_asm_805FB5C4(OSMesgQueue *arg0, s32 arg1) {
     if (arg1 == 2) {
         osViBlack(1U);
         func_global_asm_80601CF0(1);
-        D_global_asm_80744460 = 1;
+        D_global_asm_80744460 = TRUE;
         while (TRUE) {}
     }
     osRecvMesg(arg0, &sp20, 1);
-    D_global_asm_80744460 = 1;
+    D_global_asm_80744460 = TRUE;
     func_global_asm_80601CF0(1);
     osStopThread(&D_global_asm_80761430);
     osSetThreadPri(NULL, 0xB);
