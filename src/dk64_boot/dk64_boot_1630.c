@@ -22,7 +22,7 @@ typedef struct{
     s32 unk4;
 } dk64_boot_struct_1_s;
 
-
+// TODO: This feels like it shouldn't be hardcoded
 void func_dk64_boot_80000A30(void) {
     D_dk64_boot_80013A70 = (u8 *)0x80130000;
     osCreateThread(&D_dk64_boot_800138C0, 2, func_dk64_boot_80000AA0, NULL, D_dk64_boot_80013A70 + 0x3E80, 0xA);
