@@ -190,8 +190,23 @@ u8 func_global_asm_80723C98(s32 arg0) {
     return D_global_asm_807FDBF8[arg0]->unk21;
 }
 
-// https://decomp.me/scratch/8BAe3
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_127B00/func_global_asm_80723CCC.s")
+void func_global_asm_80723CCC(s32 arg0, s32 arg1, f32 arg2, f32 *arg3, f32 *arg4, f32 *arg5) {
+    u8 temp[4];
+    PathUnk *path;
+
+    func_global_asm_80627B58(0.5f);
+    path = D_global_asm_807FDB90[arg0];
+    if (arg1 >= path->unk4) {
+        arg1 = path->unk4 - 1;
+    }
+    temp[0] = ((arg1 - 1) < 0) ? 0 : arg1 - 1;
+    temp[1] = arg1;
+    temp[2] = ((arg1 + 1) >= path->unk4) ? path->unk4 - 1 : arg1 + 1;
+    temp[3] = ((arg1 + 2) >= path->unk4) ? path->unk4 - 1 : arg1 + 2;
+    *arg3 = func_global_asm_80627A00(arg2, path->unk0[temp[0]].x, path->unk0[temp[1]].x, path->unk0[temp[2]].x, path->unk0[temp[3]].x);
+    *arg4 = func_global_asm_80627A00(arg2, path->unk0[temp[0]].y, path->unk0[temp[1]].y, path->unk0[temp[2]].y, path->unk0[temp[3]].y);
+    *arg5 = func_global_asm_80627A00(arg2, path->unk0[temp[0]].z, path->unk0[temp[1]].z, path->unk0[temp[2]].z, path->unk0[temp[3]].z);
+}
 
 // rodata
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_127B00/func_global_asm_80723F88.s")
