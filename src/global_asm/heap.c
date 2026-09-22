@@ -90,8 +90,6 @@ void func_global_asm_80610B84(s32 arg0, s32 arg1, u32 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610BD8.s")
-
 typedef struct HeapArenaMeta {
     void *  index;
     void *  start;
@@ -118,6 +116,28 @@ typedef struct Struct80610BD8_arg1 {
 
 extern HeapArenaMeta D_global_asm_807F0988[];
 extern s32 D_global_asm_807F0A28;
+
+s32 func_global_asm_80610BD8(void *arg0, Struct80610BD8_arg1 *arg1, s32 arg2, HeapArenaMeta *arena) {
+    u8 *end;
+
+    arena = &D_global_asm_807F0988[D_global_asm_807F0A28];
+    arena->index = arg0;
+    arena->start = arg1;
+    arena->tail = arg1;
+    arena->bin_size = arg2;
+    arena->chunk_size = 0;
+    ((u64 *)arg1)[0] = 0;
+    ((u64 *)arg1)[1] = 0;
+    arg1->unk4 = arg2 - 0x20;
+    end = (u8 *)arg1 + arg2;
+    end -= 0x10;
+    ((u64 *)end)[0] = 0;
+    ((u64 *)end)[1] = 0;
+    ((Struct80610BD8_arg1 *)end)->unk0 = (s32)arg1;
+    ((Struct80610BD8_arg1 *)end)->unkB = 2;
+    return D_global_asm_807F0A28++;
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610C74.s")
 
