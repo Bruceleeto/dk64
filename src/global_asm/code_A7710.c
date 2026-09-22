@@ -1,7 +1,5 @@
 #include "common.h"
 
-// close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A7710/func_global_asm_806A2A10.s")
 
 typedef struct {
     OSTime unk0;
@@ -10,24 +8,23 @@ typedef struct {
     u8 unk10;
 } AAD_global_asm_806A2A10;
 
-/*
 void func_global_asm_806A2A10(s16 arg0, s16 arg1, u8 arg2) {
-    spawnActor(ACTOR_TIMER_CONTROLLER, 0);
+    spawnActor(ACTOR_TIMER, 0);
     if (arg0 & 0x8000) {
         arg2--;
         gLastSpawnedActor->unk15F = 0xB;
     } else {
         gLastSpawnedActor->unk15F = 6;
     }
+    arg0 &= 0x7FFF;
     gCurrentActorPointer->unk11C = gLastSpawnedActor;
     extra_player_info_pointer->unk1A8 = gLastSpawnedActor;
     ((AAD_global_asm_806A2A10*)gLastSpawnedActor->additional_data_pointer)->unkC = arg2;
-    gLastSpawnedActor->x_position = (s16)(arg0 & 0x7FFF);
+    gLastSpawnedActor->x_position = arg0;
     gLastSpawnedActor->y_position = arg1;
     gLastSpawnedActor->control_state = 1;
     gLastSpawnedActor->shadow_opacity = 0;
 }
-*/
 
 void func_global_asm_806A2B08(Actor *arg0) {
     arg0->control_state = 2;
