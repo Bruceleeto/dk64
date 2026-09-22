@@ -1380,32 +1380,19 @@ void func_global_asm_8060A670(s32 arg0, u8 arg1) {
     func_global_asm_8060A1B0(arg0, arg1, D_global_asm_80770588);
 }
 
-// rodata, doable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_8060A6A0.s")
-
-extern u8 D_8077058E;
-
-/*
 void func_global_asm_8060A6A0(s32 arg0, u8 arg1, f32 arg2) {
-    f64 var_f0;
     f32 temp;
     f32 temp2;
 
-    func_global_asm_8060A1B0(arg2, arg1, arg2);
-    var_f0 = D_8077058E;
-    temp = (var_f0 * 0.3) / 255.0;
-    temp2 = ((var_f0 * 0.35) / 255.0) + 1.0f;
+    func_global_asm_8060A1B0(arg0, arg1, arg2);
+    temp = (D_global_asm_8077058E * 0.3) / 255.0;
+    temp2 = ((D_global_asm_8077058E * 0.35) / 255.0) + 1.0f;
     if (arg0) {
         if (D_global_asm_80745658[D_global_asm_80770560[arg0]] & 1) {
-            func_global_asm_807381D8(
-                D_global_asm_8076BF20[arg0],
-                temp,
-                temp2
-            );
+            func_global_asm_807381D8(D_global_asm_8076BF20[arg0], temp, temp2);
         } else {
             func_global_asm_807381D8(D_global_asm_8076BF20[arg0], 0.0f, 1.0f);
         }
     }
     func_global_asm_806049CC(arg0);
 }
-*/
