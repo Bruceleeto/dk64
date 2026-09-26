@@ -833,7 +833,7 @@ us,asm,func_global_asm_8068A2AC,88,yes
 us,asm,func_global_asm_8066461C,80,yes
 us,asm,func_global_asm_806B8BDC,156,yes
 us,asm,alBnkfNew,228,yes
-us,asm,func_global_asm_806C7270,820,no
+us,asm,func_global_asm_806C7270,820,yes
 us,asm,func_global_asm_806D5B44,392,yes
 us,asm,func_global_asm_80617B38,160,yes
 us,asm,func_global_asm_806FEF7C,160,yes
