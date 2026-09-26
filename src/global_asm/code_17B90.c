@@ -13,7 +13,7 @@ extern u16 *D_global_asm_807FBB54;
 void *func_global_asm_80612E90(Actor *, s32, u8);
 
 void func_global_asm_806130A4(u32, Gfx *);             /* extern */
-void func_global_asm_8061324C(Gfx *, Gfx *, void *, s32); /* extern */
+void func_global_asm_8061324C(Gfx *, Gfx *, Struct80614C38 **); /* extern */
 void func_global_asm_806133C8(Gfx *, Gfx *);           /* extern */
 void func_global_asm_80687D50(s32, void *);            /* extern */
 extern Struct807FB630 D_global_asm_807FB630[];
@@ -57,7 +57,7 @@ void *func_global_asm_80612E90(Actor *arg0, s32 arg1, u8 arg2) {
     }
     temp_v0->unkC += delta;
     temp_v0->unk10 += delta;
-    func_global_asm_8061324C(*temp_v0->unk4, temp_v0->unk4, &temp_v0->unk14, delta);
+    func_global_asm_8061324C(*temp_v0->unk4, temp_v0->unk4, &temp_v0->unk14);
     func_global_asm_8065CDB0(*temp_v0->unk4, temp_v0->unk4);
     func_global_asm_806133C8(*temp_v0->unk4, temp_v0->unk4);
     func_global_asm_80687D50(arg0, temp_v0);
@@ -92,7 +92,42 @@ void func_global_asm_80613214(Actor *actor) {
 }
 
 // Displaylist stuff, looks for 0xDE (G_DL) commands in a loop
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_17B90/func_global_asm_8061324C.s")
+void func_global_asm_8061324C(Gfx *arg0, Gfx *arg1, Struct80614C38 **arg2) {
+    Gfx *dl;
+    Gfx *cmd;
+    Struct80614C38 *node;
+    u32 segment;
+    u8 found;
+    u32 var_v0;
+    u32 w0;
+    s32 var_a0;
+
+    for (dl = arg0; dl != arg1; dl++) {
+        w0 = dl->words.w0 >> 0x18;
+        var_v0 = w0;
+        var_a0 = (dl->words.w0 >> 0x10) & 0xFF;
+        if (var_v0 == G_DL && var_a0 == G_DL_NOPUSH) {
+            segment = (dl->words.w1 << 4) >> 0x1C;
+            cmd = arg0;
+            found = FALSE;
+            while (!found && cmd != arg1) {
+                w0 = cmd->words.w0;
+                if ((w0 >> 0x18) == 0 && cmd->words.w1 == segment) {
+                    found = TRUE;
+                } else {
+                    cmd++;
+                }
+            }
+            node = malloc(0x10);
+            *arg2 = node;
+            arg2 = &node->unkC;
+            node->unk8 = segment;
+            node->unk0 = dl + 1;
+            node->unk4 = cmd;
+        }
+    }
+    *arg2 = NULL;
+}
 
 typedef struct {
     s32 unk0;
