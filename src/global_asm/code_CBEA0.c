@@ -107,7 +107,6 @@ void func_global_asm_806C7268(void) {
 
 // float, regalloc, should be permutable
 // https://decomp.me/scratch/poTWc
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_CBEA0/func_global_asm_806C7270.s")
 
 typedef struct {
     s16 duration;
@@ -130,7 +129,6 @@ extern u8 *D_global_asm_807FC8F0;
 
 Gfx *func_global_asm_806C75A4(Gfx *dl, Actor *arg1);
 
-/*
 void func_global_asm_806C7270(void) {
     s32 temp1;
     f32 temp_f0;
@@ -185,13 +183,15 @@ void func_global_asm_806C7270(void) {
         D_global_asm_807FC8EC = 1;
     } else {
         temp = D_global_asm_807506D0[D_global_asm_80750754].duration - D_global_asm_807FC8E2;
-        temp1 = temp;
+        temp1 = temp & 1;
         temp >>= 1;
         if (temp < 0x16) {
-            temp_f0 = temp1 & 1;
+            if ((!gCurrentActorPointer->object_properties_bitfield) && (!gCurrentActorPointer->object_properties_bitfield)) {
+            }
+            temp_f0 = temp1;
             temp_f0 /= 2.0;
-            if (temp_f0);
-            D_global_asm_807FC8E8 = D_global_asm_8075075C[temp][0] + ((D_global_asm_8075075C[temp][2] - D_global_asm_8075075C[temp][0]) * temp_f0);
+            temp1 = temp;
+            D_global_asm_807FC8E8 = D_global_asm_8075075C[temp][0] + ((D_global_asm_8075075C[temp1][2] - D_global_asm_8075075C[temp][0]) * temp_f0);
             D_global_asm_807FC8EC = D_global_asm_8075075C[temp][1] + ((D_global_asm_8075075C[temp][3] - D_global_asm_8075075C[temp][1]) * temp_f0);
         } else {
             D_global_asm_807FC8E8 = 1.0f;
@@ -200,7 +200,6 @@ void func_global_asm_806C7270(void) {
     }
     addActorToTextOverlayRenderArray(func_global_asm_806C75A4, gCurrentActorPointer, 3);
 }
-*/
 
 typedef struct struct80750814 {
     u8 data[4];
