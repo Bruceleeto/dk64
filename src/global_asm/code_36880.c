@@ -1850,7 +1850,27 @@ void func_global_asm_80636AE8(Prop *arg0) {
 
 // Appears to parse a displaylist looking for 0xFD commands
 // Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636B50.s")
+void func_global_asm_80636B50(Gfx *arg0, Gfx *arg1, u8 arg2) {
+    s32 cmd;
+    u32 w0;
+    s32 sp34;
+    s32 sp30;
+
+    while (arg0 != arg1) {
+        w0 = arg0->words.w0;
+        cmd = w0 >> 24;
+        if (G_SETTIMG == cmd) {
+            if (arg2) {
+                func_global_asm_8066B7AC(arg0->words.w1, &sp34, &sp30);
+            }
+            func_global_asm_8066B434(arg0->words.w1, 0xBCD, 7);
+            if (arg2) {
+                arg0->words.w1 = sp30;
+            }
+        }
+        arg0++;
+    }
+}
 
 // close
 // https://decomp.me/scratch/DuYBv
@@ -1859,7 +1879,7 @@ void func_global_asm_80636AE8(Prop *arg0) {
 extern s32 D_global_asm_80747D70;
 extern s16 D_global_asm_80747D74;
 
-void func_global_asm_80636B50(void *arg0, void *arg1, u8 arg2);
+void func_global_asm_80636B50(Gfx *arg0, Gfx *arg1, u8 arg2);
 
 /*
 // TODO: Pretty close, I think the params in the last function calls might need to be temp variables

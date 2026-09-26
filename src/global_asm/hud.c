@@ -561,28 +561,25 @@ void func_global_asm_806F94AC(Struct806F94AC_arg0 *arg0, s32 arg1) {
     arg0->unk364 *= var_f2;
 }
 
-// TODO: Pretty close... hmm
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806F9518.s")
-
-/*
 void func_global_asm_806F9518(s32 HUDItemIndex) {
-    GlobalASMStruct71 *phi_s1;
-    GlobalASMStruct72 **next;
+    GlobalASMStruct71 **pp;
+    GlobalASMStruct71 **next;
+    GlobalASMStruct71 *sub;
 
+    pp = &(*(HUDItemIndex + D_global_asm_80754280->hud_item)).counter_pointer;
     D_global_asm_80754280->hud_item[HUDItemIndex].hud_state = 0;
-    phi_s1 = D_global_asm_80754280->hud_item[HUDItemIndex].counter_pointer;
-    while (phi_s1) {
-        next = &phi_s1->unk18;
-        if (phi_s1->unk0 == 1) {
-            func_global_asm_80715908(phi_s1->unk14->unk8);
+    while (*pp != NULL) {
+        next = &(*pp)->unk18;
+        if ((*pp)->unk0 == 1) {
+            sub = (*pp)->unk14;
+            func_global_asm_80715908((Struct80717D84 *)sub->unk8);
         }
-        free(phi_s1->unk14);
-        free(phi_s1);
-        phi_s1->unk0 = NULL;
-        phi_s1 = *next;
+        free((*pp)->unk14);
+        free(*pp);
+        *pp = NULL;
+        pp = next;
     }
 }
-*/
 
 void func_global_asm_806F95C8(void) {
     s32 HUDItemIndex;

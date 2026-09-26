@@ -9,7 +9,7 @@
     </mask>
     <g mask="url(#anybadge_1)">
         <path fill="#555" d="M0 0h77v20H0z"/>
-        <path fill="#8ec000" d="M77 0h177v20H77z"/>
+        <path fill="#8dc000" d="M77 0h177v20H77z"/>
         <path fill="url(#b)" d="M0 0h254v20H0z"/>
     </g>
     <g fill="#fff" text-anchor="middle" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11">

@@ -93,19 +93,13 @@ Gfx *func_global_asm_8068DAF4(Gfx *dl, u8 *arg1) {
     return printStyledText(dl, 3, 260, 80, sp38, 1);
 }
 
-// Displaylist stuff, regalloc, close, doable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_910A0/func_global_asm_8068DBA4.s")
-
 typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
+    OSTime start_time;
+    s64 duration;
+    u64 time_remaining;
+    u64 unk18;
 } Struct8068DBA4_arg1;
 
-/*
 Gfx *func_global_asm_8068DBA4(Gfx *dl, Struct8068DBA4_arg1 *arg1) {
     char sp34[12];
 
@@ -113,10 +107,9 @@ Gfx *func_global_asm_8068DBA4(Gfx *dl, Struct8068DBA4_arg1 *arg1) {
     gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0x96);
 
-    _sprintf(sp34, "%d", arg1->unk14);
+    _sprintf(sp34, "%d", (s32)arg1->time_remaining);
     return printStyledText(dl, 3, 0x370, 0x50, sp34, 1);
 }
-*/
 
 #define MATH_HALF_PI_D 1.5707963705062866
 
