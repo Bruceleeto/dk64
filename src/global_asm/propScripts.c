@@ -1703,72 +1703,42 @@ void func_global_asm_80649F64(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
     func_global_asm_806418E8(0x5F, D_global_asm_807F6000[func_global_asm_80659470(arg1)].unk8A, 1);
 }
 
-// 64 bit stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/func_global_asm_80649FC0.s")
-
 typedef struct InstanceData80649FC0 {
-    OSTime unk0;
-    s32 unk8;
-    s32 unkC;
-    s32 time_remaining_minutes;
-    s32 time_remaining_seconds;
-    s32 unk18;
-    s32 unk1C;
+    OSTime start_time;
+    s64 duration;
+    u64 time_remaining;
+    u64 unk18;
 } InstanceData80649FC0;
 
 extern OSTime D_global_asm_807445B0;
 extern Gfx *func_global_asm_8068DBA4(Gfx *, InstanceData80649FC0 *);
 
-/*
-void func_global_asm_80649FC0(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_global_asm_80649FC0(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s16 arg3) {
     InstanceData80649FC0 *temp_v0;
-    u32 temp_t2;
-    u32 temp_t1;
-    u32 temp_t3;
-    u32 temp_t4;
-    u32 temp_t5;
-    u32 temp_t9;
-    u32 temp_v1;
-    u32 temp_v1_2;
-    u64 temp_ret_3;
 
     if (arg0->unk0 == NULL) {
-        temp_v0 = malloc(sizeof(InstanceData80649FC0));
-        arg0->unk0 = temp_v0;
-        temp_v0->unk0 = osGetTime();
-        temp_v0->unk8 = arg2 >> 0x1F;
-        temp_v0->time_remaining_seconds = 0;
-        temp_v0->time_remaining_minutes = 0;
-        temp_v0->unk1C = 0;
+        temp_v0 = arg0->unk0 = malloc(sizeof(InstanceData80649FC0));
+        temp_v0->start_time = osGetTime();
+        temp_v0->duration = arg2;
+        temp_v0->time_remaining = 0;
         temp_v0->unk18 = 0;
-        temp_v0->unkC = arg2;
     }
     temp_v0 = arg0->unk0;
-    temp_v0->unk0 += D_global_asm_807445B0;
-    temp_ret_3 = (osGetTime() - temp_v0->unk0) * 0x40;
-    temp_ret_3 = temp_ret_3 / 0xBB8;
-    temp_ret_3 = temp_ret_3 / 0xF4240;
-    temp_v1_2 = (u32) temp_ret_3;
-    temp_t4 = (temp_v0->unk8 - temp_ret_3) - (temp_v0->unkC < temp_v1_2);
-    temp_t5 = temp_v0->unkC - temp_v1_2;
-    temp_v0->time_remaining_seconds = temp_t5;
-    temp_v0->time_remaining_minutes = temp_t4;
-    if ((temp_v0->unk18 == 0U) && (temp_v0->unk1C == 0U)) {
-        temp_t2 = arg3 >> 0x1F;
-        if ((temp_t2 >= temp_t4) && ((temp_t4 < temp_t2) || (temp_t5 < arg3))) {
-            temp_v0->unk1C = 1;
-            temp_v0->unk18 = 0;
+    temp_v0->start_time += D_global_asm_807445B0;
+    temp_v0->time_remaining = temp_v0->duration - (((osGetTime() - temp_v0->start_time) * 64) / 3000 / 1000000);
+    if (temp_v0->unk18 == 0) {
+        if (temp_v0->time_remaining < arg3) {
+            temp_v0->unk18 = 1;
             arg0->next_state[0] = 0x14;
         }
     }
-    if ((temp_v0->time_remaining_minutes == 0) && (temp_v0->time_remaining_seconds == 0)) {
+    if (temp_v0->time_remaining == 0) {
         func_global_asm_8061134C(arg0->unk0);
         arg0->next_state[0] = 0x1E;
         arg0->unk0 = NULL;
     }
-    addActorToTextOverlayRenderArray(&func_global_asm_8068DBA4, temp_v0, 5U);
+    addActorToTextOverlayRenderArray(func_global_asm_8068DBA4, temp_v0, 5);
 }
-*/
 
 void func_global_asm_8064A180(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
