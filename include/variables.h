@@ -258,7 +258,8 @@ struct global_asm_struct_58 {
     s32 unk1C[1]; // TODO: How many?
     s32 unk20;
     Gfx *unk24[2];
-    s32 unk2C;
+    s16 unk2C;
+    s16 unk2E;
     s32 unk30;
     s32 unk34;
     s32 unk38;
