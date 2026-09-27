@@ -282,5 +282,32 @@ void func_global_asm_806136B4(Actor *arg0) {
 // Displaylist stuff, looks for 0xFD (G_SETTIMG) commands in a loop
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_17B90/func_global_asm_80613794.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_17B90/func_global_asm_80613944.s")
+extern Struct807FB7B0 D_global_asm_807FB7B0[];
+
+void func_global_asm_80613944(Actor *arg0, AnimationStateUnk0 *arg1) {
+    s32 i;
+
+    if (arg1->unk0 != NULL) {
+        for (i = 0; i < D_global_asm_807FBB32; i++) {
+            if (D_global_asm_807FB7B0[i].unk8 == arg1->unk0) {
+                D_global_asm_807FB7B0[i].unk4--;
+                if (D_global_asm_807FB7B0[i].unk4 == 0) {
+                    func_global_asm_8066B434(D_global_asm_807FB7B0[i].unk8, 0x298, 0x15);
+                    D_global_asm_807FBB32--;
+                    D_global_asm_807FB7B0[i].unk0 = D_global_asm_807FB7B0[D_global_asm_807FBB32].unk0;
+                    D_global_asm_807FB7B0[i].unk8 = D_global_asm_807FB7B0[D_global_asm_807FBB32].unk8;
+                    D_global_asm_807FB7B0[i].unk4 = D_global_asm_807FB7B0[D_global_asm_807FBB32].unk4;
+                    D_global_asm_807FB7B0[D_global_asm_807FBB32].unk0 = 0xFFFF;
+                    D_global_asm_807FB7B0[D_global_asm_807FBB32].unk8 = NULL;
+                    D_global_asm_807FB7B0[D_global_asm_807FBB32].unk4 = 0;
+                }
+                break;
+            }
+        }
+        arg1->unk0 = NULL;
+    }
+    if (arg0->animation_state->unk4 == arg1) {
+        arg0->animation_state->unk84 = 0;
+    }
+}
 
