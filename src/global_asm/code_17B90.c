@@ -12,7 +12,7 @@ extern u16 *D_global_asm_807FBB54;
 
 void *func_global_asm_80612E90(Actor *, s32, u8);
 
-void func_global_asm_806130A4(u32, Gfx *);             /* extern */
+void func_global_asm_806130A4(Gfx *, Gfx *);
 void func_global_asm_8061324C(Gfx *, Gfx *, Struct80614C38 **); /* extern */
 void func_global_asm_806133C8(Gfx *, Gfx *);           /* extern */
 void func_global_asm_80687D50(s32, void *);            /* extern */
@@ -70,7 +70,50 @@ void *func_global_asm_80612E90(Actor *arg0, s32 arg1, u8 arg2) {
 
 
 // Displaylist stuff, searching a DL for 0xD9 (G_GEOMETRYMODE) commands
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_17B90/func_global_asm_806130A4.s")
+void func_global_asm_806130A4(Gfx *dl, Gfx *end) {
+    s32 clear;
+    s32 inv;
+    u32 temp;
+    u32 w0;
+    u32 orig;
+    u32 x;
+    u32 bits;
+    s32 back = G_CULL_BACK;
+
+    while (dl != end) {
+        temp = dl->words.w0 >> 24;
+        w0 = dl->words.w0;
+        bits = x = dl->words.w1;
+        if (temp == G_GEOMETRYMODE) {
+            orig = w0;
+            if (bits == 0) {
+                inv = ~orig;
+                inv = inv & 0xFFFFFF;
+                clear = inv;
+                bits = clear & G_CULL_BOTH;
+                if (bits == G_CULL_FRONT) {
+                    clear = clear | G_CULL_BACK;
+                    clear &= ~G_CULL_FRONT;
+                    dl->words.w0 = ~clear | (G_GEOMETRYMODE << 24);
+                } else if (bits == back) {
+                    clear = clear | G_CULL_FRONT;
+                    clear &= ~G_CULL_BACK;
+                    dl->words.w0 = ~clear | (G_GEOMETRYMODE << 24);
+                }
+            } else {
+                temp = bits & G_CULL_BOTH;
+                if (temp == G_CULL_FRONT) {
+                    dl->words.w1 |= G_CULL_BACK;
+                    dl->words.w1 &= ~G_CULL_FRONT;
+                } else if (temp == back) {
+                    dl->words.w1 |= G_CULL_FRONT;
+                    dl->words.w1 &= ~G_CULL_BACK;
+                }
+            }
+        }
+        dl++;
+    }
+}
 
 void func_global_asm_80613194(Actor *actor, s16 arg1) {
     if (actor->unk50 == 0) {
