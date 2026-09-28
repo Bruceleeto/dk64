@@ -135,7 +135,28 @@ void func_global_asm_8064F97C(Struct807FDB00 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_54150/func_global_asm_8064FA7C.s")
+void func_global_asm_8064FA7C(void *arg0, void *arg1) {
+    s16 temp_s4;
+    s32 temp_s5;
+    s32 temp_s6;
+    s32 i;
+    u8 flag;
+    u8 *arg2;
+    Struct8064F97C *var_s0;
+    GlobalASMStruct35 *temp_s3;
+
+    temp_s3 = *(GlobalASMStruct35 **) arg1;
+    temp_s4 = (temp_s3->unk0 * 36) + 8;
+    flag = D_global_asm_807444FC;
+    temp_s5 = D_global_asm_807F6BE0 = ((s32 *) arg0)[flag ^ 1];
+    temp_s6 = D_global_asm_807F6BE4 = ((s32 *) arg0)[(s32)flag];
+    var_s0 = &temp_s3->unk3C;
+    for (i = 0; i < temp_s3->unk39; i++) {
+        arg2 = &var_s0->unk0[temp_s6];
+        func_global_asm_8065054C(arg0, &var_s0->unk0[temp_s5], arg2);
+        var_s0 = ((s8 *) var_s0) + temp_s4;
+    }
+}
 
 // Jumptable, matrix stuff, doable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_54150/func_global_asm_8064FB64.s")
