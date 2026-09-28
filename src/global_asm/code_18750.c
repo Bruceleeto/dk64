@@ -8,7 +8,7 @@ extern u16 D_global_asm_807FBB32;
 
 void func_global_asm_80613BA0(Actor*, s16, f32, f32);
 void func_global_asm_80613CA8(Actor*, s16, f32, f32);
-void func_global_asm_80613FB0(Actor*, s32, f32, u8);
+void func_global_asm_80613FB0(Actor*, u16, f32, u8);
 
 void func_global_asm_80613A50(Actor *arg0, s8 arg1) {
     s16 temp1;
@@ -91,16 +91,13 @@ void func_global_asm_80613C48(Actor *arg0, s16 arg1, f32 arg2, f32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_18750/func_global_asm_80613CA8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_18750/func_global_asm_80613FB0.s")
-
-/*
-void func_global_asm_80613FB0(Actor *arg0, s32 arg1, f32 arg2, u8 arg3) {
+void func_global_asm_80613FB0(Actor *arg0, u16 arg1, f32 arg2, u8 arg3) {
     u16 idx;
 
     idx = (arg1 * 7) + (arg0->unk58 - 2);
-    func_global_asm_80614014(arg0, D_807FBB58[idx], arg2, arg3);
+    arg1 = D_global_asm_807FBB58[idx];
+    func_global_asm_80614014(arg0, arg1, arg2, arg3);
 }
-*/
 
 typedef struct {
     f32 unk0;
