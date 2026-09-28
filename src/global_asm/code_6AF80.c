@@ -1429,34 +1429,32 @@ void func_global_asm_8066B4AC(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-// stack
-// https://decomp.me/scratch/7Qe28
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_8066B4D4.s")
+s32 func_global_asm_8066B4D4(s32 pointerTableIndex, s32 fileIndex, s32 *romAddress, s32 *size) {
+    s32 *entry;
+    s32 offset;
+    s32 index;
+    u64 header;
+    s32 next;
+    s16 redirect;
+    s32 headerSize;
 
-/*
-// TODO: Pretty close, s16/u16 and stack nonsense
-s32 func_global_asm_8066B4D4(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
-    s32 var_t0;
-    u64 sp38;
-    s32 sp2C;
-    s32 temp_v0;
-    s32 *temp_t1;
-
-    temp_t1 = &D_global_asm_807F9528[arg0][arg1];
-    temp_v0 = temp_t1[0];
-    var_t0 = arg1;
-    if (temp_v0 & 0x80000000) {
-        sp2C = 8;
-        func_global_asm_8060B140(gOverlayTable[11].rom_code_start + (temp_v0 & 0x7FFFFFFF), &sp38, &sp2C, 0, 0, 0, 0);
-        var_t0 = sp38 >> 0x30;
-        func_global_asm_8066B4D4(arg0, var_t0, arg2, arg3);
+    index = fileIndex;
+    entry = &D_global_asm_807F9528[pointerTableIndex][fileIndex];
+    offset = entry[0];
+    if (offset & 0x80000000) {
+        headerSize = 8;
+        offset &= 0x7FFFFFFF;
+        func_global_asm_8060B140(gOverlayTable[11].rom_code_start + offset, &header, &headerSize, 0, 0, 0, 0);
+        redirect = header >> 48;
+        index = redirect;
+        func_global_asm_8066B4D4(pointerTableIndex, index, romAddress, size);
     } else {
-        *arg2 = gOverlayTable[11].rom_code_start + temp_v0;
-        *arg3 = temp_t1[1] - temp_v0;
+        next = entry[1] & 0x7FFFFFFF;
+        *romAddress = gOverlayTable[11].rom_code_start + offset;
+        *size = next - offset;
     }
-    return var_t0;
+    return index;
 }
-*/
 
 s32 func_global_asm_8066B5C8(s32 pointerTableIndex, s32 fileIndex) {
     s32 phi_v1;
