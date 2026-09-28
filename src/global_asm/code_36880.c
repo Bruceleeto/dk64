@@ -1831,22 +1831,22 @@ u8 func_global_asm_80636A8C(s32 arg0) {
     return phi_v1;
 }
 
-// doable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636AE8.s")
-
-/*
 void func_global_asm_80636AE8(Prop *arg0) {
+    u32 count1;
     PropModel *model;
-    s32 count1;
-    s32 count2;
+    s32 start;
+    u32 count2;
 
     model = arg0->model_pointer;
-    count1 = model->unkA0[2] - model->unkA0[0];
-    count2 = model->unkA0[4] - model->unkA0[2];
-    func_global_asm_8065CDB0(model->unkA0[0], &model->unkA0[0][count1]);
-    func_global_asm_8065CDB0(model->unkA0[2], &model->unkA0[2][count2]);
+    count1 = model->unkA0[2];
+    start = model->unkA0[0];
+    count1 = count1 - start;
+    count2 = model->unkB0 - model->unkA0[2];
+    count1 /= sizeof(Gfx);
+    count2 /= sizeof(Gfx);
+    func_global_asm_8065CDB0((Gfx *)start, (Gfx *)start + count1);
+    func_global_asm_8065CDB0((Gfx *)model->unkA0[2], (Gfx *)model->unkA0[2] + count2);
 }
-*/
 
 // Appears to parse a displaylist looking for 0xFD commands
 // Displaylist stuff
