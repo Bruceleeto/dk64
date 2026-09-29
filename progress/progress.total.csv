@@ -1914,7 +1914,7 @@ us,asm,func_global_asm_807145F8,16,yes
 us,asm,func_global_asm_806CFDA8,68,yes
 us,asm,func_global_asm_806CF9CC,708,yes
 us,asm,func_global_asm_80618968,48,yes
-us,asm,func_global_asm_80613794,432,no
+us,asm,func_global_asm_80613794,432,yes
 us,asm,func_global_asm_806CA540,184,yes
 us,asm,func_global_asm_80737028,124,yes
 us,asm,func_global_asm_8064384C,108,yes
