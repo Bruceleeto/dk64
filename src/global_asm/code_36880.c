@@ -6,8 +6,8 @@ extern u8 D_global_asm_80747D78;
 extern f32 D_global_asm_80747E00;
 extern f32 D_global_asm_80747E04;
 
-extern u16 D_global_asm_807F6028;
-extern u16 D_global_asm_807F60A8;
+extern s16 D_global_asm_807F6028;
+extern s16 D_global_asm_807F60A8;
 
 extern u8 D_global_asm_807F6148;
 extern s16 D_global_asm_807F6140[];
@@ -2219,8 +2219,50 @@ void func_global_asm_8063B4A4(void) {
 // Jumptable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063B4C0.s")
 
-// big, prop
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063B758.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    u8 unk4;
+} Struct807F6030;
+
+extern Struct807F6030 D_global_asm_807F6030[];
+extern s16 D_global_asm_807F60B0[];
+
+void func_global_asm_8063E0D4(Prop_ScriptData *arg0, s16 arg1);
+
+void func_global_asm_8063B758(void) {
+    s32 j;
+    s32 i;
+    u8 found;
+    u8 changed;
+    s32 index;
+    Prop_ScriptData *script;
+
+    do {
+        changed = 0;
+        for (i = 0; i < D_global_asm_807F6028; i++) {
+            if (D_global_asm_807F6030[i].unk4 == 0) {
+                found = 0;
+                for (j = 0; !found && j < D_global_asm_807F60A8; j++) {
+                    if (D_global_asm_807F60B0[j] == D_global_asm_807F6030[i].unk2) {
+                        found = 1;
+                        changed = 1;
+                        D_global_asm_807F6030[i].unk4 = 1;
+                        index = func_global_asm_80659470(D_global_asm_807F6030[i].unk0);
+                        script = D_global_asm_807F6000[index].unk7C;
+                        if (D_global_asm_807F60A8 == 70) {
+                            return;
+                        }
+                        D_global_asm_807F60B0[D_global_asm_807F60A8] = D_global_asm_807F6000[index].unk8A;
+                        D_global_asm_807F60A8++;
+                        func_global_asm_8063E078(script);
+                        func_global_asm_8063E0D4(script, D_global_asm_807F6030[i].unk0);
+                    }
+                }
+            }
+        }
+    } while (changed == 1);
+}
 
 // big, prop
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063B8D8.s")
