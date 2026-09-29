@@ -1628,7 +1628,7 @@ void func_global_asm_80636448(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4
     new->unk10 = arg4;
 }
 
-void func_global_asm_80636784(s32, s32, s32, s32, s32);
+void func_global_asm_80636784(Gfx *, Gfx *, PropModel50_B8 *, u8, u8);
 
 void func_global_asm_806364C4(void) {
     Struct807F6160 *next;
@@ -1641,8 +1641,8 @@ void func_global_asm_806364C4(void) {
         next = current->unk18;
         if (object_timer == current->unk14) {
             current->unk10->unk3C--;
-            func_global_asm_80636784(current->unk0, current->unk4, 0, 0, current->unk10->unk3C == 0);
-            func_global_asm_80636784(current->unk8, current->unkC, 0, 1, current->unk10->unk3C == 0);
+            func_global_asm_80636784((Gfx *)current->unk0, (Gfx *)current->unk4, NULL, 0, current->unk10->unk3C == 0);
+            func_global_asm_80636784((Gfx *)current->unk8, (Gfx *)current->unkC, NULL, 1, current->unk10->unk3C == 0);
             func_global_asm_8066B434(current->unk10, 0xAB1, 7);
             if (var_s1 == NULL) {
                 D_global_asm_807F6160 = current->unk18;
@@ -1705,7 +1705,66 @@ block_3:
 
 // Appears to parse a displaylist looking for 0xFD command
 // Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636784.s")
+void func_global_asm_80636784(Gfx *arg0, Gfx *arg1, PropModel50_B8 *arg2, u8 arg3, u8 arg4) {
+    u8 found;
+    PropModel50_B8 *node;
+    u32 w0;
+    s32 sp40;
+    s32 sp3C;
+    s32 cmd;
+
+    while (arg0 != arg1) {
+        found = 0;
+        w0 = arg0->words.w0;
+        cmd = w0 >> 24;
+        if (0xFD == cmd) {
+            node = arg2;
+            while (!found && node != NULL) {
+                switch (arg3) {
+                    case 0:
+                        if ((s32)arg0 == node->unk0[0]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk0[1]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk0[3]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk10[0]) {
+                            found = 1;
+                        }
+                        break;
+                    case 1:
+                        if ((s32)arg0 == node->unk10[2]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk10[3]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk20[1]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk20[2]) {
+                            found = 1;
+                        }
+                        break;
+                }
+                node = node->next;
+            }
+            if (!found) {
+                if (arg4) {
+                    func_global_asm_8066B7AC(arg0->words.w1, &sp40, &sp3C);
+                }
+                func_global_asm_8066B434(arg0->words.w1, 0xB27, 7);
+                if (arg4) {
+                    arg0->words.w1 = sp3C;
+                }
+            }
+        }
+        arg0++;
+    }
+}
 
 extern u8 D_global_asm_80750AB4;
 
