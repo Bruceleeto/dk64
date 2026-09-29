@@ -1657,42 +1657,34 @@ void func_global_asm_806364C4(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_806365D0.s")
-
-/*
-// TODO: I think temp_v1 and temp_t0 is a count of the different between pointers to struct arrays
 void func_global_asm_806365D0(Prop *arg0, Prop_unk24 *arg1, PropModel *arg2) {
-    u8 sp33;
     s32 var_v0;
-    u32 temp_t0;
-    u32 temp_v1;
+    u32 count1;
+    u32 count2;
+    u8 sp33;
 
-    temp_v1 = (arg2->unkA0[2] - arg2->unkA0[0]);
-    temp_t0 = (arg2->unkB0 - arg2->unkA0[2]);
-    if (arg2->unkB8 == NULL) {
-        var_v0 = arg0->unk8C & 0x20;
-        if (var_v0 != 0) {
-            sp33 = 0;
-        } else {
-            goto block_3;
-        }
+    count1 = arg2->unkA0[2] - arg2->unkA0[0];
+    count2 = arg2->unkB0 - arg2->unkA0[2];
+    count1 /= sizeof(Gfx);
+    count2 /= sizeof(Gfx);
+    if ((arg2->unkB8 == NULL) && (var_v0 = arg0->unk8C & 0x20)) {
+        sp33 = 0;
     } else {
-block_3:
         sp33 = 1;
         var_v0 = arg0->unk8C & 0x20;
     }
     if (var_v0 != 0) {
         if (sp33) {
-            arg1->unk3C -= 1;
-            func_global_asm_80636784(arg2->unkA0[0], arg2->unkA0[0] + (temp_v1), arg2->unkB8, 0, 0);
-            func_global_asm_80636784(arg2->unkA0[2], arg2->unkA0[2] + (temp_t0), arg2->unkB8, 1, 0);
+            arg1->unk3C--;
+            func_global_asm_80636784((Gfx *)arg2->unkA0[0], (Gfx *)(arg2->unkA0[0] + count1 * 8), arg2->unkB8, 0, 0);
+            func_global_asm_80636784((Gfx *)arg2->unkA0[2], (Gfx *)(arg2->unkA0[2] + count2 * 8), arg2->unkB8, 1, 0);
         } else {
-            func_global_asm_80636448(arg2->unkA0[0], arg2->unkA0[0] + (temp_v1), arg2->unkA0[2], arg2->unkA0[2] + (temp_t0), arg1);
+            func_global_asm_80636448(arg2->unkA0[0], (s32)((Gfx *)arg2->unkA0[0] + count1), arg2->unkA0[2], (s32)((Gfx *)arg2->unkA0[2] + count2), arg1);
         }
     }
     if (arg2->unkB8 != NULL) {
-        func_global_asm_80636784(arg2->unkA0[1], arg2->unkA0[1] + (temp_v1), arg2->unkB8, 0, 0);
-        func_global_asm_80636784(arg2->unkA0[3], arg2->unkA0[3] + (temp_t0), arg2->unkB8, 1, 0);
+        func_global_asm_80636784((Gfx *)arg2->unkA0[1], (Gfx *)arg2->unkA0[1] + count1, arg2->unkB8, 0, 0);
+        func_global_asm_80636784((Gfx *)arg2->unkA0[3], (Gfx *)arg2->unkA0[3] + count2, arg2->unkB8, 1, 0);
         func_global_asm_8061134C(arg2->unkA0[1]);
         func_global_asm_8061134C(arg2->unkA0[3]);
     }
@@ -1701,7 +1693,6 @@ block_3:
     }
     func_global_asm_8061134C(arg2);
 }
-*/
 
 // Appears to parse a displaylist looking for 0xFD command
 // Displaylist stuff
