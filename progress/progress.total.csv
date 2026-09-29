@@ -2263,7 +2263,7 @@ us,asm,func_global_asm_806C9D7C,96,yes
 us,asm,func_global_asm_805FF188,40,yes
 us,asm,func_global_asm_806DB08C,56,yes
 us,asm,func_global_asm_80688CC4,48,yes
-us,asm,func_global_asm_806365D0,436,no
+us,asm,func_global_asm_806365D0,436,yes
 us,asm,func_global_asm_80602C0C,96,yes
 us,asm,func_global_asm_806F3E0C,1820,no
 us,asm,func_global_asm_80601258,52,yes
