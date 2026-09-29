@@ -2225,8 +2225,84 @@ void func_global_asm_8063B4A4(void) {
 // big, prop
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063B8D8.s")
 
-// big, prop
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063BBB0.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+} Struct8063BBB0_232;
+
+typedef struct {
+    s16 unk0;
+    u8 unk2[0x4 - 0x2];
+    u8 unk4[0xCC - 0x4];
+    u8 unkCC[0x168 - 0xCC];
+    f32 unk168[(0x1B8 - 0x168) / 4];
+    f32 unk1B8[(0x230 - 0x1B8) / 4];
+    u8 unk230[0x232 - 0x230];
+    Struct8063BBB0_232 unk232[5];
+    u8 unk250;
+    u8 unk251[0x254 - 0x251];
+    u8 unk254[1];
+} Struct8063BBB0;
+
+s32 func_global_asm_8064F6C0(s16 arg0);
+
+void func_global_asm_8063BBB0(void **arg0, s32 *arg1) {
+    s32 count;
+    s32 i;
+    s32 extra;
+    void *buffer;
+    Struct8063BBB0 *record;
+    Struct8063BBB0 *out;
+    s32 j;
+
+    count = 0;
+    buffer = NULL;
+    extra = 0;
+    for (i = 0; i < D_global_asm_80747D70; i++) {
+        if (D_global_asm_807F6000[i].unk7C != NULL) {
+            if (((u8 *)D_global_asm_807F6000[i].unk24)[0x3A] || ((u8)D_global_asm_807F6000[i].unk7C->unk9B & 1)) {
+                if (!((u8)D_global_asm_807F6000[i].unk7C->unk9B & 2)) {
+                    count++;
+                    if (D_global_asm_807F6000[i].unk78 != NULL) {
+                        extra += func_global_asm_8064F6C0(i);
+                    }
+                }
+            }
+        }
+    }
+    if (count != 0) {
+        buffer = malloc((count * 0x254) + extra);
+        out = buffer;
+        for (i = 0; i < D_global_asm_80747D70; i++) {
+            if (D_global_asm_807F6000[i].unk7C != NULL) {
+                if (((u8 *)D_global_asm_807F6000[i].unk24)[0x3A] || ((u8)D_global_asm_807F6000[i].unk7C->unk9B & 1)) {
+                    if (!((u8)D_global_asm_807F6000[i].unk7C->unk9B & 2)) {
+                        record = out;
+                        record->unk0 = D_global_asm_807F6000[i].unk8A;
+                        memcpy(record->unkCC, D_global_asm_807F6000[i].unk7C, 0x9C);
+                        if (D_global_asm_807F6000[i].unk78 != NULL) {
+                            memcpy(record->unk4, (u8 *)D_global_asm_807F6000[i].unk78 + 8, 0xC8);
+                            record->unk250 = (u32)func_global_asm_8064F6C0(i) >> 6;
+                            memcpy(record->unk254, *(void **)D_global_asm_807F6000[i].unk78, func_global_asm_8064F6C0(i));
+                        } else {
+                            record->unk250 = 0;
+                        }
+                        for (j = 1; j != 5; j++) {
+                            func_global_asm_80634D14(D_global_asm_807F6000[i].unk88, j, (s32)&record->unk232[j].unk0, (s32)&record->unk232[j].unk2);
+                            func_global_asm_80634EDC(D_global_asm_807F6000[i].unk88, j, (u8 *)&record->unk232[j].unk4);
+                        }
+                        func_global_asm_8062B8E4(record->unk168);
+                        func_global_asm_80661440(record->unk1B8);
+                        out = (Struct8063BBB0 *)((u8 *)out + (record->unk250 << 6) + 0x254);
+                    }
+                }
+            }
+        }
+    }
+    *arg1 = count;
+    *arg0 = buffer;
+}
 
 typedef struct {
     s16 unk0;
