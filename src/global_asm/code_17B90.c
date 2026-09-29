@@ -323,7 +323,58 @@ void func_global_asm_806136B4(Actor *arg0) {
 }
 
 // Displaylist stuff, looks for 0xFD (G_SETTIMG) commands in a loop
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_17B90/func_global_asm_80613794.s")
+void func_global_asm_80613794(Actor *arg0, u8 arg1) {
+    ActorModelHeader *model;
+    s32 i;
+    Gfx *dl;
+    Gfx *end;
+    u32 cmd;
+
+    switch (arg1) {
+        case 0:
+            model = (ActorModelHeader *)arg0->unk0;
+            arg0->unk0 = NULL;
+            break;
+        case 1:
+            model = (ActorModelHeader *)arg0->unk4C;
+            arg0->unk4C = 0;
+            break;
+        case 2:
+            model = (ActorModelHeader *)arg0->unk50;
+            arg0->unk50 = 0;
+            break;
+    }
+    if (model != NULL) {
+        for (i = 0; i < 0x20; i++) {
+            if ((s32 *)model == D_global_asm_807FB630[i].unk4) {
+                break;
+            }
+        }
+        if (i != 0x20) {
+            if (--D_global_asm_807FB630[i].unk2 == 0) {
+                end = (Gfx *)model->unk4;
+                for (dl = *(Gfx **)end; dl != end; dl++) {
+                    cmd = dl->words.w0 >> 24;
+                    if (cmd == 0xFD) {
+                        if ((dl->words.w1 >= 0x80000000) && (dl->words.w1 < 0xA0000000)) {
+                            func_global_asm_8066B434(dl->words.w1, 0x270, 0x15);
+                        }
+                    }
+                }
+                D_global_asm_807FBB30--;
+                D_global_asm_807FB630[i].unk0 = D_global_asm_807FB630[D_global_asm_807FBB30].unk0;
+                D_global_asm_807FB630[i].unk4 = D_global_asm_807FB630[D_global_asm_807FBB30].unk4;
+                D_global_asm_807FB630[i].unk8 = D_global_asm_807FB630[D_global_asm_807FBB30].unk8;
+                D_global_asm_807FB630[i].unk2 = D_global_asm_807FB630[D_global_asm_807FBB30].unk2;
+                D_global_asm_807FB630[D_global_asm_807FBB30].unk0 = 0;
+                D_global_asm_807FB630[D_global_asm_807FBB30].unk4 = NULL;
+                D_global_asm_807FB630[D_global_asm_807FBB30].unk8 = 0;
+                D_global_asm_807FB630[D_global_asm_807FBB30].unk2 = 0;
+                func_global_asm_8066B434(model, 0x281, 0x15);
+            }
+        }
+    }
+}
 
 extern Struct807FB7B0 D_global_asm_807FB7B0[];
 
