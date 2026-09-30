@@ -181,8 +181,13 @@ typedef struct Struct807F70B8 {
     s16 unkE;
     s16 unk10;
     s16 unk12;
+    s16 unk14[0x10];
+    u8 unk34;
+    u8 unk35;
+    s16 unk36[0x10];
+    u8 unk56;
 } Struct807F70B8;
-extern Struct807F70B8 *D_807F70B8[];
+extern Struct807F70B8 *D_global_asm_807F70B8[];
 
 /*
 void func_global_asm_80651708(s32 arg0) {
@@ -939,7 +944,42 @@ void func_global_asm_80654418(f32 arg0, f32 arg1, f32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_806547A8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80654A2C.s")
+extern u8 D_global_asm_807F7048[];
+extern u8 D_global_asm_807F7058;
+
+void func_global_asm_80654A2C(f32 arg0, f32 arg1, f32 arg2) {
+    s32 i;
+    s32 j;
+    u8 done;
+    Struct807F70B8 *entry;
+    s16 *ids;
+    u8 idx;
+
+    done = FALSE;
+    for (i = 0; i < D_global_asm_807F7058; i++) {
+        idx = D_global_asm_807F7048[i];
+        if (D_global_asm_807F70B8[idx] != NULL) {
+            entry = D_global_asm_807F70B8[idx];
+            if (!done) {
+                if (entry->unk56 != 0) {
+                    done = TRUE;
+                    for (j = 0; j < D_global_asm_807F70AC; j++) {
+                        D_global_asm_807F70B0[j].unk18 = 0;
+                    }
+                    ids = entry->unk36;
+                    for (j = 0; j < entry->unk56; j++) {
+                        func_global_asm_80654BC0(ids[j], 1);
+                    }
+                } else {
+                    ids = entry->unk14;
+                    for (j = 0; j < entry->unk34; j++) {
+                        func_global_asm_80654BC0(ids[j], 0);
+                    }
+                }
+            }
+        }
+    }
+}
 
 void func_global_asm_80654BC0(s32 arg0, u8 arg1) {
     s32 found;
