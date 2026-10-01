@@ -164,7 +164,6 @@ void func_global_asm_80650E20(MapGeometryHeader *arg0) {
 // rodata
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80650ECC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80651708.s")
 
 typedef struct Struct807F70B8_sub8 {
     s16 unk0[3];
@@ -173,7 +172,7 @@ typedef struct Struct807F70B8_sub8 {
 } Struct807F70B8_sub8;
 
 typedef struct Struct807F70B8 {
-    s16 *unk0;
+    tuple_s *unk0;
     s16 unk4;
     s16 unk6;
     Struct807F70B8_sub8 *unk8;
@@ -189,47 +188,47 @@ typedef struct Struct807F70B8 {
 } Struct807F70B8;
 extern Struct807F70B8 *D_global_asm_807F70B8[];
 
-/*
 void func_global_asm_80651708(s32 arg0) {
-    Struct807F70B8 *var_v1; // 1c
-    s32 var_a1; // 18
+    Struct807F70B8 *chunk;
+    s32 count;
     s32 i;
+    s32 j;
 
-    var_v1 = D_807F70B8[arg0];
-    if (var_v1->unk8 != NULL) {
-        free(var_v1->unk8);
+    chunk = D_global_asm_807F70B8[arg0];
+    if (chunk->unk8 != NULL) {
+        free(chunk->unk8);
     }
-    var_a1 = var_v1->unk4 - 2;
-    if (var_a1 < 0) {
-        var_a1 = 0;
+    count = chunk->unk4 - 2;
+    if (count < 0) {
+        count = 0;
     }
-    if (var_a1 != 0) {
-        var_v1->unk8 = malloc(var_a1 * sizeof(Struct807F70B8_sub8));
-        var_v1->unkC = var_a1;
-        for (i = 2; i < var_v1->unk4; i++) {
-            var_v1->unk8[i - 2].unk0[0] = var_v1->unk0[i + 0];
-            var_v1->unk8[i - 2].unk6[0] = var_v1->unk0[i + 1];
-            var_v1->unk8[i - 2].unkC[0] = var_v1->unk0[i + 2];
-            var_v1->unk8[i - 2].unk0[1] = var_v1->unk0[i + 3];
-            var_v1->unk8[i - 2].unk6[1] = var_v1->unk0[i + 4];
-            var_v1->unk8[i - 2].unkC[1] = var_v1->unk0[i + 5];
-            var_v1->unk8[i - 2].unk0[2] = var_v1->unk0[i + 6];
-            var_v1->unk8[i - 2].unk6[2] = var_v1->unk0[i + 7];
-            var_v1->unk8[i - 2].unkC[2] = var_v1->unk0[i + 8];
+    if (count != 0) {
+        chunk->unk8 = malloc(count * sizeof(Struct807F70B8_sub8));
+        chunk->unkC = count;
+        j = 1;
+        for (i = 2; i < chunk->unk4; i++) {
+            chunk->unk8[i - 2].unk0[0] = chunk->unk0[0].x;
+            chunk->unk8[i - 2].unk6[0] = chunk->unk0[0].y;
+            chunk->unk8[i - 2].unkC[0] = chunk->unk0[0].z;
+            chunk->unk8[i - 2].unk0[1] = chunk->unk0[j].x;
+            chunk->unk8[i - 2].unk6[1] = chunk->unk0[j].y;
+            chunk->unk8[i - 2].unkC[1] = chunk->unk0[j].z;
+            chunk->unk8[i - 2].unk0[2] = chunk->unk0[i].x;
+            chunk->unk8[i - 2].unk6[2] = chunk->unk0[i].y;
+            chunk->unk8[i - 2].unkC[2] = chunk->unk0[i].z;
+            j = i;
         }
     }
-    var_v1->unk12 = -0x8000;
-    var_v1->unk10 = 0x7FFF;
-    for (i = 0; i < var_v1->unk4; i++) {
-        if (var_v1->unk12 < var_v1->unk0[i + 1]) {
-            var_v1->unk12 = var_v1->unk0[i + 1];
+    chunk->unk10 = 0x7FFF, chunk->unk12 = -0x8000;
+    for (i = 0; i < chunk->unk4; i++) {
+        if (chunk->unk12 < chunk->unk0[i].y) {
+            chunk->unk12 = chunk->unk0[i].y;
         }
-        if (var_v1->unk0[i + 1] < var_v1->unk10) {
-            var_v1->unk10 = var_v1->unk0[i + 1];
+        if (chunk->unk0[i].y < chunk->unk10) {
+            chunk->unk10 = chunk->unk0[i].y;
         }
     }
 }
-*/
 
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80651904.s")
