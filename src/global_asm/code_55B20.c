@@ -550,7 +550,7 @@ typedef struct {
 } Struct807F70B4;
 
 extern s32 D_global_asm_807F70AC;
-extern Struct807F70B4 *D_807F70B4;
+extern Struct807F70B4 *D_global_asm_807F70B4;
 
 /*
 void func_global_asm_80652FDC(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4, s16 *arg5) {
@@ -1038,30 +1038,29 @@ s32 func_global_asm_80654E84(Struct80654E84 *arg0, f32 arg1, f32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80654FEC.s")
 
-// close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80655258.s")
 
 s32 func_global_asm_8062DBDC(s16, s16, s16, s16, s32, s32, f32, f32, f32, f32, u8 *);
 
-/*
 void func_global_asm_80655258(f32 arg0, f32 arg1, f32 arg2, s32 arg3) {
     s32 i;
+    s16 idx;
 
     for (i = 0; i < D_global_asm_807F70AC; i++) {
         if (arg3 == D_global_asm_807F70B0[i].unk4) {
             if (chunk_array_pointer[D_global_asm_807F70B0[i].unk0].loaded == 1) {
+                idx = D_global_asm_807F70B0[i].unk2;
                 if (func_global_asm_8062DBDC(
-                    D_807F70B4[D_global_asm_807F70B0[i].unk2].unk0,
-                    D_807F70B4[D_global_asm_807F70B0[i].unk2].unk2,
-                    D_807F70B4[D_global_asm_807F70B0[i].unk2].unk4,
-                    D_807F70B4[D_global_asm_807F70B0[i].unk2].unk6,
-                    D_807F70B4[D_global_asm_807F70B0[i].unk2].unk8,
-                    D_807F70B4[D_global_asm_807F70B0[i].unk2].unkA,
+                    D_global_asm_807F70B4[idx].unk0,
+                    D_global_asm_807F70B4[idx].unk2,
+                    D_global_asm_807F70B4[idx].unk4,
+                    D_global_asm_807F70B4[idx].unk6,
+                    D_global_asm_807F70B4[idx].unk8,
+                    D_global_asm_807F70B4[idx].unkA,
                     arg0,
                     arg1,
                     arg2,
                     D_global_asm_807F5FAC,
-                    chunk_array_pointer[D_global_asm_807F70B0[i].unk0].pad2) != 0) { // TODO: I believe issue is here
+                    &chunk_array_pointer[D_global_asm_807F70B0[i].unk0].pad2[0]) != 0) {
                     D_global_asm_807F70B0[i].unk18 = 1;
                     D_global_asm_807F70B0[i].unk19 = 1;
                 }
@@ -1072,7 +1071,6 @@ void func_global_asm_80655258(f32 arg0, f32 arg1, f32 arg2, s32 arg3) {
         }
     }
 }
-*/
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80655410.s")
 
