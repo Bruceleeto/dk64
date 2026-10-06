@@ -426,7 +426,7 @@ void *func_global_asm_8062BA74(Struct8062BA74_1 *arg0) {
 typedef struct Struct8062BB2C_arg0 Struct8062BB2C_arg0;
 
 struct Struct8062BB2C_arg0 {
-    s32 unk0;
+    Struct8062BB2C_arg0 *unk0;
     Struct8062BB2C_arg0* unk4;
     s32 unk8;
     s32 unkC;
@@ -512,25 +512,18 @@ void func_global_asm_8062BAE4(void) {
     func_global_asm_80641A78();
 }
 
-// close, doable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062BB2C.s")
+void func_global_asm_8063B4C0(Chunk14*, u8);
 
-void func_global_asm_8063B4C0(Chunk14*, s32);
-
-/*
 void func_global_asm_8062BB2C(Struct8062BB2C_arg0 *arg0, Struct8062BB2C_arg1 *arg1, u8 arg2) {
     Struct8062BB2C_arg1_unk4 *next;
     Struct8062BB2C_arg1_unk4 *current;
 
-loop_1:
     if (arg0 != NULL) {
         switch (arg1->unk1) {
             case 3:
-                func_global_asm_8062BB2C(arg0->unk0, arg1->unkC, 0);
-                arg2 = 0;
-                arg0 = arg0->unk4;
-                arg1 = arg1->unk10;
-                goto loop_1;
+                // fake match
+                func_global_asm_8062BB2C(arg0->unk0, arg1->unkC, arg2 * 0);
+                func_global_asm_8062BB2C(arg0->unk4, arg1->unk10, 0);
                 break;
             default:
                 switch (arg0->unkB8) {
@@ -551,31 +544,19 @@ loop_1:
                             case 2:
                                 if (arg1->unk0 != 0) {
                                     func_global_asm_8062BB2C(arg0->unk4, arg1->unk10, arg2);
-                                    arg2 = 0;
-                                    arg0 = arg0->unk0;
-                                    arg1 = arg1->unkC;
-                                    goto loop_1;
+                                    func_global_asm_8062BB2C(arg0->unk0, arg1->unkC, 0);
                                 } else {
                                     func_global_asm_8062BB2C(arg0->unk0, arg1->unkC, arg2);
-                                    arg2 = 0;
-                                    arg0 = arg0->unk4;
-                                    arg1 = arg1->unk10;
-                                    goto loop_1;
+                                    func_global_asm_8062BB2C(arg0->unk4, arg1->unk10, 0);
                                 }
                                 break;
                             case 0:
-                                if (arg1->unk0 == 0) {
+                                if (arg1->unk0 != 0) {
                                     func_global_asm_8062BB2C(arg0->unk0, arg1->unkC, arg2);
-                                    arg2 &= 0xFF;
-                                    arg0 = arg0->unk4;
-                                    arg1 = arg1->unk10;
-                                    goto loop_1;
+                                    func_global_asm_8062BB2C(arg0->unk4, arg1->unk10, arg2);
                                 } else {
                                     func_global_asm_8062BB2C(arg0->unk4, arg1->unk10, arg2);
-                                    arg2 &= 0xFF;
-                                    arg0 = arg0->unk0;
-                                    arg1 = arg1->unkC;
-                                    goto loop_1;
+                                    func_global_asm_8062BB2C(arg0->unk0, arg1->unkC, arg2);
                                 }
                                 break;
                         }
@@ -585,7 +566,6 @@ loop_1:
         }
     }
 }
-*/
 
 typedef struct {
     s32 unk0;
@@ -1401,7 +1381,7 @@ typedef struct {
     s16 unk4;
 } Struct8062E67C;
 
-void func_global_asm_8062E3B4(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, s32 arg4, f64 arg6, s32 arg8);
+void func_global_asm_8062E3B4(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, u8 arg4, f64 arg6, u8 arg8);
 
 s32 func_global_asm_8062E1F8(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, Struct8062E1F8 *arg7) {
     Struct8062E1F8 *temp_a0;
@@ -1441,35 +1421,33 @@ s32 func_global_asm_8062E1F8(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s
 }
 
 
-// Close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062E3B4.s")
-
 void func_global_asm_8062E67C(Struct8062E67C *arg0, Struct8062E67C *arg1, u8 arg2, f64 arg4, Struct8062E67C *arg6);
 
-/*
-void func_global_asm_8062E3B4(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, s32 arg4, f64 arg6, s32 arg8) {
+void func_global_asm_8062E3B4(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, u8 arg4, f64 arg6, u8 arg8) {
     s32 i;
+    Struct8062E67C *prev;
     Struct8062E67C sp60;
-    Struct8062E67C *temp;
+    Struct8062E67C *cur;
 
     *arg3 = 0;
-    temp = &arg0[arg2 - 1];
-    for (i = 0; i < arg2; i++, temp++, arg0++) {
-        if (func_global_asm_8062E548(&arg0, arg4, arg6, arg8)) {
-            if (func_global_asm_8062E548(temp, arg4, arg6, arg8)) {
-                func_global_asm_8062E608(&arg0, arg3, arg1);
+    prev = &arg0[arg2 - 1];
+    for (i = 0; i < arg2; i++) {
+        cur = &arg0[i];
+        if (func_global_asm_8062E548((s16 *)cur, arg4, arg6, arg8)) {
+            if (func_global_asm_8062E548((s16 *)prev, arg4, arg6, arg8)) {
+                func_global_asm_8062E608(cur, arg3, (s32)arg1);
             } else {
-                func_global_asm_8062E67C(temp, &arg0, arg4, arg6, &sp60);
-                func_global_asm_8062E608(&sp60, arg3, arg1);
-                func_global_asm_8062E608(&arg0, arg3, arg1);
+                func_global_asm_8062E67C(prev, cur, arg4, arg6, &sp60);
+                func_global_asm_8062E608(&sp60, arg3, (s32)arg1);
+                func_global_asm_8062E608(cur, arg3, (s32)arg1);
             }
-        } else if (func_global_asm_8062E548(temp, arg4, arg6, arg8)) {
-            func_global_asm_8062E67C(temp, &arg0, arg4, arg6, &sp60);
-            func_global_asm_8062E608(&sp60, arg3, arg1);
+        } else if (func_global_asm_8062E548((s16 *)prev, arg4, arg6, arg8)) {
+            func_global_asm_8062E67C(prev, cur, arg4, arg6, &sp60);
+            func_global_asm_8062E608(&sp60, arg3, (s32)arg1);
         }
+        prev = cur;
     }
 }
-*/
 
 s32 func_global_asm_8062E548(s16 *arg0, u8 arg1, f64 arg3, u8 arg4) {
     f64 phi_f0;
