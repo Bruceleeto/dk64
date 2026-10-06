@@ -1381,7 +1381,7 @@ typedef struct {
     s16 unk4;
 } Struct8062E67C;
 
-void func_global_asm_8062E3B4(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, s32 arg4, f64 arg6, s32 arg8);
+void func_global_asm_8062E3B4(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, u8 arg4, f64 arg6, u8 arg8);
 
 s32 func_global_asm_8062E1F8(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, Struct8062E1F8 *arg7) {
     Struct8062E1F8 *temp_a0;
@@ -1421,35 +1421,33 @@ s32 func_global_asm_8062E1F8(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s
 }
 
 
-// Close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062E3B4.s")
-
 void func_global_asm_8062E67C(Struct8062E67C *arg0, Struct8062E67C *arg1, u8 arg2, f64 arg4, Struct8062E67C *arg6);
 
-/*
-void func_global_asm_8062E3B4(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, s32 arg4, f64 arg6, s32 arg8) {
+void func_global_asm_8062E3B4(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, u8 arg4, f64 arg6, u8 arg8) {
     s32 i;
+    Struct8062E67C *prev;
     Struct8062E67C sp60;
-    Struct8062E67C *temp;
+    Struct8062E67C *cur;
 
     *arg3 = 0;
-    temp = &arg0[arg2 - 1];
-    for (i = 0; i < arg2; i++, temp++, arg0++) {
-        if (func_global_asm_8062E548(&arg0, arg4, arg6, arg8)) {
-            if (func_global_asm_8062E548(temp, arg4, arg6, arg8)) {
-                func_global_asm_8062E608(&arg0, arg3, arg1);
+    prev = &arg0[arg2 - 1];
+    for (i = 0; i < arg2; i++) {
+        cur = &arg0[i];
+        if (func_global_asm_8062E548((s16 *)cur, arg4, arg6, arg8)) {
+            if (func_global_asm_8062E548((s16 *)prev, arg4, arg6, arg8)) {
+                func_global_asm_8062E608(cur, arg3, (s32)arg1);
             } else {
-                func_global_asm_8062E67C(temp, &arg0, arg4, arg6, &sp60);
-                func_global_asm_8062E608(&sp60, arg3, arg1);
-                func_global_asm_8062E608(&arg0, arg3, arg1);
+                func_global_asm_8062E67C(prev, cur, arg4, arg6, &sp60);
+                func_global_asm_8062E608(&sp60, arg3, (s32)arg1);
+                func_global_asm_8062E608(cur, arg3, (s32)arg1);
             }
-        } else if (func_global_asm_8062E548(temp, arg4, arg6, arg8)) {
-            func_global_asm_8062E67C(temp, &arg0, arg4, arg6, &sp60);
-            func_global_asm_8062E608(&sp60, arg3, arg1);
+        } else if (func_global_asm_8062E548((s16 *)prev, arg4, arg6, arg8)) {
+            func_global_asm_8062E67C(prev, cur, arg4, arg6, &sp60);
+            func_global_asm_8062E608(&sp60, arg3, (s32)arg1);
         }
+        prev = cur;
     }
 }
-*/
 
 s32 func_global_asm_8062E548(s16 *arg0, u8 arg1, f64 arg3, u8 arg4) {
     f64 phi_f0;
