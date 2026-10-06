@@ -1872,24 +1872,17 @@ void func_global_asm_80636B50(Gfx *arg0, Gfx *arg1, u8 arg2) {
     }
 }
 
-// close
-// https://decomp.me/scratch/DuYBv
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636C00.s")
-
 extern s32 D_global_asm_80747D70;
 extern s16 D_global_asm_80747D74;
 
 void func_global_asm_80636B50(Gfx *arg0, Gfx *arg1, u8 arg2);
 
-/*
-// TODO: Pretty close, I think the params in the last function calls might need to be temp variables
 void func_global_asm_80636C00(void) {
-    u32 sp20;
+    u32 count1;
+    PropModel *model;
+    s32 start;
+    u32 count2;
     u8 var_a2;
-    PropModel *temp_a3;
-    Prop *temp_a0;
-    s32 temp_v1_2;
-    u8 temp_v1;
     Prop_unk24 *temp_v0;
 
     if (D_global_asm_80747D70 != 0) {
@@ -1897,25 +1890,29 @@ void func_global_asm_80636C00(void) {
         if (D_global_asm_80747D74 >= D_global_asm_80747D70) {
             D_global_asm_80747D74 = 0;
         }
-        temp_a0 = &D_global_asm_807F6000[D_global_asm_80747D74];
-        temp_v0 = temp_a0->unk24;
+        temp_v0 = D_global_asm_807F6000[D_global_asm_80747D74].unk24;
         if (temp_v0->unk0 & 0x10) {
-            if ((temp_a0->unk8C & 0x20) && (object_timer != temp_v0->unk8)) {
-                temp_a0->unk8C &= 0xFFDF;
+            if ((D_global_asm_807F6000[D_global_asm_80747D74].unk8C & 0x20) && (object_timer != temp_v0->unk8)) {
+                D_global_asm_807F6000[D_global_asm_80747D74].unk8C &= 0xFFDF;
                 temp_v0->unk3C--;
                 if (temp_v0->unk3C != 0) {
                     var_a2 = 0;
                 } else {
                     var_a2 = 1;
                 }
-                temp_a3 = D_global_asm_807F6000[D_global_asm_80747D74].model_pointer;
-                func_global_asm_80636B50(temp_a3->unkA0[0], temp_a3->unkA0[0] + (((temp_a3->unkA0[2] - temp_a3->unkA0[0]) >> 3) * 8), var_a2);
-                func_global_asm_80636B50(temp_a3->unkA0[2], temp_a3->unkA0[2] + (((temp_a3->unkB0 - temp_a3->unkA0[2]) >> 3) * 8), var_a2);
+                model = D_global_asm_807F6000[D_global_asm_80747D74].model_pointer;
+                count1 = model->unkA0[2];
+                start = model->unkA0[0];
+                count1 = count1 - start;
+                count2 = model->unkB0 - model->unkA0[2];
+                count1 /= sizeof(Gfx);
+                count2 /= sizeof(Gfx);
+                func_global_asm_80636B50((Gfx *)start, (Gfx *)start + count1, var_a2);
+                func_global_asm_80636B50((Gfx *)model->unkA0[2], (Gfx *)model->unkA0[2] + count2, var_a2);
             }
         }
     }
 }
-*/
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636D38.s")
 
