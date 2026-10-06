@@ -67,7 +67,7 @@ us,asm,func_global_asm_805FF1B0,324,yes
 us,asm,func_global_asm_8062EBB8,496,no
 us,asm,func_global_asm_80627F04,4676,no
 us,asm,func_global_asm_80668E9C,1772,no
-us,asm,func_global_asm_8063BBB0,784,no
+us,asm,func_global_asm_8063BBB0,784,yes
 us,asm,n_alSynNew,1540,yes
 us,asm,func_global_asm_806E78B8,40,yes
 us,asm,func_global_asm_8061134C,64,yes
