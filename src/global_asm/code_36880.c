@@ -6,8 +6,8 @@ extern u8 D_global_asm_80747D78;
 extern f32 D_global_asm_80747E00;
 extern f32 D_global_asm_80747E04;
 
-extern u16 D_global_asm_807F6028;
-extern u16 D_global_asm_807F60A8;
+extern s16 D_global_asm_807F6028;
+extern s16 D_global_asm_807F60A8;
 
 extern u8 D_global_asm_807F6148;
 extern s16 D_global_asm_807F6140[];
@@ -1628,7 +1628,7 @@ void func_global_asm_80636448(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4
     new->unk10 = arg4;
 }
 
-void func_global_asm_80636784(s32, s32, s32, s32, s32);
+void func_global_asm_80636784(Gfx *, Gfx *, PropModel50_B8 *, u8, u8);
 
 void func_global_asm_806364C4(void) {
     Struct807F6160 *next;
@@ -1641,8 +1641,8 @@ void func_global_asm_806364C4(void) {
         next = current->unk18;
         if (object_timer == current->unk14) {
             current->unk10->unk3C--;
-            func_global_asm_80636784(current->unk0, current->unk4, 0, 0, current->unk10->unk3C == 0);
-            func_global_asm_80636784(current->unk8, current->unkC, 0, 1, current->unk10->unk3C == 0);
+            func_global_asm_80636784((Gfx *)current->unk0, (Gfx *)current->unk4, NULL, 0, current->unk10->unk3C == 0);
+            func_global_asm_80636784((Gfx *)current->unk8, (Gfx *)current->unkC, NULL, 1, current->unk10->unk3C == 0);
             func_global_asm_8066B434(current->unk10, 0xAB1, 7);
             if (var_s1 == NULL) {
                 D_global_asm_807F6160 = current->unk18;
@@ -1657,42 +1657,34 @@ void func_global_asm_806364C4(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_806365D0.s")
-
-/*
-// TODO: I think temp_v1 and temp_t0 is a count of the different between pointers to struct arrays
 void func_global_asm_806365D0(Prop *arg0, Prop_unk24 *arg1, PropModel *arg2) {
-    u8 sp33;
     s32 var_v0;
-    u32 temp_t0;
-    u32 temp_v1;
+    u32 count1;
+    u32 count2;
+    u8 sp33;
 
-    temp_v1 = (arg2->unkA0[2] - arg2->unkA0[0]);
-    temp_t0 = (arg2->unkB0 - arg2->unkA0[2]);
-    if (arg2->unkB8 == NULL) {
-        var_v0 = arg0->unk8C & 0x20;
-        if (var_v0 != 0) {
-            sp33 = 0;
-        } else {
-            goto block_3;
-        }
+    count1 = arg2->unkA0[2] - arg2->unkA0[0];
+    count2 = arg2->unkB0 - arg2->unkA0[2];
+    count1 /= sizeof(Gfx);
+    count2 /= sizeof(Gfx);
+    if ((arg2->unkB8 == NULL) && (var_v0 = arg0->unk8C & 0x20)) {
+        sp33 = 0;
     } else {
-block_3:
         sp33 = 1;
         var_v0 = arg0->unk8C & 0x20;
     }
     if (var_v0 != 0) {
         if (sp33) {
-            arg1->unk3C -= 1;
-            func_global_asm_80636784(arg2->unkA0[0], arg2->unkA0[0] + (temp_v1), arg2->unkB8, 0, 0);
-            func_global_asm_80636784(arg2->unkA0[2], arg2->unkA0[2] + (temp_t0), arg2->unkB8, 1, 0);
+            arg1->unk3C--;
+            func_global_asm_80636784((Gfx *)arg2->unkA0[0], (Gfx *)(arg2->unkA0[0] + count1 * 8), arg2->unkB8, 0, 0);
+            func_global_asm_80636784((Gfx *)arg2->unkA0[2], (Gfx *)(arg2->unkA0[2] + count2 * 8), arg2->unkB8, 1, 0);
         } else {
-            func_global_asm_80636448(arg2->unkA0[0], arg2->unkA0[0] + (temp_v1), arg2->unkA0[2], arg2->unkA0[2] + (temp_t0), arg1);
+            func_global_asm_80636448(arg2->unkA0[0], (s32)((Gfx *)arg2->unkA0[0] + count1), arg2->unkA0[2], (s32)((Gfx *)arg2->unkA0[2] + count2), arg1);
         }
     }
     if (arg2->unkB8 != NULL) {
-        func_global_asm_80636784(arg2->unkA0[1], arg2->unkA0[1] + (temp_v1), arg2->unkB8, 0, 0);
-        func_global_asm_80636784(arg2->unkA0[3], arg2->unkA0[3] + (temp_t0), arg2->unkB8, 1, 0);
+        func_global_asm_80636784((Gfx *)arg2->unkA0[1], (Gfx *)arg2->unkA0[1] + count1, arg2->unkB8, 0, 0);
+        func_global_asm_80636784((Gfx *)arg2->unkA0[3], (Gfx *)arg2->unkA0[3] + count2, arg2->unkB8, 1, 0);
         func_global_asm_8061134C(arg2->unkA0[1]);
         func_global_asm_8061134C(arg2->unkA0[3]);
     }
@@ -1701,11 +1693,69 @@ block_3:
     }
     func_global_asm_8061134C(arg2);
 }
-*/
 
 // Appears to parse a displaylist looking for 0xFD command
 // Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636784.s")
+void func_global_asm_80636784(Gfx *arg0, Gfx *arg1, PropModel50_B8 *arg2, u8 arg3, u8 arg4) {
+    u8 found;
+    PropModel50_B8 *node;
+    u32 w0;
+    s32 sp40;
+    s32 sp3C;
+    s32 cmd;
+
+    while (arg0 != arg1) {
+        found = 0;
+        w0 = arg0->words.w0;
+        cmd = w0 >> 24;
+        if (0xFD == cmd) {
+            node = arg2;
+            while (!found && node != NULL) {
+                switch (arg3) {
+                    case 0:
+                        if ((s32)arg0 == node->unk0[0]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk0[1]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk0[3]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk10[0]) {
+                            found = 1;
+                        }
+                        break;
+                    case 1:
+                        if ((s32)arg0 == node->unk10[2]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk10[3]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk20[1]) {
+                            found = 1;
+                        }
+                        if ((s32)arg0 == node->unk20[2]) {
+                            found = 1;
+                        }
+                        break;
+                }
+                node = node->next;
+            }
+            if (!found) {
+                if (arg4) {
+                    func_global_asm_8066B7AC(arg0->words.w1, &sp40, &sp3C);
+                }
+                func_global_asm_8066B434(arg0->words.w1, 0xB27, 7);
+                if (arg4) {
+                    arg0->words.w1 = sp3C;
+                }
+            }
+        }
+        arg0++;
+    }
+}
 
 extern u8 D_global_asm_80750AB4;
 
@@ -1872,24 +1922,17 @@ void func_global_asm_80636B50(Gfx *arg0, Gfx *arg1, u8 arg2) {
     }
 }
 
-// close
-// https://decomp.me/scratch/DuYBv
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636C00.s")
-
 extern s32 D_global_asm_80747D70;
 extern s16 D_global_asm_80747D74;
 
 void func_global_asm_80636B50(Gfx *arg0, Gfx *arg1, u8 arg2);
 
-/*
-// TODO: Pretty close, I think the params in the last function calls might need to be temp variables
 void func_global_asm_80636C00(void) {
-    u32 sp20;
+    u32 count1;
+    PropModel *model;
+    s32 start;
+    u32 count2;
     u8 var_a2;
-    PropModel *temp_a3;
-    Prop *temp_a0;
-    s32 temp_v1_2;
-    u8 temp_v1;
     Prop_unk24 *temp_v0;
 
     if (D_global_asm_80747D70 != 0) {
@@ -1897,25 +1940,29 @@ void func_global_asm_80636C00(void) {
         if (D_global_asm_80747D74 >= D_global_asm_80747D70) {
             D_global_asm_80747D74 = 0;
         }
-        temp_a0 = &D_global_asm_807F6000[D_global_asm_80747D74];
-        temp_v0 = temp_a0->unk24;
+        temp_v0 = D_global_asm_807F6000[D_global_asm_80747D74].unk24;
         if (temp_v0->unk0 & 0x10) {
-            if ((temp_a0->unk8C & 0x20) && (object_timer != temp_v0->unk8)) {
-                temp_a0->unk8C &= 0xFFDF;
+            if ((D_global_asm_807F6000[D_global_asm_80747D74].unk8C & 0x20) && (object_timer != temp_v0->unk8)) {
+                D_global_asm_807F6000[D_global_asm_80747D74].unk8C &= 0xFFDF;
                 temp_v0->unk3C--;
                 if (temp_v0->unk3C != 0) {
                     var_a2 = 0;
                 } else {
                     var_a2 = 1;
                 }
-                temp_a3 = D_global_asm_807F6000[D_global_asm_80747D74].model_pointer;
-                func_global_asm_80636B50(temp_a3->unkA0[0], temp_a3->unkA0[0] + (((temp_a3->unkA0[2] - temp_a3->unkA0[0]) >> 3) * 8), var_a2);
-                func_global_asm_80636B50(temp_a3->unkA0[2], temp_a3->unkA0[2] + (((temp_a3->unkB0 - temp_a3->unkA0[2]) >> 3) * 8), var_a2);
+                model = D_global_asm_807F6000[D_global_asm_80747D74].model_pointer;
+                count1 = model->unkA0[2];
+                start = model->unkA0[0];
+                count1 = count1 - start;
+                count2 = model->unkB0 - model->unkA0[2];
+                count1 /= sizeof(Gfx);
+                count2 /= sizeof(Gfx);
+                func_global_asm_80636B50((Gfx *)start, (Gfx *)start + count1, var_a2);
+                func_global_asm_80636B50((Gfx *)model->unkA0[2], (Gfx *)model->unkA0[2] + count2, var_a2);
             }
         }
     }
 }
-*/
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636D38.s")
 
@@ -2219,11 +2266,134 @@ void func_global_asm_8063B4A4(void) {
 // Jumptable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063B4C0.s")
 
-// big, prop
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063B758.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    u8 unk4;
+} Struct807F6030;
 
-// big, prop
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063B8D8.s")
+extern Struct807F6030 D_global_asm_807F6030[];
+extern s16 D_global_asm_807F60B0[];
+
+void func_global_asm_8063E0D4(Prop_ScriptData *arg0, s16 arg1);
+
+void func_global_asm_8063B758(void) {
+    s32 j;
+    s32 i;
+    u8 found;
+    u8 changed;
+    s32 index;
+    Prop_ScriptData *script;
+
+    do {
+        changed = 0;
+        for (i = 0; i < D_global_asm_807F6028; i++) {
+            if (D_global_asm_807F6030[i].unk4 == 0) {
+                found = 0;
+                for (j = 0; !found && j < D_global_asm_807F60A8; j++) {
+                    if (D_global_asm_807F60B0[j] == D_global_asm_807F6030[i].unk2) {
+                        found = 1;
+                        changed = 1;
+                        D_global_asm_807F6030[i].unk4 = 1;
+                        index = func_global_asm_80659470(D_global_asm_807F6030[i].unk0);
+                        script = D_global_asm_807F6000[index].unk7C;
+                        if (D_global_asm_807F60A8 == 70) {
+                            return;
+                        }
+                        D_global_asm_807F60B0[D_global_asm_807F60A8] = D_global_asm_807F6000[index].unk8A;
+                        D_global_asm_807F60A8++;
+                        func_global_asm_8063E078(script);
+                        func_global_asm_8063E0D4(script, D_global_asm_807F6030[i].unk0);
+                    }
+                }
+            }
+        }
+    } while (changed == 1);
+}
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    u8 unk10[0x18 - 0x10];
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    s16 unk28;
+    s16 unk2A;
+    s16 unk2C;
+    u8 unk2E;
+    u8 unk2F;
+} Struct8063B8D8;
+
+extern s32 *D_global_asm_807F6010;
+extern u8 D_global_asm_807F66F0[0x212];
+
+void func_global_asm_8063B8D8(s32 **arg0, s32 *arg1) {
+    s32 count;
+    s32 size;
+    s32 i;
+    Struct8063B8D8 *out;
+    u8 *extra;
+    s32 index;
+
+    count = 0;
+    if (D_global_asm_807F6010 != NULL) {
+        free(D_global_asm_807F6010);
+    }
+    size = D_global_asm_80747D70 * sizeof(Struct8063B8D8);
+    size += sizeof(s32);
+    size += sizeof(s32);
+    for (i = 0; i < 0x212; i++) {
+        if (D_global_asm_807F66F0[i]) {
+            size += 0x24;
+            count++;
+        }
+    }
+    size += func_global_asm_806898F8();
+    D_global_asm_807F6010 = malloc(size);
+    *D_global_asm_807F6010 = D_global_asm_80747D70;
+    out = (Struct8063B8D8 *)(D_global_asm_807F6010 + 1);
+    for (i = 0; i < D_global_asm_80747D70; i++) {
+        out->unk0 = D_global_asm_807F6000[i].x_position;
+        out->unk4 = D_global_asm_807F6000[i].y_position;
+        out->unk8 = D_global_asm_807F6000[i].z_position;
+        out->unkC = D_global_asm_807F6000[i].hitbox_scale;
+        out->unk18 = D_global_asm_807F6000[i].x_rotation;
+        out->unk1C = D_global_asm_807F6000[i].y_rotation;
+        out->unk20 = D_global_asm_807F6000[i].z_rotation;
+        out->unk28 = D_global_asm_807F6000[i].object_type;
+        out->unk2C = D_global_asm_807F6000[i].unk86;
+        out->unk24 = D_global_asm_807F6000[i].unk1C;
+        out->unk2A = D_global_asm_807F6000[i].unk8A;
+        switch (out->unk2C) {
+            case 2:
+                out->unk2F = D_global_asm_807F6000[i].model_pointer->unk4E;
+                out->unk2E = D_global_asm_807F6000[i].model_pointer->unk5B;
+                break;
+            case 1:
+                out->unk2F = 0;
+                out->unk2E = D_global_asm_807F6000[i].model_pointer->unkC3;
+                break;
+        }
+        out++;
+    }
+    *(s32 *)out = count;
+    extra = (u8 *)out + 4;
+    for (i = 0; i != 0x212; i++) {
+        if (D_global_asm_807F66F0[i]) {
+            *(s32 *)extra = i;
+            index = func_global_asm_80659470(D_global_asm_807F6240[i]);
+            memcpy(extra + 4, (u8 *)D_global_asm_807F6000[index].unk7C + 0x14, 0x20);
+            extra += 0x24;
+        }
+    }
+    func_global_asm_80689958((s32 *)extra);
+    *arg0 = D_global_asm_807F6010;
+    *arg1 = size;
+}
 
 typedef struct {
     s16 unk0;
