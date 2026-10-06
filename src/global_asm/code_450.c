@@ -230,47 +230,30 @@ extern s32 D_global_asm_8076A07C;
 extern OSMesgQueue D_global_asm_8076A110;
 
 extern s32 D_global_asm_80767CD8;
+extern u64 D_global_asm_80765A40[];
 
 void func_global_asm_8060EC80(OSMesgQueue *arg0, void *arg1, s32 arg2, u8 arg3, u8 arg4);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_450/func_global_asm_805FBC5C.s")
-// extern s32 D_global_asm_80767A40; // I hate this, but fixes a compilation issue
-// void func_global_asm_805FBC5C(void) {
-//     UnkMQStruct *mq;
-//     D_global_asm_8076A084 = gOverlayTable[12].unk4 - gOverlayTable[12].unk0;
-//     osCreateMesgQueue(&D_global_asm_807655F0.mq, &D_global_asm_807655F0.msgs[0], 0x32);
-//     osCreateMesgQueue(&D_global_asm_807656D0.mq, &D_global_asm_807656D0.msgs[0], 0xC0);
-//     func_global_asm_8060EC80(
-//         &D_global_asm_80767A40.unk0,
-//         &D_global_asm_80767A40,
-//         0x19,
-//         D_global_asm_80744588[osTvType + osTvType], 1);
-//     osCreateMesgQueue(&D_global_asm_807659E8.mq, &D_global_asm_807659E8.msgs[0], 0x10);
-//     func_global_asm_8060ED6C(
-//         &D_global_asm_80767A40,
-//         &D_global_asm_80767CD8,
-//         &D_global_asm_807659E8.mq, 1, 1);
-//     current_map = next_map;
-//     func_global_asm_805FB944(0);
-//     D_global_asm_8076A07C = 5;
-//     func_global_asm_8060FFF0();
-//     func_global_asm_8060A900();
-//     func_global_asm_80600D50();
-//     setIntroStoryPlaying(0);
-//     func_global_asm_8073239C();
-//     osWritebackDCacheAll();
-//     mq = &D_global_asm_8076A110;
-//     osCreateMesgQueue(
-//         mq,
-//         &D_global_asm_8076A108, 2);
-//     osSetTimer(
-//         &D_global_asm_8076A130,
-//         0xD693A4,
-//         0,
-//         mq,
-//         mq->msgs[0]);
-//     playSound(0x23C, 0x7FFF, 63.0f, 1.0f, 0, 0);
-// }
+void func_global_asm_805FBC5C(void) {
+    D_global_asm_8076A084 = gOverlayTable[12].rom_data_end - gOverlayTable[12].rom_code_start;
+    osCreateMesgQueue(&D_global_asm_807655F0.mq, &D_global_asm_80765608, 0x32);
+    osCreateMesgQueue(&D_global_asm_807656D0.mq, &D_global_asm_807656E8, 0xC0);
+    func_global_asm_8060EC80(&D_global_asm_80767A40.queue, &D_global_asm_80765A40[0x2000 / sizeof(u64)], 0x19, D_global_asm_80744588[osTvType + osTvType], 1);
+    osCreateMesgQueue(&D_global_asm_807659E8, &D_global_asm_80765A00, 0x10);
+    func_global_asm_8060ED6C((Struct131B0_2 *)&D_global_asm_80767A40, (Struct131B0_1 *)&D_global_asm_80767CD8, (s32)&D_global_asm_807659E8, 1, 1);
+    current_map = next_map;
+    func_global_asm_805FB944(0);
+    D_global_asm_8076A07C = 5;
+    func_global_asm_8060FFF0();
+    func_global_asm_8060A900();
+    func_global_asm_80600D50();
+    setIntroStoryPlaying(0);
+    func_global_asm_8073239C();
+    osWritebackDCacheAll();
+    osCreateMesgQueue(&D_global_asm_8076A110, &D_global_asm_8076A108, 2);
+    osSetTimer(&D_global_asm_8076A130, 0xD693A4, 0, &D_global_asm_8076A110, D_global_asm_8076A128);
+    playSound(0x23C, 0x7FFF, 63.0f, 1.0f, 0, 0);
+}
 
 void func_global_asm_805FBE04(void) {
     s32 stackpad1;
