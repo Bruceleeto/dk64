@@ -279,7 +279,7 @@ segments:
       - [0x2017800, c, done/code_17800]
       - [0x2017A10, hasm, code_17A10]
       - [0x2017B40, c, done/code_17B40]
-      - [0x2017B90, c, code_17B90]
+      - [0x2017B90, c, done/code_17B90]
       - [0x2018750, c, code_18750]
       - [0x201E200, c, done/code_1E200]
       - [0x201E2D0, hasm, code_1E2D0] # Hasm, has some issues trying to get it to compile with this
@@ -299,7 +299,7 @@ segments:
       - [0x205DE10, c, done/code_5DE10]
       - [0x205E020, c, done/code_5E020]
       - [0x205E2F0, c, code_5E2F0]
-      - [0x2061690, c, code_61690] # TODO: Weird "handwritten instructions" in function, could it be mips3? Could it be hasm?
+      - [0x2061690, c, code_61690]  # hasm - has rodata in it?
       - [0x2061AA0, c, code_61AA0]
       - [0x2063810, c, code_63810]
       - [0x2063EC0, c, code_63EC0]
@@ -320,7 +320,7 @@ segments:
       - [0x207BBD0, c, code_7BBD0]
       - [0x207CA80, c, code_7CA80]
       - [0x2080150, c, code_80150]
-      - [0x2089250, c, code_89250]
+      - [0x2089250, c, done/code_89250]
       - [0x208CA50, c, done/code_8CA50]
       - [0x208D3E0, c, code_8D3E0]
       - [0x208F050, c, done/code_8F050]
@@ -332,7 +332,7 @@ segments:
       - [0x209DD70, c, code_9DD70]
       - [0x20A2F10, c, code_A2F10]
       - [0x20A6280, c, done/code_A6280]
-      - [0x20A7710, c, code_A7710]
+      - [0x20A7710, c, done/code_A7710]
       - [0x20A8400, c, code_A8400]
       - [0x20AAAF0, c, done/code_AAAF0]
       - [0x20ACDC0, c, code_ACDC0]
@@ -340,7 +340,7 @@ segments:
       - [0x20B2CE0, c, code_B2CE0]
       - [0x20B5EC0, c, done/code_B5EC0]
       - [0x20B6C50, c, done/code_B6C50]
-      - [0x20B7490, c, code_B7490]
+      - [0x20B7490, c, done/code_B7490]
       - [0x20BA790, c, code_BA790]
       - [0x20BB300, c, done/code_BB300]
       - [0x20BC3B0, c, code_BC3B0]
@@ -351,7 +351,7 @@ segments:
       - [0x20C2A90, c, code_C2A90]
       - [0x20C8C10, c, done/code_C8C10]
       - [0x20CB230, c, done/code_CB230]
-      - [0x20CBEA0, c, code_CBEA0]
+      - [0x20CBEA0, c, done/code_CBEA0]
       - [0x20CC800, c, code_CC800]
       - [0x20CEAE0, c, code_CEAE0]
       - [0x20D78D0, c, code_D78D0]
@@ -483,7 +483,7 @@ segments:
       - [0x215C010, .rodata, done/code_17800]
       - [0x215C020, rodata] # TODO: code_17800+, probably a split and HASM in here
       - [0x215C050, .rodata, done/code_17B40]
-      - [0x215C060, .rodata, code_17B90]
+      - [0x215C060, .rodata, done/code_17B90]
       - [0x215C070, .rodata, code_18750]
       - [0x215C190, rodata] # TODO: split here
       - [0x215C1A0, .rodata, code_201B0]
@@ -514,7 +514,7 @@ segments:
       - [0x215DF50, .rodata, done/code_7BA00]
       - [0x215DF60, .rodata, code_7CA80]
       - [0x215E090, .rodata, code_80150]
-      - [0x215E790, .rodata, code_89250]
+      - [0x215E790, .rodata, done/code_89250]
       - [0x215E8B0, .rodata, code_8D3E0]
       - [0x215EA00, .rodata, done/code_8F4B0]
       - [0x215EC30, .rodata, code_910A0]
@@ -524,7 +524,7 @@ segments:
       - [0x215EFD0, .rodata, code_9DD70]
       - [0x215F110, .rodata, code_A2F10]
       - [0x215F250, .rodata, done/code_A6280]
-      - [0x215F2B0, .rodata, code_A7710]
+      - [0x215F2B0, .rodata, done/code_A7710]
       - [0x215F440, .rodata, code_A8400]
       - [0x215F6A0, .rodata, done/code_AAAF0]
       - [0x215F780, .rodata, code_ACDC0]
@@ -532,7 +532,7 @@ segments:
       - [0x215FB20, .rodata, code_B2CE0]
       - [0x215FFA0, .rodata, done/code_B5EC0]
       - [0x21600C0, .rodata, done/code_B6C50]
-      - [0x21600F0, .rodata, code_B7490]
+      - [0x21600F0, .rodata, done/code_B7490]
       - [0x2160420, .rodata, code_BA790]
       - [0x2160460, .rodata, done/code_BB300]
       - [0x2160570, .rodata, code_BC3B0]
@@ -543,7 +543,7 @@ segments:
       - [0x21608E0, .rodata, code_C2A90]
       - [0x2160F60, .rodata, done/code_C8C10]
       - [0x2161080, .rodata, done/code_CB230]
-      - [0x21610E0, .rodata, code_CBEA0]
+      - [0x21610E0, .rodata, done/code_CBEA0]
       - [0x2161110, .rodata, code_CC800]
       - [0x21614B0, .rodata, code_CEAE0]
       - [0x21619E0, .rodata, code_D78D0]
@@ -590,7 +590,7 @@ segments:
       - { start: 0x2165D50, type: bss, vram: 0x807655F0, name: global_asm_BSS2 }
       - { start: 0x2165D50, type: .bss, vram: 0x807F02D0, name: code_131B0 }
       - { start: 0x2165D50, type: bss, vram: 0x807F0570, name: global_asm_BSS3 }
-      - { start: 0x2165D50, type: .bss, vram: 0x807FC7D0, name: code_A7710 }
+      - { start: 0x2165D50, type: .bss, vram: 0x807FC7D0, name: done/code_A7710 }
       - { start: 0x2165D50, type: bss, vram: 0x807FC7E0, name: global_asm_BSS3b }
       - { start: 0x2165D50, type: .bss, vram: 0x807FDCD0, name: done/code_135D30 }
       - { start: 0x2165D50, type: bss, vram: 0x807FDDA0, name: global_asm_BSS4 }
