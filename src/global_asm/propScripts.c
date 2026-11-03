@@ -1444,8 +1444,90 @@ int func_global_asm_80648C50(void) {
     }
 }
 
-// doable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/func_global_asm_80648C84.s")
+extern f32 D_global_asm_807F6940;
+extern s16 D_global_asm_807F7366;
+
+typedef struct Struct80648C84 {
+    u8 unk0;
+    u8 unk1;
+    u16 unk2;
+    f32 unk4;
+} Struct80648C84;
+
+void func_global_asm_80648C84(Prop_ScriptData* arg0, s16 arg1, s16 arg2, s16 arg3) {
+    Struct80648C84* var_v1;
+    u8 var_t0;
+    Struct80648C84 *temp_v0;
+
+    if (arg0->unk0 == NULL) {
+        temp_v0 = malloc(8);
+        arg0->unk0 = temp_v0;
+        temp_v0->unk0 = 0;
+        temp_v0->unk2 = 0;
+        temp_v0->unk4 = 0.0f;
+    }
+    var_v1 = arg0->unk0;
+    var_t0 = current_map == MAP_AZTEC ? 1 : 0;
+    switch (var_v1->unk0) {
+        case 0:
+            if (var_v1->unk2 == 0) {
+                if ((func_global_asm_80648C50()) || (!var_t0)) {
+                    var_v1->unk0 = 1;
+                    var_v1->unk2 = 0x190;
+                    var_v1->unk4 = 0.0f;
+                    if (var_t0) {
+                        arg0->unk10[0] = func_global_asm_80605044(arg1, 0x11F, 0, 1, 0, 1.0f, 0);
+                    }
+                }
+            } else {
+                var_v1->unk2--;
+            }
+            break;
+        case 1:
+            var_v1->unk4 = (f32) ((f64) var_v1->unk4 + 0.01);
+            if (var_v1->unk4 > 1.0) {
+                var_v1->unk2--;
+                var_v1->unk4 = 1.0f;
+                if ((var_v1->unk2 == 0) || (!func_global_asm_80648C50() && var_t0)) {
+                    var_v1->unk0 = 2;
+                }
+            }
+            if (var_t0 != 0) {
+                func_global_asm_80604C80(arg0->unk10[0], var_v1->unk4 * 200.0f);
+            }
+            break;
+        case 2:
+            var_v1->unk4 -= 0.01;
+            if (var_v1->unk4 < 0.0) {
+                var_v1->unk0 = 0;
+                var_v1->unk2 = 0x190U;
+                var_v1->unk4 = 0.0f;
+                if (var_t0 != 0) {
+                    func_global_asm_80605380(arg0->unk10[0]);
+                    arg0->unk10[0] = -1;
+                }
+            } else if (var_t0 != 0) {
+                func_global_asm_80604C80(arg0->unk10[0], var_v1->unk4 * 200.0f);
+            }
+            break;
+    }
+    if (((gPlayerPointer->control_state == 0x42) && (extra_player_info_pointer->unkBC == 0x62)) || (gPlayerPointer->control_state == 0x67)) {
+        var_v1->unk0 = 0;
+        var_v1->unk2 = 0x190;
+        var_v1->unk4 = 0.0f;
+        if (var_t0 != 0) {
+            if (arg0->unk10[0] != -1) {
+                func_global_asm_80605380(arg0->unk10[0]);
+                arg0->unk10[0] = -1;
+            }
+        }
+    }
+    D_global_asm_807F7366 = (s32) ((var_v1->unk4 * -25.0f) + 995.0f);
+    D_global_asm_807F6940 = var_v1->unk4;
+    if (var_v1->unk4 != 0.0f) {
+        addActorToTextOverlayRenderArray(func_global_asm_8068D264, &var_v1->unk4, 5U);
+    }
+}
 
 void func_global_asm_8064911C(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
     s32 i;
