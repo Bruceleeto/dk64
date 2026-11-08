@@ -3053,7 +3053,7 @@ us,asm,func_global_asm_806907F0,36,yes
 us,asm,func_global_asm_8063C450,88,yes
 us,asm,func_global_asm_806D332C,392,yes
 us,asm,func_global_asm_806B9CE0,468,yes
-us,asm,func_global_asm_80689C20,436,no
+us,asm,func_global_asm_80689C20,436,yes
 us,asm,func_global_asm_80690A28,136,yes
 us,asm,func_global_asm_8064E428,100,yes
 us,asm,func_global_asm_80652B04,196,yes
