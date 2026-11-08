@@ -301,46 +301,41 @@ u8 D_global_asm_80755698[] = {
     0x00,
 };
 
-typedef struct {
-    u16 modelIndex;
-    u16 unk2;
-} CSModelMap;
-
-CSModelMap D_global_asm_8075570C[] = {
-    {0x003E, 0x00A0},
-    {0x0021, 0x0022},
-    {0x0023, 0x003A},
-    {0x0011, 0x0041},
-    {0x0099, 0x000C},
-    {0x001C, 0x003B},
-    {0x003C, 0x0025},
-    {0x0046, 0x0049},
-    {0x003A, 0x0037},
-    {0x0031, 0x001D},
-    {0x0058, 0x0001},
-    {0x000C, 0x0006},
-    {0x0009, 0x0004},
-    {0x0017, 0x0060},
-    {0x0063, 0x0088},
-    {0x005B, 0x0045},
-    {0x0066, 0x0099},
-    {0x0018, 0x0038},
-    {0x0067, 0x00DA},
-    {0x0013, 0x0012},
-    {0x003D, 0x0027},
-    {0x002D, 0x0014},
-    {0x0068, 0x0069},
-    {0x00E2, 0x0061},
-    {0x00DC, 0x00DD},
-    {0x00DE, 0x00DF},
-    {0x00E3, 0x002C},
-    {0x0070, 0x0071},
-    {0x0072, 0x006B},
-    {0x00EA, 0x00E9},
-    {0x001A, 0x001B},
-    {0x0044, 0x0080},
-    {0x00EC, 0x00EB},
-    {0x00C3, 0x0000},
+s16 D_global_asm_8075570C[] = {
+    0x003E, 0x00A0,
+    0x0021, 0x0022,
+    0x0023, 0x003A,
+    0x0011, 0x0041,
+    0x0099, 0x000C,
+    0x001C, 0x003B,
+    0x003C, 0x0025,
+    0x0046, 0x0049,
+    0x003A, 0x0037,
+    0x0031, 0x001D,
+    0x0058, 0x0001,
+    0x000C, 0x0006,
+    0x0009, 0x0004,
+    0x0017, 0x0060,
+    0x0063, 0x0088,
+    0x005B, 0x0045,
+    0x0066, 0x0099,
+    0x0018, 0x0038,
+    0x0067, 0x00DA,
+    0x0013, 0x0012,
+    0x003D, 0x0027,
+    0x002D, 0x0014,
+    0x0068, 0x0069,
+    0x00E2, 0x0061,
+    0x00DC, 0x00DD,
+    0x00DE, 0x00DF,
+    0x00E3, 0x002C,
+    0x0070, 0x0071,
+    0x0072, 0x006B,
+    0x00EA, 0x00E9,
+    0x001A, 0x001B,
+    0x0044, 0x0080,
+    0x00EC, 0x00EB,
+    0x00C3, 0x0000,
 };
 
 void *D_global_asm_80755794[] = {
@@ -739,8 +734,186 @@ void func_global_asm_807266E8(Actor *arg0, CharacterSpawner *arg1) {
     arg0->y_rotation = arg1->unk2;
 }
 
-// Jumptable, references the cutscene model mapping table at D_global_asm_8075570C
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/func_global_asm_80726744.s")
+extern s16 D_global_asm_807502E0;
+extern f32 D_global_asm_807502E8;
+extern s32 D_global_asm_807FBB68;
+
+void func_global_asm_80726744(Actor* arg0, EnemySpawner* arg1) {
+    AAD_global_asm_80729B00* AAD; // char spawner actor aad - 3C
+    s16 rot;
+    s16 pad2;
+    u8 temp_v0;
+    u8 temp_v0_3;
+    s16 temp_a3; // 34
+    Struct8075EB80* temp_v1;
+    u8 var_a2; // 2f
+    s16* temp_v1_2;
+    s32 pad;
+
+    temp_v0 = arg1->alternative_enemy_spawn;
+    AAD = arg0->AAD_as_array[0];
+    var_a2 = D_global_asm_80755698[temp_v0];
+    arg1->spawn_state = 5;
+    arg1->tied_actor = arg0;
+    arg1->unk30 = 1.0f;
+    temp_v1 = &D_global_asm_8075EB80[temp_v0];
+    arg1->unk2C = 0.01f;
+    if (temp_v1->unk17) {
+        arg1->unk38 = 1.0 / temp_v1->unk17;
+    } else {
+        arg1->unk38 = 0.0f;
+    }
+    temp_a3 = temp_v1->unk4;
+    if (temp_a3) {
+        playActorAnimation(arg0, temp_a3);
+    }
+    D_global_asm_807FDC98 = arg1;
+    func_global_asm_8072B79C(temp_a3, temp_a3, temp_a3);
+    if (arg0->animation_state) {
+        func_global_asm_807248B0(arg0, ((arg1->init.scale * 5) / 255.0) * 0.15);
+    }
+    func_global_asm_807266E8(arg0, (CharacterSpawner* ) arg1);
+    arg0->unkDE = 0x400;
+    arg0->y_acceleration = D_global_asm_807502E8;
+    arg0->terminal_velocity = D_global_asm_807502E0;
+    arg0->unk12C = arg1->chunk;
+    if (temp_v1->unkE == 0) {
+        arg0->draw_distance = 0x7D0;
+    }
+    func_global_asm_8072B324(arg0, (s32) arg1->init.max_idle_speed);
+    AAD->unk0 = arg1;
+    rot = arg0->y_rotation;
+    arg0->unkEE = rot;
+    AAD->unk25 = 0;
+    AAD->unk34 = 0xFF;
+    AAD->unk8 = rot;
+    AAD->unk10 = arg0->x_position;
+    AAD->unk12 = arg0->y_position;
+    AAD->unk14 = arg0->z_position;
+    arg0->noclip_byte = 0x24;
+    arg0->object_properties_bitfield &= ~0x10000;
+    arg0->object_properties_bitfield |= 0x20000;
+    arg0->object_properties_bitfield |= temp_v1->unk8;
+    if (arg0->animation_state != NULL) {
+        arg0->unk68 |= 0xC0;
+    }
+    arg0->unk16E = temp_v1->unk14;
+    arg0->unk16F = temp_v1->unk15;
+    temp_v0_3 = temp_v1->unkF;
+    AAD->unk22 = temp_v0_3;
+    AAD->unk23 = temp_v0_3;
+    AAD->unk1E = temp_v1->unk10;
+    AAD->unk1F = temp_v1->unk11;
+    AAD->unk21 = temp_v1->unk12;
+    AAD->unk35 = temp_v1->unk13;
+    AAD->unk37 = temp_v1->unk16;
+    arg0->control_state = arg1->init.aggro;
+    arg0->control_state_progress = 0;
+    switch (var_a2) {                               /* switch 1 */
+        case 0:                                         /* switch 1 */
+        case 2:                                         /* switch 1 */
+        case 3:                                         /* switch 1 */
+            arg1->properties_bitfield |= 0x4000;
+        case 1:                                         /* switch 1 */
+            arg1->properties_bitfield |= 8;
+            break;
+        case 10:                                        /* switch 1 */
+            arg1->properties_bitfield |= 0x80;
+            break;
+        case 6:                                         /* switch 1 */
+            temp_v1_2 = arg0->AAD_as_array[2];
+            if (arg0->unk58 == ACTOR_CUTSCENE_OBJECT) {
+                *temp_v1_2 = D_global_asm_8075570C[arg1->init.cs_model];
+            } else {
+                *temp_v1_2 = func_global_asm_80613448(arg0);
+            }
+            break;
+        }
+        arg0->unk16A = 0xFF;
+        arg0->unk16B = 0xFF;
+        arg0->unk16C = 0xFF;
+        switch (current_map) {
+        case MAP_BUSY_BARREL_BARRAGE_EASY:
+        case MAP_BUSY_BARREL_BARRAGE_NORMAL:
+        case MAP_BUSY_BARREL_BARRAGE_HARD:
+            arg1->init.max_aggro_speed = MIN(0xFF, arg1->init.max_aggro_speed + (arg1->counter * 0xA));
+            break;
+        case MAP_FUNGI_DOGADON:
+        case MAP_AZTEC_DOGADON:
+            if (var_a2 == 6) {
+                case MAP_DK_RAP:
+                    arg0->unk130 = 0x3C;
+                    arg0->unk131 = 0x3C;
+                    arg0->control_state = 0;
+                    arg0->control_state_progress = 0;
+                    arg0->noclip_byte = 1;
+                    arg0->object_properties_bitfield |= 0x10000000;
+                case MAP_JAPES_MINECART:
+                case MAP_AZTEC_BEETLE_RACE:
+                case MAP_FACTORY_CAR_RACE:
+                case MAP_HELM_LEVEL_INTROS_GAME_OVER:
+                case MAP_GALLEON_SEAL_RACE:
+                case MAP_FUNGI_MINECART:
+                case MAP_CAVES_BEETLE_RACE:
+                case MAP_CASTLE_MINECART:
+                case MAP_HELM_INTRO_STORY:
+                case MAP_DK_ISLES_DK_THEATRE:
+                case MAP_ROCK_INTRO_STORY:
+                case MAP_CASTLE_CAR_RACE:
+                case MAP_BLOOPERS_ENDING:
+                    arg1->properties_bitfield |= 0x20;
+                case MAP_KROOL_BARREL_LANKY_MAZE:
+                case MAP_STASH_SNATCH_NORMAL:
+                case MAP_MAD_MAZE_MAUL_EASY:
+                case MAP_STASH_SNATCH_EASY:
+                case MAP_KROOL_BARREL_CHUNKY_HIDDEN_KREMLING_GAME:
+                    arg0->object_properties_bitfield |= 0x800000;
+            }
+            break;
+        case MAP_MAD_MAZE_MAUL_NORMAL:
+            arg0->object_properties_bitfield |= 0x800000;
+        case MAP_MAD_MAZE_MAUL_HARD:
+        case MAP_BEAVER_BOTHER_EASY:
+        case MAP_MAD_MAZE_MAUL_INSANE:
+        case MAP_BEAVER_BOTHER_NORMAL:
+        case MAP_BEAVER_BOTHER_HARD:
+        case MAP_KROOL_BARREL_DIDDY_KREMLING_GAME:
+            if (arg1->init.aggro != 4) {
+                AAD->unk37 = 7U;
+            }
+            break;
+        case MAP_KROOL_BARREL_DK_RAMBI_GAME:
+            arg0->draw_distance = 0x7D0;
+        case MAP_KROOL_BARREL_CHUNKY_SHOOTING_GAME:
+            arg1->properties_bitfield |= 4;
+            break;
+        case MAP_MAIN_MENU:
+            arg0->object_properties_bitfield &= ~0x01000000;
+            break;
+    }
+    if (cc_number_of_players >= 2) {
+        AAD->unk4 = character_change_array[RandClamp(cc_number_of_players)].playerPointer;
+    } else {
+        AAD->unk4 = gPlayerPointer;
+    }
+    arg1->animation_speed = 0.75f;
+    arg0->floor = arg1->init.y_pos;
+    if (var_a2 != 8) {
+        func_global_asm_80665564(arg0, 0.0f);
+        if (D_global_asm_807FBB68 & 2) {
+            arg0->locked_to_pad = 0;
+        } else if ((var_a2 == 4) || (arg0->unk58 == ACTOR_FAIRY)) {
+            arg1->properties_bitfield |= 0x800;
+            arg0->locked_to_pad = 0;
+        } else if (arg0->locked_to_pad == 1) {
+            arg1->properties_bitfield |= 0x200;
+        }
+    }
+    if (var_a2 == 5) {
+        gCurrentActorPointer->unk6A |= 4;
+        gCurrentActorPointer->unk6C |= 4;
+    }
+}
 
 u8 func_global_asm_80726D7C(u8 arg0) {
     return func_global_asm_80726DEC(arg0, 5) || func_global_asm_80726DEC(arg0, 6);
