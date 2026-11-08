@@ -39,8 +39,6 @@ typedef struct global_asm_struct_18 {
     s32 unk34;
 } GlobalASMStruct18;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_8D3E0/func_global_asm_806886E0.s")
-
 typedef struct {
     f32 unk0;
     f32 unk4;
@@ -58,7 +56,7 @@ typedef struct {
     ActorSpawnerFromFile spawners[1];
 } ActorSpawnerFromFileHeader;
 
-void func_global_asm_80632084(void*, s32, u8, s16, s32);
+void func_global_asm_80632084(void*, s32, u8, u16, s32);
 void func_global_asm_80688FC0(ActorSpawnerFromFileHeader *arg0);
 void func_global_asm_8063BF34(void *, s32);
 extern f64 D_global_asm_80759BB0;
@@ -66,21 +64,14 @@ extern Struct8076A160 D_global_asm_8076A160[];
 extern s32 D_global_asm_807F6010;
 extern s32 D_global_asm_807F6C28;
 
-/*
 void func_global_asm_806886E0(s32 arg0, u8 arg1, u8 arg2) {
-    s32 sp5C;
-    s32 sp58;
-    u16 sp4E;
-    u8 blue;
-    u8 green;
-    u8 red;
-    s16 i;
+    void *sp5C; // TODO: What type?
+    void *sp58; // TODO: What type?
     s32 parent_idx;
-    s32 var_s0;
-    s32 var_s0_2;
+    s32 i;
+    u16 sp4E;
     s32 var_s1;
     u8 level;
-    Struct8076A160 *temp_v0_2;
 
     var_s1 = FALSE;
     func_global_asm_80688A6C();
@@ -91,40 +82,34 @@ void func_global_asm_806886E0(s32 arg0, u8 arg1, u8 arg2) {
                 D_global_asm_807F6010 = arg0;
                 sp4E = func_global_asm_80631D8C(current_map);
                 var_s1 = TRUE;
-                var_s0 = arg0;
                 break;
             case 1:
-                var_s0 = D_global_asm_807F6010;
-                break;
-            default:
-                var_s0 = arg0;
+                arg0 = D_global_asm_807F6010;
                 break;
         }
     } else {
         D_global_asm_807F6010 = arg0;
-        var_s0 = D_global_asm_8076A160[parent_idx].unk18;
+        arg0 = D_global_asm_8076A160[parent_idx].unk18;
     }
-    func_global_asm_80631F58(var_s0, &sp5C, &sp58);
-    var_s0_2 = arg2 ? 0 : func_global_asm_806C7B34();
+    func_global_asm_80631F58(arg0, &sp5C, &sp58);
+    arg0 = arg2 ? 0 : func_global_asm_806C7B34();
     level = getLevelIndex(current_map, TRUE);
-    func_global_asm_80632084(sp5C, var_s0_2, var_s1, sp4E, level);
+    func_global_asm_80632084(sp5C, arg0, var_s1, sp4E, level);
     func_global_asm_8063DBD8(current_map);
     func_global_asm_80688FC0(sp58);
     if (parent_idx == -1) {
         return;
     }
-    temp_v0_2 = &D_global_asm_8076A160[parent_idx];
-    if (temp_v0_2->unk20) {
-        func_global_asm_8063BF34(temp_v0_2->unk20, temp_v0_2->unk1C);
+    if (D_global_asm_8076A160[parent_idx].unk20) {
+        func_global_asm_8063BF34(D_global_asm_8076A160[parent_idx].unk20, D_global_asm_8076A160[parent_idx].unk1C);
     }
     for (i = 0; i < D_global_asm_807F6C28; i++) {
-        red = temp_v0_2->chunk_rgb[i].red;
-        green = temp_v0_2->chunk_rgb[i].green;
-        blue = temp_v0_2->chunk_rgb[i].blue;
-        func_global_asm_80659670(red / 255.0, green / 255.0, blue / 255.0, i);
+        func_global_asm_80659670(
+            D_global_asm_8076A160[parent_idx].chunk_rgb[i].red / 255.0,
+            D_global_asm_8076A160[parent_idx].chunk_rgb[i].green / 255.0,
+            D_global_asm_8076A160[parent_idx].chunk_rgb[i].blue / 255.0, i);
     }
 }
-*/
 
 void func_global_asm_80688940(void) {
     s32 actorIndex;

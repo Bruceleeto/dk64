@@ -2110,7 +2110,7 @@ us,asm,func_global_asm_80662AB4,208,yes
 us,asm,loadText,104,yes
 us,asm,func_global_asm_806D3530,216,yes
 us,asm,func_global_asm_80626F8C,1020,no
-us,asm,func_global_asm_806886E0,608,no
+us,asm,func_global_asm_806886E0,608,yes
 us,asm,func_global_asm_806D59E4,352,yes
 us,asm,func_global_asm_806CFECC,40,yes
 us,asm,func_global_asm_806E6A38,352,yes
