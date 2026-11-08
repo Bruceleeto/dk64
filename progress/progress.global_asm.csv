@@ -3145,7 +3145,7 @@ us,asm,gameIsInDKTVMode,84,yes
 us,asm,func_global_asm_8072881C,308,yes
 us,asm,func_global_asm_80724C2C,76,yes
 us,asm,func_global_asm_8060BA14,260,yes
-us,asm,func_global_asm_80689250,456,no
+us,asm,func_global_asm_80689250,456,yes
 us,asm,func_global_asm_80686340,80,yes
 us,asm,func_global_asm_80612710,128,yes
 us,asm,func_global_asm_8064BFD0,356,yes

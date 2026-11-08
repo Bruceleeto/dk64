@@ -2139,14 +2139,7 @@ typedef struct {
 } Chunk;
 
 typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unkC;
-    s32 unk8;
-    s32 unk10;
-    s32 unk14;
-    s32 unk1C;
-    s32 unk18;
+    f32 unk0[8];
 } Struct807500B4;
 
 typedef struct {
@@ -2652,9 +2645,7 @@ struct ActorSpawner {
     s16 y_rotation; // At 0x1C
     u16 unk1E;
     f32 unk20; // At 0x20, Used
-    u8 pad24[0x32 - 0x24];
-    s16 unk32;
-    u8 pad34[0x44 - 0x34];
+    f32 unk24[8];
     Actor* tied_actor; // At 0x44
     u8 unk48; // Used
     u8 unk49;
