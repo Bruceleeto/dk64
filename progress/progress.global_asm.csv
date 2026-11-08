@@ -2023,7 +2023,7 @@ us,asm,func_global_asm_80712524,36,yes
 us,asm,func_global_asm_806D7878,364,yes
 us,asm,func_global_asm_80611DA0,84,yes
 us,asm,func_global_asm_8069DF58,192,yes
-us,asm,func_global_asm_80724E48,1888,no
+us,asm,func_global_asm_80724E48,1888,yes
 us,asm,alEvtqFlushType,208,yes
 us,asm,func_global_asm_806998F0,36,yes
 us,asm,func_global_asm_80645C04,272,yes

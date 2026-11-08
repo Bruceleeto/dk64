@@ -474,9 +474,6 @@ void func_global_asm_80724DB0(s16 arg0, s16 arg1) {
     temp_v0[arg1].unk0 = 0xFF;
 }
 
-// Jumptable
-// #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/func_global_asm_80724E48.s")
-
 #define M_DTOR_F (3.14159265358979323846f/180.0f)
 void func_global_asm_80724E48(u8 arg0) {
     f32 var_f2;
