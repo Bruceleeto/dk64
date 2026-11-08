@@ -10,16 +10,6 @@ extern f64 D_global_asm_8075FF38;
 
 extern s8 D_global_asm_807FBB85;
 
-typedef struct {
-    EnemySpawner *unk0;
-    Actor *unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    u16 unk18; // used
-} AAD_global_asm_80729B00;
-
 /*
 void initializeCharacterSpawnerActor(void) {
     D_global_asm_807FDC90 = gCurrentActorPointer->additional_actor_data;

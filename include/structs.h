@@ -2823,6 +2823,33 @@ typedef struct SpawnerDataStruct {
     EnemySpawner *data;
 } SpawnerDataStruct;
 
+typedef struct {
+    EnemySpawner *unk0;
+    Actor *unk4;
+    s16 unk8;
+    s16 unkA;
+    s32 unkC;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    u16 unk18; // used
+    u8 pad1A[0x1E - 0x1A];
+    u8 unk1E;
+    u8 unk1F;
+    u8 unk20;
+    u8 unk21;
+    u8 unk22;
+    u8 unk23;
+    u8 unk24;
+    u8 unk25;
+    u8 unk26[0x34 - 0x26];
+    u8 unk34;
+    u8 unk35;
+    u8 unk36;
+    u8 unk37;
+} AAD_global_asm_80729B00;
+
 typedef struct Struct807FDC90 Struct807FDC90;
 
 // Use this for D_global_asm_807FDC90

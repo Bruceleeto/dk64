@@ -1037,7 +1037,7 @@ us,asm,func_global_asm_8068696C,240,yes
 us,asm,func_global_asm_80647A14,352,yes
 us,asm,func_global_asm_80677ED0,216,yes
 us,asm,func_global_asm_80616644,100,yes
-us,asm,func_global_asm_80726744,1592,no
+us,asm,func_global_asm_80726744,1592,yes
 us,asm,func_global_asm_805FCFD8,88,yes
 us,asm,func_global_asm_806276AC,144,yes
 us,asm,func_global_asm_806C7210,8,yes
