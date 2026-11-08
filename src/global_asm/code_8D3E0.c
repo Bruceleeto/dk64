@@ -754,8 +754,36 @@ s32 func_global_asm_80689BAC(s16 arg0) {
     return FALSE;
 }
 
-// doable, looks like dxyz calculation in an unrolled loop, probably similar to below
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_8D3E0/func_global_asm_80689C20.s")
+s16 func_global_asm_80689C20(ActorSpawnerFromFileHeader * arg0, s16 * arg1, u8 arg2, f32 arg3, f32 arg4, f32 arg5) {
+    s32 i;
+    f32 new_var;
+    s32 j;
+    s16 result;
+    f32 closest;
+    f32 dist;
+    ActorSpawnerFromFile *e;
+    s32 count;
+
+    count = arg0->count;
+    result = -1;
+    closest = 9999999;
+    e = &arg0->spawners[0];
+    for (i = 0; i < count; i++) {
+        for (j = 0; j < arg2; j++) {
+            if (arg1[j] == e[i].unk32 + 0x10) {
+                dist =
+                    SQ(e[i].unk0 - arg3) +
+                    SQ(e[i].unk4 - arg4) +
+                    SQ(e[i].unk8 - arg5);
+                if (dist < closest) {
+                    closest = dist;
+                    result = e[i].unk34;
+                }
+            }
+        }
+    }
+    return result;
+}
 
 f32 func_global_asm_80689DD4(f32 x, f32 y, f32 z) {
     f32 dx, dy, dz;
