@@ -16,16 +16,11 @@ typedef struct {
     s16 unk0;
     s16 unk2;
     s32 unk4;
-    s32 unk8;
+    s16 unk8;
+    u8 padA[2];
     s32 unkC;
     s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C;
+    char unk14[0x1C];
 } GlobalASMStruct_8074E8B0;
 
 extern GlobalASMStruct_8074E8B0 D_global_asm_8074E8B0[];
@@ -427,66 +422,53 @@ void func_global_asm_806891D8(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5,
     func_global_asm_80689250(arg0 - 0x10, x, y, z, arg4, arg5, arg7, 1, arg6, func_global_asm_80688E08());
 }
 
-// close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_8D3E0/func_global_asm_80689250.s")
-
-/*
-ActorSpawner *func_global_asm_80689250(s16 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, f32 arg5, void *arg6, u8 arg7, Actor *arg8, s16 arg9) {
+ActorSpawner *func_global_asm_80689250(s16 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, f32 arg5, Struct807500B4 *arg6, u8 arg7, Actor *arg8, s16 arg9) {
     ActorSpawner *sp2C;
-    ActorSpawner *temp_v0;
-    ActorSpawner *var_v1;
-    f32 temp_f0;
-    f32 temp_f16;
     s32 var_a1;
-    s32 var_a1_2;
+    s16 temp_a2;
+    s16 var_v1_2;
     s32 var_v0;
-    Struct80689250 *var_a0;
 
+    var_v1_2 = 0x80;
     var_a1 = 0;
-    var_v0 = FALSE;
-
-    while ((var_v0 == FALSE) && (var_a1 < 0x80)) {
-        if ((arg0 + 0x10) == D_global_asm_8074E8B0[var_a1].unk0) {
+    var_v0 = 0;
+    temp_a2 = arg0 + 0x10;
+    while ((var_v0 == FALSE) && (var_a1 < var_v1_2)) {
+        if (temp_a2 == D_global_asm_8074E8B0[var_a1].unk0) {
             var_v0 = TRUE;
         } else {
             var_a1++;
         }
     }
-    temp_v0 = malloc(0x6C);
-    temp_v0->actor_type = arg0;
-    temp_v0->z_position = arg3;
-    temp_v0->unk18 = arg3;
-    temp_v0->x_position = arg1;
-    temp_v0->unk10 = arg1;
-    temp_v0->y_position = arg2;
-    temp_v0->unk14 = arg2;
-    temp_v0->id = arg9;
-    temp_v0->y_rotation = arg4;
-    temp_v0->tied_actor = NULL;
-    temp_v0->previous_spawner = NULL;
-    temp_v0->unk48 = 0;
-    temp_v0->unk20 = arg5;
-    temp_v0->unk5C = D_global_asm_8074E8B0[var_a1].unkC;
-    temp_v0->drawing_code = D_global_asm_8074E8B0[var_a1].unk10;
-    temp_v0->unk58 = D_global_asm_8074E8B0[var_a1].unk2;
-    sp2C = temp_v0;
-    var_a1_2 = 0;
+
+    sp2C = malloc(0x6C); // TODO: Why is this less than sizeof(ActorSpawner)?
+    sp2C->actor_type = arg0;
+    sp2C->id = arg9;
+    sp2C->z_position = arg3;
+    sp2C->unk18 = arg3;
+    sp2C->x_position = arg1;
+    sp2C->unk10 = arg1;
+    sp2C->y_position = arg2;
+    sp2C->unk14 = arg2;
+    sp2C->y_rotation = arg4;
+    sp2C->unk20 = arg5;
+    sp2C->tied_actor = NULL;
+    sp2C->previous_spawner = NULL;
+    sp2C->unk48 = 0;
+    sp2C->unk5C = D_global_asm_8074E8B0[var_a1].unkC;
+    sp2C->drawing_code = D_global_asm_8074E8B0[var_a1].unk10;
+    sp2C->unk58 = D_global_asm_8074E8B0[var_a1].unk2;
     sp2C->unk4A = func_global_asm_806531B8(arg1, arg2, arg3, 0);
-    var_v1 = sp2C;
     sp2C->unk4C = arg7;
     sp2C->unk50 = arg8;
-    temp_f0 = D_global_asm_8074E8B0[var_a1].unk8;
-    sp2C->unk54 = temp_f0 * temp_f0;
-    var_a0 = arg6;
-    do {
-        var_a1_2 += 4;
-        var_v1++;
-        var_v1->unk14 = var_a0->unk0;
-        var_v1->unk18 = var_a0->unk4;
-        var_v1->y_rotation = var_a0->unk8;
-        var_v1->unk20 = var_a0->unkC;
-        var_a0++;
-    } while (var_a1_2 != 8);
+    sp2C->unk54 = (f32) D_global_asm_8074E8B0[var_a1].unk8 * (f32) D_global_asm_8074E8B0[var_a1].unk8;
+    for (var_a1 = 0; var_a1 != 8; var_a1 = var_a1 + 4) {
+        sp2C->unk24[var_a1] = arg6->unk0[var_a1];
+        sp2C->unk24[var_a1 + 1] = arg6->unk0[var_a1 + 1];
+        sp2C->unk24[var_a1 + 2] = arg6->unk0[var_a1 + 2];
+        sp2C->unk24[var_a1 + 3] = arg6->unk0[var_a1 + 3];
+    }
+
     sp2C->next_spawner = actor_spawner_pointer;
     if (actor_spawner_pointer != NULL) {
         actor_spawner_pointer->previous_spawner = sp2C;
@@ -494,7 +476,6 @@ ActorSpawner *func_global_asm_80689250(s16 arg0, f32 arg1, f32 arg2, f32 arg3, s
     actor_spawner_pointer = sp2C;
     return sp2C;
 }
-*/
 
 typedef struct {
     s32 sp5C;
@@ -555,7 +536,7 @@ void func_global_asm_80689418(void) {
                 tempStruct.sp70 = currentSpawner->z_position;
                 tempStruct.sp74 = currentSpawner->y_rotation;
                 tempStruct.sp76 = 0;
-                tempStruct.sp78 = &currentSpawner->pad24[0];
+                tempStruct.sp78 = &currentSpawner->unk24[0];
                 if (func_global_asm_80677ED0(&tempStruct) != 0) {
                     currentSpawner->tied_actor = gLastSpawnedActor;
                     currentSpawner->unk48 = 1;
@@ -704,7 +685,7 @@ void func_global_asm_80689958(s32 *arg0) {
             sp30.sp34 = currentSpawner->y_position;
             sp30.sp38 = currentSpawner->z_position;
             sp30.sp64 = currentSpawner->id;
-            memcpy(&sp30.sp40, &currentSpawner->pad24[0], 0x20);
+            memcpy(&sp30.sp40, &currentSpawner->unk24[0], 0x20);
             memcpy(var_s1, &sp30, 0x38);
             var_s1 += 14;
         }
