@@ -375,7 +375,10 @@ typedef struct {
         s16 unk2;
         u16 unk2_u16; // used in K Rool Diddy code
     };
-    s16 unk4;
+    union {
+        s16 unk4;
+        u16 unk4_u16;
+    };
     union {
         s16 unk6;
         u16 unk6_u16;
@@ -2666,19 +2669,24 @@ struct ActorSpawner {
 typedef struct {
     u16 unk0;
     u16 unk2;
-    s32 unk4;
+    u16 unk4;
+    u16 unk6;
     s32 unk8;
-    s16 unkC;
+    u8 unkC;
+    u8 unkD;
     u8 unkE;
     u8 unkF;
-    s32 unk10;
+    u8 unk10;
+    u8 unk11;
+    u8 unk12;
+    u8 unk13;
     u8 unk14;
     u8 unk15;
     u8 unk16;
     u8 unk17;
 } Struct8075EB80;
 
-extern Struct8075EB80 D_global_asm_8075EB80[];
+extern const Struct8075EB80 D_global_asm_8075EB80[];
 
 // TODO: Use that clever tuple thing from BKomp
 typedef struct {
