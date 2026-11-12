@@ -462,7 +462,8 @@ segments:
       - [0x2158F80, data, data_158F80]
       - [0x2158F90, data, data_158F90]
       - [0x2159DC0, data, data_159DC0]
-      - [0x2159DE0, data, data_159DE0]
+      - [0x2159DE0, .data, code_114270]
+      - [0x2159FE0, data, data_159FE0]  # Starts with code_117880
       - [0x215A350, .data, code_11BE00]
       - [0x215A380, .data, code_126260]
       - [0x215A390, .data, code_1295B0]
@@ -481,11 +482,11 @@ segments:
       - [0x215BFD0, .rodata, done/code_16550]
       - [0x215BFF0, .rodata, done/rand]
       - [0x215C010, .rodata, done/code_17800]
-      - [0x215C020, rodata] # TODO: code_17800+, probably a split and HASM in here
+      - [0x215C020, rodata] # TODO: 80612d10/80612d1c hasm
       - [0x215C050, .rodata, done/code_17B40]
       - [0x215C060, .rodata, done/code_17B90]
       - [0x215C070, .rodata, code_18750]
-      - [0x215C190, rodata] # TODO: split here
+      - [0x215C190, rodata] # TODO: split here - 806195d0 hasm
       - [0x215C1A0, .rodata, code_201B0]
       - [0x215CC70, .rodata, code_2C910]
       - [0x215CE00, .rodata, code_2DE90]
