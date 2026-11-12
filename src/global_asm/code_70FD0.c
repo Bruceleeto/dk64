@@ -314,7 +314,7 @@ void func_global_asm_8066CCD8(void) {
     Prop *var_v1;
     Prop_seg28 *new_var;
     Prop_seg28 *temp_a0;
-    Prop_unk48 *temp_a0_2;
+    Prop_sub48 *temp_a0_2;
 
     if (D_global_asm_80747D70 != 0) {
         D_global_asm_80748E40 += 1;
@@ -1538,7 +1538,7 @@ u8 func_global_asm_80671F54(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s3
         temp_s0_2 = &D_global_asm_807F6000[i].unk28;
         temp_s0 = &D_global_asm_807F6000[i];
         if (temp_s0_2->unk18 != 0) {
-            if ((D_global_asm_807FB53C != 0xBC) || (D_global_asm_807F6000[i].unk6C & 2)) {
+            if ((D_global_asm_807FB53C != 0xBC) || (D_global_asm_807F6000[i].unk48.unk24 & 2)) {
                 if (func_global_asm_80674ADC(arg0, arg1, arg2, arg3, temp_s0_2->unk0, temp_s0_2->unk4, temp_s0_2->unk8, temp_s0_2->unkC) != 0) {
                     if (temp_s0_2->unk15 & 1) {
                         temp_v0 = D_global_asm_807F6000[i].unk7C;
