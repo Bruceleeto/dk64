@@ -1,29 +1,116 @@
 #include "common.h"
 
-extern s8 D_global_asm_80750754;
+#define WEATHER_VTX(x, y, tcu, tcv) {{{ x, y, -10 }, 0, { tcu, tcv }, { 0x00, 0x00, 0x00, 0x00 }}}
 
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    s16 unk2;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} Struct80755264;
-
-extern Struct80755264 D_global_asm_80755264[];
-extern u8 D_global_asm_8077058C;
-extern s32 D_global_asm_807FD9F0[];
-extern u8 D_global_asm_807FDA1C;
-
+// data
 typedef struct {
     u16 unk0;
     s16 unk2;
     s32 unk4;
 } Struct807122B4;
+extern Struct807122B4 D_807FD9E0;
+Struct807122B4 *D_global_asm_807550E0 = &D_807FD9E0;
+Vtx D_global_asm_807550E8[4] = {
+    WEATHER_VTX(-8, -16, 0x0000, 0x07C0),
+    WEATHER_VTX(7,  -16, 0x03C0, 0x07C0),
+    WEATHER_VTX(7,  15,  0x03C0, 0x0000),
+    WEATHER_VTX(-8, 15,  0x0000, 0x0000),
+};
+Vtx D_global_asm_80755128[4] = {
+    WEATHER_VTX(-32, -32, 0x0000, 0x0FC0),
+    WEATHER_VTX(31,  -32, 0x0FC0, 0x0FC0),
+    WEATHER_VTX(31,  31,  0x0FC0, 0x0000),
+    WEATHER_VTX(-32, 31,  0x0000, 0x0000),
+};
+Vtx D_global_asm_80755168[4] = {
+    WEATHER_VTX(-22, -22, 0x0000, 0x0AC0),
+    WEATHER_VTX(21,  -22, 0x0AC0, 0x0AC0),
+    WEATHER_VTX(21,  21,  0x0AC0, 0x0000),
+    WEATHER_VTX(-22, 21,  0x0000, 0x0000),
+};
+Vtx D_global_asm_807551A8[4] = {
+    WEATHER_VTX(-16, -16, 0x0000, 0x07C0),
+    WEATHER_VTX(15,  -16, 0x07C0, 0x07C0),
+    WEATHER_VTX(15,  15,  0x07C0, 0x0000),
+    WEATHER_VTX(-16, 15,  0x0000, 0x0000),
+};
+Vtx D_global_asm_807551E8[4] = {
+    WEATHER_VTX(-16, -8, 0x0000, 0x03C0),
+    WEATHER_VTX(15,  -8, 0x07C0, 0x03C0),
+    WEATHER_VTX(15,  7,  0x07C0, 0x0000),
+    WEATHER_VTX(-16, 7,  0x0000, 0x0000),
+};
+u16 D_global_asm_80755228[10] = {
+    0x173D, 0x173E, 0x173F, 0x1740,
+    0x1741, 0x1742, 0x1743, 0x1744,
+    0x1745, 0x1746,
+};
+u16 D_global_asm_8075523C[1] = {0x143B};
+u16 D_global_asm_80755240[1] = {0x52C};
+u16 D_global_asm_80755244[8] = {
+    0x3BB, 0x3BC, 0x3BD, 0x3BE,
+    0x3BF, 0x3C0, 0x3C1, 0x3C2,
+};
+u16 D_global_asm_80755254[1] = {0x173B};
+u16 D_global_asm_80755258[6] = {
+    0x1735, 0x1736, 0x1737, 0x1738,
+    0x1739, 0x173A,
+};
 
-extern Struct807122B4 *D_global_asm_807550E0;
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    s16 unk20;
+    s16 unk22;
+    s16 unk24;
+    s16 unk26;
+    f32 unk28;
+    u8 unk2C[0xB0 - 0x2C];
+    u8 unkB0;
+    u8 unkB1;
+    u8 unkB2;
+    u8 unkB3;
+} Struct8071006C_arg0;
+
+extern u8 func_global_asm_8070FCCC(Struct8071006C_arg0 *arg0);
+extern u8 func_global_asm_8071006C(Struct8071006C_arg0 *arg0);
+extern u8 func_global_asm_80710174(Struct8071006C_arg0 *arg0);
+extern u8 func_global_asm_807102AC(Struct8071006C_arg0 *arg0);
+extern u8 func_global_asm_807103E0(Struct8071006C_arg0 *arg0);
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    s16 unk2;
+    u16 *unk4;
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+    u8 unkB;
+    Vtx *unkC;
+    u8 (*unk10)(Struct8071006C_arg0 *);
+} Struct80755264;
+Struct80755264 D_global_asm_80755264[] = {
+    { 1,  1, 0, &D_global_asm_8075523C, 3, 1, 0x10, 0x20, &D_global_asm_807550E8, func_global_asm_8070FCCC },
+    { 1,  1, 0, &D_global_asm_80755240, 3, 1, 0x40, 0x40, &D_global_asm_80755128, func_global_asm_80710174 },
+    { 8,  0, 0, &D_global_asm_80755244, 0, 2, 0x2C, 0x2C, &D_global_asm_80755168, func_global_asm_8071006C },
+    { 1,  1, 0, &D_global_asm_80755254, 3, 1, 0x40, 0x40, &D_global_asm_80755128, func_global_asm_807102AC },
+    { 10, 1, 0, &D_global_asm_80755228, 0, 2, 0x20, 0x20, &D_global_asm_807551A8, func_global_asm_807103E0 },
+    { 6,  1, 0, &D_global_asm_80755258, 0, 3, 0x20, 0x10, &D_global_asm_807551E8, func_global_asm_807103E0 },
+};
+
+extern s8 D_global_asm_80750754;
+
+extern u8 D_global_asm_8077058C;
+extern s32 D_global_asm_807FD9F0[];
+extern u8 D_global_asm_807FDA1C;
+
 extern u16 D_global_asm_80755308; // buttons_enabled
 extern u8 D_global_asm_8075530C; // joystick_x_bits_enabled
 extern u8 D_global_asm_80755310; // joystick_y_bits_enabled
@@ -126,21 +213,6 @@ void func_global_asm_8070FC40(Struct8070FC40_arg0 *arg0) {
 // Big, need structs
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_114270/func_global_asm_8070FCCC.s")
 
-typedef struct {
-    s32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-    f32 unk10;
-    u8 unk14[0x20 - 0x14];
-    s16 unk20;
-    u8 unk22[0x28 - 0x22];
-    f32 unk28;
-    u8 unk2C[0xB0 - 0x2C];
-    u8 unkB0;
-    u8 unkB1;
-} Struct8071006C_arg0;
-
 u8 func_global_asm_8071006C(Struct8071006C_arg0 *arg0) {
     f32 temp;
     func_global_asm_8070FA58(arg0);
@@ -199,27 +271,7 @@ u8 func_global_asm_807102AC(Struct8071006C_arg0 *arg0) {
     return var_v1;
 }
 
-typedef struct {
-    s32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-    f32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s16 unk20;
-    s16 unk22;
-    s16 unk24;
-    s16 unk26;
-    f32 unk28;
-    u8 unk2C[0xB1 - 0x2C];
-    u8 unkB1;
-    u8 unkB2;
-    u8 unkB3;
-} Struct807103E0;
-
-u8 func_global_asm_807103E0(Struct807103E0 *arg0) {
+u8 func_global_asm_807103E0(Struct8071006C_arg0 *arg0) {
     s32 negB3;
 
     func_global_asm_8070FA58(arg0); // TODO: Consolidate structs?

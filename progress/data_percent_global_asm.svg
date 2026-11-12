@@ -9,7 +9,7 @@
     </mask>
     <g mask="url(#anybadge_3)">
         <path fill="#555" d="M0 0h41v20H0z"/>
-        <path fill="#c01a00" d="M41 0h177v20H41z"/>
+        <path fill="#c01d00" d="M41 0h177v20H41z"/>
         <path fill="url(#b)" d="M0 0h218v20H0z"/>
     </g>
     <g fill="#fff" text-anchor="middle" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11">
@@ -17,7 +17,7 @@
         <text x="20.5" y="14">.data</text>
     </g>
     <g fill="#fff" text-anchor="middle" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11">
-        <text x="130.5" y="15" fill="#010101" fill-opacity=".3">6.8295% | 5056/74032 bytes</text>
-        <text x="129.5" y="14">6.8295% | 5056/74032 bytes</text>
+        <text x="130.5" y="15" fill="#010101" fill-opacity=".3">7.5211% | 5568/74032 bytes</text>
+        <text x="129.5" y="14">7.5211% | 5568/74032 bytes</text>
     </g>
 </svg>
