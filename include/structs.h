@@ -1869,7 +1869,7 @@ typedef struct {
     u8 unk48[3];
     u8 next_state[3];
     s8 unk4E;
-    s8 unk4F;
+    u8 unk4F;
     u8 unk50;
     s8 unk51;
     u8 unk52;
@@ -1992,13 +1992,34 @@ typedef struct {
 } Prop_unk28;
 
 typedef struct {
-    void *unk0;
-    s32 unk4;
-    s32 unk8;
-    u8 unkC[0x24 - 0xC];
+    Mtx *unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
     u8 unk24;
     u8 unk25[2];
+    u8 unk27;
 } Prop_unk48;
+typedef struct {
+    Prop_unk48 *unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    u8 unk24;
+    u8 unk25[1];
+    u8 unk26;
+    u8 unk27;
+} Prop_sub48;
 
 typedef struct {
     Prop_unk28 *unk0;
@@ -2025,19 +2046,7 @@ typedef struct prop {
     PropModel *model_pointer; // at 0x20
     Prop_unk24 *unk24; // labelled behavior_type_pointer in ScriptHawk
     Prop_seg28 unk28;
-    Prop_unk48 *unk48;
-    s32 unk4C;
-    s32 unk50;
-    s32 unk54;
-    s32 unk58;
-    s32 unk5C;
-    s32 unk60;
-    s32 unk64;
-    s32 unk68;
-    u8 unk6C;
-    u8 unk6D[1]; // TODO: How many?
-    u8 unk6E;
-    u8 unk6F;
+    Prop_sub48 unk48;
     GlobalASMStruct83 *unk70;
     Prop_unk74 *unk74;
     Prop_unk78 *unk78; // used in func_global_asm_80650AD8, weird format

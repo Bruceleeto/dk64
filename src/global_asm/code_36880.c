@@ -827,7 +827,7 @@ void func_global_asm_8063393C(s32 arg0, u8 arg1, u8 arg2, u8 arg3) {
     if (arg1 == 1) {
         arg0 = func_global_asm_80659470(arg0);
     }
-    temp_a2 = &D_global_asm_807F6000[arg0].unk6D[i];
+    temp_a2 = &D_global_asm_807F6000[arg0].unk48.unk25[i];
     if (arg3) {
         var_a1 = arg2;
     } else {
