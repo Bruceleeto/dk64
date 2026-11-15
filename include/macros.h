@@ -22,6 +22,7 @@
 #define reinterpret_cast(type, var) (*((type *)&var))
 #define CLAMP(value, min, max) ((value) < (min) ? (min) : MIN(max, value))
 #define FILEOFFSET(base, offset) (offset + (s32)base)
+#define SECS_TO_FRAMES(s) ((s) * 30)
 
 #define ACTOR_UNINITIALIZED(actor) (!(actor->object_properties_bitfield & 0x10))
 

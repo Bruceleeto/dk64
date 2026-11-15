@@ -18,11 +18,11 @@ typedef struct {
 } Struct8075E5C0;
 
 extern const Struct8075E5C0 D_global_asm_8075E5C0[] = {
-    {0x04, 0x00, 0x01E0},
-    {0x00, 0x00, 0x0294},
-    {0x01, 0x00, 0x01E0},
-    {0x03, 0x00, 0x0258},
-    {0x02, 0x00, 0x0258},
+    {0x04, 0x00, SECS_TO_FRAMES(16)},
+    {0x00, 0x00, SECS_TO_FRAMES(22)},
+    {0x01, 0x00, SECS_TO_FRAMES(16)},
+    {0x03, 0x00, SECS_TO_FRAMES(20)},
+    {0x02, 0x00, SECS_TO_FRAMES(20)},
 };
 
 // data
@@ -291,19 +291,19 @@ void func_global_asm_80712BD4(void) {
     guScale(&D_global_asm_807FDAC0, 0.5f, 0.5f, 1.0f);
     switch (game_mode_copy) {
         case GAME_MODE_NINTENDO_LOGO:
-            D_global_asm_8075531C = 60 * 30;
+            D_global_asm_8075531C = SECS_TO_FRAMES(60);
             D_global_asm_80755308 = 0;
             D_global_asm_80755338 = 1;
             D_global_asm_8075533C = 0;
             break;
         case GAME_MODE_OPENING_CUTSCENE:
-            D_global_asm_8075531C = 60 * 30;
+            D_global_asm_8075531C = SECS_TO_FRAMES(60);
             D_global_asm_80755308 = START_BUTTON;
             D_global_asm_80755338 = 1;
             D_global_asm_8075533C = 0;
             break;
         case GAME_MODE_DK_RAP:
-            D_global_asm_8075531C = 190 * 30;
+            D_global_asm_8075531C = SECS_TO_FRAMES(190);
             D_global_asm_80755308 = START_BUTTON;
             D_global_asm_80755338 = 1;
             D_global_asm_8075533C = 0;
@@ -317,9 +317,9 @@ void func_global_asm_80712BD4(void) {
             D_global_asm_80755308 = START_BUTTON;
             break;
         case GAME_MODE_QUIT_GAME:
-            D_global_asm_8075531C = (s32)(34.66666666f * 30);
-            game_mode = 9;
-            game_mode_copy = 9;
+            D_global_asm_8075531C = SECS_TO_FRAMES(34.66666666f);
+            game_mode = GAME_MODE_GAME_OVER;
+            game_mode_copy = GAME_MODE_GAME_OVER;
         case GAME_MODE_GAME_OVER:
             D_global_asm_80755308 = START_BUTTON | A_BUTTON;
             break;
@@ -343,7 +343,7 @@ void func_global_asm_80712BD4(void) {
         case GAME_MODE_END_SEQUENCE_DK_THEATRE:
             spawnActor(ACTOR_END_SEQUENCE_CONTROLLER, 0);
         case GAME_MODE_DK_THEATRE:
-            D_global_asm_8075531C = 0x1E;
+            D_global_asm_8075531C = SECS_TO_FRAMES(1);
             break;
     }
     func_global_asm_8060DEC8();
@@ -685,30 +685,14 @@ s32 func_global_asm_80713EA8(s32 arg0) {
     return arg0;
 }
 
-// close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_117880/func_global_asm_80713EB0.s")
+extern s16 D_global_asm_807FC828[];
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-} Struct80713EB0;
-
-extern s16 D_global_asm_807FC828;
-extern s16 D_global_asm_807FC82A;
-extern s16 D_global_asm_807FC82C;
-
-/*
 void func_global_asm_80713EB0(Maps arg0, s32 arg1, s32 arg2) {
-    s32 temp_v1;
-    Struct80713EB0 *t;
+    s32 i;
+    s32 temp_v1 = 0;
 
     if (arg0 >= 0) {
-        if (game_mode_copy == 0xE) {
+        if (game_mode_copy == GAME_MODE_END_SEQUENCE_DK_THEATRE) {
             if (arg2 == 1) {
                 if (isFlagSet(GLOBALFLAG_ENDING_KLUMSY, FLAG_TYPE_GLOBAL) == FALSE) {
                     arg0 = -1;
@@ -721,9 +705,7 @@ void func_global_asm_80713EB0(Maps arg0, s32 arg1, s32 arg2) {
             }
         } else {
             func_global_asm_806ABE3C();
-            // TODO: Issue is here
-            t = &D_global_asm_807FC828;
-            temp_v1 = D_global_asm_807FC828 + D_global_asm_807FC82A + D_global_asm_807FC82C + t->unk0 + t->unk2 + t->unk4 + t->unk6;
+            for (i = 0; i < 7; i++) temp_v1 += D_global_asm_807FC828[i];
             if (arg2 == 1) {
                 if (temp_v1 < 0x118) {
                     arg0 = -1;
@@ -751,7 +733,6 @@ void func_global_asm_80713EB0(Maps arg0, s32 arg1, s32 arg2) {
         func_global_asm_807124B8(MAP_NINTENDO_LOGO, 0, 1);
     }
 }
-*/
 
 
 Gfx *func_global_asm_80714060(Gfx *dl) {
