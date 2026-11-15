@@ -657,7 +657,7 @@ void func_global_asm_806F9744(Struct806F9744_arg0 *arg0, s32 arg1, f32 arg2, f32
     } else {
         temp_s0->unk4 = 0;
     }
-    // TODO: unk8 is otherSpriteControl*?
+    // TODO: unk8 is Struct80717D84*?
     func_global_asm_806F94AC(temp_s0->unk8, arg1);
 }
 

@@ -242,7 +242,7 @@ Struct80717D84 *drawSpriteAtPosition(void* sprite, f32 scale, f32 x, f32 y, f32 
     return func_global_asm_80714D08(sprite, scale, x, y, z, NULL, 0, 0, 0);
 }
 
-void func_global_asm_8071509C(otherSpriteControl *arg0);
+void func_global_asm_8071509C(Struct80717D84 *arg0);
 
 Struct80717D84 *func_global_asm_80714D08(void *sprite, f32 scale, f32 x, f32 y, f32 z, Actor *actor, s32 arg6, s32 boneIndex, u8 arg8) {
     Struct80717D84 *sp2C;
@@ -346,12 +346,12 @@ Struct80717D84 *func_global_asm_80714D08(void *sprite, f32 scale, f32 x, f32 y, 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_119370/func_global_asm_8071509C.s")
 
 /*
-void func_global_asm_8071509C(otherSpriteControl *arg0) {
+void func_global_asm_8071509C(Struct80717D84 *arg0) {
     s32 vxa;
     s32 vya;
     s32 i;
     s32 j;
-    otherSpriteControl_unk330 *temp_v0;
+    Struct80717D84_unk330 *temp_v0;
     Vtx *v;
     s32 v_ctr;
 
@@ -496,11 +496,6 @@ void func_global_asm_80715908(Struct80717D84 *arg0) {
     }
     D_global_asm_807FDB08 = temp_s0;
 }
-
-typedef struct {
-    void *unk0;
-    s32 unk4;
-} Struct80715A3C_arg2;
 
 // Get pointer table file
 void func_global_asm_80715A3C(s16 *arg0, u8 arg1, Struct80715A3C_arg2 *arg2, s32 arg3, s32 arg4, void **arg5) {

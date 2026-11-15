@@ -347,9 +347,9 @@ void func_global_asm_806CA5F8(s32 arg0) {
     u8 sp69;
     u8 sp68;
     Actor *sp64;
-    otherSpriteControl *var_a1;
+    Struct80717D84 *var_a1;
     f32 x0, y0, z0; // 5C, 58, 54
-    otherSpriteControl *temp_v1;
+    Struct80717D84 *temp_v1;
     f32 xs0, ys0; // 4c, 48
     s16 temp_a0;
     s16 var_a1_2;

@@ -31,7 +31,7 @@ extern s16 D_global_asm_807FDB40;
 extern s16 D_global_asm_807FDB42;
 
 void func_global_asm_80714A9C(void);
-void func_global_asm_80717404(otherSpriteControl *, s8 *);
+void func_global_asm_80717404(Struct80717D84 *, s8 *);
 void func_global_asm_80718380(Struct80717D84 *arg0, s8 *arg1);
 
 // .data
@@ -48,7 +48,7 @@ static f32 D_global_asm_80755674 = -0.1f;
 static f32 D_global_asm_80755678 = 2.0f;
 static s8 D_global_asm_8075567C = 1;
 
-void func_global_asm_80717100(otherSpriteControl *arg0, s8 *arg1) {
+void func_global_asm_80717100(Struct80717D84 *arg0, s8 *arg1) {
     s32 new_var;
     Struct80717D84_unk384_80717100 *var_v1;
 
@@ -58,13 +58,13 @@ void func_global_asm_80717100(otherSpriteControl *arg0, s8 *arg1) {
         new_var = (arg0->unk35C & 0xFFFF) & 0xFFFF;
         var_v1->unk2 = new_var;
         var_v1->unk4 = (arg0->unk35C >> 0x10) & 0xFFFF;
-        var_v1->unk6 = arg0->xPos;
-        var_v1->unk8 = arg0->zPos;
+        var_v1->unk6 = arg0->unk340;
+        var_v1->unk8 = arg0->unk348;
     }
     var_v1 = arg0->unk384;
     var_v1->unk0 = var_v1->unk4 + var_v1->unk0;
-    arg0->xPos = var_v1->unk6 + (var_v1->unk2 * func_global_asm_80612794(var_v1->unk0));
-    arg0->zPos = var_v1->unk8 + (var_v1->unk2 * func_global_asm_80612790(var_v1->unk0));
+    arg0->unk340 = var_v1->unk6 + (var_v1->unk2 * func_global_asm_80612794(var_v1->unk0));
+    arg0->unk348 = var_v1->unk8 + (var_v1->unk2 * func_global_asm_80612790(var_v1->unk0));
 }
 
 void func_global_asm_8071720C(Struct80717D84 *arg0, s32 arg1) {
@@ -91,7 +91,7 @@ void func_global_asm_8071720C(Struct80717D84 *arg0, s32 arg1) {
     }
 }
 
-void func_global_asm_80717404(otherSpriteControl *arg0, s8 *arg1) {
+void func_global_asm_80717404(Struct80717D84 *arg0, s8 *arg1) {
     s32 pad;
     f64 sp28;
     s16 *temp_s2;
@@ -117,16 +117,16 @@ void func_global_asm_80717404(otherSpriteControl *arg0, s8 *arg1) {
     }
     var_s1 = arg0->unk384;
     if (arg0->unk36F) {
-        arg0->xPos += (4.0 * (0.01 * temp_s2[1] * func_global_asm_80612794(var_s1->unk0)));
-        arg0->yPos += (4.0 * (0.01 * temp_s2[1] * func_global_asm_80612790(var_s1->unk0)));
+        arg0->unk340 += (4.0 * (0.01 * temp_s2[1] * func_global_asm_80612794(var_s1->unk0)));
+        arg0->unk344 += (4.0 * (0.01 * temp_s2[1] * func_global_asm_80612790(var_s1->unk0)));
     } else {
-        arg0->xPos += (0.04 * temp_s2[1] * func_global_asm_80612794(var_s1->unk0));
-        arg0->zPos += (0.04 * temp_s2[1] * func_global_asm_80612790(var_s1->unk0));
+        arg0->unk340 += (0.04 * temp_s2[1] * func_global_asm_80612794(var_s1->unk0));
+        arg0->unk348 += (0.04 * temp_s2[1] * func_global_asm_80612790(var_s1->unk0));
         if (!temp_s2[0]) {
-            arg0->yPos += var_s1->unk8;
+            arg0->unk344 += var_s1->unk8;
             var_s1->unk8 = var_s1->unk8 - 0.5;
         } else {
-            arg0->yPos += (var_s1->unk8 * 0.2);
+            arg0->unk344 += (var_s1->unk8 * 0.2);
         }
     }
     temp_s2[1] += var_s1->unk4;
@@ -443,7 +443,7 @@ extern f32 D_807FDB54;
 extern f32 D_807FDB58;
 
 /*
-void func_global_asm_807186C8(otherSpriteControl *arg0, s32 arg1) {
+void func_global_asm_807186C8(Struct80717D84 *arg0, s32 arg1) {
     Mtx spA0;
     Mtx sp60;
     tuple_f sp54;
@@ -484,7 +484,7 @@ void func_global_asm_807186C8(otherSpriteControl *arg0, s32 arg1) {
     guScaleF(&spA0, arg0->xScale, arg0->yScale, 0.0f);
     guRotateF(&sp60, arg0->unk384_807186C8->unk20, 0.0f, 0.0f, 1.0f);
     guMtxCatF(&spA0, &sp60, &spA0);
-    guMtxF2L(&spA0, &arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(&spA0, &arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 */
@@ -520,7 +520,7 @@ void func_global_asm_807189BC(Struct80717D84 *arg0, s8 *arg1) {
     arg0->unk36D = 0;
 }
 
-void func_global_asm_80718BF4(otherSpriteControl *arg0, s8 *arg1) {
+void func_global_asm_80718BF4(Struct80717D84 *arg0, s8 *arg1) {
     f64 temp_f8;
     f32 sp3C;
     f32 temp_f6;
@@ -531,16 +531,16 @@ void func_global_asm_80718BF4(otherSpriteControl *arg0, s8 *arg1) {
         arg0->unk384_80718BF4 = malloc(sizeof(Struct80717D84_unk384_80718BF4));
         arg0->unk384_80718BF4->unk0 = 0.0f;
         arg0->unk384_80718BF4->unk4 = 0.0f;
-        arg0->unk384_80718BF4->unk8 = arg0->xPos;
-        arg0->unk384_80718BF4->unkC = arg0->zPos;
+        arg0->unk384_80718BF4->unk8 = arg0->unk340;
+        arg0->unk384_80718BF4->unkC = arg0->unk348;
         arg0->unk384_80718BF4->unk10 = (((func_global_asm_806119A0() % 10000U) / 10000.0) * 0.19);
         arg0->unk384_80718BF4->unk14 = (((func_global_asm_806119A0() % 10000U) / 10000.0) * 0.077);
         if ((func_global_asm_806119A0() / 10000U) & 1) {
             arg0->unk384_80718BF4->unk10 = 0.0 - arg0->unk384_80718BF4->unk10;
             arg0->unk384_80718BF4->unk14 = 0.0 - arg0->unk384_80718BF4->unk14;
         }
-        sp30 = arg0->yPos;
-        func_global_asm_80667110(arg0->xPos, arg0->zPos, &sp30);
+        sp30 = arg0->unk344;
+        func_global_asm_80667110(arg0->unk340, arg0->unk348, &sp30);
         if (func_global_asm_8066715C(&arg0->unk384_80718BF4->unk18) == 0) {
             arg0->unk384_80718BF4->unk18 = 0.0f;
         }
@@ -548,49 +548,49 @@ void func_global_asm_80718BF4(otherSpriteControl *arg0, s8 *arg1) {
     }
     sp3C = func_global_asm_80612D1C(arg0->unk384_80718BF4->unk10 * arg0->unk384_80718BF4->unk0);
     temp_f6 = func_global_asm_80612D1C(arg0->unk384_80718BF4->unk14 * arg0->unk384_80718BF4->unk0) * 6.0f;
-    arg0->xPos = arg0->unk384_80718BF4->unk8 + (sp3C * 6.0f);
-    arg0->zPos = arg0->unk384_80718BF4->unkC + temp_f6;
+    arg0->unk340 = arg0->unk384_80718BF4->unk8 + (sp3C * 6.0f);
+    arg0->unk348 = arg0->unk384_80718BF4->unkC + temp_f6;
     arg0->unk384_80718BF4->unk0++;
     arg0->unk384_80718BF4->unk4 += 0.02;
     if (arg0->unk384_80718BF4->unk4 > 1.0) {
         arg0->unk384_80718BF4->unk4 = 1.0f;
     }
-    arg0->yPos += arg0->unk384_80718BF4->unk4;
+    arg0->unk344 += arg0->unk384_80718BF4->unk4;
     switch (arg0->unk35C) {
     case 0:
-        arg0->xScale = (arg0->unk384_80718BF4->unk0 * 0.01) + 0.01;
-        if (arg0->xScale > 0.12) {
-            arg0->xScale = 0.12;
+        arg0->unk360 = (arg0->unk384_80718BF4->unk0 * 0.01) + 0.01;
+        if (arg0->unk360 > 0.12) {
+            arg0->unk360 = 0.12;
         }
         break;
     case 1:
-        arg0->xScale = (arg0->unk384_80718BF4->unk0 * 0.005) + 0.05;
-        if (arg0->xScale > 0.07) {
-            arg0->xScale = 0.07;
+        arg0->unk360 = (arg0->unk384_80718BF4->unk0 * 0.005) + 0.05;
+        if (arg0->unk360 > 0.07) {
+            arg0->unk360 = 0.07;
         }
         break;
     case 2:
-        arg0->xScale = (arg0->unk384_80718BF4->unk0 * 0.02) + 0.02;
-        if (arg0->xScale > 0.24) {
-            arg0->xScale = 0.24;
+        arg0->unk360 = (arg0->unk384_80718BF4->unk0 * 0.02) + 0.02;
+        if (arg0->unk360 > 0.24) {
+            arg0->unk360 = 0.24;
         }
         break;
     }
-    arg0->yScale = arg0->xScale;
+    arg0->unk364 = arg0->unk360;
     sp3C = func_global_asm_80612D1C(arg0->unk384_80718BF4->unk0 * 0.17);
     temp_f8 = func_global_asm_80612D1C(arg0->unk384_80718BF4->unk0 * 0.2267) * 0.03;
-    arg0->xScale += (sp3C * 0.03);
-    arg0->yScale += temp_f8;
+    arg0->unk360 += (sp3C * 0.03);
+    arg0->unk364 += temp_f8;
     if ((arg0->unk384_80718BF4->unk1C + 100.0f) < object_timer) {
         *arg1 = 1;
     }
-    if (arg0->unk384_80718BF4->unk18 <= arg0->yPos) {
+    if (arg0->unk384_80718BF4->unk18 <= arg0->unk344) {
         *arg1 = 1;
-        func_global_asm_80718124(0.3f, arg0->xPos, arg0->yPos, arg0->zPos);
+        func_global_asm_80718124(0.3f, arg0->unk340, arg0->unk344, arg0->unk348);
     }
 }
 
-void func_global_asm_8071910C(otherSpriteControl *arg0, s32 arg1) {
+void func_global_asm_8071910C(Struct80717D84 *arg0, s32 arg1) {
     f32 sp98[4][4];
     f32 sp58[4][4];
     f32 sp54;
@@ -611,8 +611,8 @@ void func_global_asm_8071910C(otherSpriteControl *arg0, s32 arg1) {
         arg0->unk384_8071910C->unk4 = sp4C;
         arg0->unk384_8071910C->unk8 = var_f0 * sp54;
         arg0->unk384_8071910C->unkC = (func_global_asm_806119A0() % 36000U) / 100U;
-        sp44 = arg0->yPos;
-        if (func_global_asm_80667110(arg0->xPos, arg0->zPos, &sp44) != 0) {
+        sp44 = arg0->unk344;
+        if (func_global_asm_80667110(arg0->unk340, arg0->unk348, &sp44) != 0) {
             arg0->unk384_8071910C->unk10 = sp44;
         } else {
             arg0->unk384_8071910C->unk10 = 0.0f;
@@ -620,38 +620,38 @@ void func_global_asm_8071910C(otherSpriteControl *arg0, s32 arg1) {
         arg0->unk384_8071910C->unk14 = 0;
     }
     arg0->unk384_8071910C->unk0 += -0.63;
-    arg0->xPos += arg0->unk384_8071910C->unk4;
-    arg0->zPos += arg0->unk384_8071910C->unk8;
-    arg0->yPos += arg0->unk384_8071910C->unk0;
-    if (arg0->yPos < arg0->unk384_8071910C->unk10) {
+    arg0->unk340 += arg0->unk384_8071910C->unk4;
+    arg0->unk348 += arg0->unk384_8071910C->unk8;
+    arg0->unk344 += arg0->unk384_8071910C->unk0;
+    if (arg0->unk344 < arg0->unk384_8071910C->unk10) {
         var_a3 = 0x56;
         if (arg0->unk330->unk0 == &D_global_asm_8072073C) {
             var_a3 = 0x1B1;
         } else if ((arg0->unk330->unk0 == &D_global_asm_807212C8) || (arg0->unk330->unk0 == &D_global_asm_807212B0)) {
             var_a3 = 7;
         }
-        playSoundAtPosition(arg0->xPos, arg0->yPos, arg0->zPos, var_a3, arg0->transparency4 * 0.7, 0x96, 1U, 0x4BU, 0.3f, 0U);
+        playSoundAtPosition(arg0->unk340, arg0->unk344, arg0->unk348, var_a3, arg0->unk36D * 0.7, 0x96, 1U, 0x4BU, 0.3f, 0U);
         arg0->unk384_8071910C->unk0 = 5.0f;
         if (arg0->unk384_8071910C->unk14 != 2) {
             arg0->unk384_8071910C->unk14++;
         }
     }
     if (arg0->unk384_8071910C->unk14 == 2) {
-        if (arg0->transparency4 >= 0xB) {
-            arg0->transparency4 -= 0xA;
+        if (arg0->unk36D >= 0xB) {
+            arg0->unk36D -= 0xA;
         } else {
-            arg0->transparency4 = 0U;
+            arg0->unk36D = 0U;
         }
     }
     arg0->unk384_8071910C->unkC += 5.9;
-    guScaleF(sp98, arg0->xScale, arg0->yScale, 0.0f);
+    guScaleF(sp98, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp58, arg0->unk384_8071910C->unkC, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp98, sp58, sp98);
-    guMtxF2L(sp98, &arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp98, &arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
-void func_global_asm_807195D4(otherSpriteControl *arg0, s32 arg1) {
+void func_global_asm_807195D4(Struct80717D84 *arg0, s32 arg1) {
     f32 spB4;
     f32 spB0;
     f32 spAC;
@@ -663,28 +663,28 @@ void func_global_asm_807195D4(otherSpriteControl *arg0, s32 arg1) {
         spAC = arg0->unk35C * 2;
         arg0->unk384_807195D4->unk0 = spAC;
         arg0->unk384_807195D4->unk4 = 0.0f;
-        arg0->transparency4 = 0;
+        arg0->unk36D = 0;
     }
-    if (arg0->transparency4 >= 0xDD) {
-        arg0->transparency4 = 0xFF;
+    if (arg0->unk36D >= 0xDD) {
+        arg0->unk36D = 0xFF;
     } else {
-        arg0->transparency4 += 0x14;
+        arg0->unk36D += 0x14;
     }
     spB0 = func_global_asm_80612D1C(arg0->unk384_807195D4->unk0 * 0.01745329238f) * 2.5;
     spAC = func_global_asm_80612D10(arg0->unk384_807195D4->unk0 * 0.01745329238f) * 2.5;
-    arg0->xPos += spB0;
-    arg0->yPos += 3.5;
-    arg0->zPos += spAC;
+    arg0->unk340 += spB0;
+    arg0->unk344 += 3.5;
+    arg0->unk348 += spAC;
     arg0->unk384_807195D4->unk0 += 8.0;
     arg0->unk384_807195D4->unk4 += 7.3;
-    guScaleF(sp6C, arg0->xScale, arg0->yScale, 0.0f);
+    guScaleF(sp6C, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp2C, arg0->unk384->unk4, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp6C, sp2C, sp6C);
-    guMtxF2L(sp6C, &arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp6C, &arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
-void func_global_asm_807197B4(otherSpriteControl *arg0, s32 arg1) {
+void func_global_asm_807197B4(Struct80717D84 *arg0, s32 arg1) {
     f32 sp78[4][4];
     f32 sp3C[15];
     f32 sp38;
@@ -697,32 +697,32 @@ void func_global_asm_807197B4(otherSpriteControl *arg0, s32 arg1) {
     if (arg0->unk384_807197B4 == NULL) {
         arg0->unk384_807197B4 = malloc(sizeof(Struct80717D84_unk384_807197B4));
         arg0->unk384_807197B4->unk0 = 0;
-        arg0->unk384_807197B4->unk4 = arg0->xScale;
-        arg0->unk384_807197B4->unk8 = arg0->yScale;
+        arg0->unk384_807197B4->unk4 = arg0->unk360;
+        arg0->unk384_807197B4->unk8 = arg0->unk364;
     }
     arg0->unk384_807197B4->unk4 += 0.0015;
     arg0->unk384_807197B4->unk8 += 0.0015;
     sp2C = func_global_asm_80612D1C(arg0->unk35C * 2) * 0.2;
     sp30 = func_global_asm_80612D10(arg0->unk35C * 2) * 0.2;
-    arg0->xPos -= sp2C;
-    arg0->yPos += 0.119999999999999996;
-    arg0->zPos -= sp30;
-    arg0->xScale = arg0->unk384_807197B4->unk4;
-    arg0->yScale = arg0->unk384_807197B4->unk8;
+    arg0->unk340 -= sp2C;
+    arg0->unk344 += 0.119999999999999996;
+    arg0->unk348 -= sp30;
+    arg0->unk360 = arg0->unk384_807197B4->unk4;
+    arg0->unk364 = arg0->unk384_807197B4->unk8;
     sp34 = func_global_asm_80612D1C(arg0->unk384_807197B4->unk0 * 0.17);
     sp38 = func_global_asm_80612D1C(arg0->unk384_807197B4->unk0 * 0.2267);
-    arg0->xScale *= (1.0 + (sp34 * 0.15));
-    arg0->yScale *= (1.0 + (sp38 * 0.15));
+    arg0->unk360 *= (1.0 + (sp34 * 0.15));
+    arg0->unk364 *= (1.0 + (sp38 * 0.15));
     arg0->unk384_807197B4->unk0++;
     if ((arg0->unk354 - arg0->unk358) < 0xA) {
-        if (arg0->transparency4 >= 0x16) {
-            arg0->transparency4 -= 0x14;
+        if (arg0->unk36D >= 0x16) {
+            arg0->unk36D -= 0x14;
         } else {
-            arg0->transparency4 = 0;
+            arg0->unk36D = 0;
         }
     }
-    guScaleF(sp78, arg0->xScale, arg0->yScale, 0.0f);
-    guMtxF2L(sp78, &arg0->unk128[D_global_asm_807444FC]);
+    guScaleF(sp78, arg0->unk360, arg0->unk364, 0.0f);
+    guMtxF2L(sp78, &arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -841,7 +841,7 @@ void func_global_asm_8071A038(Struct80717D84 *arg0, s32 arg1) {
     arg0->unk32C = 3;
 }
 
-void func_global_asm_8071A1E4(otherSpriteControl *arg0, s8 *arg1) {
+void func_global_asm_8071A1E4(Struct80717D84 *arg0, s8 *arg1) {
     tuple_f *var_v0;
     u8 pad[8];
     f32 sp8C[4][4];
@@ -874,16 +874,16 @@ void func_global_asm_8071A1E4(otherSpriteControl *arg0, s8 *arg1) {
         }
         arg0->unk384_tuplef->z = sp38 * 0.5;
     }
-    arg0->xPos += arg0->unk384_tuplef->x;
-    arg0->yPos += arg0->unk384_tuplef->y;
-    arg0->zPos += arg0->unk384_tuplef->z;
+    arg0->unk340 += arg0->unk384_tuplef->x;
+    arg0->unk344 += arg0->unk384_tuplef->y;
+    arg0->unk348 += arg0->unk384_tuplef->z;
     if ((arg0->unk354 - arg0->unk358) < 0xA) {
         arg0->unk384_tuplef->y -= 0.1;
-        if (arg0->transparency4 >= 0x16) {
-            arg0->transparency4 -= 0x14;
+        if (arg0->unk36D >= 0x16) {
+            arg0->unk36D -= 0x14;
             return;
         }
-        arg0->transparency4 = 0;
+        arg0->unk36D = 0;
     }
 }
 
@@ -902,9 +902,9 @@ void func_global_asm_8071A440(Struct80717D84 *arg0, s32 arg1) {
     }
 }
 
-extern otherSpriteControl *D_8002FBB0[];
+extern Struct80717D84 *D_8002FBB0[];
 
-void func_global_asm_8071A674(otherSpriteControl *arg0, s8 *arg1) {
+void func_global_asm_8071A674(Struct80717D84 *arg0, s8 *arg1) {
     // Race overlay only (uses unprotected reference to an array in the race overlay)
     f32 var_f0;
     s32 i;
@@ -917,7 +917,7 @@ void func_global_asm_8071A674(otherSpriteControl *arg0, s8 *arg1) {
         if (D_8002FBB0[i] == arg0) {
             func_global_asm_806595F0(1);
             createLight(
-                arg0->xPos, arg0->yPos, arg0->zPos,
+                arg0->unk340, arg0->unk344, arg0->unk348,
                 0.0f, 0.0f, 0.0f,
                 var_f0 * 50.0, 0, 0xFF,
                 (-80.0f * var_f0) + 255.0f,
@@ -968,7 +968,7 @@ void func_global_asm_8071AADC(Struct80717D84 *arg0, s32 arg1) {
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_11BE00/func_global_asm_8071ABDC.s")
 
 /*
-void func_global_asm_8071ABDC(otherSpriteControl *arg0, s8 *arg1) {
+void func_global_asm_8071ABDC(Struct80717D84 *arg0, s8 *arg1) {
     Mtx sp80; // Unused
     Mtx sp40; // Unused
     // sp3c
@@ -1018,10 +1018,10 @@ void func_global_asm_8071ABDC(otherSpriteControl *arg0, s8 *arg1) {
         arg0->unk384_8071ABDC->unk8 *= 0.9;
     }
     if (arg0->unk34E >= ((arg0->unk35C >> 0x18) & 0xFF)) {
-        if (arg0->transparency4 >= 0x3C) {
-            arg0->transparency4 -= 0x3C;
+        if (arg0->unk36D >= 0x3C) {
+            arg0->unk36D -= 0x3C;
         } else {
-            arg0->transparency4 = 0U;
+            arg0->unk36D = 0U;
         }
     }
     arg0->xPos += arg0->unk384_8071ABDC->unk4;
@@ -1124,7 +1124,7 @@ void func_global_asm_8071B44C(Struct80717D84 *arg0, s32 arg1) {
     arg0->unk348 += (temp_f6 * func_global_asm_80612790(arg0->unk35C));
 }
 
-void func_global_asm_8071B520(otherSpriteControl *arg0, s8 *arg1) {
+void func_global_asm_8071B520(Struct80717D84 *arg0, s8 *arg1) {
     f32 sp80[4][4];
     f32 sp40[4][4];
     f32 sp3C;
@@ -1132,24 +1132,24 @@ void func_global_asm_8071B520(otherSpriteControl *arg0, s8 *arg1) {
     f32 temp1;
     u16 temp2;
 
-    sp3C = arg0->yPos;
-    if (!func_global_asm_80667110(arg0->xPos, arg0->zPos, &sp3C) || (ABS(sp3C - arg0->yPos) > 10.0)) {
-        temp1 = arg0->unk34E + ((f32)arg0->unk351 / arg0->gif_update_frequency);
+    sp3C = arg0->unk344;
+    if (!func_global_asm_80667110(arg0->unk340, arg0->unk348, &sp3C) || (ABS(sp3C - arg0->unk344) > 10.0)) {
+        temp1 = arg0->unk34E + ((f32)arg0->unk351 / arg0->unk350);
         if (arg0->unk34E > 6) {
-            arg0->yPos -= (0.3 * ((14 - (s32)(20.0f - temp1)) / 14.0));
+            arg0->unk344 -= (0.3 * ((14 - (s32)(20.0f - temp1)) / 14.0));
         }
     }
     if (arg0->unk34E == 16) {
-        arg0->gif_update_frequency = 10;
+        arg0->unk350 = 10;
     }
-    guScaleF(sp80, arg0->xScale, arg0->yScale, 0.0f);
+    guScaleF(sp80, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp40, (arg0->unk35C * 360) / 4096, 0.0f, 1.0f, 0.0f);
     guMtxCatF(sp80, sp40, sp80);
-    guTranslateF(sp40, arg0->xPos, arg0->yPos, arg0->zPos);
+    guTranslateF(sp40, arg0->unk340, arg0->unk344, arg0->unk348);
     guMtxCatF(sp80, sp40, sp80);
-    guMtxF2L(sp80, &arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp80, &arg0->unk128[0][D_global_asm_807444FC]);
     if (arg0->unk34E >= 0x13) {
-        arg0->transparency4 -= 0x14;
+        arg0->unk36D -= 0x14;
     }
     arg0->unk32C = 3;
 }
@@ -1386,7 +1386,7 @@ void func_global_asm_8071C24C(Struct80717D84 *arg0, u8 *arg1) {
     createLight(arg0->unk340, arg0->unk344, arg0->unk348, 0.0f, 0.0f, 0.0f, 200.0f, 0, lightColor[0], lightColor[1], lightColor[2]);
 }
 
-void func_global_asm_8071C48C(otherSpriteControl *arg0, s8 *arg1) {
+void func_global_asm_8071C48C(Struct80717D84 *arg0, s8 *arg1) {
     f32 var_f2;
     f32 var_f16;
     s32 var_t3;
@@ -1402,7 +1402,7 @@ void func_global_asm_8071C48C(otherSpriteControl *arg0, s8 *arg1) {
     }
     func_global_asm_806595F0(1U);
     createLight(
-        arg0->xPos, arg0->yPos, arg0->zPos, 0.0f,
+        arg0->unk340, arg0->unk344, arg0->unk348, 0.0f,
         0.0f,
         0.0f,
         var_f16,
@@ -1478,7 +1478,7 @@ void func_global_asm_8071C914(Struct80717D84 *arg0, s32 arg1) {
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_11BE00/func_global_asm_8071C9E8.s")
 
 /*
-void func_global_asm_8071C9E8(otherSpriteControl *arg0, s8 *arg1) {
+void func_global_asm_8071C9E8(Struct80717D84 *arg0, s8 *arg1) {
     Mtx spA0;
     Mtx sp60;
     Struct80717D84_unk384_8071C9E8 *temp_v0;
@@ -1528,12 +1528,12 @@ void func_global_asm_8071C9E8(otherSpriteControl *arg0, s8 *arg1) {
     guScaleF(&spA0, arg0->xScale, arg0->yScale, 0.0f);
     guRotateF(&sp60, temp_v0->unkC, 0.0f, 0.0f, 1.0f);
     guMtxCatF(&spA0, &sp60, &spA0);
-    guMtxF2L(&spA0, &arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(&spA0, &arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 */
 
-void func_global_asm_8071CDE0(otherSpriteControl *arg0, s8 *arg1) {
+void func_global_asm_8071CDE0(Struct80717D84 *arg0, s8 *arg1) {
     f32 sp98[4][4];
     f32 sp58[4][4];
     Struct80717D84_unk384_8071CDE0 *var_v1;
@@ -1546,30 +1546,30 @@ void func_global_asm_8071CDE0(otherSpriteControl *arg0, s8 *arg1) {
         var_v1 = malloc(sizeof(Struct80717D84_unk384_8071CDE0));
         arg0->unk384_8071CDE0 = var_v1;
         var_v1->unk0 = 0;
-        var_v1->unk2 = arg0->yPos;
+        var_v1->unk2 = arg0->unk344;
         var_v1->unk4 = (RandClamp(5) + 0xA);
         var_v1->unk6 = 0;
     }
     var_v1 = arg0->unk384;
     temp_t0 = arg0->unk35C;
-    sp4C = func_global_asm_80665DE0(temp_t0->x_position, temp_t0->z_position, arg0->xPos, arg0->zPos);
+    sp4C = func_global_asm_80665DE0(temp_t0->x_position, temp_t0->z_position, arg0->unk340, arg0->unk348);
     var_v1->unk0 = func_global_asm_806CC190(var_v1->unk0, sp4C, RandClamp(10) + 5);
     var_v1->unk2 = ((((temp_t0->y_position + temp_t0->unk15E) - var_v1->unk2) * 0.1) + var_v1->unk2);
-    arg0->xPos += (var_v1->unk4 * func_global_asm_80612794(var_v1->unk0));
-    arg0->zPos += (var_v1->unk4 * func_global_asm_80612790(var_v1->unk0));
-    arg0->yPos = ((func_global_asm_80612794(((var_v1->unk4 + 0x32) * object_timer)) * 40.0) + (var_v1->unk2 + 0x28));
+    arg0->unk340 += (var_v1->unk4 * func_global_asm_80612794(var_v1->unk0));
+    arg0->unk348 += (var_v1->unk4 * func_global_asm_80612790(var_v1->unk0));
+    arg0->unk344 = ((func_global_asm_80612794(((var_v1->unk4 + 0x32) * object_timer)) * 40.0) + (var_v1->unk2 + 0x28));
     func_global_asm_806595F0(1U);
-    createLight(arg0->xPos, arg0->yPos, arg0->zPos, 0.0f, 0.0f, 0.0f, 150.0f, 0U, 0x96U, 0x96U, 0xFFU);
+    createLight(arg0->unk340, arg0->unk344, arg0->unk348, 0.0f, 0.0f, 0.0f, 150.0f, 0U, 0x96U, 0x96U, 0xFFU);
     if (!(object_timer & 3)) {
         func_global_asm_807149B8(1U);
         func_global_asm_8071498C(&func_global_asm_8071C818);
-        drawSpriteAtPosition(&D_global_asm_8071FB08, 1.6f, arg0->xPos, arg0->yPos, arg0->zPos);
+        drawSpriteAtPosition(&D_global_asm_8071FB08, 1.6f, arg0->unk340, arg0->unk344, arg0->unk348);
     }
     var_v1->unk6 += var_v1->unk4;
-    guScaleF(sp98, arg0->xScale, arg0->yScale, 0.0f);
+    guScaleF(sp98, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp58, var_v1->unk6, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp98, sp58, sp98);
-    guMtxF2L(sp98, &arg0->unk128[D_global_asm_807444FC]);
+    guMtxF2L(sp98, &arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -1732,7 +1732,7 @@ void func_global_asm_8071D784(Struct80717D84 *arg0, s8 *arg1) {
     }
 }
 
-void func_global_asm_8071D94C(Actor *arg0, otherSpriteControl *arg1, s8 *arg2) {
+void func_global_asm_8071D94C(Actor *arg0, Struct80717D84 *arg1, s8 *arg2) {
     s16 temp;
     s16 sp34;
     f32 sp30;
@@ -1744,9 +1744,9 @@ void func_global_asm_8071D94C(Actor *arg0, otherSpriteControl *arg1, s8 *arg2) {
 
     arg1->unk384 = malloc(0x10);
     sp24 = arg1->unk384;
-    arg1->xPos += (2.0f * (func_global_asm_806119FC() - 0.5f));
-    arg1->yPos += (2.0f * (func_global_asm_806119FC() - 0.5f));
-    arg1->zPos += (2.0f * (func_global_asm_806119FC() - 0.5f));
+    arg1->unk340 += (2.0f * (func_global_asm_806119FC() - 0.5f));
+    arg1->unk344 += (2.0f * (func_global_asm_806119FC() - 0.5f));
+    arg1->unk348 += (2.0f * (func_global_asm_806119FC() - 0.5f));
     if (arg0 != NULL) {
         sp34 = func_global_asm_806119A0() & 0x1FF;
         sp34 = ((arg0->y_rotation + sp34) + 0x700) & 0xFFF;
@@ -1765,9 +1765,9 @@ void func_global_asm_8071D94C(Actor *arg0, otherSpriteControl *arg1, s8 *arg2) {
         sp28 = (func_global_asm_806119FC() + 1.0f) * 3.0f;
     }
     temp2 = func_global_asm_806119FC();
-    arg1->transparency4 = 0x82;
-    arg1->xScale *= 0.5 * ((1.0f * 1.0f) + temp2);
-    arg1->yScale = arg1->xScale;
+    arg1->unk36D = 0x82;
+    arg1->unk360 *= 0.5 * ((1.0f * 1.0f) + temp2);
+    arg1->unk364 = arg1->unk360;
     sp30 = func_global_asm_806119FC() * var_f2;
     sp24->unk0 = func_global_asm_80612794(sp34) * sp30;
     sp24->unk4 = func_global_asm_80612790(sp34) * sp30;
@@ -2150,7 +2150,7 @@ void func_global_asm_8071F078(Struct80717D84 *arg0, s32 arg1) {
 extern s8 D_global_asm_8075567C;
 
 /*
-void func_global_asm_8071F1D0(otherSpriteControl *arg0, s8 *arg1) {
+void func_global_asm_8071F1D0(Struct80717D84 *arg0, s8 *arg1) {
     tuple_f *var_v1;
     tuple_f *var_v0;
     s32 temp3;
@@ -2169,8 +2169,8 @@ void func_global_asm_8071F1D0(otherSpriteControl *arg0, s8 *arg1) {
     arg0->xPos = (func_global_asm_80612794(arg0->unk35C) * 14.0f) + var_v1->x;
     arg0->zPos = (func_global_asm_80612790(arg0->unk35C) * 14.0f) + var_v1->y;
     arg0->yPos += 0.5f;
-    if (arg0->transparency4 >= 5) {
-        arg0->transparency4 -= 4;
+    if (arg0->unk36D >= 5) {
+        arg0->unk36D -= 4;
     } else {
         *arg1 = 1;
     }
