@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sprites.h"
 
 extern s16 D_global_asm_80744490;
 extern s16 D_global_asm_80744494;
@@ -6,20 +7,6 @@ extern OSTime D_global_asm_807445B8;
 
 extern s8 D_global_asm_80750AB8;
 extern u8 D_global_asm_80750AC0;
-
-extern s32 D_global_asm_807552EC;
-extern u16 D_global_asm_8075531C;
-extern u8 D_global_asm_80755324;
-extern u8 D_global_asm_80755328; // index into D_global_asm_8075E5C0[]
-extern u8 D_global_asm_8075532C;
-extern s8 D_global_asm_80755330; // prevent_transition
-extern s32 D_global_asm_80755334;
-extern s32 D_global_asm_80755338; // cutscene_will_play_next_map
-extern s32 D_global_asm_8075533C; // cutscene_to_play_next_map
-extern s32 D_global_asm_80755348; // helm_timer
-extern u8 D_global_asm_80755350;
-extern Maps D_global_asm_80755384[];
-
 extern s32 D_global_asm_807FBB68;
 
 extern u8 D_global_asm_807FDA1C;
@@ -38,6 +25,234 @@ extern const Struct8075E5C0 D_global_asm_8075E5C0[] = {
     {0x02, 0x00, 0x0258},
 };
 
+// data
+s8 D_global_asm_807552E0 = 0;
+Struct807552E4 D_global_asm_807552E4 = {
+    0, 0, 0, 3,
+    { 0, 0, 0, 0 },
+    0,
+};
+u16 D_global_asm_80755308 = 0;
+u8 D_global_asm_8075530C = 0;
+u8 D_global_asm_80755310 = 0;
+u8 game_mode_copy = GAME_MODE_NINTENDO_LOGO;
+u8 game_mode = GAME_MODE_NINTENDO_LOGO;
+u16 D_global_asm_8075531C = 0;
+u32 D_global_asm_80755320 = 0;
+u8 D_global_asm_80755324 = 0;
+u8 D_global_asm_80755328 = 0; // index into D_global_asm_8075E5C0[]
+u8 D_global_asm_8075532C = 0;
+s8 D_global_asm_80755330 = 0; // prevent_transition
+s32 D_global_asm_80755334 = 0;
+s32 D_global_asm_80755338 = TRUE; // cutscene_will_play_next_map
+s32 D_global_asm_8075533C = 0; // cutscene_to_play_next_map
+Struct80755340 D_global_asm_80755340 = {0, 0, 0, 0, 0};
+#define MS_TO_SECONDS(m, s) (m * 60) + s
+u16 D_global_asm_80755358[] = {
+    MS_TO_SECONDS(30, 0),
+    MS_TO_SECONDS(20, 0),
+    MS_TO_SECONDS(15, 0),
+    MS_TO_SECONDS(10, 0),
+    MS_TO_SECONDS(5, 0),
+    MS_TO_SECONDS(3, 0),
+    MS_TO_SECONDS(2, 0),
+    MS_TO_SECONDS(1, 0),
+    MS_TO_SECONDS(0, 30),
+    MS_TO_SECONDS(0, 10),
+};
+s8 D_global_asm_8075536C = 0;
+typedef struct {
+    s32 unk0[2];
+} Struct80755370;
+
+Struct80755370 D_global_asm_80755370 = {
+    { 3, 2 },
+};
+char D_global_asm_80755378[] = "GAME OVER";
+Maps D_global_asm_80755384[] = {
+    MAP_KONG_BATTLE_ARENA_1,
+    MAP_KONG_BATTLE_ARENA_2,
+    MAP_KONG_BATTLE_ARENA_3
+};
+SpriteData *D_global_asm_80755390[] = {
+    &D_global_asm_8071FA80,
+    &D_global_asm_8071FAAC,
+    &D_global_asm_8071FAD8,
+    &D_global_asm_8071FAF0,
+    &D_global_asm_8071FB08,
+    &D_global_asm_8071FB34,
+    &D_global_asm_8071FB54,
+    &D_global_asm_8071FB88,
+    &D_global_asm_8071FBA0,
+    &D_global_asm_8071FBC8,
+    &D_global_asm_8071FBF4,
+    &D_global_asm_8071FC0C,
+    &D_global_asm_8071FC40,
+    &D_global_asm_8071FC58,
+    &D_global_asm_8071FC8C,
+    &D_global_asm_8071FCC0,
+    &D_global_asm_8071FCF4,
+    &D_global_asm_8071FD50,
+    &D_global_asm_8071FDAC,
+    &D_global_asm_8071FE08,
+    &D_global_asm_8071FE3C,
+    &D_global_asm_8071FE64,
+    &D_global_asm_8071FE88,
+    &D_global_asm_8071FEAC,
+    &D_global_asm_8071FED0,
+    &D_global_asm_8071FEF4,
+    &D_global_asm_8071FF18,
+    &D_global_asm_8071FF40,
+    &D_global_asm_8071FF58,
+    &D_global_asm_8071FF70,
+    &D_global_asm_8071FF88,
+    &D_global_asm_8071FFA0,
+    &D_global_asm_8071FFD4,
+    &D_global_asm_80720020,
+    &D_global_asm_80720054,
+    &D_global_asm_8072006C,
+    &D_global_asm_807200A0,
+    &D_global_asm_807200D4,
+    &D_global_asm_807200EC,
+    &D_global_asm_80720120,
+    &D_global_asm_8072014C,
+    &D_global_asm_80720180,
+    &D_global_asm_807201A0,
+    &D_global_asm_807201D4,
+    &D_global_asm_80720268,
+    &D_global_asm_8072029C,
+    &D_global_asm_807202D0,
+    &D_global_asm_8072030C,
+    &D_global_asm_80720340,
+    &D_global_asm_8072038C,
+    &D_global_asm_807203B0,
+    &D_global_asm_807203D4,
+    &D_global_asm_807203F8,
+    &D_global_asm_8072041C,
+    &D_global_asm_80720440,
+    &D_global_asm_80720464,
+    &D_global_asm_80720488,
+    &D_global_asm_807204BC,
+    &D_global_asm_80720508,
+    &D_global_asm_8072052C,
+    &D_global_asm_80720558,
+    &D_global_asm_8072057C,
+    &D_global_asm_807205A0,
+    &D_global_asm_807205C4,
+    &D_global_asm_807205E8,
+    &D_global_asm_8072060C,
+    &D_global_asm_80720630,
+    &D_global_asm_80720690,
+    &D_global_asm_807206A8,
+    &D_global_asm_807206DC,
+    &D_global_asm_80720710,
+    &D_global_asm_8072073C,
+    &D_global_asm_80720768,
+    &D_global_asm_807207BC,
+    &D_global_asm_807207E0,
+    &D_global_asm_80720804,
+    &D_global_asm_80720830,
+    &D_global_asm_80720854,
+    &D_global_asm_80720878,
+    &D_global_asm_80720890,
+    &D_global_asm_807208A8,
+    &D_global_asm_807208C0,
+    &D_global_asm_807208D8,
+    &D_global_asm_807208F0,
+    &D_global_asm_80720914,
+    &D_global_asm_80720938,
+    &D_global_asm_8072095C,
+    &D_global_asm_80720980,
+    &D_global_asm_807209A4,
+    &D_global_asm_807209C8,
+    &D_global_asm_807209EC,
+    &D_global_asm_80720A10,
+    &D_global_asm_80720A34,
+    &D_global_asm_80720A58,
+    &D_global_asm_80720A7C,
+    &D_global_asm_80720AA0,
+    &D_global_asm_80720AB8,
+    &D_global_asm_80720AD0,
+    &D_global_asm_80720AE8,
+    &D_global_asm_80720B00,
+    &D_global_asm_80720B24,
+    &D_global_asm_80720B58,
+    &D_global_asm_80720B70,
+    &D_global_asm_80720B88,
+    &D_global_asm_80720BA0,
+    &D_global_asm_80720BC4,
+    &D_global_asm_80720BE8,
+    &D_global_asm_80720C34,
+    &D_global_asm_80720C64,
+    &D_global_asm_80720CD8,
+    &D_global_asm_80720CF0,
+    &D_global_asm_80720D14,
+    &D_global_asm_80720D38,
+    &D_global_asm_80720D5C,
+    &D_global_asm_80720D80,
+    &D_global_asm_80720DA4,
+    &D_global_asm_80720DC8,
+    &D_global_asm_80720DE0,
+    &D_global_asm_80720E14,
+    &D_global_asm_80720E2C,
+    &D_global_asm_80720E44,
+    &D_global_asm_80720E5C,
+    &D_global_asm_80720E74,
+    &D_global_asm_80720E8C,
+    &D_global_asm_80720EA4,
+    &D_global_asm_80720EBC,
+    &D_global_asm_80720EE8,
+    &D_global_asm_80720F14,
+    &D_global_asm_80720F40,
+    &D_global_asm_80720F6C,
+    &D_global_asm_80720F98,
+    &D_global_asm_80720FBC,
+    &D_global_asm_80720FE0,
+    &D_global_asm_80721004,
+    &D_global_asm_80721028,
+    &D_global_asm_8072104C,
+    &D_global_asm_80721070,
+    &D_global_asm_80721094,
+    &D_global_asm_807210B8,
+    &D_global_asm_807210EC,
+    &D_global_asm_80721110,
+    &D_global_asm_80721134,
+    &D_global_asm_80721158,
+    &D_global_asm_80721170,
+    &D_global_asm_80721194,
+    &D_global_asm_807211AC,
+    &D_global_asm_807211D0,
+    &D_global_asm_80721200,
+    &D_global_asm_8072121C,
+    &D_global_asm_80721238,
+    &D_global_asm_80721250,
+    &D_global_asm_8072126C,
+    &D_global_asm_80721298,
+    &D_global_asm_807212B0,
+    &D_global_asm_807212C8,
+    &D_global_asm_807212E0,
+    &D_global_asm_80721300,
+    &D_global_asm_80721318,
+    &D_global_asm_80721330,
+    &D_global_asm_80721358,
+    &D_global_asm_80721378,
+    &D_global_asm_8072139C,
+    &D_global_asm_807213D0,
+    &D_global_asm_807213F4,
+    &D_global_asm_8072140C,
+    &D_global_asm_8072142C,
+    &D_global_asm_80721444,
+    &D_global_asm_8072145C,
+    &D_global_asm_80721474,
+    &D_global_asm_807214A0,
+    &D_global_asm_807214B8,
+    &D_global_asm_807214D0,
+    &D_global_asm_807214E8,
+    &D_global_asm_80721500,
+    &D_global_asm_80721518,
+    &D_global_asm_80721530,
+};
+
 void func_global_asm_80712B80(void) {
     if (game_mode == GAME_MODE_DK_TV) {
         func_global_asm_8060B750(D_global_asm_8075E5C0[D_global_asm_80755328].unk0);
@@ -50,9 +265,6 @@ void func_global_asm_80712B80(void) {
 
 extern Mtx D_global_asm_807FDAC0;
 extern u8 D_global_asm_807467CC;
-extern u16 D_global_asm_80755308;
-extern u8 D_global_asm_8075530C;
-extern u8 D_global_asm_80755310;
 
 /*
 void func_global_asm_80712BD4(void) {
@@ -112,7 +324,7 @@ void func_global_asm_80712BD4(void) {
             D_global_asm_80755308 = START_BUTTON | A_BUTTON;
             break;
         case GAME_MODE_MAIN_MENU:
-            D_global_asm_807552EC = 0;
+            D_global_asm_807552E4.unk8 = 0;
         case GAME_MODE_ADVENTURE:
         case GAME_MODE_MYSTERY_MENU_MINIGAME:
         case GAME_MODE_SNIDES_BONUS_GAME:
@@ -289,11 +501,6 @@ Gfx *func_global_asm_80713438(Gfx *dl, u8 arg1) {
 
 extern u8 D_global_asm_8074450C;
 
-typedef struct {
-    s32 unk0[2];
-} Struct80755370;
-
-extern Struct80755370 D_global_asm_80755370;
 extern u8 D_global_asm_807ECD09;
 
 Gfx *func_global_asm_807135B4(Gfx *dl) {
@@ -343,7 +550,6 @@ Gfx *func_global_asm_807138A4(Gfx *dl) {
     return func_global_asm_807135B4(func_global_asm_807132DC(dl));
 }
 
-extern u32 D_global_asm_80755320;
 Gfx *func_global_asm_806FF144(Gfx *);
 
 Gfx *func_global_asm_807138CC(Gfx *dl) {
@@ -379,8 +585,6 @@ Gfx *func_global_asm_80713AA8(Gfx *dl) {
     gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     return dl;
 }
-
-extern const char D_global_asm_80755378[]; // "GAME OVER"
 
 Gfx *func_global_asm_80713B40(Gfx *dl) {
     s16 temp_t0;
@@ -424,8 +628,6 @@ Gfx *func_global_asm_80713B40(Gfx *dl) {
 }
 
 extern OSTime D_global_asm_807445B0;
-extern Struct80755340 D_global_asm_80755340;
-extern u16 D_global_asm_80755358[];
 
 void func_global_asm_80713C8C(void) {
     OSTime temp_ret;
@@ -473,7 +675,7 @@ Gfx *func_global_asm_80713DFC(Gfx *dl) { // displayHelmTimer()
             dl = func_global_asm_807132DC(dl);
             gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
             gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
-            dl = func_global_asm_8068E7B4(dl++, sp1C, 214.0f, D_global_asm_80755348); // drawHelmTimer()
+            dl = func_global_asm_8068E7B4(dl++, sp1C, 214.0f, D_global_asm_80755340.unk8); // drawHelmTimer()
         }
     }
     return dl;
@@ -551,7 +753,6 @@ void func_global_asm_80713EB0(Maps arg0, s32 arg1, s32 arg2) {
 }
 */
 
-extern s8 D_global_asm_807552E0;
 
 Gfx *func_global_asm_80714060(Gfx *dl) {
     s8 sp38[0x28];
@@ -674,7 +875,7 @@ void func_global_asm_807144B8(s8 arg0) {
     s32 exit;
 
     D_global_asm_807445B8 = osGetTime();
-    D_global_asm_80755350 = 0;
+    D_global_asm_80755340.unk10 = 0;
     func_global_asm_806C9AE0();
     func_global_asm_80731030(); // clearTemporaryFlags()
     func_global_asm_8060DC3C(arg0, 1);
@@ -722,7 +923,7 @@ int func_global_asm_80714608(s32 arg0) {
 
 void func_global_asm_80714638(void) {
     func_global_asm_80712EDC();
-    D_global_asm_807552EC = 3;
+    D_global_asm_807552E4.unk8 = 3;
 }
 
 void func_global_asm_80714660(void) {

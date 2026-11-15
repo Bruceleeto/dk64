@@ -463,7 +463,7 @@ segments:
       - [0x2158F90, data, data_158F90]
       - [0x2159DC0, data, data_159DC0]
       - [0x2159DE0, .data, code_114270]
-      - [0x2159FE0, data, data_159FE0]  # Starts with code_117880
+      - [0x2159FE0, .data, code_117880]
       - [0x215A350, .data, code_11BE00]
       - [0x215A380, .data, code_126260]
       - [0x215A390, .data, code_1295B0]

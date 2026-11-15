@@ -52,8 +52,6 @@ extern u8 D_multiplayer_80026F70;
 extern s16 D_global_asm_80744490;
 extern s16 D_global_asm_80744494;
 extern u8 D_global_asm_80750AB8;
-extern u32 D_global_asm_807552E8;
-extern s32 D_global_asm_807552EC;
 extern s8 D_global_asm_8076A105; // A player index
 
 // .data
@@ -213,7 +211,7 @@ s32 func_multiplayer_80024254(s32 playerIndex) {
     s32 var_v0;
 
     var_v0 = 0;
-    switch (D_global_asm_807552E8) {
+    switch (D_global_asm_807552E4.unk4) {
         case 2:
         case 3:
             var_v0 = func_global_asm_806F8AD4(1, playerIndex);
@@ -237,7 +235,7 @@ void func_multiplayer_800242FC(void *aaD) {
     s32 highest;
     s32 chosenPlayerIndex;
 
-    D_global_asm_807552EC = 2;
+    D_global_asm_807552E4.unk8 = 2;
     chosenPlayerIndex = 0;
     highest = -99999;
     for (playerIndex = 0; playerIndex < cc_number_of_players; playerIndex++) {
@@ -409,7 +407,7 @@ Gfx *func_multiplayer_800249D8(Gfx *dl, Actor *arg1) {
     temp_f20 = temp0->unk6 + 8;
     gDPSetScissor(dl++, G_SC_NON_INTERLACE, 0, 0, D_global_asm_80744490, D_global_asm_80744494);
     dl = func_multiplayer_800246EC(dl, aaD, temp_f24);
-    if (D_global_asm_807552E8 != 3) {
+    if (D_global_asm_807552E4.unk4 != 3) {
         gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xB4);
         gSPDisplayList(dl++, &D_1000118);
         gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
@@ -644,7 +642,6 @@ s32 func_multiplayer_80025608(s32 objectType) {
 }
 
 void func_global_asm_806F5FE8(s32, s16, s16, s16, s32);
-extern s32 D_global_asm_807552F0;
 
 void func_multiplayer_80025654(MultiplayerStruct4 *arg0) {
     s32 temp_v0;
@@ -655,7 +652,7 @@ void func_multiplayer_80025654(MultiplayerStruct4 *arg0) {
     if ((!gameIsInAdventureMode()) || (global_properties_bitfield & 2)) {
         return;
     }
-    if (D_global_asm_807552E8 == 3) {
+    if (D_global_asm_807552E4.unk4 == 3) {
         func_multiplayer_800243C8();
     }
     temp_v0 = func_multiplayer_80025404();
@@ -668,7 +665,7 @@ void func_multiplayer_80025654(MultiplayerStruct4 *arg0) {
             ) {
             func_global_asm_806F5FE8(0x1D2, sp20->unk0, sp20->unk2, sp20->unk4, 0xA);
         }
-    } else if ((D_global_asm_807552E8 == 5) && (func_multiplayer_80024254(temp_v0) >= D_global_asm_807552F0)) {
+    } else if ((D_global_asm_807552E4.unk4 == 5) && (func_multiplayer_80024254(temp_v0) >= D_global_asm_807552E4.unkC)) {
         func_multiplayer_800242FC(arg0);
     }
     if (arg0->unk4C) {
@@ -1075,13 +1072,13 @@ void func_multiplayer_800268DC(Actor *arg0, PlayerAdditionalActorData *arg1, Pla
     if (func_global_asm_80714608(0) != 0) {
         extra_player_info_pointer->unk21E = 0;
     }
-    if ((D_global_asm_807552E8 == 3) || (D_global_asm_807552E8 == 5)) {
+    if ((D_global_asm_807552E4.unk4 == 3) || (D_global_asm_807552E4.unk4 == 5)) {
         changeCollectableCount(1, arg1->unk1A4, -10);
     }
 }
 
 void func_multiplayer_8002698C(MultiplayerStruct0 *arg0) {
-    if (D_global_asm_807552E8 == 2) {
+    if (D_global_asm_807552E4.unk4 == 2) {
         changeCollectableCount(1, arg0->unk1A4, -3);
     }
 }
@@ -1101,7 +1098,7 @@ void func_multiplayer_800269C8(u8 playerIndex, s8 arg1) {
         struct_unknown_mp_aad* aad = func_global_asm_8067ADB4(0x13E)->additional_actor_data;
         aad->unk4C = 1;
         changeCollectableCount(1, playerIndex, -10);
-        if (D_global_asm_807552E8 == 5) {
+        if (D_global_asm_807552E4.unk4 == 5) {
             func_multiplayer_80025F84();
         }
         func_global_asm_806A5DF0(0x7A, temp_s0->x_position, temp_s0->y_position, temp_s0->z_position, (s32) temp_s0->y_rotation, 1, -1, 0);
@@ -1112,7 +1109,7 @@ void func_multiplayer_800269C8(u8 playerIndex, s8 arg1) {
 void func_multiplayer_80026B0C(s32 playerIndex) {
     Actor *player = character_change_array[playerIndex].playerPointer;
     player->noclip_byte = 0xC;
-    switch (D_global_asm_807552E8) {
+    switch (D_global_asm_807552E4.unk4) {
         case 2:
             changeCollectableCount(1, playerIndex, -3);
             break;
@@ -1167,7 +1164,7 @@ s32 func_multiplayer_80026BD8(s32 arg0) {
 }
 
 void func_multiplayer_80026D40(Actor *arg0, s32 playerIndex) {
-    if ((D_global_asm_807552E8 == 4) && (func_multiplayer_80024254(playerIndex) == 0)) {
+    if ((D_global_asm_807552E4.unk4 == 4) && (func_multiplayer_80024254(playerIndex) == 0)) {
         D_global_asm_807FC950[playerIndex].health = 0;
         arg0->control_state_progress++;
         setAction(0x5B, NULL, playerIndex);
@@ -1199,7 +1196,7 @@ void func_multiplayer_80026E20(u8 playerIndex, s8 arg1) {
             }
         }
     }
-    if (D_global_asm_807552E8 == 3 || D_global_asm_807552E8 == 5) {
+    if (D_global_asm_807552E4.unk4 == 3 || D_global_asm_807552E4.unk4 == 5) {
         func_multiplayer_800269C8(playerIndex, arg1);
     }
 }

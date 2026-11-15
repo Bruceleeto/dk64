@@ -122,10 +122,7 @@ typedef struct {
     s32 unk4;
     s32 unk8;
     s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
+    s32 unk10[4];
     s32 unk20; // Used
 } Struct807552E4;
 

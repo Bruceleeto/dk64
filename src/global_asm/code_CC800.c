@@ -15,8 +15,6 @@ extern u8 D_global_asm_80750AC0;
 extern s8 D_global_asm_80750ACC;
 extern s32 D_global_asm_80750B34[];
 
-extern s32 D_global_asm_807552EC;
-
 extern u8 D_global_asm_80770DC9;
 extern u8 number_of_exits;
 
@@ -702,7 +700,7 @@ s32 func_global_asm_806C9974(u8 playerIndex, s8 arg1) {
     PlayerProgress *temp = &D_global_asm_807FC950[playerIndex];
 
     temp2->unk2DC.unk6 |= 0x11;
-    if ((cc_number_of_players >= 2) && (arg1 < 0) && (D_global_asm_807552EC == 1)) {
+    if ((cc_number_of_players >= 2) && (arg1 < 0) && (D_global_asm_807552E4.unk8 == 1)) {
         func_multiplayer_80026E20(playerIndex, arg1);
     }
     if (arg1 < 0) {

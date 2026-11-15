@@ -117,7 +117,6 @@ extern u8 D_global_asm_80755310; // joystick_y_bits_enabled
 extern s8 D_global_asm_80755330; // prevent_transition
 extern s32 D_global_asm_80755338; // cutscene_will_play_next_map
 extern s32 D_global_asm_8075533C; // cutscene_to_play_next_map
-extern u8 D_global_asm_80755350;
 extern s8 D_global_asm_8075536C; // Exit
 
 extern f32 D_global_asm_807FD9EC;
@@ -461,11 +460,11 @@ void func_global_asm_80712574(void) {
 }
 
 void func_global_asm_8071261C(void) {
-    D_global_asm_80755350 = 0;
+    D_global_asm_80755340.unk10 = 0;
 }
 
 u8 func_global_asm_80712628(void) {
-    return D_global_asm_80755350;
+    return D_global_asm_80755340.unk10;
 }
 
 void func_global_asm_80712634(Maps newMap, s32 arg1) {

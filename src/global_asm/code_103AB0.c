@@ -1483,8 +1483,7 @@ Gfx* func_global_asm_80707980(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
     return dl;
 }
 
-Gfx* func_global_asm_80706F90(Gfx*);               /* extern */
-extern s32 D_global_asm_807552EC;
+Gfx* func_global_asm_80706F90(Gfx*);
 
 Gfx *func_global_asm_8070835C(Gfx *dl, s16 arg1) {
     s32 var_a1;
@@ -1503,7 +1502,7 @@ Gfx *func_global_asm_8070835C(Gfx *dl, s16 arg1) {
                 }
 
                 var_v0 = current_map == MAP_KONG_BATTLE_ARENA_2 ? FALSE : TRUE;
-                var_v0 |= (D_global_asm_807552EC > 1);
+                var_v0 |= (D_global_asm_807552E4.unk8 > 1);
                 var_a1 |= var_v0;
             }
             if (!var_a1) {
