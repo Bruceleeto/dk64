@@ -35,7 +35,7 @@ static const u8 *D_bonus_8002D8B0[] = {
     D_bonus_8002DCA8,
 };
 
-void func_global_asm_80717404(otherSpriteControl *, s8 *); // TODO: Signature
+void func_global_asm_80717404(Struct80717D84 *, s8 *); // TODO: Signature
 
 Gfx *func_bonus_800252A0(Gfx *dl, Actor *arg1) {
     AAD_bonus_800252A0 *aaD;

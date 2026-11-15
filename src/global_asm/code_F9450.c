@@ -895,7 +895,7 @@ s32 func_global_asm_806F70A8(s16 arg0) {
     return FALSE;
 }
 
-void func_global_asm_8071C48C(otherSpriteControl *, s8 *);
+void func_global_asm_8071C48C(Struct80717D84 *, s8 *);
 
 void func_global_asm_806F70FC(f32 x, f32 y, f32 z, f32 scale, f32 arg4, s32 count) {
     f64 temp_f20;

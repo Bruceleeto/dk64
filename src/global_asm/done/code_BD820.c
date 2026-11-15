@@ -3,7 +3,7 @@
 extern s16 D_global_asm_807F6248;
 extern s16 D_global_asm_807F624C;
 
-void func_global_asm_8071C9E8(otherSpriteControl *, s8 *);
+void func_global_asm_8071C9E8(Struct80717D84 *, s8 *);
 
 void func_global_asm_806B8B20(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     func_global_asm_8071498C(func_global_asm_8071C9E8);

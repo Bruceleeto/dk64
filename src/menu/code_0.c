@@ -9,7 +9,7 @@ typedef struct menu_struct_0 {
     u8  pad5;
     u8  unk6;
     u8  unk7;
-    otherSpriteControl *unk8;
+    Struct80717D84 *unk8;
     f32 unkC;
     f32 unk10;
     f32 unk14;
@@ -144,12 +144,12 @@ void func_menu_800240BC(MenuStruct0 *arg0) {
 }
 
 void func_menu_80024154(MenuStruct0 *arg0) {
-    otherSpriteControl *sprite = arg0->unk8;
+    Struct80717D84 *sprite = arg0->unk8;
 
-    sprite->xPos += arg0->unkC;
-    sprite->zPos += arg0->unk14;
+    sprite->unk340 += arg0->unkC;
+    sprite->unk348 += arg0->unk14;
     arg0->unk10 += -1.0f;
-    sprite->yPos += arg0->unk10;
+    sprite->unk344 += arg0->unk10;
     arg0->unk6++;
     if (arg0->unk6 >= 0x16) {
         arg0->unk6 = 0;

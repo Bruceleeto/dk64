@@ -878,7 +878,7 @@ typedef struct SnideAaD180 {
     u8 pad2[0x5];
 } SnideAaD180;
 
-typedef struct otherSpriteControl otherSpriteControl;
+typedef struct Struct80717D84 Struct80717D84;
 
 typedef struct player_additional_actor_data {
     s16 unk0; // Used
@@ -1144,7 +1144,7 @@ typedef struct player_additional_actor_data {
     u16 unk24C; // Used // TODO: s16? func_global_asm_806CA1B4 uses this as u16
     u16 unk24E; // Used // TODO: s16? func_global_asm_806CA1B4 uses this as u16
     s32 unk250;
-    otherSpriteControl* unk254;
+    Struct80717D84* unk254;
     f32 unk258; // Used
     f32 unk25C; // Used
     void* unk260; // Used (multiplayer)
@@ -3069,28 +3069,6 @@ typedef struct {
     f32 unk8;
 } Struct80717D84_unk384_807197B4;
 
-typedef struct otherSpriteControl_unk330 {
-    SpriteData *unk0;
-    s32 unk4;
-    u8 unk8;
-    u8 unk9;
-    u8 unkA;
-    u8 unkB;
-    s16 unkC;
-    s16 unkE;
-    u8 unk10;
-    u8 unk11;
-    u8 unk12;
-    u8 unk13;
-    u8 unk14;
-    u8 unk15;
-    s16 unk16;
-    s32 unk18;
-    void *unk1C;
-    s16 *unk20;
-    s32 unk24;
-} otherSpriteControl_unk330;
-
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -3136,83 +3114,6 @@ typedef struct {
     f32 unk8;
 } Struct80717D84_unk384_80717404;
 
-typedef union {
-    struct {
-        s16 unk0;
-        s16 unk2;
-    } s16arr;
-    s32 s32v;
-    Actor *actor;
-} otherSpriteControl_unk35C;
-
-struct otherSpriteControl {
-	/* 0x000 */ s8 unk_000[0x28];
-	/* 0x028 */ Vtx unk28[0x10]; // Unsure on size
-    /* 0x128 */ Mtx unk128[2];
-    /* 0x1A8 */ u8 unk1A8[0x32C - 0x1A8];
-    /* 0x32C */ s8 unk32C;
-    /* 0x32D */ u8 pad32D[0x330 - 0x32D];
-    /* 0x330 */ otherSpriteControl_unk330 *unk330;
-    /* 0x334 */ u8 pad334[0x338 - 0x334];
-    /* 0x338 */ Actor *unk338;
-    /* 0x33C */ u8 pad33C[0x340 - 0x33C];
-	/* 0x340 */ f32 xPos;
-	/* 0x344 */ f32 yPos;
-	/* 0x348 */ f32 zPos;
-    /* 0x34C */ s8 unk_34C[2];
-    /* 0x34E */ s16 unk34E;
-	/* 0x350 */ u8 gif_update_frequency;
-    /* 0x351 */ u8 unk351;
-	/* 0x352 */ u8 pad352[0x2];
-    /* 0x354 */ s32 unk354;
-    /* 0x358 */ s32 unk358;
-    /* 0x35C */ union {
-        s32 unk35C;
-        Actor *unk35C_actor;
-        s16 unk35C_s16[2];
-    };
-	/* 0x360 */ f32 xScale;
-	/* 0x364 */ f32 yScale;
-	/* 0x368 */ s8 unk_368[0x2];
-	/* 0x36A */ s8 transparency1;
-	/* 0x36B */ s8 transparency2;
-	/* 0x36C */ s8 transparency3;
-	/* 0x36D */ u8 transparency4;
-	/* 0x36E */ s8 unk36E;
-    /* 0x36F */ u8 unk36F;
-    /* 0x370 */ s8 unk_36E[0x384-0x370];
-    union {
-        void* some_pointer;
-        Struct80717D84_unk384 *unk384;
-        Struct80717D84_unk384_s16 *unk384_s16;
-        Struct80717D84_unk384_f32 *unk384_f32;
-        tuple_f *unk384_tuplef;
-        Struct80717D84_unk384_80717814 *unk384_80717814;
-        Struct80717D84_unk384_80717100 *unk384_80717100;
-        Struct80717D84_unk384_8071720C *unk384_8071720C;
-        Struct80717D84_unk384_80717B64 *unk384_80717B64;
-        Struct80717D84_unk384_8071DC90 *unk384_8071DC90;
-        Struct80717D84_unk384_8071E110 *unk384_8071E110;
-        Struct80717D84_unk384_8071F444 *unk384_8071F444;
-        Struct80717D84_unk384_80717930 *unk384_80717930;
-        Struct80717D84_unk384_807189BC *unk384_807189BC;
-        Struct80717D84_unk384_80719C00 *unk384_80719C00;
-        Struct80717D84_unk384_80719EF4 *unk384_80719EF4;
-        Struct80717D84_unk384_8071D0F0 *unk384_8071D0F0;
-        Struct80717D84_unk384_8071B2EC *unk384_8071B2EC;
-        Struct80717D84_unk384_807186C8 *unk384_807186C8;
-        Struct80717D84_unk384_8071910C *unk384_8071910C;
-        Struct80717D84_unk384_807195D4 *unk384_807195D4;
-        Struct80717D84_unk384_807197B4 *unk384_807197B4;
-        Struct80717D84_unk384_8071CDE0 *unk384_8071CDE0;
-        Struct80717D84_unk384_8071C9E8 *unk384_8071C9E8;
-        Struct80717D84_unk384_8071ABDC *unk384_8071ABDC;
-        Struct80717D84_unk384_80718BF4 *unk384_80718BF4;
-        Struct80717D84_unk384_80717404 *unk384_80717404;
-    };
-	/* 0x384 */
-};
-
 // TODO: Which struct is this?
 typedef struct {
     s32 unk0[21];
@@ -3231,11 +3132,17 @@ typedef struct {
     u8 unk49;
 } GlobalASMStruct49;
 
-
-
 typedef struct {
-    s32 unk0;
-    u8 unk4[0xA - 0x4];
+    void *unk0;
+    s32 unk4;
+} Struct80715A3C_arg2;
+
+typedef struct Struct80717D84_unk330 Struct80717D84_unk330;
+struct Struct80717D84_unk330 {
+    SpriteData *unk0;
+    u8 unk4[0x8 - 0x4];
+    u8 unk8;
+    u8 unk9;
     u8 unkA;
     u8 unkB;
     s16 unkC;
@@ -3244,7 +3151,11 @@ typedef struct {
     u8 unk14;
     u8 unk15;
     s16 unk16;
-} Struct80717D84_unk330;
+    s32 unk18;
+    Struct80715A3C_arg2 *unk1C;
+    void *unk20;
+    Struct80717D84_unk330 *unk24;
+};
 
 typedef struct Struct80717D84 Struct80717D84;
 
@@ -3261,15 +3172,16 @@ struct Struct80717D84 {
     float unk128[4][2][4][4];
     void *unk328;
     u8 unk32C;
-    u8 unk32D[0x330 - 0x32D];
+    u8 unk32D;
+    u8 unk32E[0x330 - 0x32E];
     Struct80717D84_unk330 *unk330;
-    s8 unk334;
+    u8 unk334;
     s8 unk335;
     s8 unk336;
     s8 unk337;
     Actor *unk338;
     s16 unk33C;
-    s8 unk33E;
+    u8 unk33E;
     s8 unk33F;
     f32 unk340; // X
     f32 unk344; // Y
@@ -3300,11 +3212,33 @@ struct Struct80717D84 {
     s32 unk370[4];
     s32 unk380;
     union {
+        void* some_pointer;
+        tuple_f *unk384_tuplef;
         Struct80717D84_unk384 *unk384;
         Struct80717D84_unk384_f32 *unk384_f32;
         Struct80717D84_unk384_s16 *unk384_s16;
         Struct80717D84_unk384_80717100 *unk384_80717100;
         Struct80717D84_unk384_80717814 *unk384_80717814;
+        Struct80717D84_unk384_8071720C *unk384_8071720C;
+        Struct80717D84_unk384_80717B64 *unk384_80717B64;
+        Struct80717D84_unk384_8071DC90 *unk384_8071DC90;
+        Struct80717D84_unk384_8071E110 *unk384_8071E110;
+        Struct80717D84_unk384_8071F444 *unk384_8071F444;
+        Struct80717D84_unk384_80717930 *unk384_80717930;
+        Struct80717D84_unk384_807189BC *unk384_807189BC;
+        Struct80717D84_unk384_80719C00 *unk384_80719C00;
+        Struct80717D84_unk384_80719EF4 *unk384_80719EF4;
+        Struct80717D84_unk384_8071D0F0 *unk384_8071D0F0;
+        Struct80717D84_unk384_8071B2EC *unk384_8071B2EC;
+        Struct80717D84_unk384_807186C8 *unk384_807186C8;
+        Struct80717D84_unk384_8071910C *unk384_8071910C;
+        Struct80717D84_unk384_807195D4 *unk384_807195D4;
+        Struct80717D84_unk384_807197B4 *unk384_807197B4;
+        Struct80717D84_unk384_8071CDE0 *unk384_8071CDE0;
+        Struct80717D84_unk384_8071C9E8 *unk384_8071C9E8;
+        Struct80717D84_unk384_8071ABDC *unk384_8071ABDC;
+        Struct80717D84_unk384_80718BF4 *unk384_80718BF4;
+        Struct80717D84_unk384_80717404 *unk384_80717404;
     };
     s16 unk388;
     s8 unk38A;
