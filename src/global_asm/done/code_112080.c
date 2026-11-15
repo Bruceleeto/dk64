@@ -468,7 +468,7 @@ void func_global_asm_8070DD44(void) {
     }
 }
 
-extern u8 *D_global_asm_80755390[];
+extern SpriteData *D_global_asm_80755390[];
 s32 func_global_asm_8070DDDC(u16 arg0, s32 arg1) {
     Struct8070DDDC *phi_v0_2;
     s32 sp20;

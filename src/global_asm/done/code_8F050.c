@@ -67,8 +67,6 @@ void func_global_asm_8068A4C8(Actor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-extern s32 D_global_asm_807552F4[];
-
 void func_global_asm_8068A508(void) {
     PlayerAdditionalActorData *PaaD;
     s32 sp80;
@@ -94,8 +92,8 @@ void func_global_asm_8068A508(void) {
                         case 0:
                             if (cc_number_of_players >= 2) {
                                 PaaD = temp_s0->PaaD;
-                                if (D_global_asm_807552F4[PaaD->unk1A4] >= 0) {
-                                    func_global_asm_8068A404(temp_s0, sp80, D_global_asm_807552F4[PaaD->unk1A4]);
+                                if (D_global_asm_807552E4.unk10[PaaD->unk1A4] >= 0) {
+                                    func_global_asm_8068A404(temp_s0, sp80, D_global_asm_807552E4.unk10[PaaD->unk1A4]);
                                 }
                             }
                             break;

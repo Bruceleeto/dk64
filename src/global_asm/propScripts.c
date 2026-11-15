@@ -25,7 +25,6 @@ extern f32 D_global_asm_807480E4;
 extern f32 D_global_asm_807482A4;
 
 extern u8 D_global_asm_80750AB4;
-extern s32 D_global_asm_807552E8;
 
 extern f32 D_global_asm_80770B68[];
 extern f32 D_global_asm_80770BC0[];
@@ -2392,10 +2391,8 @@ s32 func_global_asm_8064BD2C(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
 }
 
 u8 func_global_asm_8064BE58(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    return D_global_asm_807552E8 == 5;
+    return D_global_asm_807552E4.unk4 == 5;
 }
-
-extern s32 D_global_asm_807552F0;
 
 s32 func_global_asm_8064BE80(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
     s32 playerIndex;
@@ -2407,7 +2404,7 @@ s32 func_global_asm_8064BE80(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
     }
     if (func_global_asm_806F8AD4(1, playerIndex) != 0) {
         changeCollectableCount(7, playerIndex, 1);
-        temp = (f32)((s32)func_global_asm_806F8AD4(7, playerIndex)) / D_global_asm_807552F0;
+        temp = (f32)((s32)func_global_asm_806F8AD4(7, playerIndex)) / D_global_asm_807552E4.unkC;
         temp = ((1 / 2.0f) * temp) + 0.5f;
         playSound(0x2A1, 0x7FFF, 63.0f, temp, 5, 0);
         return TRUE;
