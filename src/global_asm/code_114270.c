@@ -288,8 +288,44 @@ u8 func_global_asm_807103E0(Struct8071006C_arg0 *arg0) {
     return (D_global_asm_807FD9EC < arg0->unkC) || (arg0->unkB1 < 0xA);
 }
 
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_114270/func_global_asm_807105D4.s")
+extern u8 D_global_asm_807FDA18;
+extern u8 D_global_asm_807FDA19;
+
+Gfx* func_global_asm_807105D4(Gfx* dl, u8 arg1) {
+    switch (D_global_asm_80755264[D_global_asm_807FDA1C].unk9) {
+    case 1:
+        gDPLoadTextureBlock(dl++, D_global_asm_807FD9F0[arg1],
+            D_global_asm_80755264[D_global_asm_807FDA1C].unk8, G_IM_SIZ_8b,
+            D_global_asm_807FDA18, D_global_asm_807FDA19,
+            0,
+            G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
+            G_TX_NOMASK, G_TX_NOMASK,
+            G_TX_NOLOD, G_TX_NOLOD
+        );
+        break;
+    case 2:
+        gDPLoadTextureBlock(dl++, D_global_asm_807FD9F0[arg1],
+            D_global_asm_80755264[D_global_asm_807FDA1C].unk8, G_IM_SIZ_16b,
+            D_global_asm_807FDA18, D_global_asm_807FDA19,
+            0,
+            G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
+            G_TX_NOMASK, G_TX_NOMASK,
+            G_TX_NOLOD, G_TX_NOLOD
+        );
+        break;
+    case 3:
+        gDPLoadTextureBlock(dl++, D_global_asm_807FD9F0[arg1],
+            D_global_asm_80755264[D_global_asm_807FDA1C].unk8, G_IM_SIZ_32b,
+            D_global_asm_807FDA18, D_global_asm_807FDA19,
+            0,
+            G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
+            G_TX_NOMASK, G_TX_NOMASK,
+            G_TX_NOLOD, G_TX_NOLOD
+        );
+        break;
+    }
+    return dl;
+}
 
 // Jumptable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_114270/func_global_asm_80710CA0.s")
