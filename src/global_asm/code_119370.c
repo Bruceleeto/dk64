@@ -22,7 +22,7 @@ extern f32 D_global_asm_807FDB24;
 extern u8 D_global_asm_807FDB28;
 extern s32 D_global_asm_807FDB2C;
 extern s32 D_global_asm_807FDB30;
-extern u16 D_global_asm_807FDB34;
+extern s16 D_global_asm_807FDB34;
 extern u16 D_global_asm_807FDB36;
 extern s16 D_global_asm_807FDB38;
 extern s16 D_global_asm_807FDB3A;
@@ -527,10 +527,60 @@ void func_global_asm_80715A3C(s16 *arg0, u8 arg1, Struct80715A3C_arg2 *arg2, s32
     }
 }
 
-// Matrix stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_119370/func_global_asm_80715B30.s")
+void func_global_asm_80715B30(Mtx* arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u8 arg10) {
+    f32 var_f2;
+    f32 var_f2_2;
+    u8 pad3[0x108 - 0xFC];
+    s32 var_t0; // f8
+    f32 temp_f0;
+    f32 spB4[4][4];
+    f32 sp74[4][4];
+    f32 temp;
+    f32 sp30[4][4];
 
-void func_global_asm_80715E38(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+    if (arg10 == 0) {
+        var_f2 = func_global_asm_80715E38(arg4, arg5, arg6, arg7, arg8, arg9);
+        if (var_f2 < 0.1) {
+            var_f2 = 1.0f;
+        }
+        temp_f0 = (arg5 - arg8) / var_f2;
+        var_f2_2 = ABS(temp_f0);
+        var_t0 = func_global_asm_80611E60(var_f2_2 * 65536.0) >> 4;
+        if (temp_f0 >= 0.0f) {
+            var_t0 = 0xFFF - var_t0;
+        }
+        if (arg1 != 2) {
+            guScaleF(spB4, arg2, arg3, 0.0f);
+        } else {
+            guScaleF(spB4, 1.0f, 1.0f, 1.0f);
+        }
+        guRotateF(sp74, (var_t0 / 4095.0) * 360.0, 1.0f, 0.0f, 0.0f);
+        guMtxCatF(spB4, sp74, spB4);
+        temp = func_global_asm_80665E48(arg4, arg6, arg7, arg9) * 57.295776f;
+        guRotateF(sp74, temp, 0.0f, 1.0f, 0.0f);
+        guMtxCatF(spB4, sp74, spB4);
+        guTranslateF(sp74, arg7, arg8, arg9);
+        guMtxCatF(spB4, sp74, spB4);
+    } else {
+        if (arg1 != 2) {
+            guScaleF(spB4, arg2, arg3, 0.0f);
+        } else {
+            guScaleF(spB4, 1.0f, 1.0f, 1.0f);
+        }
+        func_global_asm_80612CA0(sp74, D_global_asm_807FDB34);
+        guMtxCatF(spB4, sp74, spB4);
+        guTranslateF(sp74, arg7, arg8, arg9);
+        guMtxCatF(spB4, sp74, spB4);
+    }
+    if ((arg1 == 1) || (arg1 == 2)) {
+        guMtxF2L(spB4, sp30);
+        guMtxCatL(arg0, sp30, arg0);
+        return;
+    }
+    guMtxF2L(spB4, arg0);
+}
+
+f32 func_global_asm_80715E38(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 temp_f0;
     f32 temp_f16;
     f32 temp_f2;
@@ -538,7 +588,7 @@ void func_global_asm_80715E38(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, 
     temp_f0 = arg0 - arg3;
     temp_f2 = arg1 - arg4;
     temp_f16 = arg2 - arg5;
-    sqrtf((temp_f0 * temp_f0) + (temp_f2 * temp_f2) + (temp_f16 * temp_f16));
+    return sqrtf((temp_f0 * temp_f0) + (temp_f2 * temp_f2) + (temp_f16 * temp_f16));
 }
 
 // Displaylist stuff, rodata

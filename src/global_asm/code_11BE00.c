@@ -22,7 +22,6 @@ extern f32 D_global_asm_807FDB24;
 extern u8 D_global_asm_807FDB28;
 extern s32 D_global_asm_807FDB2C;
 extern s32 D_global_asm_807FDB30;
-extern u16 D_global_asm_807FDB34;
 extern u16 D_global_asm_807FDB36;
 extern s16 D_global_asm_807FDB38;
 extern s16 D_global_asm_807FDB3A;
