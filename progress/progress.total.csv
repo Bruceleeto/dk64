@@ -891,7 +891,7 @@ us,asm,func_global_asm_80690500,696,yes
 us,asm,func_global_asm_80738080,76,yes
 us,asm,func_global_asm_8064DE04,344,yes
 us,asm,func_global_asm_8063A8C4,164,yes
-us,asm,func_global_asm_8071F1D0,296,no
+us,asm,func_global_asm_8071F1D0,296,yes
 us,asm,func_global_asm_80647218,752,yes
 us,asm,func_global_asm_806F07CC,172,yes
 us,asm,func_global_asm_8065A654,12,yes
