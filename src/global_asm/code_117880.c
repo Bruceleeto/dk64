@@ -260,13 +260,9 @@ void func_global_asm_80712B80(void) {
     }
 }
 
-// Jumptable, close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_117880/func_global_asm_80712BD4.s")
-
 extern Mtx D_global_asm_807FDAC0;
 extern u8 D_global_asm_807467CC;
 
-/*
 void func_global_asm_80712BD4(void) {
     u8 temp_v0;
     s16 temp_a1;
@@ -318,8 +314,7 @@ void func_global_asm_80712BD4(void) {
             break;
         case GAME_MODE_QUIT_GAME:
             D_global_asm_8075531C = SECS_TO_FRAMES(34.66666666f);
-            game_mode = GAME_MODE_GAME_OVER;
-            game_mode_copy = GAME_MODE_GAME_OVER;
+            game_mode = game_mode_copy = GAME_MODE_GAME_OVER;
         case GAME_MODE_GAME_OVER:
             D_global_asm_80755308 = START_BUTTON | A_BUTTON;
             break;
@@ -348,7 +343,6 @@ void func_global_asm_80712BD4(void) {
     }
     func_global_asm_8060DEC8();
 }
-*/
 
 void func_global_asm_80712EDC(void) {
     D_global_asm_80750AC0 = 1;
