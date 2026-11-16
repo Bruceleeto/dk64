@@ -46,7 +46,6 @@ static Struct80717D84_unk384_8071C9E8_sub6 D_global_asm_80755650[] = {
 
 static f32 D_global_asm_80755674 = -0.1f;
 static f32 D_global_asm_80755678 = 2.0f;
-static s8 D_global_asm_8075567C = 1;
 
 void func_global_asm_80717100(Struct80717D84 *arg0, s8 *arg1) {
     s32 new_var;
@@ -2144,39 +2143,31 @@ void func_global_asm_8071F078(Struct80717D84 *arg0, s32 arg1) {
     arg0->unk344 += var_v1[1];
 }
 
-// close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_11BE00/func_global_asm_8071F1D0.s")
-
-extern s8 D_global_asm_8075567C;
-
-/*
 void func_global_asm_8071F1D0(Struct80717D84 *arg0, s8 *arg1) {
-    tuple_f *var_v1;
-    tuple_f *var_v0;
-    s32 temp3;
+  static s8 D_global_asm_8075567C = 1; // needs to be function static
+  tuple_f *var_v1;
+  tuple_f *var_v0;
+    
+  if (arg0->unk384_tuplef == 0) {
+      arg0->unk384_tuplef = malloc(sizeof(tuple_f));
+      var_v1 = arg0->unk384_tuplef;
+      var_v1->x = arg0->unk340;
+      var_v1->y = arg0->unk348;
+      var_v1->z = D_global_asm_8075567C;
+      D_global_asm_8075567C = -D_global_asm_8075567C;
+  }
 
-    if (arg0->unk384_tuplef == NULL) {
-        var_v0 = malloc(sizeof(tuple_f));
-        temp3 = D_global_asm_8075567C;
-        arg0->unk384_tuplef = var_v0;
-        var_v1 = arg0->unk384_tuplef;
-        var_v1->x = arg0->xPos;
-        var_v1->y = arg0->zPos;
-        var_v1->z = temp3;
-        D_global_asm_8075567C = -temp3;
-    }
-    var_v1 = arg0->unk384_tuplef;
-    arg0->xPos = (func_global_asm_80612794(arg0->unk35C) * 14.0f) + var_v1->x;
-    arg0->zPos = (func_global_asm_80612790(arg0->unk35C) * 14.0f) + var_v1->y;
-    arg0->yPos += 0.5f;
-    if (arg0->unk36D >= 5) {
-        arg0->unk36D -= 4;
-    } else {
-        *arg1 = 1;
-    }
-    arg0->unk35C += (s32)(var_v1->z * 200.0);
+  var_v1 = arg0->unk384_tuplef;
+  arg0->unk340 = (func_global_asm_80612794(arg0->unk35C) * 14.0f) + var_v1->x;
+  arg0->unk348 = (func_global_asm_80612790(arg0->unk35C) * 14.0f) + var_v1->y;
+  arg0->unk344 += 0.5f;
+  if (arg0->unk36D >= 5) {
+    arg0->unk36D -= 4;
+  } else {
+    *arg1 = 1;
+  }
+  arg0->unk35C += (s32) (var_v1->z * 200.0);
 }
-*/
 
 void func_global_asm_8071F2F8(Struct80717D84 *arg0, s32 arg1) {
     f32 *var_v1;
