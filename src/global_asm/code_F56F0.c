@@ -9,16 +9,6 @@ typedef struct {
 } GlobalASMStruct74;
 
 typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-} Struct806F2EDC;
-
-typedef struct {
     u8 unk0[0x8E - 0x0];
     u8 unk8E;
     u8 unk8F;
@@ -475,15 +465,7 @@ extern u16 D_global_asm_80752F30[];
 extern u16 D_global_asm_80752F38[];
 extern u16 D_global_asm_80752F40[];
 
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    s16 unk2;
-    u16 unk4;
-    u16 unk6;
-} Struct806F1858;
-
-void func_global_asm_806F1768(s32 arg0, Struct806F1858 *arg1, s32 *arg2) {
+void func_global_asm_806F1768(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     s32 temp_v1;
     u16 temp_v0;
 
@@ -511,7 +493,7 @@ void func_global_asm_806F1768(s32 arg0, Struct806F1858 *arg1, s32 *arg2) {
     *arg2 += 1;
 }
 
-void func_global_asm_806F1858(s32 arg0, Struct806F1858 *arg1, s32 *arg2) {
+void func_global_asm_806F1858(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     s32 temp_v1;
     s32 temp;
 
@@ -527,7 +509,7 @@ void func_global_asm_806F1858(s32 arg0, Struct806F1858 *arg1, s32 *arg2) {
     }
 }
 
-void func_global_asm_806F18F4(s32 arg0, Struct806F1858 *arg1, s32 *arg2) {
+void func_global_asm_806F18F4(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     s32 temp_v1;
     s32 temp;
 
@@ -543,7 +525,7 @@ void func_global_asm_806F18F4(s32 arg0, Struct806F1858 *arg1, s32 *arg2) {
     }
 }
 
-void func_global_asm_806F1990(s32 arg0, Struct806F1858 *arg1, s32 *arg2) {
+void func_global_asm_806F1990(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     u16 temp_v0;
 
     temp_v0 = D_global_asm_80752F40[extra_player_info_pointer->unk8E];
@@ -687,15 +669,7 @@ void func_global_asm_806F1C04(Actor *arg0, AnimationStateUnk1C *arg1, s32 *arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F56F0/func_global_asm_806F22A8.s")
 
-typedef struct {
-    s8 unk0;
-    u8 unk1;
-    u16 unk2;
-    u16 unk4;
-    s16 unk6;
-} Struct806F2754;
-
-void func_global_asm_806F2754(Actor *arg0, Struct806F2754 *arg1, s32 *arg2) {
+void func_global_asm_806F2754(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     f32 dz;
     s16 angle;
     f32 temp_f0_2;
@@ -720,13 +694,13 @@ void func_global_asm_806F2754(Actor *arg0, Struct806F2754 *arg1, s32 *arg2) {
     }
     arg1[*arg2].unk0 = -0x80;
     arg1[*arg2].unk1 = 2;
-    arg1[*arg2].unk4 = (angle / 4095.0) * 65535.0;
-    arg1[*arg2].unk2 = (temp_f0_2 / MATH_2PI_F) * 65535.0;
-    arg1[*arg2].unk6 = 0;
+    arg1[*arg2].unk4_u16 = (angle / 4095.0) * 65535.0;
+    arg1[*arg2].unk2_u16 = (temp_f0_2 / MATH_2PI_F) * 65535.0;
+    arg1[*arg2].unk6_u16 = 0;
     *arg2 += 1;
 }
 
-void func_global_asm_806F2A40(Actor *arg0, Struct806F2EDC *arg1, s32 *arg2) {
+void func_global_asm_806F2A40(Actor *arg0, AnimationStateUnk20 *arg1, s32 *arg2) {
     f32 var_f0;
     f32 var_f12;
     f32 var_f2;
@@ -772,15 +746,7 @@ void func_global_asm_806F2A40(Actor *arg0, Struct806F2EDC *arg1, s32 *arg2) {
     *arg2 += 1;
 }
 
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-} Struct806F2C48;
-
-void func_global_asm_806F2C48(Actor *arg0, Struct806F2C48 *arg1, s32 *arg2) {
+void func_global_asm_806F2C48(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     s32 var_a3;
     s8 temp_lo;
     u16 sp28;
@@ -834,7 +800,7 @@ void func_global_asm_806F2C48(Actor *arg0, Struct806F2C48 *arg1, s32 *arg2) {
     *arg2 = var_a3;
 }
 
-void func_global_asm_806F2EDC(s32 arg0, Struct806F2EDC *arg1, s32 *arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6) {
+void func_global_asm_806F2EDC(s32 arg0, AnimationStateUnk20 *arg1, s32 *arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6) {
     f32 temp_f0;
 
     temp_f0 = func_global_asm_80612794(arg5 * 2048.0f);
@@ -846,7 +812,7 @@ void func_global_asm_806F2EDC(s32 arg0, Struct806F2EDC *arg1, s32 *arg2, u8 arg3
     *arg2 += 1;
 }
 
-void func_global_asm_806F2FC0(Actor *arg0, Struct806F2FC0 *arg1, u16 arg2) {
+void func_global_asm_806F2FC0(Actor *arg0, PlayerAdditionalActorData *arg1, u16 arg2) {
     s32 var_v0;
     s32 var_v1;
 
@@ -898,8 +864,123 @@ void func_global_asm_806F2FC0(Actor *arg0, Struct806F2FC0 *arg1, u16 arg2) {
     }
 }
 
-// Jumptable, Actor* arg0
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F56F0/func_global_asm_806F3190.s")
+void func_global_asm_806F1EB0(Actor*, AnimationStateUnk1C*, s32*);
+void func_global_asm_806F22A8(Actor*, AnimationStateUnk1C*, s32*);
+
+void func_global_asm_806F3190(Actor* arg0, u16 arg1) {
+    PlayerAdditionalActorData* sp74;
+    s32 sp70;
+    s32 sp6C;
+    ActorAnimationState* temp_v0;
+    AnimationStateUnk1C* sp64;
+    AnimationStateUnk20* sp60;
+    u8* sp5C;
+    f32 var_f2;
+    f64 var_f0;
+    s32 pad[4];
+
+    sp74 = arg0->PaaD;
+    if (arg0->control_state == 0x77) return;
+    if ((arg0->object_properties_bitfield & 4) == 0) return;
+    temp_v0 = arg0->animation_state;
+    sp64 = temp_v0->unk1C;
+    sp60 = temp_v0->unk20;
+    sp5C = temp_v0->unk24;
+    sp70 = 0;
+    sp6C = NULL;
+    if ((func_global_asm_80714608(0)) && ((sp74->unk21E != 0x1E) || (arg0->control_state == 0x34))) {
+        func_global_asm_806F2A40(arg0, sp60, &sp6C);
+    }
+    switch (arg1) {
+        case 0:
+            func_global_asm_806F2C48(arg0, sp64, &sp70);
+            func_global_asm_806F1C04(arg0, sp64, &sp70);
+            if (sp74->unk8E) {
+                func_global_asm_806F1858(arg0, sp64, &sp70);
+            }
+            break;
+        case 1:
+            switch (arg0->control_state) {
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                    break;
+                case 2:
+                    func_global_asm_806F2754(arg0, sp64, &sp70);
+                    break;
+                default:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                    func_global_asm_806F2C48(arg0, sp64, &sp70);
+                    break;
+            }
+            func_global_asm_806F22A8(arg0, sp64, &sp70);
+            if (sp74->unk8E) {
+                func_global_asm_806F1768(arg0, sp64, &sp70);
+            }
+            break;
+        case 2:
+            switch (arg0->control_state) {
+                case 38:
+                    if (arg0->control_state_progress) {
+                        var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 6.0f);
+                        var_f2 = MIN(1.0, var_f2 / 17.0);
+                        var_f0 = current_map == MAP_KROOL_FIGHT_LANKY_PHASE ? 17.0 : 2.5;
+                        func_global_asm_806F2EDC(arg0, &sp60->unk0, &sp6C, 10, 11, var_f2, var_f0);
+                    }
+                    break;
+                case 39:
+                    var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 6.0f);
+                    var_f2 = MIN(1.0, var_f2 / 17.0);
+                    var_f0 = current_map == MAP_KROOL_FIGHT_LANKY_PHASE ? 17.0 : 2.5;
+                    func_global_asm_806F2EDC(arg0, &sp60->unk0, &sp6C, 5, 6, var_f2, var_f0);
+                    break;
+                case 40:
+                    var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 7.0f);
+                    var_f2 = MIN(1.0, var_f2 / 14.0);
+                    func_global_asm_806F2EDC(arg0, sp60, &sp6C, 9, 11, var_f2, 1.8f);
+                    func_global_asm_806F2EDC(arg0, sp60, &sp6C, 4, 6, var_f2, 1.8f);
+                    break;
+                case 41:
+                    var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 4.0f);
+                    var_f2 = MIN(1.0, var_f2 / 6.0);
+                    func_global_asm_806F2EDC(arg0, sp60, &sp6C, 9, 11, var_f2, 1.3f);
+                    func_global_asm_806F2EDC(arg0, sp60, &sp6C, 4, 6, var_f2, 1.3f);
+                    break;
+            }
+            break;
+        case 3:
+            func_global_asm_806F1EB0(arg0, sp64, &sp70);
+            if (sp74->unk8E) {
+                func_global_asm_806F1990(arg0, sp64, &sp70);
+            }
+            break;
+        case 4:
+        case 5:
+            if (sp74->unk8E) {
+                func_global_asm_806F18F4(arg0, sp64, &sp70);
+            }
+            break;
+        case 6:
+            break;
+    }
+    sp64[sp70].unk0 = 0;
+    sp60[sp6C].unk0 = 0xFF;
+    *sp5C = 0xFF;
+    if (sp74->unk8E) {
+        sp74->unk8E--;
+        if (sp74->unk8C != 0) {
+            func_global_asm_806F2FC0(arg0, sp74, arg1);
+        }
+    }
+    if (sp74->unk8E == 0) {
+        sp74->unk8F = 0;
+    }
+}
 
 void func_global_asm_806F3760(s16 map) {
     void *autowalkFile;
