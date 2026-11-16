@@ -1532,7 +1532,7 @@ us,asm,func_global_asm_806D21E4,84,yes
 us,asm,func_global_asm_806A4B84,600,no
 us,asm,func_global_asm_8062E608,116,yes
 us,asm,func_global_asm_8065F5F0,36,yes
-us,asm,func_global_asm_80712BD4,776,no
+us,asm,func_global_asm_80712BD4,776,yes
 us,asm,raiseException,72,yes
 us,asm,func_global_asm_80685390,400,yes
 us,asm,func_global_asm_806522CC,168,yes
