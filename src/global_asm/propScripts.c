@@ -2862,7 +2862,114 @@ void func_global_asm_8064D1E8(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg
 }
 */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/func_global_asm_8064D418.s")
+extern s32 D_global_asm_807482B4;
+extern s32 D_global_asm_807482B8;
+extern s32 D_global_asm_807482BC;
+extern s32 D_global_asm_807482C0;
+extern s32 D_global_asm_807482C4;
+extern s32 D_global_asm_807482C8;
+extern f32 D_global_asm_807482CC;
+extern s32 D_global_asm_807482D0;
+extern f32 D_global_asm_807482D8;
+
+typedef struct Struct8064D418 {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+} Struct8064D418;
+
+void func_global_asm_8064D418(Prop_ScriptData* arg0, s16 arg1, s16 arg2, s16 arg3) {
+    Struct8064D418* var_v1; // 54
+    s16 temp_v0_2;
+    s16 sp50;
+    f32 var_f2;
+    f32 sp48;
+    f32 var_f0; // 44
+    u8 sp43;
+    s32 pad;
+
+    if (arg0->unk0 == NULL) {
+        arg0->unk0 = malloc(sizeof(Struct8064D418));
+        var_v1 = arg0->unk0;
+        var_v1->unk0 = 0;
+        var_v1->unk4 = 0;
+        var_v1->unk8 = 0;
+        var_v1->unkC = D_global_asm_807482C4;
+        var_v1->unk10 = 0;
+        var_v1->unk14 = 0x14;
+    }
+    var_v1 = arg0->unk0;
+    temp_v0_2 = func_global_asm_80650A70(arg1, 1);
+    switch (var_v1->unk0) {
+        case 0:
+            if (var_v1->unk4 == 0) {
+                var_v1->unk4 = D_global_asm_807482B8;
+                temp_v0_2 += D_global_asm_807482D0;
+                func_global_asm_80650A04(arg1, 1, temp_v0_2);
+                if (temp_v0_2 >= D_global_asm_807482B4) {
+                    var_v1->unk0 = 1;
+                    var_v1->unk4 = D_global_asm_807482BC;
+                }
+            } else {
+                var_v1->unk4--;
+            }
+            break;
+        case 1:
+            var_v1->unk4--;
+            if (var_v1->unk4 == 0) {
+                var_v1->unk0 = 2;
+            }
+            break;
+        case 2:
+            if (D_global_asm_807482C0 < temp_v0_2) {
+                temp_v0_2--;
+                func_global_asm_80650A04(arg1, 1, temp_v0_2);
+            } else {
+                func_global_asm_80650D8C(arg1, 1, &sp50, &sp48, &sp43);
+                if (var_v1->unk8 != 0) {
+                    var_f0 = 0.5f;
+                } else {
+                    var_f0 = D_global_asm_807482D8;
+                }
+                var_f2 = ABS(sp48 - var_f0);
+                if (var_f2 < D_global_asm_807482CC) {
+                    func_global_asm_80650A04(arg1, 1, 0);
+                    func_global_asm_80650AD8(arg1, 1, sp50, var_f0);
+                    var_v1->unk0 = 3;
+                    var_v1->unk4 = var_v1->unkC;
+                    var_v1->unk8 ^= 1;
+                    func_global_asm_806508B4(arg1, 2, 1);
+                }
+            }
+            break;
+        case 3:
+            var_v1->unk4--;
+            if (arg0->unk48[0] == 2) {
+                var_v1->unk4 = 0;
+                arg0->next_state[0] = 1;
+                var_v1->unkC -= D_global_asm_807482C8;
+            }
+            if (var_v1->unk4 == 0) {
+                var_v1->unk0 = 0;
+                var_v1->unk4 = 0;
+                func_global_asm_806508B4(arg1, 2, 1);
+            }
+            break;
+    }
+    func_global_asm_80650D8C(arg1, 1, &sp50, &sp48, &sp43);
+    if (var_v1->unk10 != (sp50 & 2)) {
+        playSoundAtProp(arg1, 0x1DF, 0xFFU, (temp_v0_2 * 0.25) + 5.0, 0U, 0x50U, 0.3f);
+        var_v1->unk10 = sp50 & 2;
+    }
+    var_v1->unk14--;
+    if (var_v1->unk14 <= 0) {
+        playSound(((RandClamp(100) >= 51) + 0x34E), 0x7FFF, 63.0f, 1.0f, 0x1EU, 0U);
+        var_v1->unk14 = RandClamp(30) + 0x3C;
+    }
+}
 
 void func_global_asm_8064D880(s32 arg0, s16 arg1, s16 arg2, s32 arg3) {
     f32 phi_f0;

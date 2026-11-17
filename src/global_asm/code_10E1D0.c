@@ -473,6 +473,7 @@ u8 isIntroStoryPlaying(void) {
 }
 
 // doable
+// https://decomp.me/scratch/DDW2v
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_10E1D0/func_global_asm_8070B324.s")
 
 extern s8 D_global_asm_8074583C;

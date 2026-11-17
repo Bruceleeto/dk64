@@ -1636,7 +1636,7 @@ us,asm,func_global_asm_80618728,148,yes
 us,asm,func_global_asm_80657F14,236,yes
 us,asm,func_global_asm_80678E6C,248,yes
 us,asm,func_global_asm_80600530,96,yes
-us,asm,func_global_asm_8064D418,1128,no
+us,asm,func_global_asm_8064D418,1128,yes
 us,asm,func_global_asm_806C1E44,1064,yes
 us,asm,func_global_asm_806306D0,60,yes
 us,asm,func_global_asm_8062A944,804,no
