@@ -138,7 +138,7 @@ us,asm,func_global_asm_8061F0B0,180,yes
 us,asm,func_global_asm_806C6530,852,yes
 us,asm,func_global_asm_8069A7C8,940,no
 us,asm,func_global_asm_80714A28,16,yes
-us,asm,func_global_asm_80711BD0,960,no
+us,asm,func_global_asm_80711BD0,960,yes
 us,asm,func_global_asm_80600340,172,yes
 us,asm,_bnkfPatchInst,196,yes
 us,asm,func_global_asm_80615E74,300,yes
