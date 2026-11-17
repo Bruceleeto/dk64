@@ -328,6 +328,7 @@ Gfx* func_global_asm_807105D4(Gfx* dl, u8 arg1) {
 }
 
 // Jumptable
+// https://decomp.me/scratch/czMa7
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_114270/func_global_asm_80710CA0.s")
 
 extern f64 D_global_asm_8075E550;
@@ -401,7 +402,47 @@ void func_global_asm_80711950(f32 arg0, s16 arg1, s16 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_114270/func_global_asm_80711BD0.s")
+void func_global_asm_80711BD0(f32 arg0, s16 arg1, s16 arg2, u8 arg3) {
+    f32 var_f20;
+    s32 var_s0;
+    s32 var_s1;
+
+    if ((global_properties_bitfield & 0x10) == 0) return;
+    if ((arg3 == 3) && (RandChance(0.015))) {
+        func_global_asm_807149FC(-1);
+        func_global_asm_8071498C(func_global_asm_8071F444);
+        func_global_asm_8071495C();
+        drawSpriteAtPosition(&D_global_asm_807212E0,
+            (RandClamp(100) * 0.01) + 0.4,
+            RandClamp(320), 0.0f, -5.0f);
+    }
+    D_global_asm_807FDA1E = func_global_asm_80612D10(character_change_array->unk2C4) * arg1;
+    if (arg0 < 1.0) {
+        arg0 *= 100.0f;
+        if ((s32)((u32) (func_global_asm_806119A0() / 10000U) % 100U) < arg0) {
+            var_s1 = 1;
+        } else {
+            var_s1 = 0;
+        }
+    } else {
+        var_s1 = arg0;
+    }
+    D_global_asm_807FDA1B = 0xFF;
+    for (var_s0 = 0; var_s0 < var_s1; var_s0++) {
+        var_f20 = (RandClamp(32767) % 80) * 0.005;
+        if (D_global_asm_807FDA1C != 3) {
+            var_f20 = MIN(MAX(var_f20 * 3.0, 0.3), 2.0);
+        }
+        var_f20 += 0.2;
+        if ((D_global_asm_807FDA1C == 4) && (RandClamp(100) >= 0x33)) {
+            var_f20 *= -1.0f;
+        }
+        func_global_asm_8070F5CC(arg3, arg2, var_f20, ((u32) (func_global_asm_806119A0() / 10000U) % 320U), -0xA, 0xC8U);
+    }
+    if (D_global_asm_807550E0->unk0 != 0) {
+        addActorToTextOverlayRenderArray(func_global_asm_80710CA0, NULL, 1U);
+    }
+}
 
 void func_global_asm_80711F90(f32 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4) {
     f32 temp_f22;

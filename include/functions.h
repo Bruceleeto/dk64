@@ -3422,7 +3422,7 @@ void func_global_asm_8070F2FC(Gfx **arg0, s16 arg1, s16 arg2);
 
 // global_asm/code_114270.c
 void func_global_asm_8070F570(void);
-void func_global_asm_8070F5CC(s32 arg0, s16 arg1, f32 arg2, s16 arg3, s16 arg4, u8 arg5);
+void func_global_asm_8070F5CC(u8 arg0, s16 arg1, f32 arg2, s16 arg3, s16 arg4, u8 arg5);
 // TODO: func_global_asm_8070FA58 has no documented signature but has been matched
 // TODO: func_global_asm_8070FC40 has no documented signature but has been matched
 // TODO: func_global_asm_8070FCCC has no documented signature
