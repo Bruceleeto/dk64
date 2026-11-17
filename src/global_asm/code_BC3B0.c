@@ -45,7 +45,36 @@ void func_global_asm_806B76B0(Gfx *dl, Actor *arg1) {
 }
 
 // Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_BC3B0/func_global_asm_806B7830.s")
+Gfx *func_global_asm_806B7830(Gfx *dl, Actor *arg1) {
+    f32 temp_f0;
+    f32 temp_f24;
+    f32 var_f12;
+    s16 temp_s3;
+    s16 var_s1;
+    f32 temp_fa1;
+    A178_806B76B0 *temp_s2;
+    AAD_global_asm_806B76B0 *aaD;
+    
+    aaD = arg1->additional_actor_data;
+    var_f12 = (aaD->unk2C) / 20.0f;
+    temp_s2 = arg1->unk178;
+    gDPPipeSync(dl++);
+    gDPSetPrimColor(dl++, 0, 0, 0, 200, 0, 255);
+    temp_f0 = ((var_f12 * 7.5) + 0.5);
+    dl = displayImage(dl, 0x38, 3, 1, 0x40, 0x40, temp_s2->unk0, temp_s2->unk4, temp_f0, temp_f0, ((90.0f * var_f12) + 45.0f), 0.0f);
+    temp_s3 = 2048.0f * var_f12;
+    for (var_s1 = 0; var_s1 < 5; var_s1++) {
+        temp_fa1 = temp_s2->unk0 + ((0.0f - temp_s2->unk0) * var_f12);
+        temp_f24 = temp_s2->unk4 + ((240.0f - temp_s2->unk4) * var_f12);
+        gDPSetPrimColor(dl++, 0, 0, 0, 200, 0, ((u32) (((-255.0f) * var_f12) + 255.0f)));
+        dl = displayImage(dl, 0x42, 3, 1, 0x40, 0x40, temp_fa1, 0x78, 0.5f, 4.0f, 0, 0.0f);
+        dl = displayImage(dl, 0x42, 3, 1, 0x40, 0x40, 0xA0, temp_f24, 0.5f, 5.0f, 0x5A, 0.0f);
+        var_f12 += 0.1 * func_global_asm_80612794(temp_s3);
+        var_f12 = MIN(1.0, var_f12);
+    }
+
+    return dl;
+}
 
 void func_global_asm_806B7BB8(s32 arg0) {
     s32 phi_v1;
