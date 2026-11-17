@@ -303,7 +303,7 @@ us,asm,func_global_asm_80618104,812,yes
 us,asm,func_global_asm_8067881C,8,yes
 us,asm,func_global_asm_806732A8,124,yes
 us,asm,func_global_asm_8070A934,832,yes
-us,asm,func_global_asm_806ED6B0,2376,no
+us,asm,func_global_asm_806ED6B0,2376,yes
 us,asm,func_global_asm_8067E764,32,yes
 us,asm,func_global_asm_806783BC,108,yes
 us,asm,createLight,380,yes
