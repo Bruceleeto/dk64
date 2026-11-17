@@ -3,10 +3,32 @@
 #define WEATHER_VTX(x, y, tcu, tcv) {{{ x, y, -10 }, 0, { tcu, tcv }, { 0x00, 0x00, 0x00, 0x00 }}}
 
 // data
+typedef struct Struct807122B4_unk4 {
+    s16 unk0;
+    u8 pad2[2];
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    s16 unk20;
+    s16 unk22;
+    u8 pad24[0x28 - 0x24];
+    f32 unk28;
+    u8 pad2C[0xB0 - 0x2C];
+    u8 unkB0;
+    u8 unkB1;
+    u8 unkB2;
+    u8 unkB3;
+    u8 padB4[0xB8 - 0xB4];
+} Struct807122B4_unk4;
+
 typedef struct {
     u16 unk0;
     s16 unk2;
-    s32 unk4;
+    Struct807122B4_unk4 *unk4;
 } Struct807122B4;
 extern Struct807122B4 D_807FD9E0;
 Struct807122B4 *D_global_asm_807550E0 = &D_807FD9E0;
@@ -125,11 +147,15 @@ extern s16 D_global_asm_807FDA1E;
 
 extern s32 D_global_asm_807FBB68;
 
+extern u8 D_global_asm_807FDA18;
+extern u8 D_global_asm_807FDA19;
 extern u8 D_global_asm_807FDA1A;
 extern u8 D_global_asm_807FDA1C;
 
+extern s32 D_global_asm_807FDA20;
+extern s32 D_global_asm_807FDA24;
 extern u8 D_global_asm_807FDA28;
-extern s8 D_global_asm_807FDA30[];
+extern u8 D_global_asm_807FDA30[];
 
 void func_global_asm_8060AC34(OSContPad *);
 
@@ -145,8 +171,64 @@ void func_global_asm_8070F570(void) {
     D_global_asm_807FDA28 = 0;
 }
 
-// Doable, needs some structs defined though
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_114270/func_global_asm_8070F5CC.s")
+
+void func_global_asm_8070F5CC(u8 arg0, s16 arg1, f32 arg2, s16 arg3, s16 arg4, u8 arg5) {
+    s16 i;
+    u8 temp_a0;
+    Struct807122B4_unk4* temp_s0;
+
+    if (D_global_asm_807550E0->unk0 >= 0x80) return;
+    if ((D_global_asm_807550E0->unk0 == 0) && (D_global_asm_807FDA28 == 0)) {
+        D_global_asm_807550E0->unk4 = malloc(0x5C00);
+        func_global_asm_80611690(D_global_asm_807550E0->unk4);
+        D_global_asm_807FDA1C = arg0;
+        for (i = 0; i < D_global_asm_80755264[arg0].unk0; i++) {
+            D_global_asm_807FD9F0[i] = getPointerTableFile(
+                D_global_asm_80755264[arg0].unk1 ? TABLE_25_TEXTURES_GEOMETRY : TABLE_07_TEXTURES_UNCOMPRESSED,
+                D_global_asm_80755264[arg0].unk4[i], 1U, 1U);
+        }
+        D_global_asm_807FDA18 = D_global_asm_80755264[arg0].unkA;
+        D_global_asm_807FDA19 = D_global_asm_80755264[arg0].unkB;
+        D_global_asm_807FDA20 = D_global_asm_80755264[arg0].unkC;
+        D_global_asm_807FDA24 = D_global_asm_80755264[arg0].unk10;
+        D_global_asm_807FDA28 = 1;
+    }
+    temp_a0 = D_global_asm_807FDA30[D_global_asm_807FDA1A];
+    D_global_asm_807FDA30[D_global_asm_807FDA1A--] = 0xFF;
+    temp_s0 = &D_global_asm_807550E0->unk4[temp_a0];
+    temp_s0->unkB0 = 1;
+    temp_s0->unk4 = arg3;
+    temp_s0->unk8 = arg3;
+    temp_s0->unkC = arg4;
+    temp_s0->unk10 = arg2;
+    temp_s0->unk0 = arg1;
+    temp_s0->unkB1 = arg5;
+    temp_s0->unk14 = character_change_array->unk2C4;
+    temp_s0->unk18 = character_change_array->look_at_eye[0];
+    temp_s0->unk1C = character_change_array->look_at_eye[2];
+    temp_s0->unk20 = RandClamp(32767) % 4095;
+    temp_s0->unk22 = RandClamp(32767) % 360;
+    switch (D_global_asm_807FDA1C) {
+        case 3:
+            temp_s0->unk28 = (RandClamp(32767) % 100) * 0.02;
+            break;
+        case 4:
+        case 5:
+            temp_s0->unk20 = RandClamp(20) + 5;
+            temp_s0->unk28 = RandClamp(70) + 30;
+            temp_s0->unk22 = 0;
+            if (RandClamp(100) > 80) {
+                temp_s0->unkB3 = 0xC8;
+            } else {
+                temp_s0->unkB3 = (RandClamp(32767) % 6) + 5;
+            }
+            break;
+        default:
+            temp_s0->unk28 = (RandClamp(32767) % 100) * 0.1;
+            break;
+    }
+    D_global_asm_807550E0->unk0++;
+}
 
 typedef struct {
     f32 unk0;
@@ -287,9 +369,6 @@ u8 func_global_asm_807103E0(Struct8071006C_arg0 *arg0) {
     }
     return (D_global_asm_807FD9EC < arg0->unkC) || (arg0->unkB1 < 0xA);
 }
-
-extern u8 D_global_asm_807FDA18;
-extern u8 D_global_asm_807FDA19;
 
 Gfx* func_global_asm_807105D4(Gfx* dl, u8 arg1) {
     switch (D_global_asm_80755264[D_global_asm_807FDA1C].unk9) {
