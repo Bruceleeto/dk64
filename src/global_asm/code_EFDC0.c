@@ -824,8 +824,171 @@ void func_global_asm_806ED5C0(Actor *arg0) {
     }
 }
 
-// Jumptable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/func_global_asm_806ED6B0.s")
+void func_global_asm_806C8E58(s16 arg0);
+void func_global_asm_806D0468(Actor *, u8);
+
+
+void func_global_asm_806ED6B0(void) {
+    u8 sp27;
+    Actor* var_a0;
+    CharacterChange* var_t7;
+    enum actors_e temp_a1;
+    s32 temp_v0;
+    s32 var_v0;
+
+    sp27 = FALSE;
+    gCurrentPlayer->unkB8 = extra_player_info_pointer->unk6C;
+    gCurrentPlayer->unkEE = extra_player_info_pointer->unk70;
+    gCurrentPlayer->y_rotation = extra_player_info_pointer->unk70;
+    gCurrentPlayer->y_velocity = extra_player_info_pointer->unk74;
+    func_global_asm_80614D00(gCurrentPlayer, 1.0f, 0.0f);
+    if (character_change_array[cc_player_index].unk2A0 == NULL) {
+        gCurrentPlayer->control_state = 0x44;
+        gCurrentPlayer->control_state_progress = 0;
+        playAnimation(gCurrentPlayer, 0x22);
+        extra_player_info_pointer->unk50 = 0x14;
+        setYAccelerationFrom80753578();
+    } else {
+        switch ((u32) character_change_array[cc_player_index].unk2A0->unk58) {
+        case 0x17:
+        case 0xA7:
+            gCurrentPlayer->control_state = 0x45;
+            gCurrentPlayer->control_state_progress = 0;
+            playAnimation(gCurrentPlayer, 0x22);
+            extra_player_info_pointer->unk50 = 0x14;
+            setYAccelerationFrom80753578();
+            break;
+        case 0x11:
+            gCurrentPlayer->control_state = 0x44;
+            gCurrentPlayer->control_state_progress = 0;
+            playAnimation(gCurrentPlayer, 0x22);
+            extra_player_info_pointer->unk50 = 0x14;
+            setYAccelerationFrom80753578();
+            break;
+        case 0x1C:
+        case 0x6B:
+        case 0x86:
+            if (func_global_asm_8067ADB4(0x25U) != NULL) {
+                gCurrentPlayer->control_state = 0x63;
+                gCurrentPlayer->control_state_progress = 0;
+                playActorAnimation(gCurrentPlayer, 0x7D);
+                gCurrentPlayer->unkB8 = 0.0f;
+                extra_player_info_pointer->unk38 = 300.0f;
+                sp27 = TRUE;
+                func_global_asm_806F8BC4(5, 1U, 0);
+                break;
+            }
+        case 0x62:
+        case 0x88:
+        case 0x89:
+            func_global_asm_806C8D20(gCurrentPlayer);
+            func_global_asm_806CFF1C(gCurrentActorPointer);
+            setYAccelerationFrom80753578();
+            break;
+        case 0x19:
+        case 0x28:
+        case 0x60:
+            if (character_change_array[cc_player_index].unk2A0->unk58 == ACTOR_MINI_MONKEY_BARREL) {
+                var_v0 = 0;
+            } else {
+                var_v0 = 2;
+            }
+            func_global_asm_806D0468(gCurrentPlayer, var_v0);
+            if (gCurrentPlayer->unk58 == ACTOR_CHUNKY) {
+                gCurrentPlayer->object_properties_bitfield &= 0xFFFF7FFF;
+            } else {
+                gCurrentPlayer->object_properties_bitfield |= 0x8000;
+            }
+            func_global_asm_806CFF9C(gCurrentPlayer);
+            break;
+        case 0x39:
+            extra_player_info_pointer->unk1F0 |= 0x10;
+            gCurrentPlayer->object_properties_bitfield &= 0xFFFF7FFF;
+            gCurrentPlayer->shadow_opacity = 0x7F;
+            func_global_asm_8068696C(gCurrentPlayer);
+            func_global_asm_806CFF1C(gCurrentActorPointer);
+            setYAccelerationFrom80753578();
+            break;
+        case 0x38:
+            extra_player_info_pointer->unk1F0 |= 0x20;
+            gCurrentPlayer->control_state = 0x41;
+            gCurrentPlayer->control_state_progress = 0;
+            playActorAnimation(gCurrentPlayer, 0x156);
+            gCurrentPlayer->unkB8 = 0.0f;
+            extra_player_info_pointer->unk50 = 4;
+            func_global_asm_806CFECC();
+            break;
+        case 0x31:
+            gCurrentPlayer->control_state = 0x63;
+            gCurrentPlayer->control_state_progress = 0;
+            playActorAnimation(gCurrentPlayer, 0x7D);
+            gCurrentPlayer->unkB8 = 0.0f;
+            extra_player_info_pointer->unk38 = 300.0f;
+            break;
+        case 0x12:
+        case 0x81:
+            extra_player_info_pointer->unk1EE = (s16) gCurrentPlayer->unk58;
+            if (character_change_array[cc_player_index].unk2A0->unk58 == ACTOR_RAMBI_CRATE) {
+                func_global_asm_806C8E58(8);
+                gCurrentPlayer->control_state = 0xC;
+                gCurrentPlayer->control_state_progress = 0;
+                playAnimation(gCurrentPlayer, 9);
+                gCurrentPlayer->unkB8 = 0.0f;
+            } else {
+                func_global_asm_806C8E58(9);
+                if (gCurrentPlayer->unkAC < gCurrentPlayer->position.f[1]) {
+                    gCurrentPlayer->control_state = 0x82;
+                    gCurrentPlayer->control_state_progress = 0;
+                } else {
+                    gCurrentPlayer->control_state = 0x7F;
+                    gCurrentPlayer->control_state_progress = 0;
+                }
+                playActorAnimation(gCurrentPlayer, 0x317);
+                gCurrentPlayer->unkB8 = 100.0f;
+            }
+            extra_player_info_pointer->unk50 = 4;
+            func_global_asm_806CFECC();
+            func_global_asm_806ED508(character_change_array[cc_player_index].unk2A0->unk58);
+            break;
+        case 0x84:
+            temp_v0 = func_global_asm_806C8DE0(cc_player_index);
+            if (temp_v0 != current_character_index[cc_player_index]) {
+                func_global_asm_806C8E58(temp_v0 + 2);
+            }
+            func_global_asm_80690470(gCurrentPlayer);
+            break;
+        }
+    }
+    if (((character_change_array[cc_player_index].unk2A0) && (character_change_array[cc_player_index].unk2A0->unk58 == ACTOR_ROCKETBARREL)) || (sp27)) {
+        if (D_global_asm_807FD568->weapon & 1) {
+            if (extra_player_info_pointer->unk8C != 0) {
+                extra_player_info_pointer->unk1F4 |= 4;
+            } else {
+                extra_player_info_pointer->unk1F4 &= ~4;
+            }
+            extra_player_info_pointer->unk8C = 1;
+            func_global_asm_806F0D68(gCurrentPlayer);
+        }
+    } else {
+        func_global_asm_806F0C18(gCurrentActorPointer);
+    }
+    if (character_change_array[cc_player_index].unk2A0) {
+        func_global_asm_806ED5C0(character_change_array[cc_player_index].unk2A0);
+    }
+    if ((gCurrentPlayer->unk6A & 4) && (character_change_array[cc_player_index].unk2A0->unk58 != ACTOR_CRATE_ENGUARDE)) {
+        extra_player_info_pointer->unk12 = D_global_asm_807539EC[D_global_asm_807FD584];
+        extra_player_info_pointer->unk14 = gCurrentActorPointer->y_rotation;
+        extra_player_info_pointer->unk10 = D_global_asm_807539DC[D_global_asm_807FD584] * 0.5;
+        gCurrentActorPointer->control_state = 0x4F;
+        gCurrentActorPointer->control_state_progress = 1;
+        if (gCurrentActorPointer->y_velocity > 0.0f) {
+            gCurrentActorPointer->y_velocity = 0.0f;
+        }
+        playAnimation(gCurrentActorPointer, 0x36);
+        func_global_asm_80613AF8(gCurrentActorPointer, 0x31, 0.0f, 8.0f);
+        func_global_asm_80614D00(gCurrentActorPointer, 0.5f, 0.0f);
+    }
+}
 
 void func_global_asm_806EDFF8(void) {
     func_global_asm_806C8E58(extra_player_info_pointer->unk1EE);
