@@ -270,8 +270,51 @@ Gfx *func_global_asm_806FBEF0(Gfx *dl, u8 arg1, s16 arg2) {
 // Displaylist stuff
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/func_global_asm_806FD094.s")
 
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/func_global_asm_806FD490.s")
+Gfx* func_global_asm_806FD490(Gfx* dl, u8 arg1, s16 x, s16 y, u8* arg4) {
+    u8 sp7F;
+    u8 var_s7;
+ 
+    var_s7 = 0;
+    if (arg1 & 0x80) {
+        var_s7 = 1;
+        arg1 ^= 0x80;
+    }
+    gDPPipeSync(dl++);
+    gDPSetTextureFilter(dl++, G_TF_POINT);
+    gSPMatrix(dl++, &D_2000080, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+    gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gDPSetTexturePersp(dl++, G_TP_NONE);
+    dl = func_global_asm_806FBEF0(dl, arg1, 1);
+    while ((sp7F = *arg4++)) {
+        if (sp7F != ' ') {
+            func_global_asm_806FB914(arg1, &sp7F);
+            gSPTextureRectangle(dl++,
+                x * 4,
+                y * 4,
+                (x + D_global_asm_80754A18[arg1]->character[sp7F].width) * 4,
+                (y + D_global_asm_80754A34[arg1].height) * 4,
+                G_TX_RENDERTILE,
+                D_global_asm_80754A18[arg1]->character[sp7F].x_start << 5,
+                0,
+                0x400,
+                0x400
+            );
+            if (var_s7) {
+                x += D_global_asm_80754A34[arg1].kerning_animation;
+            } else {
+                x += D_global_asm_80754A18[arg1]->character[sp7F].width + D_global_asm_80754A34[arg1].kerning_character;
+            }
+        } else if (var_s7) {
+            x += D_global_asm_80754A34[arg1].kerning_animation;
+        } else {
+            x += D_global_asm_80754A34[arg1].kerning_space;
+        }
+    }
+    gDPPipeSync(dl++);
+    gSPMatrix(dl++, &D_2000000, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+    gDPSetTexturePersp(dl++, G_TP_PERSP);
+    return dl;
+}
 
 s16 func_global_asm_806FD7A8(s16 arg0, u8 arg1) {
     s16 var_v1;
