@@ -15,9 +15,11 @@ typedef struct Struct807122B4_unk4 {
     f32 unk1C;
     s16 unk20;
     s16 unk22;
-    u8 pad24[0x28 - 0x24];
+    s16 unk24;
+    u8 pad26[0x28 - 0x26];
     f32 unk28;
-    u8 pad2C[0xB0 - 0x2C];
+    u8 pad2C[0x30 - 0x2C];
+    Mtx unk30[2];
     u8 unkB0;
     u8 unkB1;
     u8 unkB2;
@@ -131,7 +133,6 @@ extern s8 D_global_asm_80750754;
 
 extern u8 D_global_asm_8077058C;
 extern s32 D_global_asm_807FD9F0[];
-extern u8 D_global_asm_807FDA1C;
 
 extern u16 D_global_asm_80755308; // buttons_enabled
 extern u8 D_global_asm_8075530C; // joystick_x_bits_enabled
@@ -152,8 +153,8 @@ extern u8 D_global_asm_807FDA19;
 extern u8 D_global_asm_807FDA1A;
 extern u8 D_global_asm_807FDA1C;
 
-extern s32 D_global_asm_807FDA20;
-extern s32 D_global_asm_807FDA24;
+extern void* D_global_asm_807FDA20;
+extern s32 (*D_global_asm_807FDA24)(Struct807122B4_unk4*);
 extern u8 D_global_asm_807FDA28;
 extern u8 D_global_asm_807FDA30[];
 
@@ -406,9 +407,119 @@ Gfx* func_global_asm_807105D4(Gfx* dl, u8 arg1) {
     return dl;
 }
 
-// Jumptable
-// https://decomp.me/scratch/czMa7
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_114270/func_global_asm_80710CA0.s")
+extern Struct807122B4_unk4* D_global_asm_807FDAB0;
+extern s16 D_global_asm_807FDAB4;
+
+Gfx* func_global_asm_80710CA0(Gfx* dl, Actor* arg1) {
+    u16 temp_s0;
+    u16 var_s6;
+    CameraPaad* temp_a2;
+    f32 sp108[4][4];
+    f32 spC8[4][4];
+    f32 temp_f0;
+    f32 var_f2;
+    u8 spBF;
+    u8 spBE;
+    s16 var_s5 = 0x80;
+    Struct807122B4_unk4* temp_s0_2;
+
+    temp_s0 = D_global_asm_807550E0->unk0;
+    temp_a2 = D_global_asm_807F5D10->AAD_as_array[0];
+    spBE = FALSE;
+    spBF = FALSE;
+    var_s6 = 0;
+    if ((gPlayerPointer->control_state == 3) || (gPlayerPointer->control_state == 5)) {
+        temp_f0 = D_global_asm_807F5D10->distance_from_floor;
+        if (temp_f0 > 180.0f) {
+            var_f2 = 0.0f;
+        } else {
+            var_f2 = 180.0f - temp_f0;
+        }
+        D_global_asm_807FD9EC = var_f2 * 0.02 * 240.0;
+    } else {
+        D_global_asm_807FD9EC = 240.0f;
+    }
+    if (gPlayerPointer->control_state == 0x42) {
+        if ((extra_player_info_pointer->unkBC == 0x62) || (extra_player_info_pointer->unkBC == 0x88)) {
+            spBE = TRUE;
+        }
+    }
+    if ((temp_a2->unkFA != 0) && (character_change_array->look_at_eye[1] < (temp_a2->unk90 + 3.0f))) {
+        spBF = TRUE;
+    }
+    gDPPipeSync(dl++);
+    gSPDisplayList(dl++, &D_1000118);
+    gSPDisplayList(dl++, &D_1000020);
+    gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+    gSPTexture(dl++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
+    gDPSetTextureFilter(dl++, G_TF_BILERP);
+    gDPSetRenderMode(dl++, G_RM_CLD_SURF, G_RM_CLD_SURF2);
+    
+    if (D_global_asm_80755264[D_global_asm_807FDA1C].unk0 == 1) {
+        dl = func_global_asm_807105D4(dl, 0);
+    }
+    while ((--var_s5 >= 0) && (var_s6 != temp_s0)) {
+        temp_s0_2 = &D_global_asm_807550E0->unk4[var_s5];
+        D_global_asm_807FDAB0 = temp_s0_2;
+        D_global_asm_807FDAB4 = D_global_asm_807FDA1E;
+        if ((temp_s0_2->unkB0 != 0) && (((temp_s0_2->unk0 == -1)) || (func_global_asm_806522CC(temp_s0_2->unk8, temp_s0_2->unkC, temp_s0_2->unk0))) && (!spBF) && (!spBE)) {
+            gDPSetPrimColor(dl++, 0, 0, D_global_asm_807FDA1B, D_global_asm_807FDA1B, D_global_asm_807FDA1B, temp_s0_2->unkB1);
+            if (D_global_asm_807FDA1C == 4) {
+                switch (temp_s0_2->unk20) {
+                    case 8:
+                    case 10:
+                    case 12:
+                        dl = func_global_asm_807105D4(dl, ((temp_s0_2->unkB2++ >> 2) % 8) + 2);
+                        break;
+                    case 15:
+                    case 18:
+                    case 22:
+                        dl = func_global_asm_807105D4(dl, 0);
+                        break;
+                    default:
+                        dl = func_global_asm_807105D4(dl, 1);
+                        break;
+                }
+            } else {
+                if (D_global_asm_80755264[D_global_asm_807FDA1C].unk0 > 1) {
+                    dl = func_global_asm_807105D4(dl, temp_s0_2->unkB2++ % D_global_asm_80755264[D_global_asm_807FDA1C].unk0);
+                }
+            }
+
+            guScaleF(sp108, temp_s0_2->unk10 * 4.0, ABS_D(temp_s0_2->unk10 * 4.0), 1.0f);
+            switch (D_global_asm_807FDA1C) {
+                case 3:
+                    temp_s0_2->unk22 += temp_s0_2->unk28;
+                    func_global_asm_80612CA0(spC8, temp_s0_2->unk22);
+                    break;
+                case 4:
+                    func_global_asm_80612CA0(spC8, temp_s0_2->unk24);
+                    break;
+                default:
+                    func_global_asm_80612CA0(spC8, D_global_asm_807FDA1E);
+                    break;
+            }
+            guMtxCatF(sp108, spC8, sp108);
+            guTranslateF(spC8, temp_s0_2->unk8 * 4.0, temp_s0_2->unkC * 4.0, -50.0f);
+            guMtxCatF(sp108, spC8, sp108);
+            guMtxF2L(sp108, &temp_s0_2->unk30[D_global_asm_807444FC]);
+            gSPMatrix(dl++, &temp_s0_2->unk30[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPVertex(dl++, osVirtualToPhysical(D_global_asm_807FDA20), 4, 0);
+            gSP2Triangles(dl++, 0, 1, 2, 0, 0, 2, 3, 0);
+            gDPPipeSync(dl++);
+        }
+        if (temp_s0_2->unkB0) {
+            var_s6++;
+            if (D_global_asm_807FDA24(temp_s0_2) || (temp_s0_2->unk10 < 0.01)) {
+                temp_s0_2->unkB0 = 0U;
+                D_global_asm_807FDA30[++D_global_asm_807FDA1A] = var_s5;
+                D_global_asm_807550E0->unk0--;
+            }
+        }
+    }
+    return dl;
+}
 
 extern f64 D_global_asm_8075E550;
 extern f64 D_global_asm_8075E558;

@@ -18,6 +18,7 @@
 #define ARRAY_COUNT(arr) (sizeof(arr) / sizeof(arr[0]))
 #define	ABS(d)		(((d) > 0) ? (d) : -(d))
 #define ABS_DIFF(a, b) (((b) < (a)) ? ((a) - (b)) : (-((a) - (b))))
+#define ABS_D(d) (((d) > 0.0) ? (d) : -(d))
 #define SQ(x) ((x) * (x))
 #define reinterpret_cast(type, var) (*((type *)&var))
 #define CLAMP(value, min, max) ((value) < (min) ? (min) : MIN(max, value))
