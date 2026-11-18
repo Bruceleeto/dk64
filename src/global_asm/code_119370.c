@@ -190,7 +190,7 @@ void func_global_asm_80714A38(u8 arg0) {
    D_global_asm_807FDB36 |= arg0;
 }
 
-void func_global_asm_80714A58(u16 arg0) {
+void func_global_asm_80714A58(s16 arg0) {
     D_global_asm_807FDB38 = arg0;
 }
 

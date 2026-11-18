@@ -16,7 +16,7 @@ typedef struct Struct807122B4_unk4 {
     s16 unk20;
     s16 unk22;
     s16 unk24;
-    u8 pad26[0x28 - 0x26];
+    s16 unk26;
     f32 unk28;
     u8 pad2C[0x30 - 0x2C];
     Mtx unk30[2];
@@ -81,32 +81,11 @@ u16 D_global_asm_80755258[6] = {
     0x1739, 0x173A,
 };
 
-typedef struct {
-    s32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-    f32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s16 unk20;
-    s16 unk22;
-    s16 unk24;
-    s16 unk26;
-    f32 unk28;
-    u8 unk2C[0xB0 - 0x2C];
-    u8 unkB0;
-    u8 unkB1;
-    u8 unkB2;
-    u8 unkB3;
-} Struct8071006C_arg0;
-
-extern u8 func_global_asm_8070FCCC(Struct8071006C_arg0 *arg0);
-extern u8 func_global_asm_8071006C(Struct8071006C_arg0 *arg0);
-extern u8 func_global_asm_80710174(Struct8071006C_arg0 *arg0);
-extern u8 func_global_asm_807102AC(Struct8071006C_arg0 *arg0);
-extern u8 func_global_asm_807103E0(Struct8071006C_arg0 *arg0);
+extern u8 func_global_asm_8070FCCC(Struct807122B4_unk4 *arg0);
+extern u8 func_global_asm_8071006C(Struct807122B4_unk4 *arg0);
+extern u8 func_global_asm_80710174(Struct807122B4_unk4 *arg0);
+extern u8 func_global_asm_807102AC(Struct807122B4_unk4 *arg0);
+extern u8 func_global_asm_807103E0(Struct807122B4_unk4 *arg0);
 
 typedef struct {
     u8 unk0;
@@ -118,7 +97,7 @@ typedef struct {
     u8 unkA;
     u8 unkB;
     Vtx *unkC;
-    u8 (*unk10)(Struct8071006C_arg0 *);
+    u8 (*unk10)(Struct807122B4_unk4 *);
 } Struct80755264;
 Struct80755264 D_global_asm_80755264[] = {
     { 1,  1, 0, &D_global_asm_8075523C, 3, 1, 0x10, 0x20, &D_global_asm_807550E8, func_global_asm_8070FCCC },
@@ -231,18 +210,7 @@ void func_global_asm_8070F5CC(u8 arg0, s16 arg1, f32 arg2, s16 arg3, s16 arg4, u
     D_global_asm_807550E0->unk0++;
 }
 
-typedef struct {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-    f32 unk10;
-    f32 unk14;
-    f32 unk18;
-    f32 unk1C;
-} Struct8070FA58;
-
-void func_global_asm_8070FA58(Struct8070FA58 *arg0) {
+void func_global_asm_8070FA58(Struct807122B4_unk4 *arg0) {
     f32 sp30;
     f32 temp_f2_2;
     f32 temp_f0;
@@ -274,12 +242,7 @@ void func_global_asm_8070FA58(Struct8070FA58 *arg0) {
     arg0->unk14 = character_change_array->unk2C4;
 }
 
-typedef struct {
-    s32 unk0;
-    f32 unk4;
-} Struct8070FC40_arg0;
-
-void func_global_asm_8070FC40(Struct8070FC40_arg0 *arg0) {
+void func_global_asm_8070FC40(Struct807122B4_unk4 *arg0) {
     f32 temp2 = arg0->unk4; // TODO: Hmm...
     f32 temp = 315.0f;
 
@@ -292,10 +255,54 @@ void func_global_asm_8070FC40(Struct8070FC40_arg0 *arg0) {
     arg0->unk4 = (s32)arg0->unk4 % 320;
 }
 
-// Big, need structs
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_114270/func_global_asm_8070FCCC.s")
+u8 func_global_asm_8070FCCC(Struct807122B4_unk4 *arg0) {
+    f32 temp_f0_2;
+    f32 temp_f0;
+    f32 sp34;
+    f32 var_f2;
+    f32 sp2C;
+    f32 sp28;
 
-u8 func_global_asm_8071006C(Struct8071006C_arg0 *arg0) {
+    if ((D_global_asm_807F5D10->CaaD->unkFA != 0) && (character_change_array->look_at_eye[1] < (D_global_asm_807F5D10->CaaD->unk90 + 3.0f))) {
+        sp34 = gPlayerPointer->unkAC;
+    } else {
+        sp34 = ABS(character_change_array->look_at_eye[1] - gPlayerPointer->unkA8) < ABS(character_change_array->look_at_eye[1] - gPlayerPointer->unkAC) ? gPlayerPointer->unkA8 : gPlayerPointer->unkAC;
+    }
+    func_global_asm_8070FA58(arg0);
+    func_global_asm_8070FC40(arg0);
+    arg0->unk8 = arg0->unk4;
+    if (arg0->unkB0++ >= 0x10) {
+        if (arg0->unkB1 >= 80) {
+            arg0->unkB1 -= 80;
+        }
+    }
+    temp_f0_2 = (1.0 / (arg0->unk10 * 4.0)) * 60.0;
+    temp_f0 = ((30.0f - (temp_f0_2 - 30.0f)) + 30.0f) * 0.25;
+    var_f2 = MAX(temp_f0, 5.0);
+    arg0->unkC += var_f2;
+    if ((arg0->unkB1 < 80) && (RandClamp(128) > 85)) {
+        if (ABS(character_change_array->look_at_eye[1] - sp34) < 50.0f) {
+            sp2C = ((RandClamp(60) - 30) * 0.017453292f) + character_change_array->unk2C4;
+            sp28 = RandClamp(130);
+            if ((D_global_asm_807FBB68 & 8) == 0) {
+                func_global_asm_807149B8(1U);
+                func_global_asm_8071498C(func_global_asm_80718380);
+                func_global_asm_80714A58(arg0->unk0);
+                func_global_asm_80714A28(4U);
+                drawSpriteAtPosition(&D_global_asm_8071FEF4, 0.3f,
+                    character_change_array->look_at_eye[0] - (func_global_asm_80612D1C(sp2C) * sp28),
+                    sp34 + 1.0,
+                    character_change_array->look_at_eye[2] - (func_global_asm_80612D10(sp2C) * sp28)
+                );
+            }
+            return TRUE;
+        }
+    }
+    
+    return (D_global_asm_807FD9EC < arg0->unkC);
+}
+
+u8 func_global_asm_8071006C(Struct807122B4_unk4 *arg0) {
     f32 temp;
     func_global_asm_8070FA58(arg0);
     func_global_asm_8070FC40(arg0);
@@ -310,7 +317,7 @@ u8 func_global_asm_8071006C(Struct8071006C_arg0 *arg0) {
     return (arg0->unkC > 240.0f || arg0->unkB1 < 0x50);
 }
 
-u8 func_global_asm_80710174(Struct8071006C_arg0 *arg0) {
+u8 func_global_asm_80710174(Struct807122B4_unk4 *arg0) {
     f32 temp;
     func_global_asm_8070FA58(arg0);
     arg0->unk4 += func_global_asm_80612794(arg0->unk20) * arg0->unk28;
@@ -327,7 +334,7 @@ u8 func_global_asm_80710174(Struct8071006C_arg0 *arg0) {
     return (arg0->unkC > 240.0f || arg0->unkB1 < 0xA);
 }
 
-u8 func_global_asm_807102AC(Struct8071006C_arg0 *arg0) {
+u8 func_global_asm_807102AC(Struct807122B4_unk4 *arg0) {
     s32 var_v1;
     f32 temp;
 
@@ -353,7 +360,7 @@ u8 func_global_asm_807102AC(Struct8071006C_arg0 *arg0) {
     return var_v1;
 }
 
-u8 func_global_asm_807103E0(Struct8071006C_arg0 *arg0) {
+u8 func_global_asm_807103E0(Struct807122B4_unk4 *arg0) {
     s32 negB3;
 
     func_global_asm_8070FA58(arg0); // TODO: Consolidate structs?
