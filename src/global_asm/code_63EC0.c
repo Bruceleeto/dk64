@@ -732,8 +732,39 @@ void func_global_asm_806627CC(u8 arg0) {
     D_global_asm_80748A90[arg0].unkC[1] = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3DB, 1, 0);
 }
 
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_80662838.s")
+typedef struct Struct80662838 {
+    u8 pad0[0x4B];
+    u8 unk4B;
+} Struct80662838;
+extern s32 D_global_asm_80748B68;
+
+Gfx* func_global_asm_80662838(Gfx* dl, Struct80662838* arg1, u8 arg2) {
+    gDPPipeSync(dl++);
+    gDPLoadTextureBlock(dl++,
+        D_global_asm_80748A90[arg2].unkC[0],
+        G_IM_FMT_RGBA, G_IM_SIZ_16b,
+        32, 32, 0,
+        G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP,
+        5, 5, 14, 14);
+    gDPLoadMultiBlock(dl++,
+        D_global_asm_80748A90[arg2].unkC[1],
+        0x0100,
+        1,
+        G_IM_FMT_RGBA, G_IM_SIZ_16b,
+        32, 32, 0,
+        G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP,
+        5, 5, D_global_asm_80748B68, D_global_asm_80748B68);
+    gDPSetPrimColor(dl++, 0, arg1->unk4B, 0xFF, 0xFF, 0xFF, 0x64);
+    gDPSetCombineLERP(dl++, TEXEL1, TEXEL0, PRIM_LOD_FRAC, TEXEL0, TEXEL1, TEXEL0, PRIM_LOD_FRAC, TEXEL0, COMBINED, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE);
+    gDPSetCycleType(dl++, G_CYC_2CYCLE);
+    gSPLoadGeometryMode(dl++, 0);
+    gSPSetGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_SHADING_SMOOTH);
+    gDPSetTextureLOD(dl++, G_TL_TILE);
+    gSPTexture(dl++, 0xFFFF, 0xFFFF, 1, G_TX_RENDERTILE, G_ON);
+    gDPSetRenderMode(dl++, G_RM_PASS, G_RM_ZB_XLU_SURF2);
+
+    return dl;
+}
 
 void func_global_asm_80662AB4(Struct80661AB4_1 *arg0) {
     arg0->unk0->unk3C -= arg0->unk0->unk34;
