@@ -346,5 +346,85 @@ void func_global_asm_80665FB4(Actor *arg0) {
     //return phi_f0;
 }
 
-// Loads floors from pointer table 3 for the current map
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_69E60/func_global_asm_80666090.s")
+typedef struct {
+    s32 next_offset;
+    u8 data[1]; // TODO: How many?
+} FloorRecord;
+
+typedef struct {
+    s32 unk0;
+    FloorRecord records[1]; // TODO: How many?
+} FloorData;
+
+typedef struct {
+    FloorTriangle *unk0;
+    FloorTriangle *unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+} Struct807F9514;
+
+extern s8 D_global_asm_807F94B4;
+extern Struct807F9514 *D_global_asm_807F9514;
+extern s32 D_global_asm_807F9518;
+extern u8 D_global_asm_807F951C; // Global floor loaded bool?
+
+void func_global_asm_80666090(MapGeometryHeader *arg0) {
+    FloorRecord *curr_record;
+    u8 *compressed_src;
+    u8 *decompressed_dest;
+    u8 *decompressed_src;
+    s32 offset;
+    s32 i;
+    u8 *next_record;
+    u8 *record_data;
+    void *compressed_floor_file_start;
+    s32 next_offset;
+    void *decompress_scratch;
+    u8 *floor_data;
+
+    D_global_asm_807F9514 = malloc(226 * (sizeof(Struct807F9514)));
+    D_global_asm_807F9518 = arg0->unk18 * arg0->unk1A;
+    compressed_floor_file_start = getPointerTableFile(TABLE_03_MAP_FLOORS, current_map, 1U, 0U);
+    D_global_asm_807F951C = FALSE;
+    floor_data = compressed_floor_file_start;
+    if (arg0->unk9 & 2) {
+        compressed_src = compressed_floor_file_start;
+        floor_data = malloc(arg0->unk4);
+        decompress_scratch = malloc(0x2400); // TODO: How is this size calculated?
+        decompressed_dest = floor_data;
+        compressed_floor_file_start = decompress_scratch;
+        decompressed_src = compressed_src;
+        func_dk64_boot_800024E0(&decompressed_src, (s32 *) &decompressed_dest, compressed_floor_file_start);
+        free(decompress_scratch);
+        func_global_asm_8066B424();
+        func_global_asm_8066B434(compressed_src, 0x9D, 0x3A);
+        D_global_asm_807F951C = TRUE;
+    }
+
+    offset = func_global_asm_8066B020(3, current_map);
+    curr_record = ((FloorData *) floor_data)->records;
+    for (i = 0; i < D_global_asm_807F9518; i++) {
+        D_global_asm_807F9514[i].unk8 = 0;
+        record_data = curr_record->data;
+        D_global_asm_807F9514[i].unkC = (((u8 *) curr_record->data) - floor_data) + (0, offset);
+        next_offset = curr_record->next_offset;
+        next_record = floor_data + next_offset;
+        curr_record = (FloorRecord *) next_record;
+        if (D_global_asm_807F951C) {
+            D_global_asm_807F9514[i].unk0 = (FloorTriangle *) record_data;
+            D_global_asm_807F9514[i].unk4 = (FloorTriangle *) next_record;
+        } else {
+            D_global_asm_807F9514[i].unk0 = NULL;
+            D_global_asm_807F9514[i].unk4 = NULL;
+        }
+        D_global_asm_807F9514[i].unk10 = (s32) (next_record - record_data);
+    }
+
+    if (!D_global_asm_807F951C) {
+        func_global_asm_8066B424();
+        func_global_asm_8066B434(floor_data, 0xC3, 0x3A);
+    }
+
+    D_global_asm_807F94B4 = 0;
+}
