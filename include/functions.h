@@ -3519,7 +3519,7 @@ void func_global_asm_807149FC(s32 arg0);
 void func_global_asm_80714A08(f32 arg0, f32 arg1);
 void func_global_asm_80714A28(u16 arg0);
 void func_global_asm_80714A38(u8 arg0);
-void func_global_asm_80714A58(u16 arg0);
+void func_global_asm_80714A58(s16 arg0);
 void func_global_asm_80714A68(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
 void func_global_asm_80714A9C(void);
 Struct80717D84 *func_global_asm_80714B84(void *arg0, f32 arg1, s32 arg2, s32 arg3, u8 arg4);
