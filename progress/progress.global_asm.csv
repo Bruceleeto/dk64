@@ -2376,7 +2376,7 @@ us,asm,func_global_asm_80602B60,172,yes
 us,asm,func_global_asm_80682AB4,832,no
 us,asm,func_global_asm_80737924,108,yes
 us,asm,gameIsInMainMenuMode,20,yes
-us,asm,func_global_asm_8065D254,1808,no
+us,asm,func_global_asm_8065D254,1808,yes
 us,asm,func_global_asm_80643B24,232,yes
 us,asm,func_global_asm_806CE928,540,yes
 us,asm,func_global_asm_80730D60,184,yes

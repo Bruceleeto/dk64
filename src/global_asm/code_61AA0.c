@@ -9,11 +9,12 @@ extern u8 D_global_asm_807F7F00;
 
 typedef struct {
     s32 unk0;
-    s32 unk4;
+    s16 unk4;
+    s16 unk6;
     s32 unk8;
 } Struct807F8E90;
 
-extern s8 D_global_asm_807F8E88;
+extern u8 D_global_asm_807F8E88;
 extern u16 D_global_asm_807F8E8A;
 extern Struct807F8E90 D_global_asm_807F8E90[4];
 extern s32 D_global_asm_807F8EC0[]; // size 100
@@ -150,9 +151,6 @@ void func_global_asm_8065D244(u16 arg0) {
     D_global_asm_807F8E8A = arg0;
 }
 
-// Matrix stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_61AA0/func_global_asm_8065D254.s")
-
 typedef struct {
     s16 unk0;
     u16 unk2;
@@ -160,7 +158,135 @@ typedef struct {
     s16 unk6;
     s16 unk8;
     s16 unkA;
+    u8 pad0C[4];
 } GlobalASMStruct66;
+
+typedef struct {
+    Mtx mtx[2];
+    GlobalASMStruct66 unk80[2][4];
+    u16 unk100;
+    s8 unk102;
+    s8 unk103;
+    s8 unk104;
+    u8 unk105;
+    u8 unk106;
+    s8 unk107;
+} Struct807F7F10;
+
+extern Struct807F7F10 D_global_asm_807F7F10[16];
+
+void func_global_asm_8065D964(GlobalASMStruct66 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+
+void func_global_asm_8065D254(Actor *actor, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, u8 arg6, s16 arg7, u8 arg8, s16 arg9, f32 arg10) {
+    s32 found;
+    s32 i;
+    f32 scale;
+    f32 sp8C[4][4];
+    f32 sp4C[4][4];
+    f32 sp48;
+    f32 sp44;
+    f32 sp40;
+    f32 sp3C;
+
+    found = FALSE;
+    i = 0;
+    if (D_global_asm_807F8E88 == 0xF) {
+        D_global_asm_807F8E8A = 0;
+        return;
+    }
+
+    if (actor->floor > 32767.0f || actor->floor < -32768.0f) {
+        D_global_asm_807F8E8A = 0;
+        return;
+    }
+
+    for (; (i < 4) && !found;) {
+        if ((D_global_asm_807F8E90[i].unk0 != -1) && (arg1 == D_global_asm_807F8E90[i].unk4)) {
+            found = TRUE;
+        } else {
+            i++;
+        }
+    }
+
+    if (!found) {
+        i = 0;
+        found = FALSE;
+
+        for (; (i < 4) && !found;) {
+            if (D_global_asm_807F8E90[i].unk0 == -1) {
+                found = TRUE;
+            } else {
+                i++;
+            }
+        }
+
+        if (!found) {
+            return;
+        }
+        D_global_asm_807F8E90[i].unk8 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, arg1, 0, 0);
+        D_global_asm_807F8E90[i].unk4 = arg1;
+    }
+
+    D_global_asm_807F8E90[i].unk0 = object_timer;
+    D_global_asm_807F7F10[D_global_asm_807F8E88].unk102 = i;
+    D_global_asm_807F7F10[D_global_asm_807F8E88].unk106 = arg8;
+    if (actor->unk64 & 0x40) {
+        D_global_asm_807F8E8A |= 1;
+    }
+    D_global_asm_807F7F10[D_global_asm_807F8E88].unk100 = D_global_asm_807F8E8A;
+    D_global_asm_807F7F10[D_global_asm_807F8E88].unk107 = actor->unk12C;
+
+    func_global_asm_8065D964(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][0], -(arg4 * arg10), -arg5, 0, 0);
+    func_global_asm_8065D964(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][1], arg4, -arg5, arg2 - 1, 0);
+    func_global_asm_8065D964(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][2], -(arg4 * arg10), arg5, 0, arg3 - 1);
+    func_global_asm_8065D964(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][3], arg4, arg5, arg2 - 1, arg3 - 1);
+
+    sp48 = actor->floor;
+    if ((D_global_asm_807F8E8A & 2) && (actor->unk6A & 2)) {
+        if (actor->unkAC <= actor->position.f[1]) {
+            if (((actor->unkAC < actor->position.f[1]) ? (actor->position.f[1] - actor->unkAC) : -(actor->position.f[1] - actor->unkAC)) <
+                ((actor->floor < actor->position.f[1]) ? (actor->position.f[1] - actor->floor) : -(actor->position.f[1] - actor->floor))) {
+                sp48 = actor->unkAC;
+            }
+        }
+    }
+
+    scale = (1.0 - ((actor->position.f[1] - sp48) / arg7));
+    if (scale < 0.0) {
+        scale = 0.0f;
+    }
+
+    guScaleF(sp8C, scale, scale, scale);
+    guRotateF(sp4C, ((arg9 * 0x168) / 4095), 0.0f, 1.0f, 0.0f);
+    guMtxCatF(sp8C, sp4C, sp8C);
+    if (actor->object_properties_bitfield & 2) {
+        if (actor->unkDA < 0x3E8) {
+            guRotateF(sp4C, -((actor->unkD8 / 4095.0) * 360.0), 0.0f, 1.0f, 0.0f);
+            guMtxCatF(sp8C, sp4C, sp8C);
+        }
+        guRotateF(sp4C, 90.0 - (actor->unkDA / 4095.0) * 360.0, 1.0f, 0.0f, 0.0f);
+        guMtxCatF(sp8C, sp4C, sp8C);
+        if (actor->unkDA < 0x3E8) {
+            guRotateF(sp4C, ((actor->unkD8 / 4095.0) * 360.0), 0.0f, 1.0f, 0.0f);
+            guMtxCatF(sp8C, sp4C, sp8C);
+        }
+    }
+
+    if (actor->unkCC) {
+        getBonePosition(actor, actor->unkCC, &sp44, &sp40, &sp3C);
+        guTranslateF(sp4C, sp44, actor->floor, sp3C);
+    } else {
+        guTranslateF(sp4C, actor->position.f[0], sp48, actor->position.f[2]);
+    }
+    guMtxCatF(sp8C, sp4C, sp8C);
+    guMtxF2L(sp8C, &D_global_asm_807F7F10[D_global_asm_807F8E88].mtx[D_global_asm_807444FC]);
+
+    D_global_asm_807F7F10[D_global_asm_807F8E88].unk103 = arg2;
+    D_global_asm_807F7F10[D_global_asm_807F8E88].unk104 = arg3;
+    D_global_asm_807F7F10[D_global_asm_807F8E88].unk105 = arg6;
+    D_global_asm_807F8E88++;
+    D_global_asm_807F8E8A = 0;
+}
 
 void func_global_asm_8065D964(GlobalASMStruct66 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     arg0->unk0 = arg1;
