@@ -1364,7 +1364,7 @@ s32 func_global_asm_8065E0CC(void);
 void func_global_asm_8065E124(void);
 // TODO: func_global_asm_8065E138 has no documented signature
 // TODO: func_global_asm_8065E634 has no documented signature
-s32 func_global_asm_8065E81C(s32 arg0, s32 arg1);
+u8 func_global_asm_8065E81C(u8 arg0, s16 arg1);
 s32 func_global_asm_8065EA44(void);
 s32 func_global_asm_8065EA98(s32 arg0, s16 arg1, u8 arg2);
 void func_global_asm_8065EACC(void);
