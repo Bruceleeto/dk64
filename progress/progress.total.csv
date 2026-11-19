@@ -3719,7 +3719,7 @@ us,.menu,func_menu_8002C634,744,no
 version,section,function,length,matching
 us,.multiplayer,func_multiplayer_80025FFC,152,yes
 us,.multiplayer,func_multiplayer_8002452C,132,yes
-us,.multiplayer,func_multiplayer_80024CA4,1472,no
+us,.multiplayer,func_multiplayer_80024CA4,1472,yes
 us,.multiplayer,func_multiplayer_80025404,516,yes
 us,.multiplayer,func_multiplayer_80026BD8,360,yes
 us,.multiplayer,func_multiplayer_80026E20,324,yes

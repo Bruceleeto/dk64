@@ -40,7 +40,7 @@ typedef struct {
     u8 unk18;
     u8 unk19; // Used
     u8 unk1A;
-    u8 unk1C;
+    u8 unk1B;
 } Struct807F70B0;
 extern Struct807F70B0 *D_global_asm_807F70B0;
 
