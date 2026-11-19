@@ -1,5 +1,20 @@
 #include "common.h"
 
+typedef struct Struct8065E81C Struct8065E81C;
+struct Struct8065E81C {
+    u8 pad0[0xC];
+    u32 unkC;
+    s32 unk10;
+    Struct8065E81C *unk14;
+    Struct8065E81C *unk18;
+    Struct8065E81C *unk1C;
+    Struct8065E81C *unk20;
+    s16 unk24;
+    s16 unk26;
+    u8 unk28;
+    u8 unk29;
+};
+
 extern f32 D_global_asm_807F5FDC;
 extern f32 D_global_asm_807F5FE0;
 
@@ -19,12 +34,12 @@ extern u16 D_global_asm_807F8E8A;
 extern Struct807F8E90 D_global_asm_807F8E90[4];
 extern s32 D_global_asm_807F8EC0[]; // size 100
 
-extern s32 D_global_asm_807F9050;
-extern s32 D_global_asm_807F9054;
+extern Struct8065E81C *D_global_asm_807F9050;
+extern Struct8065E81C *D_global_asm_807F9054;
 extern u16 D_global_asm_807F9058;
 extern u16 D_global_asm_807F905A;
 extern s32 D_global_asm_807F905C;
-extern s16 D_global_asm_807F9060;
+extern u16 D_global_asm_807F9060;
 extern u32 D_global_asm_807F9064;
 extern s32 D_global_asm_807F9068;
 
@@ -339,8 +354,66 @@ void func_global_asm_8065E124(void) {
 // Pretty doable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_61AA0/func_global_asm_8065E634.s")
 
-// https://decomp.me/scratch/griMl
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_61AA0/func_global_asm_8065E81C.s")
+extern u32 D_global_asm_807F9064;
+
+u8 func_global_asm_8065E81C(u8 arg0, s16 arg1) {
+    Struct8065E81C* var_s0;
+    Struct8065E81C* var_s2;
+    Struct8065E81C** temp_v1;
+    s32 pad[2];
+    u8 sp43;
+
+    var_s0 = D_global_asm_807F9054;
+    sp43 = FALSE;
+    if (arg0) {
+        arg1 = 1;
+    }
+
+    while (TRUE) {
+        if ((arg0 && (D_global_asm_807F9064 >= D_global_asm_807F905C)) || (!var_s0)) {
+            break;
+        }
+        var_s2 = var_s0->unk20;
+        if (((!arg0) && (D_global_asm_807F9064 < D_global_asm_807F905C)) || (arg1 < (object_timer - var_s0->unkC))) {
+            if (var_s0 == D_global_asm_807F9054) {
+                D_global_asm_807F9054 = var_s0->unk20;
+            }
+            if (var_s0 == D_global_asm_807F9050) {
+                D_global_asm_807F9050 = var_s0->unk1C;
+            }
+            if (var_s0->unk1C) {
+                var_s0->unk1C->unk20 = var_s0->unk20;
+            }
+            if (var_s0->unk20) {
+                var_s0->unk20->unk1C = var_s0->unk1C;
+            }
+            D_global_asm_807F905C -= var_s0->unk10;
+            D_global_asm_807F9060--;
+            temp_v1 = &D_global_asm_807F8EC0[func_global_asm_8065EA98(var_s0->unk29, var_s0->unk24, var_s0->unk28)];
+            if (var_s0 == *temp_v1) {
+                *temp_v1 = var_s0->unk14;
+                if (var_s0->unk14) {
+                    var_s0->unk14->unk18 = NULL;
+                }
+            } else {
+                if (var_s0->unk14) {
+                    var_s0->unk14->unk18 = var_s0->unk18;
+                }
+                if (var_s0->unk18) {
+                    var_s0->unk18->unk14 = var_s0->unk14;
+                }
+            }
+            if ((object_timer - var_s0->unkC) > 1) {
+                free(var_s0);
+                sp43 = TRUE;
+            } else {
+                func_global_asm_8061134C(var_s0);
+            }
+        }
+        var_s0 = var_s2;
+    }
+    return sp43;
+}
 
 s32 func_global_asm_8065EA44(void) {
     D_global_asm_807F9064 = (D_global_asm_807F9064 * 3) >> 2;

@@ -240,7 +240,7 @@ us,asm,func_global_asm_8066A988,648,no
 us,asm,func_global_asm_8064BD2C,300,yes
 us,asm,func_global_asm_8072EE0C,112,yes
 us,asm,func_global_asm_80616594,92,yes
-us,asm,func_global_asm_8065E81C,552,no
+us,asm,func_global_asm_8065E81C,552,yes
 us,asm,func_global_asm_8072B7CC,3748,no
 us,asm,func_global_asm_80651C2C,1312,no
 us,asm,func_global_asm_80672AFC,32,yes
