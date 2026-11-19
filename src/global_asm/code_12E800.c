@@ -83,39 +83,38 @@ void func_global_asm_80729E6C(void) {
 // Jumptable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_80729EB0.s")
 
-// rodata
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_8072A450.s")
-
 void func_global_asm_8072A450(void);
 
-/*
+extern f64 D_global_asm_8075FD20; // rodata
 void func_global_asm_8072A450(void) {
-    ActorAnimationState *temp_v0_2;
+    ActorAnimationState *animation_state;
     Struct8075EB80 *temp_v1;
-    f32 temp_f0;
-    u32 temp_v0;
+    u8 new_var2;
+    u8 new_var;
+    u8 new_var3;
 
-    if (gCurrentActorPointer->object_properties_bitfield & 0x01000000) {
-        return;
-    }
-    if (!(gCurrentActorPointer->object_properties_bitfield & 4)) {
-        return;
-    }
-    if (D_global_asm_807FDC98->properties_bitfield & 0x100) {
-        return;
-    }
-    temp_v0_2 = gCurrentActorPointer->animation_state;
-    temp_v1 = &D_global_asm_8075EB80[D_global_asm_807FDC98->unk44];
-    temp_f0 = D_global_asm_807FDC98->unk30;
+    if (gCurrentActorPointer->object_properties_bitfield & 0x1000000) return;
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x4)) return;
+    if (D_global_asm_807FDC98->properties_bitfield & 0x100) return;
+    new_var = gCurrentActorPointer->shadow_opacity * D_global_asm_8075FD20;
+    animation_state = gCurrentActorPointer->animation_state;
+    temp_v1 = &D_global_asm_8075EB80[D_global_asm_807FDC98->alternative_enemy_spawn];
+    new_var3 = (animation_state->scale[0] * temp_v1->unk14) * D_global_asm_807FDC98->unk30;
+    new_var2 = (animation_state->scale[2] * temp_v1->unk15) * D_global_asm_807FDC98->unk30;
     func_global_asm_8065D254(
-        gCurrentActorPointer, 0x3C8, 0x40, 0x40,
-        temp_v0_2->scale[0] * (f32) temp_v1->unk14 * temp_f0,
-        temp_v0_2->scale[2] * (f32) temp_v1->unk15 * temp_f0,
-        1, 0x12C,
-        (f64) gCurrentActorPointer->shadow_opacity * 0.7,
-        (s32) gCurrentActorPointer->y_rotation, 1.0f);
+        gCurrentActorPointer,
+        0x3C8,
+        0x40,
+        0x40,
+        new_var3,
+        new_var2,
+        1,
+        0x12C,
+        new_var,
+        gCurrentActorPointer->y_rotation,
+        1.0f
+    );
 }
-*/
 
 extern f64 D_global_asm_8075FD28;
 
