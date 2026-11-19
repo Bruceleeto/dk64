@@ -74,3 +74,5 @@ report.json
 #uv
 .venv/
 output.log
+dk64_matches.csv
+matches.txt

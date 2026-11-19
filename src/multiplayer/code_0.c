@@ -427,9 +427,6 @@ Gfx *func_multiplayer_800249D8(Gfx *dl, Actor *arg1) {
     return dl;
 }
 
-// Displaylist stuff
-#pragma GLOBAL_ASM("asm/nonmatchings/multiplayer/code_0/func_multiplayer_80024CA4.s")
-
 typedef struct MultiplayerActor318AAD_Sub50 {
     void *unk0[4];
 } MultiplayerActor318AAD_Sub50;
@@ -455,12 +452,11 @@ typedef struct MultiplayerActor318AAD {
     u8 unk70;
 } MultiplayerActor318AAD;
 
-/*
 Gfx *func_multiplayer_80024CA4(Gfx *dl, Actor *arg1) {
     MultiplayerActor318AAD *aaD; // 104
     f32 temp_f20;
     f32 temp_f22;
-    f32 temp_f22_2;
+    s32 pad;
     Struct80750948 *temp_s4;
     f32 spF0;
     s32 temp1;
@@ -468,10 +464,9 @@ Gfx *func_multiplayer_80024CA4(Gfx *dl, Actor *arg1) {
     s32 temp_v0_3;
     u32 temp_s6;
     u8 alpha;
-    Actor *temp_a3;
     s32 temp2;
     f32 temp;
-    s8 spCC;
+    s8 spCC[8];
     f32 temp4;
     f32 temp3;
     f32 spC0;
@@ -486,54 +481,54 @@ Gfx *func_multiplayer_80024CA4(Gfx *dl, Actor *arg1) {
     gDPPipeSync(dl++);
     gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
     for (i = 0; i < cc_number_of_players; i++) {
-        temp_a3 = character_change_array[i].playerPointer;
         temp_s4 = aaD->unk20[i];
-        if (temp_a3->control_state == 0x84) {
-            alpha = temp_a3->shadow_opacity;
-            temp_f20 = (temp_s4->unk6 + ((temp_s4->unkA - temp_s4->unk6) * 0.5));
+        if (character_change_array[i].playerPointer->control_state == 0x84) {
             temp_f22 = (temp_s4->unk4 + ((temp_s4->unk8 - temp_s4->unk4) * 0.5));
-            gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF - alpha);
+            temp_f20 = (temp_s4->unk6 + ((temp_s4->unkA - temp_s4->unk6) * 0.5));
+            alpha = character_change_array[i].playerPointer->shadow_opacity;
+            gDPSetPrimColor(dl++, 0, 0, 255, 255, 255, 255 - alpha);
             _sprintf(&spCC, "BAD LUCK");
             temp_f22 -= (getCenterOfString(1, &spCC) * 0.25);
-            dl = printStyledText(dl, 1, temp_f22 * 8.0f, (temp_f20 - (spF0 * 0.25)) * 8.0f, &spCC, 4U);
+            temp_f20 -= (spF0 * 0.25);
+            dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20 * 8.0f, &spCC, 4);
         } else {
-            alpha = 0xFF;
+            alpha = 255;
         }
-        if (alpha == 0) {
+        if (!alpha) {
             continue;
         }
-        gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, alpha);
+        gDPSetPrimColor(dl++, 0, 0, 255, 255, 255, alpha);
         if (aaD->unk70 == 0) {
-            temp_f22_2 = temp_s4->unk4 + 4.0f;
-            temp_f20 = (temp_s4->unkA - ((8.0f + spC0) * 0.5f)) * 8.0f;
+            temp_f22 = temp_s4->unk4 + 4.0f;
+            temp_f20 = (temp_s4->unkA - ((8.0f + spC0) * 0.5f));
+            temp_f20 *= 8.0f;
             temp_v0_3 = func_global_asm_806F8AD4(3, i);
             if (temp_v0_3) {
-                gDPSetPrimColor(dl++, 0, 0, 0x64, 0x1E, 0x00, alpha);
+                gDPSetPrimColor(dl++, 0, 0, 100, 30, 0, alpha);
                 _sprintf(&spCC, "%d", temp_v0_3);
             } else {
                 temp1 = func_global_asm_806F8AD4(2, i);
                 _sprintf(&spCC, "%d", temp1);
             }
-            dl = printStyledText(dl, 1, temp_f22_2 * 8.0f, temp_f20, &spCC, 4U);
+            dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20, &spCC, 4);
             if (temp_v0_3) {
-                gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, alpha);
+                gDPSetPrimColor(dl++, 0, 0, 255, 255, 255, alpha);
             }
             temp1 = func_global_asm_806F8AD4(4, i);
             _sprintf(&spCC, "%d", temp1);
             temp2 = getCenterOfString(1, &spCC);
-            dl = printStyledText(dl, 1, ((temp_s4->unk8 - ((temp2 + 8) * 0.5f)) * 8.0f), temp_f20, &spCC, 4U);
+            temp_f22 = temp_s4->unk8 - ((temp2 + 8) * 0.5f);
+            dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20, &spCC, 4);
         }
         _sprintf(&spCC, "%d", func_multiplayer_80024254(i));
         temp3 = getCenterOfString(1, &spCC) * 0.5f;
-        temp = temp_s4->unk6;
-        temp4 = temp_s4->unk8;
-        temp += (8.0 + ((8.0f - (spC0 * 0.5f)) * 0.5));
-        temp4 -= temp3 + 50.0f;
-        dl = printStyledText(dl, 1, temp4 * 8.0f, temp * 8.0f, &spCC, 4U);
+        temp_f22 = temp_s4->unk8 - (temp3 + 50.0f);
+        temp_f20 = temp_s4->unk6 + (8.0 + ((8.0f - (spC0 * 0.5f)) * 0.5));
+        temp_f20 *= 8.0f;
+        dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20, &spCC, 4);
     }
     return dl;
 }
-*/
 
 Gfx *func_multiplayer_800249D8(Gfx *, Actor *);
 Gfx *func_multiplayer_80024CA4(Gfx *, Actor *);
