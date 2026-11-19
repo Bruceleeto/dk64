@@ -472,9 +472,6 @@ void func_global_asm_8063E72C(Prop_ScriptData *arg0) {
     }
 }
 
-// Jumptable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_42630/func_global_asm_8063EA14.s")
-
 typedef u8 (*ScriptCheck)(Prop_ScriptData *, s16, s16, s16);
 typedef void (*ScriptExec)(Prop_ScriptData *, s16, s16, s16);
 
@@ -507,13 +504,12 @@ extern Actor *gPlayerPointer;
 
 #define STANDING_ON_PROP(actor, actor_type, target) (!(actor->object_properties_bitfield & 0x2000)) && (temp_v0_6->unk58 == actor_type) && (actor->locked_to_pad == 1) && (target == actor->unk10C)
 
-/*
 u8 func_global_asm_8063EA14(PropScriptInstruction *arg0, Prop_ScriptData *arg1, s16 arg2) {
     u8 sp77;
     s16 temp_v0_2;
     s16 temp_v1;
     s32 temp_t3;
-    s32 temp_t5;
+    CharacterProgress *pp;
     Actor *temp_v0_6;
     s32 obj_id;
     Actor *player;
@@ -522,11 +518,11 @@ u8 func_global_asm_8063EA14(PropScriptInstruction *arg0, Prop_ScriptData *arg1, 
     u8 sp53;
     PlayerAdditionalActorData *PaaD;
     s32 var_a0;
-    s32 temp;
+    u32 temp;
     u8 var_t1;
     u8 kong;
     u8 var_a0_u8;
-    
+
     if (arg0->instruction & 0x8000) {
         sp77 = TRUE;
     } else {
@@ -534,422 +530,420 @@ u8 func_global_asm_8063EA14(PropScriptInstruction *arg0, Prop_ScriptData *arg1, 
     }
     temp_v1 = arg0->instruction & 0x7FFF;
     switch (temp_v1) {
-    case 0x0:
-        var_t1 = TRUE;
-        break;
-    case 0x3D:
-        var_t1 = D_global_asm_807F6903;
-        break;
-    case 0x3C:
-        var_t1 = (character_change_array->chunk == arg0->args[0]);
-        break;
-    case 0x3A:
-        if ((1 << arg0->args[0]) & D_global_asm_807F693E) {
+        case 0x0:
             var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x39:
-        if (arg0->args[0] & gPlayerPointer->unk132) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x38:
-        var_t1 = current_character_index[0] < 5;
-        break;
-    case 0x37:
-        func_global_asm_80650D8C(arg2, arg0->args[0], &sp5A, &sp54, &sp53);
-        if (sp5A == arg0->args[1]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x32:
-        var_t1 = D_global_asm_8076AEF2 == arg0->args[0];
-        break;
-    case 0x30:
-        if (gPlayerPointer->unkD1 == arg0->args[0]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x35:
-        if (gPlayerPointer->unkD0 == arg0->args[0]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;    
-        }
-        break;
-    case 0x2E:
-        if (func_global_asm_80689B10(arg0->args[0], 0U, 0U) == arg0->args[1]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x2D:
-        var_t1 = isFlagSet(arg0->args[0], FLAG_TYPE_PERMANENT);
-        break;
-    case 0x36:
-        var_t1 = isFlagSet(arg0->args[0], FLAG_TYPE_TEMPORARY);
-        break;
-    case 0x3B:
-        var_t1 = isFlagSet(arg0->args[0], FLAG_TYPE_GLOBAL);
-        break;
-    case 0x2C:
-        if (func_global_asm_80689BAC(arg0->args[0])) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x28:
-        if (arg1->unk9A & 1) {
-            var_t1 = FALSE;
-        } else {
-            var_t1 = TRUE;
-        }
-        break;
-    case 0x26:
-        PaaD = character_change_array->playerPointer->PaaD;
-        if (PaaD->unk1F0 & (arg0->args[1] + (arg0->args[0] << 0x10))) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x27:
-        PaaD = character_change_array->playerPointer->PaaD;
-        if (PaaD->unk1F0 & (arg0->args[1] + (arg0->args[0] << 0x10))) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x25:
-        if (D_global_asm_807FD568->simian_slam >= arg0->args[0]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x34:
-        kong = func_global_asm_806C8D2C(arg0->args[0]);
-        if (D_global_asm_807FC950[cc_player_index].character_progress[kong].moves >= arg0->args[1]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x24:
-        temp_v0_6 = getSpawnerTiedActor(arg0->args[0], 0U);
-        if (temp_v0_6->control_state == arg0->args[1]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x23:
-        if (is_cutscene_active == 1) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x1D:
-        if (((arg0->args[0] == 0) && (arg1->unk48[arg0->args[2]] < arg0->args[1])) || ((arg0->args[0] == 1) && (arg0->args[1] < arg1->unk48[arg0->args[2]]))) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x1C:
-        temp_v0_2 = func_global_asm_80650A70(arg2, arg0->args[0]);
-        if (((arg0->args[1] == 0) && (temp_v0_2 <  arg0->args[2])) || ((arg0->args[1] == 1) && ( arg0->args[2] < temp_v0_2))) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x16:
-        temp_t3 = arg0->args[1] + (arg0->args[0] << 0x10);
-        if (global_properties_bitfield & temp_t3) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x15:
-        var_t1 = func_global_asm_80650D04(arg2, arg0->args[0]);
-        break;
-    case 0xC:
-    if ((D_global_asm_807F621C != D_global_asm_807F61FC) || (D_global_asm_807F6220 != D_global_asm_807F6200) || (D_global_asm_807F6224 != D_global_asm_807F6204) || (D_global_asm_807F6228 != D_global_asm_807F6208) || (D_global_asm_807F622C != D_global_asm_807F620C) || (D_global_asm_807F6230 != D_global_asm_807F6210) || (D_global_asm_807F6234 != D_global_asm_807F6214)) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x8:
-        var_t1 = arg1->unk51;
-        break;
-    case 0x9:
-        if (arg1->unk52 != 0) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x7:
-        var_t1 = func_global_asm_80642500(&arg1->unk14, arg0->args[0], arg0->args[1]);
-        break;
-    case 0x31:
-        obj_id = func_global_asm_80659470(D_global_asm_807F6240[arg0->args[0]]);
-        if (D_global_asm_807F6000[obj_id].unk7C->unk48[arg0->args[2]] == arg0->args[1]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x1:
-        if (arg1->unk48[arg0->args[1]] == arg0->args[0]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x5:
-        var_t1 = func_global_asm_806425FC(arg0->args[0], arg0->args[1]);
-        break;
-    case 0x4:
-        var_t1 = FALSE;
-        if (arg1->unk44[arg0->args[1]] == arg0->args[0]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x2:
-        var_t1 = FALSE;
-        for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
-            if (character_change_array[var_a0_u8].does_player_exist) {
-                player = character_change_array[var_a0_u8].playerPointer;
-                if ((player->locked_to_pad == 1) && (arg2 == player->unk10C)) {
-                    var_t1 = TRUE;
-                }
-            }
-        }
-        break;
-    case 0xD:
-        var_t1 = FALSE;
-        for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
-            if (character_change_array[var_a0_u8].does_player_exist) {
-                player = character_change_array[var_a0_u8].playerPointer;
-                if ((player->locked_to_pad == 1) && (arg2 == player->unk10C) && (player->unk10E == arg0->args[0])) {
-                    var_t1 = TRUE;
-                }
-            }
-        }
-        break;
-    case 0x11:
-        temp = FALSE;
-        for (var_a0 = 0; var_a0 < D_global_asm_807FBB34 && !temp; var_a0++) {
-            temp_v0_6 = D_global_asm_807FB930[var_a0].unk0;
-            if (STANDING_ON_PROP(temp_v0_6, arg0->args[0], arg2)) {
-                temp = TRUE;
-            }
-
-        }
-        if (temp) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x12:
-        temp = FALSE;
-        for (var_a0 = 0; var_a0 < D_global_asm_807FBB34; var_a0++) {
-            temp_v0_6 = &D_global_asm_807FB930[var_a0].unk0;
-            if (STANDING_ON_PROP(temp_v0_6, arg0->args[0], arg2)) {
-                if (temp_v0_6->unk10E == arg0->args[1]) {
-                    temp = TRUE;
-                }
-            }
-        }
-        if (temp) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x14:
-        temp = 0;
-        for (var_a0 = 0; var_a0 < D_global_asm_807FBB34; var_a0++) {
-            temp_v0_6 = D_global_asm_807FB930[var_a0].unk0;
-            if (!(temp_v0_6->object_properties_bitfield & 0x2000)) {
-                if (temp_v0_6->unk58 == arg0->args[0]) {
-                    if (arg2 == temp_v0_6->unk10C) {
-                        if (temp_v0_6->unk10E == arg0->args[1]) {
-                            temp++;
-                        }
-                    }
-                }
-            }
-        }
-        if (temp == arg0->args[2]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0xB:
-        var_t1 = FALSE;
-        for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
-            if (character_change_array[var_a0_u8].does_player_exist != 0) {
-                player = character_change_array[var_a0_u8].playerPointer;
-                if ((player->locked_to_pad == 3) && (player->unk12F == arg0->args[0]) && (arg2 == player->unk10C)) {
-                    var_t1 = TRUE;
-                }
-            }
-        }
-        break;
-    case 0xA:
-        var_t1 = FALSE;
-        for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
-            if (character_change_array[var_a0_u8].does_player_exist != 0) {
-                player = character_change_array[var_a0_u8].playerPointer;
-                if ((player->locked_to_pad == 2) && (arg2 == player->unk10C)) {
-                    var_t1 = TRUE;
-                } else {
-                    var_t1 = FALSE;
-                }
-            }
-        }
-        break;
-    case 0xE:
-        var_t1 = func_global_asm_80641F70(arg0->args[0]);
-        break;
-    case 0x13:
-        var_t1 = func_global_asm_80642204(arg0->args[0]);
-        break;
-    case 0x20:
-        var_t1 = func_global_asm_806422D8(arg0->args[0]);
-        break;
-    case 0x29:
-        var_t1 = func_global_asm_806423A8(arg0->args[0], arg0->args[1],  arg0->args[2]);
-        break;
-    case 0x6:
-        var_t1 = D_global_asm_80748048[arg0->args[0]](arg1, arg2, arg0->args[1],  arg0->args[2]);
-        break;
-    case 0xF:
-        var_t1 = func_global_asm_80723C98(arg1->unk38);
-        break;
-    case 0x10:
-        if ((arg1->unk5C != 0) && ((arg0->args[1] == -1) || (arg1->unk5C == arg0->args[1])) && (func_global_asm_8067ACC0(arg1->unk5E) & arg0->args[0]) && (func_global_asm_806419F8() != 0)) {
-            func_global_asm_80641724(D_global_asm_807F6000[func_global_asm_80659470((s32) arg2)].object_type);
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x18:
-        if ((arg1->unk5C != 0) && ((arg0->args[1] == -1) || (arg1->unk5C == arg0->args[1])) && (arg1->unk5E == arg0->args[0]) && (func_global_asm_806419F8() != 0)) {
-            func_global_asm_80641724(D_global_asm_807F6000[func_global_asm_80659470((s32) arg2)].object_type);
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x17:
-        var_t1 = FALSE;
-        for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
-            if (character_change_array[var_a0_u8].does_player_exist != 0) {
-                player = character_change_array[var_a0_u8].playerPointer;
-                if (player->control_state == arg0->args[0]) {
-                    if (arg0->args[1]) {
-                        if (arg0->args[1] == player->control_state_progress) {
-                            var_t1 = TRUE;
-                        }
-                    } else {
-                        var_t1 = TRUE;
-                    }
-                }
-            }
-        }
-        break;
-    case 0x21:
-        var_t1 = FALSE;
-        for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
-            if (character_change_array[var_a0_u8].does_player_exist != 0) {
-                if (character_change_array[var_a0_u8].playerPointer->control_state_progress == arg0->args[0]) {
-                    var_t1 = TRUE;
-                }
-            }
-        }
-        break;
-    case 0x19:
-        if (gPlayerPointer->unk58 == arg0->args[0]) {
-            var_t1 = TRUE;
-        } else {
-            var_t1 = FALSE;
-        }
-        break;
-    case 0x1A:
-        var_t1 = character_change_array->unk2C0 == arg0->args[0];
-        break;
-    case 0x1B:
-        var_t1 = character_change_array->unk2C1;
-        break;
-    case 0x1E:
-        var_t1 = func_global_asm_80726D7C(arg0->args[0]);
-        break;
-    case 0x2F:
-        var_t1 = func_global_asm_80726DC0(arg0->args[0]);
-        break;
-    case 0x1F:
-        var_t1 = FALSE;
-        break;
-    case 0x22:
-        var_t1 = func_global_asm_806F70A8(arg0->args[0]);
-        break;
-    case 0x2A:
-        if (D_global_asm_807F61F0.unk8 != 0) {
-            if (D_global_asm_807F61F0.unk0->control_state == 5) {
+            break;
+        case 0x3D:
+            var_t1 = D_global_asm_807F6903;
+            break;
+        case 0x3C:
+            var_t1 = (character_change_array->chunk == arg0->args[0]);
+            break;
+        case 0x3A:
+            if ((1 << arg0->args[0]) & D_global_asm_807F693E) {
                 var_t1 = TRUE;
             } else {
                 var_t1 = FALSE;
             }
-        } else {
-            var_t1 = TRUE;
-        }
-        break;
-    case 0x2B:
-        var_t1 = D_global_asm_807F61F0.unk8;
-        break;
-    case 0x33:
-        temp_v1 = func_global_asm_80614A54(gPlayerPointer);
-        var_t1 = FALSE;
-        if ((arg0->args[0] == 0) && (arg0->args[1] < temp_v1)) {
-            var_t1 = TRUE;
-        }
-        if ((arg0->args[0] == 1) && (temp_v1 < arg0->args[1])) {
-            var_t1 = TRUE;
-        }
-        break;
-    default:
-        var_t1 = FALSE;
-        break;
+            break;
+        case 0x39:
+            if (arg0->args[0] & gPlayerPointer->unk132) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x38:
+            var_t1 = current_character_index[0] < 5;
+            break;
+        case 0x37:
+            func_global_asm_80650D8C(arg2, arg0->args[0], &sp5A, &sp54, &sp53);
+            if (sp5A == arg0->args[1]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x32:
+            var_t1 = D_global_asm_8076AEF2 == arg0->args[0];
+            break;
+        case 0x30:
+            if (gPlayerPointer->unkD1 == arg0->args[0]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x35:
+            if (gPlayerPointer->unkD0 == arg0->args[0]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x2E:
+            if (func_global_asm_80689B10(arg0->args[0], 0U, 0U) == arg0->args[1]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x2D:
+            var_t1 = isFlagSet(arg0->args[0], FLAG_TYPE_PERMANENT);
+            break;
+        case 0x36:
+            var_t1 = isFlagSet(arg0->args[0], FLAG_TYPE_TEMPORARY);
+            break;
+        case 0x3B:
+            var_t1 = isFlagSet(arg0->args[0], FLAG_TYPE_GLOBAL);
+            break;
+        case 0x2C:
+            if (func_global_asm_80689BAC(arg0->args[0])) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x28:
+            if (arg1->unk9A & 1) {
+                var_t1 = FALSE;
+            } else {
+                var_t1 = TRUE;
+            }
+            break;
+        case 0x26:
+            PaaD = character_change_array->playerPointer->PaaD;
+            if (PaaD->unk1F0 & ((arg0->args[0] << 0x10) + arg0->args[1])) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x27:
+            PaaD = character_change_array->playerPointer->PaaD;
+            if (PaaD->unk1F8 & ((arg0->args[0] << 0x10) + arg0->args[1])) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x25:
+            if (D_global_asm_807FD568->simian_slam >= arg0->args[0]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x34:
+            kong = func_global_asm_806C8D2C(arg0->args[0]);
+            pp = &D_global_asm_807FC950[cc_player_index].character_progress[kong];
+            if (pp->moves >= arg0->args[1]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x24:
+            temp_v0_6 = getSpawnerTiedActor(arg0->args[0], 0U);
+            if (temp_v0_6->control_state == arg0->args[1]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x23:
+            if (is_cutscene_active == 1) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x1D:
+            if (((arg0->args[0] == 0) && (arg1->unk48[arg0->args[2]] < arg0->args[1])) || ((arg0->args[0] == 1) && (arg0->args[1] < arg1->unk48[arg0->args[2]]))) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x1C:
+            temp_v0_2 = func_global_asm_80650A70(arg2, arg0->args[0]);
+            if (((arg0->args[1] == 0) && (temp_v0_2 < arg0->args[2])) || ((arg0->args[1] == 1) && (arg0->args[2] < temp_v0_2))) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x16:
+            temp_t3 = (arg0->args[0] << 0x10) + arg0->args[1];
+            if ((global_properties_bitfield | 0) & temp_t3) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x15:
+            var_t1 = func_global_asm_80650D04(arg2, arg0->args[0]);
+            break;
+        case 0xC:
+            if (((((((D_global_asm_807F61FC != D_global_asm_807F621C) || (D_global_asm_807F6200 != D_global_asm_807F6220)) || (D_global_asm_807F6204 != D_global_asm_807F6224)) || (D_global_asm_807F6208 != D_global_asm_807F6228)) || (D_global_asm_807F620C != D_global_asm_807F622C)) || (D_global_asm_807F6210 != D_global_asm_807F6230)) || (D_global_asm_807F6214 != D_global_asm_807F6234)) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x8:
+            var_t1 = arg1->unk51;
+            break;
+        case 0x9:
+            if (arg1->unk52 != 0) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x7:
+            var_t1 = func_global_asm_80642500(&arg1->unk14, arg0->args[0], arg0->args[1]);
+            break;
+        case 0x31:
+            obj_id = func_global_asm_80659470(D_global_asm_807F6240[arg0->args[0]]);
+            if (D_global_asm_807F6000[obj_id].unk7C->unk48[arg0->args[2]] == arg0->args[1]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x1:
+            if (arg1->unk48[arg0->args[1]] == arg0->args[0]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x5:
+            var_t1 = func_global_asm_806425FC(arg0->args[0], arg0->args[1]);
+            break;
+        case 0x4:
+            var_t1 = FALSE;
+            if (arg1->unk44[arg0->args[1]] == arg0->args[0]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x2:
+            var_t1 = FALSE;
+            for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
+                if (character_change_array[var_a0_u8].does_player_exist) {
+                    player = character_change_array[var_a0_u8].playerPointer;
+                    if ((player->locked_to_pad == 1) && (arg2 == player->unk10C)) {
+                        var_t1 = TRUE;
+                    }
+                }
+            }
+            break;
+        case 0xD:
+            var_t1 = FALSE;
+            for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
+                if (character_change_array[var_a0_u8].does_player_exist) {
+                    player = character_change_array[var_a0_u8].playerPointer;
+                    if (((player->locked_to_pad == 1) && (arg2 == player->unk10C)) && (player->unk10E == arg0->args[0])) {
+                        var_t1 = TRUE;
+                    }
+                }
+            }
+            break;
+        case 0x11:
+            temp = FALSE;
+            for (var_a0 = 0; (var_a0 < D_global_asm_807FBB34) && (!temp); var_a0++) {
+                temp_v0_6 = D_global_asm_807FB930[var_a0].unk0;
+                if (STANDING_ON_PROP(temp_v0_6, arg0->args[0], arg2)) {
+                    temp = TRUE;
+                }
+            }
+            if (temp) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x12:
+            temp = FALSE;
+            for (var_a0 = 0; (var_a0 < D_global_asm_807FBB34) && (!temp); var_a0++) {
+                temp_v0_6 = D_global_asm_807FB930[var_a0].unk0;
+                if (STANDING_ON_PROP(temp_v0_6, arg0->args[0], arg2)) {
+                    if (temp_v0_6->unk10E == arg0->args[1]) {
+                        temp = TRUE;
+                    }
+                }
+            }
+            if (temp) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x14:
+            temp = 0;
+            for (var_a0 = 0; var_a0 < D_global_asm_807FBB34; var_a0++) {
+                temp_v0_6 = D_global_asm_807FB930[var_a0].unk0;
+                if (!(temp_v0_6->object_properties_bitfield & 0x2000)) {
+                    if (temp_v0_6->unk58 == arg0->args[0]) {
+                        if (arg2 == temp_v0_6->unk10C) {
+                            if (temp_v0_6->unk10E == arg0->args[1]) {
+                                temp++;
+                            }
+                        }
+                    }
+                }
+            }
+            if (temp == arg0->args[2]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0xB:
+            var_t1 = FALSE;
+            for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
+                if (character_change_array[var_a0_u8].does_player_exist != 0) {
+                    player = character_change_array[var_a0_u8].playerPointer;
+                    if (((player->locked_to_pad == 3) && (player->unk12F == arg0->args[0])) && (arg2 == player->unk10C)) {
+                        var_t1 = TRUE;
+                    }
+                }
+            }
+            break;
+        case 0xA:
+            var_t1 = FALSE;
+            for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
+                if (character_change_array[var_a0_u8].does_player_exist != 0) {
+                    player = character_change_array[var_a0_u8].playerPointer;
+                    if ((player->locked_to_pad == 2) && (arg2 == player->unk10C)) {
+                        var_t1 = TRUE;
+                    } else {
+                        var_t1 = FALSE;
+                    }
+                }
+            }
+            break;
+        case 0xE:
+            var_t1 = func_global_asm_80641F70(arg0->args[0]);
+            break;
+        case 0x13:
+            var_t1 = func_global_asm_80642204(arg0->args[0]);
+            break;
+        case 0x20:
+            var_t1 = func_global_asm_806422D8(arg0->args[0]);
+            break;
+        case 0x29:
+            var_t1 = func_global_asm_806423A8(arg0->args[0], arg0->args[1], arg0->args[2]);
+            break;
+        case 0x6:
+            var_t1 = D_global_asm_80748048[arg0->args[0]](arg1, arg2, arg0->args[1], arg0->args[2]);
+            break;
+        case 0xF:
+            var_t1 = func_global_asm_80723C98(arg1->unk38);
+            break;
+        case 0x10:
+            if ((((arg1->unk5C != 0) && ((arg0->args[1] == -1) || (arg1->unk5C == arg0->args[1]))) && (arg0->args[0] & func_global_asm_8067ACC0(arg1->unk5E))) && (func_global_asm_806419F8() != 0)) {
+                func_global_asm_80641724(D_global_asm_807F6000[func_global_asm_80659470((s32) arg2)].object_type);
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x18:
+            if ((((arg1->unk5C != 0) && ((arg0->args[1] == -1) || (arg1->unk5C == arg0->args[1]))) && (arg1->unk5E == arg0->args[0])) && (func_global_asm_806419F8() != 0)) {
+                func_global_asm_80641724(D_global_asm_807F6000[func_global_asm_80659470((s32) arg2)].object_type);
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x17:
+            var_t1 = FALSE;
+            for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
+                if (character_change_array[var_a0_u8].does_player_exist != 0) {
+                    if (character_change_array[var_a0_u8].playerPointer->control_state == arg0->args[0]) {
+                        if (arg0->args[1]) {
+                            if (arg0->args[1] == character_change_array[var_a0_u8].playerPointer->control_state_progress) {
+                                var_t1 = TRUE;
+                            }
+                        } else {
+                            var_t1 = TRUE;
+                        }
+                    }
+                }
+            }
+            break;
+        case 0x21:
+            var_t1 = FALSE;
+            for (var_a0_u8 = 0; var_a0_u8 < cc_number_of_players; var_a0_u8++) {
+                if (character_change_array[var_a0_u8].does_player_exist != 0) {
+                    if (character_change_array[var_a0_u8].playerPointer->control_state_progress == arg0->args[0]) {
+                        var_t1 = TRUE;
+                    }
+                }
+            }
+            break;
+        case 0x19:
+            if (gPlayerPointer->unk58 == arg0->args[0]) {
+                var_t1 = TRUE;
+            } else {
+                var_t1 = FALSE;
+            }
+            break;
+        case 0x1A:
+            var_t1 = character_change_array->unk2C0 == arg0->args[0];
+            break;
+        case 0x1B:
+            var_t1 = character_change_array->unk2C1;
+            break;
+        case 0x1E:
+            var_t1 = func_global_asm_80726D7C(arg0->args[0]);
+            break;
+        case 0x2F:
+            var_t1 = func_global_asm_80726DC0(arg0->args[0]);
+            break;
+        case 0x1F:
+            var_t1 = FALSE;
+            break;
+        case 0x22:
+            var_t1 = func_global_asm_806F70A8(arg0->args[0]);
+            break;
+        case 0x2A:
+            if (D_global_asm_807F61F0.unk8 != 0) {
+                if (D_global_asm_807F61F0.unk0->control_state == 5) {
+                    var_t1 = TRUE;
+                } else {
+                    var_t1 = FALSE;
+                }
+            } else {
+                var_t1 = TRUE;
+            }
+            break;
+        case 0x2B:
+            var_t1 = D_global_asm_807F61F0.unk8;
+            break;
+        case 0x33:
+            temp_v1 = func_global_asm_80614A54(gPlayerPointer);
+            var_t1 = FALSE;
+            if ((arg0->args[0] == 0) && (arg0->args[1] < temp_v1)) {
+                var_t1 = TRUE;
+            }
+            if ((arg0->args[0] == 1) && (temp_v1 < arg0->args[1])) {
+                var_t1 = TRUE;
+            }
+            break;
+        default:
+            var_t1 = FALSE;
+            break;
     }
     if (sp77) {
         var_t1 = 1 - var_t1;
     }
     return var_t1;
 }
-*/
 
 // Jumptable, doable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_42630/func_global_asm_8063FA48.s")
