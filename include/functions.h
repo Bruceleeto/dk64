@@ -1356,7 +1356,7 @@ f32 func_global_asm_8065D0FC(f32 arg0);
 void func_global_asm_8065D170(void);
 void func_global_asm_8065D1AC(void);
 void func_global_asm_8065D244(u16 arg0);
-void func_global_asm_8065D254(Actor *actor, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, f32 arg10);
+void func_global_asm_8065D254(Actor *actor, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, u8 arg6, s16 arg7, u8 arg8, s16 arg9, f32 arg10);
 // TODO: func_global_asm_8065D964 has no documented signature but has been matched
 // TODO: func_global_asm_8065D994 has no documented signature
 void func_global_asm_8065E040(s32 arg0);
