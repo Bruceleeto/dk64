@@ -225,7 +225,19 @@ typedef struct {
     f32 unk8;
     f32 unkC;
     f32 unk10;
-    u8 unk14[0x46 - 0x14];
+    s32 unk14;
+    s32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    f32 unk28;
+    s32 unk2C;
+    s32 unk30;
+    f32 unk34;
+    f32 unk38;
+    f32 unk3C;
+    f32 unk40;
+    s16 unk44;
     s16 unk46; // Used
     s16 unk48;
     s16 unk4A;
@@ -242,6 +254,7 @@ typedef struct {
     u8 unk66;
     u8 unk67;
     u8 unk68;
+    u8 unk69[0x6C - 0x69];
 } GlobalASMStruct58_unk0;
 
 struct global_asm_struct_58 {
@@ -269,7 +282,7 @@ struct global_asm_struct_58 {
     s8 unk4A; // used
     s8 unk4B; // used
     u8 unk4C; // used
-    s8 unk4D;
+    u8 unk4D;
     s16 unk4E;
     GlobalASMStruct58 *next; // used
 };
