@@ -11,9 +11,9 @@ extern f32 D_global_asm_807F93E4;
 extern f32 D_global_asm_807F93E8;
 
 typedef struct global_asm_struct_18 {
-    void* unk0; // Texture pointer usually
-    void* unk4;
-    void* unk8;
+    void (*unk0)(u8);
+    Gfx *(*unk4)(Gfx *, GlobalASMStruct58 *, u8);
+    void (*unk8)(GlobalASMStruct58 *);
     void* unkC[2];
     u8 unk14[4];
 } GlobalASMStruct18;
@@ -22,7 +22,77 @@ typedef struct global_asm_struct_18 {
 // The offsets overlap in weird ways
 extern GlobalASMStruct18 D_global_asm_80748A90[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_8065F1C0.s")
+typedef struct UnkMapGeom {
+    s32 unk0;
+    GlobalASMStruct58_unk0 unk4;
+} UnkMapGeom;
+
+void func_global_asm_8065F1C0(MapGeometryHeader* arg0) {
+    GlobalASMStruct58** var_fp;
+    GlobalASMStruct58* temp_v0_2;
+    GlobalASMStruct58_unk0* var_v1;
+    s32 pad[2];
+    s32 temp_s1;
+    s32 temp_s3;
+    s32 temp_s4;
+    u8 temp_v0;
+    u8 temp_a0;
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        D_global_asm_80748A90[i].unk14[0] = 0;
+    }
+
+    D_global_asm_807F93C0 = 0;
+    var_fp = &D_global_asm_807F93C0;
+    temp_v0 = ((UnkMapGeom*)(arg0->unk4C + ((u8*)arg0)))->unk0;
+    D_global_asm_807F93C4 = 0;
+    if (temp_v0) {
+        if (1) {}
+        var_v1 = &((UnkMapGeom*)((arg0->unk4C + (u8*)arg0)))->unk4;
+        for (i = 0; i < temp_v0; i++) {
+            temp_v0_2 = malloc(sizeof(GlobalASMStruct58));
+            *var_fp = temp_v0_2;
+            temp_v0_2->unk0 = &var_v1[i];
+            temp_v0_2->unk2C = var_v1[i].unk44;
+            temp_v0_2->unk4 = 0.0f;
+            temp_v0_2->unkC = 0.0f;
+            temp_v0_2->unk8 = 0.0f;
+            temp_v0_2->unk30 = 0;
+            temp_v0_2->unk34 = 0.0f;
+            temp_v0_2->unk38 = 0.0f;
+            temp_v0_2->unk3C = 0.0f;
+            temp_v0_2->unk4A = 0;
+            temp_v0_2->unk4B = 0;
+            temp_v0_2->unk10 = var_v1[i].unkC;
+            temp_v0_2->unk14 = var_v1[i].unk10;
+            temp_v0_2->unk18 = 0.0f;
+            temp_v0_2->unk4D = 0;
+            var_fp = &temp_v0_2->next;
+            if (((current_map == MAP_FUNGI_DOGADON) || (current_map == MAP_AZTEC_DOGADON)) && (i == 0)) {
+                temp_v0_2->unk4D = 1;
+            }
+            temp_s3 = ((var_v1[i].unk4A - var_v1[i].unk46) / var_v1[i].unk44) + 1;
+            temp_s4 = ((var_v1[i].unk4C - var_v1[i].unk48) / var_v1[i].unk44) + 1;
+            temp_v0_2->unk48 = (temp_s3 + 1) * (temp_s4 + 1);
+            temp_v0_2->unk1C[0] = malloc(temp_v0_2->unk48 * 0x10);
+            func_global_asm_80660D38(temp_v0_2->unk1C[0], temp_v0_2);
+            func_global_asm_80660520(temp_v0_2->unk1C[0], temp_v0_2);
+            temp_v0_2->unk1C[1] = malloc(temp_v0_2->unk48 * 0x10);
+            func_global_asm_80660D38(temp_v0_2->unk1C[1], temp_v0_2);
+            func_global_asm_80660520(temp_v0_2->unk1C[1], temp_v0_2);
+            temp_s1 = ((temp_s3 * temp_s4) + ((((temp_s3 / 16) + 1) * temp_s4) * 2)) + 0xC8;
+            temp_v0_2->unk24[0] = malloc(temp_s1 * sizeof(Gfx));
+            temp_v0_2->unk24[1] = malloc(temp_s1 * sizeof(Gfx));
+            temp_a0 = var_v1[i].unk66;
+            if (D_global_asm_80748A90[temp_a0].unk14[0] == 0) {
+                D_global_asm_80748A90[temp_a0].unk0(temp_a0);
+                D_global_asm_80748A90[temp_a0].unk14[0] = 1;
+            }
+            temp_v0_2->next = 0;
+        }
+    }
+}
 
 void func_global_asm_8065F49C(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     GlobalASMStruct58 *phi_v0 = D_global_asm_807F93C0;
