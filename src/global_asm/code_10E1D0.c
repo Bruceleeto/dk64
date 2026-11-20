@@ -1,5 +1,88 @@
 #include "common.h"
 
+typedef struct {
+    s32 offset;
+    s32 width;
+    s32 height;
+} TexEntry;
+
+TexEntry D_global_asm_80754F80[] = {
+    { 0x00, 4, 4 },
+    { 0x10, 4, 4 },
+    { 0x20, 4, 4 },
+    { 0x30, 4, 4 },
+    { 0x40, 4, 4 },
+};
+Gfx D_global_asm_80754FC0 = gsSPEndDisplayList();
+u16 D_global_asm_80754FC8[] = {
+    0x0001, 0x0001,
+    0x0001, 0x0001,
+    0x0001, 0x0001,
+    0x0001, 0x0001,
+    0x0001, 0x0001,
+    0x0001, 0x0001,
+    0x0001, 0x0001,
+    0x0001, 0x0001,
+    0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF,
+    0x0843, 0x0843,
+    0x0843, 0x0843,
+    0x0843, 0x0843,
+    0x0843, 0x0843,
+    0x0843, 0x0843,
+    0x0843, 0x0843,
+    0x0843, 0x0843,
+    0x0843, 0x0843,
+    0x7BDF, 0x7BDF,
+    0x7BDF, 0x7BDF,
+    0x7BDF, 0x7BDF,
+    0x7BDF, 0x7BDF,
+    0x7BDF, 0x7BDF,
+    0x7BDF, 0x7BDF,
+    0x7BDF, 0x7BDF,
+    0x7BDF, 0x7BDF,
+    0xC631, 0xC631,
+    0xC631, 0xC631,
+    0xC631, 0xC631,
+    0xC631, 0xC631,
+    0xC631, 0xC631,
+    0xC631, 0xC631,
+    0xC631, 0xC631,
+    0xC631, 0xC631,
+};
+s32 D_global_asm_80755068 = 0;
+s32 D_global_asm_8075506C = 0;
+u8 D_global_asm_80755070 = 0;
+u16 D_global_asm_80755074[] = {
+    0xFFFF, 0xFFFE,
+    0xFFFF, 0xFFFF,
+    0xFFFE, 0xFFFF,
+    0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFE,
+    0xFFFE, 0xFFFE,
+    0xFFFF, 0xFFFE,
+    0xFFFF, 0xFFFF,
+    0xFFFE, 0xFFFF,
+    0xFFFE, 0xFFFE,
+    0xFFFE, 0xFFFF,
+    0xFFFF, 0xFFFF,
+}; // 8070b05c
+s32 D_global_asm_807550A4 = 1; // static?
+
+typedef struct Struct807550A8 {
+    s32 unk0[4];
+} Struct807550A8;
+Struct807550A8 D_global_asm_807550A8 = {
+    1, 2, 3, 0
+};
+
+
 extern u8 D_global_asm_807444F4;
 extern f32 D_global_asm_807FD9C4;
 extern u8 D_global_asm_807FD9BC;
@@ -30,12 +113,6 @@ void func_global_asm_807094D0(u8 arg0) { // init zipper
     }
     func_global_asm_80737638(D_global_asm_8076D1F8, 0x1BC, 0x7FFF, 0x3F, 1.0f, 0, &D_global_asm_807FD9C8);
 }
-
-typedef struct {
-    s32 offset;
-    s32 width;
-    s32 height;
-} TexEntry;
 
 extern TexEntry *D_global_asm_807FD9B4;
 extern s16 D_global_asm_80744490;
@@ -157,9 +234,6 @@ s32 func_global_asm_80709ACC(Struct807FD9A8 *arg0) {
 }
 
 s16 func_global_asm_8070C200(f32);                  /* extern */
-
-extern TexEntry D_global_asm_80754F80[];
-extern u16 D_global_asm_80754FC8[];
 
 typedef struct Struct80709BC4 {
     s32 unk0;
@@ -390,8 +464,6 @@ void func_global_asm_8070AC74(Mtx *arg0, Gfx **dlp) {
 
 extern s32 D_global_asm_80744470[];
 extern s16 D_global_asm_80744494;
-extern s32 D_global_asm_80755068;
-extern s32 D_global_asm_8075506C;
 extern void *D_global_asm_807FD9A4;
 
 extern void *D_global_asm_807FD9AC;
@@ -461,8 +533,6 @@ void func_global_asm_8070B05C(u16 *arg0) {
     }
 }
 */
-
-extern u8 D_global_asm_80755070; // intro_story_is_playing
 
 void setIntroStoryPlaying(u8 arg0) {
     D_global_asm_80755070 = arg0;
@@ -547,7 +617,6 @@ typedef struct {
 extern void func_global_asm_8070A220(Struct807FD9A8*, void*, s32);     /* extern */
 extern void func_global_asm_8070B324(f32, s32, void*);            /* extern */
 extern void func_global_asm_80737924(s32);            /* extern */
-extern UnkStruct4 D_global_asm_807550A8;
 extern s32 D_global_asm_807FD9A0;
 extern UnkStruct* D_global_asm_807FD9C0;
 
@@ -561,7 +630,7 @@ u8 func_global_asm_8070B7EC(Gfx **arg0, s32 arg1, s32 arg2) {
     s8 spDF;
     s32 var_a1;
     s32 spD4;
-    UnkStruct4 spC4;
+    Struct807550A8 spC4;
 
     spEC = *arg0;
     spDF = D_global_asm_807444F8 == 1 ? 3 : -4;

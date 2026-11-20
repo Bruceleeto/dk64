@@ -461,6 +461,7 @@ segments:
       - [0x2158BA0, data, data_158BA0]
       - [0x2158F80, data, data_158F80]
       - [0x2158F90, data, data_158F90]
+      - [0x2159C80, .data, code_10E1D0]
       - [0x2159DC0, data, data_159DC0]
       - [0x2159DE0, .data, done/code_114270]
       - [0x2159FE0, .data, done/code_117880]
