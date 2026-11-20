@@ -208,10 +208,50 @@ void func_global_asm_80723CCC(s32 arg0, s32 arg1, f32 arg2, f32 *arg3, f32 *arg4
     *arg5 = func_global_asm_80627A00(arg2, path->unk0[temp[0]].z, path->unk0[temp[1]].z, path->unk0[temp[2]].z, path->unk0[temp[3]].z);
 }
 
-// rodata
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_127B00/func_global_asm_80723F88.s")
-
 f32 func_global_asm_80724308(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, f32 arg5);
+
+void func_global_asm_80723F88(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 *arg4, f32 *arg5) {
+    f64 new_var;
+    PathUnk **temp_s1;
+    s32 sp68;
+    f32 temp_f0;
+    f32 temp_f0_2;
+    f32 var_f24;
+    f32 var_f26;
+    f64 temp_f20;
+    s32 temp_s1_2;
+    s32 temp_v0;
+    s32 var_s0;
+    s32 var_s0_2;
+
+    var_f26 = 999999.0f;
+    var_f24 = 0.0f;
+    func_global_asm_80627B58(0.5f);
+    for (var_s0 = 0; var_s0 < D_global_asm_807FDB90[arg0]->unk4; var_s0++) {
+        temp_f0 = func_global_asm_80724308(arg0, arg1, arg2, arg3, var_s0, 0.0f);
+        if (temp_f0 < var_f26) {
+            sp68 = var_s0;
+            *arg4 = var_s0;
+            *arg5 = 0.0f;
+            var_f26 = temp_f0;
+        }
+    }
+
+    var_s0_2 = MAX(0, sp68 - 1);
+    while (var_s0_2 <= (sp68 + 1)) {
+        temp_f0_2 = func_global_asm_80724308(arg0, arg1, arg2, arg3, var_s0_2, var_f24);
+        if (temp_f0_2 < var_f26) {
+            *arg4 = var_s0_2;
+            *arg5 = var_f24;
+            var_f26 = temp_f0_2;
+        }
+        var_f24 += 0.005;
+        if (var_f24 >= 1.0) {
+            var_s0_2++;
+            var_f24 -= 1.0;
+        }
+    }
+}
 
 void func_global_asm_80724154(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 *arg4, f32 *arg5) {
     f32 test;
