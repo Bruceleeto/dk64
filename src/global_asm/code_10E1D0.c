@@ -59,20 +59,6 @@ u16 D_global_asm_80754FC8[] = {
 s32 D_global_asm_80755068 = 0;
 s32 D_global_asm_8075506C = 0;
 u8 D_global_asm_80755070 = 0;
-u16 D_global_asm_80755074[] = {
-    0xFFFF, 0xFFFE,
-    0xFFFF, 0xFFFF,
-    0xFFFE, 0xFFFF,
-    0xFFFF, 0xFFFF,
-    0xFFFF, 0xFFFE,
-    0xFFFE, 0xFFFE,
-    0xFFFF, 0xFFFE,
-    0xFFFF, 0xFFFF,
-    0xFFFE, 0xFFFF,
-    0xFFFE, 0xFFFE,
-    0xFFFE, 0xFFFF,
-    0xFFFF, 0xFFFF,
-}; // 8070b05c
 
 
 extern u8 D_global_asm_807444F4;
@@ -482,9 +468,6 @@ void func_global_asm_8070AF24(void) {
     func_global_asm_807095E4(D_global_asm_807FD9A8->unk24, D_global_asm_807FD9A8->unk28);
 }
 
-// Matches, but addr difference
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_10E1D0/func_global_asm_8070B05C.s")
-
 typedef struct Struct80755074 {
     u16 unk0[0x18];
 } Struct80755074;
@@ -492,9 +475,21 @@ typedef struct Struct80755074 {
 extern s32 D_global_asm_80755068;
 void func_global_asm_8070B05C(u16 *arg0);
 
-/*
 void func_global_asm_8070B05C(u16 *arg0) {
-    u16 sp20[4 * 6] = { 0 };
+    u16 sp20[4 * 6] = { 
+        0xFFFF, 0xFFFE,
+        0xFFFF, 0xFFFF,
+        0xFFFE, 0xFFFF,
+        0xFFFF, 0xFFFF,
+        0xFFFF, 0xFFFE,
+        0xFFFE, 0xFFFE,
+        0xFFFF, 0xFFFE,
+        0xFFFF, 0xFFFF,
+        0xFFFE, 0xFFFF,
+        0xFFFE, 0xFFFE,
+        0xFFFE, 0xFFFF,
+        0xFFFF, 0xFFFF, 
+    };
     s32 temp_lo;
     s32 i;
     u16* var_v0;
@@ -524,7 +519,6 @@ void func_global_asm_8070B05C(u16 *arg0) {
         var_v0 += 320;
     }
 }
-*/
 
 void setIntroStoryPlaying(u8 arg0) {
     D_global_asm_80755070 = arg0;
