@@ -1661,7 +1661,7 @@ us,asm,handleInputsForControlState,2144,no
 us,asm,func_global_asm_806D7098,216,yes
 us,asm,func_global_asm_80642500,252,yes
 us,asm,func_global_asm_8062B478,440,yes
-us,asm,func_global_asm_8070B05C,684,no
+us,asm,func_global_asm_8070B05C,684,yes
 us,asm,func_global_asm_8065E124,20,yes
 us,asm,func_global_asm_8071EEE0,252,yes
 us,asm,func_global_asm_8064CB3C,324,yes
