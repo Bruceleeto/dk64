@@ -2897,7 +2897,7 @@ us,asm,func_global_asm_80675D70,96,yes
 us,asm,func_global_asm_806D1278,84,yes
 us,asm,func_global_asm_8069AFF0,32,yes
 us,asm,func_global_asm_807381D8,88,yes
-us,asm,func_global_asm_80632084,828,no
+us,asm,func_global_asm_80632084,828,yes
 us,asm,func_global_asm_80704B20,4084,yes
 us,asm,alLink,52,yes
 us,asm,func_global_asm_80674080,208,yes
