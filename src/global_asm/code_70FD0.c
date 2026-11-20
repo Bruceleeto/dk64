@@ -453,40 +453,30 @@ s32 func_global_asm_8066D250(Struct8066D250 *arg0) {
     return FALSE;
 }
 
-// float, stack
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066D2F4.s")
-
-/*
 s8 func_global_asm_8066D2F4(Struct8066D250 *arg0) {
-    f32 sp28;
-    f32 temp_f0;
-    f32 dz1;
-    f32 dy2;
-    f32 dx1;
-    f32 dz2;
-    f32 dy1;
-    f32 temp_f6_2;
-    f32 dx2;
-    f32 temp_f8_2;
-    f32 var_f12;
-    f32 var_f2;
-    f32 temp_f0_2;
+    f32 e2[3];
+    f32 e1[3];
+    f32 normal[3];
     f32 dxy;
+    f32 var_f2;
+    f32 var_f12;
+    f32 temp_f0_2;
 
-    dx2 = arg0->vert[2].x - arg0->vert[0].x;
-    dx1 = arg0->vert[1].x - arg0->vert[0].x;
-    dy2 = arg0->vert[2].y - arg0->vert[0].y;
-    dz2 = arg0->vert[2].z - arg0->vert[0].z;
-    dy1 = arg0->vert[1].y - arg0->vert[0].y;
-    dz1 = arg0->vert[1].z - arg0->vert[0].z;
-    sp28 = (dz2 * dx1) - (dz1 * dx2);
-    temp_f8_2 = (dy2 * dz1) - (dy1 * dz2);
-    temp_f6_2 = (dx2 * dy1) - (dx1 * dy2);
-    dxy = sqrtf(SQ(temp_f6_2) + SQ(temp_f8_2));
+    e2[0] = arg0->vert[2].x - arg0->vert[0].x;
+    e2[1] = arg0->vert[2].y - arg0->vert[0].y;
+    e2[2] = arg0->vert[2].z - arg0->vert[0].z;
+    e1[0] = arg0->vert[1].x - arg0->vert[0].x;
+    e1[1] = arg0->vert[1].y - arg0->vert[0].y;
+    e1[2] = arg0->vert[1].z - arg0->vert[0].z;
+
+    normal[0] = (e2[1] * e1[2]) - (e2[2] * e1[1]);
+    normal[1] = (e2[2] * e1[0]) - (e2[0] * e1[2]);
+    normal[2] = (e2[0] * e1[1]) - (e2[1] * e1[0]);
+    dxy = sqrtf(SQ(normal[0]) + SQ(normal[2]));
     if ((dxy < 0.01) && (dxy > -0.01)) {
         var_f2 = 1.57f;
     } else {
-        var_f12 = ABS(sp28);
+        var_f12 = ABS(normal[1]);
         var_f2 = func_global_asm_80611BB4(var_f12, dxy);
     }
     temp_f0_2 = var_f2 * 57.29577791868205;
@@ -499,7 +489,6 @@ s8 func_global_asm_8066D2F4(Struct8066D250 *arg0) {
         return 0;
     }
 }
-*/
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066D4DC.s")
 
