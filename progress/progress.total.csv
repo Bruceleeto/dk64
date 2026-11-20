@@ -98,7 +98,7 @@ us,asm,func_global_asm_80724DB0,152,yes
 us,asm,func_global_asm_80612B00,72,yes
 us,asm,func_global_asm_8072A86C,180,yes
 us,asm,func_global_asm_806330C4,820,yes
-us,asm,func_global_asm_80723F88,460,no
+us,asm,func_global_asm_80723F88,460,yes
 us,asm,func_global_asm_806179C0,160,yes
 us,asm,func_global_asm_80714944,12,yes
 us,asm,func_global_asm_80665AAC,32,yes
