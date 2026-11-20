@@ -452,7 +452,126 @@ s16 func_global_asm_80632630(s32 arg0, f32 x, f32 y, f32 z, f32 arg4, u8 arg5) {
     return temp_v0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80632860.s")
+void func_global_asm_80632F20(s32, Prop_unk24*);       /* extern */
+void func_global_asm_806330C4(s16, Prop_unk24*, f32);  /* extern */
+void func_global_asm_806333F8(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32, u8); /* extern */
+void func_global_asm_8063373C(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32, u8); /* extern */
+void func_global_asm_80633A1C(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32); /* extern */
+void func_global_asm_806349FC(Prop_unk24*, Prop*, s32); /* extern */
+void func_global_asm_8063524C(Prop*, f32, f32, f32, f32, f32, f32, f32, f32); /* extern */
+void func_global_asm_80636D38(Prop*, s32, s32);            /* extern */
+void func_global_asm_8064F450(Prop_unk78**, Prop_unk24*); /* extern */
+void func_global_asm_8066C2D0(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32); /* extern */
+extern s32 D_global_asm_807F6004;
+extern s32 D_global_asm_807FBB68;
+
+s16 func_global_asm_80632860(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u8 arg10, u8 arg11, Chunk14** arg12) {
+    Prop_unk24* temp_s0;
+    Chunk14* sp68;
+    PropModel54_BC* temp_v0;
+    PropModel* temp_v1_2;
+    PropModel* temp_v1;
+    s32 pad0;
+    s32 sp54;
+    PropModel54_BC* sp50;
+    PropModel54_BC** sp4C;
+
+    sp68 = *arg12;
+    func_global_asm_806368F0(&D_global_asm_807F6000[arg0], arg1);
+    D_global_asm_807F6000[arg0].unk88 = (s16) D_global_asm_807F6004;
+    func_global_asm_806593C8((s32) D_global_asm_807F6000[arg0].unk88, arg0);
+    temp_s0 = D_global_asm_807F6000[arg0].unk24;
+    sp54 = (s32) temp_s0->unk1C;
+    if (D_global_asm_807FBB68 & 0x100) {
+        temp_s0->unk0 &= ~0x10;
+    }
+    func_global_asm_80632F20(arg1, temp_s0);
+    if (D_global_asm_807FBB64 & 0x100) {
+        temp_s0->unk1E = 2000;
+    } else if (D_global_asm_807FBB64 & 0x400000) {
+        temp_s0->unk1E = 500;
+    }
+    func_global_asm_8064F450(&D_global_asm_807F6000[arg0].unk78, temp_s0);
+    D_global_asm_807F6000[arg0].unk28.unk14 = 0;
+    D_global_asm_807F6000[arg0].unk28.unk15 = 0;
+    func_global_asm_8066C2D0(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+    func_global_asm_8066C904((Prop_unk28* ) &D_global_asm_807F6000[arg0].unk28);
+    func_global_asm_806338F4(arg0);
+    D_global_asm_807F6000[arg0].unk48.unk24 = 0;
+    func_global_asm_80633A1C(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+    func_global_asm_806348B4((Prop_unk48* ) &D_global_asm_807F6000[arg0].unk48);
+    func_global_asm_806333F8(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8, 0);
+    func_global_asm_8063373C(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8, 0);
+    func_global_asm_806330C4(D_global_asm_807F6000[arg0].unk88, temp_s0, arg8);
+    if (sp54 == 1) {
+        func_global_asm_80636AE8(&D_global_asm_807F6000[arg0]);
+    }
+    switch (sp54) {
+        case 2:
+            func_global_asm_8063524C(&D_global_asm_807F6000[arg0], arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
+            func_global_asm_806349FC(temp_s0, &D_global_asm_807F6000[arg0], sp54);
+            temp_v1 = D_global_asm_807F6000[arg0].model_pointer;
+            sp4C = &temp_v1->unk54;
+            temp_v1->unk4C = D_global_asm_807F6004;
+            temp_v1->unk4E = arg10;
+            temp_v1->unk5B = arg11;
+            temp_v1->unk58 = temp_s0->unk1E;
+            temp_v1->unk5A = temp_s0->unk1D;
+            temp_v1->unk5C = func_global_asm_80632F74(arg2, arg3, arg4);
+            break;
+        case 1:
+            temp_v1_2 = D_global_asm_807F6000[arg0].model_pointer;
+            temp_v1_2->unk0[0] = arg2;
+            temp_v1_2->unk0[1] = arg3;
+            temp_v1_2->unk0[2] = arg4;
+            temp_v1_2->unk0[3] = arg8;
+            temp_v1_2->unk10[0] = arg5;
+            temp_v1_2->unk10[1] = arg6;
+            temp_v1_2->unk10[2] = arg7;
+            temp_v1_2->unk10[3] = arg9;
+            temp_v1_2->unkB6 = D_global_asm_807F6004;
+            temp_v1_2->unkC0 = temp_s0->unk1E;
+            temp_v1_2->unkC2 = temp_s0->unk1D;
+            temp_v1_2->unkC3 = arg11;
+            temp_v1_2->unkC4 = func_global_asm_80632F74(arg2, arg3, arg4);
+            temp_v1_2->unkC5 = 0;
+            func_global_asm_80632E10(arg1, &temp_v1_2->unkC5);
+            func_global_asm_806349FC(temp_s0, &D_global_asm_807F6000[arg0], sp54);
+            sp4C = &temp_v1_2->unkBC;
+            break;
+    }
+    func_global_asm_80636D38(&D_global_asm_807F6000[arg0], 0, 0);
+    if (sp54 == 2) {
+        func_global_asm_8063495C(temp_s0, &D_global_asm_807F6000[arg0]);
+    }
+    D_global_asm_807F6000[arg0].object_type = arg1;
+    D_global_asm_807F6000[arg0].unk86 = sp54;
+    D_global_asm_807F6000[arg0].unk7C = NULL;
+    if (temp_s0->unk28 != -1) {
+        temp_v0 = malloc(0x38);
+        sp50 = temp_v0;
+        *sp4C = temp_v0;
+        temp_v0->unk34 = 0;
+        temp_v0->unk4 = 1.0f;
+        temp_v0->unkC = temp_s0->unk2E;
+        temp_v0->unkE = temp_s0->unk30;
+        temp_v0->unkA = temp_s0->unk34;
+        temp_v0->unkB = temp_s0->unk35;
+        temp_v0->unk8 = temp_s0->unk32;
+        temp_v0->unk9 = temp_s0->unk33;
+        temp_v0->unk24 = temp_s0->unk2A;
+        temp_v0->unk28 = temp_s0->unk2C;
+        temp_v0->unk2A = (temp_s0->unk36 * 0xA);
+        temp_v0->unk2C = (temp_s0->unk37 * 0xA);
+        temp_v0->unk2E = temp_s0->unk38;
+        temp_v0->unk30 = temp_s0->unk39;
+        sp50->unk0 = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, temp_s0->unk28, 1U, 0U);
+        func_global_asm_80632FCC(arg0, 0U);
+    }
+    *arg12 = func_global_asm_806303C4(sp68, sp54, D_global_asm_807F6000[arg0].model_pointer, arg2, arg3, arg4, (s16) (s32) temp_s0->unk1E, (s16) D_global_asm_807F6004, 0U, 0, 0U);
+    D_global_asm_807F6004++;
+    return D_global_asm_807F6004 - 1;
+}
 
 typedef struct {
     u16 unk0; // Map
@@ -514,7 +633,7 @@ typedef struct {
     s16 unk1E;
 } Struct80632F20;
 
-void func_global_asm_80632F20(s32 arg0, Struct80632F20 *arg1) {
+void func_global_asm_80632F20(s32 arg0, Prop_unk24 *arg1) {
     s32 i;
     s32 max;
     Maps map;
@@ -608,7 +727,7 @@ typedef struct {
     Struct806330C4_Entry entries[1];
 } Struct806330C4_Anim; // name is a guess, might not be animation related
 
-void func_global_asm_806330C4(s16 arg0, void *arg1, f32 arg2) {
+void func_global_asm_806330C4(s16 arg0, Prop_unk24 *arg1, f32 arg2) {
     s32 count;
     Struct806330C4_Entry *entries;
     s32 i;
@@ -1002,7 +1121,7 @@ void func_global_asm_806348B4(Prop_unk48 *arg0) {
     arg0->unk24 &= 0xFFFE;
 }
 
-void func_global_asm_80633A1C(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8);
+void func_global_asm_80633A1C(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8);
 
 void func_global_asm_80634908(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
     func_global_asm_80633A1C(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);

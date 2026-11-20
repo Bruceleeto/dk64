@@ -1782,19 +1782,33 @@ struct prop_model_50_b8 {
 typedef struct {
     s32 unk0;
     f32 unk4;
-    s32 unk8;
-    s32 unkC;
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+    u8 unkB;
+    s16 unkC;
+    s16 unkE;
     s32 unk10;
     s32 unk14;
     s32 unk18;
     s32 unk1C;
     s16 unk20;
     s16 unk22;
+    s16 unk24;
+    s16 unk26;
+    s16 unk28;
+    s16 unk2A;
+    s16 unk2C;
+    u8 unk2E;
+    u8 unk2F;
+    u8 unk30;
+    u8 pad31[0x34 - 0x31];
+    s32 unk34;
 } PropModel54_BC;
 
 typedef struct {
-    s32 unk0[4];
-    s32 unk10[4];
+    f32 unk0[4];
+    f32 unk10[4];
     u8 unk20;
     u8 unk21;
     u8 unk22;
@@ -1815,11 +1829,11 @@ typedef struct {
     u8 unk4F; // Used
     PropModel50_B8 *unk50; // Used, pointer
     PropModel54_BC *unk54;
-    u8 unk58;
-    u8 unk59;
+    s16 unk58;
     u8 unk5A;
     u8 unk5B;
-    s32 unk5C;
+    u8 unk5C;
+    u8 pad5D[3];
     s32 unk60[4];
     s32 unk70[4];
     s32 unk80[4];
@@ -1830,10 +1844,11 @@ typedef struct {
     s16 unkB6;
     PropModel50_B8 *unkB8; // Used, pointer
     PropModel54_BC *unkBC; // Used
-    u8 unkC0;
-    u8 unkC1;
+    s16 unkC0;
     u8 unkC2;
     u8 unkC3;
+    u8 unkC4;
+    u8 unkC5;
 } PropModel;
 
 typedef struct PropScriptBlock PropScriptBlock;
@@ -1929,15 +1944,23 @@ typedef struct {
     s32 unk18;
     u8 unk1C;
     u8 unk1D;
-    u8 unk1E;
-    u8 unk1F;
+    s16 unk1E;
     s32 unk20;
     s32 unk24;
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
-    s32 unk34;
-    s32 unk38;
+    s16 unk28;
+    s16 unk2A;
+    s16 unk2C;
+    s16 unk2E;
+    s16 unk30;
+    u8 unk32;
+    u8 unk33;
+    u8 unk34;
+    u8 unk35;
+    u8 unk36;
+    u8 unk37;
+    u8 unk38;
+    u8 unk39;
+    s16 unk3A;
     s16 unk3C;
     s16 unk3E;
     s32 unk40;
