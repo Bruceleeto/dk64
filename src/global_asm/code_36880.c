@@ -262,31 +262,28 @@ s16 func_global_asm_80631FAC(Maps map, u8 arg1) {
     return D_global_asm_807F614A;
 }
 
-// doable, close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80632084.s")
-
 s16 func_global_asm_80632860(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u8 argA, u8 argB, Chunk14 **argC);
 void func_global_asm_8063DC58(void *);
 extern s32 D_global_asm_80747D70;
 extern s32 D_global_asm_807F6004;
 
-/*
 void func_global_asm_80632084(PropData *arg0, s32 arg1, u8 arg2, u16 arg3, u8 arg4) {
     Chunk14 *sp94;
     s32 sp90;
-    PropSetup *var_s1; // 8C?
-    s16 temp_s3;
+    PropSetup *var_s1;
     MysterySetup *var_s0_2;
-    s32 j;
     u8 var_s0;
-    s32 var_s4;
+    s16 var_s4;
+    s32 j;
     s32 var_s5;
     s32 i;
+    s16 temp_s3;
     u16 var_s7;
     void *script;
 
     sp94 = NULL;
     var_s5 = 0;
+    i = 0;
     var_s7 = 0;
     D_global_asm_80747D70 = 0;
     if (arg0 == NULL) {
@@ -302,7 +299,7 @@ void func_global_asm_80632084(PropData *arg0, s32 arg1, u8 arg2, u16 arg3, u8 ar
     if (arg0 == NULL) {
         return;
     }
-    for (i = 0; i < sp90; i++) {
+    for (; i < sp90; i++) {
         var_s0 = 0;
         var_s4 = FALSE;
         if (arg2 && func_global_asm_80631EB8(var_s1->unk28)) {
@@ -344,14 +341,14 @@ void func_global_asm_80632084(PropData *arg0, s32 arg1, u8 arg2, u16 arg3, u8 ar
     func_global_asm_8062D1A8();
     script = getPointerTableFile(TABLE_10_SCRIPTS, current_map, 1U, 0U);
     func_global_asm_8063DC58(script);
+    j = ((MysteryData *) var_s1)->count;
     var_s0_2 = &((MysteryData *) var_s1)->setup;
-    j--;
-    for (j = ((MysteryData *) var_s1)->count; j != 0; j--, var_s0_2++) {
+    while (j--) {
         func_global_asm_8063DFEC(var_s0_2->unk0, &var_s0_2->unk4);
+        var_s0_2++;
     }
     func_global_asm_80631B80();
 }
-*/
 
 void func_global_asm_806323C0(Chunk14 *arg0) {
     s16 flagIndex;
