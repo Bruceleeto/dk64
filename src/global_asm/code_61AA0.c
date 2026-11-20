@@ -2,7 +2,9 @@
 
 typedef struct Struct8065E81C Struct8065E81C;
 struct Struct8065E81C {
-    u8 pad0[0xC];
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
     u32 unkC;
     s32 unk10;
     Struct8065E81C *unk14;
@@ -13,6 +15,7 @@ struct Struct8065E81C {
     s16 unk26;
     u8 unk28;
     u8 unk29;
+    u8 pad2A[0x30 - 0x2A];
 };
 
 extern f32 D_global_asm_807F5FDC;
@@ -32,8 +35,7 @@ typedef struct {
 extern u8 D_global_asm_807F8E88;
 extern u16 D_global_asm_807F8E8A;
 extern Struct807F8E90 D_global_asm_807F8E90[4];
-extern s32 D_global_asm_807F8EC0[]; // size 100
-
+extern Struct8065E81C *D_global_asm_807F8EC0[]; // size 100
 extern Struct8065E81C *D_global_asm_807F9050;
 extern Struct8065E81C *D_global_asm_807F9054;
 extern u16 D_global_asm_807F9058;
@@ -351,8 +353,66 @@ void func_global_asm_8065E124(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_61AA0/func_global_asm_8065E138.s")
 
-// Pretty doable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_61AA0/func_global_asm_8065E634.s")
+extern f32 *D_global_asm_8076A0B4;
+extern f32 *D_global_asm_8076A0B8;
+extern f32 *D_global_asm_8076A0BC;
+extern u8 D_global_asm_807F78C0[];
+
+u8 *func_global_asm_8065E634(u32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4, u8 arg5) {
+    Struct8065E81C *prev;
+    u32 data_size;
+    s32 total_size;
+    Struct8065E81C *obj;
+    Mtx *data; // Unsure on structure
+    Struct8065E81C **slot;
+
+    total_size = (arg0 << 6) + (arg4 * 0x10) + sizeof(Struct8065E81C); // TODO: What does arg4 * 0x10 represent?
+    obj = malloc(total_size);
+    slot = &D_global_asm_807F8EC0[func_global_asm_8065EA98(arg0, arg2, arg3)];
+    prev = *slot;
+    *slot = obj;
+    obj->unk14 = prev;
+    if (prev != NULL) {
+        prev->unk18 = obj;
+    }
+    obj->unk18 = NULL;
+    data = (u8 *) (obj + 1);
+    obj->unk0 = D_global_asm_8076A0B4[arg1];
+    obj->unk4 = D_global_asm_8076A0B8[arg1];
+    obj->unk8 = D_global_asm_8076A0BC[arg1];
+    obj->unk24 = arg2;
+    obj->unk29 = arg0;
+    obj->unk28 = arg3;
+    memcpy(data, &D_global_asm_807F78C0, arg0 << 6);
+    obj->unkC = object_timer;
+    obj->unk26 = arg4;
+    D_global_asm_807F905C += total_size;
+    D_global_asm_807F9060++;
+    obj->unk10 = total_size;
+    if (arg5 == 0) {
+        obj->unk1C = D_global_asm_807F9050;
+        if (D_global_asm_807F9050) {
+            D_global_asm_807F9050->unk20 = obj;
+        }
+        obj->unk20 = NULL;
+        D_global_asm_807F9050 = obj;
+        if (!D_global_asm_807F9054) {
+            D_global_asm_807F9054 = obj;
+        }
+    } else {
+        obj->unk20 = D_global_asm_807F9054;
+        if (D_global_asm_807F9054) {
+            D_global_asm_807F9054->unk1C = obj;
+        }
+        obj->unk1C = NULL;
+        D_global_asm_807F9054 = obj;
+        if (!D_global_asm_807F9050) {
+            D_global_asm_807F9050 = obj;
+        }
+    }
+
+    return &data[arg0];
+}
 
 extern u32 D_global_asm_807F9064;
 
