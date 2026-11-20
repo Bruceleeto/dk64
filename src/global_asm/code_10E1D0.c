@@ -73,14 +73,6 @@ u16 D_global_asm_80755074[] = {
     0xFFFE, 0xFFFF,
     0xFFFF, 0xFFFF,
 }; // 8070b05c
-s32 D_global_asm_807550A4 = 1; // static?
-
-typedef struct Struct807550A8 {
-    s32 unk0[4];
-} Struct807550A8;
-Struct807550A8 D_global_asm_807550A8 = {
-    1, 2, 3, 0
-};
 
 
 extern u8 D_global_asm_807444F4;
@@ -542,59 +534,46 @@ u8 isIntroStoryPlaying(void) {
     return D_global_asm_80755070;
 }
 
-// doable
-// https://decomp.me/scratch/DDW2v
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_10E1D0/func_global_asm_8070B324.s")
-
 extern s8 D_global_asm_8074583C;
 extern u8 D_global_asm_8076A0B1;
 extern s32 D_global_asm_807550A4;
 
-/*
 void func_global_asm_8070B324(f32 arg0, s32 arg1, s32 *arg2) {
+    static s32 D_global_asm_807550A4 = 1;
     s32 sp34;
-    s32 *var_s0;
-    u32 temp_s0;
+    s32 i;
+    u16 temp_s0;
     u16 temp_t7;
-    s32 var_a0;
 
-    temp_t7 = (25000.0f * arg0);
-    temp_s0 = ((temp_t7 * D_global_asm_8074583C) / 40.0);
-    sp34 = osGetThreadPri(NULL);
-    osSetThreadPri(NULL, 0x1A);
+    temp_t7 = 25000.0f * arg0;
+    temp_s0 = (temp_t7 * D_global_asm_8074583C) / 40.0;
+
+    sp34 = osGetThreadPri(0);
+    osSetThreadPri(0, 0x1A);
+
     func_global_asm_80737B58(0, temp_s0);
-    if (arg1 != 0) {
+
+    if (arg1) {
         D_global_asm_807550A4 = 1;
         func_global_asm_80737B58(2, temp_s0);
         if ((D_global_asm_80755070 == 0) && ((D_global_asm_8076A0B1 & 1) || !(D_global_asm_8076A0B1 & 0x40))) {
             func_global_asm_8060A4D0(0, arg0);
         }
     } else {
-        func_global_asm_80737B58(3, ((temp_t7 * D_global_asm_8074583C) / 40.0));
-        if (D_global_asm_807550A4 != 0) {
+        func_global_asm_80737B58(3, (temp_t7 * D_global_asm_8074583C) / 40.0);
+        if (D_global_asm_807550A4) {
             D_global_asm_807550A4 = 0;
-            func_global_asm_80737B58(2, ((D_global_asm_8074583C * 25000) / 40.0));
-            func_global_asm_80737B58(1, ((D_global_asm_8074583C * 25000) / 40.0));
+            func_global_asm_80737B58(2, (D_global_asm_8074583C * 25000) / 40.0);
+            func_global_asm_80737B58(1, (D_global_asm_8074583C * 25000) / 40.0);
         }
     }
-    if (arg2 != NULL) {
-        var_s0 = arg2 + (0 * 4);
-        if (*arg2 != 0) {
-            var_a0 = *var_s0;
-loop_10:
-            func_global_asm_8060A4D0(var_a0, arg0);
-            var_s0 += 4;
-            if (arg2 != NULL) {
-                var_a0 = *var_s0;
-                if (var_a0 != 0) {
-                    goto loop_10;
-                }
-            }
-        }
+
+    for (i = 0; arg2 && arg2[i]; i++) {
+        func_global_asm_8060A4D0(arg2[i], arg0);
     }
-    osSetThreadPri(NULL, sp34);
+
+    osSetThreadPri(0, sp34);
 }
-*/
 
 typedef struct {
     s32 unk0;
@@ -615,10 +594,17 @@ typedef struct {
 } UnkStruct4;
 
 extern void func_global_asm_8070A220(Struct807FD9A8*, void*, s32);     /* extern */
-extern void func_global_asm_8070B324(f32, s32, void*);            /* extern */
+extern void func_global_asm_8070B324(f32, s32, s32*);            /* extern */
 extern void func_global_asm_80737924(s32);            /* extern */
 extern s32 D_global_asm_807FD9A0;
 extern UnkStruct* D_global_asm_807FD9C0;
+
+typedef struct Struct807550A8 {
+    s32 unk0[4];
+} Struct807550A8;
+Struct807550A8 D_global_asm_807550A8 = {
+    1, 2, 3, 0
+};
 
 u8 func_global_asm_8070B7EC(Gfx **arg0, s32 arg1, s32 arg2) {
     Gfx* spF4;
