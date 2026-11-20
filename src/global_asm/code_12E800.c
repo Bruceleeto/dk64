@@ -1,9 +1,5 @@
 #include "common.h"
 
-extern f64 D_global_asm_8075FF20;
-
-extern f64 D_global_asm_8075FF38;
-
 // doable, close
 // https://decomp.me/scratch/KfxB4
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/initializeCharacterSpawnerActor.s")
@@ -80,12 +76,131 @@ void func_global_asm_80729E6C(void) {
     }
 }
 
-// Jumptable
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_80729EB0.s")
+typedef struct Scale80729EB0 {
+    u8 pad[0x2C];
+    f32 scale;
+} Scale80729EB0;
+
+void func_global_asm_80729EB0(u8 arg0, f32 x, f32 z, u16 flags) {
+    s16 *rotation[1];
+    s16 *movement_rotation;
+    s16 *target_rotation;
+    f32 turn_speed;
+    s16 pad;
+    s16 delta;
+    Actor *actor;
+    s32 timer_expired;
+    u8 spread;
+    f32 animation_speed;
+
+    actor = gCurrentActorPointer;
+    rotation[0] = &actor->y_rotation;
+    movement_rotation = &actor->unkEE;
+    target_rotation = &D_global_asm_807FDC90->unk8;
+
+    switch (arg0) {
+    case 0x01:
+        timer_expired = D_global_asm_807FDC90->unk22-- == 0;
+        if (timer_expired) {
+            spread = D_global_asm_807FDC90->unk21;
+            *target_rotation = *rotation[0] +
+                (((RandClamp((spread * 2)) - spread) * 32768) / 360);
+            D_global_asm_807FDC90->unk22 = D_global_asm_807FDC90->unk23;
+            D_global_asm_807FDC98->properties_bitfield &= ~0x2000;
+            if (gCurrentActorPointer->y_rotation & 1) {
+                D_global_asm_807FDC90->unk24 = RandClamp(180);
+            }
+        }
+        break;
+
+    case 0x24:
+        *target_rotation = func_global_asm_80665DE0(
+            actor->x_position,
+            actor->z_position,
+            x, z);
+        break;
+
+    case 0x02:
+    case 0x03:
+    case 0x04:
+    case 0x15:
+    case 0x23:
+    case 0x26:
+    case 0x33:
+    case 0x34:
+    case 0x42:
+    case 0x45:
+    case 0x5B:
+        *target_rotation = func_global_asm_80665DE0(
+            x, z,
+            actor->x_position,
+            actor->z_position);
+        break;
+
+    case 0x10:
+        *target_rotation = func_global_asm_80665DE0(
+            actor->x_position,
+            actor->z_position,
+            x, z);
+        break;
+
+    case 0x35:
+        if (RandClamp(30) == 0) {
+            D_global_asm_807FDC90->unk24 = RandClamp(180);
+        }
+    case 0x07:
+        actor = gCurrentActorPointer;
+        *target_rotation = func_global_asm_80665DE0(
+            D_global_asm_807FDC90->unkA,
+            D_global_asm_807FDC90->unkE,
+            actor->x_position,
+            actor->z_position);
+        break;
+
+    case 0x00:
+        *target_rotation = *rotation[0];
+        break;
+    }
+
+    delta = func_global_asm_806CC10C(*target_rotation, *rotation[0]);
+    if (!(flags & 0x100) && arg0 != 0x37) {
+        if (flags & 4) {
+            turn_speed = D_global_asm_807FDC90->unk1E;
+        } else {
+            turn_speed = (D_global_asm_807FDC90->unk1A & 0x80)
+                ? D_global_asm_807FDC90->unk1E / 2
+                : D_global_asm_807FDC90->unk1E /
+                    MIN(MAX(gCurrentActorPointer->unkB8 / 30.0,
+                            0.1), 2.0);
+        }
+        *rotation[0] = func_global_asm_806CC190(
+            *rotation[0], *target_rotation, turn_speed);
+        actor = gCurrentActorPointer;
+        if ((actor->unk6A & 1) || (flags & 0x80) ||
+            (actor->interactable & 0x40)) {
+            *movement_rotation = func_global_asm_806CC190(
+                *movement_rotation, *rotation[0],
+                D_global_asm_807FDC90->unk1F);
+        }
+    }
+    if (flags & 0x40) {
+        actor = gCurrentActorPointer;
+        actor->x_rotation =
+            ((MIN(MAX(delta, -800), 800) - actor->x_rotation) *
+             0.1) + actor->x_rotation;
+    }
+    if (flags & 4) {
+        if (delta != 0) {
+            actor = gCurrentActorPointer;
+            animation_speed = ABS(delta * ((Scale80729EB0 *)D_global_asm_807FDC98)->scale);
+            func_global_asm_80614D00(
+                actor, MIN(1.0, animation_speed), 0);
+        }
+    }
+}
 
 void func_global_asm_8072A450(void);
 
-extern f64 D_global_asm_8075FD20; // rodata
 void func_global_asm_8072A450(void) {
     ActorAnimationState *animation_state;
     Struct8075EB80 *temp_v1;
@@ -96,7 +211,7 @@ void func_global_asm_8072A450(void) {
     if (gCurrentActorPointer->object_properties_bitfield & 0x1000000) return;
     if (!(gCurrentActorPointer->object_properties_bitfield & 0x4)) return;
     if (D_global_asm_807FDC98->properties_bitfield & 0x100) return;
-    new_var = gCurrentActorPointer->shadow_opacity * D_global_asm_8075FD20;
+    new_var = gCurrentActorPointer->shadow_opacity * 0.7;
     animation_state = gCurrentActorPointer->animation_state;
     temp_v1 = &D_global_asm_8075EB80[D_global_asm_807FDC98->alternative_enemy_spawn];
     new_var3 = (animation_state->scale[0] * temp_v1->unk14) * D_global_asm_807FDC98->unk30;
@@ -116,15 +231,13 @@ void func_global_asm_8072A450(void) {
     );
 }
 
-extern f64 D_global_asm_8075FD28;
-
 // killEnemy
 void func_global_asm_8072A714(void) {
     if ((gCurrentActorPointer->interactable & 2) && (func_global_asm_80666A94() || func_global_asm_80666AA0())) {
         if (func_global_asm_80666AA0()) {
             drawSpriteAtPosition(
                 &D_global_asm_80720120,
-                gCurrentActorPointer->animation_state->scale_y * D_global_asm_8075FD28,
+                gCurrentActorPointer->animation_state->scale_y * 6.66666666999999968368229019688,
                 gCurrentActorPointer->x_position,
                 gCurrentActorPointer->y_position,
                 gCurrentActorPointer->z_position
@@ -155,12 +268,9 @@ void func_global_asm_8072A86C(s16 arg0, f32 arg1, f32 arg2, f32 arg3, u16 arg4) 
     func_global_asm_8072AB74(new_var, arg1, arg2, (arg4 & 0xFFFFu) | 0x1080, gCurrentActorPointer->unk15E * 0.5);
 }
 
-extern f64 D_global_asm_8075FD30;
-extern f64 D_global_asm_8075FD38;
-
 void func_global_asm_8072A920(s16 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, f32 arg6, f32 arg7, u16 arg8) {
-    gCurrentActorPointer->z_rotation = func_global_asm_806CC190(gCurrentActorPointer->z_rotation, (func_global_asm_80665E94(arg2, arg3, arg4, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, arg5) * 2048.0) / D_global_asm_8075FD30, arg6);
-    gCurrentActorPointer->unkF0 = func_global_asm_806CC190(gCurrentActorPointer->unkF0, (func_global_asm_80665E94(arg2, arg1 + arg3, arg4, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, arg5) * 2048.0) / D_global_asm_8075FD38, arg6);
+    gCurrentActorPointer->z_rotation = func_global_asm_806CC190(gCurrentActorPointer->z_rotation, (func_global_asm_80665E94(arg2, arg3, arg4, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, arg5) * 2048.0) / MATH_PI_D, arg6);
+    gCurrentActorPointer->unkF0 = func_global_asm_806CC190(gCurrentActorPointer->unkF0, (func_global_asm_80665E94(arg2, arg1 + arg3, arg4, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, arg5) * 2048.0) / MATH_PI_D, arg6);
     func_global_asm_8072A86C(arg0, arg2, arg4, arg7, arg8);
 }
 
@@ -182,9 +292,7 @@ void func_global_asm_8072AA80(void) {
 // doable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_8072AB74.s")
 
-extern f64 D_global_asm_8075FD40;
-
-void func_global_asm_80729EB0(s32, f32, f32, u16);
+void func_global_asm_80729EB0(u8, f32, f32, u16);
 s32 func_global_asm_80725BA4(s16, s16, Struct807FDCA0*);
 
 s32 func_global_asm_807264B0(Actor *arg0, f32 arg1, f32 arg2, void *arg3);
@@ -206,7 +314,7 @@ u8 func_global_asm_8072AB74(u8 arg0, f32 x, f32 z, u16 arg3, f32 arg4) {
     D_global_asm_807FDC90->unk1A &= 0xBD7F;
     dx = gCurrentActorPointer->x_position - x;
     dz = gCurrentActorPointer->z_position - z;
-    temp_f12 = gCurrentActorPointer->animation_state->scale_y / D_global_asm_8075FD40;
+    temp_f12 = gCurrentActorPointer->animation_state->scale_y / 0.15;
     if ((SQ(dx) + SQ(dz)) < (SQ(40.0f) * temp_f12)) {
         D_global_asm_807FDC90->unk1A |= 0x80;
         if (func_global_asm_806CC14C(*sp4C, gCurrentActorPointer->y_rotation) >= 0x191) {
@@ -514,9 +622,6 @@ void func_global_asm_8072D08C(void) {
 // rodata
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_8072D714.s")
 
-extern f64 D_global_asm_8075FF10;
-extern f64 D_global_asm_8075FF18;
-
 /*
 void func_global_asm_8072D714(Actor *arg0, s32 arg1) {
     f32 temp_f0_2;
@@ -528,7 +633,7 @@ void func_global_asm_8072D714(Actor *arg0, s32 arg1) {
     ActorAnimationState *temp_v1;
 
     if (arg0 != NULL) {
-        temp_f0 = (gCurrentActorPointer->health - 1) * D_global_asm_8075FF10;
+        temp_f0 = (gCurrentActorPointer->health - 1) * -0.6;
         if (temp_f0 > 2.0) {
             var_f2 = 2.0;
         } else {
@@ -560,7 +665,7 @@ void func_global_asm_8072D714(Actor *arg0, s32 arg1) {
         }
         temp_v1 = arg0->animation_state;
         if (temp_v1 != NULL) {
-            gCurrentActorPointer->unkB8 = gCurrentActorPointer->unkB8 * (temp_v1->scale_y / D_global_asm_8075FF18);
+            gCurrentActorPointer->unkB8 = gCurrentActorPointer->unkB8 * (temp_v1->scale_y / 0.15);
         }
     } else {
         func_global_asm_8072B59C(0x37, 0, arg1);
@@ -602,7 +707,7 @@ void func_global_asm_8072DAA4(void) {
     func_global_asm_8071498C(func_global_asm_80717D4C);
     func_global_asm_80714950(-0x28 - RandClamp(15));
     drawSpriteAtPosition(&D_global_asm_8071FF18,
-                  (RandClamp(1000) / D_global_asm_8075FF20) + 0.5,
+                  (RandClamp(1000) / 2000.0) + 0.5,
                   gCurrentActorPointer->x_position,
                   gCurrentActorPointer->y_position,
                   gCurrentActorPointer->z_position);
@@ -634,31 +739,21 @@ void func_global_asm_8072DC7C(u8 arg0) {
     }
 }
 
-// rodata
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_8072DCF4.s")
-
-/*
-extern f64 D_global_asm_8075FF28;
-extern f64 D_global_asm_8075FF30;
-
 s32 func_global_asm_8072DCF4(Actor *arg0, Actor *arg1, u16 arg2) {
     s16 temp_f6;
     s16 temp_f8;
     s32 phi_a0;
+    f32 temp;
 
-    temp_f8 = ((D_global_asm_8075FF28 - func_global_asm_80665AE4(arg1->x_position, arg1->z_position, arg0->x_position, arg0->z_position)) / D_global_asm_8075FF28) * 65536.0;
-    temp_f6 = (arg0->y_rotation / D_global_asm_8075FF30) * 65536.0;
-    if (temp_f6 < temp_f8) {
-        phi_a0 = temp_f8 - temp_f6;
-    } else {
-        phi_a0 = temp_f6 - temp_f8;
-    }
-    if ((phi_a0 < arg2) && !func_global_asm_8061CB50()) {
+    temp = 360.0 - func_global_asm_80665AE4(arg1->x_position, arg1->z_position, arg0->x_position, arg0->z_position);
+    temp_f8 = (temp / 360.0) * 65536.0;
+    temp_f6 = (arg0->y_rotation / 4095.0) * 65536.0;
+    phi_a0 = (temp_f6 < temp_f8) ? (temp_f8 - temp_f6) : (temp_f6 - temp_f8);
+    if ((phi_a0 < arg2) && (!func_global_asm_8061CB50())) {
         return TRUE;
     }
     return FALSE;
 }
-*/
 
 s32 func_global_asm_8072DE10(u16 arg0) {
     return func_global_asm_8072DCF4(gCurrentActorPointer, D_global_asm_807FDC94, arg0);
@@ -714,7 +809,7 @@ void func_global_asm_8072DEA8(s32 arg0, u8 arg1, Actor *arg2) {
 
 void func_global_asm_8072E02C(void) {
     gCurrentActorPointer->z_rotation = func_global_asm_806CC190(gCurrentActorPointer->z_rotation, 0, 5.0f);
-    gCurrentActorPointer->x_rotation += (-gCurrentActorPointer->x_rotation * D_global_asm_8075FF38);
+    gCurrentActorPointer->x_rotation += (-gCurrentActorPointer->x_rotation * 0.1);
 }
 
 u8 func_global_asm_8072E0A8(s32 arg0, s16 arg1) {
@@ -759,17 +854,14 @@ void func_global_asm_8072E2B0(Actor *arg0, f32 *x, f32 *y, f32 *z) {
     }
 }
 
-extern f64 D_global_asm_8075FF40;
-extern f64 D_global_asm_8075FF48;
-
 void func_global_asm_8072E320(f32 arg0) {
     f32 var_f2;
 
     gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
     gCurrentActorPointer->y_rotation = func_global_asm_806CC190(gCurrentActorPointer->y_rotation, func_global_asm_80665DE0(gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, gCurrentActorPointer->unk88, gCurrentActorPointer->unk90), 3.3f);
     var_f2 = MIN(MAX(arg0 * func_global_asm_806CC10C(gCurrentActorPointer->y_rotation, gCurrentActorPointer->unkEE), -900.0f), 900.0f);
-    gCurrentActorPointer->x_rotation = ((var_f2 - gCurrentActorPointer->x_rotation) * D_global_asm_8075FF40) + gCurrentActorPointer->x_rotation;
-    gCurrentActorPointer->z_rotation = func_global_asm_806CC190(gCurrentActorPointer->z_rotation, (func_global_asm_80665E94(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, gCurrentActorPointer->unk88, gCurrentActorPointer->unk8C, gCurrentActorPointer->unk90, 0x1E) * 2048.0) / D_global_asm_8075FF48, 3.3f);
+    gCurrentActorPointer->x_rotation = ((var_f2 - gCurrentActorPointer->x_rotation) * 0.1) + gCurrentActorPointer->x_rotation;
+    gCurrentActorPointer->z_rotation = func_global_asm_806CC190(gCurrentActorPointer->z_rotation, (func_global_asm_80665E94(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, gCurrentActorPointer->unk88, gCurrentActorPointer->unk8C, gCurrentActorPointer->unk90, 0x1E) * 2048.0) / MATH_PI_D, 3.3f);
 }
 
 u8 func_global_asm_8072E54C(void) {

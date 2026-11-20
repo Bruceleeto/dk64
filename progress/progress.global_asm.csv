@@ -1000,7 +1000,7 @@ us,asm,func_global_asm_8060BBE0,192,yes
 us,asm,n_alFxNew,1476,yes
 us,asm,func_global_asm_806B91E0,2768,yes
 us,asm,func_global_asm_807375E0,40,yes
-us,asm,func_global_asm_8072DCF4,284,no
+us,asm,func_global_asm_8072DCF4,284,yes
 us,asm,alCSeqGetLoc,180,yes
 us,asm,func_global_asm_807132DC,176,yes
 us,asm,func_global_asm_806358E8,1544,no
@@ -1473,7 +1473,7 @@ us,asm,func_global_asm_80661AB4,208,yes
 us,asm,func_global_asm_8061612C,164,yes
 us,asm,func_global_asm_806ACA88,376,yes
 us,asm,func_global_asm_806184BC,224,yes
-us,asm,func_global_asm_80729EB0,1440,no
+us,asm,func_global_asm_80729EB0,1440,yes
 us,asm,func_global_asm_806D9820,260,yes
 us,asm,func_global_asm_8066C8B0,84,yes
 us,asm,func_global_asm_807245F0,644,yes
