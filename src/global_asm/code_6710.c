@@ -30,7 +30,98 @@ typedef struct {
 
 extern Struct8074593C D_global_asm_8074593C[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80601A10.s")
+typedef struct {
+    s32 unk0[0x43];
+    s32 unk10C[0x43];
+} Struct807452D0; // 0x218
+
+typedef struct Struct80602144 {
+    ALLink unk0;
+    s32 unk8;
+    u32 unkC;
+    u8 *unk10;
+} Struct80602144; // 0x14
+
+typedef struct {
+    void *unk0;
+    u8 pad4[0x64];
+    s16 unk68;
+    u8 pad6A[2];
+    void *unk6C;
+} Struct8076D708_Obj; // 0x70
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} Struct80601A10_arg2;
+
+typedef struct {
+    Struct8076D708_Obj* unk0[1];
+    s32 unk4;
+    s32 unk8[1];
+} Struct8076D4D0;
+
+extern s32 D_dk64_boot_8000DCB4;
+extern Struct807452D0 D_global_asm_807452D0;
+extern N_ALGlobals D_global_asm_8076D708;
+extern Struct80602144 D_global_asm_8076FE68[];
+extern Struct8076D4D0 D_global_asm_8076D4D0;
+extern void *D_global_asm_8076D4D8;
+extern void *D_global_asm_8076D4DC;
+extern OSMesgQueue D_global_asm_8076D6D0;
+extern OSMesg D_global_asm_8076D6E8[];
+extern OSMesgQueue D_global_asm_8076D698;
+extern OSMesg D_global_asm_8076D6B0[];
+extern OSMesgQueue D_global_asm_807704A8;
+extern OSMesg D_global_asm_807704C0[];
+extern s32 D_global_asm_80770194;
+extern s32 D_global_asm_8077019C;
+extern s32 D_global_asm_807701A0;
+extern N_ALGlobals *D_global_asm_807701A4;
+
+void func_global_asm_80601D24(s32);
+
+void *func_global_asm_806022DC(s32 *arg0);
+
+void func_global_asm_80601A10(ALSynConfig *arg0, s32 arg1, Struct80601A10_arg2 *arg2) {
+    u32 i;
+    Struct807452D0 sp44;
+
+    arg0->dmaproc = (void *) func_global_asm_806022DC;
+    arg0->outputRate = D_dk64_boot_8000DCB4;
+    D_global_asm_80770194 = 0x228;
+    D_global_asm_8077019C = 0x398;
+    sp44 = D_global_asm_807452D0;
+    arg0->params[0] = (s32 *) sp44.unk0;
+    arg0->params[1] = (s32 *) sp44.unk10C;
+    n_alInit(&D_global_asm_8076D708, arg0);
+    D_global_asm_807701A4 = &D_global_asm_8076D708;
+    D_global_asm_8076FE68[0].unk0.prev = NULL;
+    D_global_asm_8076FE68[0].unk0.next = NULL;
+    for (i = 0; i < 0x27; i++) {
+        alLink(&D_global_asm_8076FE68[i + 1].unk0, &D_global_asm_8076FE68[i].unk0);
+        D_global_asm_8076FE68[i].unk10 = alHeapDBAlloc(NULL, 0, arg0->heap, 1, 0x800);
+    }
+    D_global_asm_8076FE68[i].unk10 = alHeapDBAlloc(NULL, 0, arg0->heap, 1, 0x800);
+
+    for (i = 0; i < 2; i++) {
+        D_global_asm_8076D4D0.unk0[i] = alHeapDBAlloc(NULL, 0, arg0->heap, 1, arg2->unk8 * 8);
+    }
+    D_global_asm_807701A0 = arg2->unk8;
+
+    for (i = 0; i < 3; i++) {
+        D_global_asm_8076D4D0.unk0[i + 2] = alHeapDBAlloc(NULL, 0, arg0->heap, 1, 0x70);
+        D_global_asm_8076D4D0.unk0[i + 2]->unk68 = 2;
+        D_global_asm_8076D4D0.unk0[i + 2]->unk6C = D_global_asm_8076D4D0.unk0[i + 2];
+        D_global_asm_8076D4D0.unk0[i + 2]->unk0 = alHeapDBAlloc(NULL, 0, arg0->heap, 1, D_global_asm_8077019C * 4);
+    }
+
+    osCreateMesgQueue(&D_global_asm_8076D6D0, D_global_asm_8076D6E8, 8);
+    osCreateMesgQueue(&D_global_asm_8076D698, D_global_asm_8076D6B0, 8);
+    osCreateMesgQueue(&D_global_asm_807704A8, D_global_asm_807704C0, 0x20);
+    osCreateThread(&D_global_asm_8076D4E8, 4, (void (*)(void *)) func_global_asm_80601D24, NULL, &D_global_asm_8076FE68, arg1);
+}
 
 void func_global_asm_80601CC0(void) {
     D_global_asm_807452CC = TRUE;
@@ -44,12 +135,6 @@ void func_global_asm_80601CF0(s32 arg0) {
 }
 
 extern u32 D_global_asm_807452C0;
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8[1];
-} Struct8076D4D0;
-extern Struct8076D4D0 D_global_asm_8076D4D0;
 extern OSMesgQueue D_global_asm_8076D698;
 extern OSMesgQueue D_global_asm_8076D6D0;
 extern N_ALGlobals D_global_asm_8076D708;
@@ -120,13 +205,6 @@ typedef struct {
     ALLink *unk8;
 } Struct80770188;
 
-typedef struct Struct80602144 {
-    ALLink unk0;
-    s32 unk8;
-    u32 unkC;
-    s32 unk10;
-} Struct80602144;
-
 typedef struct Struct807701A8 {
     // size: 0x18
     s32 pad0[6];
@@ -193,8 +271,6 @@ u32 func_global_asm_80602144(u32 arg0, s32 arg1, void *arg2) {
     return osVirtualToPhysical(temp_t0) + temp_s1;
 }
 */
-
-extern s32 D_global_asm_8076FE68;
 
 void *func_global_asm_806022DC(s32 *arg0) {
     if (D_global_asm_80770188.unk0 == 0) {
