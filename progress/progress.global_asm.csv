@@ -1041,7 +1041,7 @@ us,asm,func_global_asm_80726744,1592,yes
 us,asm,func_global_asm_805FCFD8,88,yes
 us,asm,func_global_asm_806276AC,144,yes
 us,asm,func_global_asm_806C7210,8,yes
-us,asm,func_global_asm_80632860,1456,no
+us,asm,func_global_asm_80632860,1456,yes
 us,asm,func_global_asm_8060BF84,832,yes
 us,asm,func_global_asm_806672B8,1444,no
 us,asm,playerCanThrowOrange,292,yes
