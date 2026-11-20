@@ -2710,7 +2710,7 @@ us,asm,_init_lpfilter,336,yes
 us,asm,func_global_asm_806EBF74,92,yes
 us,asm,func_global_asm_806E186C,484,yes
 us,asm,func_global_asm_806156DC,152,yes
-us,asm,func_global_asm_8065E634,488,no
+us,asm,func_global_asm_8065E634,488,yes
 us,asm,func_global_asm_806E4740,920,no
 us,asm,func_global_asm_8060AC7C,1172,no
 us,asm,func_global_asm_806C226C,1392,yes
