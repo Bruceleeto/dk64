@@ -94,7 +94,7 @@ static BossStruct1 D_boss_800359D0[8] = {
 };
 
 extern u8 D_global_asm_80750AD4;
-extern s32 D_global_asm_80767CC0;
+extern u32 D_global_asm_80767CC0;
 extern s32 D_global_asm_8076D1F8;
 
 void func_boss_80027840(u8 *arg0) {

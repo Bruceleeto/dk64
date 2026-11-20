@@ -24,7 +24,7 @@ extern s16 D_global_asm_807539EC[];
 extern f32 D_global_asm_80753D70[];
 extern f32 D_global_asm_80753D8C[];
 
-extern s32 D_global_asm_80767CC0;
+extern u32 D_global_asm_80767CC0;
 
 extern u32 D_global_asm_807FBB68;
 extern s32 D_global_asm_807FD6F0[];
