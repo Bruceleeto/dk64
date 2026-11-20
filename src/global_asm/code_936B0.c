@@ -137,16 +137,12 @@ void func_global_asm_8068ECF4(s32 arg0, u8 arg1) {
     }
 }
 
-// Jumptable, matrix
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_8068EF54.s")
-
 typedef struct {
     Actor *unk0;
     Actor *unk4;
     u32 unk8;
 } RocketbarrelAAD;
 
-/*
 void func_global_asm_8068EF54(void) {
     // Rocketbarrel code
     f32 x, y, z; // 11c, 118, 114
@@ -164,6 +160,7 @@ void func_global_asm_8068EF54(void) {
     f32 sp6C;
     f32 sp68;
     f32 sp64;
+    AnimationStateUnk0 **new_var;
     s32 temp1;
 
     aaD = gCurrentActorPointer->AAD_as_array[0];
@@ -184,11 +181,12 @@ void func_global_asm_8068EF54(void) {
             gCurrentActorPointer->unk16C = 0xFF;
             gCurrentActorPointer->object_properties_bitfield |= 0x800000;
         }
-        aaD->unk8 = 0U;
+        aaD->unk8 = 0;
     }
+
     anim1C = gCurrentActorPointer->animation_state->unk1C;
     switch (kong->interactable) {
-    case 0x1:
+    case 1:
         PaaD = kong->PaaD;
         anim1C->unk2 = PaaD->unk1A0;
         if (
@@ -196,28 +194,29 @@ void func_global_asm_8068EF54(void) {
             (PaaD->unk240 == 1) || 
             (((kong->control_state == 0x42)) && (PaaD->unkBC != 0x31)) || 
             (kong->control_state == 0x87)) {
-            func_global_asm_80679200(aaD->unk4, gCurrentActorPointer, 0x02000000, 0U, 0, NULL);
+            func_global_asm_80679200(aaD->unk4, gCurrentActorPointer, 0x02000000, 0, 0, NULL);
             PaaD->unk1A3 = 0;
             deleteActor(gCurrentActorPointer);
-            func_global_asm_80602B60(0x48, 0U);
-            func_global_asm_80605314(gCurrentPlayer, 0U);
+            func_global_asm_80602B60(0x48, 0);
+            func_global_asm_80605314(gCurrentPlayer, 0);
             func_global_asm_806F8D58(5, 0);
-            PaaD->unk240 = 0U;
+            PaaD->unk240 = 0;
             if (!(PaaD->unk1F4 & 4)) {
                 func_global_asm_806F0C18(kong);
             }
         }
-        if ((PaaD->unk1A2) || ((func_global_asm_8061CB50()) && (!(object_timer % 5U)))) {
+        if ((PaaD->unk1A2) || ((func_global_asm_8061CB50()) && (!(object_timer % 5)))) {
             temp_f0 = (f32)((MAX(kong->y_velocity, 0.0) / 150.0) * 0.12) + 0.3;
             if (object_timer & 1) {
-                func_global_asm_80684550(kong, 1U, temp_f0);
+                func_global_asm_80684550(kong, 1, temp_f0);
             } else {
-                func_global_asm_80684550(kong, 2U, temp_f0);
+                func_global_asm_80684550(kong, 2, temp_f0);
             }
-            PaaD->unk1A2 = 0U;
+            PaaD->unk1A2 = 0;
             aaD->unk8 = object_timer;
         }
         if (current_map == MAP_CAVES_SHACK_DIDDY_MIDDLE_PART) {
+            if (object_timer) {}
             temp_f0 = (((30.0 - (s32)(object_timer - aaD->unk8)) / 30.0) * 100.0);
             if (temp_f0 > 0.0) {
                 createLight(
@@ -225,13 +224,13 @@ void func_global_asm_8068EF54(void) {
                     gCurrentActorPointer->y_position, 
                     gCurrentActorPointer->z_position,
                     0.0f, 0.0f, 0.0f,
-                    temp_f0, 0U,
+                    temp_f0, 0,
                     0xFF, 0xC8, 0xC8);
             }
         }
         break;
     case 0x40:
-        anim0 = kong->animation_state->unk0;
+          anim0 = kong->animation_state->unk0;
         switch (anim0->unk10) {
         case 0x113:
             if (anim0->unk4 < 70.0f) {
@@ -260,9 +259,9 @@ void func_global_asm_8068EF54(void) {
             deleteActor(gCurrentActorPointer);
         } else if (var_f2 > 0.05) {
             if (object_timer & 1) {
-                func_global_asm_80684550(kong, 1U, var_f2);
+                func_global_asm_80684550(kong, 1, var_f2);
             } else {
-                func_global_asm_80684550(kong, 2U, var_f2);
+                func_global_asm_80684550(kong, 2, var_f2);
             }
         }
         break;
@@ -286,9 +285,8 @@ void func_global_asm_8068EF54(void) {
         y - gCurrentActorPointer->y_position,
         z - gCurrentActorPointer->z_position);
     guMtxCatF(spD4, sp94, &gCurrentActorPointer->unkC);
-    renderActor(gCurrentActorPointer, 1U);
+    renderActor(gCurrentActorPointer, 1);
 }
-*/
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_8068F72C.s")
 

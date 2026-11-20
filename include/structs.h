@@ -370,7 +370,7 @@ typedef struct animation_state_unk0 {
 
 typedef struct {
     s8 unk0;
-    s8 unk1;
+    u8 unk1;
     union {
         s16 unk2;
         u16 unk2_u16; // used in K Rool Diddy code
