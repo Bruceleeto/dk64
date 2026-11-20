@@ -295,7 +295,7 @@ extern u8 D_global_asm_807F059C[];
 extern u64 gStackCanary;
 extern s32 D_global_asm_807655E0;
 extern u8 D_global_asm_807444F0;
-extern s32 D_global_asm_80767CC0;
+extern u32 D_global_asm_80767CC0;
 
 void func_global_asm_805FBFF4(s32 arg0) {
     s32 phi_s4;
