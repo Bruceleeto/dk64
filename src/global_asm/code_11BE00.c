@@ -963,33 +963,29 @@ void func_global_asm_8071AADC(Struct80717D84 *arg0, s32 arg1) {
     createLight(arg0->unk340, arg0->unk344, arg0->unk348, 0.0f, 0.0f, 0.0f, var_f2, 0, 0xFF, 0xFF, 0xFF);
 }
 
-// Close, regalloc, float
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_11BE00/func_global_asm_8071ABDC.s")
-
-/*
 void func_global_asm_8071ABDC(Struct80717D84 *arg0, s8 *arg1) {
-    Mtx sp80; // Unused
-    Mtx sp40; // Unused
-    // sp3c
+    Mtx sp80;
+    Mtx sp40;
+    f32 temp_f12;
     f32 sp38;
-    // sp34
-    f32 sp30;
-    u16 temp;
-    s16 temp_t9; // 2C
     f32 sp28;
-    f32 temp_f12; // 24
+    f32 sp30;
+    u8 pad;
+    s16 temp_t9;
 
     if (arg0->unk384_8071ABDC == NULL) {
-        arg0->unk384_8071ABDC = malloc(sizeof(Struct80717D84_unk384_8071ABDC));
-        temp_t9 = (arg0->unk35C >> 0x10) & 0xFF;
+        arg0->unk384_8071ABDC = malloc(0x10); // sizeof(Struct80717D84_unk384_8071ABDC) ?
+        temp_t9 = (u8)(arg0->unk35C >> 0x10);
         if (temp_t9 == 0) {
             sp28 = (func_global_asm_806119A0() / 10000) % 100;
-            arg0->unk384_8071ABDC->unk0 = ((sp28 / 20.0) - 2.5);
+            arg0->unk384_8071ABDC->unk0 = (sp28 / 20.0) - 2.5;
         } else {
             sp28 = (func_global_asm_806119A0() / 10000) % 100;
-            arg0->unk384_8071ABDC->unk0 = ((sp28 / 10.0) - 2.5);
+            arg0->unk384_8071ABDC->unk0 = (sp28 / 10.0) - 2.5;
         }
-        temp_f12 = ((arg0->unk35C & 0xFFFF) * 0x1E) * 0.017453292f;
+        sp28 = (arg0->unk35C & 0xFFFF) * 30;
+        sp38 = sp28;
+        temp_f12 = sp38 * 0.017453292f;
         sp38 = func_global_asm_80612D1C(temp_f12) * 2.5;
         temp_f12 = func_global_asm_80612D10(temp_f12) * 2.5;
         arg0->unk384_8071ABDC->unk4 = sp38;
@@ -1004,8 +1000,8 @@ void func_global_asm_8071ABDC(Struct80717D84 *arg0, s8 *arg1) {
                 arg0->unk384_8071ABDC->unk8 *= 2;
                 break;
         }
-        sp30 = arg0->yPos;
-        if (func_global_asm_80667110(arg0->xPos, arg0->zPos, &sp30)) {
+        sp30 = arg0->unk344;
+        if (func_global_asm_80667110(arg0->unk340, arg0->unk348, &sp30)) {
             arg0->unk384_8071ABDC->unkC = sp30;
         } else {
             arg0->unk384_8071ABDC->unkC = 0.0f;
@@ -1023,14 +1019,13 @@ void func_global_asm_8071ABDC(Struct80717D84 *arg0, s8 *arg1) {
             arg0->unk36D = 0U;
         }
     }
-    arg0->xPos += arg0->unk384_8071ABDC->unk4;
-    arg0->zPos += arg0->unk384_8071ABDC->unk8;
-    arg0->yPos += arg0->unk384_8071ABDC->unk0;
-    if (arg0->yPos < arg0->unk384_8071ABDC->unkC) {
+    arg0->unk340 += arg0->unk384_8071ABDC->unk4;
+    arg0->unk348 += arg0->unk384_8071ABDC->unk8;
+    arg0->unk344 += arg0->unk384_8071ABDC->unk0;
+    if (arg0->unk344 < arg0->unk384_8071ABDC->unkC) {
         *arg1 = 1;
     }
 }
-*/
 
 
 void func_global_asm_8071AF30(Struct80717D84 *arg0, s8 *arg1) {
