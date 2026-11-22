@@ -1219,27 +1219,21 @@ void func_bonus_80029E54(Actor *arg0) {
     }
 }
 
-// rodata, doable
-#pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002A010.s")
-
-extern f32 D_bonus_8002DDBC;
-extern f32 D_bonus_8002DDC0;
-extern f64 D_bonus_8002DDC8;
-extern f32 D_bonus_8002DDD0;
-
-/*
 void func_bonus_8002A010(void) {
-    ActorAnimationState *temp_v0_5;
+    Actor *new_var;
     KrazyKK_KongAAD *temp_t6;
     tuple_f *temp_v0;
     KrazyKK_ControllerAAD178 *temp_t0;
-    f32 x, y, z;
+    f32 x;
+    f32 y;
+    f32 z;
     f32 var_f0;
     s8 var_a3;
 
     temp_t6 = gCurrentActorPointer->AAD_as_array[0];
-    temp_t0 = temp_t6->unk0->unk178;
-    if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
+    new_var = temp_t6->unk0;
+    temp_t0 = new_var->unk178;
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
         if (temp_t6->unk4 != 5) {
             func_global_asm_8066EABC(gCurrentActorPointer);
             func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 50.0f, 0.0f, 80.0f, -1);
@@ -1251,20 +1245,20 @@ void func_bonus_8002A010(void) {
     gCurrentActorPointer->y_position = temp_v0->y;
     gCurrentActorPointer->z_position = temp_v0->z;
     func_global_asm_80659620(&x, &y, &z, 0);
-    if (x < D_bonus_8002DDBC) {
+    if (x < 0.1f) {
         gCurrentActorPointer->noclip_byte = 0;
     } else {
         gCurrentActorPointer->noclip_byte = 0x24;
     }
     var_a3 = 0;
-    if ((D_global_asm_807FBB85 == 1) && (temp_t0->unk0 >= -9)) {
+    if ((D_global_asm_807FBB85 == 1) && (temp_t0->unk0 >= (-9))) {
         var_a3 = 1;
     }
     if (temp_t6->unk4 != 5) {
         if (temp_t0->unk8[temp_t6->unk4] & 0x80) {
             temp_t0->unk8[temp_t6->unk4] &= 0x7F;
             playActorAnimation(gCurrentActorPointer, D_bonus_8002D8D4[temp_t6->unk4]);
-        } else if ((x < D_bonus_8002DDC0) && (gCurrentActorPointer->animation_state->unk68 != 0)) {
+        } else if ((x < 0.05f) && (gCurrentActorPointer->animation_state->unk68 != 0)) {
             playActorAnimation(gCurrentActorPointer, 0);
         }
         if (var_a3) {
@@ -1278,23 +1272,24 @@ void func_bonus_8002A010(void) {
     } else {
         gCurrentActorPointer->object_properties_bitfield |= 0x1000;
         gCurrentActorPointer->y_rotation += 0x12C;
-        if (temp_t0->unk0 < -0x1C) {
+        if (temp_t0->unk0 < (-0x1C)) {
             gCurrentActorPointer->control_state = 0;
         }
-        temp_v0_5 = gCurrentActorPointer->animation_state;
+
+        var_f0 = gCurrentActorPointer->animation_state->scale[0];
         if (gCurrentActorPointer->control_state == 1) {
-            var_f0 = temp_v0_5->scale[0] - D_bonus_8002DDC8;
+            var_f0 -= 0.005;
             if (var_f0 < 0.0) {
                 var_f0 = 0.0f;
             }
         } else {
-            var_f0 = D_bonus_8002DDD0;
+            var_f0 = 0.04f;
         }
-        temp_v0_5->scale[0] = var_f0;
+        gCurrentActorPointer->animation_state->scale[0] = var_f0;
         gCurrentActorPointer->animation_state->scale[1] = var_f0;
         gCurrentActorPointer->animation_state->scale[2] = var_f0;
         if (var_a3 != 0) {
-            playSound(0x2A1, 0x7FFFU, 63.0f, 1.0f, 0, 0);
+            playSound(0x2A1, 0x7FFFU, 63.0f, 1, 0, 0);
             temp_t0->unk0 = 0;
             temp_t0->unk16--;
             gCurrentActorPointer->control_state = 1;
@@ -1302,7 +1297,6 @@ void func_bonus_8002A010(void) {
     }
     renderActor(gCurrentActorPointer, 0U);
 }
-*/
 
 // rodata, doable
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002A398.s")
