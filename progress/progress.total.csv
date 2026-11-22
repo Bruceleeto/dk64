@@ -664,7 +664,7 @@ us,asm,func_global_asm_806E64D0,236,yes
 us,asm,func_global_asm_806A6134,40,yes
 us,asm,func_global_asm_8067470C,376,yes
 us,asm,func_global_asm_8060E980,168,yes
-us,asm,func_global_asm_806DB0C4,744,no
+us,asm,func_global_asm_806DB0C4,744,yes
 us,asm,func_global_asm_8063162C,424,yes
 us,asm,func_global_asm_806F386C,228,yes
 us,asm,func_global_asm_806A1FD8,848,yes

@@ -2821,16 +2821,11 @@ void func_global_asm_806DB08C(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// close
-// https://decomp.me/scratch/ZffnL
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/func_global_asm_806DB0C4.s")
-
-/*
 void func_global_asm_806DB0C4(void) {
-    Actor *temp_v1;
-    f32 dz, dx;
-
-    if (D_global_asm_807FBB70.unkE4 != 0) {
+    f32 dx;
+    f32 dz;
+    
+    if (D_global_asm_807FBB70.unkE4) {    
         extra_player_info_pointer->unkDC = D_global_asm_807FBB70.unkEC;
         extra_player_info_pointer->unk9C = gCurrentActorPointer->x_position;
         extra_player_info_pointer->unkA0 = gCurrentActorPointer->z_position;
@@ -2840,14 +2835,15 @@ void func_global_asm_806DB0C4(void) {
         dx = extra_player_info_pointer->unkA4 - extra_player_info_pointer->unk9C;
         dz = extra_player_info_pointer->unkA8 - extra_player_info_pointer->unkA0;
         extra_player_info_pointer->unk94 = sqrtf(SQ(dx) + SQ(dz)) * 0.8;
-        extra_player_info_pointer->unk98 = ((func_global_asm_80611BB4(dx, dz) * 4096.0f) / MATH_2PI_F);
+        extra_player_info_pointer->unk98 = ((func_global_asm_80611BB4(dx, dz) * 4096.0f) / 6.283185482f);
+        if (dx) {}
         extra_player_info_pointer->unk4C = -1;
     }
     extra_player_info_pointer->unkAC_f32 += 0.02;
     if (extra_player_info_pointer->unkAC_f32 > 1.0) {
-        if (extra_player_info_pointer->unkDC != NULL) {
-            extra_player_info_pointer->unk98 = (func_global_asm_80611BB4(extra_player_info_pointer->unkDC->x_position - extra_player_info_pointer->unk9C, extra_player_info_pointer->unkDC->z_position - extra_player_info_pointer->unkA0) * 4096.0f) / MATH_2PI_F;
-            if (gCurrentActorPointer->y_rotation == (s16)extra_player_info_pointer->unk98) {
+        if (extra_player_info_pointer->unkDC) {
+            extra_player_info_pointer->unk98 = (func_global_asm_80611BB4(extra_player_info_pointer->unkDC->x_position - extra_player_info_pointer->unk9C, extra_player_info_pointer->unkDC->z_position - extra_player_info_pointer->unkA0) * 4096.0f) / 6.283185482f;
+            if ((s16)extra_player_info_pointer->unk98 == gCurrentActorPointer->y_rotation) {
                 func_global_asm_806CFF9C(gCurrentActorPointer);
             }
         }
@@ -2861,7 +2857,6 @@ void func_global_asm_806DB0C4(void) {
     gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
     renderActor(gCurrentActorPointer, 0);
 }
-*/
 
 void func_global_asm_806DB3AC(void) {
     gCurrentActorPointer->unkB8 = 0.0f;

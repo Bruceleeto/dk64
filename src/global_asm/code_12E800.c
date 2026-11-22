@@ -604,26 +604,19 @@ void func_global_asm_8072D08C(void) {
 // Jumptable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_8072D13C.s")
 
-// rodata
+// Matches, needs rodata
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_8072D714.s")
 
 /*
 void func_global_asm_8072D714(Actor *arg0, s32 arg1) {
     f32 temp_f0_2;
     f32 temp_f12;
-    f32 var_f2_2;
-    f32 var_f2_3;
-    f64 temp_f0;
     f64 var_f2;
     ActorAnimationState *temp_v1;
+    s32 new_var = ~0x8000;
 
-    if (arg0 != NULL) {
-        temp_f0 = (gCurrentActorPointer->health - 1) * -0.6;
-        if (temp_f0 > 2.0) {
-            var_f2 = 2.0;
-        } else {
-            var_f2 = temp_f0;
-        }
+    if (arg0) {
+        var_f2 = MIN(2.0, (gCurrentActorPointer->health - 1) * D_global_asm_8075FF10);
         gCurrentActorPointer->unkEE = (arg0->unkEE + 0x800) & 0xFFF;
         if (arg0 == D_global_asm_807FDC94) {
             if (func_global_asm_806CC14C(arg0->unkEE, arg0->y_rotation) >= 0x401) {
@@ -632,38 +625,23 @@ void func_global_asm_8072D714(Actor *arg0, s32 arg1) {
         }
         func_global_asm_8072B59C(0x37, 0, arg1);
         temp_f0_2 = arg0->unkB8;
-        temp_f12 = 66.0f * (var_f2 + 0.5); // TODO: Rodata issue here... Hmm...
-        if (temp_f12 < temp_f0_2) {
-            var_f2_2 = temp_f0_2;
-        } else {
-            var_f2_2 = temp_f12;
-        }
-        if (var_f2_2 < 150.0f) {
-            if (temp_f12 < temp_f0_2) {
-                var_f2_3 = temp_f0_2;
-            } else {
-                var_f2_3 = temp_f12;
-            }
-            gCurrentActorPointer->unkB8 = -var_f2_3;
-        } else {
-            gCurrentActorPointer->unkB8 = -150.0f;
-        }
-        temp_v1 = arg0->animation_state;
-        if (temp_v1 != NULL) {
-            gCurrentActorPointer->unkB8 = gCurrentActorPointer->unkB8 * (temp_v1->scale_y / 0.15);
+        temp_f12 = var_f2 + 0.5;
+        gCurrentActorPointer->unkB8 = -MIN(MAX(temp_f0_2, 66.0f * temp_f12), 150.0f);
+        if (arg0->animation_state) {
+            gCurrentActorPointer->unkB8 *= (arg0->animation_state->scale_y / D_global_asm_8075FF18);
         }
     } else {
         func_global_asm_8072B59C(0x37, 0, arg1);
         gCurrentActorPointer->unkB8 = -60.0f;
     }
-    gCurrentActorPointer->unk138 &= 0xFFFF7FFF;
-    gCurrentActorPointer->object_properties_bitfield &= 0xFFFF7FFF;
-    if ((arg0 == NULL) || (arg0 == D_global_asm_807FDC94) || (arg0->unk58 == ACTOR_PROJECTILE_FEATHER)) {
+    gCurrentActorPointer->unk138 &= new_var;
+    gCurrentActorPointer->object_properties_bitfield &= ~0x8000;
+    if (((arg0 == NULL) || (arg0 == D_global_asm_807FDC94)) || (arg0->unk58 == ACTOR_PROJECTILE_FEATHER)) {
         func_global_asm_8072D9D4();
     }
     enemies_killed += 1;
     if (current_map == MAP_RAMBI_ARENA) {
-        func_bonus_8002D7E8((u16)gCurrentActorPointer->unk58);
+        func_bonus_8002D7E8(gCurrentActorPointer->unk58);
     }
 }
 */
