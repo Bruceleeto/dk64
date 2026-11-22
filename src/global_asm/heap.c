@@ -100,8 +100,8 @@ typedef struct HeapArenaMeta {
 } HeapArenaMeta;
 
 typedef struct Struct80610BD8_arg1 {
-    s32 unk0;
-    s32 unk4;
+    void *unk0;
+    u32 unk4;
     union {
         struct {
             u8 unk8;
@@ -110,8 +110,9 @@ typedef struct Struct80610BD8_arg1 {
             u8 unkB;
         };
         s32 unk8_s32;
+        void *unk8_ptr;
     };
-    s32 unkC;
+    void *unkC;
 } Struct80610BD8_arg1;
 
 extern HeapArenaMeta D_global_asm_807F0988[];
@@ -137,13 +138,63 @@ s32 func_global_asm_80610BD8(void *arg0, Struct80610BD8_arg1 *arg1, s32 arg2, He
     ((Struct80610BD8_arg1 *)end)->unkB = 2;
     return D_global_asm_807F0A28++;
 }
+extern u32 D_global_asm_807F0A50;
+extern void func_global_asm_80610DCC(void);
 
+s32 func_global_asm_80610C74(void *arg0, void *arg1, u32 arg2, u16 arg3) {
+    HeapArenaMeta *temp_v1;
+    u16 temp_t8;
+    u32 temp_s0;
+    Struct80610BD8_arg1 *temp_a1;
+    Struct80610BD8_arg1 *temp_a2;
+    u32 temp_hi;
+    u32 temp_t0;
+    u32 var_t1;
+    Struct80610BD8_arg1 *temp_v1_2;
+    Struct80610BD8_arg1 *var_a0;
+    Struct80610BD8_arg1 *var_v0;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610C74.s")
+    arg3 = ALIGN16(arg3);
+    temp_t0 = arg3 + 0x10;
+    var_t1 = arg2 % temp_t0;
+    if (var_t1 == 0) {
+        var_t1 = temp_t0;
+    }
+
+    arg2 = (arg2 - var_t1) + 0x10;
+    D_global_asm_807F0988[D_global_asm_807F0A28].index = arg0;
+    D_global_asm_807F0988[D_global_asm_807F0A28].start = arg1;
+    D_global_asm_807F0988[D_global_asm_807F0A28].tail = arg1;
+    D_global_asm_807F0988[D_global_asm_807F0A28].bin_size = arg2;
+    D_global_asm_807F0988[D_global_asm_807F0A28].chunk_size = arg3;
+    var_v0 = arg1;
+    temp_a2 = (u8*)var_v0 + arg2 - 0x10;
+    var_a0 = NULL;
+    do {
+        temp_v1_2 = (Struct80610BD8_arg1 *) ((u8 *) var_v0 + (temp_t0));
+        var_v0->unk0 = var_a0;
+        var_v0->unk4 = arg3;
+        var_v0->unk8_ptr = temp_v1_2;
+        var_v0->unkC = var_a0;
+        var_a0 = var_v0;
+        var_v0 = temp_v1_2;
+    } while (var_v0 < temp_a2);
+    var_a0->unk8_ptr = NULL;
+    ((u64*)temp_a2)[0] = 0;
+    ((u64*)temp_a2)[1] = 0;
+
+    temp_a2->unk4 = var_t1 - 0x10;
+    temp_a2->unkB = 2;
+    temp_a2->unk0 = var_a0;
+    D_global_asm_807F0A28 += 1;
+    D_global_asm_807F0A50 += 1;
+    func_global_asm_80610DCC();
+    return D_global_asm_807F0A28 - 1;
+}
 
 extern u16 D_global_asm_807F0A30[];
 extern u16 D_global_asm_807F0A40[];
-extern u32 D_global_asm_807F0A50;
 
 void func_global_asm_80610DCC(void) {
     u32 i;
