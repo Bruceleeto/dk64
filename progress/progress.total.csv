@@ -3114,7 +3114,7 @@ us,asm,n_alFxPull,2112,yes
 us,asm,func_global_asm_80619500,32,yes
 us,asm,func_global_asm_80634768,332,yes
 us,asm,func_global_asm_805FFEF8,208,yes
-us,asm,func_global_asm_80610C74,344,no
+us,asm,func_global_asm_80610C74,344,yes
 us,asm,func_global_asm_8060A7C0,316,yes
 us,asm,func_global_asm_80601CC0,48,yes
 us,asm,func_global_asm_8072B438,356,yes
