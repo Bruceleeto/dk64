@@ -2929,7 +2929,7 @@ us,asm,func_global_asm_80611614,116,yes
 us,asm,func_global_asm_80669830,256,yes
 us,asm,func_global_asm_80685E78,232,yes
 us,asm,func_global_asm_80616DA8,12,yes
-us,asm,func_global_asm_80605510,744,no
+us,asm,func_global_asm_80605510,744,yes
 us,asm,func_global_asm_80653B80,624,yes
 us,asm,func_global_asm_806CCC10,68,yes
 us,asm,func_global_asm_807313BC,84,yes

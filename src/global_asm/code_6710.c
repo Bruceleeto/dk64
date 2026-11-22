@@ -6,7 +6,7 @@ extern s8 D_global_asm_807452CC;
 extern u16 D_global_asm_80745658[];
 extern u8 D_global_asm_80745654;
 extern f32 D_global_asm_807457B8[];
-extern s16 D_global_asm_807458DC[]; // music_track_channels
+extern s16 D_global_asm_807458DC[12]; // music_track_channels
 extern OSThread D_global_asm_8076D4E8;
 extern f32 D_global_asm_80770578[];
 extern u8 D_global_asm_80770598[];
@@ -28,7 +28,7 @@ typedef struct {
     s32 unk0[12];
 } Struct8074593C;
 
-extern Struct8074593C D_global_asm_8074593C[];
+extern Struct8074593C D_global_asm_8074593C[4];
 
 typedef struct {
     s32 unk0[0x43];
@@ -1140,7 +1140,65 @@ void func_global_asm_80605380(s16 arg0) {
     D_global_asm_80770658[arg0] = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80605510.s")
+extern s8 D_global_asm_80750190;
+extern u8 D_global_asm_807706E0[];
+extern u8 D_global_asm_80770770[];
+
+void func_global_asm_80605510(void) {
+    u8 i;
+    u8 j;
+    ALSeqPlayer **seqp;
+    u8 *state;
+
+    i = 0;
+    if (!isIntroStoryPlaying()) {
+        func_global_asm_80737A4C();
+    }
+    D_global_asm_80750190 = 0;
+    if (isIntroStoryPlaying()) {
+        i = 1;
+    }
+    for (; i < 4; i++) {
+        seqp = &D_global_asm_8076BF20[i];
+        func_global_asm_807381D8(*seqp, 0.0f, 1.0f);
+        state = &D_global_asm_80770560[i];
+        if ((func_global_asm_80737E30(*seqp) == 1) && (*state != 0x12)) {
+            alSeqpStop(*seqp);
+            *state = NULL;
+        }
+    }
+    (&D_global_asm_8077058C)[0] = 0;
+    (&D_global_asm_8077058C)[1] = 0;
+    (&D_global_asm_8077058C)[2] = 0;
+    i = isIntroStoryPlaying() ? 1 : 0;
+    for (; i < (u8) ARRAY_COUNT(D_global_asm_807458DC); i++) {
+        if (D_global_asm_807458DC[i] != 0x12) {
+            D_global_asm_807458F4[i] = 0.0f;
+            for (j = 0; j < (u8) ARRAY_COUNT(D_global_asm_8074593C); j++) {
+                D_global_asm_8074593C[j].unk0[i] = 0;
+            }
+            D_global_asm_807458DC[i] = 0;
+            D_global_asm_80745924[i] = 0;
+        }
+    }
+    D_global_asm_80745650 = 0;
+    D_global_asm_80770DC9 = 0;
+    D_global_asm_80745838 = 0;
+    D_global_asm_80770DD9 = 0xFF;
+    for (i = 0; i < 0x16; i++) {
+        D_global_asm_807705A0[i] = 0;
+        D_global_asm_807705F8[i] = -1;
+        D_global_asm_80770628[i] = -1;
+        D_global_asm_80770658[i] = -1;
+        D_global_asm_80770770[i] = 0;
+        D_global_asm_80770710[i] = 0;
+        D_global_asm_807706F8[i] = 0;
+        D_global_asm_80770740[i] = 0;
+        D_global_asm_807706E0[i] = 0;
+
+        for (j = 0; j < 0x16; j++) D_global_asm_807707A0[i].unk0[j] = -1;
+    }
+}
 
 // Jumptable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_806057F8.s")
