@@ -903,9 +903,6 @@ void func_global_asm_806A10BC(s32 *arg0) {
     }
 }
 
-// TODO: Close, doable, try merging k and i
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A2F10/func_global_asm_806A112C.s")
-
 typedef struct {
     void* unk0;
 } AAD_806A112C;
@@ -914,14 +911,15 @@ typedef struct {
     void* unk0;
 } AAD_806A112C_2;
 
-/*
 void func_global_asm_806A112C(void) {
-    f32 scale;
+    u8 pad[8];
     f32 temp_f20;
-    s16 k;
-    u8 j;
+    f32 scale;
     s16 i;
+    void *new_var;
+    u8 j;
     AAD_806A112C *aaD;
+    AAD_806A112C_2 *temp;
 
     aaD = gCurrentActorPointer->additional_actor_data;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
@@ -931,26 +929,26 @@ void func_global_asm_806A112C(void) {
             gCurrentActorPointer->animation_state->unk24[i].unk0 = i;
             gCurrentActorPointer->animation_state->unk24[i].unk1 = 0xFF;
         }
+
         if (gCurrentActorPointer->unk15F == 0) {
             scale = gCurrentActorPointer->animation_state->scale_y / 0.15;
             aaD->unk0 = getPointerTableFile(TABLE_19_UNKNOWN, 6, 1, 1);
-            func_global_asm_806A0F78(gCurrentActorPointer, D_global_asm_807503D4[0], D_global_asm_807503E0[0]);
-            j = 1;
+            j = 0;
+            func_global_asm_806A0F78(gCurrentActorPointer, D_global_asm_807503D4[j++], D_global_asm_807503E0[j]);
             temp_f20 = 75.0f * scale;
-            k = 1;
-            do {
+            for (i = 1; i < 0xC; i++) {
                 spawnActor(ACTOR_ROPE, 0xE1);
-                ((AAD_806A112C_2*)gLastSpawnedActor->additional_actor_data)->unk0 = aaD->unk0;
-                gLastSpawnedActor->unk15F = k;
-                gLastSpawnedActor->y_rotation = gCurrentActorPointer->y_rotation + ((k / 3) << 0xA);
+                temp = gLastSpawnedActor->additional_actor_data;
+                temp->unk0 = aaD->unk0;
+                gLastSpawnedActor->unk15F = i;
+                gLastSpawnedActor->y_rotation = gCurrentActorPointer->y_rotation + (((i / 3) << 3) << 7);
                 gLastSpawnedActor->x_position = gCurrentActorPointer->x_position - (func_global_asm_80612794(gLastSpawnedActor->y_rotation) * temp_f20);
-                gLastSpawnedActor->y_position = gCurrentActorPointer->y_position + (((k % 3) & 0xFF) * 0x11);
+                gLastSpawnedActor->y_position = gCurrentActorPointer->y_position + (((i % 3) & 0xFF) * 0x11);
                 gLastSpawnedActor->z_position = gCurrentActorPointer->z_position - (func_global_asm_80612790(gLastSpawnedActor->y_rotation) * temp_f20);
                 func_global_asm_807248B0(gLastSpawnedActor, gCurrentActorPointer->animation_state->scale_y);
-                j++;
-                func_global_asm_806A0F78(gLastSpawnedActor, D_global_asm_807503D4[j], D_global_asm_807503E0[j]);
-                k++;
-            } while (k < 0xC);
+                func_global_asm_806A0F78(gLastSpawnedActor, D_global_asm_807503D4[j++], D_global_asm_807503E0[j]);
+            }
+
             gCurrentActorPointer->x_position -= temp_f20 * func_global_asm_80612794(gCurrentActorPointer->y_rotation);
             gCurrentActorPointer->z_position -= temp_f20 * func_global_asm_80612790(gCurrentActorPointer->y_rotation);
         }
@@ -983,6 +981,6 @@ void func_global_asm_806A112C(void) {
             func_global_asm_806A10BC(aaD);
             break;
     }
+
     renderActor(gCurrentActorPointer, 0);
 }
-*/
