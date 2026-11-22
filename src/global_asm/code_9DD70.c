@@ -565,8 +565,402 @@ s32 func_global_asm_8069B85C(void) {
     return FALSE;
 }
 
-// Jumptable
+// Matches, requires .data
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_9DD70/func_global_asm_8069B908.s")
+
+extern s16 D_global_asm_807502D0;
+extern f32 D_global_asm_807502E4;
+extern SpriteData *D_global_asm_807503A4[];
+extern u8 D_global_asm_807FBB85;
+extern u8 D_global_asm_807FBB94;
+extern u8 D_global_asm_807FBB95;
+extern Actor* D_global_asm_807FBB98;
+extern u8 D_global_asm_807FBB9C;
+extern f32 D_global_asm_807FBC60;
+extern f32 D_global_asm_807FBC64;
+extern u8 D_global_asm_807FBDC4;
+extern void func_global_asm_8071910C(Struct80717D84 *arg0, s32 arg1);
+
+typedef struct ChunkyGrabbableAAD {
+    s32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    Actor *unk14;
+    u8 pad18[0x1C - 0x18];
+    s32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    u8 unk28;
+    u8 pad29;
+    u16 unk2A;
+} ChunkyGrabbableAAD;
+
+/*
+void func_global_asm_8069B908(void) {
+    ChunkyGrabbableAAD* AAD;
+    f32 spFC[4][4];
+    f32 spBC[4][4];
+    s32 var_v0_3;
+    s32 var_v0;
+    s32 pad;
+
+    AAD = gCurrentActorPointer->AAD_as_array[0];
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+        gCurrentActorPointer->unkFA = 0x270F;
+        gCurrentActorPointer->floor = 99999.0f;
+        func_global_asm_80665564(gCurrentActorPointer, 0.0f);
+        if (func_global_asm_80672BD4(gCurrentActorPointer) != 0) {
+            gCurrentActorPointer->noclip_byte = 2;
+            gCurrentActorPointer->unk68 |= 1;
+            gCurrentActorPointer->control_state = 2;
+            gCurrentActorPointer->control_state_progress = 1;
+            AAD->unk1C = 0x1E;
+        }
+        AAD->unk28 = gCurrentActorPointer->unk124->unk0_s32;
+        if (AAD->unk28) {
+            AAD->unk4 = gCurrentActorPointer->position.x;
+            AAD->unk8 = gCurrentActorPointer->position.y;
+            AAD->unkC = gCurrentActorPointer->position.z;
+            AAD->unk10 = gCurrentActorPointer->animation_state->scale[0] / 0.15;
+        }
+        if (gCurrentActorPointer->unk124->unk4_s32 - 1 == 0) {
+            gCurrentActorPointer->unk132 = 2;
+        } else {
+            gCurrentActorPointer->unk132 = 1;
+        }
+        switch (gCurrentActorPointer->unk58) {
+            case ACTOR_CANNON_BALL:
+                if (isFlagSet(0x9A, FLAG_TYPE_PERMANENT)) {
+                    func_global_asm_8068A2FC(gCurrentActorPointer);
+                }
+                break;
+            case ACTOR_BOULDER:
+                if ((current_map == MAP_DK_ISLES_SNIDES_ROOM) && (isFlagSet(PERMFLAG_ITEM_CROWN_ISLES_SNIDE, FLAG_TYPE_PERMANENT))) {
+                    func_global_asm_8068A2FC(gCurrentActorPointer);
+                }
+                if (current_map == MAP_AZTEC) {
+                    gCurrentActorPointer->unk64 |= 0x400;
+                }
+                break;
+            default:
+                break;
+        }
+        switch (gCurrentActorPointer->unk58) {
+            case ACTOR_VASE_OVAL:
+            case ACTOR_VASE_DOTS:
+            case ACTOR_VASE_TRIANGLE:
+            case ACTOR_VASE_PLUS:
+                gCurrentActorPointer->unk64 |= 0x420;
+                break;
+            default:
+                break;
+        }
+    }
+    if (D_global_asm_807FBB94 != 0) {
+        AAD->unk14 = D_global_asm_807FBB98;
+        gCurrentActorPointer->control_state = 1;
+        func_global_asm_806791EC(gCurrentActorPointer, 0x8000);
+        func_global_asm_8067A170(AAD->unk14, 1);
+        gCurrentActorPointer->noclip_byte = 0x2C;
+    }
+    if (D_global_asm_807FBB95 != 0) {
+        gCurrentActorPointer->control_state = 2;
+        gCurrentActorPointer->control_state_progress = 0;
+        AAD->unk1C = 0x1E;
+        gCurrentActorPointer->noclip_byte = 0x3C;
+        func_global_asm_806791DC(gCurrentActorPointer, 0x8000);
+        if ((current_map == MAP_JAPES) && (func_global_asm_80688E68(gCurrentActorPointer) == 0x17)) {
+            func_global_asm_80688F74(gCurrentActorPointer, gCurrentActorPointer->position.x, gCurrentActorPointer->floor, gCurrentActorPointer->position.z);
+        }
+    }
+    if ((current_map == MAP_DK_ISLES_OVERWORLD) && (gCurrentActorPointer->unk58 == ACTOR_BOULDER) && (((gCurrentActorPointer->control_state == 0)) || (gCurrentActorPointer->control_state == 2))) {
+        if (gCurrentActorPointer->position.x >= 3242.0) {
+            if ((gCurrentActorPointer->position.z >= 252.0) && (gCurrentActorPointer->position.x <= 3842.0) && (gCurrentActorPointer->position.z <= 852.0)) {
+                gCurrentActorPointer->control_state = 4;
+            }
+        }
+    }
+    if ((D_global_asm_807FBB85 != 0) || (D_global_asm_807FBD70 == 9)) {
+        gCurrentActorPointer->control_state = 4;
+        func_global_asm_806CF4B8(gCurrentActorPointer);
+    }
+    if (D_global_asm_807FBB9C != 0) {
+        gCurrentActorPointer->control_state = 3;
+        gCurrentActorPointer->noclip_byte = 0x3C;
+        func_global_asm_806791DC(gCurrentActorPointer, 0x8000);
+        gCurrentActorPointer->y_rotation = D_global_asm_807FBB70.unk36;
+        gCurrentActorPointer->unkEE = D_global_asm_807FBB70.unk36;
+        gCurrentActorPointer->y_velocity = D_global_asm_807FBB70.unk30;
+        gCurrentActorPointer->unkB8 = D_global_asm_807FBB70.unk34;
+        func_global_asm_8067A170(AAD->unk14, 1);
+        if ((gCurrentActorPointer->unk58 == ACTOR_CANNON_BALL) && (current_map == MAP_GALLEON)) {
+            gCurrentActorPointer->object_properties_bitfield |= 0x200000;
+            AAD->unk0 = D_global_asm_8076A068;
+        }
+    }
+    if (gCurrentActorPointer->unk58 == ACTOR_STEEL_KEG) {
+        if (func_global_asm_80672BD4(gCurrentActorPointer) != 0) {
+            gCurrentActorPointer->object_properties_bitfield |= 0x400;
+        } else {
+            gCurrentActorPointer->object_properties_bitfield &= ~0x400;
+        }
+    }
+    func_global_asm_8067ACB4(gCurrentActorPointer);
+    switch (gCurrentActorPointer->unk58) {
+        case ACTOR_VASE_OVAL:
+        case ACTOR_VASE_DOTS:
+        case ACTOR_VASE_TRIANGLE:
+        case ACTOR_VASE_PLUS:
+            for (var_v0 = 0; var_v0 < D_global_asm_807FBDC4; var_v0++) {
+                if (D_global_asm_807FBB70.unk258[var_v0] - 1 == 0) {
+                    AAD->unk2A = 0;
+                    gCurrentActorPointer->control_state = 5;
+                }
+            }
+            break;
+        default:
+            break;
+    }
+    switch (gCurrentActorPointer->control_state) {
+    case 0x0:
+        gCurrentActorPointer->noclip_byte = 2;
+        gCurrentActorPointer->unk64 |= 8;
+        gCurrentActorPointer->object_properties_bitfield |= 0x80000000;
+        gCurrentActorPointer->unk68 |= 1;
+        if (func_global_asm_8069B85C()) {
+            gCurrentActorPointer->control_state = 4;
+        }
+        break;
+    case 0x1:
+        gCurrentActorPointer->unk68 &= ~1;
+        gCurrentActorPointer->unk64 &= ~8;
+        gCurrentActorPointer->object_properties_bitfield &= ~0x80000000;
+        AAD->unk20 = (AAD->unk14->y_rotation / 4095.0) * 360.0;
+        break;
+    case 0x2:
+        gCurrentActorPointer->unk64 &= ~8;
+        gCurrentActorPointer->object_properties_bitfield &= ~0x80000000;
+        if (AAD->unk1C) {
+            AAD->unk1C--;
+        }
+        if ((AAD->unk1C == 0) && (gCurrentActorPointer->unk6A & 1)) {
+            gCurrentActorPointer->control_state = 0;
+        } else if (func_global_asm_80672BD4(gCurrentActorPointer)) {
+            AAD->unk1C = 0x1E;
+        }
+        if ((gCurrentActorPointer->unk6A & 1) && (gCurrentActorPointer->control_state_progress == 0)) {
+            if (gCurrentActorPointer->unk58 == ACTOR_STEEL_KEG) {
+                playSoundAtActorPosition(gCurrentActorPointer, 0x8B, 0x64U, 0x7F, 0x14U);
+                playSoundAtActorPosition(gCurrentActorPointer, 0x97, 0x64U, 0x7F, 0x14U);
+            } else {
+                playSoundAtActorPosition(gCurrentActorPointer, 0x97, 0xFFU, 0x7F, 0x14U);
+            }
+            gCurrentActorPointer->control_state_progress += 1;
+        }
+        gCurrentActorPointer->y_velocity = -200.0f;
+        gCurrentActorPointer->unkB8 = 0.0f;
+        gCurrentActorPointer->unk68 |= 1;
+        if (func_global_asm_8069B85C()) {
+            gCurrentActorPointer->control_state = 4;
+        }
+        break;
+    case 0x3:
+        gCurrentActorPointer->y_velocity += D_global_asm_807502E4;
+        if (gCurrentActorPointer->y_velocity < D_global_asm_807502D0) {
+            gCurrentActorPointer->y_velocity = D_global_asm_807502D0;
+        }
+        AAD->unk24 -= 10.0f;
+        var_v0_3 = FALSE;
+        if ((gCurrentActorPointer->unk58 == ACTOR_CANNON_BALL) && (current_map == MAP_GALLEON) && ((u32) (D_global_asm_8076A068 - AAD->unk0) >= 0x5BU)) {
+            var_v0_3 = TRUE;
+        }
+        if (
+            (var_v0_3) ||
+            (gCurrentActorPointer->unkFC) && (!func_global_asm_806725A0(gCurrentActorPointer, gCurrentActorPointer->y_rotation))
+        ) {
+            gCurrentActorPointer->control_state = 4;
+        }
+        gCurrentActorPointer->unk68 &= ~1;
+        gCurrentActorPointer->unk64 &= ~8;
+        gCurrentActorPointer->object_properties_bitfield &= ~0x80000000;
+        break;
+    case 0x4:
+        if ((gCurrentActorPointer->unk58 == ACTOR_BOULDER) && (AAD->unk28 == 0)) {
+            switch (func_global_asm_80688E68(gCurrentActorPointer)) {
+            case 23:
+                if (!isFlagSet(0x19, FLAG_TYPE_PERMANENT)) {
+                    func_global_asm_806A5DF0(0x2D, gCurrentActorPointer->position.x, gCurrentActorPointer->position.y + 10.0f, gCurrentActorPointer->position.z, 0, 2U, 0x19, 0);
+                    playSong(MUSIC_20_OH_BANANA, 1.0f);
+                }
+                break;
+            case 6:
+                if (!isFlagSet(0x1D, FLAG_TYPE_PERMANENT)) {
+                    func_global_asm_806A5DF0(0x6E, gCurrentActorPointer->position.x, gCurrentActorPointer->position.y + 10.0f, gCurrentActorPointer->position.z, 0, 2U, 0x1D, 0);
+                }
+                break;
+            }
+        }
+        playSoundAtActorPosition(gCurrentActorPointer, 0x162, 0xFFU, 0x7F, 0x1EU);
+        if (AAD->unk28 == 0) {
+            deleteActor(gCurrentActorPointer);
+        }
+        if (D_global_asm_807FBB70.unk0 == 0) {
+            f32 spAC;
+            f32 temp_f20;
+            f32 spA4;
+            SpriteData *sp9C[] = { &D_global_asm_807212C8, &D_global_asm_807212B0 };
+            s32 sp70;
+
+            for (sp70 = 0; sp70 < 8; sp70++) {
+                spAC = (((rand() >> 0xF) % 8191) / 200.0) - 20.0;
+                temp_f20 = (((rand() >> 0xF) % 8191) / 200.0) - 20.0;
+                spA4 = (((rand() >> 0xF) % 8191) / 200.0) - 20.0;
+                func_global_asm_8071496C(sp70 * 2);
+                func_global_asm_807149B8(1);
+                if (sp70 == 0) {
+                    func_global_asm_80714950(0x100FA);
+                    func_global_asm_8071498C(func_global_asm_8071A8B0);
+                } else {
+                    func_global_asm_8071498C(func_global_asm_80717D4C);
+                    func_global_asm_80714950(-0x96 - ((s32) (rand() >> 0xF) % 50));
+                }
+                drawSpriteAtPosition(&D_global_asm_80720340, 1.6f, gCurrentActorPointer->position.x + spAC, gCurrentActorPointer->position.y + temp_f20, gCurrentActorPointer->position.z + spA4);
+                if (gCurrentActorPointer->unk58 == ACTOR_BOULDER) {
+                    spAC = (2.0f * func_global_asm_806119FC()) - 1.0f;
+                    temp_f20 = (2.0f * func_global_asm_806119FC()) - 1.0f;
+                    spA4 = (2.0f * func_global_asm_806119FC()) - 1.0f;
+                    spAC *= 30.0f;
+                    temp_f20 *= 30.0f;
+                    temp_f20 += 30.0f;
+                    spA4 *= 30.0f;
+                    func_global_asm_807149B8(1);
+                    func_global_asm_807149FC(0x3C);
+                    func_global_asm_8071498C(&func_global_asm_8071910C);
+                    func_global_asm_80714998(2U);
+                    func_global_asm_80714950(2);
+                    drawSpriteAtPosition(
+                        sp9C[(rand() >> 0xF) % 2],
+                        (func_global_asm_806119FC() * 0.5) + 0.2,
+                        gCurrentActorPointer->position.x + spAC,
+                        gCurrentActorPointer->position.y + temp_f20,
+                        gCurrentActorPointer->position.z + spA4);
+                }
+            }
+            func_global_asm_8061F0B0(gPlayerPointer->PaaD->unk104, 0x14, 0xF);
+        }
+        if (AAD->unk28 != 0) {
+            gCurrentActorPointer->control_state = 0xA;
+            gCurrentActorPointer->unk138 = 0;
+            gCurrentActorPointer->noclip_byte = 1;
+            gCurrentActorPointer->object_properties_bitfield &= ~4;
+        }
+        break;
+    case 0x5:
+        gCurrentActorPointer->unk64 &= ~8;
+        gCurrentActorPointer->object_properties_bitfield &= ~0x80000000;
+        gCurrentActorPointer->unk68 &= ~1;
+        AAD->unk2A += 2;
+        if (AAD->unk2A >= 0xFB) {
+            AAD->unk2A = 0xFAU;
+        }
+        if (gCurrentActorPointer->unk6E[0] == -1) {
+            func_global_asm_80604CBC(gCurrentActorPointer, 0x11A, 0x64U, 1, 0U, 0x64U, 1.0f, 0);
+        } else {
+            func_global_asm_80604BE8(gCurrentActorPointer->unk6E[0], (f32) ((AAD->unk2A / 400.0) + 0.5), 2.0f);
+        }
+        createLight(
+            gCurrentActorPointer->position.x,
+            gCurrentActorPointer->position.y + 30.0f,
+            gCurrentActorPointer->position.z, 0.0f,
+            0, 0.0f, (f32) ((AAD->unk2A / 250.0) * 100.0),
+            0U, 0xFFU, 0xFFU, 0U);
+        gCurrentActorPointer->y_rotation += AAD->unk2A;
+        gCurrentActorPointer->position.y = gCurrentActorPointer->floor;
+        break;
+    case 0xA: {
+        s32 pad[5];
+        s32 sp7C[2];
+        if ((SQ(gPlayerPointer->position.z - AAD->unkC) + (SQ(gPlayerPointer->position.x - AAD->unk4) + SQ(gPlayerPointer->position.y - AAD->unk8))) > 2500.0f) {
+            sp7C[0] = AAD->unk28;
+            if (gCurrentActorPointer->unk132 == 2) {
+                sp7C[1] = 1;
+            } else {
+                sp7C[1] = 0;
+            }
+            func_global_asm_806891D8(
+                gCurrentActorPointer->unk58,
+                AAD->unk4, AAD->unk8, AAD->unkC,
+                0, AAD->unk10, NULL,
+                sp7C);
+            deleteActor(gCurrentActorPointer);
+            break;
+        }
+        break;
+    }
+    case 0x63:
+        break;
+    }
+    if ((gCurrentActorPointer->control_state == 2) || (gCurrentActorPointer->control_state == 3)) {
+        gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
+        func_global_asm_806651FC(gCurrentActorPointer);
+        func_global_asm_80665564(gCurrentActorPointer, 0.0f);
+        if ((gCurrentActorPointer->control_state == 3) && (gCurrentActorPointer->unk6A & 1) && !(gCurrentActorPointer->unk6C & 1)) {
+            gCurrentActorPointer->control_state = 4;
+        }
+        if ((gCurrentActorPointer->control_state == 2) && (gCurrentActorPointer->unk6A & 4)) {
+            gCurrentActorPointer->control_state = 4;
+        }
+        gCurrentActorPointer->unkDC = 0x3FF;
+        gCurrentActorPointer->unkDE = 0x3FF;
+    } else {
+        gCurrentActorPointer->locked_to_pad = 0;
+        gCurrentActorPointer->unk6A &= ~0x408;
+    }
+    switch (current_map) {
+        default:
+            break;
+        case MAP_AZTEC:
+        case MAP_CASTLE_MUSEUM:
+        case MAP_CAVES_LOBBY:
+            if (gCurrentActorPointer->unk58 == ACTOR_BOULDER) {
+                if (gCurrentActorPointer->locked_to_pad == 1U) {
+                    gCurrentActorPointer->object_properties_bitfield |= 0x200000;
+                } else {
+                    gCurrentActorPointer->object_properties_bitfield &= ~0x200000;
+                }
+            }
+            break;
+    }
+    if (gCurrentActorPointer->control_state != 0x63) {
+        func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0x14, 0x14U, 1, 0x64, 0x78, 0, 1.0f);
+    }
+    guScaleF(spFC, gCurrentActorPointer->animation_state->scale[0], gCurrentActorPointer->animation_state->scale[1], gCurrentActorPointer->animation_state->scale[2]);
+    guRotateF(spBC, AAD->unk24, 0.0f, 1.0f, 0.0f);
+    guMtxCatF(spFC, spBC, spFC);
+    guRotateF(spBC, (gCurrentActorPointer->y_rotation / 4095.0) * 360.0, 0.0f, 1.0f, 0.0f);
+    guMtxCatF(spFC, spBC, spFC);
+    guRotateF(spBC, 0.0 - D_global_asm_807FBC60, 1.0f, 0.0f, 0.0f);
+    guMtxCatF(spFC, spBC, spFC);
+    guRotateF(spBC, (AAD->unk20 + 90.0f) - D_global_asm_807FBC64, 0.0f, 1.0f, 0.0f);
+    guMtxCatF(spFC, spBC, spFC);
+    if (gCurrentActorPointer->control_state == 3) {
+        if (gCurrentActorPointer->unkDE < 0x3E8) {
+            guRotateF(spBC, -((gCurrentActorPointer->unkDC / 4095.0) * 360.0), 0.0f, 1.0f, 0.0f);
+            guMtxCatF(spFC, spBC, spFC);
+        }
+        guRotateF(spBC, 90.0 - ((gCurrentActorPointer->unkDE / 4095.0) * 360.0), 1.0f, 0.0f, 0.0f);
+        guMtxCatF(spFC, spBC, spFC);
+        if (gCurrentActorPointer->unkDE < 0x3E8) {
+            guRotateF(spBC, (gCurrentActorPointer->unkDC / 4095.0) * 360.0, 0.0f, 1.0f, 0.0f);
+            guMtxCatF(spFC, spBC, spFC);
+        }
+    }
+    guTranslateF(spBC, gCurrentActorPointer->position.x, gCurrentActorPointer->position.y, gCurrentActorPointer->position.z);
+    guMtxCatF(spFC, spBC, &gCurrentActorPointer->unkC);
+}
+*/
 
 void func_global_asm_8069B908();
 

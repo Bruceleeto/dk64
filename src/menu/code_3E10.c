@@ -2375,7 +2375,65 @@ void func_menu_8002EF68(Actor *arg0, s32 arg1) {
 }
 */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002F284.s")
+extern s16 D_global_asm_80744518;
+
+Gfx *func_menu_8002F284(Actor *arg0, Gfx *dl) {
+    MenuAdditionalActorData *temp_s0;
+    f32 sp140;
+    f32 sp13C;
+    s16 new_var;
+    s16 var_s2;
+    s16 var_s3;
+    s16 temp_f16;
+    Struct80757044 *sp130;    
+    s8 sp68[0xC8];
+    s16 temp_s6;
+
+
+    temp_s0 = arg0->MaaD;
+    global_properties_bitfield &= ~0x10;
+    func_menu_800317E8(temp_s0, 160.0f, 20.0f, &sp140, &sp13C, 2, 0, 1.0f);
+    dl = printStyledText(dl, 1, 0x280, sp13C * 4.0, (u8 *) label_string_pointer_array[95 + D_menu_800339A8], 0x81);
+    func_menu_800317E8(temp_s0, 160.0f, 205.0f, &sp140, &sp13C, 2, 0, 1.0f);
+    var_s3 = sp13C * 4.0;
+
+    var_s2 = 0;
+    if (D_menu_80033F60 >= 0) {
+        _sprintf(sp68, "%s", label_string_pointer_array[99]);
+        var_s2 = 1;
+    } else if (D_menu_80033F60 == (-2)) {
+        _sprintf(sp68, "%s %d.", label_string_pointer_array[100], D_global_asm_80744518);
+        var_s2 = 1;
+    }
+    if (var_s2) {
+        dl = printText(dl, 0x280, var_s3, 0.6f, sp68);
+    }
+    func_menu_800317E8(temp_s0, 20.0f, 120.0f, &sp140, &sp13C, 2, 0, 2.0f);
+    var_s3 = 0xC8;
+    temp_f16 = sp140 * 4.0f;
+
+    if (!D_menu_800339A8) {
+        sp130 = D_global_asm_80744548;
+    } else {
+        sp130 = D_global_asm_80744568;
+    }
+    temp_s6 = temp_f16 + 0x118;
+    new_var = 0x3E8 - temp_f16;
+    for (var_s2 = 0; var_s2 < 5; var_s2++) {
+        _sprintf(sp68, "%d.", var_s2 + 1);
+        dl = printStyledText(dl, 1, temp_f16 + 0x50, var_s3, sp68, 1);
+        _sprintf(sp68, "%c %c %c", sp130[var_s2].initials[0], sp130[var_s2].initials[1], sp130[var_s2].initials[2]);
+        dl = printStyledText(dl, 0x81, temp_s6, var_s3, sp68, 1);
+        _sprintf(sp68, "%d", sp130[var_s2].score);
+        dl = printStyledText(dl, 0x81, new_var, var_s3, sp68, 1);
+        if ((var_s2 == D_menu_80033F60) && ((object_timer % 32) < 20)) {
+            dl = printStyledText(dl, 0x81, temp_s6, var_s3 + 0x34, D_menu_800339AC[D_menu_80033F61], 1);
+        }
+        var_s3 += 0x6C;
+    }
+
+    return dl;
+}
 
 
 void func_menu_8002F6C8(Actor *arg0, s32 arg1) {

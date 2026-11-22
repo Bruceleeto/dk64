@@ -611,7 +611,10 @@ typedef struct {
     u8 unk25;
     u8 pad26[0x2C - 0x26];
     u8 unk2C;
-    u8 pad2D[0x38 - 0x2D];
+    u8 pad2D[0x30 - 0x2D];
+    f32 unk30;
+    s16 unk34;
+    s16 unk36;
     u8 unk38;
     u8 unk39;
     u16 unk3A;
