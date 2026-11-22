@@ -1265,23 +1265,16 @@ void func_global_asm_80608DA8(s16 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     D_global_asm_807457D8 ^= 1;
 }
 
-
-
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/playSound.s")
-
 extern SoundState *D_global_asm_807457E4[];
 extern u8 D_global_asm_80745834;
 extern void *D_global_asm_8076D1F8;
 extern void *D_global_asm_8076D1FC;
 extern u8 D_global_asm_8077058E;
 
-/*
 s16 playSound(s16 arg0, s32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
-    s16 var_v1; // 36
-    u8 temp;
-    s32 var_v0;
+    s16 var_v1;
 
-    if ((u8) arg4 != 0) {
+    if (arg4) {
         arg1 = (1.0 - ((f64)func_global_asm_806119A0() / 0xFFFFFFFF) * (arg4 / 155.0)) * arg1; // Is 155.0 a typo?
         arg3 = ((((f64)func_global_asm_806119A0() / 0xFFFFFFFF) * (arg4 / 100.0)) + (arg3 - (arg4 / 255.0)));
     }
@@ -1298,16 +1291,7 @@ s16 playSound(s16 arg0, s32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
     if (var_v1 > 0) {
         osSetThreadPri(NULL, 0x1A);
         if (D_global_asm_8077058E >= 0x15) {
-            var_v0 = (D_global_asm_8077058E * 100) / 255;
-            temp = arg5 & 0x7F;
-            if (var_v0 < temp) {
-                var_v0 = temp;
-            } else {
-            }
-            arg5 &= 0x80;
-            arg5 |= var_v0;
-        } else {
-
+            arg5 = ((((D_global_asm_8077058E * 100) / 255) < (arg5 & 0x7F)) ? (arg5 & 0x7F) : ((D_global_asm_8077058E * 100) / 255)) | (arg5 & 0x80);
         }
         if (arg0 < 0x800) {
             func_global_asm_80737638(D_global_asm_8076D1F8, arg0, arg1, arg2, arg3, arg5, &D_global_asm_807457E4[D_global_asm_80745834]);
@@ -1317,17 +1301,12 @@ s16 playSound(s16 arg0, s32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
         if (arg0 == 0x137) {
             func_global_asm_807375E0(D_global_asm_807457E4[D_global_asm_80745834], 0x64);
         }
-        var_v0 = -1;
-        if (D_global_asm_807457E4[D_global_asm_80745834]) {
-            var_v0 = D_global_asm_80745834;
-        }
-        var_v1 = var_v0;
+        var_v1 = D_global_asm_807457E4[D_global_asm_80745834] ? D_global_asm_80745834 : -1;
         osSetThreadPri(NULL, 0xA);
         return var_v1;
     }
     return -1;
 }
-*/
 
 extern s32 D_global_asm_807457C8;
 extern u8 D_global_asm_80745838;

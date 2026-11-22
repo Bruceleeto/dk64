@@ -116,7 +116,7 @@ extern s32 D_global_asm_807FBB64; // shadow_display_bitfield, shockwave_bitfield
 extern Actor *D_global_asm_807F5D10;
 
 extern u8 D_global_asm_8076A0AB; // Map
-extern s16 D_global_asm_807F6240[];
+extern s16 D_global_asm_807F6240[600];
 
 typedef struct {
     s32 unk0; // Used

@@ -14,6 +14,8 @@ extern f32 D_global_asm_807F6238;
 extern u8 D_global_asm_807F693F;
 
 // close, last loop is wrong somehow
+// Requires D_global_asm_807F66F0 to be static, requiring bss migration
+// https://decomp.me/scratch/rsGMj
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_42630/func_global_asm_8063D930.s")
 
 extern u8 D_global_asm_807F66F0[];
