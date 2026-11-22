@@ -93,7 +93,7 @@ extern f32 D_global_asm_80753AFC[];
 extern s32 D_global_asm_807FBB68;
 extern u8 D_global_asm_807FD586;
 
-int func_global_asm_806FF358(); // TODO: Signature
+Gfx *func_global_asm_806FF358(Gfx *dl, Actor *arg1);
 Gfx *func_global_asm_806FF75C(Gfx* dl, Actor *arg1); // TODO: Signature
 
 s32 handleInputsForControlState(s32 arg0);
