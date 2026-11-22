@@ -3677,7 +3677,7 @@ us,.menu,func_menu_80025AE0,8,yes
 us,.menu,func_menu_80028C20,284,yes
 us,.menu,func_menu_80025B64,432,yes
 us,.menu,func_menu_80030894,508,yes
-us,.menu,func_menu_8002F284,1092,no
+us,.menu,func_menu_8002F284,1092,yes
 us,.menu,func_menu_80031A5C,172,yes
 us,.menu,func_menu_80026874,692,yes
 us,.menu,func_menu_80028834,996,yes
