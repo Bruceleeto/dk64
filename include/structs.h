@@ -1231,10 +1231,10 @@ typedef struct {
     u8 unk1E;
     u8 unk1F;
     f32 unk20; // Used
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
+    f32 unk24;
+    f32 unk28;
+    f32 unk2C;
+    f32 unk30;
     Mtx *unk34; // Used
     s16 unk38;
     s16 unk3A;
