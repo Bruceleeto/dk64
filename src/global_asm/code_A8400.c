@@ -128,11 +128,32 @@ void func_global_asm_806A3DA0(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, AAD_glob
     *arg1 += arg2 * arg3 * 16.0f * func_global_asm_80612790((s16)(arg4->unk3A + (arg2 * 3000.0f)) & 0xFFF);
 }
 
-// Matrix stuff
-// rodata
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/func_global_asm_806A3E9C.s")
+Gfx *func_global_asm_806A3E9C(Gfx *arg0, AAD_global_asm_806A4DDC *arg1, s32 arg2) {
+    f32 spE8[4][4];
+    f32 spA8[4][4];
+    f32 spA4;
+    f32 spA0;
+    s32 var_a2;
+    u8 i;
+    u8 temp_v0;
 
-Gfx* func_global_asm_806A3E9C(Gfx*, void*, s16);
+    temp_v0 = MIN(arg1->unk20, 0.32) * 12.5;
+    for (i = 1; i <= temp_v0; i++) {
+        spA4 = ((arg1->unk2C - arg1->unk24) * (i * 0.08)) + arg1->unk24;
+        spA0 = ((arg1->unk30 - arg1->unk28) * (i * 0.08)) + arg1->unk28;
+        guTranslateF(spE8, -48.0f, -32.0f, 0.0);
+        guScaleF(spA8, (i * 0.08) * 1.89999997615814208984375 * 4.0 * 0.5, (i * 0.08) * 1.89999997615814208984375 * 4.0 * 0.5, 1.0f);
+        guMtxCatF(spE8, spA8, spE8);
+        func_global_asm_806A3DA0(&spA4, &spA0, i * 0.08, 1.0f, arg1);
+        guTranslateF(spA8, spA4 * 4.0f, spA0 * 4.0f, 0.0f);
+        guMtxCatF(spE8, spA8, spE8);
+        guMtxF2L(spE8, &arg1->unk34[i * 2 + D_global_asm_807444FC]);
+
+        var_a2 = (u32)MIN(150.0, (i * 0x12C) * 0.08);
+        arg0 = func_global_asm_806A3C6C(arg0, (s32) &arg1->unk34[i * 2 + D_global_asm_807444FC], var_a2, arg2);
+    }
+    return arg0;
+}
 
 Gfx* func_global_asm_806A4284(Gfx* dl, Actor* arg1) {
     AAD_global_asm_806A4DDC* temp_s2;
