@@ -256,6 +256,7 @@ segments:
     subsegments:
       - [0x2000000, c, code_0]
       - [0x2000450, c, code_450]
+      - [0x2000FB0, c, code_FB0]
       - [0x2003C10, c, code_3C10]
       - [0x2005650, c, done/code_5650]
       - [0x2005A50, c, done/code_5A50]
@@ -436,7 +437,7 @@ segments:
       - [0x2146C40, bin, f3dex2]
       - [0x2149160, .data, code_0]
       - [0x2149170, data, code_450]
-      - [0x21492B0, data, data_1492B0]
+      - [0x21492B0, .data, code_FB0]  # code_fb0
       - [0x21492E0, data, data_1492E0]
       - [0x2149F90, data, data_149F90]
       - [0x2149FA0, data, data_149FA0]
@@ -477,7 +478,7 @@ segments:
       - [0x215B0C0, .data, audio/n_sndplayer]
       - [0x215B0E0, data, data_15B0E0] # TODO: Audio
       - [0x215B190, .data, audio/n_env]
-      - [0x215B290, .rodata, code_450]
+      - [0x215B290, .rodata, code_FB0]
       - [0x215B2E0, .rodata, code_3C10]
       - [0x215B4B0, .rodata, code_6710] # code_6710 // TODO: Problem with 80756F08, might be an array of doubles?
       - [0x215BD20, .rodata, saveFile]

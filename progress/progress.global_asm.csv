@@ -16,7 +16,7 @@ us,asm,func_global_asm_806FDF54,292,yes
 us,asm,func_global_asm_8066B8C8,92,yes
 us,asm,func_global_asm_806E2EA8,36,yes
 us,asm,func_global_asm_8069E660,196,yes
-us,asm,func_global_asm_805FC668,804,no
+us,asm,func_global_asm_805FC668,804,yes
 us,asm,func_global_asm_806C71D8,8,yes
 us,asm,func_global_asm_80666090,496,yes
 us,asm,func_global_asm_806925AC,148,yes
@@ -730,7 +730,7 @@ us,asm,func_global_asm_806EAFF4,100,yes
 us,asm,func_global_asm_806F69A8,1200,no
 us,asm,func_global_asm_8061DB64,112,yes
 us,asm,func_global_asm_8072B79C,48,yes
-us,asm,func_global_asm_805FCA94,1348,no
+us,asm,func_global_asm_805FCA94,1348,yes
 us,asm,func_global_asm_807095E4,684,yes
 us,asm,func_global_asm_806789E4,288,no
 us,asm,func_global_asm_806E9874,132,yes
@@ -1078,9 +1078,9 @@ us,asm,func_global_asm_80690094,252,yes
 us,asm,drawSpriteAtPosition,72,yes
 us,asm,playSoundAtActorPosition,180,yes
 us,asm,func_global_asm_8066FE08,1856,no
-us,asm,func_global_asm_806F1B58,56,yes
 us,asm,func_global_asm_806EE74C,108,yes
 us,asm,func_global_asm_806E9D1C,196,yes
+us,asm,func_global_asm_806F1B58,56,yes
 us,asm,func_global_asm_8067605C,304,yes
 us,asm,func_global_asm_806150F8,60,yes
 us,asm,func_global_asm_8067BDB8,64,yes
