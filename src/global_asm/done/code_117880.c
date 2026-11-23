@@ -412,13 +412,11 @@ void func_global_asm_807130D4(void) {
 
 void func_global_asm_80713168(void) {
     if ((D_global_asm_80755334 < 0x1E) || ((newly_pressed_input_copy & (A_BUTTON | START_BUTTON)) == 0)) {
-        if (D_global_asm_8075531C == 0) {
-            block_3:
-            func_global_asm_807124B8(MAP_NINTENDO_LOGO, 0, GAME_MODE_OPENING_CUTSCENE);
+        if (D_global_asm_8075531C) {
+            return;
         }
-    } else {
-        goto block_3; // TODO: Yikes, this matches, but we should remove this goto
     }
+    func_global_asm_807124B8(MAP_NINTENDO_LOGO, 0, GAME_MODE_OPENING_CUTSCENE);
 }
 
 void func_global_asm_807131BC(void) {
