@@ -2236,46 +2236,42 @@ void func_global_asm_806E64D0(void) {
     extra_player_info_pointer->unk38 = D_global_asm_80753988[D_global_asm_807FD584];
 }
 
-// fiddly
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/func_global_asm_806E65BC.s")
-
 extern s16 D_global_asm_80753B44[];
 extern s16 D_global_asm_80753B54[];
 extern s16 D_global_asm_80753B64[];
 
-/*
+// TODO: Surely they didn't & 0xFFF a bunch, right?
 void func_global_asm_806E65BC(void) {
-    f64 temp_f0;
-    s16 phi_t1;
-    s16 phi_a1;
-    f64 phi_f2;
     s32 phi_v0;
+    s16 phi_a1;
+    s16 phi_t1;
+    s16 temp;
 
-    phi_t1 = current_character_index[cc_player_index] == 7 ? 0x19 : 0x10;
-    if (D_global_asm_807FD610[cc_player_index].unk30 != 0) {
-        gCurrentActorPointer->y_rotation = (gCurrentActorPointer->y_rotation - (D_global_asm_807FD610[cc_player_index].unk2E / 2)) & 0xFFF;
-        phi_v0 = -1;
-        if (D_global_asm_807FD610[cc_player_index].unk2E >= 0) {
-            phi_v0 = 1;
-        }
-        phi_a1 = (phi_v0 * D_global_asm_80753B54[D_global_asm_807FD584]) & 0xFFF;
+    phi_v0 = gCurrentActorPointer->y_rotation;
+
+    phi_t1 = 0x10;
+    if (current_character_index[cc_player_index] == 7) {
+        phi_t1 = 0x19;
+    }
+    if (D_global_asm_807FD610[cc_player_index].unk30) {
+        gCurrentActorPointer->y_rotation = ((phi_v0 - (D_global_asm_807FD610[cc_player_index].unk2E / 2)) & 0xFFF) & 0xFFF;
+        phi_v0 = D_global_asm_807FD610[cc_player_index].unk2E >= 0 ? 1 : -1; \
+        phi_v0 *= D_global_asm_80753B54[D_global_asm_807FD584];
+        phi_a1 = phi_v0 & 0xFFF & 0xFFF & 0xFFF & 0xFFF;
     } else {
         phi_a1 = 0;
     }
     func_global_asm_806DF494(&gCurrentActorPointer->x_rotation, phi_a1, 0x10);
-    if (D_global_asm_807FD610[cc_player_index].unk2F != 0) {
-        temp_f0 = D_global_asm_807FD610[cc_player_index].unk2F * 0.125;
-        if (temp_f0 > 0.0) {
-            phi_f2 = temp_f0;
-        } else {
-            phi_f2 = -temp_f0;
-        }
-        func_global_asm_806DF494(&gCurrentActorPointer->z_rotation, ((D_global_asm_807FD610[cc_player_index].unk2F * D_global_asm_80753B44[D_global_asm_807FD584]) / 70) & 0xFFF, phi_f2 + phi_t1);
+    if (D_global_asm_807FD610[cc_player_index].unk2F) {
+        temp = ((D_global_asm_80753B44[D_global_asm_807FD584] * D_global_asm_807FD610[cc_player_index].unk2F) / 70) & 0xFFF & 0xFFF & 0xFFF;
+        func_global_asm_806DF494(
+            &gCurrentActorPointer->z_rotation, 
+            temp,
+            ABS(D_global_asm_807FD610[cc_player_index].unk2F * 0.125) + phi_t1);
         return;
     }
     func_global_asm_806DF494(&gCurrentActorPointer->z_rotation, D_global_asm_80753B64[D_global_asm_807FD584], 0x10);
 }
-*/
 
 void func_global_asm_806E67D8(void) {
     f32 phi_f0;
