@@ -19,7 +19,7 @@ extern u8 D_global_asm_80750ABC;
 extern f32 D_global_asm_807FD968;
 extern f32 D_global_asm_807FD96C;
 extern f32 D_global_asm_807FD970;
-extern s32 D_global_asm_807FD978;
+extern void *D_global_asm_807FD978[8];
 extern u16 *D_global_asm_807FD8A0;
 extern Mtx D_global_asm_807FD928;
 extern s16 D_global_asm_80744490;
@@ -160,8 +160,6 @@ Struct80754F58 D_global_asm_80754F58[] = {
     { 0x076C, 0x0000, 0xFF00, }, 
     { 0x0000, 0xFF00, 0x0000, },
 };
-s16 D_global_asm_80754F70 = 0; // 80706f90
-s16 D_global_asm_80754F74 = 0; // 80706f90
 
 Gfx *func_global_asm_80704960(Gfx *dl) {
     s32 i = 0;
@@ -336,7 +334,7 @@ void func_global_asm_80705B30(void) {
         1.0f
     );
     D_global_asm_807FD968 = -1.0f;
-    D_global_asm_807FD978 = 0;
+    D_global_asm_807FD978[0] = 0;
 }
 
 void func_global_asm_80705C00(s16 arg0, s16 arg1, u8 arg2) {
@@ -560,20 +558,13 @@ Gfx* func_global_asm_807069A4(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f
     return dl;
 }
 
-// Displaylist stuff - Matches outside of just address weirdness
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_109660/func_global_asm_80706F90.s")
-
 extern s16 D_global_asm_80754CEC[];
 extern s16 D_global_asm_80754CE0;
 
-/*
 Gfx* func_global_asm_80706F90(Gfx* dl) {
     // have to be function static
     static s16 D_global_asm_80754F70 = 0;
     static s16 D_global_asm_80754F74 = 0;
-
-    // this is an optional function static, it would make sense to live in here tho
-    static void *D_global_asm_807FD978[8];
 
     s32 i;
     s32 spF8;
@@ -681,7 +672,6 @@ Gfx* func_global_asm_80706F90(Gfx* dl) {
     gDPSetTextureFilter(dl++, G_TF_BILERP);
     return dl;
 }
-*/
 
 Gfx *func_global_asm_8070770C(Gfx *dl) {
     gDPPipeSync(dl++);
