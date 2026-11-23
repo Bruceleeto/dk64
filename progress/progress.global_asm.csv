@@ -2901,7 +2901,7 @@ us,asm,func_global_asm_80632084,828,yes
 us,asm,func_global_asm_80704B20,4084,yes
 us,asm,alLink,52,yes
 us,asm,func_global_asm_80674080,208,yes
-us,asm,func_global_asm_80704484,1244,no
+us,asm,func_global_asm_80704484,1244,yes
 us,asm,func_global_asm_80625C30,1248,no
 us,asm,_bnkfPatchSound,160,yes
 us,asm,func_global_asm_80617D20,80,yes
