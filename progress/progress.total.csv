@@ -2037,7 +2037,7 @@ us,asm,__n_unmapVoice,192,yes
 us,asm,func_global_asm_806C151C,204,yes
 us,asm,func_global_asm_806D28E4,32,yes
 us,asm,func_global_asm_806B1DD4,212,yes
-us,asm,func_global_asm_806E65BC,540,no
+us,asm,func_global_asm_806E65BC,540,yes
 us,asm,func_global_asm_80617CC0,84,yes
 us,asm,func_global_asm_80661F0C,508,yes
 us,asm,func_global_asm_8063C7C4,696,no
