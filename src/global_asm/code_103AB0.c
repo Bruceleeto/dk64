@@ -88,10 +88,6 @@ Vtx D_global_asm_80754C48[2][4] = {
     }
 };
 
-s32 D_global_asm_80754CC8[] = {
-    1, 3, 0, 0
-}; // 80704484
-
 
 s32 func_global_asm_80690F30(u16, s32 *, Actor*, s32, s32, s32, s32 *, s32 *, s32 *);
 
@@ -691,9 +687,6 @@ void func_global_asm_80704444(GlobalASMStruct3 *arg0, s16 arg1, s16 arg2, s16 ar
     arg0->unkA = (arg4 << arg5) & 0xFFFF;
 }
 
-// Match, aside from some address issues
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/func_global_asm_80704484.s")
-
 Gfx* func_global_asm_80703AB0(Gfx*, u8);
 Gfx* func_global_asm_80703CF8(Gfx*, u8);
 void func_global_asm_8070B324(f32, s32, s32 *);             /* extern */
@@ -704,7 +697,6 @@ extern u8 D_global_asm_8076A0B1;
 extern f32 D_global_asm_807FD888;
 extern f32 loading_zone_transition_speed;
 
-/*
 Gfx* func_global_asm_80704484(Gfx *dl, u8 arg1) {
     f32 temp_f0;
     u8 sp5B;
@@ -770,7 +762,7 @@ Gfx* func_global_asm_80704484(Gfx *dl, u8 arg1) {
                 }
             }
             if ((D_global_asm_8076A0B1 & 0x41) || !(D_global_asm_8076A0B1 & 0x20)) {
-                s32 sp44[3] = { 0 };
+                s32 sp44[3] = { 1, 3, 0 };
                 s32 pad;
                 func_global_asm_8070B324(1.0f - sp54, loading_zone_transition_speed >= 0.0f, sp44);
             }
@@ -778,4 +770,3 @@ Gfx* func_global_asm_80704484(Gfx *dl, u8 arg1) {
     }
     return dl;
 }
-*/
