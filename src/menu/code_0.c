@@ -94,23 +94,24 @@ static Vtx D_menu_800330E0[20] = {
 static s16 D_menu_80033220[4] = {
     0, 5, 25, 30
 };
-static RGB D_menu_80033228[16] = {
-    { 0xFF, 0xFF, 0x00 },
-    { 0xFF, 0xFF, 0x00 },
-    { 0xFF, 0xFF, 0x00 },
-    { 0xFF, 0x80, 0x00 },
-    { 0xFF, 0x00, 0x00 },
-    { 0xFF, 0x00, 0x00 },
-    { 0x80, 0x80, 0x80 },
-    { 0x00, 0xFF, 0xFF },
-    { 0x00, 0xFF, 0xFF },
-    { 0x80, 0x80, 0xFF },
-    { 0xFF, 0x00, 0xFF },
-    { 0xFF, 0x00, 0xFF },
-    { 0x80, 0x80, 0x80 },
-    { 0x00, 0xFF, 0x00 },
-    { 0x00, 0xFF, 0x00 },
-    { 0x00, 0xFF, 0x00 },
+static u8 D_menu_80033228[16 * 3] = {
+    // These are RGB colors, but the function requires this to be a u8 for some reason?
+    0xFF, 0xFF, 0x00,
+    0xFF, 0xFF, 0x00,
+    0xFF, 0xFF, 0x00,
+    0xFF, 0x80, 0x00,
+    0xFF, 0x00, 0x00,
+    0xFF, 0x00, 0x00,
+    0x80, 0x80, 0x80,
+    0x00, 0xFF, 0xFF,
+    0x00, 0xFF, 0xFF,
+    0x80, 0x80, 0xFF,
+    0xFF, 0x00, 0xFF,
+    0xFF, 0x00, 0xFF,
+    0x80, 0x80, 0x80,
+    0x00, 0xFF, 0x00,
+    0x00, 0xFF, 0x00,
+    0x00, 0xFF, 0x00,
 };
 static s8 D_menu_80033258 = FALSE;
 
@@ -519,86 +520,76 @@ void func_menu_80024CB0(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-// Checks if all blueprints turned in, malloc, gCurrentActorPointer, playSFX
-// close
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_0/func_menu_80024EF0.s")
-
 extern Vtx *D_menu_80033F10;
 Gfx *func_menu_800252AC(Gfx *, Actor *);
 
-/*
 void func_menu_80024EF0(void) {
-    s32 color_index;
-    s32 i, j, k;
+    s16 *var_s0;
+    u8 *color_data;
+    s32 i;
+    s32 j;
+    s32 k;
     s32 var_s3;
+    s32 color_index;
     s32 var_s5;
     s32 var_s6;
     s32 var_s7;
     s32 vtx_i;
-    s8 all_bps_turned;
-    s16 *var_s0;
-    RGB *color_data;
+    s32 all_bps_turned;
 
     var_s0 = gCurrentActorPointer->additional_actor_data;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         *var_s0 = 0xF0;
         gCurrentActorPointer->control_state = 0;
-        D_menu_800330D0 = malloc(2 * sizeof(Mtx));
+        D_menu_800330D0 = malloc(2 * (sizeof(Mtx)));
         D_menu_800330D4 = malloc(0x140);
-        memcpy(D_menu_800330D4, &D_menu_800330E0, 0x140U);
+        memcpy(D_menu_800330D4, &D_menu_800330E0, 0x140);
         *var_s0 = -1000;
         D_menu_80033F10 = malloc(0x1400);
         all_bps_turned = countSetFlags(PERMFLAG_ITEM_GB_JAPES_BLUEPRINT_DK, 40, FLAG_TYPE_PERMANENT) == 40;
-        var_s7 = 0;
-        vtx_i = 0;
-        for (i = 0; i != 0x96; i += 0x1E) {
-            var_s3 = 0;
-            var_s5 = 0x28;
-            var_s6 = 0x46;
-            for (k = 0x1E; k < 0x10E; k += 0x1E) {
-                color_index = var_s7;
-                for (j = 0; j < 5; j++) {
+
+
+        for (i = 0, vtx_i = 0; i < 5; i++) {
+            for (k = 0; k < 8; k++) {
+                color_index = i * 9;
+                for (j = 0; j < 4; j++) {
                     if (all_bps_turned) {
                         color_index = 0x15;
                     }
-                    color_data = &D_menu_80033228[color_index++];
-                    D_menu_80033F10[vtx_i].v.ob[0] = var_s5 << 2;
-                    D_menu_80033F10[vtx_i].v.ob[1] = (D_menu_80033220[j] + i + 0x2D) << 2;
+                    D_menu_80033F10[vtx_i].v.ob[0] = (k * 30 + 40) << 2;
+                    D_menu_80033F10[vtx_i].v.ob[1] = ((D_menu_80033220[j] + (i * 30)) + 0x2D) << 2;
                     D_menu_80033F10[vtx_i].v.ob[2] = -10;
-                    D_menu_80033F10[vtx_i].v.tc[0] = var_s3 << 6;
-                    D_menu_80033F10[vtx_i].v.tc[1] = (D_menu_80033220[j] + i) << 6;
-                    D_menu_80033F10[vtx_i].v.cn[0] = color_data->red;
-                    D_menu_80033F10[vtx_i].v.cn[1] = color_data->green;
-                    D_menu_80033F10[vtx_i].v.cn[2] = color_data->blue;
+                    D_menu_80033F10[vtx_i].v.tc[0] = (k * 30) << 6;
+                    D_menu_80033F10[vtx_i].v.tc[1] = (D_menu_80033220[j] + (i * 30)) << 6;
+                    D_menu_80033F10[vtx_i].v.cn[0] = D_menu_80033228[color_index + 0];
+                    D_menu_80033F10[vtx_i].v.cn[1] = D_menu_80033228[color_index + 1];
+                    D_menu_80033F10[vtx_i].v.cn[2] = D_menu_80033228[color_index + 2];
                     D_menu_80033F10[vtx_i].v.cn[3] = 0xFF;
                     D_menu_80033F10[vtx_i].v.flag = 0;
                     vtx_i++;
-                    // Might not be needed
-                    D_menu_80033F10[vtx_i].v.ob[0] = var_s6 << 2;
-                    D_menu_80033F10[vtx_i].v.ob[1] = (D_menu_80033220[j] + i + 0x2D) << 2;
+                    D_menu_80033F10[vtx_i].v.ob[0] = ((k + 1) * 30 + 40) << 2;
+                    D_menu_80033F10[vtx_i].v.ob[1] = ((D_menu_80033220[j] + (i * 30)) + 0x2D) << 2;
                     D_menu_80033F10[vtx_i].v.ob[2] = 0x16;
-                    D_menu_80033F10[vtx_i].v.tc[0] = k << 6;
-                    D_menu_80033F10[vtx_i].v.tc[1] = (D_menu_80033220[j] + i) << 6;
-                    D_menu_80033F10[vtx_i].v.cn[0] = color_data->red;
-                    D_menu_80033F10[vtx_i].v.cn[1] = color_data->green;
-                    D_menu_80033F10[vtx_i].v.cn[2] = color_data->blue;
+                    D_menu_80033F10[vtx_i].v.tc[0] = ((k + 1) * 30) << 6;
+                    D_menu_80033F10[vtx_i].v.tc[1] = (D_menu_80033220[j] + (i * 30)) << 6;
+                    D_menu_80033F10[vtx_i].v.cn[0] = D_menu_80033228[color_index++];
+                    D_menu_80033F10[vtx_i].v.cn[1] = D_menu_80033228[color_index++];
+                    D_menu_80033F10[vtx_i].v.cn[2] = D_menu_80033228[color_index++];
                     D_menu_80033F10[vtx_i].v.cn[3] = 0xFF;
                     D_menu_80033F10[vtx_i].v.flag = 0;
                     vtx_i++;
                 }
-                // Loop stuff
-                var_s3 += 0x1E;
-                var_s5 += 0x1E;
-                var_s6 += 0x1E;
             }
-            var_s7 += 9;
         }
+
         D_menu_80033258 = all_bps_turned;
     }
     if (D_menu_800330D8 != 0) {
+
         if (*var_s0 == -1000) {
             playSound(0x2A3, 0x7FFFU, 63.0f, 1.0f, 0, 0);
         }
+
         *var_s0 += 0x80;
         if (*var_s0 > 0) {
             *var_s0 = 0;
@@ -608,16 +599,15 @@ void func_menu_80024EF0(void) {
             playSound(0x2A3, 0x7FFFU, 63.0f, 1.0f, 0, 0);
         }
         *var_s0 -= 0x80;
-        if (*var_s0 < -1000) {
+        if (*var_s0 < (-1000)) {
             *var_s0 = -1000;
         }
     }
     D_menu_800330D8 = 0;
-    if (*var_s0 >= -0x3E7) {
+    if (*var_s0 > -1000) {
         addActorToTextOverlayRenderArray(&func_menu_800252AC, gCurrentActorPointer, 3U);
     }
 }
-*/
 
 // Displaylist stuff
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_0/func_menu_800252AC.s")

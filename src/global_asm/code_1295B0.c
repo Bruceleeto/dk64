@@ -1353,54 +1353,52 @@ void func_global_asm_8072827C(Struct80755690_unk4 *arg0) {
     }
 }
 
-// close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/func_global_asm_80728300.s")
-
-/*
-// Enemy spawner loader
 void func_global_asm_80728300(s16 *file, FenceDataStruct *fence, SpawnerDataStruct *spawner) {
     s16 j;
-    s16 var_s3;
-    s16 i;
-    s32 var_s4;
-    s16 fence_count;
-    s16 fence_6_count;
-    s16 fence_a_count;
-    s16 spawner_count;
+    s16 count;
     s16 *file_copy;
     FenceStruct *var_s0;
-    EnemySpawner *var_s0_2;
-    SpawnerData_unk20 *var_s0_3;
-    SpawnerFileData *file_spawner;
-    FenceAStruct *file_fence_a;
     Fence6Struct *file_fence_6;
+    FenceAStruct *file_fence_a;
+    EnemySpawner *var_s0_2;
+    SpawnerFileData *file_spawner;
     SpawnerData_unk20 *file_spawner_sub;
+    s32 var_s4;
+    s16 i;
+    s16 var_s3;
 
-    if (file) {
-        fence_count = fence->count = *file++;
-    } else {
-        fence_count = fence->count = 0;
-    }
     file_copy = file;
-    fence->data = var_s0 = malloc(fence_count * sizeof(FenceStruct));
+    if (file_copy) {
+        count = (fence->count = *(file_copy++));
+    } else {
+        count = (fence->count = 0);
+    }
+    var_s0 = malloc(count * (sizeof(FenceStruct)));
+    fence->data = var_s0;
     for (i = 0; i < fence->count; i++) {
         var_s4 = TRUE;
-        if (i) var_s0++;
+        if (i) {
+            var_s0++;
+        }
+
         var_s0->unk0 = 0x7FFF;
-        var_s0->unk4 = -0x8000;
         var_s0->unk2 = var_s0->unk0;
+        var_s0->unk4 = -0x8000;
         var_s0->unk6 = var_s0->unk4;
         if (file_copy) {
-            fence_6_count = var_s0->unk8 = *file_copy++;
+            count = (var_s0->unk8 = *(file_copy++));
         } else {
-            fence_6_count = var_s0->unk8 = 0;
+            count = (var_s0->unk8 = 0);
         }
+
         file_fence_6 = file_copy;
-        if (fence_6_count != 0) {
-            var_s0->unkC = malloc(fence_6_count * sizeof(Fence6Struct));
+
+        if (count != 0) {
+            var_s0->unkC = malloc(count * (sizeof(Fence6Struct)));
         }
-        for (j = 0; j < fence_6_count; j++) {
-            var_s0->unkC[j] = *file_fence_6++;
+
+        for (j = 0; j < count; j++) {
+            var_s0->unkC[j] = *(file_fence_6++);
             var_s0->unk0 = MIN(var_s0->unk0, var_s0->unkC[j].x);
             var_s0->unk2 = MIN(var_s0->unk2, var_s0->unkC[j].z);
             var_s0->unk4 = MAX(var_s0->unk4, var_s0->unkC[j].x);
@@ -1414,63 +1412,67 @@ void func_global_asm_80728300(s16 *file, FenceDataStruct *fence, SpawnerDataStru
                 var_s3 = var_s0->unkC[j].y;
             }
         }
+
         file_copy = file_fence_6;
         if (file_copy) {
-            fence_a_count = var_s0->unk10 = *file_copy++;
+            count = (var_s0->unk10 = *(file_copy++));
         } else {
-            fence_a_count = var_s0->unk10 = 0;
+            count = (var_s0->unk10 = 0);
         }
+
         file_fence_a = file_copy;
-        if (fence_a_count != 0) {
-            var_s0->unk14 = malloc(fence_a_count * sizeof(FenceAStruct));
+
+        if (count != 0) {
+            var_s0->unk14 = malloc(count * (sizeof(FenceAStruct)));
         }
-        for (j = 0; j < fence_a_count; j++) {
-            var_s0->unk14[j] = *file_fence_a++;
+
+        for (j = 0; j < count; j++) {
+            var_s0->unk14[j] = *(file_fence_a++);
         }
+
         file_copy = file_fence_a;
         if (file_copy) {
-            var_s0->unk18 = *file_copy++;
-            var_s0->unk19 = *file_copy++;
+            var_s0->unk18 = *(file_copy++);
+            var_s0->unk19 = *(file_copy++);
             if (var_s4) {
                 var_s0->unk19 = TRUE;
             }
         }
     }
+
     if (file_copy) {
-        spawner_count = spawner->count = *file_copy++;
+        count = (spawner->count = *(file_copy++));
     } else {
-        spawner_count = spawner->count = 0;
+        count = (spawner->count = 0);
     }
-    spawner->data = malloc(spawner_count * sizeof(SpawnerData));
+
+    spawner->data = malloc(count * (sizeof(EnemySpawner)));
     func_global_asm_80611690(spawner->data);
     var_s0_2 = spawner->data;
+    file_spawner = (SpawnerFileData *) file_copy;
     for (i = 0; i < spawner->count; i++) {
         if (i) {
             var_s0_2++;
         }
-        file_spawner = file_copy;
-        var_s0_2->init = *file_spawner++;
-        file_spawner_sub = file_spawner;
-        var_s0_2->spawn_state = var_s0_2->init.unk12;
-        var_s0_2->alt_enemy_spawn = var_s0_2->init.enemy_value;
+        var_s0_2->init = *(file_spawner++);
+        var_s0_2->spawn_state = var_s0_2->init.something_spawn_state;
+        var_s0_2->alternative_enemy_spawn = var_s0_2->init.enemy_value;
         var_s0_2->tied_actor = 0;
-        var_s0_2->unk46 = 0;
-        var_s0_2->respawn_timer = 0;
+        var_s0_2->properties_bitfield = 0;
+        var_s0_2->respawn_time = 0;
         var_s0_2->counter = 0;
         var_s0_2->unk3C = 0.0f;
-        var_s0_2->chunk = func_global_asm_806531B8(var_s0_2->init.x, var_s0_2->init.y, var_s0_2->init.z, 0);
-        var_s0_2->unk20 = malloc(var_s0_2->init.extra_data_count * sizeof(SpawnerData_unk20));
-        for (j = 0; j < var_s0_2->init.extra_data_count; j++) {
-            var_s0_3 = &var_s0_2->unk20[j];
-            var_s0_3->unk0 = file_spawner_sub->unk0;
-            var_s0_3->unk1 = file_spawner_sub->unk1;
-            file_spawner_sub++;
+        var_s0_2->chunk = func_global_asm_806531B8(var_s0_2->init.x_pos, var_s0_2->init.y_pos, var_s0_2->init.z_pos, 0);
+        var_s0_2->unk20 = malloc(var_s0_2->init.unk11 * (sizeof(SpawnerData_unk20)));
+        file_spawner_sub = (SpawnerData_unk20 *) file_spawner;
+        for (j = 0; j < var_s0_2->init.unk11; j++) {
+            var_s0_2->unk20[j] = *(file_spawner_sub++);
         }
-        file_copy = file_spawner_sub;
+
+        file_spawner = (SpawnerFileData *) file_spawner_sub;
         func_global_asm_8072827C(var_s0_2);
     }
 }
-*/
 
 u8 func_global_asm_8072881C(u8 arg0, u32 *arg1) {
     u8 phi_v1 = FALSE;

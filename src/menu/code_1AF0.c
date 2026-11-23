@@ -196,7 +196,7 @@ static PurchaseStruct D_menu_80033408[5][7] = {
 };
 static u8 D_menu_800334DC[8] = {2, 2, 2, 3, 3, 3};
 static u16 D_menu_800334E4[4] = {0, 0x12, 0x13, 0x14};
-static s16 D_menu_800334EC[10] = {
+static u16 D_menu_800334EC[10] = {
     0,  3,  4,  5,
     6,  7,  8,  9,
     28, 0
@@ -499,8 +499,7 @@ s32 func_menu_800261C0(MenuStruct1 *arg0, s32 arg1) {
 }
 
 int func_menu_80026250(MenuStruct1 *arg0) {
-    // TODO: ACTOR_CRANKY?
-    return (gCurrentActorPointer->unk58 == 0xBD) &&
+    return (gCurrentActorPointer->unk58 == ACTOR_CRANKY) &&
             (arg0->unkA == 0) &&
             (arg0->unkB < 0);
 }
@@ -511,27 +510,28 @@ void func_menu_80026290(MenuStruct1 *arg0, u32 *arg1) {
     arg0->unkB = -1;
 }
 
-// doable
-#pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_800262A8.s")
-
 
 extern u8 D_menu_800334DD[];
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+} MenuTextEntry;
 
 void func_menu_800262A8(MenuStruct1*, CharacterProgress*, s32);
 
-/*
 void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
     MenuStruct1 *sp44;
     u16 sp42;
     s32 sp3C;
-    u16 var_v1;
+    u16 sp3A;
     u16 var_a2;
     u16 var_t0;
     u16 var_t1;
+    s32 temp_v0_2;
+    u16 var_v1;
     u16 sp2C;
     s32 sp28;
     s16 var_a0;
-    s32 temp_v0_2;
 
     if (func_global_asm_80629148()) {
         sp44 = NULL;
@@ -541,31 +541,31 @@ void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
         arg0->unkE++;
         switch (gCurrentActorPointer->unk58) {
             case ACTOR_CANDY: // Candy
-                var_v1 = 3;
+                sp3A = 3;
                 var_a2 = 7;
                 var_t0 = 0xC;
                 var_t1 = 0xE;
                 if (arg0->unkB >= 0) {
                     temp_v0_2 = func_menu_80025AF0(arg0, 1);
-                    if (((u8*)arg1)[arg0->unkB] & 1) {
+                    if (((u8 *) arg1)[arg0->unkB] & 1) {
                         var_a2 = 9;
-                        var_v1 = 5;
-                        if (D_807FCC4C < D_menu_800334DD[((u8*)arg1)[arg0->unkB]]) {
-                            var_v1 = 6;
+                        if (D_global_asm_807FC950[0].melons < D_menu_800334DD[((u8 *) arg1)[arg0->unkB]]) {
+                            sp3A = 6;
                             var_t0 = 0xD;
                             var_t1 = 0xF;
                             arg0->unk12 = 1;
                         } else {
+                            sp3A = 5;
                             var_a2 = 8;
                         }
                     } else if (temp_v0_2 == 0) {
-                        var_v1 = 4;
+                        sp3A = 4;
                     }
                 }
-                D_menu_80033500.unk4 = var_v1;
-                D_menu_80033500.unk6 = var_a2;
-                D_menu_80033500.unkC_s16 = var_t0;
-                D_menu_80033500.unkE_s16 = var_t1;
+                D_menu_80033500[2] = sp3A;
+                D_menu_80033500[3] = var_a2;
+                D_menu_80033500[6] = var_t0;
+                D_menu_80033500[7] = var_t1;
                 sp44 = &D_menu_80033500;
                 sp42 = 9;
                 break;
@@ -606,25 +606,21 @@ void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
                     }
                 }
                 D_global_asm_80750AC8 = sp2C;
-                D_menu_800334EC.unk0 = var_v1;
+                D_menu_800334EC[0] = var_v1;
                 break;
             case ACTOR_FUNKY: // Funky
                 sp44 = &D_menu_80033514;
-                var_v1 = 3;
+                sp3A = 3;
                 if (arg0->unkB == 3) {
-                    sp44 = &[] = {
-                    1, 2, 7, 8
-                    9, 10, 13, 14
-            ,
-            0, 0};
+                    sp44 = &D_menu_80033528;
                 } else {
                     var_a0 = 4;
-                    if ((arg0->unkB >= 0) && (((u8*)arg1)[arg0->unkB] & 1)) {
-                        var_v1 = 5;
+                    if ((arg0->unkB >= 0) && (((u8 *) arg1)[arg0->unkB] & 1)) {
+                        sp3A = 5;
                         var_a0 = 6;
                     }
-                    D_menu_80033514.unk4 = var_v1;
-                    D_menu_80033514.unk6 = var_a0;
+                    D_menu_80033514[2] = sp3A;
+                    D_menu_80033514[3] = var_a0;
                 }
                 sp42 = 7;
                 break;
@@ -632,7 +628,7 @@ void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
         if (arg2 != 0) {
             loadText(gCurrentActorPointer, sp42, sp44[0].unk11);
         }
-        loadText(gCurrentActorPointer, sp42, sp44[sp3C].unk11);
+        loadText(gCurrentActorPointer, sp42, ((MenuTextEntry *) sp44)[sp3C].unk1);
         if ((sp3C == 2) || (sp3C == 3) || (sp3C == 6) || (sp3C == 7)) {
             func_global_asm_806F833C(0);
             func_global_asm_806F8BC4(1, 1, 0);
@@ -640,7 +636,6 @@ void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
         }
     }
 }
-*/
 
 void func_menu_80026684(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
     switch (arg0->unkE) {

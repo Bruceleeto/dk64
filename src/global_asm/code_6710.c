@@ -382,7 +382,112 @@ void func_global_asm_806025AC(s32 arg0, s32 arg1, s32 arg2) {
     func_global_asm_80602498();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_806025D4.s")
+typedef struct {
+    s8 slot[4];
+} ChannelSlots;
+
+typedef struct {
+    u8 state[4];
+} ChannelStates;
+
+extern ChannelSlots D_global_asm_80745B20;
+extern ChannelStates D_global_asm_80745B24;
+
+void func_global_asm_8060A6A0(s32 arg0, u8 arg1, f32 arg2);
+
+void func_global_asm_806025D4(void) {
+    u8 i;
+    u8 j;
+    s16 track;
+    ChannelSlots channelSlot;
+    ChannelStates channelState;
+    s16 *state;
+    s32 *cmd;
+    u8 vol;
+
+    channelSlot = D_global_asm_80745B20;
+    channelState = D_global_asm_80745B24;
+    if (D_global_asm_80745650) {
+        for (i = 0; i < (u8) ARRAY_COUNT(channelState.state); i++) {
+            channelState.state[i] = func_global_asm_80737E30(D_global_asm_8076BF20[i]);
+        }
+        for (i = 0; i < (u8) ARRAY_COUNT(D_global_asm_807458DC); i++) {
+            u8 channel;
+            track = D_global_asm_807458DC[i];
+            if (track != 0) {
+                u8 channelA;
+                channelA = func_global_asm_8060245C(track);
+                channel = func_global_asm_80602430(track);
+                if ((track == D_global_asm_80770560[channel]) && (channelState.state[channel] == 1)) {
+                    state = &D_global_asm_80745924[i];
+                    if (*state == 1) {
+                        *state = 2;
+                    }
+                    if (*state == 2) {
+                        for (j = 0; j < (u8) ARRAY_COUNT(D_global_asm_8074593C); j++) {
+                            if (j & 1) {
+                                vol = 0;
+                            } else {
+                                vol = 0xFF;
+                            }
+                            cmd = &D_global_asm_8074593C[j].unk0[channelA];
+                            if (*cmd != 0) {
+                                if (j & 2) {
+                                    func_global_asm_8060131C(channel, *cmd, vol);
+                                } else {
+                                    func_global_asm_806013E8(channel, *cmd, vol);
+                                }
+                                *cmd = 0;
+                            }
+                        }
+                    }
+                }
+                if (!(D_global_asm_80745658[track] & 0x100) && (D_global_asm_80745924[i] == 2) && ((channelState.state[func_global_asm_80602430(track)] == 0) || (track != D_global_asm_80770560[channel]))) {
+                    func_global_asm_80602B60(track, 0);
+                }
+            }
+        }
+        for (i = 0; i < (u8) ARRAY_COUNT(D_global_asm_807458DC); i++) {
+            track = D_global_asm_807458DC[i];
+            if (track != 0) {
+                if (D_global_asm_80745658[track] & 0x80) {
+                    for (j = 0; j < (u8) ARRAY_COUNT(channelSlot.slot); j++) {
+                        channelSlot.slot[j] = -1;
+                    }
+                }
+                channelSlot.slot[func_global_asm_80602430(track)] = i;
+            }
+        }
+        for (i = 0; i < (u8) ARRAY_COUNT(channelState.state); i++) {
+            u8 stateI = channelState.state[i];
+            s8 slotI = channelSlot.slot[i];
+            if (stateI != 0) {
+                if (stateI == 1) {
+                    if (slotI == -1) {
+                        func_global_asm_8060A60C(i, 0.0f);
+                        if ((D_global_asm_80770568[i] < 0.1) || (D_global_asm_80770560[i] == 0x4B)) {
+                            alSeqpStop(D_global_asm_8076BF20[i]);
+                        }
+                    } else {
+                        if ((D_global_asm_80770560[i] != D_global_asm_807458DC[slotI]) || ((D_global_asm_80745924[slotI] == 0) && (D_global_asm_80745658[D_global_asm_807458DC[slotI]] & 0x200))) {
+                            alSeqpStop(D_global_asm_8076BF20[i]);
+                        } else if (D_global_asm_80770568[i] == 0.0f) {
+                            func_global_asm_8060A60C(i, D_global_asm_807458F4[slotI]);
+                        }
+                    }
+                }
+            } else if (slotI != -1) {
+                if ((D_global_asm_80770560[i] == D_global_asm_807458DC[slotI]) && (D_global_asm_80745924[slotI] == 2)) {
+                    func_global_asm_8060A60C(i, D_global_asm_807458F4[slotI]);
+                    func_global_asm_80737E50((ALCSPlayer *) D_global_asm_8076BF20[i]);
+                } else {
+                    func_global_asm_8060A6A0(i, D_global_asm_807458DC[slotI], D_global_asm_807458F4[slotI]);
+                    D_global_asm_80745924[func_global_asm_8060245C(D_global_asm_807458DC[slotI])] = 1;
+                }
+            }
+        }
+    }
+}
 
 void playSong(MUSIC_E song, f32 arg1) {
     u8 i;
