@@ -560,7 +560,812 @@ void func_boss_800253AC(void) {
 }
 
 // Jumptable
+#if 1 // NMDRAFT func_boss_800254D0
 #pragma GLOBAL_ASM("asm/nonmatchings/boss/ArmyDillo/func_boss_800254D0.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+M2C_UNK func_boss_80027BA8(s32, M2C_UNK, M2C_UNK);  /* extern */
+M2C_UNK func_global_asm_80613CA8(Actor *, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
+M2C_UNK func_global_asm_8072A450();                 /* extern */
+extern s16 D_807502D8;
+extern s8 D_global_asm_80750190;
+extern f32 D_global_asm_807502F4;
+extern M2C_UNK D_global_asm_80770628;
+extern M2C_UNK D_global_asm_80770710;
+extern s32 func_global_asm_80627F04;
+extern s32 func_global_asm_80661054;
+
+void func_boss_800254D0(void) {
+    void *sp78;
+    s32 sp74;
+    u8 sp6F;
+    u8 sp6E;
+    s32 sp48;
+    s32 sp40;
+    Actor *temp_s0_459;
+    Actor *temp_s0_611;
+    Struct807FDC90 *temp_v1_1365;
+    Struct807FDC90 *temp_v1_1857;
+    Struct807FDCA0_unk14 *temp_v0_513;
+    Struct807FDCA0_unk14 *temp_v0_728;
+    f32 temp_f0_694;
+    f32 var_f0_1179;
+    s16 temp_a0_1770;
+    s16 temp_a0_2133;
+    s16 temp_a0_599;
+    s16 temp_a2_1077;
+    s16 temp_a2_1125;
+    s16 temp_a2_1417;
+    s16 temp_v0_1418;
+    s16 temp_v0_2582;
+    s16 temp_v0_671;
+    s16 var_a0_1368;
+    s16 var_a0_1860;
+    s16 var_v0_1154;
+    s16 var_v0_2544;
+    s32 *var_v0_344;
+    s32 temp_t9_356;
+    s32 temp_v0_1931;
+    s32 var_a1_2348;
+    s32 var_a3_1142;
+    s32 var_a3_1564;
+    s32 var_a3_1985;
+    s32 var_a3_250;
+    s32 var_a3_442;
+    u16 var_a3_1580;
+    u8 *var_a3_1499;
+    u8 temp_a3_1451;
+    u8 temp_a3_1520;
+    u8 temp_a3_2093;
+    u8 temp_a3_2156;
+    u8 temp_a3_2264;
+    u8 temp_a3_2337;
+    u8 temp_a3_938;
+    u8 temp_t1_1930;
+    u8 temp_t2_1550;
+    u8 temp_t3_1682;
+    u8 temp_t3_2406;
+    u8 temp_t4_1889;
+    u8 temp_t6_1667;
+    u8 temp_t6_525;
+    u8 temp_t7_1066;
+    u8 temp_t7_1913;
+    u8 temp_t7_782;
+    u8 temp_v0_1677;
+    u8 temp_v0_1739;
+    u8 temp_v0_1925;
+    u8 temp_v0_2070;
+    u8 temp_v0_880;
+    u8 var_v0_461;
+    void *temp_s1_246;
+
+    temp_s1_246 = gCurrentActorPointer->AAD_as_array[1];
+    sp78 = gCurrentActorPointer->AAD_as_array[2];
+    if (current_map == MAP_JAPES_ARMY_DILLO) {
+        var_a3_250 = 0;
+    } else {
+        var_a3_250 = 1;
+    }
+    sp74 = *(D_boss_800358B0 + ((var_a3_250 * 0x14) + (M2C_FIELD(temp_s1_246, u8 *, 0x14) * 4)));
+    if (M2C_FIELD(temp_s1_246, u16 *, 0x12) & 1) {
+        sp6F = 1;
+    } else {
+        sp6F = 2;
+    }
+    sp6E = 0;
+    initializeCharacterSpawnerActor();
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+        D_global_asm_807FDC98->unk38 = 0.002f;
+        func_global_asm_80626110(D_global_asm_807F5D10, 0, 0);
+        func_boss_80027840((u8 *) D_boss_80035CC0);
+        gCurrentActorPointer->y_acceleration = D_global_asm_807502F4;
+        gCurrentActorPointer->terminal_velocity = (f32) D_807502D8;
+        func_boss_8002531C();
+        D_global_asm_807FDC98->unk2C = 0.01f;
+        D_global_asm_807FDC98->unk30 = 3.0f;
+        gCurrentActorPointer->draw_distance = 0x3E8;
+        func_global_asm_80688370(gCurrentActorPointer, 1, 0.2f);
+        func_global_asm_806883C8(gCurrentActorPointer, 1, 1U);
+        gCurrentActorPointer->unk146 = 0;
+        func_boss_8002413C();
+        gCurrentActorPointer->unkB8 = 0.0f;
+        func_global_asm_80614D00(gCurrentActorPointer, 0.0f, 0.0f);
+        var_v0_344 = &func_global_asm_80661054;
+        gCurrentActorPointer->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+        M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+        gCurrentActorPointer->control_state_progress = 0;
+        if ((u32) &func_global_asm_80661054 < (u32) func_global_asm_80661264) {
+            do {
+                temp_t9_356 = *var_v0_344;
+                var_v0_344 += 4;
+            } while ((u32) var_v0_344 < (u32) func_global_asm_80661264);
+        }
+        M2C_ERROR(/* unknown instruction: beq_tamper $v1, $at, .Lboss_800256DC */);
+        func_global_asm_80627F04 = 0x27BDFF38;
+    }
+    func_global_asm_8072881C(0U, (u32 *) &D_global_asm_807FDC90->unk28);
+    if ((D_global_asm_807FBB70.unk200 == 9) || (D_global_asm_807FBB70.unk15 != 0)) {
+        func_global_asm_8067E2E4(gCurrentActorPointer, 0xCU, 2.0f);
+        gCurrentActorPointer->unk138 = 0;
+        gCurrentActorPointer->noclip_byte = 1;
+        func_global_asm_80629174();
+        playActorAnimation(gCurrentActorPointer, 0x262);
+        playCutscene(gCurrentActorPointer, 9, 1U);
+        gCurrentActorPointer->control_state = 0x37;
+        gCurrentActorPointer->control_state_progress = 0;
+    } else if (D_global_asm_807FBB70.unk200 == 4) {
+        func_boss_8002531C();
+        gCurrentActorPointer->control_state = 0x4D;
+        gCurrentActorPointer->control_state_progress = 0;
+        gCurrentActorPointer->unk138 = 0;
+        D_global_asm_80750190 = 1;
+        func_global_asm_8067E2E4(gCurrentActorPointer, 0xCU, 2.0f);
+        playActorAnimation(gCurrentActorPointer, 0x262);
+        M2C_FIELD(temp_s1_246, u8 *, 0x15) = 0U;
+        M2C_FIELD(temp_s1_246, u8 *, 0x14) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x14) + 1);
+        if (current_map == MAP_JAPES_ARMY_DILLO) {
+            var_a3_442 = 0;
+        } else {
+            var_a3_442 = 1;
+        }
+        sp74 = *(D_boss_800358B0 + ((var_a3_442 * 0x14) + (M2C_FIELD(temp_s1_246, u8 *, 0x14) * 4)));
+        playCutscene(gCurrentActorPointer, 4, 1U);
+    }
+    temp_s0_459 = gCurrentActorPointer;
+    var_v0_461 = temp_s0_459->control_state;
+    switch (var_v0_461) {                           /* switch 1 */
+    case 0x1F:                                      /* switch 1 */
+        func_global_asm_80613C48(temp_s0_459, 0x39A, 0.0f, 0.0f);
+        func_global_asm_80614D00(gCurrentActorPointer, 0.0f, 0.0f);
+        gCurrentActorPointer->unk146 = 3;
+        gCurrentActorPointer->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+        M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+        gCurrentActorPointer->control_state_progress = 0;
+        break;
+    case 0x1E:                                      /* switch 1 */
+        if (func_global_asm_80629148() != 0) {
+            gCurrentActorPointer->control_state = 0x40;
+            temp_v0_513 = D_global_asm_807FDCA0->unk14;
+            func_boss_80028478(0x1AU, M2C_FIELD(temp_v0_513, s16 *, 0x28), M2C_FIELD(temp_v0_513, s16 *, 0x2A), M2C_FIELD(temp_v0_513, s16 *, 0x2C), 0x800, 6U);
+        }
+        break;
+    case 0x37:                                      /* switch 1 */
+        temp_t6_525 = temp_s0_459->control_state_progress;
+        switch (temp_t6_525) {                      /* switch 2 */
+        case 1:                                     /* switch 2 */
+            func_global_asm_8068780C(0xDU, 0x11U, 0x12U, 0x16U);
+            break;
+        case 2:                                     /* switch 2 */
+            if (!(object_timer & 3)) {
+                func_global_asm_8067E2E4(gCurrentActorPointer, (((s32) ((s32) (rand() >> 0xF) % 32767) % 10) + 0xD) & 0xFF, 1.0f);
+            }
+            if (func_global_asm_80629148() != 0) {
+                func_boss_80024000();
+                playActorAnimation(gCurrentActorPointer, 0x263);
+                D_global_asm_807FDC90->unk2C = 0x14;
+                gCurrentActorPointer->control_state_progress = 3;
+                gCurrentActorPointer->object_properties_bitfield |= 0x800000;
+                gCurrentActorPointer->unk16A = 0x1E;
+                gCurrentActorPointer->unk16B = 0x1E;
+                gCurrentActorPointer->unk16C = 0x1E;
+            }
+            break;
+        case 3:                                     /* switch 2 */
+            temp_a0_599 = D_global_asm_807FDC90->unk2C;
+            if (temp_a0_599 != 0) {
+                D_global_asm_807FDC90->unk2C = temp_a0_599 - 1;
+                func_boss_80024300();
+            } else if (func_global_asm_80629148() != 0) {
+                temp_s0_611 = gCurrentActorPointer;
+                if (temp_s0_611->unk70 == -1) {
+                    func_global_asm_80604CBC(temp_s0_611, 0x131, 0x3CU, 1U, 1U, 0xFFU, 1.0f, 0);
+                }
+                temp_s0_611->unk72 = 0;
+                gCurrentActorPointer->control_state_progress = 4;
+                func_global_asm_80613CA8(gCurrentActorPointer, 0x39A, 0, 0x41F00000);
+                gCurrentActorPointer->unkEE = 0;
+            }
+            func_boss_80027770();
+            break;
+        case 4:                                     /* switch 2 */
+            temp_s0_459->unk72 = (s16) temp_s0_459->unk72 + 1;
+            func_global_asm_80684A00((s16) (((s32) ((s32) (rand() >> 0xF) % 32767) % 7) + 0x1D), 1);
+            gCurrentActorPointer->y_rotation += gCurrentActorPointer->unkEE;
+            temp_v0_671 = gCurrentActorPointer->unkEE + 0xA;
+            if (temp_v0_671 >= 0x1F5) {
+                gCurrentActorPointer->unkEE = 0x1F4;
+            } else {
+                gCurrentActorPointer->unkEE = temp_v0_671;
+            }
+            func_global_asm_807248B0(gCurrentActorPointer, (f32) ((f64) gCurrentActorPointer->animation_state->scale[0] * 0.99));
+            temp_f0_694 = gCurrentActorPointer->position.f[1];
+            gCurrentActorPointer->position.f[1] = (f32) ((f64) temp_f0_694 + ((f64) (356.0f - temp_f0_694) * 0.03));
+            if ((f64) gCurrentActorPointer->animation_state->scale[1] < 0.04) {
+                gCurrentActorPointer->control_state_progress = 5;
+            }
+            break;
+        case 5:                                     /* switch 2 */
+            func_global_asm_80605314(temp_s0_459, 1U);
+            gCurrentActorPointer->control_state = 0x40;
+            temp_v0_728 = D_global_asm_807FDCA0->unk14;
+            func_boss_80028478(0x124U, (s16) (s32) gCurrentActorPointer->position.f[0], (s16) (s32) gCurrentActorPointer->position.f[1], (s16) (s32) gCurrentActorPointer->position.f[2], (s16) func_global_asm_80665DE0((f32) M2C_FIELD(temp_v0_728, s16 *, 0x82), (f32) M2C_FIELD(temp_v0_728, s16 *, 0x86), gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[2]), 5U);
+            break;
+        }
+        break;
+    case 0x27:                                      /* switch 1 */
+        if (isFlagSet(0x68, 2U) != 0) {
+            gCurrentActorPointer->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+            M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+            gCurrentActorPointer->control_state_progress = 0;
+        } else {
+        case 0x29:                                  /* switch 1 */
+        case 0x2D:                                  /* switch 1 */
+        case 0x2E:                                  /* switch 1 */
+            temp_t7_782 = temp_s0_459->control_state_progress;
+            switch (temp_t7_782) {                  /* switch 3 */
+            case 0:                                 /* switch 3 */
+                if (is_cutscene_active == 1) {
+                    if (func_global_asm_80629148() != 0) {
+                        goto block_53;
+                    }
+                } else {
+block_53:
+                    func_global_asm_8068842C(temp_s0_459, 1, 1);
+                    M2C_FIELD(sp78, u8 *, 0) = 0U;
+                    gCurrentActorPointer->control_state_progress = 1;
+                    playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x3A, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+                }
+                break;
+            case 1:                                 /* switch 3 */
+                if ((func_global_asm_80688540(temp_s0_459, 1) == 0) && (M2C_FIELD(sp78, u8 *, 0) == 0)) {
+                    playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x174, 0xC8U, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+                    M2C_FIELD(sp78, u8 *, 0) = 1U;
+                }
+                if ((is_cutscene_active != 1) || (func_global_asm_80629148() != 0)) {
+                    gCurrentActorPointer->control_state_progress = 2;
+                }
+                break;
+            case 2:                                 /* switch 3 */
+            case 3:                                 /* switch 3 */
+                temp_v0_880 = temp_s0_459->control_state;
+                if (temp_v0_880 == 0x29) {
+                    func_boss_80024FA8((s32) temp_s1_246, (Struct8002450C *) sp78, sp74, D_boss_80035984);
+                } else if (temp_v0_880 == 0x2E) {
+                    func_boss_80024FA8((s32) temp_s1_246, (Struct8002450C *) sp78, sp74, D_boss_80035988);
+                } else {
+                    func_boss_80024FA8((s32) temp_s1_246, (Struct8002450C *) sp78, sp74, D_boss_80035980);
+                }
+                break;
+            case 4:                                 /* switch 3 */
+                if (is_cutscene_active == 1) {
+                    if (func_global_asm_80629148() != 0) {
+                        goto block_71;
+                    }
+                } else {
+block_71:
+                    temp_s0_459->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+                    M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+                    gCurrentActorPointer->control_state_progress = 0;
+                }
+                break;
+            }
+        }
+        break;
+    case 0x28:                                      /* switch 1 */
+        temp_a3_938 = temp_s0_459->control_state_progress;
+        switch (temp_a3_938) {                      /* switch 4; irregular */
+        case 0:                                     /* switch 4 */
+            func_global_asm_80629174();
+            func_global_asm_80613C48(gCurrentActorPointer, 0x3AF, 0.0f, 4.0f);
+            gCurrentActorPointer->control_state_progress = 1;
+            /* fallthrough */
+        case 1:                                     /* switch 4 */
+            if (!(object_timer & 7)) {
+                func_global_asm_8068780C(0xDU, 0x16U, 0x17U, 0x1CU);
+            }
+            if (func_global_asm_80629148() != 0) {
+                func_global_asm_8067E2E4(gCurrentActorPointer, 6U, 1.0f);
+                func_global_asm_8067E2E4(gCurrentActorPointer, 7U, 1.0f);
+                playActorAnimation(gCurrentActorPointer, 0x26C);
+                func_boss_8002450C((Struct8002450C *) sp78, 0U, 5U);
+                func_boss_8002450C((Struct8002450C *) sp78, 1U, 5U);
+                playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x22, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+                playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x3C, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+                gCurrentActorPointer->control_state_progress = 2;
+            }
+            break;
+        case 2:                                     /* switch 4 */
+            func_boss_80024568((Struct8002450C *) sp78, 0U, 50.0f, 70.0f, 90.0f);
+            if (func_boss_80024568((Struct8002450C *) sp78, 1U, 50.0f, 70.0f, 90.0f) != 0) {
+                gCurrentActorPointer->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+                M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+                gCurrentActorPointer->control_state_progress = 0;
+            }
+            break;
+        }
+        break;
+    case 0x13:                                      /* switch 1 */
+    case 0x1A:                                      /* switch 1 */
+    case 0x1B:                                      /* switch 1 */
+    case 0x2F:                                      /* switch 1 */
+        temp_t7_1066 = temp_s0_459->control_state_progress;
+        switch (temp_t7_1066) {                     /* switch 5 */
+        case 0:                                     /* switch 5 */
+            temp_a2_1077 = M2C_FIELD(sp78, s16 *, 0x10);
+            if (temp_a2_1077 >= -0x3FFF) {
+                M2C_FIELD(sp78, s16 *, 0x10) = (s16) (temp_a2_1077 - 0x190);
+                if (gCurrentActorPointer->unk70 == -1) {
+                    func_global_asm_80604CBC(gCurrentActorPointer, 0x1F0, 1U, 1U, 1U, 0xFFU, 1.0f, 0);
+                }
+            } else {
+                if (var_v0_461 == 0x2F) {
+                    playActorAnimation(temp_s0_459, 0x268);
+                }
+                func_global_asm_80605314(temp_s0_459, 1U);
+                gCurrentActorPointer->control_state_progress = 1;
+                D_global_asm_807FDC90->unk2E = 0;
+                gCurrentActorPointer->unkB8 = 0.0f;
+            }
+            temp_a2_1125 = M2C_FIELD(sp78, s16 *, 0x10);
+            M2C_FIELD(sp78, s16 *, 0x12) = temp_a2_1125;
+            func_boss_80024524(2U, temp_a2_1125);
+            func_boss_80024524(3U, M2C_FIELD(sp78, s16 *, 0x12));
+            break;
+        case 1:                                     /* switch 5 */
+            if (var_v0_461 == 0x2F) {
+                var_a3_1142 = 0xA;
+            } else {
+                var_a3_1142 = 4;
+            }
+            D_global_asm_807FDC90->unk2E += var_a3_1142;
+            var_v0_1154 = D_global_asm_807FDC90->unk2E;
+            if (var_v0_1154 >= 0x12D) {
+                D_global_asm_807FDC90->unk2E = 0x12C;
+                var_v0_1154 = D_global_asm_807FDC90->unk2E;
+            }
+            gCurrentActorPointer->y_velocity = (f32) var_v0_1154;
+            func_boss_800253AC();
+            sp6E = 1;
+            func_global_asm_8072AB74(0x45U, 510.0f, 480.0f, 0x292U, 0.0f);
+            var_f0_1179 = gCurrentActorPointer->distance_from_floor;
+            if (var_f0_1179 > 30.0f) {
+                gCurrentActorPointer->unkB8 = 100.0f;
+                var_f0_1179 = gCurrentActorPointer->distance_from_floor;
+            }
+            if (var_f0_1179 > 150.0f) {
+                gCurrentActorPointer->control_state_progress = 2;
+            }
+            break;
+        case 2:                                     /* switch 5 */
+            func_global_asm_8072AB74(0x45U, 510.0f, 480.0f, 0x292U, 0.0f);
+            if (object_timer & 8) {
+                func_boss_800253AC();
+                sp6E = 1;
+                gCurrentActorPointer->y_velocity = 100.0f;
+            }
+            if ((is_cutscene_active != 1) || (func_global_asm_80629148() != 0)) {
+                if (gCurrentActorPointer->control_state == 0x2F) {
+                    gCurrentActorPointer->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+                    M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+                    gCurrentActorPointer->control_state_progress = 0;
+                } else {
+                    gCurrentActorPointer->control_state_progress = 3;
+                }
+            }
+            break;
+        case 3:                                     /* switch 5 */
+            func_global_asm_8072AB74(0x45U, 510.0f, 480.0f, 0x292U, 0.0f);
+            if (gCurrentActorPointer->unk6A & 1) {
+                func_global_asm_80691830(0xB8, 0.14f, 0x64U, 0xFFU, 0x96U, 7U, 1.04f, 40.0f, 8.0f, 600.0f);
+                playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x221, 0xC8U, 0x7F, 1U, 0U, 0.3f, 0U);
+                func_global_asm_80613C48(gLastSpawnedActor, 0x4F9, 0.0f, 0.0f);
+                func_global_asm_80614D00(gLastSpawnedActor, 0.5f, 0.0f);
+                playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x24A, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+                playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x36, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+                gCurrentActorPointer->control_state_progress = 4;
+                D_global_asm_807FDC90->unk2C = 0x3C;
+            }
+            break;
+        case 4:                                     /* switch 5 */
+            temp_v1_1365 = D_global_asm_807FDC90;
+            var_a0_1368 = temp_v1_1365->unk2C;
+            if ((var_a0_1368 == 0x28) || (var_a0_1368 == 0x32)) {
+                playSoundAtPosition(temp_s0_459->position.f[0], temp_s0_459->position.f[1], temp_s0_459->position.f[2], 0x1C1, 0xB4U, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+                var_a0_1368 = D_global_asm_807FDC90->unk2C;
+            }
+            if (var_a0_1368 != 0) {
+                temp_v1_1365->unk2C = var_a0_1368 - 1;
+            } else {
+                gCurrentActorPointer->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+                M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+                gCurrentActorPointer->control_state_progress = 0;
+            }
+            break;
+        }
+        break;
+    case 0x2C:                                      /* switch 1 */
+        temp_a2_1417 = M2C_FIELD(sp78, s16 *, 0x10);
+        temp_v0_1418 = M2C_FIELD(sp78, s16 *, 0x12);
+        M2C_FIELD(sp78, s16 *, 0x10) = (s16) (s32) (((f64) -temp_a2_1417 * 0.1) + (f64) temp_a2_1417);
+        M2C_FIELD(sp78, s16 *, 0x12) = (s16) (s32) (((f64) -temp_v0_1418 * 0.1) + (f64) temp_v0_1418);
+        func_boss_80024524(3U, M2C_FIELD(sp78, s16 *, 0x12));
+        func_boss_80024524(2U, M2C_FIELD(sp78, s16 *, 0x10));
+        /* fallthrough */
+    case 0x2B:                                      /* switch 1 */
+        temp_a3_1451 = temp_s0_459->control_state_progress;
+        switch (temp_a3_1451) {                     /* switch 6; irregular */
+        case 0:                                     /* switch 6 */
+            func_global_asm_8068842C(temp_s0_459, 1, 1);
+            gCurrentActorPointer->control_state_progress = 2;
+            playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x3A, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+            break;
+        case 2:                                     /* switch 6 */
+        case 3:                                     /* switch 6 */
+            if (temp_s0_459->control_state == 0x2B) {
+                var_a3_1499 = D_boss_80035980;
+            } else {
+                var_a3_1499 = D_boss_80035984;
+            }
+            func_boss_800251A0((s32) temp_s1_246, (Struct8002450C *) sp78, sp74, var_a3_1499);
+            break;
+        case 4:                                     /* switch 6 */
+            temp_s0_459->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+            M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+            gCurrentActorPointer->control_state_progress = 0;
+            break;
+        }
+        break;
+    case 0x2A:                                      /* switch 1 */
+        temp_a3_1520 = temp_s0_459->control_state_progress;
+        switch (temp_a3_1520) {                     /* switch 7; irregular */
+        case 0:                                     /* switch 7 */
+            playActorAnimation(temp_s0_459, 0x257);
+            gCurrentActorPointer->control_state_progress = 1;
+            break;
+        case 2:                                     /* switch 7 */
+            temp_s0_459->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+            M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+            gCurrentActorPointer->control_state_progress = 0;
+            break;
+        }
+        break;
+    case 0x11:                                      /* switch 1 */
+    case 0x57:                                      /* switch 1 */
+        temp_t2_1550 = temp_s0_459->control_state_progress;
+        switch (temp_t2_1550) {                     /* switch 8 */
+        case 0:                                     /* switch 8 */
+            if (var_v0_461 == 0x57) {
+                var_a3_1564 = 0x258;
+            } else {
+                var_a3_1564 = 0x259;
+            }
+            playActorAnimation(temp_s0_459, var_a3_1564);
+            gCurrentActorPointer->control_state_progress = 1;
+            var_v0_461 = gCurrentActorPointer->control_state;
+            /* fallthrough */
+        case 1:                                     /* switch 8 */
+            if (var_v0_461 == 0x57) {
+                var_a3_1580 = 0x210;
+            } else {
+                var_a3_1580 = 0x212;
+            }
+            func_global_asm_8072AB74(0x45U, D_global_asm_807FDC94->position.f[0], D_global_asm_807FDC94->position.f[2], var_a3_1580, 0.0f);
+            break;
+        case 2:                                     /* switch 8 */
+            func_global_asm_8072AB74(0x45U, D_global_asm_807FDC94->position.f[0], D_global_asm_807FDC94->position.f[2], 0x212U, 0.0f);
+            break;
+        case 3:                                     /* switch 8 */
+            if (var_v0_461 == 0x11) {
+                func_global_asm_80661520(temp_s0_459->position.f[0], temp_s0_459->position.f[2], 20.0f, 2.0f, 8.0f, 400.0f);
+            }
+            func_global_asm_8061F0B0(D_global_asm_807F5D10, 5U, 0x14U);
+            break;
+        case 5:                                     /* switch 8 */
+            temp_s0_459->unkB8 = 0.0f;
+            gCurrentActorPointer->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+            M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+            gCurrentActorPointer->control_state_progress = 0;
+            break;
+        }
+        break;
+    case 0x30:                                      /* switch 1 */
+        func_global_asm_8072AB74(0x45U, 510.0f, 480.0f, 0x292U, 0.0f);
+        if (object_timer & 8) {
+            func_boss_800253AC();
+            sp6E = 1;
+            gCurrentActorPointer->y_velocity = 100.0f;
+        }
+        temp_t6_1667 = gCurrentActorPointer->control_state_progress;
+        switch (temp_t6_1667) {                     /* switch 9 */
+        case 0:                                     /* switch 9 */
+            temp_v0_1677 = M2C_FIELD(temp_s1_246, u8 *, 0x15);
+            temp_t3_1682 = *(temp_v0_1677 + sp74);
+            M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (temp_v0_1677 + 1);
+            M2C_FIELD(temp_s1_246, u8 *, 0x18) = temp_t3_1682;
+            M2C_FIELD(temp_s1_246, u8 *, 0x19) = temp_t3_1682;
+            gCurrentActorPointer->control_state_progress = 1;
+            playActorAnimation(gCurrentActorPointer, 0x269);
+            break;
+        case 2:                                     /* switch 9 */
+            func_global_asm_80690814(gCurrentActorPointer, 5);
+            func_global_asm_8069084C(0x1E, 5, 1.2f, gCurrentActorPointer->y_rotation, 600.0f, 300.0f, gCurrentActorPointer);
+            playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0xF6, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+            func_global_asm_8068581C(gCurrentActorPointer, 5, 2.0f, 0.0f, 0.0f, 0.0f, -0x50);
+            temp_v0_1739 = M2C_FIELD(temp_s1_246, u8 *, 0x19);
+            if (temp_v0_1739 != 0) {
+                M2C_FIELD(temp_s1_246, u8 *, 0x19) = (u8) (temp_v0_1739 - 1);
+                gCurrentActorPointer->control_state_progress = 1;
+            } else {
+                playActorAnimation(gCurrentActorPointer, 0);
+                func_global_asm_80613C48(gCurrentActorPointer, 0x3A8, 0.0f, 10.0f);
+                gCurrentActorPointer->control_state_progress = 3;
+                D_global_asm_807FDC90->unk2C = 0x1E;
+            }
+            break;
+        case 3:                                     /* switch 9 */
+            temp_a0_1770 = D_global_asm_807FDC90->unk2C;
+            if (temp_a0_1770 != 0) {
+                D_global_asm_807FDC90->unk2C = temp_a0_1770 - 1;
+            } else {
+                gCurrentActorPointer->control_state_progress = 4;
+            }
+            break;
+        case 4:                                     /* switch 9 */
+            sp48 = rand();
+            func_global_asm_806907F0((f32) ((s32) (sp48 >> 0xF) % 20) + D_global_asm_807FDC94->position.f[0], D_global_asm_807FDC94->position.f[1] + 400.0f, (f32) ((s32) (rand() >> 0xF) % 20) + D_global_asm_807FDC94->position.f[2]);
+            func_global_asm_80690A28(0x1E, 0xA, 1.2f, D_global_asm_807FDC94->position.f[0], D_global_asm_807FDC94->position.f[1], D_global_asm_807FDC94->position.f[2], 600.0f, gCurrentActorPointer);
+            D_global_asm_807FDC90->unk2C = 0x14;
+            gCurrentActorPointer->control_state_progress = 5;
+            /* fallthrough */
+        case 5:                                     /* switch 9 */
+            temp_v1_1857 = D_global_asm_807FDC90;
+            var_a0_1860 = temp_v1_1857->unk2C;
+            if (var_a0_1860 == 0xF) {
+                playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0xF4, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+                var_a0_1860 = D_global_asm_807FDC90->unk2C;
+            }
+            if (var_a0_1860 != 0) {
+                temp_v1_1857->unk2C = var_a0_1860 - 1;
+            } else {
+                temp_t4_1889 = M2C_FIELD(temp_s1_246, u8 *, 0x18) - 1;
+                M2C_FIELD(temp_s1_246, u8 *, 0x18) = temp_t4_1889;
+                if (temp_t4_1889 & 0xFF) {
+                    gCurrentActorPointer->control_state_progress = 4;
+                } else {
+                    gCurrentActorPointer->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+                    M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+                    gCurrentActorPointer->control_state_progress = 0;
+                }
+            }
+            break;
+        }
+        break;
+    case 0x46:                                      /* switch 1 */
+        temp_t7_1913 = temp_s0_459->control_state_progress;
+        switch (temp_t7_1913) {                     /* switch 10 */
+        case 0:                                     /* switch 10 */
+            temp_v0_1925 = M2C_FIELD(temp_s1_246, u8 *, 0x15);
+            M2C_FIELD(temp_s1_246, u16 *, 0x12) = (u16) (M2C_FIELD(temp_s1_246, u16 *, 0x12) | 1);
+            temp_t1_1930 = temp_v0_1925 + 1;
+            temp_v0_1931 = temp_t1_1930 & 0xFF;
+            M2C_FIELD(temp_s1_246, u8 *, 0x15) = temp_t1_1930;
+            M2C_FIELD(temp_s1_246, u8 *, 0x18) = (u8) *(temp_v0_1925 + sp74);
+            M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (temp_v0_1931 + 1);
+            M2C_FIELD(temp_s1_246, u8 *, 0x19) = (u8) *(temp_v0_1931 + sp74);
+            gCurrentActorPointer->control_state_progress = 1;
+            /* fallthrough */
+        case 1:                                     /* switch 10 */
+            D_global_asm_807FDC90->unk2C = (s16) M2C_FIELD(temp_s1_246, u8 *, 0x19);
+            if (!(M2C_FIELD(temp_s1_246, u16 *, 0x12) & 1) && (M2C_FIELD(temp_s1_246, u8 *, 0x14) != 0)) {
+                D_global_asm_807FDC90->unk2C = 0;
+                M2C_FIELD(temp_s1_246, u8 *, 0x18) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x18) + 1);
+            }
+            gCurrentActorPointer->control_state_progress = 2;
+            /* fallthrough */
+        case 2:                                     /* switch 10 */
+            if (D_global_asm_807FDC90->unk2C != 0) {
+                func_boss_80024EAC();
+                D_global_asm_807FDC90->unk2C -= 1;
+            } else {
+                if (sp6F == 1) {
+                    var_a3_1985 = 0x25D;
+                } else {
+                    var_a3_1985 = 0x25E;
+                }
+                playActorAnimation(gCurrentActorPointer, var_a3_1985);
+                gCurrentActorPointer->control_state_progress = 3;
+            }
+            break;
+        case 4:                                     /* switch 10 */
+            sp40 = (s32) sp6F;
+            func_global_asm_80690814(temp_s0_459, (s32) sp6F);
+            func_global_asm_80690AB0(gCurrentActorPointer->y_rotation, 0x320, 0x1E, 1, 0.7f, D_global_asm_807FDC94->position.f[0], D_global_asm_807FDC94->position.f[1] + 5.0f, D_global_asm_807FDC94->position.f[2], (f32) ((M2C_FIELD(temp_s1_246, u8 *, 0x14) * 0x50) + 0x1F4), gCurrentActorPointer);
+            playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x18, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+            func_global_asm_8068581C(gCurrentActorPointer, unksp42, 2.0f, 0.0f, 0.0f, 0.0f, -0x50);
+            M2C_FIELD(temp_s1_246, u16 *, 0x12) = (u16) (M2C_FIELD(temp_s1_246, u16 *, 0x12) ^ 1);
+            gCurrentActorPointer->control_state_progress = 5;
+            break;
+        case 6:                                     /* switch 10 */
+            temp_v0_2070 = M2C_FIELD(temp_s1_246, u8 *, 0x18);
+            if (temp_v0_2070 != 0) {
+                M2C_FIELD(temp_s1_246, u8 *, 0x18) = (u8) (temp_v0_2070 - 1);
+                gCurrentActorPointer->control_state_progress = 1;
+            } else {
+                temp_s0_459->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+                M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+                gCurrentActorPointer->control_state_progress = 0;
+            }
+            break;
+        }
+        break;
+    case 0x48:                                      /* switch 1 */
+        temp_a3_2093 = temp_s0_459->control_state_progress;
+        switch (temp_a3_2093) {                     /* switch 11; irregular */
+        case 0:                                     /* switch 11 */
+            temp_s0_459->unk138 = -1U;
+            func_boss_80025364();
+            D_global_asm_807FDC90->unk2C = (s16) *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+            M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+            if (func_global_asm_8061CB50() != 0) {
+                playActorAnimation(gCurrentActorPointer, 0x267);
+            } else {
+                playActorAnimation(gCurrentActorPointer, 0x261);
+            }
+            gCurrentActorPointer->control_state_progress = 1;
+            /* fallthrough */
+        case 1:                                     /* switch 11 */
+            temp_a0_2133 = D_global_asm_807FDC90->unk2C;
+            if (temp_a0_2133 != 0) {
+                D_global_asm_807FDC90->unk2C = temp_a0_2133 - 1;
+            } else {
+                func_boss_8002531C();
+                gCurrentActorPointer->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+                M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+                gCurrentActorPointer->control_state_progress = 0;
+            }
+            break;
+        }
+        break;
+    case 0x4D:                                      /* switch 1 */
+        temp_a3_2156 = temp_s0_459->control_state_progress;
+        switch (temp_a3_2156) {                     /* switch 12; irregular */
+        case 0:                                     /* switch 12 */
+            func_global_asm_80629174();
+            func_global_asm_8072AB74(0x4DU, 0.0f, 0.0f, 0x12U, 0.0f);
+            break;
+        case 1:                                     /* switch 12 */
+            func_global_asm_8072AB74(0x4DU, 0.0f, 0.0f, 0x12U, 0.0f);
+            func_global_asm_8068780C(0xDU, 0x16U, 0x17U, 0x1CU);
+            break;
+        case 2:                                     /* switch 12 */
+            if (func_global_asm_80629148() != 0) {
+                playActorAnimation(gCurrentActorPointer, 0x263);
+                gCurrentActorPointer->control_state_progress = 3;
+            }
+            func_global_asm_8068780C(0xDU, 0x16U, 0x17U, 0x1CU);
+            func_global_asm_8068780C(9U, 0xBU, 0xCU, 0xCU);
+            break;
+        case 3:                                     /* switch 12 */
+            func_global_asm_8068581C(gCurrentActorPointer, (s16) (((s32) ((s32) (rand() >> 0xF) % 32767) % 20) + 9), 2.0f, 0.0f, 0.0f, 0.0f, -0x50);
+            if (func_global_asm_80629148() != 0) {
+                gCurrentActorPointer->unk138 = -1U;
+                gCurrentActorPointer->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+                M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+                gCurrentActorPointer->control_state_progress = 0;
+                D_global_asm_80750190 = 0;
+            }
+            break;
+        }
+        break;
+    case 0x26:                                      /* switch 1 */
+        temp_a3_2264 = temp_s0_459->control_state_progress;
+        switch (temp_a3_2264) {                     /* switch 13; irregular */
+        case 0:                                     /* switch 13 */
+            func_boss_80027840((u8 *) D_boss_80035CB8);
+            gCurrentActorPointer->control_state_progress = 1;
+            /* fallthrough */
+        case 1:                                     /* switch 13 */
+            func_global_asm_8072AB74(0x42U, (f32) D_global_asm_807FDC90->unkA, (f32) D_global_asm_807FDC90->unkE, 0x290U, 0.0f);
+            if (object_timer & 8) {
+                func_boss_800253AC();
+                sp6E = 1;
+                gCurrentActorPointer->y_velocity = 100.0f;
+            }
+            if (func_global_asm_8072D13C(gCurrentActorPointer->control_state, 0) != 0) {
+                gCurrentActorPointer->control_state_progress = 2;
+            }
+            break;
+        case 2:                                     /* switch 13 */
+            temp_s0_459->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+            M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+            gCurrentActorPointer->control_state_progress = 0;
+            break;
+        }
+        break;
+    case 0x43:                                      /* switch 1 */
+    case 0x44:                                      /* switch 1 */
+        temp_a3_2337 = temp_s0_459->control_state_progress;
+        switch (temp_a3_2337) {                     /* switch 14; irregular */
+        case 0:                                     /* switch 14 */
+            var_a1_2348 = 0x25B;
+            if (var_v0_461 == 0x44) {
+                var_a1_2348 = 0x25C;
+            }
+            playActorAnimation(temp_s0_459, var_a1_2348);
+            gCurrentActorPointer->control_state_progress = 1;
+            break;
+        case 2:                                     /* switch 14 */
+            if (var_v0_461 == 0x44) {
+                func_global_asm_80661520(temp_s0_459->position.f[0], temp_s0_459->position.f[2], 20.0f, 2.0f, 8.0f, 400.0f);
+                playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x36, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+            }
+            temp_s0_459->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+            M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+            gCurrentActorPointer->control_state_progress = 0;
+            break;
+        }
+        break;
+    case 0x47:                                      /* switch 1 */
+        temp_t3_2406 = temp_s0_459->control_state_progress;
+        switch (temp_t3_2406) {                     /* switch 15 */
+        case 2:                                     /* switch 15 */
+        case 4:                                     /* switch 15 */
+            break;
+        case 0:                                     /* switch 15 */
+            playActorAnimation(temp_s0_459, 0x26A);
+            gCurrentActorPointer->control_state_progress = 1;
+            /* fallthrough */
+        case 1:                                     /* switch 15 */
+            func_global_asm_8072AB74(0x45U, D_global_asm_807FDC94->position.f[0], D_global_asm_807FDC94->position.f[2], 0x292U, 0.0f);
+            if (gCurrentActorPointer->unk6A & 1) {
+                playActorAnimation(gCurrentActorPointer, 0x26B);
+                gCurrentActorPointer->control_state_progress = 2;
+            }
+            break;
+        case 3:                                     /* switch 15 */
+            func_global_asm_80690814(temp_s0_459, 5);
+            func_global_asm_80690A28(0x59, 1, 1.5f, gPlayerPointer->position.f[0], gPlayerPointer->position.f[1] + 2.0f, gPlayerPointer->position.f[2], 300.0f, gCurrentActorPointer);
+            playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x128, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+            playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x188, 0xFFU, 0x7F, 1U, 0x1EU, 0.3f, 0U);
+            gCurrentActorPointer->control_state_progress = 4;
+            break;
+        default:                                    /* switch 15 */
+            temp_s0_459->control_state = *(M2C_FIELD(temp_s1_246, u8 *, 0x15) + sp74);
+            M2C_FIELD(temp_s1_246, u8 *, 0x15) = (u8) (M2C_FIELD(temp_s1_246, u8 *, 0x15) + 1);
+            gCurrentActorPointer->control_state_progress = 0;
+            break;
+        }
+        break;
+    case 0x23:                                      /* switch 1 */
+    case 0x42:                                      /* switch 1 */
+        if (temp_s0_459->animation_state->unk0->unk10 != 0x39A) {
+            playActorAnimation(temp_s0_459, 0x256);
+        }
+        /* fallthrough */
+    default:                                        /* switch 1 */
+        func_boss_80027BA8(sp74, 0x10, 0);
+        break;
+    }
+    if (sp6E != 0) {
+        var_v0_2544 = temp_s0_459->unk70;
+        if ((var_v0_2544 != -1) && (*(&D_global_asm_80770710 + (*(&D_global_asm_80770628 + (var_v0_2544 * 2)) * 2)) != 0x114)) {
+            func_global_asm_80605314(temp_s0_459, 1U);
+            var_v0_2544 = gCurrentActorPointer->unk70;
+        }
+        if (var_v0_2544 == -1) {
+            func_global_asm_80604CBC(temp_s0_459, 0x114, 1U, 1U, 1U, 0xFFU, 0.5f, 0);
+        }
+    } else {
+        temp_v0_2582 = temp_s0_459->unk70;
+        if ((temp_v0_2582 != -1) && (*(&D_global_asm_80770710 + (*(&D_global_asm_80770628 + (temp_v0_2582 * 2)) * 2)) == 0x114)) {
+            func_global_asm_80605314(temp_s0_459, 1U);
+        }
+    }
+    func_global_asm_8072A450();
+    renderActor(gCurrentActorPointer, 0U);
+}
+#endif
 
 void func_boss_80027770(void) {
     u8 boneIndex;

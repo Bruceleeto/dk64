@@ -75,9 +75,200 @@ s32 func_race_8002578C(s32 arg0, s32 arg1) {
     return arg1 - 1;
 }
 
+#if 1 // NMDRAFT func_race_800257A4
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_1770/func_race_800257A4.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+M2C_UNK func_global_asm_8068EB3C(f32, f32, s32, Struct807F5FD4_unk0 *, Struct807F5FD4_unk0 *, Struct807F5FD4_unk0 *, Struct807F5FD4_unk0 *, f32 *, M2C_UNK *, M2C_UNK *); /* extern */
 
+void func_race_800257A4(void *arg0, f32 *arg1, void *arg2, s32 arg3, s32 arg4) {
+    M2C_UNK sp58;
+    M2C_UNK sp54;
+    M2C_UNK sp50;
+    f32 sp4C;
+    s8 sp47;
+    Struct807F5FD4_unk0 *temp_t0_43;
+    Struct807F5FD4_unk0 *temp_v0_24;
+    f32 *var_v0_102;
+    f32 *var_v1_106;
+    f32 temp_f14_111;
+    f32 var_f16_108;
+    f32 var_f18_103;
+    u8 temp_v1_17;
+
+    temp_v1_17 = M2C_FIELD(arg0, u8 *, 1);
+    temp_v0_24 = D_global_asm_807F5FD4->unk0[temp_v1_17];
+    sp47 = M2C_FIELD(arg0, u8 *, 0) - temp_v1_17;
+    temp_t0_43 = &temp_v0_24[arg3];
+    func_global_asm_8068EB3C(M2C_FIELD(arg2, f32 *, 0), M2C_FIELD(arg2, f32 *, 4), M2C_FIELD(arg2, s32 *, 8), &temp_v0_24[M2C_FIELD(arg0, u16 *, 2)], temp_t0_43, temp_t0_43, &temp_v0_24[arg4], &sp4C, &sp50, &sp54);
+    M2C_FIELD(arg0, f32 *, 8) = (f32) ((f64) M2C_FIELD(arg0, f32 *, 8) + (0.01 * (f64) gCurrentActorPointer->unkB8));
+    if (M2C_FIELD(arg0, f32 *, 8) >= 1.0f) {
+        M2C_FIELD(arg0, f32 *, 8) = 1.0f;
+        M2C_FIELD(arg0, u8 *, 0) = (u8) M2C_FIELD(arg0, u8 *, 1);
+    }
+    M2C_FIELD(arg0, f32 *, 0xC) = (f32) (func_global_asm_80612794((s16) (s32) (M2C_FIELD(arg0, f32 *, 8) * 2048.0f)) * (f32) (sp47 * 0x12C));
+    var_v0_102 = arg1;
+    var_f18_103 = *var_v0_102;
+    var_v1_106 = &sp4C + 4;
+    var_f16_108 = (sp4C - var_f18_103) * M2C_FIELD(arg0, f32 *, 8);
+    if (var_v1_106 != &sp58) {
+        do {
+            temp_f14_111 = var_f16_108 + var_f18_103;
+            var_f18_103 = M2C_FIELD(var_v0_102, f32 *, 4);
+            var_v1_106 += 4;
+            var_v0_102 += 4;
+            M2C_FIELD(var_v0_102, f32 *, -4) = temp_f14_111;
+            var_f16_108 = (M2C_FIELD(var_v1_106, f32 *, -4) - var_f18_103) * M2C_FIELD(arg0, f32 *, 8);
+        } while (var_v1_106 != &sp58);
+    }
+    M2C_FIELD((var_v0_102 + 4), f32 *, -4) = (f32) (var_f16_108 + var_f18_103);
+}
+#endif
+
+#if 1 // NMDRAFT func_race_8002597C
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_1770/func_race_8002597C.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern s32 D_global_asm_807F5FD0;
+
+void func_race_8002597C(void) {
+    Struct807F5FD4 *sp44;
+    u32 sp2C;
+    Struct807F5FD4 *temp_v0_27;
+    Struct807F5FD4 *var_a0_35;
+    Struct807F5FD4_unk0 *temp_s1_26;
+    Struct807F5FD4_unk0 *temp_s1_62;
+    Struct807F5FD4_unk0 *temp_s2_47;
+    Struct807F5FD4_unk0 *temp_s2_63;
+    Struct807F5FD4_unk0 *temp_v0_115;
+    Struct807F5FD4_unk0 *temp_v0_245;
+    Struct807F5FD4_unk0 *temp_v1_116;
+    Struct807F5FD4_unk0 *temp_v1_246;
+    Struct807F5FD4_unk0 *var_v0_141;
+    Struct807F5FD4_unk0 *var_v0_74;
+    Struct807F5FD4_unk0 *var_v1_142;
+    Struct807F5FD4_unk0 *var_v1_34;
+    Struct807F5FD4_unk0 *var_v1_75;
+    f32 *var_a0_143;
+    f32 *var_a0_76;
+    f32 temp_f14_159;
+    f32 temp_f14_92;
+    f64 var_f18_149;
+    f64 var_f18_82;
+    s32 temp_t0_61;
+    s32 temp_t2_65;
+    s32 temp_t9_16;
+    s32 var_a1_146;
+    s32 var_a1_33;
+    s32 var_a1_60;
+    u32 temp_a2_49;
+    void *temp_a0_117;
+    void *temp_a0_247;
+
+    temp_t9_16 = (s32) ((s32) (D_global_asm_807F5FD4->unk0[1] - D_global_asm_807F5FD4->unk0[0]) / 12) / 2;
+    temp_s1_26 = malloc(temp_t9_16 * 0x24);
+    temp_v0_27 = malloc(0x10U);
+    var_a1_33 = 0;
+    var_v1_34 = temp_s1_26;
+    var_a0_35 = temp_v0_27;
+    do {
+        var_a1_33 += 1;
+        var_a0_35->unk0[0] = var_v1_34;
+        var_v1_34 += temp_t9_16 * 0xC;
+        var_a0_35 += 4;
+    } while (var_a1_33 < 4);
+    temp_s2_47 = D_global_asm_807F5FD4->unk0[0];
+    temp_a2_49 = temp_t9_16 * 0xC;
+    sp2C = temp_a2_49;
+    sp44 = temp_v0_27;
+    memcpy(temp_v0_27->unk0[0], temp_s2_47, temp_a2_49);
+    memcpy((void *) temp_v0_27->unk8, &temp_s2_47[temp_t9_16], temp_a2_49);
+    var_a1_60 = 0;
+    temp_t0_61 = temp_t9_16 & 3;
+    temp_s1_62 = temp_v0_27->unk0[1];
+    temp_s2_63 = temp_v0_27->unk0[0];
+    temp_t2_65 = temp_v0_27->unk8;
+    if (temp_t9_16 > 0) {
+        if (temp_t0_61 != 0) {
+            var_v0_74 = &temp_s1_62[0];
+            var_v1_75 = &temp_s2_63[0];
+            var_a0_76 = temp_t2_65 + (0 * 0xC);
+            var_a1_60 = 1;
+            var_f18_82 = (f64) (var_v1_75->unk0 + *var_a0_76) * 0.5;
+            if (temp_t0_61 != 1) {
+                do {
+                    var_a1_60 += 1;
+                    var_v0_74 += 0xC;
+                    var_v1_75 += 0xC;
+                    M2C_FIELD(var_v0_74, f32 *, -0xC) = (f32) var_f18_82;
+                    temp_f14_92 = M2C_FIELD(var_a0_76, f32 *, 4);
+                    var_a0_76 += 0xC;
+                    M2C_FIELD(var_v0_74, f32 *, -8) = (f32) ((f64) (M2C_FIELD(var_v1_75, f32 *, -8) + temp_f14_92) * 0.5);
+                    M2C_FIELD(var_v0_74, f32 *, -4) = (f32) ((f64) (M2C_FIELD(var_v1_75, f32 *, -4) + M2C_FIELD(var_a0_76, f32 *, -4)) * 0.5);
+                    var_f18_82 = (f64) (var_v1_75->unk0 + M2C_FIELD(var_a0_76, f32 *, 0)) * 0.5;
+                } while (temp_t0_61 != var_a1_60);
+            }
+            temp_v0_115 = var_v0_74 + 0xC;
+            temp_v1_116 = var_v1_75 + 0xC;
+            temp_a0_117 = var_a0_76 + 0xC;
+            M2C_FIELD(temp_v0_115, f32 *, -0xC) = (f32) var_f18_82;
+            M2C_FIELD(temp_v0_115, f32 *, -8) = (f32) ((f64) (M2C_FIELD(temp_v1_116, f32 *, -8) + M2C_FIELD(temp_a0_117, f32 *, -8)) * 0.5);
+            M2C_FIELD(temp_v0_115, f32 *, -4) = (f32) ((f64) (M2C_FIELD(temp_v1_116, f32 *, -4) + M2C_FIELD(temp_a0_117, f32 *, -4)) * 0.5);
+            if (var_a1_60 != temp_t9_16) {
+                goto block_7;
+            }
+        } else {
+block_7:
+            var_v0_141 = &temp_s1_62[var_a1_60];
+            var_v1_142 = &temp_s2_63[var_a1_60];
+            var_a0_143 = temp_t2_65 + (var_a1_60 * 0xC);
+            var_a1_146 = var_a1_60 + 4;
+            var_f18_149 = (f64) (var_v1_142->unk0 + *var_a0_143) * 0.5;
+            if (var_a1_146 != temp_t9_16) {
+                do {
+                    var_a1_146 += 4;
+                    var_v0_141 += 0x30;
+                    var_v1_142 += 0x30;
+                    M2C_FIELD(var_v0_141, f32 *, -0x30) = (f32) var_f18_149;
+                    temp_f14_159 = M2C_FIELD(var_a0_143, f32 *, 4);
+                    var_a0_143 += 0x30;
+                    M2C_FIELD(var_v0_141, f32 *, -0x2C) = (f32) ((f64) (M2C_FIELD(var_v1_142, f32 *, -0x2C) + temp_f14_159) * 0.5);
+                    M2C_FIELD(var_v0_141, f32 *, -0x28) = (f32) ((f64) (M2C_FIELD(var_v1_142, f32 *, -0x28) + M2C_FIELD(var_a0_143, f32 *, -0x28)) * 0.5);
+                    M2C_FIELD(var_v0_141, f32 *, -0x24) = (f32) ((f64) (M2C_FIELD(var_v1_142, f32 *, -0x24) + M2C_FIELD(var_a0_143, f32 *, -0x24)) * 0.5);
+                    M2C_FIELD(var_v0_141, f32 *, -0x20) = (f32) ((f64) (M2C_FIELD(var_v1_142, f32 *, -0x20) + M2C_FIELD(var_a0_143, f32 *, -0x20)) * 0.5);
+                    M2C_FIELD(var_v0_141, f32 *, -0x1C) = (f32) ((f64) (M2C_FIELD(var_v1_142, f32 *, -0x1C) + M2C_FIELD(var_a0_143, f32 *, -0x1C)) * 0.5);
+                    M2C_FIELD(var_v0_141, f32 *, -0x18) = (f32) ((f64) (M2C_FIELD(var_v1_142, f32 *, -0x18) + M2C_FIELD(var_a0_143, f32 *, -0x18)) * 0.5);
+                    M2C_FIELD(var_v0_141, f32 *, -0x14) = (f32) ((f64) (M2C_FIELD(var_v1_142, f32 *, -0x14) + M2C_FIELD(var_a0_143, f32 *, -0x14)) * 0.5);
+                    M2C_FIELD(var_v0_141, f32 *, -0x10) = (f32) ((f64) (M2C_FIELD(var_v1_142, f32 *, -0x10) + M2C_FIELD(var_a0_143, f32 *, -0x10)) * 0.5);
+                    M2C_FIELD(var_v0_141, f32 *, -0xC) = (f32) ((f64) (M2C_FIELD(var_v1_142, f32 *, -0xC) + M2C_FIELD(var_a0_143, f32 *, -0xC)) * 0.5);
+                    M2C_FIELD(var_v0_141, f32 *, -8) = (f32) ((f64) (M2C_FIELD(var_v1_142, f32 *, -8) + M2C_FIELD(var_a0_143, f32 *, -8)) * 0.5);
+                    M2C_FIELD(var_v0_141, f32 *, -4) = (f32) ((f64) (M2C_FIELD(var_v1_142, f32 *, -4) + M2C_FIELD(var_a0_143, f32 *, -4)) * 0.5);
+                    var_f18_149 = (f64) (var_v1_142->unk0 + M2C_FIELD(var_a0_143, f32 *, 0)) * 0.5;
+                } while (var_a1_146 != temp_t9_16);
+            }
+            temp_v0_245 = var_v0_141 + 0x30;
+            temp_v1_246 = var_v1_142 + 0x30;
+            temp_a0_247 = var_a0_143 + 0x30;
+            M2C_FIELD(temp_v0_245, f32 *, -0x30) = (f32) var_f18_149;
+            M2C_FIELD(temp_v0_245, f32 *, -0x2C) = (f32) ((f64) (M2C_FIELD(temp_v1_246, f32 *, -0x2C) + M2C_FIELD(temp_a0_247, f32 *, -0x2C)) * 0.5);
+            M2C_FIELD(temp_v0_245, f32 *, -0x28) = (f32) ((f64) (M2C_FIELD(temp_v1_246, f32 *, -0x28) + M2C_FIELD(temp_a0_247, f32 *, -0x28)) * 0.5);
+            M2C_FIELD(temp_v0_245, f32 *, -0x24) = (f32) ((f64) (M2C_FIELD(temp_v1_246, f32 *, -0x24) + M2C_FIELD(temp_a0_247, f32 *, -0x24)) * 0.5);
+            M2C_FIELD(temp_v0_245, f32 *, -0x20) = (f32) ((f64) (M2C_FIELD(temp_v1_246, f32 *, -0x20) + M2C_FIELD(temp_a0_247, f32 *, -0x20)) * 0.5);
+            M2C_FIELD(temp_v0_245, f32 *, -0x1C) = (f32) ((f64) (M2C_FIELD(temp_v1_246, f32 *, -0x1C) + M2C_FIELD(temp_a0_247, f32 *, -0x1C)) * 0.5);
+            M2C_FIELD(temp_v0_245, f32 *, -0x18) = (f32) ((f64) (M2C_FIELD(temp_v1_246, f32 *, -0x18) + M2C_FIELD(temp_a0_247, f32 *, -0x18)) * 0.5);
+            M2C_FIELD(temp_v0_245, f32 *, -0x14) = (f32) ((f64) (M2C_FIELD(temp_v1_246, f32 *, -0x14) + M2C_FIELD(temp_a0_247, f32 *, -0x14)) * 0.5);
+            M2C_FIELD(temp_v0_245, f32 *, -0x10) = (f32) ((f64) (M2C_FIELD(temp_v1_246, f32 *, -0x10) + M2C_FIELD(temp_a0_247, f32 *, -0x10)) * 0.5);
+            M2C_FIELD(temp_v0_245, f32 *, -0xC) = (f32) ((f64) (M2C_FIELD(temp_v1_246, f32 *, -0xC) + M2C_FIELD(temp_a0_247, f32 *, -0xC)) * 0.5);
+            M2C_FIELD(temp_v0_245, f32 *, -8) = (f32) ((f64) (M2C_FIELD(temp_v1_246, f32 *, -8) + M2C_FIELD(temp_a0_247, f32 *, -8)) * 0.5);
+            M2C_FIELD(temp_v0_245, f32 *, -4) = (f32) ((f64) (M2C_FIELD(temp_v1_246, f32 *, -4) + M2C_FIELD(temp_a0_247, f32 *, -4)) * 0.5);
+        }
+    }
+    D_global_asm_807F5FD0 = 3;
+    D_global_asm_807F5FD4 = temp_v0_27;
+}
+#endif
 
 typedef struct {
     s32 unk0;
@@ -247,7 +438,173 @@ void func_race_800261E0(Struct800261E0_arg0 *arg0) {
     gCurrentActorPointer->x_rotation &= 0xFFF;
 }
 
+#if 1 // NMDRAFT func_race_80026354
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_1770/func_race_80026354.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+s32 func_global_asm_8068EB3C(f32, f32, f32, Struct807F5FD4_unk0 *, Struct807F5FD4_unk0 *, Struct807F5FD4_unk0 *, Struct807F5FD4_unk0 *, Struct80026098 *, f32 *, f32 *); /* extern */
+M2C_UNK func_race_800257A4(RaceStruct6 *, Struct80026098 *, f32 *, s32, s32); /* extern */
+extern M2C_UNK func_global_asm_8071A674;
+
+void func_race_80026354(RaceStruct6 *arg0, RaceStruct6 *arg1, u8 arg2) {
+    s32 sp9C;
+    s32 sp98;
+    s32 sp94;
+    Struct807F5FD4_unk0 *sp90;
+    Struct807F5FD4_unk0 *sp8C;
+    Struct807F5FD4_unk0 *sp84;
+    f32 sp80;
+    f32 sp7C;
+    f32 sp78;
+    Struct80026098 sp6C;
+    f32 sp68;
+    f32 sp60;
+    u8 sp57;
+    s16 sp54;
+    f32 sp50;
+    f32 sp4C;
+    f32 sp48;
+    Struct807F5FD4_unk0 *sp40;
+    Struct807F5FD4_unk0 *temp_a1_101;
+    Struct807F5FD4_unk0 *temp_t0_125;
+    Struct807F5FD4_unk0 *temp_t0_162;
+    Struct807F5FD4_unk0 *temp_t0_480;
+    Struct807F5FD4_unk0 *temp_t0_546;
+    Struct807F5FD4_unk0 *temp_t1_87;
+    f32 temp_f0_193;
+    f32 temp_f0_297;
+    f32 temp_f0_551;
+    f32 temp_f12_556;
+    f32 temp_f14_257;
+    f32 temp_f2_256;
+    f32 temp_f2_554;
+    f32 var_f12_164;
+    f64 var_f10_448;
+    s32 temp_lo_71;
+    s32 temp_t9_444;
+    s32 temp_v0_341;
+    s32 temp_v0_345;
+    s32 temp_v0_74;
+    s32 temp_v0_78;
+    u8 temp_a0_105;
+    u8 temp_t4_509;
+    u8 temp_v0_176;
+    u8 temp_v0_374;
+    u8 temp_v1_59;
+
+    temp_v1_59 = M2C_FIELD(arg0, u8 *, 0);
+    temp_lo_71 = (s32) (M2C_FIELD(&D_global_asm_807F5FD4->unk0[temp_v1_59], s32 *, 4) - M2C_FIELD(&D_global_asm_807F5FD4->unk0[temp_v1_59], Struct807F5FD4_unk0 **, 0)) / 12;
+    sp9C = temp_lo_71;
+    temp_v0_74 = func_race_80025770(temp_lo_71, (s32) arg0->unk2);
+    sp98 = temp_v0_74;
+    temp_v0_78 = func_race_80025770(temp_lo_71, temp_v0_74);
+    sp94 = temp_v0_78;
+    temp_t1_87 = D_global_asm_807F5FD4->unk0[M2C_FIELD(arg0, u8 *, 0)];
+    sp84 = &temp_t1_87[temp_v0_78];
+    temp_a1_101 = &temp_t1_87[arg0->unk2];
+    sp60 = (f32) gCurrentActorPointer->unkEE;
+    temp_a0_105 = arg0->unk39;
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+        gCurrentActorPointer->position.f[0] = temp_a1_101->unk0;
+        gCurrentActorPointer->position.f[1] = temp_a1_101->unk4;
+        gCurrentActorPointer->position.f[2] = temp_a1_101->unk8;
+        gCurrentActorPointer->unkB8 = 0.0f;
+        temp_t0_125 = &temp_t1_87[sp98];
+        sp90 = temp_t1_87;
+        sp8C = temp_a1_101;
+        sp57 = temp_a0_105;
+        gCurrentActorPointer->y_rotation = (s16) (s32) (((f64) func_global_asm_80665E48(temp_t0_125->unk0, temp_t0_125->unk8, gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[2]) * 2048.0) / 3.1415927410125732);
+        gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
+        arg0->unk10[2] = 0;
+    }
+    temp_t0_162 = &temp_t1_87[sp98];
+    if (temp_a0_105 != 0) {
+        var_f12_164 = 0.0f;
+        arg0->unk39 -= 1;
+        gCurrentActorPointer->unkB8 = 0.0f;
+        arg0->unk10[1] = 0.0f;
+        M2C_FIELD(arg0, u8 *, 0x10) = 0U;
+    } else {
+        var_f12_164 = arg1->unk4;
+    }
+    temp_v0_176 = M2C_FIELD(arg0, u8 *, 0x10);
+    if (temp_v0_176 != 0) {
+        M2C_FIELD(arg0, u8 *, 0x10) = (u8) (temp_v0_176 - 1);
+    } else {
+        arg0->unk10[1] = (f32) ((f64) arg0->unk10[1] * 0.7);
+    }
+    temp_f0_193 = gCurrentActorPointer->unkB8;
+    gCurrentActorPointer->unkB8 = temp_f0_193 + (var_f12_164 - (f32) ((f64) (temp_f0_193 * temp_f0_193 * 0.0033333334f) + 0.2));
+    if (gCurrentActorPointer->unkB8 < 0.0f) {
+        gCurrentActorPointer->unkB8 = 0.0f;
+    }
+    sp90 = temp_t1_87;
+    sp40 = temp_t0_162;
+    sp8C = temp_a1_101;
+    sp68 = (f32) (((f64) func_global_asm_80665E48(temp_t0_162->unk0, temp_t0_162->unk8, temp_a1_101->unk0, temp_a1_101->unk8) * 2048.0) / 3.1415927410125732);
+    sp78 = (func_global_asm_80612794(gCurrentActorPointer->unkEE) * gCurrentActorPointer->unkB8) + gCurrentActorPointer->position.f[0];
+    sp80 = (func_global_asm_80612790(gCurrentActorPointer->unkEE) * gCurrentActorPointer->unkB8) + gCurrentActorPointer->position.f[2];
+    sp7C = gCurrentActorPointer->position.f[1];
+    temp_f2_256 = sp8C->unk0 - temp_t0_162->unk0;
+    temp_f14_257 = sp8C->unk8 - temp_t0_162->unk8;
+    arg0->unk10[3] = (f32) func_global_asm_806CC190((s16) (s32) arg0->unk10[3], (s16) (s32) (((f64) func_global_asm_80611BB4(sp8C->unk4 - temp_t0_162->unk4, sqrtf((temp_f2_256 * temp_f2_256) + (temp_f14_257 * temp_f14_257))) * 2048.0) / 3.1415927410125732), 3.0f);
+    temp_f0_297 = gCurrentActorPointer->unkB8;
+    if ((f64) temp_f0_297 > 0.001) {
+        sp40 = temp_t0_162;
+        gCurrentActorPointer->unkEE = func_global_asm_806CC190(gCurrentActorPointer->unkEE, (s16) (s32) sp68, 50.0f / temp_f0_297);
+    }
+    if (func_global_asm_8068EB3C(sp78, sp7C, sp80, sp8C, temp_t0_162, temp_t0_162, sp84, &sp6C, &sp6C.unk4, &sp6C.unk8) != 0) {
+        func_race_80026050(arg0, arg1, sp9C);
+        temp_v0_341 = func_race_80025770(sp9C, (s32) arg0->unk2);
+        sp98 = temp_v0_341;
+        temp_v0_345 = func_race_80025770(sp9C, temp_v0_341);
+        sp94 = temp_v0_345;
+        sp8C = &sp90[arg0->unk2];
+        sp84 = &sp90[temp_v0_345];
+    }
+    if (M2C_FIELD(arg0, u8 *, 1) != M2C_FIELD(arg0, u8 *, 0)) {
+        func_race_800257A4(arg0, &sp6C, &sp78, sp98, sp94);
+    } else {
+        temp_v0_374 = M2C_FIELD(arg0, u8 *, 4);
+        if (temp_v0_374 != 0) {
+            M2C_FIELD(arg0, u8 *, 4) = (u8) (temp_v0_374 - 1);
+        }
+    }
+    func_race_80026098(&sp6C, (Struct80026098 *) &sp78);
+    sp54 = func_global_asm_806CC10C(gCurrentActorPointer->unkEE, (s16) (s32) sp60);
+    arg0->unk28 = M2C_BITWISE(s32, (M2C_BITWISE(f32, arg0->unk28) + (-0.04f * gCurrentActorPointer->unkB8 * (f32) sp54 * func_global_asm_80612790((s16) (s32) arg0->unk10[2]))));
+    arg0->unk28 = M2C_BITWISE(s32, (M2C_BITWISE(f32, arg0->unk28) - (10.0f * gCurrentActorPointer->unkB8 * func_global_asm_80612794((s16) (s32) arg0->unk10[2]))));
+    arg0->unk28 = M2C_BITWISE(s32, (M2C_BITWISE(f32, arg0->unk28) * 0.7f));
+    arg0->unk10[2] = M2C_BITWISE(s32, (M2C_BITWISE(f32, arg0->unk10[2]) + M2C_BITWISE(f32, arg0->unk28)));
+    func_race_800261E0((Struct800261E0_arg0 *) arg0);
+    if (arg2 != 0) {
+        temp_t9_444 = func_global_asm_806119A0() & 0xFF;
+        var_f10_448 = (f64) temp_t9_444;
+        if (temp_t9_444 < 0) {
+            var_f10_448 += 4294967296.0;
+        }
+        if ((var_f10_448 < ((f64) gCurrentActorPointer->unkB8 * 0.3)) && (M2C_FIELD(arg0, u8 *, 1) == M2C_FIELD(arg0, u8 *, 0))) {
+            temp_t0_480 = &sp90[sp98];
+            func_global_asm_8068EB3C(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], sp8C, temp_t0_480, temp_t0_480, sp84, (Struct80026098 *) &sp50, &sp4C, &sp48);
+            func_global_asm_80714950((s32) gCurrentActorPointer);
+            func_global_asm_8071498C(&func_global_asm_8071A674);
+            temp_t4_509 = *D_race_8002FBC0 + 1;
+            D_race_8002FBB0[*D_race_8002FBC0] = drawSpriteAtPosition(&D_global_asm_8072006C, 0.4f, sp50, sp4C, sp48);
+            *D_race_8002FBC0 = temp_t4_509;
+            *D_race_8002FBC0 = (u8) ((s32) (temp_t4_509 & 0xFF) % 4);
+            playSoundAtPosition(sp50, sp4C, sp48, 0x8A, 0x96U, 0x7F, 0x14U, 0x50U, 0.3f, 0U);
+        }
+    }
+    if (arg1 != NULL) {
+        temp_t0_546 = &sp90[sp98];
+        temp_f0_551 = gCurrentActorPointer->position.f[0] - temp_t0_546->unk0;
+        temp_f2_554 = gCurrentActorPointer->position.f[1] - temp_t0_546->unk4;
+        temp_f12_556 = gCurrentActorPointer->position.f[2] - temp_t0_546->unk8;
+        M2C_FIELD(arg1, f32 *, 0x40) = (f32) ((temp_f0_551 * temp_f0_551) + (temp_f2_554 * temp_f2_554) + (temp_f12_556 * temp_f12_556));
+    }
+}
+#endif
 
 typedef struct {
     u8 unk0[0x29 - 0x0];
@@ -341,7 +698,157 @@ Gfx *func_race_80026EE4(Gfx *dl, Actor *arg1) {
 }
 
 // close
+#if 1 // NMDRAFT func_race_80026F04
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_1770/func_race_80026F04.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+M2C_UNK func_race_80026354(void *, void *, M2C_UNK); /* extern */
+
+void func_race_80026F04(void) {
+    void *sp78;
+    s32 sp5C;
+    f32 sp58;
+    f32 sp54;
+    f32 sp50;
+    s32 sp44;
+    Actor *temp_s0_323;
+    f32 temp_f0_183;
+    f32 temp_f0_210;
+    f32 temp_f0_338;
+    f32 temp_f14_340;
+    f32 temp_f2_339;
+    f32 var_f12_329;
+    f64 var_f8_161;
+    s16 var_s0_180;
+    s32 var_v0_290;
+    s32 var_v1_291;
+    u16 temp_a0_136;
+    u8 temp_t2_155;
+    u8 temp_v0_105;
+    u8 temp_v0_125;
+    u8 temp_v0_205;
+    u8 temp_v0_321;
+    u8 temp_v0_395;
+    u8 temp_v1_32;
+    void *temp_s1_24;
+    void *temp_t6_23;
+
+    temp_t6_23 = gCurrentActorPointer->AAD_as_array[1];
+    temp_s1_24 = gCurrentActorPointer->AAD_as_array[0];
+    sp78 = temp_t6_23;
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+        temp_v1_32 = *temp_t6_23;
+        M2C_FIELD(temp_s1_24, s8 *, 0x2A) = 3;
+        gCurrentActorPointer->noclip_byte = 0x3C;
+        M2C_FIELD(sp78, s16 *, 2) = func_race_8002578C((s32) (M2C_FIELD(&D_global_asm_807F5FD4->unk0[temp_v1_32], s32 *, 4) - M2C_FIELD(&D_global_asm_807F5FD4->unk0[temp_v1_32], Struct807F5FD4_unk0 **, 0)) / 12, 0);
+        func_race_80026354(sp78, temp_s1_24, 1);
+        if ((gameIsInDKTVMode() != 0) || (isFlagSet(0x12, 2U) != 0)) {
+            setAction(0x4B, gCurrentActorPointer, M2C_FIELD(temp_s1_24, u8 *, 0x28));
+        } else {
+            func_global_asm_806F397C(gPlayerPointer, gCurrentActorPointer, 0, 0x4B);
+        }
+        func_global_asm_8066EA90(gCurrentActorPointer, 2);
+        func_race_80026CA8();
+    }
+    if ((D_global_asm_807FBD70 == 5) && (M2C_FIELD(sp78, u8 *, 0x39) == 0)) {
+        if (M2C_FIELD(temp_s1_24, u8 *, 0x34) == 2) {
+            func_global_asm_8072DB68(3);
+        }
+        M2C_FIELD(sp78, u8 *, 0x39) = 0x1EU;
+    }
+    if (M2C_FIELD(temp_s1_24, u8 *, 0x35) == 0) {
+        temp_v0_105 = M2C_FIELD(temp_s1_24, u8 *, 0x34);
+        if (temp_v0_105 == 1) {
+            func_global_asm_806F8BC4(0xB, 1U, 0);
+            M2C_FIELD(temp_s1_24, u8 *, 0x35) = (u8) (M2C_FIELD(temp_s1_24, u8 *, 0x35) + 1);
+        } else if (temp_v0_105 == 5) {
+            func_global_asm_806F8D58(0xB, 0);
+            M2C_FIELD(temp_s1_24, u8 *, 0x35) = (u8) (M2C_FIELD(temp_s1_24, u8 *, 0x35) + 1);
+        }
+    }
+    temp_v0_125 = M2C_FIELD(temp_s1_24, u8 *, 0x34);
+    if (temp_v0_125 == 1) {
+        temp_a0_136 = M2C_FIELD(M2C_FIELD(M2C_FIELD(temp_s1_24, void **, 0x30), void **, 0x174), u16 *, 0x1C);
+        if ((temp_a0_136 == 8) || (temp_a0_136 == 0x13)) {
+            playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x187, 0xFFU, 0x7F, 0U, 0U, 0.3f, 0U);
+        }
+        temp_t2_155 = M2C_FIELD(temp_s1_24, u8 *, 0x26);
+        var_f8_161 = (f64) temp_t2_155;
+        if ((s32) temp_t2_155 < 0) {
+            var_f8_161 += 4294967296.0;
+        }
+        func_race_80026D2C((f32) (var_f8_161 * 1.5));
+    } else if ((s32) temp_v0_125 < 5) {
+        var_s0_180 = 0;
+        if (M2C_FIELD(temp_s1_24, u8 *, 0x26) != 0) {
+            temp_f0_183 = func_race_8002D2C0(temp_s1_24);
+            if (temp_f0_183 != 0.0f) {
+                func_race_80026004((RaceStruct1 *) sp78, 0x1EU, (1.5f * temp_f0_183) + 1.5f);
+            }
+            M2C_FIELD(temp_s1_24, u8 *, 0x26) = 0U;
+        }
+        temp_v0_205 = M2C_FIELD(sp78, u8 *, 0x39);
+        if (temp_v0_205 != 0) {
+            temp_f0_210 = (f32) temp_v0_205;
+            if (temp_f0_210 > 10.0f) {
+                var_s0_180 = (s16) (s32) ((temp_f0_210 - 10.0f) * 204.8f);
+                M2C_FIELD(sp78, f32 *, 0x20) = (f32) (func_global_asm_80612794(var_s0_180) * 300.0f);
+                M2C_FIELD(sp78, f32 *, 0x24) = (f32) (func_global_asm_80612794((s16) (var_s0_180 * 2)) * 300.0f);
+            } else {
+                M2C_FIELD(sp78, f32 *, 0x20) = 0.0f;
+                M2C_FIELD(sp78, f32 *, 0x24) = 0.0f;
+            }
+        }
+        func_race_80026354(sp78, temp_s1_24, 1);
+        gCurrentActorPointer->position.f[1] += 20.0f * func_global_asm_80612794((s16) (s32) ((f32) var_s0_180 * 0.5f));
+        func_race_80026D2C(gCurrentActorPointer->unkB8);
+    } else if (temp_v0_125 == 5) {
+        var_v0_290 = 0;
+        var_v1_291 = 0;
+        gCurrentActorPointer->object_properties_bitfield &= ~4;
+        gCurrentActorPointer->unkB8 = 0.0f;
+        do {
+            if (M2C_FIELD((gCurrentActorPointer + var_v1_291), s16 *, 0x6E) != -1) {
+                sp5C = var_v0_290;
+                sp44 = var_v1_291;
+                func_global_asm_80605314(gCurrentActorPointer, var_v0_290 & 0xFF);
+            }
+            var_v0_290 += 1;
+            var_v1_291 += 2;
+        } while (var_v0_290 != 2);
+    }
+    if (M2C_FIELD(temp_s1_24, u8 *, 0x29) != 0) {
+        func_race_80026B20((Struct80026B20 *) temp_s1_24);
+    }
+    temp_v0_321 = M2C_FIELD(temp_s1_24, u8 *, 0x34);
+    temp_s0_323 = gCurrentActorPointer;
+    if ((s32) temp_v0_321 < 5) {
+        if (temp_v0_321 == 2) {
+            var_f12_329 = 10.0f;
+        } else {
+            var_f12_329 = -200.0f;
+        }
+        temp_f0_338 = temp_s0_323->position.f[0];
+        temp_f2_339 = temp_s0_323->position.f[2];
+        temp_f14_340 = temp_s0_323->position.f[1] + var_f12_329;
+        sp54 = temp_f14_340;
+        sp58 = temp_f0_338;
+        sp50 = temp_f2_339;
+        func_global_asm_806F4D70(M2C_FIELD(temp_s1_24, u8 *, 0x28), temp_f0_338, temp_f14_340, temp_f2_339, 12.0f);
+        func_global_asm_806F4DC0((s32) M2C_FIELD(temp_s1_24, u8 *, 0x28), (f32) ((f64) (temp_f0_338 + gCurrentActorPointer->unk88) * 0.5), M2C_BITWISE(u8, temp_f14_340), (f32) ((f64) (temp_f2_339 + gCurrentActorPointer->unk90) * 0.5), 12.0f, M2C_ERROR(/* Unable to find stack arg 0x14 in block */), M2C_ERROR(/* Unable to find stack arg 0x18 in block */));
+    }
+    if (temp_s0_323->object_properties_bitfield & 4) {
+        func_global_asm_8068ECF4(1, 0xC8U);
+        func_global_asm_8068ECF4(2, 0xC8U);
+    }
+    renderActor(temp_s0_323, 0U);
+    temp_v0_395 = M2C_FIELD(temp_s1_24, u8 *, 0x34);
+    if (((s32) temp_v0_395 > 0) && ((s32) temp_v0_395 < 5)) {
+        addActorToTextOverlayRenderArray(func_race_80026EE4, gCurrentActorPointer, 3U);
+    }
+}
+#endif
 
 s32 func_global_asm_806F4DC0(s32, f32, u8, f32, f32, f32, f32);
 f32 func_race_8002D2C0(void *);

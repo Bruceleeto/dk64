@@ -410,7 +410,91 @@ void func_menu_80025E04(MenuStruct1 *arg0, CharacterProgress *arg1) {
     func_global_asm_8060DEC8(); // saveTheGame()
 }
 
+#if 1 // NMDRAFT func_menu_80025FB4
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80025FB4.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern u8 D_global_asm_807FCC4C;
+
+void func_menu_80025FB4(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
+    PurchaseStruct (*var_v1_50)[7];
+    PurchaseStruct *var_a1_75;
+    enum actors_e temp_v1_39;
+    s16 temp_a0_79;
+    s16 temp_v0_111;
+    s32 temp_s0_30;
+    s32 var_a2_43;
+    s32 var_s0_12;
+    s32 var_s1_11;
+
+    var_s1_11 = 0;
+    var_s0_12 = 6;
+    if (isFlagSet(0x1CB, 0U) == 0) {
+loop_1:
+        var_s0_12 -= 1;
+        if (var_s0_12 >= 0) {
+            if (isFlagSet((s16) (var_s0_12 + 0x1C5), 0U) == 0) {
+                goto loop_1;
+            }
+        }
+    }
+    temp_s0_30 = var_s0_12 + 1;
+    arg0->unkC = getLevelIndex(D_global_asm_8076A0AB, 0U);
+    temp_v1_39 = gCurrentActorPointer->unk58;
+    var_a2_43 = 0 * 6;
+    switch (temp_v1_39) {                           /* irregular */
+    default:
+        var_v1_50 = sp2C;
+        break;
+    case ACTOR_CRANKY:
+        var_v1_50 = D_menu_80033260;
+        break;
+    case ACTOR_CANDY:
+        var_v1_50 = D_menu_80033334;
+        break;
+    case ACTOR_FUNKY:
+        var_v1_50 = D_menu_80033408;
+        break;
+    }
+    if (temp_s0_30 > 0) {
+        var_a1_75 = &var_v1_50[*current_character_index][0];
+loop_12:
+        temp_a0_79 = var_a1_75->purchase_type;
+        var_a2_43 += 6;
+        if (temp_a0_79 >= 0) {
+            if ((temp_a0_79 == 2) || (temp_a0_79 == 4)) {
+                if (!((1 << (var_a1_75->purchase_value + 0x1F)) & *(arg1 + temp_a0_79))) {
+                    goto block_18;
+                }
+            } else if ((s32) *(arg1 + temp_a0_79) < var_a1_75->purchase_value) {
+block_18:
+                var_s1_11 = 1;
+            }
+            if (var_s1_11 != 0) {
+                arg0->unkB = (s8) temp_a0_79;
+                temp_v0_111 = var_a1_75->price;
+                arg0->unk4 = temp_v0_111;
+                D_global_asm_80750AC8 = (u16) temp_v0_111;
+                arg0->unk11 = (u8) var_a1_75->purchase_value;
+            }
+        }
+        var_a1_75 += 6;
+        if ((var_a2_43 < (temp_s0_30 * 6)) && (var_s1_11 == 0)) {
+            goto loop_12;
+        }
+    }
+    if (var_s1_11 == 0) {
+        arg0->unk4 = 0;
+        arg0->unkB = -1;
+        D_global_asm_80750AC8 = (u16) arg0->unk4;
+        if (temp_s0_30 >= 7) {
+            arg0->unkB = -2;
+        }
+    }
+    arg0->unk10 = D_global_asm_807FCC4C;
+}
+#endif
 
 extern u8 D_807FCC4C;
 extern u16 D_global_asm_80750AC8;
@@ -766,7 +850,103 @@ void func_menu_80026874(MenuStruct1 *arg0, CharacterProgress *arg1) {
 
 // Jumptable, very close. stack
 // https://decomp.me/scratch/dnwD4
+#if 1 // NMDRAFT func_menu_80026B28
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80026B28.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern u8 D_global_asm_807FCC4C;
+
+void func_menu_80026B28(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
+    s32 sp2C;
+    s32 sp28;
+    s32 sp24;
+    s32 sp1C;
+    Actor *temp_v0_46;
+    s32 temp_a1_143;
+    s32 var_a3_58;
+    s8 temp_v0_59;
+    u16 var_v1_57;
+    u8 temp_v0_19;
+
+    temp_v0_19 = arg0->unkE;
+    switch (temp_v0_19) {                           /* switch 1; irregular */
+    case 0:                                         /* switch 1 */
+        if (func_global_asm_80629148() != 0) {
+            global_properties_bitfield |= 0x10030;
+            sp24 = -1;
+            temp_v0_46 = character_change_array->playerPointer;
+            temp_v0_46->object_properties_bitfield &= 0xBFFFFFFF;
+            sp28 = 0;
+            sp2C = -1;
+            func_global_asm_80629174();
+            var_v1_57 = -1U;
+            var_a3_58 = sp28;
+            temp_v0_59 = arg0->unkB;
+            switch (temp_v0_59) {                   /* switch 2 */
+            case 0:                                 /* switch 2 */
+                var_v1_57 = *(D_menu_80033A50 + ((*current_character_index * 8) + (*(arg1 + temp_v0_59) * 2)));
+                /* fallthrough */
+            case 1:                                 /* switch 2 */
+                if (var_v1_57 == -1U) {
+                    var_v1_57 = D_menu_80033A50[5][*(arg1 + temp_v0_59)];
+                }
+                var_a3_58 = 8;
+                break;
+            case 4:                                 /* switch 2 */
+                if (arg0->unk11 == 1) {
+                    var_v1_57 = 0x12;
+                    if (func_menu_80025AF0(arg0, 1) == 0) {
+                        sp24 = 0x15;
+                    }
+                    var_a3_58 = 9;
+                } else {
+                    var_v1_57 = 0x13;
+                    var_a3_58 = 9;
+                    if ((arg0->unk10 + 1) == D_global_asm_807FCC4C) {
+                        var_v1_57 = 0x14;
+                    } else {
+                        var_a3_58 = 9;
+                    }
+                }
+                break;
+            case 2:                                 /* switch 2 */
+                var_v1_57 = D_menu_800334E4[arg0->unk11];
+                /* fallthrough */
+            case 3:                                 /* switch 2 */
+                if (var_v1_57 == -1U) {
+                    D_global_asm_80750AC8 = func_global_asm_806F8EDC(2, 0);
+                    var_v1_57 = 0x15;
+                }
+                var_a3_58 = 7;
+                break;
+            }
+            temp_a1_143 = var_a3_58 & 0xFFFF;
+            sp1C = temp_a1_143;
+            loadText(gCurrentActorPointer, (u16) temp_a1_143, var_v1_57 & 0xFF);
+            if (sp24 >= 0) {
+                loadText(gCurrentActorPointer, (u16) temp_a1_143, unksp27);
+            }
+            arg0->unkE += 1;
+            return;
+        }
+        return;
+    case 1:                                         /* switch 1 */
+        if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
+            setFlag((s16) arg2, 1U, 0U);
+            func_global_asm_8061CB08();
+            arg0->unkE += 1;
+            return;
+        }
+        break;
+    case 2:                                         /* switch 1 */
+        if (func_global_asm_80629148() != 0) {
+            func_menu_80026804(arg0, arg1);
+        }
+        break;
+    }
+}
+#endif
 
 
 void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagIndex) {
@@ -875,7 +1055,157 @@ void func_menu_80027028(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
 
 // Jumptable, very close, stack, regalloc
 // https://decomp.me/scratch/BWUlC
+#if 1 // NMDRAFT func_menu_800270E0
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_800270E0.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_menu_800270E0(void) {
+    s32 sp34;
+    s32 sp30;
+    s32 sp2C;
+    void *sp28;
+    CharacterProgress *sp20;
+    s32 sp1C;
+    s32 sp18;
+    Actor *temp_a0_344;
+    Actor *temp_v1_303;
+    Actor *var_a0_29;
+    s32 temp_t0_147;
+    s32 var_a2_116;
+    s32 var_a3_91;
+    s32 var_v1_136;
+    u8 temp_t9_200;
+
+    initializeCharacterSpawnerActor();
+    if (current_map == MAP_CRANKYS_LAB) {
+        var_a0_29 = gCurrentActorPointer;
+        sp20 = &D_global_asm_807FC950->character_progress[*current_character_index];
+        sp28 = var_a0_29->AAD_as_array[1];
+        if (!(var_a0_29->object_properties_bitfield & 0x10)) {
+            if (isFlagSet(0x180, 0U) != 0) {
+                gCurrentActorPointer->control_state_progress = 0;
+            } else {
+                gCurrentActorPointer->control_state_progress = 0xFF;
+            }
+            var_a0_29 = gCurrentActorPointer;
+        }
+        if (var_a0_29->control_state_progress != 0xFF) {
+            sp1C = 0x17F;
+            if (getLevelIndex(D_global_asm_8076A0AB, 0U) != 7) {
+                sp1C = 0x177;
+            }
+            if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+                sp18 = 0x26E;
+                var_a3_91 = 0x26E;
+                if (func_menu_800266F0((MenuStruct1 *) sp28, sp20, sp1C) != 0) {
+                    var_a3_91 = 0x26F;
+                }
+                playActorAnimation(gCurrentActorPointer, var_a3_91);
+            }
+            func_menu_80027028((MenuStruct1 *) sp28, sp20, sp1C);
+        } else {
+            if (!(var_a0_29->object_properties_bitfield & 0x10)) {
+                M2C_FIELD(sp28, s8 *, 0xC) = 7;
+                var_a2_116 = 0;
+                if (isFlagSet(0x17F, 0U) == 0) {
+                    playActorAnimation(gCurrentActorPointer, 0x26E);
+                    playCutscene(NULL, 5, 1U);
+                    gCurrentActorPointer->control_state = 0;
+                    setFlag(0x64, 1U, 2U);
+                } else {
+                    var_v1_136 = 0;
+                    do {
+                        sp34 = var_v1_136;
+                        sp30 = var_a2_116;
+                        temp_t0_147 = isFlagSet((s16) (var_v1_136 + 0x182), 0U) != 0;
+                        var_v1_136 += 1;
+                        var_a2_116 += temp_t0_147;
+                    } while (var_v1_136 != 4);
+                    if (var_a2_116 != 4) {
+                        sp2C = 0;
+                        gCurrentActorPointer->control_state = 3;
+                    } else {
+                        sp2C = 6;
+                        gCurrentActorPointer->control_state = 4;
+                        M2C_FIELD(sp28, s8 *, 0xB) = 1;
+                        M2C_FIELD(sp28, s16 *, 4) = 0;
+                        M2C_FIELD(sp28, s8 *, 0x11) = 1;
+                        func_menu_80025E04((MenuStruct1 *) sp28, sp20);
+                        setFlag(0x180, 1U, 0U);
+                    }
+                    func_global_asm_806F397C(gPlayerPointer, gCurrentActorPointer, 0, 0x1B);
+                    playCutscene(NULL, unksp2E, 1U);
+                    func_global_asm_80629174();
+                    playActorAnimation(gCurrentActorPointer, 0x26E);
+                }
+                var_a0_29 = gCurrentActorPointer;
+            }
+            temp_t9_200 = var_a0_29->control_state;
+            switch (temp_t9_200) {
+            case 0:
+                if (func_global_asm_80629148() != 0) {
+                    loadText(gCurrentActorPointer, 8U, 0x1CU);
+                    gCurrentActorPointer->control_state = 1;
+                }
+                break;
+            case 1:
+                if (!(var_a0_29->object_properties_bitfield & 0x02000000)) {
+                    func_global_asm_806CFF9C(gPlayerPointer);
+                    func_global_asm_80629174();
+                    playCutscene(NULL, 1, 1U);
+                    func_global_asm_805FF898();
+                    gCurrentActorPointer->control_state = 2;
+                }
+                break;
+            case 3:
+                if (func_global_asm_80629148() != 0) {
+                    loadText(gCurrentActorPointer, 8U, 0x1DU);
+                    gCurrentActorPointer->control_state = 1;
+                }
+                break;
+            case 4:
+                if (func_global_asm_80629148() != 0) {
+                    loadText(gCurrentActorPointer, 8U, 0x1EU);
+                    gCurrentActorPointer->control_state = 5;
+                }
+                break;
+            case 5:
+                if (!(var_a0_29->object_properties_bitfield & 0x02000000)) {
+                    func_global_asm_8061CB08();
+                    gCurrentActorPointer->control_state = 6;
+                }
+                break;
+            case 6:
+                if (func_global_asm_80629148() != 0) {
+                    setAction(0x52, NULL, 0U);
+                    global_properties_bitfield &= 0xFFFEFFCF;
+                    temp_v1_303 = character_change_array->playerPointer;
+                    temp_v1_303->object_properties_bitfield |= 0x40000000;
+                    gCurrentActorPointer->control_state = 7;
+                    func_global_asm_80629174();
+                    playCutscene(character_change_array->playerPointer, 2, 1U);
+                }
+                break;
+            case 7:
+                if (func_global_asm_80629148() != 0) {
+                    global_properties_bitfield |= 0x10030;
+                    D_global_asm_80750AC8 = 0xF;
+                    loadText(gCurrentActorPointer, 8U, 0x1FU);
+                    gCurrentActorPointer->control_state = 1;
+                }
+                break;
+            }
+        }
+    }
+    temp_a0_344 = gCurrentActorPointer;
+    if (temp_a0_344->object_properties_bitfield & 0x10000000) {
+        initializeCharacterSpawnerActor();
+        func_global_asm_806BFBF4();
+    }
+    renderActor(temp_a0_344, 0U);
+}
+#endif
 
 typedef struct {
     s32 unk0;
@@ -1119,7 +1449,189 @@ Gfx *func_menu_80027808(Gfx *dl, Actor *arg1) {
 }
 
 // matrix stuff
+#if 1 // NMDRAFT func_menu_80027988
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80027988.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern s16 D_menu_80033542;
+
+void func_menu_80027988(void) {
+    void *spC4;
+    s32 spC0;
+    void *spBC;
+    s32 sp34;
+    s32 *sp1C;
+    void *sp18;
+    Actor *temp_v0_24;
+    Actor *var_a3_239;
+    Actor *var_v1_18;
+    s32 *var_v1_118;
+    s32 *var_v1_203;
+    s32 *var_v1_95;
+    s32 temp_a1_207;
+    s32 temp_t2_129;
+    s32 temp_t4_231;
+    s32 temp_t6_110;
+    s32 temp_v1_265;
+    s32 var_a0_268;
+    s32 var_v0_100;
+    s32 var_v0_121;
+    s32 var_v0_227;
+    s8 temp_v0_94;
+    u8 temp_v0_141;
+    u8 temp_v0_178;
+    u8 temp_v0_262;
+    u8 temp_v0_276;
+    u8 temp_v1_253;
+    u8 var_v1_281;
+    void *var_a3_205;
+    void *var_t0_17;
+    void *var_t1_15;
+
+    var_t1_15 = gCurrentActorPointer->AAD_as_array[0];
+    spC0 = 0;
+    var_t0_17 = NULL;
+    var_v1_18 = M2C_FIELD(var_t1_15, Actor **, 0x94);
+    if (var_v1_18 == NULL) {
+        spBC = NULL;
+        spC4 = var_t1_15;
+        temp_v0_24 = getSpawnerTiedActor(1, 0U);
+        var_t0_17 = spBC;
+        var_v1_18 = temp_v0_24;
+        M2C_FIELD(spC4, Actor **, 0x94) = temp_v0_24;
+    }
+    if (var_v1_18 != NULL) {
+        var_t0_17 = var_v1_18->AAD_as_array[1];
+    }
+    if (var_t0_17 != NULL) {
+        if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+            M2C_FIELD(&sp34, s32 *, 0) = M2C_FIELD(&D_menu_8003365C, s32 *, 0);
+            M2C_FIELD(&sp34, s32 *, 4) = (s32) M2C_FIELD(&D_menu_8003365C, s32 *, 4);
+            spC4 = var_t1_15;
+            spBC = var_t0_17;
+            guScaleF((f32 (*)[4]) &sp7C[0], 0.6f, 0.6f, 1.0f);
+            guTranslateF((f32 (*)[4]) &sp3C[0], 640.0f, 800.0f, 0.0f);
+            guMtxCatF((f32 (*)[4]) &sp7C[0], (f32 (*)[4]) &sp3C[0], (f32 (*)[4]) &sp7C[0]);
+            guMtxF2L((f32 (*)[4]) &sp7C[0], spC4 + 0x10);
+            guTranslateF((f32 (*)[4]) &sp3C[0], 0.0f, (f32) (func_global_asm_806FD894(D_menu_80033542) * 4), 0.0f);
+            guMtxCatF((f32 (*)[4]) &sp7C[0], (f32 (*)[4]) &sp3C[0], (f32 (*)[4]) &sp7C[0]);
+            guMtxF2L((f32 (*)[4]) &sp7C[0], spC4 + 0x50);
+            temp_v0_94 = M2C_FIELD(spBC, s8 *, 0xB);
+            var_v1_95 = &sp34;
+            if (temp_v0_94 == 0) {
+                var_v0_100 = 0;
+                do {
+                    var_v1_95 += 4;
+                    temp_t6_110 = *(&D_menu_80033544[*current_character_index][M2C_FIELD(spBC, u8 *, 0x11)] + var_v0_100);
+                    var_v0_100 += 4;
+                    M2C_FIELD(var_v1_95, s32 *, -4) = temp_t6_110;
+                } while (var_v1_95 != &sp3C[0]);
+            } else {
+                var_v1_118 = &sp34;
+                if (temp_v0_94 == 1) {
+                    var_v0_121 = 0;
+                    do {
+                        var_v1_118 += 4;
+                        temp_t2_129 = *(&D_menu_800335E4[M2C_FIELD(spBC, u8 *, 0x11)] + var_v0_121);
+                        var_v0_121 += 4;
+                        M2C_FIELD(var_v1_118, s32 *, -4) = temp_t2_129;
+                    } while (var_v1_118 != &sp3C[0]);
+                } else if (temp_v0_94 == 2) {
+                    M2C_FIELD(spC4, s32 *, 0x90) = 0x82;
+                    temp_v0_141 = M2C_FIELD(spBC, u8 *, 0x11);
+                    if ((s32) temp_v0_141 >= 2) {
+                        sp34 = D_menu_80033618[temp_v0_141];
+                    } else {
+                        sp34 = D_menu_80033604[*current_character_index];
+                    }
+                } else if (temp_v0_94 == 3) {
+                    M2C_FIELD(spC4, s32 *, 0x90) = 0x82;
+                    sp34 = D_menu_80033628[M2C_FIELD(spBC, u8 *, 0x11)];
+                } else if (temp_v0_94 == 4) {
+                    M2C_FIELD(spC4, s32 *, 0x90) = 0x82;
+                    temp_v0_178 = M2C_FIELD(spBC, u8 *, 0x11);
+                    if (temp_v0_178 == 1) {
+                        sp34 = D_menu_80033634[*current_character_index];
+                    } else if (M2C_FIELD(spBC, u8 *, 0x12) == 0) {
+                        sp34 = D_menu_80033648[temp_v0_178];
+                    } else {
+                        sp34 = 0x32;
+                    }
+                }
+            }
+            var_v1_203 = &sp34;
+            var_a3_205 = spC4;
+            do {
+                temp_a1_207 = *var_v1_203;
+                if (temp_a1_207 >= 0) {
+                    sp1C = var_v1_203;
+                    sp18 = var_a3_205;
+                    *var_a3_205 = getTextString(0x27, temp_a1_207, 0);
+                } else {
+                    *var_a3_205 = 0;
+                }
+                var_v1_203 += 4;
+                var_a3_205 += 4;
+            } while (var_v1_203 != &sp3C[0]);
+            var_t1_15 = spC4;
+        }
+        var_v0_227 = M2C_FIELD(var_t1_15, s32 *, 0x90);
+        temp_t4_231 = var_v0_227 - 1;
+        if (var_v0_227 != 0) {
+            M2C_FIELD(var_t1_15, s32 *, 0x90) = temp_t4_231;
+            var_v0_227 = temp_t4_231;
+            if (temp_t4_231 == 0) {
+                spC0 = 1;
+            }
+        }
+        var_a3_239 = gCurrentActorPointer;
+        if (var_v0_227 != 0x1E) {
+            if (var_v0_227 == 0x78) {
+                var_a3_239->control_state = 1;
+                goto block_39;
+            }
+        } else {
+            var_a3_239->control_state = 2;
+block_39:
+            var_a3_239 = gCurrentActorPointer;
+        }
+        temp_v1_253 = var_a3_239->control_state;
+        switch (temp_v1_253) {                      /* irregular */
+        case 1:
+            temp_v0_262 = M2C_FIELD(var_t1_15, u8 *, 8);
+            temp_v1_265 = 0xFF - temp_v0_262;
+            var_a0_268 = temp_v1_265;
+            if (temp_v1_265 >= 0x11) {
+                var_a0_268 = 0x10;
+            }
+            M2C_FIELD(var_t1_15, u8 *, 8) = (u8) (temp_v0_262 + var_a0_268);
+block_49:
+            var_a3_239 = gCurrentActorPointer;
+            break;
+        case 2:
+            temp_v0_276 = M2C_FIELD(var_t1_15, u8 *, 8);
+            var_v1_281 = temp_v0_276;
+            if ((s32) temp_v0_276 >= 0x11) {
+                var_v1_281 = 0x10;
+            }
+            M2C_FIELD(var_t1_15, u8 *, 8) = (u8) (temp_v0_276 - var_v1_281);
+            goto block_49;
+        }
+        if (spC0 == 0) {
+            if (var_a3_239->control_state != 0) {
+                addActorToTextOverlayRenderArray(func_menu_80027808, var_a3_239, 3U);
+                var_a3_239 = gCurrentActorPointer;
+            }
+            if (var_a3_239->unk58 == ACTOR_POTION) {
+                renderActor(var_a3_239, 0U);
+            }
+        } else {
+            deleteActor(var_a3_239);
+        }
+    }
+}
+#endif
 
 void func_menu_80027DEC(void) {
     func_menu_80027988();

@@ -797,7 +797,100 @@ void func_race_8002D4A0(void) {
 }
 
 // RaaD 0x20 array
+#if !defined(NONMATCHING) || defined(NMOFF_func_race_8002D524)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_7BD0/func_race_8002D524.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_race_8002D524(void) {
+    M2C_UNK sp50;
+    Struct8002D148 *temp_t2_15;
+    Struct8002D148 *var_s0_19;
+    Struct8002D148_unk4 *temp_v0_102;
+    s32 var_a1_30;
+    s32 var_s1_17;
+    s32 var_s4_12;
+    s32 var_t0_22;
+    s8 temp_a2_46;
+    s8 temp_a3_45;
+    s8 var_s1_97;
+    u16 temp_a2_56;
+    u16 temp_a3_55;
+    void *temp_s3_11;
+    void *temp_t1_27;
+    void *temp_v0_44;
+    void *temp_v1_28;
+    void *var_a0_32;
+
+    temp_s3_11 = gCurrentActorPointer->AAD_as_array[0];
+    var_s4_12 = 0;
+    temp_t2_15 = M2C_FIELD(temp_s3_11, Struct8002D148 **, 0x20);
+    var_s1_17 = M2C_FIELD(temp_s3_11, u8 *, 0x1E) - 1;
+    var_s0_19 = temp_t2_15;
+    if (var_s1_17 >= 0) {
+        do {
+            var_t0_22 = 1;
+            if (var_s1_17 > 0) {
+                do {
+                    temp_t1_27 = ((var_t0_22 - 1) * 8) + temp_t2_15;
+                    temp_v1_28 = M2C_FIELD(temp_t1_27, void **, 4);
+                    var_a1_30 = 0;
+                    var_a0_32 = (var_t0_22 * 8) + temp_t2_15;
+                    if ((M2C_FIELD(temp_v1_28, u8 *, 0x45) != 0) && (M2C_FIELD(M2C_FIELD(var_a0_32, void **, 4), u8 *, 0x45) == 0)) {
+                        goto block_13;
+                    }
+                    var_a0_32 = (var_t0_22 * 8) + temp_t2_15;
+                    temp_v0_44 = M2C_FIELD(var_a0_32, void **, 4);
+                    temp_a3_45 = M2C_FIELD(temp_v1_28, s8 *, 0x37);
+                    temp_a2_46 = M2C_FIELD(temp_v0_44, s8 *, 0x37);
+                    if (temp_a3_45 < temp_a2_46) {
+                        goto block_13;
+                    }
+                    if (temp_a2_46 == temp_a3_45) {
+                        temp_a3_55 = M2C_FIELD(temp_v1_28, u16 *, 0x3A);
+                        temp_a2_56 = M2C_FIELD(temp_v0_44, u16 *, 0x3A);
+                        if ((s32) temp_a3_55 < (s32) temp_a2_56) {
+                            goto block_13;
+                        }
+                        if ((temp_a2_56 == temp_a3_55) && (M2C_FIELD(temp_v0_44, f32 *, 0x40) < M2C_FIELD(temp_v1_28, f32 *, 0x40))) {
+block_13:
+                            var_a1_30 = 1;
+                        }
+                    }
+                    var_t0_22 += 1;
+                    if (var_a1_30 != 0) {
+                        M2C_FIELD(&sp50, s32 *, 0) = (s32) M2C_FIELD(temp_t1_27, s32 *, 0);
+                        M2C_FIELD(&sp50, void **, 4) = (void *) M2C_FIELD(temp_t1_27, void **, 4);
+                        M2C_FIELD(temp_t1_27, s32 *, 0) = (s32) M2C_FIELD(var_a0_32, s32 *, 0);
+                        M2C_FIELD(temp_t1_27, void **, 4) = (void *) M2C_FIELD(var_a0_32, void **, 4);
+                        M2C_FIELD(var_a0_32, s32 *, 0) = (s32) M2C_FIELD(&sp50, s32 *, 0);
+                        M2C_FIELD(var_a0_32, void **, 4) = (void *) M2C_FIELD(&sp50, void **, 4);
+                    }
+                } while ((var_s1_17 + 1) != var_t0_22);
+            }
+            var_s1_17 -= 1;
+        } while (var_s1_17 >= 0);
+    }
+    var_s1_97 = 0;
+    if ((s32) M2C_FIELD(temp_s3_11, u8 *, 0x1E) > 0) {
+        do {
+            var_s0_19->unk4->unk36 = var_s1_97;
+            temp_v0_102 = var_s0_19->unk4;
+            if ((temp_v0_102->unk45 != 0) || ((temp_v0_102->unk34 == 2) && ((s32) M2C_FIELD(temp_s3_11, u8 *, 0x24) < temp_v0_102->unk37))) {
+                func_race_8002D148(var_s0_19, 3U);
+                var_s4_12 = (var_s4_12 + 1) & 0xFF;
+            }
+            var_s1_97 += 1;
+            var_s0_19 += 8;
+        } while (var_s1_97 < (s32) M2C_FIELD(temp_s3_11, u8 *, 0x1E));
+    }
+    if (var_s4_12 >= (M2C_FIELD(temp_s3_11, u8 *, 0x1E) - 1)) {
+        func_race_8002D224(3U);
+        func_race_8002D40C();
+        M2C_FIELD(temp_s3_11, s16 *, 0x1C) = 0;
+    }
+}
+#endif
 
 void func_race_8002D72C(Actor *arg0) {
     if (arg0 && arg0->control_state == 0) {
@@ -814,7 +907,130 @@ void func_race_8002D754(Actor *arg0) {
 }
 
 // Jumptable
+#if 1 // NMDRAFT func_race_8002D778
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_7BD0/func_race_8002D778.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+M2C_UNK func_race_8002D524(Actor *);                /* extern */
+M2C_UNK func_race_8002F950(void *);                 /* extern */
+
+void func_race_8002D778(void) {
+    u16 sp2A;
+    Actor *temp_v1_179;
+    f32 var_f2_175;
+    s16 var_v1_71;
+    s32 temp_t5_203;
+    s32 var_a2_150;
+    s32 var_v0_191;
+    u16 temp_t8_122;
+    u16 temp_v1_142;
+    u16 temp_v1_49;
+    u16 temp_v1_60;
+    u16 temp_v1_95;
+    u8 temp_t9_38;
+    u8 temp_v0_219;
+    void *temp_s0_31;
+    void *temp_t9_196;
+    void *temp_v0_167;
+
+    temp_s0_31 = gCurrentActorPointer->AAD_as_array[0];
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+        M2C_FIELD(temp_s0_31, u16 *, 0x1C) = 0x1EU;
+    }
+    temp_t9_38 = gCurrentActorPointer->control_state;
+    switch (temp_t9_38) {
+    case 0:
+        temp_v1_49 = M2C_FIELD(temp_s0_31, u16 *, 0x1C);
+        if (temp_v1_49 != 0) {
+            M2C_FIELD(temp_s0_31, u16 *, 0x1C) = (u16) (temp_v1_49 - 1);
+        } else {
+            func_race_8002D224(1U);
+        }
+        break;
+    case 1:
+        temp_v1_60 = M2C_FIELD(temp_s0_31, u16 *, 0x1C);
+        if ((s32) temp_v1_60 < 0x5B) {
+            if (((s32) temp_v1_60 % 30) == 0) {
+                var_v1_71 = 0x75;
+                if (temp_v1_60 == 0x5A) {
+                    func_race_8002D224(2U);
+                    sp2A = 0x74;
+                    func_race_8002D4A0();
+                    var_v1_71 = 0x74;
+                }
+                playSound(var_v1_71, 0x7FFF, 64.0f, 1.0f, 0U, 0x80U);
+            }
+            M2C_FIELD(temp_s0_31, u16 *, 0x1C) = (u16) (M2C_FIELD(temp_s0_31, u16 *, 0x1C) + 1);
+        }
+        break;
+    case 2:
+        temp_v1_95 = M2C_FIELD(temp_s0_31, u16 *, 0x1C);
+        if ((s32) temp_v1_95 < 0x78) {
+            M2C_FIELD(temp_s0_31, u16 *, 0x1C) = (u16) (temp_v1_95 + 1);
+        }
+        func_race_8002D524(gCurrentActorPointer);
+        break;
+    case 3:
+        if ((current_map == MAP_AZTEC_BEETLE_RACE) || (current_map == MAP_CAVES_BEETLE_RACE)) {
+            func_race_8002D224(4U);
+            M2C_FIELD(temp_s0_31, u16 *, 0x1C) = 0x32U;
+        } else {
+            temp_t8_122 = M2C_FIELD(temp_s0_31, u16 *, 0x1C) + 1;
+            M2C_FIELD(temp_s0_31, u16 *, 0x1C) = temp_t8_122;
+            if ((temp_t8_122 & 0xFFFF) >= 0x78) {
+                if (M2C_FIELD(temp_s0_31, u8 *, 0x25) == 1) {
+                    func_race_8002D224(4U);
+                    M2C_FIELD(temp_s0_31, u16 *, 0x1C) = 0x32U;
+                } else {
+                    func_race_8002D224(6U);
+                }
+            }
+        }
+        break;
+    case 4:
+        temp_v1_142 = M2C_FIELD(temp_s0_31, u16 *, 0x1C);
+        if (temp_v1_142 != 0) {
+            M2C_FIELD(temp_s0_31, u16 *, 0x1C) = (u16) (temp_v1_142 - 1);
+        } else {
+            var_a2_150 = 0;
+            if ((s32) M2C_FIELD(temp_s0_31, u8 *, 0x1E) > 0) {
+                do {
+                    temp_v0_167 = M2C_FIELD((M2C_FIELD(temp_s0_31, s32 *, 0x20) + (var_a2_150 * 8)), void **, 4);
+                    if (M2C_FIELD(temp_v0_167, u8 *, 0x27) == 0) {
+                        var_f2_175 = 1.0f;
+                        temp_v1_179 = character_change_array[M2C_FIELD(temp_v0_167, u8 *, 0x28)].playerPointer;
+                        temp_v1_179->shadow_opacity = 0xFF;
+                        temp_v1_179->object_properties_bitfield |= 0x8000;
+                        if (current_map == MAP_CASTLE_CAR_RACE) {
+                            var_f2_175 = 0.3f;
+                        }
+                        var_v0_191 = 0;
+                        do {
+                            temp_t9_196 = temp_v1_179->animation_state + var_v0_191;
+                            var_v0_191 += 4;
+                            M2C_FIELD(temp_t9_196, f32 *, 0x34) = (f32) ((f64) var_f2_175 * 0.15);
+                        } while (var_v0_191 != 0xC);
+                        temp_v1_179->z_rotation = 0;
+                        temp_v1_179->x_rotation = 0;
+                    }
+                    temp_t5_203 = (var_a2_150 + 1) & 0xFF;
+                    var_a2_150 = temp_t5_203;
+                } while (temp_t5_203 < (s32) M2C_FIELD(temp_s0_31, u8 *, 0x1E));
+            }
+            func_race_8002D224(5U);
+        }
+        break;
+    }
+    func_race_8002F950(temp_s0_31);
+    if (gameIsInDKTVMode() == 0) {
+        temp_v0_219 = gCurrentActorPointer->control_state;
+        if (((s32) temp_v0_219 > 0) && ((s32) temp_v0_219 < 5)) {
+            addActorToTextOverlayRenderArray(func_race_8002CBEC, gCurrentActorPointer, 3U);
+        }
+    }
+}
+#endif
 
 void func_race_8002DA68(RaceStruct3 *arg0) {
     f32 temp_f2;

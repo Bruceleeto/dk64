@@ -10,7 +10,87 @@ static Struct80744464 D_global_asm_80744464 = {
     0xF, 0x2, 0x1E
 };
 
+#if 1 // NMDRAFT func_global_asm_805FB300
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_0/func_global_asm_805FB300.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern M2C_UNK D_80000450;
+extern M2C_UNK D_80010720;
+extern M2C_UNK D_80016630;
+extern M2C_UNK D_80028E10;
+extern M2C_UNK D_80030160;
+extern M2C_UNK D_80030170;
+extern M2C_UNK D_80033F10;
+extern M2C_UNK D_80036DC0;
+extern M2C_UNK D_80045C00;
+extern M2C_UNK D_8004C750;
+extern M2C_UNK D_arcade_8004AC00;
+extern OSMesgQueue D_global_asm_80761050;
+extern void *D_global_asm_80761068;
+extern M2C_UNK D_global_asm_807FF100;
+extern M2C_UNK D_jetpac_8002F3D0;
+extern M2C_UNK func_menu_800270E0;
+extern M2C_UNK func_race_80028E20;
+extern M2C_UNK func_race_8002A0AC;
+
+void func_global_asm_805FB300(OSMesgQueue *arg0, s32 arg1) {
+    if (arg1 != 0) {
+        func_global_asm_805FB5C4(arg0, arg1);
+    }
+    D_global_asm_807655E0 = arg0;
+    gOverlayTable->rdram_start = &D_80000450;
+    gOverlayTable->overlay_end = &D_80016630;
+    gOverlayTable->rdram_code_end = &D_80010720;
+    gOverlayTable->rdram_data_end = &D_80016630;
+    M2C_FIELD(gOverlayTable, void (**)(OSMesgQueue *, s32), 0x20) = func_global_asm_805FB300;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0x24) = &D_global_asm_807FF100;
+    M2C_FIELD(gOverlayTable, OSMesgQueue **, 0x28) = &D_global_asm_80761050;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0x2C) = &D_global_asm_807FF100;
+    M2C_FIELD(gOverlayTable, void **, 0x44) = (void *) (&func_menu_800270E0 + 0x30);
+    M2C_FIELD(gOverlayTable, void **, 0x40) = (void *) (&func_menu_800270E0 + 0x20);
+    M2C_FIELD(gOverlayTable, void **, 0x3C) = (void *) (&func_menu_800270E0 + 0x30);
+    M2C_FIELD(gOverlayTable, void (**)(MenuStruct80024000 *), 0x38) = func_menu_80024000;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0x54) = &func_race_80028E20;
+    M2C_FIELD(gOverlayTable, void (**)(MenuStruct80024000 *), 0x50) = func_menu_80024000;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0x5C) = &func_race_80028E20;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0x58) = &D_80028E10;
+    M2C_FIELD(gOverlayTable, void **, 0x70) = (void *) (func_menu_8002DEE8 + 8);
+    M2C_FIELD(gOverlayTable, void **, 0x74) = (void *) (func_menu_8002DEE8 + 0x28);
+    M2C_FIELD(gOverlayTable, void **, 0x6C) = (void *) (func_menu_8002DEE8 + 0x28);
+    M2C_FIELD(gOverlayTable, void (**)(MenuStruct80024000 *), 0x68) = func_menu_80024000;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0x88) = &D_80030160;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0x8C) = &D_80030170;
+    M2C_FIELD(gOverlayTable, void (**)(MenuStruct80024000 *), 0x80) = func_menu_80024000;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0x84) = &D_80030170;
+    M2C_FIELD(gOverlayTable, void **, 0xA0) = (void *) (&func_race_8002A0AC + 0x104);
+    M2C_FIELD(gOverlayTable, void **, 0xA4) = (void *) (&func_race_8002A0AC + 0x134);
+    M2C_FIELD(gOverlayTable, void (**)(MenuStruct80024000 *), 0x98) = func_menu_80024000;
+    M2C_FIELD(gOverlayTable, void **, 0x9C) = (void *) (&func_race_8002A0AC + 0x134);
+    M2C_FIELD(gOverlayTable, void **, 0xBC) = (void *) (&D_jetpac_8002F3D0 + 0x7A20);
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0xB8) = &D_80036DC0;
+    M2C_FIELD(gOverlayTable, void **, 0xB4) = (void *) (&D_jetpac_8002F3D0 + 0x7A20);
+    M2C_FIELD(gOverlayTable, void (**)(MenuStruct80024000 *), 0xB0) = func_menu_80024000;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0xCC) = &D_8004C750;
+    M2C_FIELD(gOverlayTable, void (**)(MenuStruct80024000 *), 0xC8) = func_menu_80024000;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0xD4) = &D_8004C750;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0xD0) = &D_arcade_8004AC00;
+    M2C_FIELD(gOverlayTable, void **, 0xE8) = (void *) (setupRaceOnMapLoad + 0x28);
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0xEC) = &D_80045C00;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0xE4) = &D_80045C00;
+    M2C_FIELD(gOverlayTable, void (**)(MenuStruct80024000 *), 0xE0) = func_menu_80024000;
+    M2C_FIELD(gOverlayTable, M2C_UNK **, 0x100) = &D_80033F10;
+    M2C_FIELD(gOverlayTable, void **, 0x104) = (void *) (&D_jetpac_8002F3D0 + 0x4C00);
+    M2C_FIELD(gOverlayTable, void (**)(MenuStruct80024000 *), 0xF8) = func_menu_80024000;
+    M2C_FIELD(gOverlayTable, void **, 0xFC) = (void *) (&D_jetpac_8002F3D0 + 0x4C00);
+    osDpSetStatus(4U);
+    osCreatePiManager(0x96, &D_global_asm_80761050, &D_global_asm_80761068, 0xF2);
+    gStackCanary = 0;
+    gStackCanary = 0x12345678;
+    osCreateThread(&D_global_asm_80761430, 3, func_global_asm_805FBFF4, NULL, &D_global_asm_807655E0, 0xA);
+    osStartThread(&D_global_asm_80761430);
+}
+#endif
 
 void func_global_asm_805FB5C4(OSMesgQueue *, s32);
 void func_global_asm_805FBFF4(void *);

@@ -955,7 +955,75 @@ void func_critter_80025F8C(CritterStruct7 *arg0, CritterStruct7 *arg1, s32 arg2)
 }
 
 // regalloc, close
+#if !defined(NONMATCHING) || defined(NMOFF_func_critter_8002601C)
 #pragma GLOBAL_ASM("asm/nonmatchings/critter/code_0/func_critter_8002601C.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_critter_8002601C(void *arg0) {
+    CharacterChange *temp_v1_87;
+    f32 temp_f12_104;
+    f32 temp_f14_39;
+    f32 temp_f14_91;
+    f32 temp_f16_43;
+    f32 temp_f16_96;
+    f32 temp_f18_98;
+    f32 temp_f2_22;
+    f32 var_f0_48;
+    s16 temp_t0_41;
+    s16 temp_t1_33;
+    s32 temp_t4_38;
+    s32 temp_v1_14;
+    s32 var_a3_49;
+    s8 var_a3_57;
+    void *temp_v0_11;
+    void *temp_v0_75;
+
+    temp_v0_11 = M2C_FIELD(arg0, void **, 0x58);
+    temp_v1_14 = M2C_FIELD(temp_v0_11, s32 *, 0x18);
+    temp_f2_22 = (f32) (temp_v1_14 + 0x1DE84);
+    if (D_global_asm_807444FC != M2C_FIELD(temp_v0_11, u8 *, 0x24)) {
+        temp_t1_33 = M2C_FIELD(temp_v0_11, s16 *, 2);
+        temp_t4_38 = (s32) (M2C_FIELD(temp_v0_11, s16 *, 0xC) + M2C_FIELD(temp_v0_11, s16 *, 0x10)) >> 1;
+        temp_f14_39 = (f32) M2C_FIELD(temp_v0_11, s16 *, 0) - gCurrentPlayer->position.f[0];
+        temp_t0_41 = D_critter_80029BA4->y_position;
+        temp_f16_43 = (f32) M2C_FIELD(temp_v0_11, s16 *, 4) - gCurrentPlayer->position.f[2];
+        var_f0_48 = 0.0f;
+        var_a3_49 = temp_t0_41 < (temp_t1_33 + (s16) temp_t4_38);
+        if (var_a3_49 != 0) {
+            var_a3_49 = (temp_t1_33 - (s16) temp_t4_38) < temp_t0_41;
+        }
+        var_a3_57 = (var_a3_49 & 0xFF) != 0;
+        if (var_a3_57 != 0) {
+            var_a3_57 = 0;
+            if (((temp_f14_39 * temp_f14_39) + (temp_f16_43 * temp_f16_43)) < (f32) temp_v1_14) {
+                var_a3_57 = 1;
+            }
+        }
+        M2C_FIELD(temp_v0_11, s8 *, 0x25) = var_a3_57;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x58), u8 *, 0x24) = (u8) D_global_asm_807444FC;
+        temp_v0_75 = M2C_FIELD(arg0, void **, 0x58);
+        temp_v1_87 = &character_change_array[cc_player_index];
+        temp_f14_91 = (f32) M2C_FIELD(temp_v0_75, s16 *, 4) - temp_v1_87->look_at_eye[2];
+        temp_f16_96 = (f32) M2C_FIELD(temp_v0_75, s16 *, 0) - temp_v1_87->look_at_eye[0];
+        temp_f18_98 = (f32) M2C_FIELD(temp_v0_75, s16 *, 2) - temp_v1_87->look_at_eye[1];
+        temp_f12_104 = (temp_f14_91 * temp_f14_91) + ((temp_f16_96 * temp_f16_96) + (temp_f18_98 * temp_f18_98));
+        M2C_FIELD(temp_v0_75, f32 *, 0x20) = temp_f12_104;
+        if (temp_f12_104 < temp_f2_22) {
+            var_f0_48 = (temp_f2_22 - temp_f12_104) * 0.000051020408f;
+            if (var_f0_48 > 1.0f) {
+                var_f0_48 = 1.0f;
+            }
+        }
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x58), s8 *, 0x26) = (s8) (u32) (255.0f * var_f0_48);
+    }
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x58), f32 *, 0x20) < temp_f2_22) {
+        M2C_FIELD(arg0, u8 *, 0x1E1) = (u8) (M2C_FIELD(arg0, u8 *, 0x1E1) | 1);
+        return;
+    }
+    M2C_FIELD(arg0, u8 *, 0x1E1) = (u8) (M2C_FIELD(arg0, u8 *, 0x1E1) & 0xFFFE);
+}
+#endif
 
 extern CritterStruct5 *D_critter_80029BA4;
 
@@ -1387,7 +1455,85 @@ void func_critter_8002708C(CritterController *arg0) {
 
 // Jumptable, regalloc, close
 // https://decomp.me/scratch/gO0lz
+#if !defined(NONMATCHING) || defined(NMOFF_func_critter_80027118)
 #pragma GLOBAL_ASM("asm/nonmatchings/critter/code_0/func_critter_80027118.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_critter_80027118(CritterController *arg0) {
+    void (*sp50)(CritterController *);
+    Critter *temp_v0_68;
+    Critter *var_s0_75;
+    CritterControllerSub4 *temp_v0_107;
+    f32 temp_f0_135;
+    f32 var_f6_128;
+    s32 var_s1_82;
+    u32 temp_hi_119;
+    u8 temp_t6_36;
+    u8 temp_v0_30;
+    u8 var_s3_77;
+
+    temp_v0_30 = arg0->unk2;
+    if (temp_v0_30 == 0) {
+        arg0->critter = NULL;
+        return;
+    }
+    temp_t6_36 = arg0->critter_count;
+    switch (temp_t6_36) {
+    case 0:
+    case 1:
+        sp50 = func_critter_800240EC;
+        break;
+    case 3:
+        sp50 = func_critter_80024154;
+        break;
+    case 4:
+        sp50 = func_critter_8002409C;
+        break;
+    case 2:
+        sp50 = func_critter_8002427C;
+        break;
+    }
+    temp_v0_68 = malloc(temp_v0_30 * 0x1F0);
+    arg0->critter = temp_v0_68;
+    func_global_asm_80611690(temp_v0_68);
+    var_s0_75 = arg0->critter;
+    var_s3_77 = 1;
+    if (arg0->unk1 == 1) {
+        var_s3_77 = 0;
+    }
+    var_s1_82 = 0;
+    if ((s32) arg0->unk2 > 0) {
+        do {
+            func_critter_80025F8C((CritterStruct7 *) arg0->unk4, (CritterStruct7 *) var_s0_75, 1);
+            if (gameIsInDKTVMode() == 0) {
+                func_critter_80025F3C((CritterStruct6 *) arg0->unk4, (CritterStruct6 *) var_s0_75, 1, 1U);
+            }
+            temp_v0_107 = arg0->unk4;
+            var_s0_75->unk1E2 = var_s3_77;
+            var_s0_75->unk40 = 0xFF;
+            var_s0_75->unk58 = (CritterStruct5 *) temp_v0_107;
+            var_s0_75->unk54 = (CritterStruct5 *) temp_v0_107;
+            var_s0_75->unk0 = func_global_asm_806119A0() & 0xFFF;
+            var_s0_75->unk42 = func_global_asm_806119A0() & 0xFFF;
+            temp_hi_119 = func_global_asm_806119A0() % 1000U;
+            var_f6_128 = (f32) temp_hi_119;
+            if ((s32) temp_hi_119 < 0) {
+                var_f6_128 += 4294967296.0f;
+            }
+            var_s0_75 += 0x1F0;
+            temp_f0_135 = 1.0f - (var_f6_128 / 4000.0f);
+            M2C_FIELD(var_s0_75, f32 *, -0x1B8) = temp_f0_135;
+            M2C_FIELD(var_s0_75, f32 *, -0x1B8) = (f32) (temp_f0_135 * D_critter_80029F7C);
+            if (var_s3_77 == 1) {
+                var_s3_77 = 2;
+            }
+            var_s1_82 += 1;
+        } while (var_s1_82 < (s32) arg0->unk2);
+    }
+    sp50(arg0);
+}
+#endif
 
 /*
 void func_critter_80027118(CritterController *arg0) {

@@ -3,7 +3,8 @@
 has C, matching or not.
 
 A function is still to do if its `#pragma GLOBAL_ASM` is not covered by C,
-i.e. it is not inside an `#ifndef NONMATCHING ... #else <C> #endif` block.
+i.e. it is not inside an `#ifndef NONMATCHING ... #else <C> #endif` block
+(or `#if !defined(NONMATCHING) || defined(NMOFF_x)`, the per-function form).
 Function sizes come from progress/progress.*.csv (written by the matching
 build), code totals from decompressed.us.yaml, the same as the official count.
 Handwritten asm (hasm) is outside both counts, so it is listed separately.
@@ -64,7 +65,9 @@ def asm_only_functions():
                 if m:
                     kind, arg = m.groups()
                     if kind in ('ifndef', 'ifdef', 'if'):
-                        stack.append([kind == 'ifndef' and arg == 'NONMATCHING', False, pending])
+                        stack.append([(kind == 'ifndef' and arg == 'NONMATCHING')
+                                      or (kind == 'if' and arg.startswith('!defined(NONMATCHING)')),
+                                      False, pending])
                         pending = []
                     elif kind == 'else' and stack:
                         stack[-1][1] = True

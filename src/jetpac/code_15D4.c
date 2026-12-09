@@ -34,7 +34,96 @@ void func_jetpac_80027010(JetpacPlayerStruct *arg0);
 
 // Frustratingly close...
 // https://decomp.me/scratch/FSiyf
+#if 1 // NMDRAFT func_jetpac_80025700
 #pragma GLOBAL_ASM("asm/nonmatchings/jetpac/code_15D4/func_jetpac_80025700.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern M2C_UNK D_jetpac_80042BD0;
+
+void func_jetpac_80025700(uSprite *arg0, s32 arg1, s32 arg2, rgba *arg3, s32 arg4) {
+    s32 sp48;
+    s32 temp_s1_26;
+    s32 temp_t5_54;
+    s32 temp_v0_49;
+    s32 temp_v0_78;
+    s32 var_a1_83;
+    s32 var_s0_43;
+    s32 var_s0_74;
+    s32 var_s2_31;
+    s32 var_s4_22;
+    s32 var_s5_33;
+    s32 var_s5_39;
+    s32 var_v1_41;
+    uSprite *temp_a0_67;
+
+    var_s4_22 = arg1;
+    sp48 = arg0->s.SubImageHeight - 1;
+    temp_s1_26 = arg0->s.SubImageWidth - 1;
+    if (D_jetpac_80045BD0 < 0x100) {
+        if (arg1 < 0) {
+            var_s4_22 = arg1 + 0x100;
+        }
+        var_s2_31 = 0;
+        var_s5_33 = arg2;
+        if (sp48 > 0) {
+loop_5:
+            var_s5_39 = ((var_s5_33 + 8) & 0xFFF8) - arg2;
+            var_v1_41 = 0;
+            var_s0_43 = var_s4_22;
+            if (var_s5_39 >= sp48) {
+                var_s5_39 = sp48;
+            }
+            if (temp_s1_26 > 0) {
+loop_8:
+                temp_v0_49 = D_jetpac_80045BD0;
+                temp_t5_54 = temp_v0_49 * 4;
+                if (temp_v0_49 < 0x100) {
+                    D_jetpac_80045BD0 = temp_v0_49 + 1;
+                    temp_a0_67 = (D_global_asm_807444FC * 0x1800) + ((temp_t5_54 - temp_v0_49) * 8) + &D_jetpac_80042BD0;
+                    temp_a0_67->s.SourceImagePointer = arg0->s.SourceImagePointer;
+                    temp_a0_67->s.TlutPointer = arg0->s.TlutPointer;
+                    var_s0_74 = ((var_s0_43 + 8) & 0xFFF8) - var_s4_22;
+                    M2C_FIELD(temp_a0_67, s32 *, 8) = (s32) M2C_FIELD(arg0, s32 *, 8);
+                    temp_v0_78 = var_s4_22 + var_v1_41;
+                    M2C_FIELD(temp_a0_67, s32 *, 0xC) = (s32) M2C_FIELD(arg0, s16 *, 0xC);
+                    var_a1_83 = temp_v0_78;
+                    M2C_FIELD(temp_a0_67, s32 *, 0x10) = (s32) M2C_FIELD(arg0, s32 *, 0x10);
+                    M2C_FIELD(temp_a0_67, s32 *, 0x14) = (s32) M2C_FIELD(arg0, s32 *, 0x14);
+                    if (var_s0_74 >= temp_s1_26) {
+                        var_s0_74 = temp_s1_26;
+                    }
+                    if (arg4 != 0) {
+                        temp_a0_67->s.SourceImageOffsetS = ((s16) temp_a0_67->s.SourceImageOffsetS + temp_s1_26) - var_s0_74;
+                    } else {
+                        temp_a0_67->s.SourceImageOffsetS = (s16) temp_a0_67->s.SourceImageOffsetS + var_v1_41;
+                    }
+                    temp_a0_67->s.SourceImageOffsetT += var_s2_31;
+                    temp_a0_67->s.SubImageWidth = (var_s0_74 - var_v1_41) + 1;
+                    temp_a0_67->s.SubImageHeight = (var_s5_39 - var_s2_31) + 1;
+                    if (temp_v0_78 >= 0x100) {
+                        var_a1_83 = temp_v0_78 - 0x100;
+                    }
+                    func_jetpac_800254B8(temp_a0_67, var_a1_83, arg2 + var_s2_31, arg3, arg4);
+                    var_v1_41 = var_s0_74;
+                    var_s0_43 = var_s0_74 + var_s4_22;
+                    if (var_v1_41 >= temp_s1_26) {
+                        goto block_17;
+                    }
+                    goto loop_8;
+                }
+            } else {
+block_17:
+                var_s2_31 = var_s5_39;
+                var_s5_33 = var_s5_39 + arg2;
+                if (var_s2_31 < sp48) {
+                    goto loop_5;
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_jetpac_800254B8(uSprite *, s32, s32, rgba*, s32);
 extern uSprite D_80042BD0[2][0x100];
