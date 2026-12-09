@@ -13,7 +13,7 @@ The blueprint is how Diddy Kong Racing was done (`../Diddy-Kong-Racing`, which w
 
 DK64 starts further back than DKR did: ~71% matched.
 
-## Building (matching baseline)
+## Building
 
 ```sh
 # one-time
@@ -23,23 +23,48 @@ python3 -m venv .venv
 # sha1 cf806ff2603640a748fca5026ded28802f1f4a50
 
 source .venv/bin/activate
-make -j$(nproc)      # extracts, builds, verifies, writes progress
+make -j$(nproc)                  # matching: byte-compare + playable ROM == baserom
+make -j$(nproc) NON_MATCHING=1   # builds the C in #ifndef NONMATCHING/#else blocks
 ```
 
-Success prints `build/us/donkeykong64.us.uncompressed.z64: OK`.
-
-## Running in ares
-
-```sh
-ares build/us/donkeykong64.us.uncompressed.z64
-```
-
-`ares` is `/usr/bin/ares`. The build only outputs the uncompressed ROM (there is no
-compressed `donkeykong64.us.z64`), so that's the one to run. The librashader
-warning on startup is harmless. Every phase 1 and phase 2 build gets checked this
-way: build, launch in ares, play through what was changed.
 Toolchain: IDO 5.3 (`ido/ido5.3_recomp`) via asm-processor, `mips-linux-gnu-*`
-binutils, gcc 14.2 in `/usr/local/bin` (do not install Ubuntu's `gcc-mips-linux-gnu`).
+binutils, gcc 14.2 in `/usr/local/bin` (do not install Ubuntu's `gcc-mips-linux-gnu`),
+gzip 1.2.4 built from `tools/gzip-1.2.4` by the Makefile.
+
+### The two ROMs (important)
+
+- `build/us/donkeykong64.us.uncompressed.z64` is **only for byte comparison**. It is
+  the original ROM plus decompressed copies of the overlays appended at
+  0x2000000; its boot loader still inflates the ORIGINAL compressed overlays, so
+  running it does not run our global_asm/menu/race/... code.
+- `build/us/donkeykong64.us.z64` is the **playable ROM**, made by
+  `tools/build_rom.py`: our header/boot/dk64_boot in their original slot, every
+  overlay compressed as gzip(code)+gzip(data) padded to 0x10 (gzip 1.2.4 `-9 -n`
+  reproduces the originals byte for byte), assets left at their original offsets,
+  header checksum fixed (`tools/n64crc.py`, CIC-6105). A matching build must come
+  out identical to `baserom.us.z64`; the tool checks this.
+- The original overlay region (0x113F0-0x101A40) has 0 bytes spare. In a
+  NON_MATCHING build, overlays that no longer fit go after the end of the base
+  ROM, and the boot loader C reads their bounds from `gOverlayRomTable`, which
+  `build_rom.py` patches.
+
+### Things that are hard-coded and break when code moves or grows
+
+- `D_1050`, `D_113F0`, `D_CBE70`, `romAssetBin`, ... (overlay and asset ROM
+  offsets) are absolute numbers in `undefined_syms_auto.us.txt`, not linker
+  values. Assets never move, so only the overlay ones matter (handled above).
+- Overlay RAM bounds in `gOverlayTable` (start, BSS start, end) are set by
+  `func_global_asm_805FB300` (unmatched) from constants.
+- global_asm runs 0x805FB300-0x807FF100 and the boot loader clears up to
+  0x80800000: global_asm can grow by only ~0xF00 bytes before hitting the 8 MB
+  ceiling.
+- `0x805FB300` appears as a literal in the boot code (`TODO-shift`).
+
+### Progress
+
+`make NON_MATCHING=1` prints `tools/port_progress.py`: a function counts as done
+once it has C, matching or not (official `make` progress only counts matches).
+`tools/port_progress.py -v` lists what's left.
 
 ## What's left (as of 2026-12-09, 71.19%)
 
@@ -86,7 +111,7 @@ be spliced into a native build; use it as a reference instead.
 4. Check early whether the build tolerates shifting (compressed overlays, ROM
    offsets). If it doesn't, put rewritten functions in a separate section and
    jump to them from the original location so the layout stays fixed.
-5. Whole-game smoke tests in ares (`ares build/us/donkeykong64.us.uncompressed.z64`)
+5. Whole-game smoke tests in ares (`ares build/us/donkeykong64.us.z64`)
    after every batch of rewritten functions; later with recorded inputs.
 
 ## Port notes (phases 3–4)

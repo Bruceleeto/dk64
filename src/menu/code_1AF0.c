@@ -1049,10 +1049,13 @@ void func_menu_800275FC(void) {
             for (; var_v0 < lim; var_v0++) {
                 var_v1 += *var_v0;
             }
+            // NON_MATCHING: the sum changes whenever global_asm code moves
+#ifndef NONMATCHING
             if (var_v1 != 0xA1C0EB24) {
                 sp1C = func_menu_800275EC((s32)(&func_global_asm_8063FA48) + 0xFFDE0BB1);
                 *sp1C = func_menu_800275EC(0x03BE0BB9);
             }
+#endif
             func_menu_800266F0(a178, sp30, 0x175);
         }
         func_menu_80027028(a178, sp30, 0x175);

@@ -179,8 +179,9 @@ void func_global_asm_80726744(Actor *, EnemySpawner *);
 
 
 // .data
-Struct80755690 *D_global_asm_80755690 = 0x807FDC80; // TODO: Symbol
-EnemySpawnerLocator* D_global_asm_80755694 = 0x807FDC88;
+extern u8 D_807FDC80[];
+Struct80755690 *D_global_asm_80755690 = (Struct80755690 *)D_807FDC80;
+EnemySpawnerLocator* D_global_asm_80755694 = (EnemySpawnerLocator *)(D_807FDC80 + 8);
 
 u8 D_global_asm_80755698[] = {
     0x02,

@@ -534,7 +534,388 @@ void func_global_asm_806BFBB4(void) {
 }
 
 // Jumptable
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806BFBF4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_C2A90/func_global_asm_806BFBF4.s")
+#else
+extern void *D_global_asm_80746B80[];
+// From Donkey-Kong-64-Recompiled, minus its actor-interpolation hook.
+extern u16 D_global_asm_80747750[];
+extern u8 D_global_asm_807478F4[][3];
+extern u16 D_global_asm_80747904[];
+extern f32 D_global_asm_807502E8;
+typedef struct Struct806BFBF4_AAD17C {
+    u16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    u8 pad12[0x14 - 0x12];
+    f32 unk14;
+    s16 unk18;
+    s16 unk1A;
+    u16 unk1C;
+    u16 unk1E;
+    u8 pad20[0x22 - 0x20];
+    u8 unk22;
+    u8 unk23;
+    u8 unk24;
+    u8 unk25;
+    u8 unk26;
+    u8 unk27;
+    u8 unk28;
+    u8 unk29;
+    u8 unk2A;
+    u8 pad2B[0x2D - 0x2B];
+    u8 unk2D;
+    u8 unk2E;
+    u8 unk2F;
+    u8 unk30;
+    u8 unk31;
+    u8 unk32;
+    u8 unk33;
+} Struct806BFBF4_AAD17C;
+
+void func_global_asm_806BFBF4(void) {
+    Struct806BFBF4_AAD17C* temp_s2;
+    s16 sp92;
+    Struct807FBB70_unk278* temp_s0;
+    Struct807FDCA0_unk14* temp_a3;
+    Struct807FDCA0_unk14* temp_v1;
+    f32 temp_f0_2;
+    f32 var_f10;
+    f32 var_f16;
+    f32 sp74;
+    f32 sp70;
+    f32 sp6C;
+    f32 sp68;
+    f32 var_f18_3;
+    f32 var_f6;
+    s16 var_s1;
+
+
+    temp_s2 = gCurrentActorPointer->AAD_as_array[2];
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+        temp_s2->unk1A = 0;
+        temp_s2->unk18 = 0;
+        temp_s2->unk30 = 0xFF;
+        temp_s2->unk33 = 0x12;
+        temp_s2->unk22 = 0x64;
+        func_global_asm_806F09F0(gCurrentActorPointer, gCurrentActorPointer->unk58);
+        func_global_asm_8072B324(gCurrentActorPointer, 0);
+        gCurrentActorPointer->object_properties_bitfield &= ~0x20000;
+        if (current_map == MAP_DK_RAP) {
+            gCurrentActorPointer->object_properties_bitfield &= ~0x1000000;
+            gCurrentActorPointer->object_properties_bitfield |= 0x400;
+        }
+        gCurrentActorPointer->y_acceleration = D_global_asm_807502E8;
+    }
+    if ((is_cutscene_active != 1) && (current_map != MAP_DK_RAP) && (gCurrentActorPointer->unk58 != ACTOR_CUTSCENE_OBJECT)) {
+        gCurrentActorPointer->object_properties_bitfield &= ~0x10000000;
+        return;
+    }
+    if (current_map == MAP_DK_RAP) {
+        func_global_asm_8068A858(&gCurrentActorPointer->unk16A, &gCurrentActorPointer->unk16B, &gCurrentActorPointer->unk16C);
+    }
+    for (sp92 = 0; sp92 < D_global_asm_807FBDC4; sp92++) {
+        if (D_global_asm_807FBB70.unk258[sp92] == 3) {
+            temp_s0 = D_global_asm_807FBB70.unk278[sp92];
+            switch (temp_s0->unk2) {                  /* switch 1 */
+            case 25:                            /* switch 1 */
+                temp_s2->unk33 = temp_s0->unk4;
+                temp_s2->unk22 = temp_s0->unk6;
+                break;
+            case 24:                            /* switch 1 */
+                temp_s2->unk30 = func_global_asm_80723020(gCurrentActorPointer, temp_s2->unk2D, 0, 0.0f, 0.0f, 0.0f, 0U);
+                temp_s2->unk31 = temp_s0->unk4;
+                temp_s2->unk32 = temp_s0->unk6;
+                func_global_asm_80723284(temp_s2->unk30, temp_s2->unk2E / temp_s0->unk4);
+                func_global_asm_80723320(temp_s2->unk30, 1);
+                func_global_asm_8072334C(temp_s2->unk30, 1U);
+                break;
+            case 23:                            /* switch 1 */
+                temp_s2->unk2D = temp_s0->unk4;
+                temp_s2->unk2E = temp_s0->unk6;
+                temp_s2->unk2F = func_global_asm_80723020(gCurrentActorPointer, temp_s2->unk2D, 0, 0.0f, 0.0f, 0.0f, 0U);
+                func_global_asm_80723284(temp_s2->unk2F, temp_s2->unk2E);
+                func_global_asm_80723320(temp_s2->unk2F, 1);
+                func_global_asm_8072334C(temp_s2->unk2F, 1U);
+                gCurrentActorPointer->control_state = 0xC;
+                gCurrentActorPointer->control_state_progress = 0;
+                break;
+            case 0:                             /* switch 1 */
+                gCurrentActorPointer->y_velocity = temp_s0->unk4;
+                break;
+            case 7:                             /* switch 1 */
+                gCurrentActorPointer->unkB8 = temp_s0->unk4;
+                gCurrentActorPointer->unkEE = (s16) ((s32) (temp_s0->unk6 << 0xC) / 360);
+                break;
+            case 2:                             /* switch 1 */
+                gCurrentActorPointer->animation_state->unk0->unk10 = -1;
+                playActorAnimation(gCurrentActorPointer, D_global_asm_80747750[temp_s0->unk4]);
+                if (temp_s0->unk6) {
+                    func_global_asm_80614D00(gCurrentActorPointer, (temp_s0->unk6 / 100.0), 0.0f);
+                }
+                break;
+            case 3:                             /* switch 1 */
+                if (gCurrentActorPointer->animation_state->unk64) {
+                    playActorAnimation(gCurrentActorPointer, 0);
+                }
+                func_global_asm_80613CA8(gCurrentActorPointer, temp_s0->unk6 + D_global_asm_80747904[temp_s0->unk4], 0.0f, 0.0f);
+                func_global_asm_80614D00(gCurrentActorPointer, 1.0f, 0.0f);
+                func_global_asm_806BFA8C(D_global_asm_80747904[temp_s0->unk4] + temp_s0->unk6);
+                break;
+            case 13:                            /* switch 1 */
+                if (gCurrentActorPointer->animation_state->unk64 != 0) {
+                    playActorAnimation(gCurrentActorPointer, 0);
+                }
+                func_global_asm_80613CA8(gCurrentActorPointer, temp_s0->unk6 + D_global_asm_80747904[temp_s0->unk4], 0.0f, 8.0f);
+                func_global_asm_80614D00(gCurrentActorPointer, 1.0f, 0.0f);
+                func_global_asm_806BFA8C(temp_s0->unk6 + D_global_asm_80747904[temp_s0->unk4]);
+                break;
+            case 4:                             /* switch 1 */
+                func_global_asm_80614D00(gCurrentActorPointer, temp_s0->unk4 / 100.0, temp_s0->unk6);
+                break;
+            case 5:                             /* switch 1 */
+                gCurrentActorPointer->control_state = 2;
+                gCurrentActorPointer->control_state_progress = 0;
+                if (D_global_asm_807FDC98->unk20 != NULL) {
+                    free(D_global_asm_807FDC98->unk20);
+                }
+                D_global_asm_807FDC9C->unk11 = 1;
+                D_global_asm_807FDC98->unk20 = malloc(2);
+                D_global_asm_807FDC98->unk20->unk1 = 0;
+                D_global_asm_807FDC98->unk20->unk0 = temp_s0->unk4;
+                D_global_asm_807FDC90->unk25 = 0;
+                func_global_asm_8072B324(gCurrentActorPointer, (s32) temp_s0->unk6);
+                break;
+            case 6:                             /* switch 1 */
+                gCurrentActorPointer->unkB8 = 0.0f;
+                gCurrentActorPointer->y_velocity = 0.0f;
+                gCurrentActorPointer->x_position = D_global_asm_807FDCA0->unk14[temp_s0->unk4].unk0;
+                gCurrentActorPointer->y_position = D_global_asm_807FDCA0->unk14[temp_s0->unk4].unk2;
+                gCurrentActorPointer->z_position = D_global_asm_807FDCA0->unk14[temp_s0->unk4].unk4;
+                gCurrentActorPointer->y_rotation = (temp_s0->unk6 << 0xC) / 360;
+                gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
+                break;
+            case 8:                             /* switch 1 */
+                if (temp_s0->unk6) {
+                    temp_s2->unk2 = gCurrentActorPointer->y_rotation;
+                    temp_s2->unk4 = (temp_s0->unk4 << 0xC) / 360;
+                    temp_s2->unk23 = temp_s0->unk6;
+                    temp_s2->unk24 = temp_s0->unk6;
+                } else {
+                    gCurrentActorPointer->y_rotation = (temp_s0->unk4 << 0xC) / 360;
+                }
+                break;
+            case 19:                            /* switch 1 */
+                if (temp_s0->unk6) {
+                    temp_s2->unk6 = gCurrentActorPointer->x_rotation;
+                    temp_s2->unk8 = ((s32) (temp_s0->unk4 << 0xC) / 360);
+                    temp_s2->unk25 = temp_s0->unk6;
+                    temp_s2->unk26 = temp_s0->unk6;
+                } else {
+                    gCurrentActorPointer->x_rotation = (temp_s0->unk4 << 0xC) / 360;
+                }
+                break;
+            case 20:                            /* switch 1 */
+                if (temp_s0->unk6) {
+                    temp_s2->unkA = gCurrentActorPointer->z_rotation;
+                    temp_s2->unkC = (temp_s0->unk4 << 0xC) / 360;
+                    temp_s2->unk27 = temp_s0->unk6;
+                    temp_s2->unk28 = temp_s0->unk6;
+                } else {
+                    gCurrentActorPointer->z_rotation = (temp_s0->unk4 << 0xC) / 360;
+                }
+                break;
+            case 21:                            /* switch 1 */
+                gCurrentActorPointer->y_acceleration = temp_s0->unk4;
+                gCurrentActorPointer->y_velocity = 0.0f;
+                gCurrentActorPointer->control_state = 0x1D;
+                break;
+            case 16:                            /* switch 1 */
+                if (temp_s0->unk6) {
+                    temp_s2->unk14 = gCurrentActorPointer->animation_state->scale[1];
+                    D_global_asm_807FDC90->unk30 = temp_s0->unk4 * 0.01;
+                    temp_s2->unk29 = temp_s0->unk6;
+                    temp_s2->unk2A = temp_s0->unk6;
+                } else {
+                    func_global_asm_807248B0(gCurrentActorPointer, temp_s0->unk4 * 0.01);
+                }
+                break;
+            case 9:                             /* switch 1 */
+                D_global_asm_807FDC90->unk4 = getSpawnerTiedActor(temp_s0->unk4, 0U);
+                break;
+            case 11:                            /* switch 1 */
+                temp_s2->unk1C = temp_s0->unk4;
+                break;
+            case 12:                            /* switch 1 */
+                temp_s2->unkE = temp_s0->unk4;
+                temp_s2->unk10 = temp_s0->unk6;
+                temp_s2->unk1E = temp_s2->unk1C;
+                gCurrentActorPointer->control_state = 0xE;
+                gCurrentActorPointer->control_state_progress = 0;
+                break;
+            case 14:                            /* switch 1 */
+                temp_s2->unkE = temp_s0->unk4;
+                temp_s2->unk10 = temp_s0->unk6;
+                temp_s2->unk1E = temp_s2->unk1C;
+                gCurrentActorPointer->control_state = 0xF;
+                gCurrentActorPointer->control_state_progress = 0;
+                break;
+            case 10:                            /* switch 1 */
+                temp_s2->unk18 = (temp_s0->unk4 << 0xC) / 360;
+                temp_s2->unk1A = temp_s0->unk6;
+                break;
+            case 15:                            /* switch 1 */
+                gCurrentActorPointer->unk16A = D_global_asm_807478F4[temp_s0->unk4][0];
+                gCurrentActorPointer->unk16B = D_global_asm_807478F4[temp_s0->unk4][1];
+                gCurrentActorPointer->unk16C = D_global_asm_807478F4[temp_s0->unk4][2];
+                break;
+            case 17:                            /* switch 1 */
+                gCurrentActorPointer->object_properties_bitfield &= ~0x8000;
+                gCurrentActorPointer->control_state = 0x37;
+                gCurrentActorPointer->control_state_progress = 0;
+                break;
+            case 18:                            /* switch 1 */
+                gCurrentActorPointer->object_properties_bitfield &= ~0x800000;
+                break;
+            case 26:                            /* switch 1 */
+                D_global_asm_807FDC90->unk4 = getSpawnerTiedActor(temp_s0->unk4, 0U);
+                gCurrentActorPointer->unk15F = temp_s0->unk6;
+                gCurrentActorPointer->control_state = 0xD;
+                gCurrentActorPointer->control_state_progress = 0;
+                break;
+            case 22:                            /* switch 1 */
+                gCurrentActorPointer->control_state = 2;
+                gCurrentActorPointer->control_state_progress = 0;
+                break;
+            }
+        }
+    }
+    if (temp_s2->unk28) {
+        var_f16 = temp_s2->unk28;
+        var_f6 = temp_s2->unk27;
+        temp_s2->unk28--;
+        gCurrentActorPointer->z_rotation = func_global_asm_806CC284(temp_s2->unkC, temp_s2->unkA, var_f16 / var_f6);
+    }
+    if (temp_s2->unk26) {
+        var_f16 = temp_s2->unk26;
+        var_f6 = temp_s2->unk25;
+        temp_s2->unk26--;
+        gCurrentActorPointer->x_rotation = func_global_asm_806CC284(temp_s2->unk8, temp_s2->unk6, var_f16 / var_f6);
+    }
+    if (temp_s2->unk24) {
+        var_f16 = temp_s2->unk24;
+        var_f6 = temp_s2->unk23;
+        temp_s2->unk24--;
+        gCurrentActorPointer->y_rotation = func_global_asm_806CC284(temp_s2->unk4, temp_s2->unk2, var_f16 / var_f6);
+        gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
+    }
+    if (temp_s2->unk2A) {
+        var_f16 = temp_s2->unk2A;
+        var_f6 = temp_s2->unk29;
+        temp_s2->unk2A--;
+        func_global_asm_807248B0(gCurrentActorPointer, D_global_asm_807FDC90->unk30 + ((temp_s2->unk14 - D_global_asm_807FDC90->unk30) * (var_f16 / var_f6)));
+    }
+    if (temp_s2->unk30 != 0xFF) {
+        for (var_s1 = 0; var_s1 < temp_s2->unk31 && temp_s2->unk30 != 0xFF; var_s1++) {
+            sp74 = ((((rand() >> 0xF) % 32767) % 51) + 0x4B) * 0.01;
+            if (temp_s2->unk30 == 0xFE) {
+                getBonePosition(gCurrentActorPointer, 4, &sp70, &sp6C, &sp68);
+            } else if (func_global_asm_80723C98(temp_s2->unk30)) {
+                func_global_asm_80723484(temp_s2->unk30, NULL); // a1 unused
+                func_global_asm_807238D4(temp_s2->unk30, &sp70, &sp6C, &sp68);
+                sp6C += 10.0f;
+            } else {
+                temp_s2->unk30 = 0xFFU;
+            }
+            if ((temp_s2->unk30 == 0xFE) || ((temp_s2->unk30 != 0xFF) && (func_global_asm_80723C98(temp_s2->unk30) != 0))) {
+                func_global_asm_807149A8(0x7D0);
+                func_global_asm_807149B8(1U);
+                func_global_asm_80714998(2U);
+                changeActorColor(
+                    D_global_asm_80747B00[temp_s2->unk32].unk0,
+                    D_global_asm_80747B00[temp_s2->unk32].unk1,
+                    D_global_asm_80747B00[temp_s2->unk32].unk2,
+                    0xFF
+                );
+                func_global_asm_8071498C(func_global_asm_80717D4C);
+                func_global_asm_80714950(-0xA - ((rand() >> 0xF) % 30));
+                drawSpriteAtPosition(D_global_asm_80746B80[temp_s2->unk33], (f32) ((f64) (f32) temp_s2->unk22 * 0.01 * (f64) sp74), sp70, sp6C, sp68);
+            }
+        }
+    }
+    switch (gCurrentActorPointer->control_state) {                      /* switch 2; irregular */
+        case 0xD:                                       /* switch 2 */
+            if (gCurrentActorPointer->unk15F) {
+                getBonePosition(D_global_asm_807FDC90->unk4, gCurrentActorPointer->unk15F, gCurrentActorPointer->position.f, &gCurrentActorPointer->position.f[1], &gCurrentActorPointer->position.f[2]);
+            } else {
+                gCurrentActorPointer->x_position = D_global_asm_807FDC94->x_position;
+                gCurrentActorPointer->y_position = D_global_asm_807FDC94->y_position;
+                gCurrentActorPointer->z_position = D_global_asm_807FDC94->z_position;
+            }
+            gCurrentActorPointer->y_rotation = D_global_asm_807FDC90->unk4->y_rotation;
+            break;
+        case 0xC:                                       /* switch 2 */
+            func_global_asm_80723484(temp_s2->unk2F, NULL); // a1 unused
+            func_global_asm_807238D4(temp_s2->unk2F, gCurrentActorPointer->position.f, &gCurrentActorPointer->position.f[1], &gCurrentActorPointer->position.f[2]);
+            func_global_asm_8072E320(8.0f);
+            break;
+        case 0xE:                                       /* switch 2 */
+        case 0xF:                                       /* switch 2 */
+            if (temp_s2->unk1E) {
+                temp_a3 = &D_global_asm_807FDCA0->unk14[temp_s2->unkE];
+                temp_v1 = &D_global_asm_807FDCA0->unk14[temp_s2->unk10];
+                var_f10 = temp_s2->unk1E;
+                var_f18_3 = temp_s2->unk1C;
+                temp_f0_2 = var_f10 / var_f18_3;
+                temp_s2->unk1E--;
+                gCurrentActorPointer->x_position = temp_v1->unk0 + ((temp_a3->unk0 - temp_v1->unk0) * temp_f0_2);
+                gCurrentActorPointer->z_position = temp_v1->unk4 + ((temp_a3->unk4 - temp_v1->unk4) * temp_f0_2);
+                if (gCurrentActorPointer->control_state == 0xF) {
+                    gCurrentActorPointer->y_position = temp_v1->unk2 + ((temp_a3->unk2 - temp_v1->unk2) * temp_f0_2);
+                } else {
+                    func_global_asm_8072AB74(0U, temp_v1->unk0, temp_v1->unk4, 0x212U, 0.0f);
+                }
+            } else {
+                gCurrentActorPointer->control_state = 0;
+                gCurrentActorPointer->control_state_progress = 0;
+                func_global_asm_8072B324(gCurrentActorPointer, 0);
+            }
+            break;
+        case 0x2:                                       /* switch 2 */
+            func_global_asm_8072AB74(2U, D_global_asm_807FDC90->unkA, D_global_asm_807FDC90->unkE, 0x210U, 0.0f);
+            if (func_global_asm_8072D13C(2U, 0)) {
+                gCurrentActorPointer->control_state = 0;
+                gCurrentActorPointer->control_state_progress = 0;
+                func_global_asm_8072B324(gCurrentActorPointer, 0);
+            }
+            break;
+        case 0x0:                                       /* switch 2 */
+            func_global_asm_8072AB74(0U, D_global_asm_807FDC90->unkA, D_global_asm_807FDC90->unkE, 0x210U, 0.0f);
+            break;
+        case 0x1D:                                      /* switch 2 */
+            func_global_asm_80729E6C();
+            func_global_asm_806653C0(gCurrentActorPointer, 0.0f, gCurrentActorPointer->y_velocity);
+            break;
+        case 0x37:                                      /* switch 2 */
+            if (gCurrentActorPointer->control_state_progress) {
+                gCurrentActorPointer->control_state = 0x40;
+            } else {
+                func_global_asm_8072DC7C(0xAU);
+            }
+            break;
+    }
+    func_global_asm_8072A450();
+    if ((D_global_asm_807FDC98->properties_bitfield & 0x1000) && (func_global_asm_8072881C(0, &D_global_asm_807FDC90->unk28)) && (((temp_s2->unk0 == 1)) || (temp_s2->unk0 == 9) || (temp_s2->unk0 == 0x68))) {
+        func_global_asm_8072881C(0x81, &D_global_asm_807FDC90->unk28);
+    }
+}
+#endif
 
 void func_global_asm_806C10A0(u8 textIndex, u16 fileIndex, s16 animationIndex) {
     f32 sp34;

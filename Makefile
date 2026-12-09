@@ -50,6 +50,10 @@ NONMATCHINGS      := nonmatchings
 NONMATCHING_DIR   := $(ASM_ROOT)/$(NONMATCHINGS)
 BUILD_ROOT        := build
 BUILD_DIR         := $(BUILD_ROOT)/$(VERSION)
+# NON_MATCHING=1 builds the C in #ifndef NONMATCHING/#else blocks instead of the
+# original asm. The ROM no longer matches, so verify is skipped. Switching the
+# flag rebuilds every C file (see NM_FLAG below).
+NON_MATCHING      ?= 0
 C_SRCS            := $(shell find $(SRC_ROOT) -type f -iname '*.c' 2> /dev/null)
 BOOT_C_SRCS       := $(wildcard $(SRC_ROOT)/done/*.c)
 ALL_ASM_SRCS      := $(filter-out $(ASM_ROOT)/$(NONMATCHINGS), $(shell find $(ASM_ROOT) -name $(NONMATCHINGS) -prune -o -iname '*.s' 2> /dev/null))
@@ -140,18 +144,34 @@ endef
 CFLAGS         := -c -Wab,-r4300_mul -non_shared -G 0 -Xcpluscomm -signed $(OPT_FLAGS) $(MIPSBIT) -D_FINALROM -DF3DEX_GBI_2 -DTARGET_N64 -DVERSION='$(C_VERSION)'
 CFLAGS         += -woff 649,654,838,807
 CPPFLAGS       := -D_FINALROM -DN_MICRO -DF3DEX_GBI_2x
+ifeq ($(NON_MATCHING),1)
+CPPFLAGS       += -DNONMATCHING $(NM_OFF:%=-DNMOFF_%) $(if $(NMPAD),-DNMPAD) $(if $(NMPAD_DATA),-DNMPAD_DATA) $(if $(NMPAD_BSS),-DNMPAD_BSS)
+endif
 INCLUDE_CFLAGS := -I . -I include -I include/2.0L -I include/2.0L/PR -I include/libc
 OPT_FLAGS      := -O2 
 MIPSBIT        := -mips2
 ASFLAGS        := -EB -march=vr4300 -mabi=32 -mgp32 -mfp32 -I include
+ifeq ($(NON_MATCHING),1)
+# Lets include/prelude.s turn off the game's code-checksum (anti-tamper) checks,
+# which fail as soon as any code moves.
+ASFLAGS        += --defsym NONMATCHING=1
+endif
 GCC_ASFLAGS    := -c -x assembler-with-cpp -mabi=32 -ffreestanding -mtune=vr4300 -march=vr4300 -mabi=32 -mgp32 -mfp32 -mfix4300 -G 0 -O -mno-shared -fno-PIC -mno-abicalls
-LDFLAGS        := -T $(LD_SCRIPT) -Map $(ELF:.elf=.map) --no-check-sections --accept-unknown-input-arch -T undefined_syms_auto.$(VERSION).txt -T undefined_funcs_auto.$(VERSION).txt -T undefined_syms.txt
+LDFLAGS        := -T $(LD_SCRIPT) -Map $(ELF:.elf=.map) --no-check-sections --accept-unknown-input-arch -T undefined_syms_auto.$(VERSION).txt -T undefined_funcs_auto.$(VERSION).txt -T undefined_syms.txt -T undefined_syms_ptr.txt -T undefined_syms_rel.txt
 BINOFLAGS      := -I binary -O elf32-tradbigmips
 
 ### Rules ###
 
 # Default target, all
-all: verify progress
+ifeq ($(NON_MATCHING),1)
+all: $(FINAL_Z64) port-progress
+else
+all: verify progress $(FINAL_Z64)
+endif
+
+# Port progress: counts non-matching C as done (tools/port_progress.py)
+port-progress: $(if $(filter 1,$(NON_MATCHING)),$(FINAL_Z64))
+	@$(PYTHON) tools/port_progress.py
 
 # Shows progress for all overlays, dk64_boot, and total
 progress: $(OVERLAY_PROG_CSVS) $(MAIN_PROG_CSV) $(TOTAL_PROG_CSV) 
@@ -198,6 +218,13 @@ $(TOTAL_PROG_SVG): $(TOTAL_PROG_CSV)
 $(TOTAL_PROG_CSV): $(OVERLAY_PROG_CSVS) $(MAIN_PROG_CSV)
 	$(call print0,Calculating total progress)
 	@cat $^ > $@
+
+# Flag file: changes name with NON_MATCHING, so every C object is rebuilt on a switch
+NM_FLAG := $(BUILD_DIR)/nonmatching.$(NON_MATCHING)
+$(NM_FLAG): | $(BUILD_DIR)
+	@$(RM) -f $(BUILD_DIR)/nonmatching.*
+	@touch $@
+$(C_OBJS) $(addprefix $(BUILD_DIR)/,$(NEW_C_SRCS:.c=.c.o)): $(NM_FLAG)
 
 # mkdir
 $(ALL_DIRS) :
@@ -259,6 +286,7 @@ $(BUILD_DIR)/SPLAT_TIMESTAMP: decompressed.$(VERSION).yaml $(SYMBOL_ADDRS) $(DEC
 	$(call print1,Splitting rom:,$<)
 	@$(RM) -rf $(ASM_ROOT)
 	@$(SPLAT) split decompressed.$(VERSION).yaml
+	@$(PYTHON) tools/relocdata.py
 	@touch $@
 	@touch $(LD_SCRIPT)
 
@@ -298,6 +326,19 @@ $(ELF): $(ALL_OBJS) $(LD_SCRIPT)
 $(UNCOMPRESSED_Z64) : $(ELF)
 	$(call print1,Creating z64:,$@)
 	@$(OBJCOPY) $< $@ -O binary $(OCOPYFLAGS)
+
+# .z64 (uncompressed) + .elf -> .z64 (final, playable)
+# Compresses our overlays into the base ROM layout (tools/build_rom.py). The
+# uncompressed z64 above is only for byte comparison: it still boots the
+# original compressed overlays. A matching build must equal the base ROM.
+GZIP_124 := tools/gzip-1.2.4/gzip
+$(GZIP_124):
+	$(call print0,Building gzip 1.2.4)
+	@cd tools/gzip-1.2.4 && ./configure > /dev/null && $(MAKE) gzip > /dev/null
+
+$(FINAL_Z64) : $(UNCOMPRESSED_Z64) $(ELF) $(BASEROM) tools/build_rom.py $(GZIP_124)
+	$(call print1,Packing playable ROM:,$@)
+	@$(PYTHON) tools/build_rom.py $(ELF) $(UNCOMPRESSED_Z64) $(BASEROM) $@ $(if $(filter 1,$(NON_MATCHING)),,--matching)
 
 # .z64 (uncompressed) + .elf -> .z64 (final)
 #$(FINAL_Z64) : $(UNCOMPRESSED_Z64) $(ELF) $(BK_ROM_COMPRESS)

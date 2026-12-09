@@ -518,7 +518,7 @@ void func_global_asm_80614014(Actor *arg0, u16 arg1, f32 arg2, u8 arg3);
 void func_global_asm_80614644(Actor *, AnimationStateUnk0 *, f32);
 f32 func_global_asm_80614A54(Actor *arg0);
 void func_global_asm_80614A64(Actor *arg0);
-// TODO: func_global_asm_80614B34 has no documented signature
+Gfx *func_global_asm_80614B34(Gfx *dl, Actor *arg1);
 // TODO: func_global_asm_80614C38 has no documented signature
 void func_global_asm_80614D00(Actor *arg0, f32 arg1, f32 arg2);
 void func_global_asm_80614D48(Actor *arg0, f32 arg1, f32 arg2);
@@ -1303,7 +1303,7 @@ void func_global_asm_80658C10(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
 void func_global_asm_80658CCC(void);
 u8 func_global_asm_80658DAC(s32 arg0);
 void func_global_asm_80658E58(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
-// TODO: func_global_asm_80658E8C has no documented signature
+s32 func_global_asm_80658E8C(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4);
 
 // global_asm/done/code_5DE10.c
 void func_global_asm_80659110(u8 arg0);

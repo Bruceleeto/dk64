@@ -79,8 +79,8 @@ SoundState *D_global_asm_807563C0 = NULL;
 SoundState *D_global_asm_807563C4 = NULL;
 SoundState *D_global_asm_807563C8 = NULL;
 
-// TODO: Symbol
-N_ALSndPlayer *D_global_asm_807563CC = 0x807FF080;
+extern u8 D_807FF080[];
+N_ALSndPlayer *D_global_asm_807563CC = (N_ALSndPlayer *)D_807FF080;
 
 s16 D_global_asm_807563D0 = 0;
 

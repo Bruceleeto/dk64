@@ -1,5 +1,30 @@
 #include "common.h"
 
+typedef struct HeapArenaMeta {
+    void *  index;
+    void *  start;
+    void *  tail;
+    s32     bin_size;
+    u16     chunk_size;
+    u8      pad12[2];
+} HeapArenaMeta;
+
+typedef struct Struct80610BD8_arg1 {
+    void *unk0;
+    u32 unk4;
+    union {
+        struct {
+            u8 unk8;
+            u8 unk9;
+            u8 unkA;
+            u8 unkB;
+        };
+        s32 unk8_s32;
+        void *unk8_ptr;
+    };
+    void *unkC;
+} Struct80610BD8_arg1;
+
 typedef struct {
     void *unk0; // Used
     u8 unk4; // Used
@@ -20,7 +45,272 @@ extern HeapHeader *D_global_asm_807F0990;
 
 void *func_global_asm_806111F8(s32 arg0, u32 arg1);
 
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80610350)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610350.s")
+#else
+// From Donkey-Kong-64-Recompiled, with its static heap buffer put back to malloc.
+typedef struct HeapStruct {
+    void *prev_obj;
+    u32 size;
+    struct HeapStruct *prev;
+    struct HeapStruct *next;
+} HeapStruct;
+
+// Typed view of the arena table (HeapArenaMeta, defined below, uses void *).
+typedef struct HeapArena {
+    void *index;
+    HeapStruct *start;
+    HeapStruct *tail;
+    s32 bin_size;
+    u16 chunk_size;
+    u8 pad12[2];
+} HeapArena;
+
+#define GET_OBJ_HEADER(a) ((&((HeapStruct *)(a))[-1]))
+extern s32 D_global_asm_807F0A28;
+extern u16 D_global_asm_807F0A30[];
+extern u16 D_global_asm_807F0A40[];
+extern u32 D_global_asm_807F0A50;
+extern HeapArenaMeta D_global_asm_807F0988[];
+#define gHeapArenas ((HeapArena *)D_global_asm_807F0988)
+// Object pointer slots; this file declares the array as plain s32.
+#define gHeapObjectSlots ((s32 ***)D_global_asm_807F5A70)
+void func_global_asm_806109EC(void);
+void func_global_asm_80610A88(s32 *src, s32 *dest, u32 count);
+s32 func_global_asm_80610BD8(void *arg0, Struct80610BD8_arg1 *arg1, s32 arg2, HeapArenaMeta *arena);
+s32 func_global_asm_80610C74(void *arg0, void *arg1, u32 arg2, u16 arg3);
+
+extern u16 *D_global_asm_80744470[];
+extern u32 D_global_asm_80744474;
+extern u8 D_global_asm_8074450C;
+extern s32 D_global_asm_8076A060;
+extern void *D_global_asm_807F05A4;
+extern s32 D_global_asm_807F0974;
+extern s32 D_global_asm_807F0978;
+extern s32 D_global_asm_807F097C;
+extern s32 D_global_asm_807F0980;
+extern s32 D_global_asm_807F0984;
+extern s32 D_global_asm_807F5A60;
+
+void func_global_asm_80610350(u8 arg0, u8 arg1, s32 arg2) {
+    s32 spFC;
+    s32 spF4[2];
+    s32 spF0;
+    s32 spEC;
+    void *spE8;
+    void *spE4;
+    s32 spE0;
+    s32 pad1[5];
+    void *addr[5];
+    OverlayInfoStruct *overlay;
+    HeapStruct *hdr;
+    s32 padAC[1];
+    s32 size[5];
+    s32 var_v0_2;
+    s32 *current_object;
+    HeapStruct *sp8C;
+    HeapStruct *sp88;
+    s32 sp84;
+    void *sp80;
+    s32 temp_lo;
+    s32 var_t1;
+    s32 var_t2;
+    HeapStruct *last_header; // sp70
+    s32 fb_end;
+    s32 var_v1;
+    s32 i;
+    s32 temp_s2;
+    s32 var_s3;
+    u32 *var_v0;
+    u32 var_a1_2;
+    u32 temp_v1_6;
+
+    temp_lo = D_global_asm_8074450C * 0x25800 * D_global_asm_8074450C;
+    D_global_asm_807F0A28 = 0;
+    D_global_asm_807F0A50 = 0;
+    D_global_asm_807F0A30[0] = 0;
+    D_global_asm_807F0A40[0] = 0;
+    D_global_asm_807F5A60 = 0;
+    D_global_asm_807F5A58 = 0;
+    D_global_asm_807F5A5C = 2;
+    spF0 = 0;
+    spEC = 0;
+    spE8 = 0;
+    spE4 = 0;
+    spE0 = 0;
+    var_t1 = -1;
+    switch (arg1) { /* switch 1 */
+        default:
+            var_t2 = temp_lo;
+            break;
+        case 0: /* switch 1 */
+            var_t2 = 0;
+            break;
+        case 9: /* switch 1 */
+            var_t1 = 8;
+            var_t2 = 0;
+            break;
+        case 10: /* switch 1 */
+            var_t1 = 9;
+            var_t2 = 0;
+            break;
+        case 7: /* switch 1 */
+            var_t1 = 7;
+            var_t2 = temp_lo;
+            break;
+        case 6: /* switch 1 */
+            var_t1 = 6;
+            var_t2 = temp_lo;
+            break;
+        case 5: /* switch 1 */
+            var_t1 = 5;
+            var_t2 = temp_lo;
+            break;
+        case 8: /* switch 1 */
+            var_t1 = 4;
+            var_t2 = temp_lo;
+            break;
+        case 4: /* switch 1 */
+            var_t1 = 3;
+            var_t2 = temp_lo;
+            break;
+        case 3: /* switch 1 */
+            var_t1 = 2;
+            var_t2 = temp_lo;
+            break;
+        case 2: /* switch 1 */
+            var_t1 = 0xA;
+            var_t2 = temp_lo;
+            break;
+    }
+    if (var_t1 != -1) {
+        overlay = &gOverlayTable[var_t1];
+        spE4 = overlay->rdram_code_end;
+        spE8 = overlay->rdram_start;
+        spEC = overlay->rom_code_start;
+        spE0 = (s32) overlay->rdram_data_end - (s32) overlay->rdram_code_end;
+        spF0 = (s32)spE4 - (s32)spE8;
+    }
+
+    fb_end = (spF0 + spE0 + 0x8002403F);
+    D_global_asm_80744470[0] = (u16*)(fb_end & ~0x3F); // 8002403F start of framebuffers, aligned to 64
+    fb_end = temp_lo + (fb_end & ~0x3F);
+    D_global_asm_80744474 = fb_end;
+    var_v1 = 0x805FAE00 - var_t2;   // 0x805FAE00 is end of depth buffer
+    D_global_asm_8076A060 = var_v1; // depth buffer pointer
+    for (i = 4; i >= 0; i--) {
+        switch (i) { /* switch 2 */
+            case 0:  /* switch 2 */
+                temp_lo = fb_end + temp_lo;
+                spFC = var_v1 - (temp_lo);
+                break;
+            case 1: /* switch 2 */
+                spFC = 0x3810;
+                break;
+            case 2: /* switch 2 */
+                spFC = 0xC010;
+                break;
+            case 3: /* switch 2 */
+                spFC = 0x2810;
+                break;
+            case 4: /* switch 2 */
+                spFC = 0x61620;
+                break;
+        }
+        var_v1 -= spFC;
+        addr[i] = (void*)var_v1;
+        size[i] = spFC;
+    }
+    if (arg0 != 0 && (D_global_asm_807F5A68 != 0)) {
+        func_global_asm_806109EC();
+        for (i = 1; i < D_global_asm_807F5A68; i++) {
+            current_object = *gHeapObjectSlots[i - 1];
+            hdr = GET_OBJ_HEADER(current_object);
+            temp_s2 = hdr->size + (s32) current_object;
+            current_object = *gHeapObjectSlots[i];
+            *gHeapObjectSlots[i] = (s32 *) (temp_s2 + sizeof(HeapStruct));
+            hdr = GET_OBJ_HEADER(current_object);
+            var_s3 = hdr->size + sizeof(HeapStruct);
+            func_global_asm_80610A88(hdr, (s32*)temp_s2, var_s3);
+            func_global_asm_80610B84(hdr, (s32*)temp_s2, var_s3);
+        }
+        last_header = GET_OBJ_HEADER(*gHeapObjectSlots[0]);
+        temp_s2 = (s32)addr[0];
+        var_s3 = 0;
+        for (i = 0; i < D_global_asm_807F5A68; i++) {
+            current_object = *gHeapObjectSlots[i];
+            hdr = GET_OBJ_HEADER(current_object);
+            var_s3 += hdr->size + sizeof(HeapStruct);
+            *gHeapObjectSlots[i] = (s32 *) (((s32) current_object + temp_s2) - (s32) last_header);
+        }
+        func_global_asm_80610A88(last_header, (s32*)temp_s2, var_s3);
+        func_global_asm_80610B84(last_header, (s32*)temp_s2, var_s3);
+        hdr = GET_OBJ_HEADER(*gHeapObjectSlots[0]);
+        sp84 = hdr->size;
+        sp80 = hdr->prev_obj;
+        sp8C = hdr->next;
+        sp88 = hdr->prev;
+    } else {
+        D_global_asm_807F5A68 = 0;
+        gHeapObjectSlots[0] = NULL;
+    }
+    // The original leaves a3 unset; 80610BD8 overwrites its arena argument anyway.
+    func_global_asm_80610BD8(0, addr[0], size[0], NULL);
+    D_global_asm_807F0974 = func_global_asm_80610C74(&D_global_asm_807F0974, addr[1], size[1], 0x10);
+    D_global_asm_807F0978 = func_global_asm_80610C74(&D_global_asm_807F0978, addr[2], size[2], 0x20);
+    D_global_asm_807F097C = func_global_asm_80610C74(&D_global_asm_807F097C, addr[3], size[3], 0x30);
+    D_global_asm_807F0980 = func_global_asm_80610C74(&D_global_asm_807F0980, addr[4], size[4], 0x1000);
+    last_header = NULL;
+    if (D_global_asm_807F5A68 != 0) {
+        for (i = 0; i < D_global_asm_807F5A68; i++) {
+            hdr = GET_OBJ_HEADER(*gHeapObjectSlots[i]);
+            hdr->prev_obj = last_header;
+            last_header = hdr;
+        }
+        gHeapArenas[0].start->prev_obj = sp80;
+        gHeapArenas[0].start->size = sp84;
+        gHeapArenas[0].start->next = sp8C;
+        gHeapArenas[0].start->prev_obj = 0;
+        gHeapArenas[0].start->prev = sp88;
+        gHeapArenas[0].tail = (HeapStruct *) ((s32) last_header + last_header->size + sizeof(HeapStruct));
+        gHeapArenas[0].tail->prev_obj = last_header;
+
+        // Problems here, cba to fix IDO optimizations for memory offset calcs
+        var_v0_2 = gHeapArenas[0].bin_size;
+        var_v0_2 -= 0x20;
+        var_v0_2 = ((var_v0_2) - (s32) gHeapArenas[0].tail) + (s32) gHeapArenas[0].start;
+        gHeapArenas[0].tail->size = var_v0_2;
+        gHeapArenas[0].tail->prev = 0;
+        gHeapArenas[0].tail->next = 0;
+        hdr = GET_OBJ_HEADER(gHeapArenas[0].bin_size + (s32) gHeapArenas[0].start);
+        hdr->prev_obj = gHeapArenas[0].tail;
+    }
+    D_global_asm_807F5A64 = malloc(0x10);
+    func_global_asm_8061159C(D_global_asm_807F5A64);
+    if (arg2 == 0) {
+        D_global_asm_807F0984 = 0x28000;
+    } else {
+        D_global_asm_807F0984 = arg2;
+    }
+    D_global_asm_807F05A4 = malloc(D_global_asm_807F0984 + 0x80);
+    func_global_asm_8061159C(D_global_asm_807F05A4);
+    if (spF0 != 0) {
+        if (spE4 != 0) {
+            bzero(spE4, spE0);
+        }
+        func_global_asm_8060B140(spEC, spE8, &spF0, 1, 1, 1, 0);
+        osWritebackDCache(spE8, spF0);
+        osInvalICache(spE8, spF0);
+    }
+    for (var_a1_2 = 0; var_a1_2 < 2; var_a1_2++) {
+        var_v0 = (u32*)D_global_asm_80744470[var_a1_2];
+        temp_v1_6 = (((s32) (D_global_asm_8074450C * 0x12C00 * D_global_asm_8074450C) / 2) * 4) + (s32) var_v0;
+        for (; (u32) var_v0 < temp_v1_6; var_v0++) {
+            *var_v0 = 0x00010001;
+        }
+    }
+}
+#endif
 
 void func_global_asm_806109EC(void) {
     s32 i = 1;
@@ -90,30 +380,7 @@ void func_global_asm_80610B84(s32 arg0, s32 arg1, u32 arg2) {
     }
 }
 
-typedef struct HeapArenaMeta {
-    void *  index;
-    void *  start;
-    void *  tail;
-    s32     bin_size;
-    u16     chunk_size;
-    u8      pad12[2];
-} HeapArenaMeta;
 
-typedef struct Struct80610BD8_arg1 {
-    void *unk0;
-    u32 unk4;
-    union {
-        struct {
-            u8 unk8;
-            u8 unk9;
-            u8 unkA;
-            u8 unkB;
-        };
-        s32 unk8_s32;
-        void *unk8_ptr;
-    };
-    void *unkC;
-} Struct80610BD8_arg1;
 
 extern HeapArenaMeta D_global_asm_807F0988[];
 extern s32 D_global_asm_807F0A28;

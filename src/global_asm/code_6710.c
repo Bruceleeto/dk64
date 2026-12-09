@@ -181,7 +181,107 @@ void func_global_asm_80601D24(s32 arg0) {
     n_alClose(&D_global_asm_8076D708);
 }
 
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80601EE4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80601EE4.s")
+#else
+// Audio frame: build the audio command list and send it to the scheduler.
+// From Donkey-Kong-64-Recompiled patches_main.c, which reads the AI length with
+// osAiGetLength(); the original reads AI_LEN_REG directly, as here.
+typedef struct {
+    s16 *data;      // 0x00
+    s16 frameSamples; // 0x04
+    u8 pad6[2];
+    s32 unk8;       // 0x08 scheduler task: next
+    u8 padC[4];
+    s32 unk10;      // 0x10 flags
+    u8 pad14[4];
+    s32 unk18;      // 0x18 list.t.type
+    s32 unk1C;      // 0x1C list.t.flags
+    void *unk20;    // 0x20 ucode_boot
+    s32 unk24;      // 0x24 ucode_boot_size
+    void *unk28;    // 0x28 ucode
+    u8 pad2C[4];
+    void *unk30;    // 0x30 ucode_data
+    s32 unk34;      // 0x34 ucode_data_size
+    u8 pad38[0x10];
+    Acmd *unk48;    // 0x48 data_ptr
+    s32 unk4C;      // 0x4C data_size
+    s32 unk50;      // 0x50 yield_data_ptr
+    s32 unk54;      // 0x54 yield_data_size
+    void *unk58;
+    void *unk5C;    // msgQ
+    void *unk60;    // msg
+    u8 pad64[4];
+    s16 unk68;
+} AudioFrameTask;
+
+extern u32 D_A4500004; // AI_LEN_REG
+extern u32 D_global_asm_807452C8;
+extern s32 D_global_asm_80770558;
+extern u8 D_805FB000[];
+extern u8 D_805FB0D0[];
+extern u8 D_global_asm_80741310[];
+extern u8 D_global_asm_80760590[];
+void func_global_asm_80602314(void);
+
+s32 func_global_asm_80601EE4(void *arg0v, void *lastInfov) {
+    AudioFrameTask *arg0 = arg0v;
+    AudioFrameTask *lastInfo = lastInfov;
+    s16 *audioPtr;
+    s32 samplesLeft;
+    s32 cmdLen;
+    Acmd *cmdList;
+    Acmd *cmdEnd;
+    s32 pending;
+
+    audioPtr = (s16 *) osVirtualToPhysical(arg0->data);
+    func_global_asm_80602314();
+    samplesLeft = D_A4500004 >> 2;
+    if (lastInfo != NULL) {
+        osAiSetNextBuffer(lastInfo->data, lastInfo->frameSamples << 2);
+    }
+    pending = D_global_asm_80770558;
+    if (samplesLeft < 0x5C && pending == 0) {
+        arg0->frameSamples = D_global_asm_8077019C;
+        D_global_asm_80770558 = 2;
+    } else if (samplesLeft >= 0x115 && pending == 0) {
+        arg0->frameSamples = D_global_asm_80770194;
+        D_global_asm_80770558 = 2;
+    } else {
+        arg0->frameSamples = 0x2E0;
+        if (pending != 0) {
+            D_global_asm_80770558 = pending - 1;
+        }
+    }
+
+    cmdList = ((Acmd **) &D_global_asm_8076D4D0)[D_global_asm_807452C8];
+    cmdEnd = n_alAudioFrame(cmdList, &cmdLen, audioPtr, arg0->frameSamples);
+    if (cmdLen == 0) {
+        return 0;
+    }
+
+    arg0->unk8 = 0;
+    arg0->unk5C = &D_global_asm_8076D6D0;
+    arg0->unk60 = &arg0->unk68;
+    arg0->unk10 = 1;
+    arg0->unk58 = &D_global_asm_8076D4C0;
+    arg0->unk48 = ((Acmd **) &D_global_asm_8076D4D0)[D_global_asm_807452C8];
+    arg0->unk4C = (cmdEnd - ((Acmd **) &D_global_asm_8076D4D0)[D_global_asm_807452C8]) * sizeof(Acmd);
+    arg0->unk18 = M_AUDTASK;
+    arg0->unk20 = D_805FB000;
+    arg0->unk24 = D_805FB0D0 - D_805FB000;
+    arg0->unk1C = 0;
+    arg0->unk28 = D_global_asm_80741310;
+    arg0->unk30 = D_global_asm_80760590;
+    arg0->unk34 = SP_UCODE_DATA_SIZE;
+    arg0->unk50 = 0;
+    arg0->unk54 = 0x400;
+    osWritebackDCacheAll();
+    osSendMesg((OSMesgQueue *) func_global_asm_8060EE58((s32) &D_global_asm_80767A40), &arg0->unk8, OS_MESG_NOBLOCK);
+    D_global_asm_807452C8 ^= 1;
+    return 1;
+}
+#endif
 
 extern s32 D_global_asm_807454E8;
 

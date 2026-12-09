@@ -400,7 +400,146 @@ Gfx* func_global_asm_80630B70(Gfx* dl, Struct80630B70* arg1, f32 arg2, f32 arg3,
 
 
 // Displaylist stuff
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80630DCC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_35000/func_global_asm_80630DCC.s")
+#else
+// From Donkey-Kong-64-Recompiled, minus its draw-distance filter.
+Gfx* func_global_asm_80630DCC(s32 arg0, Actor* arg1, Gfx* dl, u8 arg3) {
+    f32 temp_f0_2;
+    f32 temp_f0_3;
+    f32 temp_f12_2;
+    f32 temp_f2_3;
+    f32 var_f16;
+    u8 spCB;
+    u8 spCA;
+    u8 spC9;
+    f32 var_f4;
+    f32 var_f8;
+    f32 var_f18;
+    f32 spB8;
+    f32 sp88;
+    f32 sp84;
+    f32 sp80;
+    f64 temp_f2_4;
+    f64 var_f0;
+    f64 var_f0_3;
+    f32 var_f0_2;
+    f32 sp64;
+    s32 var_v1;
+    s32 dst;
+
+    spB8 = 1.0f;
+    if ((arg1->object_properties_bitfield & 4) == 0) {
+        var_v1 = FALSE;
+        if ((cc_number_of_players >= 2) && (arg1->interactable & 1) && (arg1->PaaD->unk1A4 != cc_player_index)) {
+            var_v1 = TRUE;
+        }
+        if (!var_v1) {
+            return dl;
+        }
+    }
+    switch (arg1->unk58) {
+        case ACTOR_CASTLE_BRIDGE:
+        case ACTOR_LARGE_BRIDGE:
+        case ACTOR_UNKNOWN_174:
+            break;
+        default:
+            if ((arg1->object_properties_bitfield & 0x400) == 0) {
+                sp64 = sqrtf(
+                    SQ(character_change_array[cc_player_index].unk21C - arg1->x_position) +
+                    SQ(character_change_array[cc_player_index].unk220 - arg1->y_position) +
+                    SQ(character_change_array[cc_player_index].unk224 - arg1->z_position)
+                );
+                if (func_global_asm_8065D0FC(arg1->draw_distance) < sp64) {
+                    return dl;
+                }
+                if (func_global_asm_80658E8C(arg1->x_position, arg1->y_position, arg1->z_position, arg1->unk130, arg1->unk131)) {
+                    return dl;
+                }
+            }
+            break;
+    }
+    arg1->object_properties_bitfield |= 0x100;
+    if ((arg1->object_properties_bitfield & 0x200) == 0) {
+        func_global_asm_80614A64(arg1);
+    }
+    gDPPipeSync(dl++);
+    gSPSetGeometryMode(dl++, G_ZBUFFER | G_SHADING_SMOOTH);
+    gSPClearGeometryMode(dl++, G_CULL_BOTH | G_FOG);
+    if (arg1->unk58 == ACTOR_INSTRUMENT_LOGO) {
+        gSPClearGeometryMode(dl++, G_ZBUFFER);
+    }
+    gSPSegment(dl++, 0x0F, osVirtualToPhysical(((void **)&arg1->unk148)[D_global_asm_807444FC]));
+    if (arg1->object_properties_bitfield & 0x1000) {
+        dl = func_global_asm_80722294(dl, arg1, cc_player_index);
+        gSPSetGeometryMode(dl++, G_LIGHTING);
+        gDPSetPrimColor(dl++, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
+    } else {
+        gSPClearGeometryMode(dl++, G_LIGHTING);
+        if (arg1->object_properties_bitfield & 0x800000) {
+            spCB = arg1->unk16A;
+            spCA = arg1->unk16B;
+            spC9 = arg1->unk16C;
+        } else {
+            if (arg1->unkCD) {
+                getBonePosition(arg1, arg1->unkCD, &sp88, &sp84, &sp80);
+            } else {
+                sp88 = arg1->position.f[0];
+                sp84 = arg1->position.f[1];
+                sp80 = arg1->position.f[2];
+            }
+            func_global_asm_8065C334(sp88, sp84, sp80, arg1->unkCE, &spCB, &spCA, &spC9, arg1->unk12C);
+            if ((arg1->unk64 & 1) == 0) {
+                var_f8 = arg1->unk16D;
+                temp_f0_2 = var_f8 / 15.0f;
+                spCB *= temp_f0_2;
+                spCA *= temp_f0_2;
+                spC9 *= temp_f0_2;
+            }
+        }
+        gDPSetPrimColor(dl++, 0, 0xFF, spCB, spCA, spC9, 0xFF);
+    }
+    if (arg1->object_properties_bitfield & 0x8000) {
+        func_global_asm_8065CE4C(arg1->position.f[0], arg1->position.f[1], arg1->position.f[2], arg1->draw_distance, -1, &arg1->shadow_opacity);
+    }
+    if ((arg1->interactable != 0x80) && (arg1->interactable != 0x40) && (arg1->interactable != 8)) {
+        if ((arg1->position.f[1] - 5.0f) < character_change_array[cc_player_index].unk220) {
+            if ((character_change_array[cc_player_index].unk220 < (arg1->position.f[1] + (2.0 * arg1->unk15E)))) {
+                goto block_47;
+            } else {
+                goto block_46;
+            }
+        }
+block_46:
+        if (arg1->unk6A & 0x2000) {
+block_47:
+            temp_f2_3 = arg1->position.f[2] - character_change_array[cc_player_index].unk224;
+            temp_f12_2 = arg1->position.f[0] - character_change_array[cc_player_index].unk21C;
+            dst = SQ(temp_f2_3) + SQ(temp_f12_2);
+            var_f0_2 = arg1->animation_state->scale[1];
+            if (var_f0_2 < 0.01) {
+                var_f0_2 = 0.01f;
+            }
+            temp_f2_4 = (dst / (var_f0_2 / 0.15)) / 400.0;
+            var_f0_3 = MAX(temp_f2_4 - 0.3, 0.0);
+            if (var_f0_3 < 1.0) {
+                spB8 = MAX(temp_f2_4 - 0.3, 0.0);
+            } else {
+                spB8 = 1.0;
+            }
+        }
+    }
+    temp_f0_3 = arg1->shadow_opacity * spB8;
+    if (temp_f0_3 != 0.0f) {
+        dl = func_global_asm_8065D008(dl, temp_f0_3, 1U);
+        dl = func_global_asm_80614B34(dl, arg1);
+    }
+    gDPPipeSync(dl++);
+    gDPSetTextureLUT(dl++, G_TT_NONE);
+    gDPPipeSync(dl++);
+    return dl;
+}
+#endif
 
 void func_global_asm_8063162C(Actor *arg0, f32 arg1[4][4]) {
     f32 sp4C;

@@ -833,11 +833,12 @@ void func_global_asm_80600590(Maps map) {
     }
 }
 
-// close
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/func_global_asm_80600674.s")
-
 extern u8 D_global_asm_80745290;
-/*
+
+// close
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80600674)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/func_global_asm_80600674.s")
+#else
 void func_global_asm_80600674(void) {
     s32 max_boost = 1;
     s32 min_boost = 20;
@@ -885,7 +886,8 @@ void func_global_asm_80600674(void) {
             D_global_asm_80744478 = newBoost;
         }
         if (object_timer > 10) {
-            while (D_global_asm_8076AF10 + D_global_asm_80744478 > osdata->frame_count);
+            // frame_count is advanced by the VI thread: read it fresh each pass.
+            while (D_global_asm_8076AF10 + D_global_asm_80744478 > *(volatile u32 *)&osdata->frame_count);
         }
         D_global_asm_8076AF10 = osdata->frame_count;
         return;
@@ -894,4 +896,4 @@ void func_global_asm_80600674(void) {
     D_global_asm_80744478 = osdata->frame_count - D_global_asm_8076AF10;
     D_global_asm_8076AF10 = osdata->frame_count;
 }
-*/
+#endif

@@ -1635,7 +1635,55 @@ u8 func_global_asm_80658000(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4) {
     return var_f12 <= arg4;
 }
 
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80658134)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80658134.s")
+#else
+extern Struct807F6D78 D_global_asm_807F6C88[4];
+extern Struct807F6D78 D_global_asm_807F6E68[];
+extern Struct807F6D78 D_global_asm_807F6F58[];
+void func_global_asm_806582F8(Struct807F6D78 *in, Struct807F6D78 *out, s32 count, s32 *outCount, s32 plane);
+
+// Clips quad arg0 against five planes (0-4), ping-ponging between two vertex
+// buffers; returns the vertex count left in D_global_asm_807F6D78, 0 if < 3.
+// Written from the original asm: Donkey-Kong-64-Recompiled's version drops
+// plane 1 and 3 (its widescreen change) and copies between passes.
+s32 func_global_asm_80658134(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+    s32 countA;
+    s32 countB;
+    Struct807F6C14 *quad;
+    s32 i;
+
+    countB = 0;
+    countA = 0;
+    quad = &D_global_asm_807F6C14[arg0];
+    for (i = 0; i < 4; i++) {
+        D_global_asm_807F6C88[i].unk0 = quad->unk0[i];
+        D_global_asm_807F6C88[i].unk4 = quad->unk10[i];
+        D_global_asm_807F6C88[i].unk8 = quad->unk20[i];
+    }
+    func_global_asm_806582F8(D_global_asm_807F6C88, D_global_asm_807F6E68, 4, &countA, 0);
+    if (countA == 0) {
+        return 0;
+    }
+    func_global_asm_806582F8(D_global_asm_807F6E68, D_global_asm_807F6F58, countA, &countB, 1);
+    if (countB == 0) {
+        return 0;
+    }
+    func_global_asm_806582F8(D_global_asm_807F6F58, D_global_asm_807F6E68, countB, &countA, 2);
+    if (countA == 0) {
+        return 0;
+    }
+    func_global_asm_806582F8(D_global_asm_807F6E68, D_global_asm_807F6F58, countA, &countB, 3);
+    if (countB == 0) {
+        return 0;
+    }
+    func_global_asm_806582F8(D_global_asm_807F6F58, D_global_asm_807F6D78, countB, &countA, 4);
+    if (countA < 3) {
+        countA = 0;
+    }
+    return countA;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_806582F8.s")
 

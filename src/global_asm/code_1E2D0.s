@@ -1212,8 +1212,8 @@ glabel func_global_asm_806195D0
     /* 201F450 8061A750 24C60010 */  addiu      $a2, $a2, 0x10
     /* 201F454 8061A754 0818698E */  j          func_global_asm_8061A638
   .Lglobal_asm_8061A758:
-    /* 201F458 8061A758 3C048074 */   lui       $a0, (0x80740000 >> 16)
-    /* 201F45C 8061A75C 8C846E20 */  lw         $a0, 0x6E20($a0)
+    /* 201F458 8061A758 3C048074 */   lui       $a0, %hi(D_global_asm_80746E20)
+    /* 201F45C 8061A75C 8C846E20 */  lw         $a0, %lo(D_global_asm_80746E20)($a0)
     /* 201F460 8061A760 8C850004 */  lw         $a1, 0x4($a0)
     /* 201F464 8061A764 8CA60024 */  lw         $a2, 0x24($a1)
     /* 201F468 8061A768 10C00021 */  beqz       $a2, .Lglobal_asm_8061A7F0
@@ -1253,8 +1253,8 @@ glabel func_global_asm_806195D0
     /* 201F4E8 8061A7E8 24C60010 */  addiu      $a2, $a2, 0x10
     /* 201F4EC 8061A7EC 081869DD */  j          func_global_asm_8061A774
   .Lglobal_asm_8061A7F0:
-    /* 201F4F0 8061A7F0 3C048074 */   lui       $a0, (0x80740000 >> 16)
-    /* 201F4F4 8061A7F4 8C846E20 */  lw         $a0, 0x6E20($a0)
+    /* 201F4F0 8061A7F0 3C048074 */   lui       $a0, %hi(D_global_asm_80746E20)
+    /* 201F4F4 8061A7F4 8C846E20 */  lw         $a0, %lo(D_global_asm_80746E20)($a0)
     /* 201F4F8 8061A7F8 2485000C */  addiu      $a1, $a0, 0xC
     /* 201F4FC 8061A7FC 8C860000 */  lw         $a2, 0x0($a0)
     /* 201F500 8061A800 C4A00000 */  lwc1       $f0, 0x0($a1)
