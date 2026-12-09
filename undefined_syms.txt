@@ -1,5 +1,4 @@
 D_80000450 = 0x80000450;
-D_80028E10 = 0x80028E10;
 D_807FC8D4 = 0x807FC8D4;
 D_global_asm_8074E780 = 0x8074E780;
 D_global_asm_80765A40 = 0x80765A40;
@@ -12,11 +11,8 @@ D_global_asm_8075FF40 = 0x8075FF40;
 D_global_asm_8075FF48 = 0x8075FF48;
 D_global_asm_8075FD00 = 0x8075FD00;
 D_global_asm_8075FD18 = 0x8075FD18;
-D_global_asm_80758F70 = 0x80758F70;
-D_global_asm_80758FE4 = 0x80758FE4;
 D_global_asm_8075FD20 = 0x8075FD20;
 D_global_asm_807445B4 = 0x807445B4;
-D_807FD9E0 = 0x807FD9E0;
 D_global_asm_807552EC = 0x807552EC;
 D_global_asm_8071FAAC = 0x8071FAAC;
 D_global_asm_8071FAD8 = 0x8071FAD8;
@@ -59,3 +55,6 @@ D_global_asm_80721330 = 0x80721330;
 D_global_asm_80721358 = 0x80721358;
 D_global_asm_807213F4 = 0x807213F4;
 D_global_asm_8072142C = 0x8072142C;
+/* End of global_asm (originally the constant 0x807FF100): free memory starts here,
+   so it must follow global_asm when the code grows. */
+D_global_asm_807FF100 = global_asm_BSS_END;

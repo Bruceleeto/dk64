@@ -1,6 +1,8 @@
 #include "common.h"
 
 extern s32 D_global_asm_807501E8; // TODO: Type
+extern f32 D_global_asm_80750228;
+extern f32 D_global_asm_8075022C;
 
 Gfx *func_global_asm_8068C3A0(Gfx *dl, s32 arg1, s16 x, s16 y, s16 arg4) {
     f32 spA0[4][4];
@@ -34,7 +36,69 @@ Gfx *func_global_asm_8068C3A0(Gfx *dl, s32 arg1, s16 x, s16 y, s16 arg4) {
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_910A0/displayImage.s")
 
 // Displaylist stuff, doable
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8068D264)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_910A0/func_global_asm_8068D264.s")
+#else
+extern Vtx D_global_asm_80750230[4];
+
+// Scrolling fog/sand overlay drawn as a textured quad.
+// Written from the original asm: Donkey-Kong-64-Recompiled draws a texture
+// rectangle instead (widescreen change).
+Gfx* func_global_asm_8068D264(Gfx* dl, f32* cooldown_timer) {
+    void* texture;
+    f32 cooldown;
+    f32 half_lag;
+
+    cooldown = *cooldown_timer;
+    half_lag = D_global_asm_80744478 * 0.5;
+    texture = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x173C, 1U, 0U);
+    func_global_asm_8066B434(texture, 0x1B2, 0x46);
+    gDPPipeSync(dl++);
+    gDPSetScissor(dl++, G_SC_NON_INTERLACE,
+        character_change_array->unk270[0],
+        character_change_array->unk270[1],
+        character_change_array->unk270[2],
+        character_change_array->unk270[3]);
+    gDPSetCycleType(dl++, G_CYC_1CYCLE);
+    gDPSetTextureLOD(dl++, G_TL_LOD);
+    gSPLoadGeometryMode(dl++, 0);
+    gSPSetGeometryMode(dl++, G_SHADE | G_SHADING_SMOOTH);
+    gSPTexture(dl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetRenderMode(dl++, G_RM_CLD_SURF, G_RM_CLD_SURF2);
+    gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
+    if (current_map == MAP_AZTEC) {
+        gDPSetPrimColor(dl++, 0, 0, 0x8A, 0x52, 0x16, 200.0f * cooldown);
+    } else {
+        gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 35.0f * cooldown);
+    }
+    gDPLoadTextureBlock(dl++, OS_PHYSICAL_TO_K0(texture), G_IM_FMT_IA, G_IM_SIZ_8b, 64, 64, 0,
+        G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
+    // Both tile sizes target tile 0, as in the original.
+    gDPSetTileSize(dl++, G_TX_RENDERTILE, (s32)D_global_asm_8075022C, (s32)D_global_asm_80750228, 0xFC, 0xFC);
+    gDPSetTile(dl++, G_IM_FMT_IA, G_IM_SIZ_8b, 8, 0, 1, 0,
+        G_TX_NOMIRROR | G_TX_WRAP, 6, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_WRAP, 6, G_TX_NOLOD);
+    gSPMatrix(dl++, &D_2000080, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+    gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPVertex(dl++, osVirtualToPhysical(D_global_asm_80750230), 4, 0);
+    gSP2Triangles(dl++, 0, 1, 2, 0, 0, 2, 3, 0);
+    gDPPipeSync(dl++);
+
+    if (current_map == MAP_AZTEC) {
+        D_global_asm_80750228 -= (2.0 * half_lag);
+        D_global_asm_8075022C -= (14.0 * half_lag);
+    } else {
+        D_global_asm_80750228 -= (f64)half_lag;
+        D_global_asm_8075022C -= (0.5 * half_lag);
+    }
+    if (D_global_asm_80750228 < 0.0) {
+        D_global_asm_80750228 = 255.0f;
+    }
+    if (D_global_asm_8075022C < 0.0) {
+        D_global_asm_8075022C = 255.0f;
+    }
+    return dl;
+}
+#endif
 
 void func_global_asm_8068D8C8(Gfx *dl, s32 arg1) {
     gSPDisplayList(dl++, &D_1000118);

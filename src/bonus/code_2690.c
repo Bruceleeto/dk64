@@ -1008,7 +1008,232 @@ void func_bonus_80028E3C(void) {
 }
 */
 
+#if !defined(NONMATCHING) || defined(NMOFF_func_bonus_80029364)
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_80029364.s")
+#else
+// From Donkey-Kong-64-Recompiled, with its lag-scaled timers put back.
+typedef struct krazykk_aad_struct {
+    s16 unk0;
+    u8 unk2;
+    u8 unk3;
+    void *unk4[5];
+    u8 unk18;
+    u8 pad19[0x1E - 0x19];
+    s16 unk1E;
+    s16 unk20;
+    u8 unk22;
+    u8 unk23;
+    u8 unk24;
+    u8 unk25;
+} krazykk_aad_struct;
+
+typedef struct krazykk_gameinfo_struct {
+    s16 unk0;
+    u8 pad2[0x4-0x2];
+    f32 unk4;
+    s8 unk8[6];
+    s16 unkE;
+    u8 unk10;
+    u8 unk11;
+    u8 unk12;
+    u8 unk13;
+    s16 unk14;
+    s16 unk16;
+} krazykk_gameinfo_struct;
+
+void func_bonus_80029364(void) {
+    krazykk_aad_struct* aad;
+    krazykk_gameinfo_struct* gameinfo; // 50
+    f32 var_f0_2;
+    f32 var_f14;
+    s32 var_a0;
+    s16 temp;
+    s32 i;
+    s32 i_copy;
+    s32 temp_v0_5;
+    u8 *str;
+
+    aad = (krazykk_aad_struct *)gCurrentActorPointer->AAD_as_array[0];
+    gameinfo =(krazykk_gameinfo_struct *)gCurrentActorPointer->AAD_as_array[1];
+    if ((gCurrentActorPointer->object_properties_bitfield & 0x10) == 0) {
+        aad->unk23 = 5;
+        aad->unk0 = -2;
+        switch (current_map) {
+            case MAP_KRAZY_KONG_KLAMOUR_EASY:
+                gameinfo->unk16 = 10;
+                D_bonus_8002D8F4 = 48;
+                break;
+            case MAP_KRAZY_KONG_KLAMOUR_NORMAL:
+                gameinfo->unk16 = 15;
+                D_bonus_8002D8F4 = 48;
+                break;
+            case MAP_KRAZY_KONG_KLAMOUR_HARD:
+                gameinfo->unk16 = 5;
+                D_bonus_8002D8F4 = 30;
+                break;
+            case MAP_KRAZY_KONG_KLAMOUR_INSANE:
+                gameinfo->unk16 = 10;
+                D_bonus_8002D8F4 = 30;
+            default:
+                break;
+        }
+        gameinfo->unk14 = gameinfo->unk16;
+        gameinfo->unkE = 60;
+        gameinfo->unk12 = 0;
+        str = getTextString(0x1AU, 2, 1);
+        gameinfo->unk11 = func_global_asm_806FDB8C(1, str, 8, 0.0f, 0.0f, 0.0f);
+        func_global_asm_806FDAB8(gameinfo->unk11, 0.0f);
+        gameinfo->unk0 = 60;
+        gameinfo->unk4 = 1.0f;
+        setAction(0x48, NULL, 0U);
+        func_global_asm_8061C464(extra_player_info_pointer->unk104, gCurrentActorPointer, 4U, 0x800, 0x1A, 0, 0x1F, 0x15, 0x10, 0, 0.05f);
+        playCutscene(NULL, 0, 1U);
+        gCurrentActorPointer->z_rotation = 0x9A;
+        gCurrentActorPointer->object_properties_bitfield |= 0x800000;
+        gCurrentActorPointer->unk16A = 0xFF;
+        gCurrentActorPointer->unk16B = 0xFF;
+        gCurrentActorPointer->unk16C = 0xFF;
+        for (i = 0; i < 6; i++) {
+            gameinfo->unk8[i] = i | 0x80;
+        }
+        func_bonus_80029E54(gCurrentActorPointer);
+    }
+    if (aad->unk0 > 0) {
+        if (gCurrentActorPointer->control_state == 0) {
+           
+            gameinfo->unk0--;
+        } else {
+            gameinfo->unk0 = 0x3C;
+        }
+        if (gameinfo->unk0 > 0) {
+            gameinfo->unk4 += 0.2f;
+        } else {
+            gameinfo->unk4 -= 0.2f;
+        }
+        if (gameinfo->unk4 > 1.0) {
+            gameinfo->unk4 = 1.0f;
+        }
+        if (gameinfo->unk4 < 0.0) {
+            gameinfo->unk4 = 0.0f;
+        }
+        func_global_asm_80659670(gameinfo->unk4, gameinfo->unk4, gameinfo->unk4, 0);
+        if (gameinfo->unk4 == 0.0f) {
+            temp = D_bonus_8002D8F8;
+            temp--;
+            D_bonus_8002D8F8 = temp;
+            if (temp <= 0) {
+                playSound(0x1A1, 0x7FFF, 63.0f, 1.0f, 0x50U, 0U);
+                D_bonus_8002D8F8 = (func_global_asm_806119A0() & 3) + 2;
+            }
+            temp = D_bonus_8002D8FC;
+            temp++;
+            D_bonus_8002D8FC = temp;
+            if (temp == 0xE) {
+                playSound(D_bonus_8002D8EC[func_global_asm_806119A0() & 3], 0x7FFF, 63.0f, 1.0f, 0x14U, 0U);
+            }
+        } else {
+            D_bonus_8002D8FC = func_global_asm_806119FC() < 0.5f ? 0 : -0x64;
+            D_bonus_8002D8F8 = 1;
+        }
+        if (gameinfo->unk0 < -30) {
+            gameinfo->unk0 = D_bonus_8002D8F4;
+            i = 0;
+            while (i < 6) {
+                gameinfo->unk8[i] = -1;
+                i++;
+            }
+            i_copy = 0;
+            for (i = 0; i < 6; i++) {
+                i_copy = i;
+                var_a0 = func_global_asm_806119A0() & 7;
+                while (var_a0 >= 0) {
+                    if (gameinfo->unk8[i_copy] == -1) {
+                        var_a0--;
+                        if (var_a0 >= 0) {
+                            i_copy++;
+                        }
+                    } else {
+                        i_copy++;
+                    }
+                    if (i_copy >= 6) {
+                        i_copy = 0;
+                    }
+                }
+                gameinfo->unk8[i_copy] = i | 0x80;
+            }
+        }
+        aad->unk22 = 0U;
+        if ((gCurrentActorPointer->control_state == 0) && (((s32) D_global_asm_807FD610->unk30 >= 0x1F) || ((s32) D_global_asm_807FD610->unk31 >= 0x1F))) {
+            if (D_global_asm_807FD610->unk2F > 0) {
+                if (D_global_asm_807FD610->unk2E < -0x28) {
+                    aad->unk22 = 1U;
+                } else if (D_global_asm_807FD610->unk2E >= 0x29) {
+                    aad->unk22 = 3U;
+                } else {
+                    aad->unk22 = 2U;
+                }
+            } else if (D_global_asm_807FD610->unk2E < -0x28) {
+                aad->unk22 = 4U;
+            } else if (D_global_asm_807FD610->unk2E >= 0x29) {
+                aad->unk22 = 5U;
+            } else {
+                aad->unk22 = 6U;
+            }
+        }
+        var_f14 = D_global_asm_807F5FD4->unk0[0][aad->unk22].unk4;
+        var_f0_2 = D_global_asm_807F5FD4->unk0[0][aad->unk22].unk8;
+        if (aad->unk22) {
+            var_f14 += 27.0f;
+            var_f0_2 -= 8.0f;
+        }
+        temp_v0_5 = func_bonus_80027548(D_global_asm_807F5FD4->unk0[0][aad->unk22].unk0, var_f14, var_f0_2);
+        if ((temp_v0_5 != 1) && (temp_v0_5 == 2)) {
+            aad->unk25 = 0xFF;
+            playSound(0x3BC, 0x7FFF, 63.0f, 1.0f, 0U, 0U);
+        }
+        switch (gCurrentActorPointer->control_state) {
+        case 0:
+            if (gameinfo->unk14 == 0) {
+                gCurrentActorPointer->control_state = 2;
+            }
+            if (gCurrentActorPointer->unk11C->control_state == 5) {
+                gCurrentActorPointer->control_state = 1;
+            }
+            break;
+        case 1:
+            func_bonus_800265C0(0U, 1U);
+            playCutscene(NULL, 1, 0x11U);
+            gCurrentActorPointer->control_state = 3;
+            break;
+        case 2:
+            func_bonus_800264E0(0U, 0U);
+            playCutscene(NULL, 1, 0x11U);
+            gCurrentActorPointer->control_state = 3;
+            break;
+        }
+    } else {
+        switch (aad->unk0) {
+            case -2:
+                if (is_cutscene_active != 1) {
+                    aad->unk0++;
+                    func_global_asm_806A2A10(0xDC, 0x2A, gameinfo->unkE);
+                    loadText(gCurrentActorPointer, 0U, 9U);
+                }
+                break;
+            case -1:
+                if ((gCurrentActorPointer->object_properties_bitfield & 0x02000000) == 0) {
+                    aad->unk0 = 1;
+                    func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+                    func_bonus_8002733C(aad);
+                    playSong(MUSIC_8_BONUS_MINIGAMES, 1.0f);
+                }
+                break;
+        }
+    }
+    addActorToTextOverlayRenderArray(func_bonus_80029B9C, gCurrentActorPointer, 3U);
+    renderActor(gCurrentActorPointer, 0U);
+}
+#endif
 
 typedef struct KrazyKKAAD {
     u8 pad0[0x25];

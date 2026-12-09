@@ -69,9 +69,19 @@ void func_dk64_boot_800004F4(s32 arg0) {
 void func_dk64_boot_800005A8(void *arg0);
 #pragma GLOBAL_ASM("asm/nonmatchings/dk64_boot/dk64_boot_1050/func_dk64_boot_800005A8.s")
 #else
+// ROM [start, end) of dk64_boot (0), each compressed overlay (1-10, indexed like
+// gOverlayTable) and rspText (11). tools/build_rom.py fills this in after
+// packing the overlays, so they can move and grow; DEAD marks unpatched entries.
+s32 gOverlayRomTable[12][2] = {
+    { 0xDEAD0000, 0 }, { 0xDEAD0001, 0 }, { 0xDEAD0002, 0 }, { 0xDEAD0003, 0 },
+    { 0xDEAD0004, 0 }, { 0xDEAD0005, 0 }, { 0xDEAD0006, 0 }, { 0xDEAD0007, 0 },
+    { 0xDEAD0008, 0 }, { 0xDEAD0009, 0 }, { 0xDEAD000A, 0 }, { 0xDEAD000B, 0 },
+};
+
 void func_dk64_boot_800005A8(void *arg0) {
     u32 sp34;
     u32 sp30;
+    s32 i;
     s32 sp20[3] = D_dk64_boot_8000DE74;
 
     osCreateMesgQueue(&D_dk64_boot_80011548, &D_dk64_boot_80011520, OS_MESG_TYPE_LOOPBACK);
@@ -81,59 +91,39 @@ void func_dk64_boot_800005A8(void *arg0) {
     osCreateViManager(OS_PRIORITY_VIMGR);
     osViSetMode(osViModeTable + sp20[osTvType]);
     osViBlack(1);
-    if (osMemSize < 0x80 || osTvType == OS_TV_PAL) {
-        gOverlayTable[11].unk0 = &romAssetBin;
-        gOverlayTable[11].unk4 = &D_188AF20;
+    if (osMemSize < 0x800000 || osTvType == OS_TV_PAL) {
+        gOverlayTable[11].rom_code_start = &romAssetBin;
+        gOverlayTable[11].rom_data_end = &D_188AF20;
         func_dk64_boot_80000A30();
     } else {
-        func_dk64_boot_80000450(rspText_ROM_START, rspText_ROM_END, rspText_VRAM);
+        func_dk64_boot_80000450(gOverlayRomTable[11][0], gOverlayRomTable[11][1], rspText_VRAM);
         D_dk64_boot_8000DCB4 = osAiSetFrequency(22050); // osAiSetFrequency
         bzero(0x805FB300, 0x204D00); //clear beginning of overlay until end of RAM
         sp34 = 0x80020000;
         sp30 = 0x805FB300;
-        func_dk64_boot_80000450(&D_113F0, &D_CBE70, 0x80020000);
+        func_dk64_boot_80000450(gOverlayRomTable[1][0], gOverlayRomTable[1][1], 0x80020000);
         func_dk64_boot_800004B4(&sp34, &sp30);
         osInvalICache(0x805FB300, sp30 + 0x7FA04D00);
         osWritebackDCacheAll();
-        gOverlayTable[0].rom_data_end = &D_11320;
-        gOverlayTable[0].rom_code_start = &D_1050;
-        gOverlayTable[1].rom_data_end = &D_CBE70;
-        gOverlayTable[1].rom_code_start = &D_113F0;
-        gOverlayTable[2].rom_data_end = &D_D6B00;
-        gOverlayTable[2].rom_code_start = &D_D4B00;
-        gOverlayTable[3].rom_data_end = &D_D9A40;
-        gOverlayTable[3].rom_code_start = &D_D6B00;
-        gOverlayTable[4].rom_data_end = &D_DF600;
-        gOverlayTable[4].rom_code_start = &D_D9A40;
-        gOverlayTable[5].rom_data_end = &D_E6780;
-        gOverlayTable[5].rom_code_start = &D_DF600;
-        gOverlayTable[6].rom_data_end = &D_EA0B0;
-        gOverlayTable[6].rom_code_start = &D_E6780;
-        gOverlayTable[6].rom_data_end = &D_EA0B0;
-        gOverlayTable[6].rom_code_start = &D_E6780;
-        gOverlayTable[7].rom_data_end = &D_F41A0;
-        gOverlayTable[7].rom_code_start = &D_EA0B0;
-        gOverlayTable[8].rom_data_end = &D_FD2F0;
-        gOverlayTable[8].rom_code_start = &D_F41A0;
-        gOverlayTable[9].rom_data_end = &D_101A40;
-        gOverlayTable[9].rom_code_start = &D_FD2F0;
-        gOverlayTable[10].rom_code_start = &D_CBE70;
-        gOverlayTable[10].rom_data_end = &D_D4B00;
+        for (i = 0; i <= 10; i++) {
+            gOverlayTable[i].rom_code_start = gOverlayRomTable[i][0];
+            gOverlayTable[i].rom_data_end = gOverlayRomTable[i][1];
+        }
         //
-        gOverlayTable2[11].rom_code_start = &romAssetBin;
-        gOverlayTable2[11].rom_data_end = &D_188AF20;
-        gOverlayTable2[12].rom_code_start = &D_101A40;
-        gOverlayTable2[12].rom_data_end = &romAssetBin;
-        gOverlayTable2[13].rom_code_start = &romAssetBin;
-        gOverlayTable2[13].rom_data_end = &romAssetBin;
-        gOverlayTable2[14].rom_code_start = &D_1897860;
-        gOverlayTable2[14].rom_data_end = &D_1A97280;
-        gOverlayTable2[15].rom_data_end = &D_1897860;
-        gOverlayTable2[15].rom_code_start = &D_188AF20;
-        gOverlayTable2[16].rom_data_end = &D_1ABCBF0;
-        gOverlayTable2[16].rom_code_start = &D_1A97280;
-        gOverlayTable2[17].rom_data_end = &D_1FED020;
-        gOverlayTable2[17].rom_code_start = &D_1ABCBF0;
+        gOverlayTable[11].rom_code_start = &romAssetBin;
+        gOverlayTable[11].rom_data_end = &D_188AF20;
+        gOverlayTable[12].rom_code_start = &D_101A40;
+        gOverlayTable[12].rom_data_end = &romAssetBin;
+        gOverlayTable[13].rom_code_start = &romAssetBin;
+        gOverlayTable[13].rom_data_end = &romAssetBin;
+        gOverlayTable[14].rom_code_start = &D_1897860;
+        gOverlayTable[14].rom_data_end = &D_1A97280;
+        gOverlayTable[15].rom_data_end = &D_1897860;
+        gOverlayTable[15].rom_code_start = &D_188AF20;
+        gOverlayTable[16].rom_data_end = &D_1ABCBF0;
+        gOverlayTable[16].rom_code_start = &D_1A97280;
+        gOverlayTable[17].rom_data_end = &D_1FED020;
+        gOverlayTable[17].rom_code_start = &D_1ABCBF0;
         osSetThreadPri(NULL, OS_PRIORITY_IDLE);
         D_dk64_boot_8000DCB0 = 1;
         ((void (*)(OSMesgQueue *, s32))0x805FB300)(&D_dk64_boot_80011548, 0);

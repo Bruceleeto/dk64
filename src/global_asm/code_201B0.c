@@ -549,7 +549,86 @@ void func_global_asm_8061CC30(void) {
 }
 
 // matches, needs properly defined data for D_global_asm_807476D0 and proper bss for D_global_asm_807F5CE0
+#if !defined(NONMATCHING) || defined(NMOFF_playCutscene)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/playCutscene.s")
+#else
+// From Donkey-Kong-64-Recompiled, minus its cutscene-controller fix and callback.
+s32 playCutscene(Actor *arg0, s16 arg1, u8 arg2) {
+    u16 sp26;
+
+    sp26 = 0;
+    if ((is_cutscene_active == 1) && (D_global_asm_807F5CF4 & 0x80)) {
+        return 0;
+    }
+
+    if ((arg2 & 4) && (current_map != MAP_TEST_MAP)) {
+        D_global_asm_807476FC = &D_global_asm_807F5B10[1];
+    } else {
+        D_global_asm_807476FC = &D_global_asm_807F5B10[0];
+    }
+
+
+    if (spawnActor(ACTOR_CUTSCENE_CONTROLLER, 0)) {
+        D_global_asm_807F5D0C = gLastSpawnedActor;
+        gLastSpawnedActor->noclip_byte = 1;
+    } else {
+        return 0;
+    }
+    
+    if ((!(arg2 & 4)) && (D_global_asm_807FBB64 & 1)) {
+        func_boss_80029140(&arg1);
+    }
+
+    if (arg0 != NULL) {
+        D_global_asm_807F5CE8 = arg0;
+    } else {
+        D_global_asm_807F5CE8 = character_change_array->playerPointer;
+    }
+
+    is_cutscene_active = 1;
+
+    if (!(arg2 & 8)) {
+        D_global_asm_8076A0B1 |= 0x10;
+        D_global_asm_8076A0B3 = 0;
+    }
+
+    D_global_asm_807476D0 = osGetTime();
+    D_global_asm_807476F4 = arg1;
+    D_global_asm_807476F8 = arg1;
+    D_global_asm_807F5CF4 = arg2;
+    D_global_asm_807F5CFA = 0;
+    D_global_asm_807476D8 = 0;
+    D_global_asm_807476E4 = 0;
+    D_global_asm_807F5CEC = 0;
+    D_global_asm_807F5CF0 = 0;
+    D_global_asm_807F5CF2 = 0;
+    D_global_asm_807F5CEE = 0;
+    D_global_asm_807476F0 = 0;
+    D_global_asm_807F5CF6 = D_global_asm_80770DC9;
+    global_properties_bitfield |= 0x2000;
+    global_properties_bitfield &= ~0x1001;
+    gPlayerPointer->unkB8 = 0.0f;
+    if (current_character_index[0] == 7) {
+        gPlayerPointer->y_velocity = 0.0f;
+    }
+    gPlayerPointer->object_properties_bitfield |= 0x400;
+    extra_player_info_pointer->unk10 = 0;
+    D_global_asm_807F5D10->x_rotation = 0;
+    func_global_asm_80629174();
+    if (D_global_asm_807476EC != 0) {
+        sp26 = func_global_asm_8061C804(arg1);
+    }
+    D_global_asm_807476EC = 0;
+    if ((arg1 == 0) && (current_map == MAP_DK_ISLES_DK_THEATRE)) {
+        func_global_asm_806119F0(0x8E32B6F7U);
+        D_global_asm_807F5CE0 = osGetTime();
+        D_global_asm_807F5D14 = 0;
+    } else if (!isIntroStoryPlaying()) {
+        D_global_asm_807F5CE0 = 0;
+    }
+    return sp26;
+}
+#endif
 
 /*
 s32 playCutscene(Actor *arg0, s16 arg1, u8 arg2) {
@@ -1020,7 +1099,354 @@ void func_global_asm_8061DB64(Actor *arg0) {
 }
 
 // jumptable, rodata
+typedef struct {
+    u8 unk0[0xC0 - 0x0];
+    s32 unkC0;
+    u8 unkC4[0xF2 - 0xC4];
+    u8 unkF2;
+} Struct8061EDA0;
+
+typedef struct {
+    u8 unk0[0xE8 - 0x0];
+    s16 unkE8;
+    s16 unkEA;
+} AAD_8061F164;
+
+void func_global_asm_8061EDA0(Struct8061EDA0 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, u8 arg5);
+void func_global_asm_8061F164(AAD_8061F164 *aaD, s16 arg1);
+void func_global_asm_80622334(Actor*, s16);
+void func_global_asm_80627490(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
+
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061DBD4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061DBD4.s")
+#else
+extern s16 D_global_asm_807F5CD0;
+extern f32 D_global_asm_807476A4;
+// From Donkey-Kong-64-Recompiled, minus its interpolation lockdowns.
+void func_global_asm_80627F04(s32 arg0, s32 arg1, s32 arg2);
+
+// View of CutsceneBank_FuncBank.params as either one s32 or two u16s.
+typedef union FuncBank_value {
+    s32 vals32;
+    struct {
+        u16 valu16_0;
+        u16 valu16_1;
+    } h;
+} FuncBank_value;
+
+void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4, f32* arg5, f32* arg6, f32* arg7, f32* arg8, f32* arg9) {
+    CameraPaad* AAD;
+    OSTime temp_v0_9;
+    Actor* temp_v0; // 94
+    f32 temp_f0;
+    f64 var_f0;
+    f32 temp_f14_5;
+    FuncBank_value *params;
+    f32 sp84, sp80;
+    s32 var_s1;
+    u16 temp_t0;
+    f32 temp_f20;
+
+    AAD = arg0->AAD_as_array[0];
+    temp_v0 = AAD->unk0;
+    D_global_asm_807F5CD0 = (s16) (s32) (temp_v0->unkAC - temp_v0->floor);
+    AAD->unk9E = func_global_asm_806CC190(AAD->unk9E, temp_v0->y_rotation, 4.0f);
+    if ((temp_v0->object_properties_bitfield & 0x200) && !(AAD->unkAC & 0x100)) {
+        getBonePosition(temp_v0, 8, &AAD->unkD8.x, &AAD->unkD8.y, &AAD->unkD8.z);
+    } else {
+        AAD->unkD8.x = temp_v0->position.f[0];
+        AAD->unkD8.y = temp_v0->position.f[1];
+        AAD->unkD8.z = temp_v0->position.f[2];
+    }
+    temp_f0 = sqrtf(
+        SQ(temp_v0->position.f[0] - AAD->unkCC.x) +
+        SQ(temp_v0->position.f[1] - AAD->unkCC.y) +
+        SQ(temp_v0->position.f[2] - AAD->unkCC.z) 
+    );
+    AAD->unk10 = (temp_f0 * 40.0f) * (D_global_asm_80744478 * 0.5);
+    if (AAD->unkF1 != 0) {
+        AAD->unkF1--;
+    }
+    if (AAD->unkF5 != 0) {
+        AAD->unkF5--;
+    }
+    if (AAD->unkF6 != 0) {
+        AAD->unkF6--;
+    }
+    if (AAD->unkF7 != 0) {
+        AAD->unkF7--;
+    }
+    func_global_asm_8061D060(AAD);
+    func_global_asm_8061D1FC(arg0);
+    arg0->z_rotation = func_global_asm_806CC190(arg0->z_rotation, temp_v0->z_rotation, 20.0f);
+    func_global_asm_8061C0FC(AAD);
+    switch (is_cutscene_active) {
+        case 0:
+            if ((AAD->unkAC & 0x100) == 0) {
+                if (loading_zone_transition_speed > 0.0f) {
+                    if (!gameIsInDKTVMode()) {
+                        return;
+                    }
+                }
+                if (AAD->unkF3 == 9) {
+                    return;
+                } else if ((temp_v0->control_state == 0x54) && (temp_v0->control_state_progress < 3)) {
+                    return;
+                } else if ((temp_v0->control_state == 0x52) && (temp_v0->control_state_progress < 8))  {
+                    return;
+                } else if ((temp_v0->control_state == 0x53) && (temp_v0->control_state_progress < 3))  {
+                    return;
+                } else {
+                    if (temp_v0->control_state == 0x42) {
+                        if ((extra_player_info_pointer->unkBC != 0x11) && (extra_player_info_pointer->unkBC != 0x60) && (extra_player_info_pointer->unkBC != 0x49)) {
+                            return;
+                        }
+                    }
+                    if (temp_v0->control_state == 0x43) {
+                        return;
+                    }
+                }
+            }
+            func_global_asm_8061D6A8(AAD);
+            if (AAD->unkAC & 0x80000000) {
+                func_global_asm_8061C39C(arg0);
+            } else {
+                func_global_asm_80622B24(arg0, arg0->position.f, &arg0->position.f[1], &arg0->position.f[2], &AAD->unk78, &AAD->unk7C, &AAD->unk80, temp_v0);
+                if ((global_properties_bitfield & 0x2000) || (AAD->unkAC & 0x100000)) {
+                    if (AAD->unkAC & 0x100000) {
+                        temp_f0 = AAD->unk38;
+                        AAD->unkAC &= ~0x00100000;
+                        arg0->position.f[0] = temp_f0;
+                        *arg1 = temp_f0;
+                        AAD->unk84 = temp_f0;
+                        temp_f0 = AAD->unk3C;
+                        arg0->position.f[1] = temp_f0;
+                        *arg2 = temp_f0;
+                        AAD->unk88 = temp_f0;
+                        temp_f0 = AAD->unk40;
+                        arg0->position.f[2] = temp_f0;
+                        *arg3 = temp_f0;
+                        AAD->unk8C = temp_f0;
+                        func_global_asm_80602498();
+                    } else {
+                        *arg1 = arg0->position.f[0];
+                        AAD->unk84 = arg0->position.f[0];
+                        temp_f14_5 = arg0->position.f[1];
+                        *arg2 = temp_f14_5;
+                        AAD->unk88 = temp_f14_5;
+                        temp_f14_5 = arg0->position.f[2];
+                        *arg3 = temp_f14_5;
+                        AAD->unk8C = temp_f14_5;
+                    }
+                    *arg4 = AAD->unk78;
+                    *arg5 = AAD->unk7C;
+                    *arg6 = AAD->unk80;
+                    global_properties_bitfield ^= 0x2000;
+                } else {
+                    func_global_asm_80625320(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
+                }
+            }
+            break;
+        case 1:
+            temp_v0_9 = osGetTime();
+            D_global_asm_807476C8 = temp_v0_9 - D_global_asm_807476D0;
+            D_global_asm_807476D0 = temp_v0_9;
+            if (func_global_asm_8061B4B0()) {
+                func_global_asm_8061B4E4();
+            }
+            func_global_asm_8061B7E0(arg0, AAD, *arg1, *arg3);
+            if (D_global_asm_807F5CF4 & 0x40) {
+                func_global_asm_8061B660(AAD, arg1, arg2, arg3, 0.2f, 0.1f, 50.0f, 40.0f);
+            } else {
+                if (D_global_asm_807476E4 != 0) {
+                    D_global_asm_807476E4--;
+                    arg0->x_rotation = D_global_asm_807476E0 + ((f32) (D_global_asm_807476DC - D_global_asm_807476E0) * ((f32) D_global_asm_807476E4 / (f32) D_global_asm_807476E8));
+                }
+                D_global_asm_807476F0++;
+                do {
+                    var_s1 = 0;
+                    if (D_global_asm_807F5CEC == 0) {
+                        func_global_asm_8061D898();
+                        D_global_asm_807F5CF0++;
+                        if (D_global_asm_807476FC->camera_bank[D_global_asm_807476F4].point_count < D_global_asm_807F5CF0) {
+                            if (D_global_asm_807F5CF4 & 0x10) {
+                                if ((gPlayerPointer->unk6A & 0x100) == 0) {
+                                    gPlayerPointer->unk6A |= 0x100;
+                                }
+                            } else {
+                                func_global_asm_8061D4E4(arg0);
+                            }
+                        } else {
+                            temp_t0 = D_global_asm_807476FC->camera_bank[D_global_asm_807476F4].length_array[D_global_asm_807F5CF0 - 1];
+                            params = (FuncBank_value *)&D_global_asm_807476FC->function_bank[D_global_asm_807F5CF2].params[0];
+                            switch (D_global_asm_807476FC->function_bank[D_global_asm_807F5CF2].command) {
+                                case 10:
+                                case 15:
+                                case 16:
+                                case 17:
+                                    global_properties_bitfield |= 0x2000;
+                                    break;
+                                case 12:
+                                    playSong(params[0].h.valu16_0, 1.0f);
+                                    if (D_global_asm_807F5CEC == 0) {
+                                        func_global_asm_8061D898();
+                                        D_global_asm_807F5CEC = 0;
+                                        var_s1 = TRUE;
+                                    }
+                                    break;
+                                case 11:
+                                    if (D_global_asm_807F5CF4 & 4) {
+                                        D_global_asm_807476FC = &D_global_asm_807F5B10[0];
+                                    }
+                                    func_global_asm_8061D4E4(arg0);
+                                    AAD->unkAC &= ~0x40000;
+                                    if ((AAD->unkF3 != 0xB) && (AAD->unkF3 != 3)) {
+                                        temp_f14_5 = gPlayerPointer->position.f[1];
+                                        AAD->unk70 = temp_f14_5;
+                                        AAD->unk6C = temp_f14_5;
+                                        AAD->unkA0 = sqrtf(SQ(*arg3 - gPlayerPointer->position.f[2]) + SQ(*arg1 - gPlayerPointer->position.f[0]));
+                                        AAD->unkA4 = AAD->unkA0;
+                                        AAD->unkB2 = func_global_asm_80665DE0(gPlayerPointer->position.f[0], gPlayerPointer->position.f[2], *arg1, *arg3);
+                                        temp_f14_5 = *arg2 - gPlayerPointer->position.f[1];
+                                        AAD->unkB8 = temp_f14_5;
+                                        arg0->distance_from_floor = temp_f14_5;
+                                        AAD->unk84 = *arg1;
+                                        AAD->unk88 = *arg2;
+                                        AAD->unk8C = *arg3;
+                                        *arg4 = ((*arg4 - *arg1) * 0.1) + *arg1;
+                                        *arg5 = ((*arg5 - *arg2) * 0.1) + *arg2;
+                                        *arg6 = ((*arg6 - *arg3) * 0.1) + *arg3;
+                                        AAD->unk78 = *arg4;
+                                        AAD->unk7C = *arg5;
+                                        AAD->unk80 = *arg6;
+                                        if (D_global_asm_807FBB64 & 1) {
+                                            func_global_asm_8062217C(arg0, 2);
+                                        } else {
+                                            func_global_asm_80622334(arg0, (s16) (s32) AAD->unkA0);
+                                        }
+                                        AAD->unk94 = AAD->unkA0 / 3.0;
+                                        func_global_asm_8061F164(AAD, 0x1E);
+                                        AAD->unkF3 = 1U;
+                                        global_properties_bitfield &= ~0x2000;
+                                        func_global_asm_8061D6A8(AAD);
+                                    }
+                                    break;
+                                case 14:
+                                    func_global_asm_8060098C(func_global_asm_8061DA14,
+                                        temp_t0 + 0x80000000, 0, 0, 0);
+                                    func_global_asm_8061D898();
+                                    D_global_asm_807F5CEC = 0;
+                                    var_s1 = TRUE;
+                                    break;
+                                case 13:
+                                    if (temp_t0) {
+                                        func_global_asm_8060098C(func_global_asm_80627F04,
+                                            temp_t0 + 0x80000000,
+                                            params[0].vals32,
+                                            params[1].vals32,
+                                            params[2].vals32);
+                                    } else {
+                                        func_global_asm_80627F04(
+                                            params[0].vals32,
+                                            params[1].vals32,
+                                            params[2].vals32);
+                                    }
+                                    func_global_asm_8061D898();
+                                    D_global_asm_807F5CEC = 0;
+                                    var_s1 = TRUE;
+                                    break;
+                                case 6:
+                                    D_global_asm_807F5CEE = temp_t0;
+                                    func_global_asm_8061D898();
+                                    D_global_asm_807F5CEC = 0;
+                                    var_s1 = TRUE;
+                                    break;
+                                case 4:
+                                case 5:
+                                    break;                            
+                            }
+                        }
+                    }
+                } while (var_s1);
+                if (is_cutscene_active) {
+                    D_global_asm_807F5CFC = D_global_asm_807476FC->camera_bank[D_global_asm_807476F4].length_array[D_global_asm_807F5CF0 - 1];
+                    if (D_global_asm_807F5CFC != 1.0f) {
+                        D_global_asm_807F5D00 = (D_global_asm_807F5CEC - 1) / (D_global_asm_807F5CFC - 1.0f);
+                    } else {
+                        D_global_asm_807F5D00 = 0.0f;
+                    }
+                    if (D_global_asm_807F5CEC > 0) {
+                        D_global_asm_807F5CEC--;
+                    }
+                    switch (D_global_asm_807476FC->function_bank[D_global_asm_807F5CF2].command) {
+                        case 8:
+                        case 12:
+                            break;
+                        case 4:
+                        case 5:
+                            D_global_asm_807F5D0C->position.f[0] = D_global_asm_807F5CE8->position.f[0];
+                            D_global_asm_807F5D0C->position.f[1] = D_global_asm_807F5CE8->position.f[1];
+                            D_global_asm_807F5D0C->position.f[2] = D_global_asm_807F5CE8->position.f[2];
+                            D_global_asm_807F5D0C->unk15E = MIN(0x14, D_global_asm_807F5CE8->unk15E);
+                            D_global_asm_807F5D0C->y_rotation = D_global_asm_807F5CE8->y_rotation;
+                            func_global_asm_80622B24(arg0, arg1, arg2, arg3, &AAD->unk78, &AAD->unk7C, &AAD->unk80, D_global_asm_807F5D0C);
+                            *arg4 = AAD->unk78;
+                            *arg5 = AAD->unk7C;
+                            *arg6 = AAD->unk80;
+                            break;
+                        default:
+                            D_global_asm_807476A4 = 0.3f;
+                            func_global_asm_80622B24(arg0, arg1, arg2, arg3, &AAD->unk78, &AAD->unk7C, &AAD->unk80, D_global_asm_807F5CE8);
+    
+                            switch (D_global_asm_807476FC->function_bank[D_global_asm_807F5CF2].command) {
+                                case 7:
+                                case 0xF:
+                                case 0x11:
+                                    break;
+                                default:
+                                    var_f0 = D_global_asm_807F5CE8->distance_from_floor != 0.0f ? 0.3 : 0.1;
+                                    func_global_asm_80625994(arg0, var_f0, arg4, arg5, arg6);
+                                    break;
+                            }
+                            if ((global_properties_bitfield & 0x2000) == 0) {
+                                if ((D_global_asm_807476FC->function_bank[D_global_asm_807F5CF2].command != 7) && (D_global_asm_807476FC->function_bank[D_global_asm_807F5CF2].command != 0xF) && (D_global_asm_807476FC->function_bank[D_global_asm_807F5CF2].command != 0x11)) {
+                                    break;
+                                }
+                            }
+                            global_properties_bitfield &= ~0x2000;
+                            *arg4 = AAD->unk78;
+                            *arg5 = AAD->unk7C;
+                            *arg6 = AAD->unk80;
+                    }
+                    if (AAD->unkF2) {
+                        func_global_asm_8061EDA0(AAD, arg1, arg2, arg3, AAD->unkC0, 0);
+                    }
+                }
+            }
+            break;
+    }
+    AAD->unkAC &= 0x7FFDAF0F;
+    if (D_global_asm_807FBB64 & 0x8000) {
+        AAD->unkAC |= 4;
+    } else if ((AAD->unkAC & 0x10000) == 0) {
+        AAD->unkAC &= ~4;
+    }
+    if (AAD->unkF2 != 0) {
+        func_global_asm_8061EDA0(AAD, arg4, arg5, arg6, AAD->unkC0 * 0.333, 1);
+    }
+    if (!(AAD->unkAC & 0x100)) {
+        func_global_asm_80627490(&sp84, &sp80, *arg4, *arg5, *arg6, *arg1, *arg2, *arg3);
+        temp_f20 = func_global_asm_80612D10(sp80);
+        *arg8 = func_global_asm_80612790(arg0->x_rotation);
+        *arg7 = func_global_asm_80612794(arg0->x_rotation) * func_global_asm_80612D10(sp84) * temp_f20;
+        *arg9 = func_global_asm_80612794(arg0->x_rotation) * func_global_asm_80612D1C(sp84) * temp_f20;
+        arg0->unkEC = arg0->x_rotation;
+    }
+    AAD->unkCC.x = temp_v0->position.f[0];
+    AAD->unkCC.y = temp_v0->position.f[1];
+    AAD->unkCC.z = temp_v0->position.f[2];
+}
+#endif
 
 void func_global_asm_8061EA78(void) {
     u8 playerIndex;
@@ -1034,12 +1460,6 @@ void func_global_asm_8061EA78(void) {
 // rodata, doable
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061EB04.s")
 
-typedef struct {
-    u8 unk0[0xC0 - 0x0];
-    s32 unkC0;
-    u8 unkC4[0xF2 - 0xC4];
-    u8 unkF2;
-} Struct8061EDA0;
 
 void func_global_asm_8061EDA0(Struct8061EDA0 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, u8 arg5) {
     s32 random;
@@ -1104,11 +1524,6 @@ void func_global_asm_8061F0B0(Actor *arg0, u8 arg1, u16 arg2) {
     func_global_asm_8060E7EC(aaD->unkFB, MIN(0xFF, arg2 * 9), arg1 + 1);
 }
 
-typedef struct {
-    u8 unk0[0xE8 - 0x0];
-    s16 unkE8;
-    s16 unkEA;
-} AAD_8061F164;
 
 void func_global_asm_8061F164(AAD_8061F164 *aaD, s16 arg1) {
     if (arg1 >= 0xB) {
@@ -1207,6 +1622,7 @@ void func_global_asm_8061F510(u8 arg0, u8 arg1) {
 
 s32 func_global_asm_8062133C(Actor*, void*, f32*, f32*, f32*, f32);
 void func_global_asm_80622334(Actor*, s16);
+void func_global_asm_80627490(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern s32 D_global_asm_807FBB68;
 
 void func_global_asm_80620628(Actor* arg0, f32 arg1, s16 arg2, u8 arg3) {

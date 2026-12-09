@@ -90,9 +90,8 @@ GlobalASMStruct67 D_global_asm_807557A0[] = {
 
 u8 unused_80755A10 = 0x27;
 
-// TODO: Symbol for ptr
-// extern TriggersRDRAM D_807FDCB0;
-extern TriggersRDRAM *D_global_asm_80755A14 = 0x807FDCB0;
+extern u8 D_807FDCB0[];
+TriggersRDRAM *D_global_asm_80755A14 = (TriggersRDRAM *)D_807FDCB0;
 
 extern s16 D_global_asm_8076A0AA;
 

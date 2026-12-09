@@ -422,14 +422,221 @@ u16 func_global_asm_80700AE4(s16 arg0, s16 arg1) {
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/func_global_asm_80700BF4.s")
 
 // Displaylist stuff
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80701098)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/func_global_asm_80701098.s")
+#else
+Gfx* func_global_asm_80701098(Gfx* dl, Struct807FD808 arg1, u8 arg5) {
+    tuple_f sp1B4;
+    tuple_f sp1A8;
+    tuple_f sp19C;
+    tuple_f sp190;
+    tuple_f sp184;
+    tuple_f sp178;
+    tuple_f sp16C;
+    tuple_f sp160;
+    f64 var_f0;
+    f32 var_f20;
+    s16 i;
+    s32 pad2[17];
+    f32 sp108;
+    s32 pad3[4];
+    f32 spF4;
+    f32 spF0;
+    f32 var_f24;
+    f32 var_f26;
+    s32 pad4[2];
+    tuple_f spD0;
+    tuple_f spC4;
+
+    spF0 = arg5 / 5.0;
+    func_global_asm_80612AD8(&sp160, arg1.position.x, arg1.position.y, arg1.position.z);
+    func_global_asm_80612AD8(&sp178, character_change_array->unk21C, character_change_array->unk220, character_change_array->unk224);
+    func_global_asm_80612AD8(&sp16C, character_change_array->unk234, character_change_array->unk238, character_change_array->unk23C);
+    func_global_asm_80612840(&spD0, sp16C, sp178);
+    func_global_asm_80612970(&sp19C, spD0);
+    func_global_asm_80612910(&spD0, sp19C, 5000.0f);
+    func_global_asm_806128A8(&sp1B4, sp178, spD0);
+    func_global_asm_80612840(&spD0, sp160, sp178);
+    func_global_asm_80612970(&sp190, spD0);
+    var_f20 = MAX(0.00001, func_global_asm_80612A14(sp190, sp19C));
+    func_global_asm_80612910(&spC4, sp190, 5000.0f);
+    func_global_asm_80612910(&spD0, spC4, 1.0f / var_f20);
+    func_global_asm_806128A8(&sp160, sp178, spD0);
+    func_global_asm_80612840(&sp1A8, sp160, sp1B4);
+    if (var_f20 < 0.0f) {
+        return dl;
+    } else {
+        for (i = 0; i < 12; i++) {
+            var_f0 = MAX(0.0, var_f20 - 0.75);
+            var_f26 = var_f0 * 4.0;
+            var_f24 = MAX(0.85, var_f26);
+            switch (i) {
+                case 11:
+                    sp108 = 640.0f;
+                    spF4 = 480.0f;
+                    var_f0 = MAX(0.0, var_f20 - 0.9);
+                    var_f26 = var_f0 * 10.0;
+                    var_f24 = MAX(0.85, var_f26);
+                    break;
+                case 0:
+                case 12:
+                    var_f0 = MAX(0.0, var_f20 - 0.25);
+                    var_f26 = var_f0 * 1.333;
+                    var_f24 = MAX(0.85, var_f26);
+                    func_global_asm_80626F8C(sp160.x, sp160.y, sp160.z, &sp108, &spF4, 0, 4.0f, 0);
+                    break;
+                default:
+                    func_global_asm_80612910(&spD0, sp1A8, D_global_asm_80754AF0[i].unk4);
+                    func_global_asm_806128A8(&sp184, sp1B4, spD0);
+                    func_global_asm_80626F8C(sp184.x, sp184.y, sp184.z, &sp108, &spF4, 0, 4.0f, 0);
+                    break;
+            }
+            gDPPipeSync(dl++);
+            gDPSetPrimColor(dl++, 0, 0,
+                (arg1.unkC.red / 255.0) * D_global_asm_80754AF0[i].unk8 * var_f24,
+                (arg1.unkC.green / 255.0) * D_global_asm_80754AF0[i].unk9 * var_f24,
+                (arg1.unkC.blue / 255.0) * D_global_asm_80754AF0[i].unkA * var_f24,
+                D_global_asm_80754AF0[i].unkB * var_f26 * spF0);
+            dl = displayImage(dl,
+                D_global_asm_80754AF0[i].unkC + 0x4D,
+                G_IM_FMT_IA, G_IM_SIZ_8b,
+                0x40, 0x40,
+                sp108, spF4,
+                D_global_asm_80754AF0[i].unk0 * 4 * spF0, D_global_asm_80754AF0[i].unk0 * 4 * spF0,
+                0, 0);
+        }
+        gDPPipeSync(dl++);
+        if (var_f20 > 0.97) {
+            dl = func_global_asm_80703374(dl, arg1.unkC.red, arg1.unkC.green, arg1.unkC.blue, (var_f20 - 0.97) * 33.0 * 128.0);
+            gSPTexture(dl++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
+            gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
+
+        }
+    }
+    return dl;
+}
+#endif
 
 void func_global_asm_80701C90(void) {
     D_global_asm_807FD890 = 1;
 }
 
 // Jumptable, displaylist stuff, doable
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80701CA0)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/func_global_asm_80701CA0.s")
+#else
+Gfx *func_global_asm_80701CA0(Gfx *dl) {
+    Vtx *quad;
+    CameraPaad* camera_paad;
+    PlayerAdditionalActorData* player_aad;
+    f32 var_f2;
+    u8 spC3;
+    u8 var_fp;
+    s8 spBA;
+    u8 i;
+    Mtx* sp6C;
+    Mtx* sp68;
+
+    spC3 = FALSE;
+    var_fp = 0x64;
+    spBA = FALSE;
+    switch (current_map) {
+        case MAP_GALLEON_MERMAID:
+            spBA = TRUE;
+            goto block_12;
+        case MAP_GALLEON_SUBMARINE:
+        case MAP_GALLEON_SHIPWRECK_DIDDY_LANKY_CHUNKY:
+        case MAP_GALLEON_SHIPWRECK_DK_TINY:
+        case MAP_GALLEON_SHIPWRECK_LANKY_TINY:
+            return dl;
+        case MAP_GALLEON:
+            if (((character_change_array->chunk == 9) || (character_change_array->chunk == 0xA)) && (isFlagSet(0x9C, 0U))) {
+                return dl;
+            }
+        default:
+    block_12:
+            for (i = 0; i < cc_number_of_players; i++) {
+                if (character_change_array[i].does_player_exist) {
+                    player_aad = character_change_array[i].playerPointer->PaaD;
+                    camera_paad = player_aad->unk104->CaaD;
+                    if (spBA || (
+                        character_change_array[i].unk2E8 && 
+                        (character_change_array[i].unk220 < (character_change_array[i].unk24C + 3.0f))
+                    )) {
+                        spC3 = TRUE;
+                        // Water tint quad (the recomp replaced it with a fill rectangle).
+                        quad = malloc(sizeof(Vtx) * 4);
+                        func_global_asm_8061134C(quad);
+                        quad[0].v.ob[0] = character_change_array[i].unk270[0];
+                        quad[0].v.ob[1] = character_change_array[i].unk270[1];
+                        quad[0].v.ob[2] = -10;
+                        quad[1].v.ob[0] = character_change_array[i].unk270[2];
+                        quad[1].v.ob[1] = character_change_array[i].unk270[1];
+                        quad[1].v.ob[2] = -10;
+                        quad[2].v.ob[0] = character_change_array[i].unk270[2];
+                        quad[2].v.ob[1] = character_change_array[i].unk270[3];
+                        quad[2].v.ob[2] = -10;
+                        quad[3].v.ob[0] = character_change_array[i].unk270[0];
+                        quad[3].v.ob[1] = character_change_array[i].unk270[3];
+                        quad[3].v.ob[2] = -10;
+                        gDPPipeSync(dl++);
+                        dl = func_global_asm_805FCFD8(dl);
+                        gDPSetScissor(dl++, G_SC_NON_INTERLACE,
+                            D_global_asm_80744498,
+                            D_global_asm_8074449C,
+                            D_global_asm_807444A0,
+                            D_global_asm_807444A4);
+                        gDPSetRenderMode(dl++, G_RM_CLD_SURF, G_RM_CLD_SURF2);
+                        gDPSetCombineMode(dl++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+                        var_f2 = character_change_array[i].unk24C - character_change_array[i].unk220;
+                        switch (current_map) {
+                            case MAP_GALLEON:
+                                var_f2 *= 0.07;
+                                break;
+                            case MAP_GALLEON_TREASURE_CHEST:
+                                var_fp = 50;
+                                var_f2 *= 0.07;
+                                break;
+                            case MAP_GALLEON_PUFFTOSS:
+                                var_fp = 50;
+                            default:
+                                var_f2 *= 0.4;
+                                break;
+                        }
+                        if (var_f2 > 80.0f) {
+                            var_f2 = 80.0f;
+                        }
+                        if (D_global_asm_807FD890) {
+                            player_aad->unk1E8 = var_f2;
+                        } else {
+                            player_aad->unk1E8 += ((var_f2 - player_aad->unk1E8) * 0.05);
+                            var_f2 = (u8) player_aad->unk1E8;
+                        }
+                        gDPSetPrimColor(dl++, 0, 0, 0x00, 0x00, 0x3C, (u8)(var_fp + var_f2));
+                        gDPSetCycleType(dl++, G_CYC_1CYCLE);
+                        gSPMatrix(dl++, &D_2000080, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+                        gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+                        gSPVertex(dl++, osVirtualToPhysical(quad), 4, 0);
+                        gSP2Triangles(dl++, 0, 1, 2, 0, 0, 2, 3, 0);
+                        gDPPipeSync(dl++);
+                    }
+                    character_change_array[i].unk2E8 = camera_paad->unkFA;
+                    character_change_array[i].unk24C = camera_paad->unk90;
+                }
+            }
+            if (spC3) {
+                gSPMatrix(dl++, &D_2000000, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+                gSPMatrix(dl++, &D_2000200, G_MTX_NOPUSH | G_MTX_MUL | G_MTX_PROJECTION);
+                gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+                D_global_asm_807FD890 = 0;
+            } else {
+                D_global_asm_807FD890 = 1;
+            }
+            break;
+    }
+    return dl;
+}
+#endif
 
 // TODO: Is this signature correct?
 void func_global_asm_807024E0(Gfx**, void*, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32);

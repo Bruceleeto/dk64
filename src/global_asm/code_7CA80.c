@@ -10,6 +10,7 @@ static const char D_global_asm_80759288[] = "KRUSHA";
 static const char D_global_asm_80759290[] = "RAMBI";
 static const char D_global_asm_80759298[] = "ENGUARDE";
 
+extern u8 D_global_asm_80748D4A;
 extern u8 D_global_asm_807F94B4;
 
 extern u8 D_global_asm_807FBC55;
@@ -218,7 +219,7 @@ s32 func_global_asm_80678050(u16 arg0) {
         newActor->unk124 = 0;
         newActor->unk148 = 0;
         newActor->unk14C = 0;
-        newActor->unkD4 = 0x80748D4A;
+        newActor->unkD4 = (s32)&D_global_asm_80748D4A;
         newActor->unk146 = -1;
         newActor->unkDA = 0x400;
         newActor->unkCC = 0;

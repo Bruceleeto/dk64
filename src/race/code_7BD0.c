@@ -164,9 +164,6 @@ void func_race_8002BCD4(Actor *arg0) {
     aaD->unk8 = 121.5999985f / (var_f14 - var_f2);
 }
 
-// Displaylist stuff, close
-#pragma GLOBAL_ASM("asm/nonmatchings/race/code_7BD0/func_race_8002BDDC.s")
-
 typedef struct {
     f32 unk0;
     f32 unk4;
@@ -174,6 +171,26 @@ typedef struct {
     f32 unkC;
     f32 unk10;
 } AAD_race_8002BDDC;
+
+// Displaylist stuff, close
+#if !defined(NONMATCHING) || defined(NMOFF_func_race_8002BDDC)
+#pragma GLOBAL_ASM("asm/nonmatchings/race/code_7BD0/func_race_8002BDDC.s")
+#else
+Gfx *func_race_8002BDDC(Gfx *dl, Actor *arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    f32 x, y;
+    AAD_race_8002BDDC *aaD;
+
+    aaD = arg1->additional_actor_data;
+    x = aaD->unkC - arg2;
+    y = aaD->unk10 - arg3;
+    x *= aaD->unk4;
+    y *= aaD->unk8;
+    gDPSetPrimColor(dl++, 0, 0, arg4, arg5, arg6, 0xC8);
+    return displayImage(dl, 0x4A, G_IM_FMT_IA, G_IM_SIZ_8b, 16, 16,
+        ((x * 0.5f) + 50.0f) * 4.0f, ((y * 0.5f) + 60.0f) * 4.0f, 1.0f, 1.0f, 0, 0.0f);
+}
+#endif
+
 
 /*
 Gfx *func_race_8002BDDC(Gfx *dl, Actor *arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, u8 arg6) {
@@ -266,7 +283,62 @@ Gfx *func_race_8002C14C(Gfx *dl, Struct8002C14C_arg1 *arg1) {
 }
 
 // Displaylist stuff
+#if !defined(NONMATCHING) || defined(NMOFF_func_race_8002C2E8)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_7BD0/func_race_8002C2E8.s")
+#else
+typedef struct Struct8002C67C_48 {
+    u8 pad0[0x4];
+    s16 unk4;
+    u8 pad6[0xA - 0x6];
+    s16 unkA;
+} Struct8002C67C_48;
+
+Gfx *func_race_8002C2E8(Gfx *dl, RaceAdditionalActorData *arg1) {
+    f32 temp_f20;
+    f32 base_x;
+    f32 temp_f24;
+    f32 w;
+    u32 temp_v0;
+    f32 temp_f0; // 70
+    f32 a;
+    f32 c;
+    s32 i;
+    u8 *temp_v0_2;
+    Struct8002C67C_48 *temp_s0;
+    s16 y_pos;
+    f32 temp;
+
+    temp_s0 = (Struct8002C67C_48*)arg1->unk48;
+    temp_v0 = func_global_asm_806FD894(1);
+    temp_f0 = temp_v0 * 0.5f;
+    temp_f20 = temp_s0->unk4 + 8;
+    temp_f24 = (temp_s0->unkA - 0x10);
+    temp_f24 -= (2 * temp_f0);
+
+    temp_v0_2 = getTextString(0x26U, 0xA, 1);
+    gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
+    dl = printStyledText(dl, 1, (2.0f * (temp_f20 * 4.0f)), (2.0f * (temp_f24 * 4.0f)), temp_v0_2, 4U);
+    gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
+    gSPMatrix(dl++, &arg1->unk50[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_MUL | G_MTX_PROJECTION);
+    c = getCenterOfString(1, temp_v0_2);
+    temp_f20 += (0.5f * c);
+    // Original placement; the recomp's version is rescaled for its own image helper.
+    base_x = 2.0f * (temp_f20 + 8.0);
+    y_pos = (s32)(2.0f * (temp_f24 + (0.4 * temp_f0)) * 4.0f);
+    gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0x00, 0xFF);
+    for (i = 0; i < 5; i++) {
+        dl = displayImage(dl, 0x4B, G_IM_FMT_IA, G_IM_SIZ_8b, 64, 64,
+            (base_x + (i * 24)) * 4.0f, y_pos, 1.5f, 1.5f, 0, 0.0f);
+    }
+    gDPSetPrimColor(dl++, 0, 0, 0xFF, 0x00, 0x00, 0xFF);
+    for (i = 0; i < 5 - arg1->unk44; i++) {
+        dl = displayImage(dl, 0x45, G_IM_FMT_IA, G_IM_SIZ_8b, 64, 64,
+            (base_x + (i * 24)) * 4.0f, y_pos, 1.5f, 1.5f, 0, 0.0f);
+    }
+    gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    return dl;
+}
+#endif
 
 /*
 Gfx *func_race_8002C2E8(Gfx *dl, RaceAdditionalActorData *arg1) {

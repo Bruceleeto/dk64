@@ -9,7 +9,9 @@ typedef struct {
     s32 unk34;
     s16 unk38; // Used
     s16 unk3A;
-    s32 unk3C;
+    s16 unk3C;
+    u8 unk3E;
+    u8 unk3F;
 } GlobalASMStruct89;
 
 extern GlobalASMStruct89 *D_global_asm_807F93F0;
@@ -28,14 +30,11 @@ s32 func_global_asm_80663040(s32 arg0) {
     return FALSE;
 }
 
-// Doable, mid sized struct loop
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_67890/func_global_asm_8066308C.s")
-
 typedef struct {
     f32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
     u8 unk10;
     u8 unk11;
     u8 unk12;
@@ -43,6 +42,46 @@ typedef struct {
 } Struct807F93F4;
 
 extern Struct807F93F4 *D_global_asm_807F93F4;
+
+extern u8 *D_global_asm_807F6C2C;
+
+// Doable, mid sized struct loop
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066308C)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_67890/func_global_asm_8066308C.s")
+#else
+// From Donkey-Kong-64-Recompiled patches_main.c, with the D_global_asm_807F6C2C
+// check it had commented out restored.
+void func_global_asm_8066308C(f32 arg0, f32 arg1, f32 arg2) {
+    Struct807F93F4 *cur;
+    GlobalASMStruct89 *def;
+    f32 t;
+    s32 i;
+
+    for (i = 0; i < D_global_asm_807F93F8; i++) {
+        D_global_asm_807F93F4[i].unk11 = 0;
+        if (D_global_asm_807F6C2C[D_global_asm_807F93F0[i].unk38] == 0) {
+            D_global_asm_807F93F4[i].unk11 = 0;
+            continue;
+        }
+        cur = &D_global_asm_807F93F4[i];
+        cur->unk0 = sqrtf(SQ(arg0 - cur->unk4) + SQ(arg1 - cur->unk8) + SQ(arg2 - cur->unkC));
+        def = &D_global_asm_807F93F0[i];
+        t = (cur->unk0 - def->unk3A) / (f32)(def->unk3C - def->unk3A);
+        if (t > 1.0) {
+            cur->unk10 = def->unk3F;
+        } else if (t < 0.0) {
+            cur->unk10 = def->unk3E;
+        } else {
+            cur->unk10 = (def->unk3F - def->unk3E) * t + def->unk3E;
+        }
+        cur->unk12 = (s32)(func_global_asm_80665DE0(arg0, arg2, cur->unk4, cur->unkC) * 0.5) % 255;
+        cur->unk13 = (s32)((s16)((func_global_asm_80611BB4(cur->unk8 - arg1,
+                        sqrtf(SQ(arg2 - cur->unkC) + SQ(arg0 - cur->unk4))) * 2048.0) / 3.1415927410125732) * 0.5) % 255;
+        D_global_asm_807F93F4[i].unk11 = 1;
+    }
+}
+#endif
+
 
 Gfx *func_global_asm_806634A4(Gfx *dl) {
     s32 i;
@@ -93,3 +132,40 @@ Gfx *func_global_asm_80663594(Gfx *dl, s32 arg1) {
     gDPPipeSync(dl++);
     return dl;
 }
+
+#ifdef NMPAD
+/* Debug: unused padding to test whether code/data moving breaks the build. */
+void nmpad_dummy(volatile s32 *p) {
+    p[0] = 1;
+    p[1] = 2;
+    p[2] = 3;
+    p[3] = 4;
+    p[4] = 5;
+    p[5] = 6;
+    p[6] = 7;
+    p[7] = 8;
+    p[8] = 9;
+    p[9] = 10;
+    p[10] = 11;
+    p[11] = 12;
+    p[12] = 13;
+    p[13] = 14;
+    p[14] = 15;
+    p[15] = 16;
+    p[16] = 17;
+    p[17] = 18;
+    p[18] = 19;
+    p[19] = 20;
+    p[20] = 21;
+    p[21] = 22;
+    p[22] = 23;
+    p[23] = 24;
+}
+#endif
+#ifdef NMPAD_DATA
+s32 nmpad_data[0x30] = { 1 };
+#endif
+#ifdef NMPAD_BSS
+static s32 nmpad_bss[0x30];
+s32 *nmpad_bss_ref(void) { return nmpad_bss; }
+#endif
