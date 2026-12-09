@@ -315,7 +315,107 @@ Gfx *func_multiplayer_800245B0(Gfx *dl, s16 *arg1, s16 arg2, void *arg3, s32 arg
 }
 
 // Displaylist stuff
+#if !defined(NONMATCHING) || defined(NMOFF_func_multiplayer_800246EC)
 #pragma GLOBAL_ASM("asm/nonmatchings/multiplayer/code_0/func_multiplayer_800246EC.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+Gfx *func_multiplayer_800246EC(Gfx *dl, Struct800246EC *aaD, f32 arg2) {
+    s16 spAE;
+    Gfx *temp_s2_15;
+    Gfx *temp_s2_21;
+    Gfx *temp_s2_28;
+    Gfx *temp_s2_40;
+    Gfx *temp_s2_44;
+    Gfx *temp_s2_54;
+    Gfx *var_s2_65;
+    Struct800246EC *var_s5_71;
+    Struct800246EC_unk20 *temp_a2_77;
+    s16 temp_a0_84;
+    s16 temp_s4_142;
+    s32 temp_s0_151;
+    s32 temp_v0_167;
+    s32 var_a1_67;
+    s32 var_s3_99;
+    s32 var_s6_72;
+    s32 var_v1_78;
+    s8 temp_v0_140;
+    s8 var_s1_147;
+    void *temp_v0_79;
+
+    temp_s2_15 = dl + 8;
+    dl->words.w0 = 0xE7000000;
+    dl->words.w1 = 0;
+    temp_s2_21 = temp_s2_15 + 8;
+    M2C_FIELD(dl, s32 *, 8) = 0xDE000000;
+    temp_s2_15->words.w1 = (u32) &D_1000118;
+    temp_s2_28 = temp_s2_21 + 8;
+    M2C_FIELD(temp_s2_15, s32 *, 8) = 0xE200001C;
+    temp_s2_21->words.w1 = 0x404240;
+    temp_s2_40 = temp_s2_28 + 8;
+    M2C_FIELD(temp_s2_21, s32 *, 8) = 0xFCFFFFFF;
+    temp_s2_28->words.w1 = 0xFFFCF279;
+    temp_s2_44 = temp_s2_40 + 8;
+    M2C_FIELD(temp_s2_28, s32 *, 8) = 0xDA380007;
+    temp_s2_40->words.w1 = (u32) &D_20000C0;
+    temp_s2_54 = temp_s2_44 + 8;
+    M2C_FIELD(temp_s2_40, s32 *, 8) = 0xE3001201;
+    temp_s2_44->words.w1 = 0;
+    M2C_FIELD(temp_s2_44, s32 *, 8) = 0xE3000C00;
+    temp_s2_54->words.w1 = 0;
+    var_s2_65 = temp_s2_54 + 8;
+    var_a1_67 = 0;
+    if ((s32) cc_number_of_players > 0) {
+        var_s5_71 = aaD;
+        var_s6_72 = 0;
+        do {
+            temp_a2_77 = var_s5_71->unk20[0];
+            var_v1_78 = 0xFF;
+            temp_v0_79 = character_change_array + var_s6_72;
+            if (M2C_FIELD(temp_v0_79, u8 *, 0x2EA) != 0) {
+                temp_a0_84 = M2C_FIELD(M2C_FIELD(temp_v0_79, void **, 4), s16 *, 0x128);
+                var_v1_78 = temp_a0_84 & 0xFF;
+                if (temp_a0_84 >= 0x100) {
+                    var_v1_78 = 0xFF;
+                }
+            }
+            if ((M2C_FIELD(temp_v0_79, u8 *, 0) == 0) || (var_v1_78 == 0)) {
+                var_s3_99 = var_a1_67 + 1;
+            } else {
+                var_s2_65->words.w0 = 0xFA000000;
+                var_s2_65->words.w1 = (var_v1_78 & 0xFF) | ~0xFF;
+                var_s2_65 += 8;
+                if (D_global_asm_80750AB8 == 0) {
+                    var_s3_99 = var_a1_67 + 1;
+                    spAE = temp_a2_77->unk8 - 0x30;
+                } else {
+                    var_s3_99 = var_a1_67 + 1;
+                    spAE = (s16) (s32) ((f64) ((f32) var_s3_99 * arg2) - 20.0);
+                }
+                temp_v0_140 = D_global_asm_807FC950[var_a1_67].health;
+                temp_s4_142 = temp_a2_77->unk6 + 8;
+                if (temp_v0_140 < 0) {
+                    var_s1_147 = 0;
+                } else {
+                    var_s1_147 = temp_v0_140;
+                }
+                temp_s0_151 = var_s1_147 / 2;
+                if (temp_s0_151 != 0) {
+                    var_s2_65 = func_multiplayer_800245B0(var_s2_65, &spAE, temp_s4_142, (void *) aaD->unk44, temp_s0_151);
+                }
+                temp_v0_167 = var_s1_147 % 2;
+                if (temp_v0_167 != 0) {
+                    var_s2_65 = func_multiplayer_800245B0(var_s2_65, &spAE, temp_s4_142, (void *) aaD->unk48, temp_v0_167);
+                }
+            }
+            var_a1_67 = var_s3_99;
+            var_s5_71 += 4;
+            var_s6_72 += 0x2F0;
+        } while (var_s3_99 < (s32) cc_number_of_players);
+    }
+    return var_s2_65;
+}
+#endif
 
 Gfx *func_multiplayer_800245B0(Gfx *, s16 *, s16, void *, s32);
 extern u8 D_global_asm_80750AB8;

@@ -580,7 +580,171 @@ void func_global_asm_8060CB9C(void) {
     func_global_asm_8060B8F8(3);
 }
 
+#if 1 // NMDRAFT func_global_asm_8060CBBC
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/saveFile/func_global_asm_8060CBBC.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern u8 D_global_asm_807EDEA9;
+
+void func_global_asm_8060CBBC(void) {
+    u8 sp7C;
+    u8 sp78;
+    u8 *sp54;
+    u8 *sp4C;
+    s32 temp_s0_138;
+    s32 temp_s1_285;
+    s32 temp_s1_76;
+    s32 temp_s2_154;
+    s32 temp_s2_40;
+    s32 temp_s3_112;
+    s32 temp_s3_78;
+    s32 temp_s6_127;
+    s32 temp_t3_268;
+    s32 temp_t9_50;
+    s32 temp_v0_124;
+    s32 temp_v1_126;
+    s32 var_fp_15;
+    s32 var_s0_267;
+    s32 var_s1_125;
+    s32 var_s1_215;
+    s32 var_s2_197;
+    s32 var_s4_104;
+    s32 var_s4_35;
+    u8 *var_a0_23;
+    u8 *var_s0_198;
+    u8 *var_s0_217;
+    u8 *var_v0_103;
+    u8 *var_v1_21;
+    u8 temp_t2_199;
+    u8 var_s0_49;
+    u8 var_s4_192;
+    u8 var_s4_22;
+    u8 var_s5_129;
+
+    var_fp_15 = 0;
+    memcpy(D_global_asm_807ECEA8, &D_global_asm_807ED6A8, 0x800U);
+    var_v1_21 = D_global_asm_807EDEA8;
+    var_s4_22 = 0;
+    var_a0_23 = &sp78;
+    do {
+        *var_v1_21 = var_s4_22;
+        var_s4_22 += 1;
+        var_v1_21 += 1;
+        var_a0_23 += 1;
+        M2C_FIELD(var_a0_23, s8 *, -1) = 0xFF;
+    } while ((s32) var_s4_22 < 4);
+    sp4C = &sp7C;
+    var_s4_35 = 0;
+    do {
+        temp_s2_40 = var_s4_35 + 1;
+        var_s0_49 = 1;
+        temp_t9_50 = (s32) ((((D_global_asm_807ECEA0 + 0x6B7) & ~0x3F) + 0x27) & ~7) / 8;
+        temp_s1_76 = D_global_asm_807ED6A8.s32v[(((s32) (temp_s2_40 * temp_t9_50) / 4) - 1) & 0xFFFF];
+        temp_s3_78 = var_s4_35 & 0xFF;
+        if (temp_s1_76 != func_global_asm_8060B968(&D_global_asm_807ED6A8.u8v[(temp_t9_50 * var_s4_35) & 0xFFFF], (temp_t9_50 - 4) & 0xFFFF)) {
+            var_s0_49 = 0;
+            func_global_asm_8060C758(temp_s3_78 & 0xFF, 0);
+            func_global_asm_8060C648(0xF, 0U, 0U, temp_s3_78 & 0xFF, 0xFFU);
+        }
+        *sp4C = var_s0_49;
+        sp4C += 1;
+        var_s4_35 = temp_s2_40;
+        var_fp_15 = (var_fp_15 | (var_s0_49 == 0)) & 0xFF;
+    } while (temp_s2_40 < 4);
+    var_v0_103 = &sp7C;
+    var_s4_104 = 0;
+    do {
+        sp4C = var_v0_103;
+        if (*var_v0_103 != 0) {
+            temp_s3_112 = var_s4_104 & 0xFF;
+            sp4C = var_v0_103;
+            if (func_global_asm_8060C6B8(0xD, 0U, 0U, temp_s3_112 & 0xFF) != 0) {
+                sp54 = &(&sp78)[var_s4_104];
+                var_s1_125 = 0;
+                temp_v0_124 = func_global_asm_8060C6B8(0xF, 0U, 0U, temp_s3_112 & 0xFF);
+                temp_v1_126 = temp_v0_124 & 0xFF;
+                temp_s6_127 = temp_v0_124 & 0xFF;
+                var_s5_129 = temp_v0_124 & 0xFF;
+                if (temp_v1_126 == temp_v1_126) {
+loop_10:
+                    if ((var_s1_125 != var_s4_104) && ((&sp7C)[var_s1_125] != 0)) {
+                        temp_s0_138 = var_s1_125 & 0xFF;
+                        if ((func_global_asm_8060C6B8(0xD, 0U, 0U, temp_s0_138 & 0xFF) != 0) && (func_global_asm_8060C6B8(0xF, 0U, 0U, temp_s0_138 & 0xFF) == temp_s6_127)) {
+                            temp_s2_154 = func_global_asm_8060C6B8(0x10, 0U, 0U, temp_s3_112 & 0xFF);
+                            if (func_global_asm_8060C6B8(0x10, 0U, 0U, temp_s0_138 & 0xFF) >= (u32) temp_s2_154) {
+                                var_s5_129 = 0xFF;
+                                func_global_asm_8060C758(temp_s3_112 & 0xFF, 0);
+                                func_global_asm_8060C648(0xF, 0U, 0U, temp_s3_112 & 0xFF, 0xFFU);
+                                var_fp_15 = (var_fp_15 | 1) & 0xFF;
+                            }
+                        }
+                    }
+                    var_s1_125 += 1;
+                    if ((var_s1_125 < 4) && (temp_s6_127 == var_s5_129)) {
+                        goto loop_10;
+                    }
+                }
+                *sp54 = var_s5_129;
+            }
+        }
+        var_s4_104 += 1;
+        var_v0_103 = sp4C + 1;
+    } while (var_s4_104 < 4);
+    var_s4_192 = 0;
+    do {
+        var_s2_197 = 0;
+        var_s0_198 = &sp78;
+loop_22:
+        temp_t2_199 = *var_s0_198;
+        var_s0_198 += 1;
+        if (var_s4_192 == temp_t2_199) {
+            var_s2_197 = 1;
+        }
+        if (((u32) var_s0_198 < (u32) &sp7C) && (var_s2_197 == 0)) {
+            goto loop_22;
+        }
+        if (var_s2_197 == 0) {
+            var_s1_215 = 0;
+            if (var_s2_197 == 0) {
+                var_s0_217 = &sp78;
+loop_29:
+                if (*var_s0_217 == 0xFF) {
+                    *var_s0_217 = var_s4_192;
+                    var_s2_197 = 1;
+                    func_global_asm_8060C648(0xF, 0U, 0U, var_s1_215 & 0xFF, (u32) var_s4_192);
+                }
+                var_s1_215 += 1;
+                var_s0_217 += 1;
+                if ((var_s1_215 < 4) && (var_s2_197 == 0)) {
+                    goto loop_29;
+                }
+            }
+        }
+        var_s4_192 += 1;
+    } while ((s32) var_s4_192 < 4);
+    D_global_asm_807EDEA9 = sp79;
+    D_global_asm_807EDEA9 = sp7A;
+    D_global_asm_807EDEA9 = sp7B;
+    D_global_asm_807EDEA9 = sp78;
+    var_s0_267 = 1;
+    temp_t3_268 = (s32) (((((((D_global_asm_807ECEA0 + 0x6B7) & ~0x3F) + 0x27) & ~7) * 4) + 0x3F) & ~0x3F) / 8;
+    temp_s1_285 = D_global_asm_807ED6A8.s32v[(((s32) (temp_t3_268 + 0x40) / 4) - 1) & 0xFFFF];
+    if (temp_s1_285 != func_global_asm_8060B968(&D_global_asm_807ED6A8.u8v[temp_t3_268 & 0xFFFF], 0x3CU)) {
+        var_s0_267 = 0;
+        func_global_asm_8060CB74();
+    }
+    D_global_asm_807550C8 = func_global_asm_8060C6B8(0x1F, 0U, 0U, 0U);
+    D_global_asm_80744530 = func_global_asm_8060C6B8(0x20, 0U, 0U, 0U);
+    if ((s32) D_global_asm_807550C8 > 0) {
+        D_global_asm_807550C8 = 0;
+        func_global_asm_8060C648(0x1F, 0U, 0U, 0U, 0 & 0xFF);
+    }
+    if ((var_fp_15 | (var_s0_267 == 0)) & 0xFF) {
+        func_global_asm_8060B8F8(1);
+    }
+}
+#endif
 
 extern s8 D_global_asm_80744530;
 extern u8 D_global_asm_807550C8;
@@ -748,7 +912,109 @@ void func_global_asm_8060D14C(void) {
     func_global_asm_8060CB9C();
 }
 
+#if 1 // NMDRAFT func_global_asm_8060D2C8
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/saveFile/func_global_asm_8060D2C8.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_global_asm_8060D2C8(s32 arg0) {
+    M2C_UNK sp60;
+    u8 *sp5C;
+    s32 temp_s2_95;
+    s32 temp_t3_71;
+    s32 temp_t5_300;
+    s32 temp_v0_195;
+    s32 temp_v0_252;
+    s32 temp_v0_265;
+    s32 temp_v0_94;
+    s32 temp_v1_184;
+    s32 var_s0_256;
+    s32 var_s0_63;
+    s32 var_s1_106;
+    s32 var_s1_62;
+    s32 var_v0_123;
+    u32 temp_s0_169;
+    u32 var_s2_232;
+    void *temp_t4_266;
+    void *temp_t5_267;
+    void *temp_t8_254;
+    void *temp_t9_255;
+
+    sp5C = &D_global_asm_807ECD08;
+    if (D_global_asm_807EDEAC == 2) {
+        _sprintf((s8 *) &D_global_asm_807ECEA8[(s32) (((((((((D_global_asm_807ECEA0 + 0x6B7) & ~0x3F) + 0x27) & ~7) * 4) + 0x3F) & ~0x3F) + 0x207) & ~7) / 8], (s8 *) D_global_asm_807467C0);
+        memcpy(&sp860[0], D_global_asm_807ECEA8, 0x800U);
+        memcpy(&sp60, &D_global_asm_807ED6A8, 0x800U);
+        if (arg0 == 0) {
+            func_global_asm_8060BA14();
+            var_s1_62 = 0;
+            var_s0_63 = 0;
+            do {
+                temp_t3_71 = (s32) ((((D_global_asm_807ECEA0 + 0x6B7) & ~0x3F) + 0x27) & ~7) / 8;
+                temp_s2_95 = (((s32) ((var_s0_63 + 1) * temp_t3_71) / 4) - 1) & 0xFFFF;
+                temp_v0_94 = func_global_asm_8060B968(((var_s0_63 * temp_t3_71) & 0xFFFF) + &sp860[0], (temp_t3_71 - 4) & 0xFFFF);
+                var_s0_63 = (var_s1_62 + 1) & 0xFF;
+                var_s1_62 = var_s0_63;
+                (&sp860[0])[temp_s2_95] = temp_v0_94;
+            } while (var_s0_63 < 4);
+            var_s1_106 = 0;
+            var_v0_123 = (s32) (((((((D_global_asm_807ECEA0 + 0x6B7) & ~0x3F) + 0x27) & ~7) * 4) + 0x3F) & ~0x3F) / 8;
+        } else {
+            var_v0_123 = (s32) (((((((D_global_asm_807ECEA0 + 0x6B7) & ~0x3F) + 0x27) & ~7) * 4) + 0x3F) & ~0x3F) / 8;
+            var_s1_106 = (var_v0_123 / 8) & 0xFFFF;
+        }
+        (&sp860[0])[(((s32) (var_v0_123 + 0x40) / 4) - 1) & 0xFFFF] = func_global_asm_8060B968((var_v0_123 & 0xFFFF) + &sp860[0], 0x3CU);
+        temp_s0_169 = strlen(D_global_asm_807467C0);
+        temp_v1_184 = 0x800 - ((s32) (((((((D_global_asm_807ECEA0 + 0x6B7) & ~0x3F) + 0x27) & ~7) * 4) + 0x3F) & ~0x3F) / 8);
+        bzero((temp_s0_169 - temp_v1_184) + &sp860[0] + 0x840, (temp_v1_184 - strlen(D_global_asm_807467C0)) - 0x40);
+        osWritebackDCacheAll();
+        temp_v0_195 = var_s1_106 * 8;
+        memcpy(temp_v0_195 + &D_global_asm_807ED6A8, &sp860[0] + temp_v0_195, 0x800 - (var_s1_106 * 8));
+        if (D_global_asm_807ECD08 != 0) {
+            do {
+                func_global_asm_8060B84C(1.0f);
+            } while (*sp5C != 0);
+        }
+        if (D_global_asm_80744460 != 0) {
+
+        } else {
+            D_global_asm_807467C4 = 1;
+            var_s2_232 = var_s1_106 & 0xFFFF;
+            if (var_s1_106 < 0x100) {
+loop_13:
+                D_global_asm_807467E4 = 0x1E;
+                temp_v0_252 = var_s2_232 * 8;
+                temp_t8_254 = &sp60 + temp_v0_252;
+                temp_t9_255 = &sp860[0] + temp_v0_252;
+                var_s0_256 = 0;
+                D_global_asm_807467E8 = (f32) var_s2_232 * 0.00390625f;
+                if ((M2C_FIELD(temp_t8_254, s32 *, 0) != M2C_FIELD(temp_t9_255, s32 *, 0)) || (temp_v0_265 = var_s2_232 * 8, (M2C_FIELD(temp_t8_254, s32 *, 4) != M2C_FIELD(temp_t9_255, s32 *, 4))) || (temp_t4_266 = &sp60 + temp_v0_265, temp_t5_267 = &sp860[0] + temp_v0_265, (M2C_FIELD(temp_t4_266, s32 *, 8) != M2C_FIELD(temp_t5_267, s32 *, 8))) || (M2C_FIELD(temp_t4_266, s32 *, 0xC) != M2C_FIELD(temp_t5_267, s32 *, 0xC))) {
+loop_17:
+                    if (D_global_asm_80744460 != 0) {
+
+                    } else {
+                        osEepromWrite(&D_global_asm_807ECCF0, (var_s2_232 + var_s0_256) & 0xFF, &sp860[0] + (var_s2_232 * 8) + (var_s0_256 * 8));
+                        func_global_asm_8060B84C(15.0f);
+                        var_s0_256 += 1;
+                        if (var_s0_256 == 2) {
+                            goto block_20;
+                        }
+                        goto loop_17;
+                    }
+                } else {
+block_20:
+                    temp_t5_300 = (var_s2_232 + 2) & 0xFFFF;
+                    var_s2_232 = (u32) temp_t5_300;
+                    if (temp_t5_300 < 0x100) {
+                        goto loop_13;
+                    }
+                }
+            }
+        }
+        D_global_asm_807467C4 = 0;
+    }
+}
+#endif
 
 void osWritebackDCacheAll(void);
 extern s8 D_global_asm_807467E4;

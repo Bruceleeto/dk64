@@ -528,7 +528,122 @@ s32 func_global_asm_805FF938(s16 arg0) {
     return phi_v1;
 }
 
+#if 1 // NMDRAFT func_global_asm_805FF9AC
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/func_global_asm_805FF9AC.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+M2C_UNK func_global_asm_806115A8(void **);          /* extern */
+M2C_UNK func_global_asm_8063B8D8(void **, M2C_UNK *); /* extern */
+M2C_UNK func_global_asm_8063BBB0(void **, s32 *);   /* extern */
+
+void func_global_asm_805FF9AC(enum map_e arg0, s32 arg1, s32 arg2, s16 arg3) {
+    M2C_UNK sp50;
+    s32 sp4C;
+    f32 sp40;
+    f32 sp3C;
+    f32 sp38;
+    Struct8076A160 *sp28;
+    Struct8076A160 *var_s1_30;
+    Struct8076A160 *var_s1_59;
+    Struct8076A160 *var_s1_73;
+    Struct8076A160 *var_v0_164;
+    s16 var_s0_159;
+    s32 var_v0_27;
+    s32 var_v0_71;
+    s32 var_v1_28;
+    s32 var_v1_72;
+    void **temp_s0_107;
+    void **temp_s0_113;
+    void *temp_v0_310;
+    void *temp_v1_314;
+
+    var_v0_27 = 0;
+    var_v1_28 = 0;
+    var_s1_30 = &D_global_asm_8076A160[0];
+loop_1:
+    if ((var_s1_30->unk0 != 0) && (current_map == var_s1_30->unk12)) {
+        var_v0_27 = 1;
+    } else {
+        var_v1_28 += 1;
+        var_s1_30 += 0xC0;
+    }
+    if ((var_v1_28 < 0x12) && (var_v0_27 == 0)) {
+        goto loop_1;
+    }
+    if (var_v0_27 != 0) {
+        var_s1_59 = &D_global_asm_8076A160[var_v1_28];
+        sp4C = var_v1_28;
+        func_global_asm_805FFEF8(current_map);
+        goto block_17;
+    }
+    var_v0_71 = 0;
+    var_v1_72 = 0;
+    var_s1_73 = &D_global_asm_8076A160[0];
+loop_10:
+    if (var_s1_73->unk0 == 0) {
+        var_v0_71 = 1;
+    } else {
+        var_v1_72 += 1;
+        var_s1_73 += 0xC0;
+    }
+    if ((var_v1_72 < 0x12) && (var_v0_71 == 0)) {
+        goto loop_10;
+    }
+    var_s1_59 = &D_global_asm_8076A160[var_v1_72];
+    if (var_v0_71 == 0) {
+        sp4C = var_v1_72;
+        raiseException(0xAU, 0, 0, 0);
+block_17:
+        var_v1_72 = sp4C;
+    }
+    sp4C = var_v1_72;
+    func_global_asm_806F5378();
+    temp_s0_107 = &var_s1_59->unk18;
+    func_global_asm_8063B8D8(temp_s0_107, &sp50);
+    func_global_asm_806115A8(temp_s0_107);
+    temp_s0_113 = &var_s1_59->unk20;
+    func_global_asm_8063BBB0(temp_s0_113, &var_s1_59->unk1C);
+    if (var_s1_59->unk20 != NULL) {
+        func_global_asm_806115A8(temp_s0_113);
+    }
+    var_s1_59->unk2 = arg3;
+    if (arg3 & 1) {
+        var_s1_59->xPosition = gPlayerPointer->position.f[0];
+        var_s1_59->yPosition = gPlayerPointer->position.f[1];
+        var_s1_59->zPosition = gPlayerPointer->position.f[2];
+        var_s1_59->yRotation = gPlayerPointer->y_rotation;
+    }
+    var_s1_59->unk12 = (s16) current_map;
+    if (arg3 & 2) {
+        var_s1_59->unk14 = (u8) arg2;
+    }
+    var_s0_159 = 0;
+    if (D_global_asm_807F6C28 > 0) {
+        var_v0_164 = &D_global_asm_8076A160[sp4C];
+        do {
+            sp28 = var_v0_164;
+            func_global_asm_80659620(&sp40, &sp3C, &sp38, var_s0_159);
+            sp28->chunk_rgb[0].red = (u8) (u32) ((f64) sp40 * 255.0);
+            sp28->chunk_rgb[0].green = (u8) (u32) ((f64) sp3C * 255.0);
+            sp28->chunk_rgb[0].blue = (u8) (u32) ((f64) sp38 * 255.0);
+            var_s0_159 += 1;
+            var_v0_164 = sp28 + 3;
+        } while (var_s0_159 < D_global_asm_807F6C28);
+    }
+    D_global_asm_80750ACC = 1;
+    temp_v0_310 = gPlayerPointer->AAD_as_array[0];
+    D_global_asm_807FD56C = M2C_FIELD(temp_v0_310, s32 *, 0x1F0);
+    temp_v1_314 = M2C_FIELD(temp_v0_310, void **, 0x1AC);
+    if (temp_v1_314 != NULL) {
+        D_global_asm_807FD570 = (s16) M2C_FIELD(temp_v1_314, s32 *, 0x58);
+    } else {
+        D_global_asm_807FD570 = 0;
+    }
+    var_s1_59->unk0 = 1;
+    func_global_asm_805FF378(arg0, arg1);
+}
+#endif
 
 extern u8 D_global_asm_80750ACC;
 extern s32 D_global_asm_807FD56C;
@@ -699,7 +814,71 @@ s32 func_global_asm_80600080(Maps map) {
 
 // matching, but D_global_asm_8076A160 needs .bss fixing
 // https://decomp.me/scratch/XElo0
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80600174)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/func_global_asm_80600174.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern s16 D_global_asm_8076A162;
+extern f32 D_global_asm_8076A164;
+extern f32 D_global_asm_8076A168;
+extern u8 D_global_asm_8076A220;
+extern s16 D_global_asm_8076A222;
+extern f32 D_global_asm_8076A224;
+extern f32 D_global_asm_8076A228;
+extern M2C_UNK D_global_asm_8076A2E0;
+
+s16 func_global_asm_80600174(f32 *arg0, f32 *arg1, f32 *arg2) {
+    M2C_UNK *var_a0_43;
+    s16 var_v1_25;
+
+    if ((D_global_asm_8076A160->unk0 != 0) && (D_global_asm_8076A162 & 1)) {
+        *arg0 = D_global_asm_8076A164;
+        *arg1 = D_global_asm_8076A168;
+        *arg2 = D_global_asm_8076A168;
+        return 0;
+    }
+    var_v1_25 = 2;
+    if ((D_global_asm_8076A220 != 0) && (D_global_asm_8076A222 & 1)) {
+        *arg0 = D_global_asm_8076A224;
+        *arg1 = D_global_asm_8076A228;
+        *arg2 = D_global_asm_8076A228;
+        return 1;
+    }
+    var_a0_43 = &D_global_asm_8076A2E0;
+loop_7:
+    if ((M2C_FIELD(var_a0_43, u8 *, 0) != 0) && (M2C_FIELD(var_a0_43, s16 *, 2) & 1)) {
+        *arg0 = M2C_FIELD(var_a0_43, f32 *, 4);
+        *arg1 = M2C_FIELD(var_a0_43, f32 *, 8);
+        *arg2 = M2C_FIELD(var_a0_43, f32 *, 0xC);
+        return var_v1_25;
+    }
+    if ((M2C_FIELD(var_a0_43, u8 *, 0xC0) != 0) && (M2C_FIELD(var_a0_43, s16 *, 0xC2) & 1)) {
+        *arg0 = M2C_FIELD(var_a0_43, f32 *, 0xC4);
+        *arg1 = M2C_FIELD(var_a0_43, f32 *, 0xC8);
+        *arg2 = M2C_FIELD(var_a0_43, f32 *, 0xCC);
+        return (s16) (var_v1_25 + 1);
+    }
+    if ((M2C_FIELD(var_a0_43, u8 *, 0x180) != 0) && (M2C_FIELD(var_a0_43, s16 *, 0x182) & 1)) {
+        *arg0 = M2C_FIELD(var_a0_43, f32 *, 0x184);
+        *arg1 = M2C_FIELD(var_a0_43, f32 *, 0x188);
+        *arg2 = M2C_FIELD(var_a0_43, f32 *, 0x18C);
+        return (s16) (var_v1_25 + 2);
+    }
+    if ((M2C_FIELD(var_a0_43, u8 *, 0x240) != 0) && (M2C_FIELD(var_a0_43, s16 *, 0x242) & 1)) {
+        *arg0 = M2C_FIELD(var_a0_43, f32 *, 0x244);
+        *arg1 = M2C_FIELD(var_a0_43, f32 *, 0x248);
+        *arg2 = M2C_FIELD(var_a0_43, f32 *, 0x24C);
+        return (s16) (var_v1_25 + 3);
+    }
+    var_v1_25 += 4;
+    var_a0_43 += 0x300;
+    if (var_v1_25 == 0x12) {
+        return -1;
+    }
+    goto loop_7;
+}
+#endif
 
 int func_global_asm_80689C20(s32, s32, s32, f32, f32, f32);
 void func_global_asm_80631F58(void*, void*, void*);

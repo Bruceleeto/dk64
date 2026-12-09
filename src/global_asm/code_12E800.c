@@ -2,7 +2,92 @@
 
 // doable, close
 // https://decomp.me/scratch/KfxB4
+#if 1 // NMDRAFT initializeCharacterSpawnerActor
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/initializeCharacterSpawnerActor.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void initializeCharacterSpawnerActor(void) {
+    Actor *temp_a2_29;
+    EnemySpawner *temp_t9_15;
+    f32 var_f10_172;
+    u16 var_v0_96;
+    u32 temp_a0_30;
+    u8 temp_t3_166;
+    u8 temp_v0_34;
+    u8 temp_v0_77;
+    void *temp_t7_7;
+    void *temp_v1_194;
+
+    temp_t7_7 = gCurrentActorPointer->AAD_as_array[0];
+    D_global_asm_807FDC90 = (Struct807FDC90 *) temp_t7_7;
+    D_global_asm_807FDC94 = M2C_FIELD(temp_t7_7, Actor **, 4);
+    temp_t9_15 = M2C_FIELD(temp_t7_7, EnemySpawner **, 0);
+    D_global_asm_807FDC98 = temp_t9_15;
+    D_global_asm_807FDC9C = (CharacterSpawner *) temp_t9_15;
+    D_global_asm_807FDCA0 = (Struct807FDCA0 *) temp_t9_15->movement_box_pointer;
+    M2C_FIELD(temp_t7_7, u16 *, 0x18) = (u16) (M2C_FIELD(temp_t7_7, u16 *, 0x18) + 1);
+    temp_a2_29 = gCurrentActorPointer;
+    temp_a0_30 = temp_a2_29->object_properties_bitfield;
+    if (temp_a0_30 & 0x20000000) {
+        temp_v0_34 = temp_a2_29->control_state;
+        if ((temp_v0_34 != 0x37) && (temp_v0_34 != 0x36) && (D_global_asm_807FDC90->unk16 != D_global_asm_807FDC94->animation_state->unk0->unk10)) {
+            temp_a2_29->object_properties_bitfield = temp_a0_30 & 0xDFFFFFFF;
+        }
+    }
+    if (temp_a2_29->interactable & 2) {
+        if (((is_cutscene_active == 1) && (D_global_asm_807FDC98->properties_bitfield & 8)) || ((D_global_asm_807FDC94 != NULL) && (D_global_asm_807FDC94->control_state == 0x42))) {
+            temp_v0_77 = temp_a2_29->control_state;
+            if (((s32) temp_v0_77 >= 0x23) && ((s32) temp_v0_77 < 0x36)) {
+                temp_a2_29->noclip_byte = 1;
+                gCurrentActorPointer->control_state = 0x3A;
+                gCurrentActorPointer->control_state_progress = 0;
+            }
+        }
+        var_v0_96 = D_global_asm_807FDC98->properties_bitfield;
+        if ((D_global_asm_807FBB70.unk1B != 0) && (temp_a2_29->control_state != 0x39)) {
+            if (var_v0_96 & 0x800) {
+                D_global_asm_807FBB70.unk15 = 1;
+                var_v0_96 = D_global_asm_807FDC98->properties_bitfield;
+            } else {
+                func_global_asm_8067AC38();
+                gCurrentActorPointer->unk138 = 0;
+                gCurrentActorPointer->object_properties_bitfield &= 0xFFFD7FFF;
+                gCurrentActorPointer->noclip_byte = 1;
+                gCurrentActorPointer->control_state = 0x39;
+                gCurrentActorPointer->control_state_progress = 0;
+                playActorAnimation(gCurrentActorPointer, (s32) D_global_asm_807FDC98->unk2A);
+                playSoundAtActorPosition(gCurrentActorPointer, 0x16, 0xFFU, 0x7F, 0x14U);
+                gCurrentActorPointer->y_velocity = -220.0f;
+                var_v0_96 = D_global_asm_807FDC98->properties_bitfield;
+            }
+        }
+        if ((var_v0_96 & 0x4000) && (temp_a2_29->unk6A & 4)) {
+            temp_t3_166 = temp_a2_29->unk15E;
+            var_f10_172 = (f32) temp_t3_166;
+            if ((s32) temp_t3_166 < 0) {
+                var_f10_172 += 4294967296.0f;
+            }
+            if ((temp_a2_29->position.f[1] + var_f10_172) < temp_a2_29->unkAC) {
+                D_global_asm_807FBB70.unk15 = 1;
+            }
+        }
+        if ((current_map == MAP_FUNGI) && (D_global_asm_807FDC94->interactable & 1)) {
+            temp_v1_194 = D_global_asm_807FDC94->AAD_as_array[0];
+            if ((M2C_FIELD(temp_v1_194, s32 *, 0x1F0) ^ M2C_FIELD(temp_v1_194, s32 *, 0x1F8)) & 0x100000) {
+                func_global_asm_80605314(temp_a2_29, 0U);
+                gCurrentActorPointer->control_state = 0;
+                gCurrentActorPointer->control_state_progress = 0;
+                D_global_asm_807FBB85 = 1;
+            }
+        }
+    }
+    if ((temp_a2_29->unk58 != ACTOR_KABOOM) && (temp_a2_29->control_state == 0x37) && (temp_a2_29->unk138 != 0)) {
+        temp_a2_29->unk138 = 0;
+    }
+    func_global_asm_806663F8();
+}
+#endif
 
 extern s8 D_global_asm_807FBB85;
 
@@ -494,7 +579,336 @@ void func_global_asm_8072B79C(s16 arg0, s16 arg1, s16 arg2) {
 }
 
 // Jumptable
+#if 1 // NMDRAFT func_global_asm_8072B7CC
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_8072B7CC.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+typedef struct Struct807FDC90 {
+    /* 0x00 */ Struct807FDC90 *unk0;
+    /* 0x04 */ Actor *unk4;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+    /* 0x0C */ s16 unkC;
+    /* 0x0E */ s16 unkE;
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ s16 unk16;
+    /* 0x18 */ u16 unk18;
+    /* 0x1A */ u16 unk1A;
+    /* 0x1C */ s32 unk1C_s32;
+    /* 0x1C */ u16 unk1C;                           /* overlap */
+    /* 0x1E */ u8 unk1E;                            /* overlap */
+    /* 0x1F */ u8 unk1F;                            /* overlap */
+    /* 0x20 */ u8 unk20;
+    /* 0x21 */ u8 unk21;
+    /* 0x22 */ u8 unk22;
+    /* 0x23 */ u8 unk23;
+    /* 0x24 */ u8 unk24;
+    /* 0x25 */ u8 unk25;
+    /* 0x26 */ s16 unk26;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s16 unk2C;
+    /* 0x2E */ s16 unk2E;
+    /* 0x30 */ f32 unk30;
+    /* 0x34 */ u8 unk34;
+    /* 0x35 */ u8 unk35;
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ u8 unk37;
+    /* 0x38 */ u8 unk38;
+    /* 0x39 */ u8 unk39;                            /* inferred */
+    /* 0x3A */ char pad3A[2];                       /* maybe part of unk39[3]? */
+} Struct807FDC90;                                   /* size = 0x3C */
+
+s16 func_global_asm_80604D70(Actor *, M2C_UNK, M2C_UNK, M2C_UNK, s32, f32, s32); /* extern */
+M2C_UNK func_global_asm_807238D4(u8, f32 *, f32 *, f32 *); /* extern */
+s32 func_global_asm_80725ED4(M2C_UNK, Actor *, Struct807FDCA0 *, s16 *, s16 *, s16 *); /* extern */
+
+void func_global_asm_8072B7CC(s32 arg0) {
+    f32 sp3C;
+    Actor *temp_s0_83;
+    Actor *temp_s0_947;
+    ActorAnimationState *temp_v1_449;
+    ActorAnimationState *temp_v1_460;
+    ActorAnimationState *temp_v1_467;
+    f32 temp_f0_257;
+    f32 temp_f0_371;
+    f32 temp_f0_932;
+    f32 temp_f12_376;
+    f32 temp_f14_262;
+    f32 temp_f2_260;
+    f32 temp_f2_373;
+    f32 var_f6_923;
+    f64 var_f10_168;
+    s16 temp_v0_584;
+    s16 temp_v0_933;
+    s32 temp_s0_854;
+    s32 var_v0_648;
+    u8 temp_a0_910;
+    u8 temp_t6_917;
+    u8 temp_t9_164;
+    u8 temp_v0_139;
+    u8 temp_v0_287;
+    u8 temp_v0_430;
+    u8 temp_v0_560;
+    u8 temp_v0_737;
+    u8 temp_v0_775;
+    u8 temp_v0_85;
+    u8 var_v0_671;
+
+    func_global_asm_8067ACB4(gCurrentActorPointer);
+    temp_s0_83 = gCurrentActorPointer;
+    temp_v0_85 = temp_s0_83->control_state;
+    switch ((s32) temp_v0_85) {                     /* switch 1; irregular */
+    case 0x9:                                       /* switch 1 */
+        D_global_asm_807FDC98->properties_bitfield |= 0x2040;
+        D_global_asm_807FDC98->properties_bitfield &= 0xFFF7;
+        D_global_asm_807FDC90->unk22 = 0x64;
+        gCurrentActorPointer->control_state = 1;
+        gCurrentActorPointer->control_state_progress = 0;
+        gCurrentActorPointer->unkB8 = (f32) (((s32) (rand() >> 0xF) % 50) + 0x3C);
+        return;
+    case 0x8:                                       /* switch 1 */
+        temp_v0_139 = temp_s0_83->control_state_progress;
+        switch (temp_v0_139) {                      /* switch 2; irregular */
+        case 0:                                     /* switch 2 */
+            gCurrentActorPointer->unk15F = func_global_asm_80723020(temp_s0_83, (s32) D_global_asm_807FDC9C->unk2, 0, 0.0f, 0.0f, 0.0f, 0U);
+            temp_t9_164 = D_global_asm_807FDC9C->unkC;
+            var_f10_168 = (f64) temp_t9_164;
+            if ((s32) temp_t9_164 < 0) {
+                var_f10_168 += 4294967296.0;
+            }
+            func_global_asm_80723284((s32) gCurrentActorPointer->unk15F, (u32) (var_f10_168 * 0.1) & 0xFF);
+            func_global_asm_807232B8((s32) gCurrentActorPointer->unk15F, 1U);
+            func_global_asm_80723320((s32) gCurrentActorPointer->unk15F, -1);
+            func_global_asm_8072334C((s32) gCurrentActorPointer->unk15F, 1U);
+            gCurrentActorPointer->control_state_progress += 1;
+            /* fallthrough */
+        case 1:                                     /* switch 2 */
+            func_global_asm_80723484((s32) temp_s0_83->unk15F, M2C_ERROR(/* Read from unset register $a1 */));
+            func_global_asm_807238D4(gCurrentActorPointer->unk15F, gCurrentActorPointer->position.f, &gCurrentActorPointer->position.f[1], &gCurrentActorPointer->position.f[2]);
+            if (D_global_asm_807FDC98->unk38 != 0.0f) {
+                temp_f0_257 = gCurrentActorPointer->position.f[0] - gCurrentActorPointer->unk88;
+                temp_f2_260 = gCurrentActorPointer->position.f[1] - gCurrentActorPointer->unk8C;
+                temp_f14_262 = gCurrentActorPointer->position.f[2] - gCurrentActorPointer->unk90;
+                gCurrentActorPointer->unkB8 = sqrtf((temp_f0_257 * temp_f0_257) + (temp_f2_260 * temp_f2_260) + (temp_f14_262 * temp_f14_262)) * 40.0f;
+                func_global_asm_8072B330(0U);
+                func_global_asm_8072E320(6.0f);
+                return;
+            }
+            func_global_asm_8072E320(0.0f);
+            return;
+        }
+        break;
+    case 0x1C:                                      /* switch 1 */
+        temp_v0_287 = temp_s0_83->control_state_progress;
+        switch (temp_v0_287) {                      /* switch 3; irregular */
+        case 0:                                     /* switch 3 */
+            if (func_global_asm_80725ED4(2, temp_s0_83, D_global_asm_807FDCA0, &D_global_asm_807FDC90->unkA, &D_global_asm_807FDC90->unkC, &D_global_asm_807FDC90->unkE) == 0) {
+                gCurrentActorPointer->control_state = D_global_asm_807FDC9C->unk10;
+                gCurrentActorPointer->control_state_progress = 0;
+                return;
+            }
+            gCurrentActorPointer->control_state_progress = 1;
+        case 1:                                     /* switch 3 */
+            func_global_asm_8072A920(2, 0, (f32) D_global_asm_807FDC90->unkA, (f32) D_global_asm_807FDC90->unkC, (f32) D_global_asm_807FDC90->unkE, 0x1EU, 3.3f, 100.0f, 0x2240U);
+            temp_f0_371 = gCurrentActorPointer->position.f[2] - (f32) D_global_asm_807FDC90->unkE;
+            temp_f2_373 = gCurrentActorPointer->position.f[0] - (f32) D_global_asm_807FDC90->unkA;
+            temp_f12_376 = gCurrentActorPointer->position.f[1] - (f32) D_global_asm_807FDC90->unkC;
+            if (((temp_f0_371 * temp_f0_371) + ((temp_f2_373 * temp_f2_373) + (temp_f12_376 * temp_f12_376))) < 225.0f) {
+                playActorAnimation(gCurrentActorPointer, (s32) (s16) D_global_asm_807FDC98->unk26);
+                gCurrentActorPointer->control_state_progress = 2;
+                return;
+            }
+            return;
+        case 2:                                     /* switch 3 */
+            if (((s32) (rand() >> 0xF) % 1000) >= 0x3E4) {
+                playActorAnimation(gCurrentActorPointer, (s32) D_global_asm_807FDC98->unk2A);
+                gCurrentActorPointer->control_state_progress = 3;
+                return;
+            }
+            break;
+        case 4:                                     /* switch 3 */
+            func_global_asm_8072DE44((s32) (s16) D_global_asm_807FDC98->unk28);
+            return;
+        }
+        break;
+    case 0x39:                                      /* switch 1 */
+        func_global_asm_80614D00(temp_s0_83, 0.0f, 0.0f);
+        temp_v0_430 = gCurrentActorPointer->control_state_progress;
+        switch (temp_v0_430) {                      /* switch 4; irregular */
+        case 0:                                     /* switch 4 */
+            func_global_asm_8072AB74(0U, 0.0f, 0.0f, 0x202U, 0.0f);
+            temp_v1_449 = gCurrentActorPointer->animation_state;
+            temp_v1_449->scale[1] = (f32) ((f64) temp_v1_449->scale[1] * 0.7);
+            temp_v1_460 = gCurrentActorPointer->animation_state;
+            temp_v1_460->scale[0] = (f32) ((f64) temp_v1_460->scale[0] * 1.07);
+            temp_v1_467 = gCurrentActorPointer->animation_state;
+            temp_v1_467->scale[2] = (f32) ((f64) temp_v1_467->scale[2] * 1.07);
+            if ((f64) gCurrentActorPointer->animation_state->scale[1] < 0.01) {
+                gCurrentActorPointer->control_state_progress = 1;
+                return;
+            }
+            break;
+        case 1:                                     /* switch 4 */
+            func_global_asm_8072DC7C(0xAU);
+            return;
+        case 2:                                     /* switch 4 */
+            gCurrentActorPointer->control_state = 0x40;
+            enemies_killed += 1;
+            return;
+        }
+        break;
+    case 0x0:                                       /* switch 1 */
+        func_global_asm_8072AB74(0U, 0.0f, 0.0f, 0x202U, 0.0f);
+        if (gCurrentActorPointer->control_state_progress == 0) {
+            func_global_asm_8072B324(gCurrentActorPointer, 0);
+            playActorAnimation(gCurrentActorPointer, (s32) (s16) D_global_asm_807FDC98->unk26);
+            gCurrentActorPointer->control_state_progress = 1;
+        }
+        func_global_asm_80724E48(0U);
+        return;
+    case 0x19:                                      /* switch 1 */
+        func_global_asm_8072AB74(0U, 0.0f, 0.0f, 0x202U, 0.0f);
+        if (((s16) D_global_asm_807FDC90->unk2C % 15) == 0) {
+            D_global_asm_807FDC90->unk24 = (u8) ((s32) (rand() >> 0xF) % 180);
+        }
+        func_global_asm_80724E48(2U);
+        temp_v0_560 = gCurrentActorPointer->control_state_progress;
+        switch (temp_v0_560) {                      /* switch 5; irregular */
+        case 0:                                     /* switch 5 */
+            func_global_asm_8072B324(gCurrentActorPointer, 0);
+            playActorAnimation(gCurrentActorPointer, (s32) (s16) D_global_asm_807FDC98->unk26);
+            gCurrentActorPointer->control_state_progress = 1;
+            return;
+        case 1:                                     /* switch 5 */
+            temp_v0_584 = D_global_asm_807FDC90->unk2C;
+            if (temp_v0_584 != 0) {
+                D_global_asm_807FDC90->unk2C = temp_v0_584 - 1;
+                return;
+            }
+            func_global_asm_8072DE44((s32) (s16) D_global_asm_807FDC98->unk28);
+            return;
+        }
+        break;
+    case 0x17:                                      /* switch 1 */
+        if ((temp_s0_83->unk6A & 1) || (temp_s0_83->unkFC != 0)) {
+            func_global_asm_8072B324(temp_s0_83, (s32) D_global_asm_807FDC9C->unkD);
+            gCurrentActorPointer->unkB8 = (f32) D_global_asm_807FDC90->unk26;
+            D_global_asm_807FDC90->unk1A &= 0xFFFD;
+            gCurrentActorPointer->control_state = 0x23;
+            gCurrentActorPointer->control_state_progress = 0;
+            playActorAnimation(gCurrentActorPointer, (s32) D_global_asm_807FDC98->unk2A);
+            return;
+        }
+        var_v0_648 = 0x20;
+        temp_s0_83->y_rotation = (s16) (s32) ((f32) temp_s0_83->y_rotation + (temp_s0_83->unkB8 * 2.0f));
+        if (D_global_asm_807FDC90->unk1A & 2) {
+            var_v0_648 = 0x1020;
+        }
+        func_global_asm_8072AB74(0x17U, 0.0f, 0.0f, var_v0_648 & 0xFFFF, 0.0f);
+        return;
+    case 0x3A:                                      /* switch 1 */
+        var_v0_671 = temp_s0_83->control_state_progress;
+        if (var_v0_671 == 0) {
+            if ((u8) D_global_asm_807FBB85 == 0) {
+                func_global_asm_80614D00(temp_s0_83, 0.0f, 8.0f);
+                func_global_asm_8072B324(gCurrentActorPointer, 0);
+                var_v0_671 = gCurrentActorPointer->control_state_progress;
+            }
+            temp_s0_83->control_state_progress = var_v0_671 + 1;
+            return;
+        }
+        if ((is_cutscene_active == 0) && (D_global_asm_807FDC94->control_state != 0x42)) {
+            temp_s0_83->unk132 = 1;
+            gCurrentActorPointer->noclip_byte = 0x24;
+            gCurrentActorPointer->control_state = D_global_asm_807FDC9C->unk10;
+            gCurrentActorPointer->control_state_progress = 0;
+            playActorAnimation(gCurrentActorPointer, (s32) (s16) D_global_asm_807FDC98->unk28);
+            func_global_asm_80614D00(gCurrentActorPointer, 1.0f, 0.0f);
+            func_global_asm_8072B324(gCurrentActorPointer, (s32) D_global_asm_807FDC9C->unkC);
+            return;
+        }
+        break;
+    case 0x16:                                      /* switch 1 */
+        temp_v0_737 = temp_s0_83->control_state_progress;
+        if (temp_v0_737 == 0) {
+            temp_s0_83->control_state_progress = temp_v0_737 + 1;
+            return;
+        }
+        temp_s0_83->y_rotation += 0x64;
+        if (object_timer & 1) {
+            gCurrentActorPointer->position.f[1] += 1.0f;
+        }
+        if (gPlayerPointer->control_state != 0x67) {
+            func_global_asm_80679290(gCurrentActorPointer, 0, 8, 0U, 0, 0, 1);
+            return;
+        }
+        break;
+    case 0x36:                                      /* switch 1 */
+        temp_v0_775 = temp_s0_83->control_state_progress;
+        switch (temp_v0_775) {                      /* switch 6; irregular */
+        case 0:                                     /* switch 6 */
+            temp_s0_83->object_properties_bitfield &= 0xFFFD7FFF;
+            gCurrentActorPointer->unk138 &= 0xFFFF7FFF;
+            gCurrentActorPointer->shadow_opacity = 0;
+            D_global_asm_807FDC90->unk39 = 0x5A;
+            D_global_asm_807FDC90->unk2E = (s16) (s32) (gCurrentActorPointer->animation_state->scale[1] * (f32) gCurrentActorPointer->ledge_info_pointer->unkC);
+            gCurrentActorPointer->position.f[1] -= (f32) D_global_asm_807FDC90->unk2E;
+            gCurrentActorPointer->unk72 = 0;
+            gCurrentActorPointer->control_state_progress += 1;
+            return;
+        case 1:                                     /* switch 6 */
+            func_global_asm_8071498C(func_global_asm_80717D4C);
+            func_global_asm_807149B8(1U);
+            func_global_asm_80714950(-0x28 - ((s32) ((s32) (rand() >> 0xF) % 10000) % 120));
+            temp_s0_854 = rand();
+            drawSpriteAtPosition(&D_global_asm_8071FC58, 0.5f, (f32) ((((s32) (temp_s0_854 >> 0xF) % 20) + D_global_asm_807FDC9C->unk4) - 0xA), (f32) D_global_asm_807FDC9C->unk6, (f32) ((((s32) (rand() >> 0xF) % 20) + D_global_asm_807FDC9C->unk8) - 0xA));
+            temp_a0_910 = D_global_asm_807FDC90->unk39;
+            if (temp_a0_910 != 0) {
+                D_global_asm_807FDC90->unk39 = temp_a0_910 - 1;
+                temp_t6_917 = D_global_asm_807FDC90->unk39;
+                var_f6_923 = (f32) temp_t6_917;
+                if ((s32) temp_t6_917 < 0) {
+                    var_f6_923 += 4294967296.0f;
+                }
+                temp_f0_932 = var_f6_923 / 90.0f;
+                temp_v0_933 = D_global_asm_807FDC9C->unk6;
+                gCurrentActorPointer->position.f[1] = (f32) temp_v0_933 + ((f32) ((temp_v0_933 - D_global_asm_807FDC90->unk2E) - temp_v0_933) * temp_f0_932);
+                temp_s0_947 = gCurrentActorPointer;
+                if (temp_s0_947->unk6E[0] == -1) {
+                    sp3C = temp_f0_932;
+                    gCurrentActorPointer->unk6E[0] = func_global_asm_80604D70(temp_s0_947, 0x131, 0, 0, 0xFF, 1.0f, 0);
+                }
+                temp_s0_947->unk74 = (f32) D_global_asm_807FDC9C->unk6 - temp_s0_947->position.f[1];
+                gCurrentActorPointer->unk72 = (s16) gCurrentActorPointer->unk72 + 1;
+                gCurrentActorPointer->y_rotation = (s16) (s32) ((f32) gCurrentActorPointer->y_rotation + (((f32) D_global_asm_807FDC9C->unk6 - gCurrentActorPointer->position.f[1]) * 60.0f));
+                gCurrentActorPointer->shadow_opacity = (s16) (s32) ((-255.0f * temp_f0_932) + 255.0f);
+                return;
+            }
+            func_global_asm_80605314(gCurrentActorPointer, 0U);
+            gCurrentActorPointer->control_state = D_global_asm_807FDC9C->unk10;
+            gCurrentActorPointer->control_state_progress = 0;
+            gCurrentActorPointer->object_properties_bitfield |= 0x28000;
+            gCurrentActorPointer->unk138 |= 0x8000;
+            gCurrentActorPointer->shadow_opacity = 0xFF;
+            gCurrentActorPointer->position.f[1] = (f32) D_global_asm_807FDC9C->unk6;
+            return;
+        }
+        break;
+    case 0x3D:                                      /* switch 1 */
+        func_global_asm_8072B59C(0x3FU, 0, arg0);
+        return;
+    case 0x3E:                                      /* switch 1 */
+        func_global_asm_8072B59C(1U, (s16) D_global_asm_807FDC9C->unkC, arg0);
+        return;
+    case 0x3F:                                      /* switch 1 */
+        func_global_asm_80724E48(0U);
+        break;
+    }
+}
+#endif
 
 u8 func_global_asm_8072C670(u8 arg0, s8 *arg1) {
     u8 temp_v0;
@@ -577,7 +991,200 @@ void func_global_asm_8072C870(u8 arg0, u8 arg1, s32 arg2) {
 }
 
 // Jumptable
+#if 1 // NMDRAFT func_global_asm_8072C918
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_8072C918.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_global_asm_8072C918(s32 arg0, s32 arg1, s32 arg2) {
+    void *sp54;
+    s32 sp50;
+    u8 sp4E;
+    s8 sp4D;
+    s16 sp4A;
+    s32 sp40;
+    Actor *sp3C;
+    f32 temp_f0_424;
+    f32 temp_f0_82;
+    f32 temp_f12_88;
+    f32 temp_f14_78;
+    f32 temp_f16_80;
+    f32 temp_f18_83;
+    f32 temp_f2_427;
+    f32 temp_f2_85;
+    f64 var_f6_324;
+    s16 temp_v0_111;
+    s16 temp_v1_110;
+    s16 var_t2_120;
+    s32 temp_f4_96;
+    s32 var_t4_100;
+    s32 var_t4_189;
+    u16 temp_v0_244;
+    u8 temp_a1_218;
+    u8 temp_t6_321;
+    u8 temp_t7_183;
+    u8 temp_v0_177;
+    u8 temp_v0_372;
+    u8 temp_v0_517;
+    u8 var_a3_191;
+    void *temp_t3_76;
+
+    temp_t3_76 = D_global_asm_807FDC94->AAD_as_array[0];
+    sp3C = gCurrentActorPointer;
+    temp_f14_78 = D_global_asm_807FDC94->position.f[0];
+    temp_f16_80 = D_global_asm_807FDC94->position.f[1];
+    temp_f0_82 = gCurrentActorPointer->position.f[0] - temp_f14_78;
+    temp_f18_83 = D_global_asm_807FDC94->position.f[2];
+    temp_f2_85 = gCurrentActorPointer->position.f[1] - temp_f16_80;
+    temp_f12_88 = gCurrentActorPointer->position.f[2] - temp_f18_83;
+    temp_f4_96 = (s32) ((temp_f0_82 * temp_f0_82) + (temp_f2_85 * temp_f2_85) + (temp_f12_88 * temp_f12_88));
+    var_t4_100 = temp_f4_96 < arg0;
+    if (var_t4_100 == 0) {
+        var_t4_100 = (D_global_asm_807FDC98->properties_bitfield & 4) != 0;
+    }
+    temp_v1_110 = sp3C->unkEE;
+    temp_v0_111 = D_global_asm_807FDC90->unk8;
+    if (temp_v0_111 < temp_v1_110) {
+        var_t2_120 = temp_v1_110 - temp_v0_111;
+    } else {
+        var_t2_120 = temp_v0_111 - temp_v1_110;
+    }
+    sp50 = temp_f4_96;
+    sp4A = var_t2_120;
+    sp54 = temp_t3_76;
+    sp40 = var_t4_100;
+    if ((func_global_asm_80726164(sp3C, (s16) (s32) temp_f14_78, (s16) (s32) temp_f16_80, (s16) (s32) temp_f18_83, (FenceStruct *) D_global_asm_807FDCA0) != 0) && !(D_global_asm_807FDC98->properties_bitfield & 0x2000) && !(M2C_FIELD(temp_t3_76, s32 *, 0x1F0) & 0x8000)) {
+        D_global_asm_807FDC90->unk1A |= 0x400;
+    } else {
+        D_global_asm_807FDC90->unk1A &= 0xFBFF;
+    }
+    sp50 = temp_f4_96;
+    sp4A = var_t2_120;
+    sp40 = var_t4_100;
+    temp_v0_177 = func_global_asm_8072C670((temp_f4_96 < 0x1388) & 0xFF, &sp4D);
+    temp_t7_183 = gCurrentActorPointer->control_state;
+    var_t4_189 = sp40;
+    var_a3_191 = temp_v0_177 & 0xFF;
+    switch (temp_t7_183) {
+    case 0x1:
+    case 0x2:
+    case 0x3:
+        if ((s16) D_global_asm_807FDC98->unk26 == gCurrentActorPointer->animation_state->unk64) {
+            sp4E = var_a3_191;
+            playActorAnimation(gCurrentActorPointer, (s32) (s16) D_global_asm_807FDC98->unk28);
+        }
+        temp_a1_218 = D_global_asm_807FDC9C->unkC;
+        if (temp_a1_218 != D_global_asm_807FDC90->unk26) {
+            sp4E = var_a3_191;
+            sp40 = var_t4_189;
+            func_global_asm_8072B324(gCurrentActorPointer, (s32) temp_a1_218);
+        }
+        /* fallthrough */
+    case 0x4:
+    case 0x11:
+    case 0x19:
+        if ((var_t4_189 & 0xFF) && (gCurrentActorPointer->object_properties_bitfield & 0x100) && ((u8) sp4D != 0) && (temp_v0_244 = D_global_asm_807FDC90->unk1A, ((temp_v0_244 & 0x400) != 0))) {
+            if (temp_v0_244 & 0x800) {
+                sp4E = var_a3_191;
+                if (func_global_asm_8072DE10(0x2710U) != 0) {
+                    func_global_asm_8072B59C(var_a3_191 & 0xFF, (s16) D_global_asm_807FDC9C->unkD, arg2);
+                    return;
+                }
+            }
+            if (!(D_global_asm_807FDC90->unk1A & 0x800)) {
+                func_global_asm_8072B59C(var_a3_191 & 0xFF, (s16) D_global_asm_807FDC9C->unkD, arg2);
+                return;
+            }
+        } else {
+        default:
+            return;
+        }
+        break;
+    case 0x34:
+        if (sp50 < *gCurrentActorPointer->AAD_as_array[1]) {
+            func_global_asm_8072B59C(0x24U, 0, arg1);
+            return;
+        }
+    case 0x23:
+        if ((D_global_asm_807FDC90->unk36 != temp_v0_177) && (((u8) sp4D == 0) || ((s32) temp_v0_177 >= 7))) {
+            func_global_asm_8072C870(var_a3_191 & 0xFF, D_global_asm_807FDC9C->unkD, arg2);
+            return;
+        }
+        if (var_t4_189 & 0xFF) {
+            if (!(D_global_asm_807FDC90->unk1A & 0x400)) {
+                temp_t6_321 = D_global_asm_807FDC9C->unkC;
+                var_f6_324 = (f64) temp_t6_321;
+                if ((s32) temp_t6_321 < 0) {
+                    var_f6_324 += 4294967296.0;
+                }
+                func_global_asm_8072B59C(0x35U, (s16) (s32) (var_f6_324 * 0.667), arg1);
+                D_global_asm_807FDC90->unk20 = 0x3C;
+                D_global_asm_807FDC90->unkA = (s16) (s32) D_global_asm_807FDC94->unk88;
+                D_global_asm_807FDC90->unkC = (s16) (s32) D_global_asm_807FDC94->unk8C;
+                D_global_asm_807FDC90->unkE = (s16) (s32) D_global_asm_807FDC94->unk90;
+                return;
+            }
+            temp_v0_372 = D_global_asm_807FDC9C->unkD;
+            if (D_global_asm_807FDC90->unk26 < (s32) temp_v0_372) {
+                func_global_asm_8072B59C(var_a3_191 & 0xFF, (s16) temp_v0_372, arg2);
+                return;
+            }
+        } else {
+            func_global_asm_8072B59C(D_global_asm_807FDC9C->unk10, (s16) D_global_asm_807FDC9C->unkC, arg1);
+            return;
+        }
+        break;
+    case 0x33:
+        if ((!(var_t4_189 & 0xFF) || !(D_global_asm_807FDC90->unk1A & 0x400)) && (gCurrentActorPointer->unk6A & 1)) {
+            func_global_asm_8072B59C(D_global_asm_807FDC9C->unk10, (s16) D_global_asm_807FDC9C->unkC, arg1);
+            return;
+        }
+        break;
+    case 0x7:
+        temp_f0_424 = gCurrentActorPointer->position.f[2] - (f32) D_global_asm_807FDC90->unkE;
+        temp_f2_427 = gCurrentActorPointer->position.f[0] - (f32) D_global_asm_807FDC90->unkA;
+        if (((temp_f0_424 * temp_f0_424) + (temp_f2_427 * temp_f2_427)) < 400.0f) {
+            if (!(D_global_asm_807FDC90->unk1A & 0x80)) {
+                sp40 = var_t4_189;
+                sp4E = var_a3_191;
+                func_global_asm_8072DE44((s32) (s16) D_global_asm_807FDC98->unk28);
+            } else {
+                sp40 = var_t4_189;
+                sp4E = var_a3_191;
+                func_global_asm_8072C870(7U, D_global_asm_807FDC9C->unkD, arg2);
+            }
+            var_t4_189 = sp40;
+        }
+        /* fallthrough */
+    case 0x10:
+        if (D_global_asm_807FDC90->unk36 != var_a3_191) {
+            sp40 = var_t4_189;
+            func_global_asm_8072C870(var_a3_191 & 0xFF, D_global_asm_807FDC9C->unkD, arg2);
+        }
+        if (var_t4_189 & 0xFF) {
+            if (!(D_global_asm_807FDC90->unk1A & 0x400)) {
+                func_global_asm_8072B59C(D_global_asm_807FDC9C->unk10, (s16) D_global_asm_807FDC9C->unkC, arg1);
+                return;
+            }
+        } else {
+            func_global_asm_8072B59C(D_global_asm_807FDC9C->unk10, (s16) D_global_asm_807FDC9C->unkC, arg1);
+            return;
+        }
+        break;
+    case 0x35:
+        if (D_global_asm_807FDC90->unk1A & 0x400) {
+            func_global_asm_8072B59C(var_a3_191 & 0xFF, (s16) D_global_asm_807FDC9C->unkD, arg2);
+            return;
+        }
+        temp_v0_517 = D_global_asm_807FDC90->unk20;
+        D_global_asm_807FDC90->unk20 = temp_v0_517 - 1;
+        if (temp_v0_517 == 0) {
+            func_global_asm_8072B59C(D_global_asm_807FDC9C->unk10, (s16) D_global_asm_807FDC9C->unkC, arg1);
+        }
+        break;
+    }
+}
+#endif
 
 void func_global_asm_8072CFE8(s16 *arg0, s16 *arg1, s16 *arg2) {
     u8 temp_v1;
@@ -602,10 +1209,253 @@ void func_global_asm_8072D08C(void) {
 }
 
 // Jumptable
+#if 1 // NMDRAFT func_global_asm_8072D13C
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_8072D13C.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+u8 func_global_asm_8072D13C(u8 arg0, s32 arg1) {
+    u8 sp34;
+    s16 sp32;
+    s16 sp30;
+    s16 sp2E;
+    u8 sp2D;
+    u8 sp2A;
+    s32 sp18;
+    SpawnerData_unk20 *temp_t0_36;
+    Struct807FDCA0_unk14 *temp_v0_162;
+    Struct807FDCA0_unk14 *temp_v0_50;
+    f32 temp_f0_70;
+    f32 temp_f12_63;
+    f32 temp_f14_66;
+    f32 temp_f16_62;
+    f32 temp_f18_67;
+    f32 temp_f2_71;
+    s16 temp_v0_168;
+    s32 temp_t8_34;
+    s32 temp_v0_140;
+    s32 temp_v0_207;
+    s32 var_a0_141;
+    s32 var_ra_33;
+    s32 var_t3_240;
+    u8 temp_t1_65;
+    u8 temp_t2_37;
+    u8 temp_t3_25;
+    u8 temp_v0_103;
+    u8 var_t7_69;
+
+    temp_t3_25 = D_global_asm_807FDC90->unk25;
+    var_ra_33 = temp_t3_25 & 0x80;
+    temp_t8_34 = temp_t3_25 & 0x7F;
+    temp_t0_36 = &D_global_asm_807FDC98->unk20[temp_t8_34];
+    temp_t2_37 = temp_t0_36->unk0;
+    sp18 = temp_t2_37 * 0xA;
+    sp34 = temp_t0_36->unk1;
+    temp_v0_50 = &D_global_asm_807FDCA0->unk14[temp_t2_37];
+    sp32 = temp_v0_50->unk0;
+    sp30 = temp_v0_50->unk2;
+    sp2E = temp_v0_50->unk4;
+    temp_f16_62 = (f32) sp32;
+    temp_f12_63 = gCurrentActorPointer->position.f[0];
+    temp_t1_65 = temp_v0_50->unk7;
+    temp_f14_66 = gCurrentActorPointer->position.f[2];
+    temp_f18_67 = (f32) sp2E;
+    var_t7_69 = 0;
+    temp_f0_70 = temp_f12_63 - temp_f16_62;
+    temp_f2_71 = temp_f14_66 - temp_f18_67;
+    if (((temp_f0_70 * temp_f0_70) + (temp_f2_71 * temp_f2_71)) < (f32) (temp_t1_65 * temp_t1_65)) {
+        var_t7_69 = 1;
+    }
+    sp2D = var_t7_69;
+    if ((arg1 & 0xFF & 1) && (gCurrentActorPointer->unk88 == temp_f12_63) && (gCurrentActorPointer->unk90 == temp_f14_66)) {
+        D_global_asm_807FDC90->unk20 += 1;
+        temp_v0_103 = D_global_asm_807FDC90->unk20;
+        D_global_asm_807FDC90->unk20 = temp_v0_103 + 1;
+        if ((s32) temp_v0_103 >= 0x11) {
+            sp2D = 1;
+            D_global_asm_807FDC90->unk20 = 0;
+        }
+    } else {
+        D_global_asm_807FDC90->unk20 = 0;
+    }
+    switch (arg0) {                                 /* switch 1; irregular */
+    case 0x49:                                      /* switch 1 */
+        temp_v0_140 = temp_t8_34 + 1;
+        var_a0_141 = 0;
+        if (temp_v0_140 < (s32) D_global_asm_807FDC9C->unk11) {
+            var_a0_141 = temp_v0_140 & 0xFF;
+        }
+        temp_v0_162 = &D_global_asm_807FDCA0->unk14[D_global_asm_807FDC98->unk20[var_a0_141].unk0];
+        temp_v0_168 = func_global_asm_80665DE0((f32) temp_v0_162->unk0, (f32) temp_v0_162->unk4, temp_f16_62, temp_f18_67);
+        gCurrentActorPointer->unkEE = temp_v0_168;
+        gCurrentActorPointer->y_rotation = temp_v0_168;
+        /* fallthrough */
+    case 0x42:                                      /* switch 1 */
+    case 0x5B:                                      /* switch 1 */
+        D_global_asm_807FDC90->unkA = sp32;
+        D_global_asm_807FDC90->unkC = sp30;
+        D_global_asm_807FDC90->unkE = sp2E;
+        break;
+    case 0x2:                                       /* switch 1 */
+    case 0x26:                                      /* switch 1 */
+    case 0x60:                                      /* switch 1 */
+        if (sp2D != 0) {
+            if (sp34 == 6) {
+                D_global_asm_807FDC90->unk25 = M2C_FIELD((D_global_asm_807FDCA0->unk14 + sp18), u8 *, 8);
+            } else {
+                temp_v0_207 = temp_t8_34 + 1;
+                if (temp_v0_207 < (s32) D_global_asm_807FDC9C->unk11) {
+                    D_global_asm_807FDC90->unk25 = (u8) temp_v0_207;
+                } else {
+                    D_global_asm_807FDC90->unk25 = 0;
+                }
+            }
+        } else {
+            D_global_asm_807FDC90->unkA = sp32;
+            D_global_asm_807FDC90->unkC = sp30;
+block_37:
+            D_global_asm_807FDC90->unkE = sp2E;
+        }
+        break;
+    case 0x3:                                       /* switch 1 */
+        if (sp2D != 0) {
+            if (var_ra_33 != 0) {
+                if (temp_t8_34 > 0) {
+                    var_t3_240 = (temp_t8_34 - 1) & 0xFF;
+                } else {
+                    var_t3_240 = (temp_t8_34 + 1) & 0xFF;
+                    var_ra_33 = 0;
+                }
+            } else if (temp_t8_34 < (D_global_asm_807FDC9C->unk11 - 1)) {
+                var_t3_240 = (temp_t8_34 + 1) & 0xFF;
+            } else {
+                var_t3_240 = (temp_t8_34 - 1) & 0xFF;
+                var_ra_33 = 0x80;
+            }
+            D_global_asm_807FDC90->unk25 = var_ra_33 | var_t3_240;
+        } else {
+            D_global_asm_807FDC90->unkA = sp32;
+            D_global_asm_807FDC90->unkC = sp30;
+            goto block_37;
+        }
+        break;
+    }
+    if (sp2D != 0) {
+        D_global_asm_807FDC90->unk1A |= 4;
+        switch (sp34) {                             /* switch 2 */
+        case 1:                                     /* switch 2 */
+            sp2A = D_global_asm_807FDC98->unk20[D_global_asm_807FDC90->unk25 & 0x7F].unk0;
+            func_global_asm_8072D08C();
+            gCurrentActorPointer->unkEE = M2C_ERROR(/* Read from unset register $v0 */);
+            gCurrentActorPointer->y_rotation = M2C_ERROR(/* Read from unset register $v0 */);
+            gCurrentActorPointer->position.f[0] = (f32) D_global_asm_807FDCA0->unk14[sp2A].unk0;
+            gCurrentActorPointer->position.f[1] = (f32) D_global_asm_807FDCA0->unk14[sp2A].unk2;
+            gCurrentActorPointer->position.f[2] = (f32) D_global_asm_807FDCA0->unk14[sp2A].unk4;
+            break;
+        case 2:                                     /* switch 2 */
+            gCurrentActorPointer->control_state = 0x26;
+            gCurrentActorPointer->control_state_progress = 0;
+            break;
+        case 4:                                     /* switch 2 */
+            gCurrentActorPointer->control_state = 0x19;
+            gCurrentActorPointer->control_state_progress = 0;
+            D_global_asm_807FDC90->unk2C = (s16) M2C_FIELD((D_global_asm_807FDCA0->unk14 + sp18), u8 *, 8);
+            break;
+        case 5:                                     /* switch 2 */
+            func_global_asm_8072B324(gCurrentActorPointer, (s32) M2C_FIELD((D_global_asm_807FDCA0->unk14 + sp18), u8 *, 8));
+            break;
+        case 7:                                     /* switch 2 */
+            gCurrentActorPointer->control_state = 0x3B;
+            sp2D = 0;
+            break;
+        case 8:                                     /* switch 2 */
+            gCurrentActorPointer->control_state = 0x13;
+            gCurrentActorPointer->control_state_progress = 0;
+            break;
+        case 3:                                     /* switch 2 */
+            if (gCurrentActorPointer->unk58 == ACTOR_KABOOM) {
+                gCurrentActorPointer->control_state = 0x37;
+                gCurrentActorPointer->control_state_progress = 0;
+            }
+            enemies_killed += 1;
+            gCurrentActorPointer->control_state = 0x40;
+            break;
+        }
+    } else {
+        D_global_asm_807FDC90->unk1A &= 0xFFFB;
+    }
+    return sp2D;
+}
+#endif
 
 // Matches, needs rodata
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8072D714)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_8072D714.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_global_asm_8072D714(Actor *arg0, s32 arg1) {
+    f64 sp18;
+    ActorAnimationState *temp_v1_118;
+    f32 temp_f0_82;
+    f32 temp_f12_88;
+    f32 var_f2_106;
+    f32 var_f2_94;
+    f64 temp_f0_32;
+    f64 var_f2_38;
+
+    if (arg0 != NULL) {
+        temp_f0_32 = (f64) (gCurrentActorPointer->health - 1) * -0.6;
+        if (temp_f0_32 > 2.0) {
+            var_f2_38 = 2.0;
+        } else {
+            var_f2_38 = temp_f0_32;
+        }
+        gCurrentActorPointer->unkEE = (arg0->unkEE + 0x800) & 0xFFF;
+        if (arg0 == D_global_asm_807FDC94) {
+            sp18 = var_f2_38;
+            if (func_global_asm_806CC14C(arg0->unkEE, arg0->y_rotation) >= 0x401) {
+                gCurrentActorPointer->unkEE += 0x800;
+            }
+        }
+        sp18 = var_f2_38;
+        func_global_asm_8072B59C(0x37U, 0, arg1);
+        temp_f0_82 = arg0->unkB8;
+        temp_f12_88 = 66.0f * (f32) (var_f2_38 + 0.5);
+        if (temp_f12_88 < temp_f0_82) {
+            var_f2_94 = temp_f0_82;
+        } else {
+            var_f2_94 = temp_f12_88;
+        }
+        if (var_f2_94 < 150.0f) {
+            if (temp_f12_88 < temp_f0_82) {
+                var_f2_106 = temp_f0_82;
+            } else {
+                var_f2_106 = temp_f12_88;
+            }
+            gCurrentActorPointer->unkB8 = -var_f2_106;
+        } else {
+            gCurrentActorPointer->unkB8 = -150.0f;
+        }
+        temp_v1_118 = arg0->animation_state;
+        if (temp_v1_118 != NULL) {
+            gCurrentActorPointer->unkB8 = (f32) ((f64) gCurrentActorPointer->unkB8 * ((f64) temp_v1_118->scale[1] / 0.15));
+        }
+    } else {
+        func_global_asm_8072B59C(0x37U, 0, arg1);
+        gCurrentActorPointer->unkB8 = -60.0f;
+    }
+    gCurrentActorPointer->unk138 &= 0xFFFF7FFF;
+    gCurrentActorPointer->object_properties_bitfield &= 0xFFFF7FFF;
+    if ((arg0 == NULL) || (arg0 == D_global_asm_807FDC94) || (arg0->unk58 == ACTOR_PROJECTILE_FEATHER)) {
+        func_global_asm_8072D9D4();
+    }
+    enemies_killed += 1;
+    if (current_map == MAP_RAMBI_ARENA) {
+        func_bonus_8002D7E8(M2C_FIELD(gCurrentActorPointer, s16 *, 0x5A));
+    }
+}
+#endif
 
 /*
 void func_global_asm_8072D714(Actor *arg0, s32 arg1) {

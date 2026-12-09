@@ -435,7 +435,108 @@ void func_global_asm_807184F4(Struct80717D84 *arg0, s32 arg1) {
 
 // Matrix stuff
 // rodata, close, regalloc
+#if 1 // NMDRAFT func_global_asm_807186C8
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_11BE00/func_global_asm_807186C8.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern f32 D_global_asm_807FDB50;
+extern f32 D_global_asm_807FDB54;
+extern f32 D_global_asm_807FDB58;
+
+void func_global_asm_807186C8(void *arg0, M2C_UNK arg1) {
+    f32 sp5C;
+    f32 sp58;
+    f32 sp54;
+    f32 sp50;
+    f32 sp4C;
+    f32 sp48;
+    f32 sp3C;
+    f32 *temp_t0_150;
+    f32 *temp_t0_161;
+    f32 *temp_t0_170;
+    f32 *temp_v0_28;
+    f32 *var_a0_98;
+    f32 *var_t0_24;
+    f32 *var_v0_120;
+    f32 *var_v1_97;
+    f32 temp_f12_132;
+    f32 temp_f14_126;
+    f32 var_f10_69;
+    f32 var_f16_123;
+    f32 var_f18_117;
+    f32 var_f4_87;
+    u32 temp_lo_64;
+    u32 temp_lo_82;
+
+    var_t0_24 = M2C_FIELD(arg0, f32 **, 0x384);
+    if (var_t0_24 == NULL) {
+        temp_v0_28 = malloc(0x28U);
+        M2C_FIELD(arg0, f32 **, 0x384) = temp_v0_28;
+        *temp_v0_28 = 0.0f;
+        M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 4) = (f32) D_global_asm_807FDB50;
+        M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 8) = (f32) D_global_asm_807FDB54;
+        M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0xC) = (f32) D_global_asm_807FDB58;
+        M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0x10) = (f32) M2C_FIELD(arg0, f32 *, 0x340);
+        M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0x14) = (f32) M2C_FIELD(arg0, f32 *, 0x344);
+        M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0x18) = (f32) M2C_FIELD(arg0, f32 *, 0x348);
+        M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0x1C) = 0.01f;
+        temp_lo_64 = (u32) (func_global_asm_806119A0() % 36000U) / 100U;
+        var_f10_69 = (f32) temp_lo_64;
+        if ((s32) temp_lo_64 < 0) {
+            var_f10_69 += 4294967296.0f;
+        }
+        M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0x20) = var_f10_69;
+        temp_lo_82 = (u32) (func_global_asm_806119A0() % 400U) / 100U;
+        var_f4_87 = (f32) temp_lo_82;
+        if ((s32) temp_lo_82 < 0) {
+            var_f4_87 += 4294967296.0f;
+        }
+        M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0x24) = var_f4_87;
+        var_t0_24 = M2C_FIELD(arg0, f32 **, 0x384);
+    }
+    var_v1_97 = &sp3C;
+    var_a0_98 = &sp54;
+    sp54 = M2C_FIELD(var_t0_24, f32 *, 4);
+    sp58 = M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 8);
+    sp5C = M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0xC);
+    sp48 = M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0x10);
+    sp4C = M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0x14);
+    sp50 = M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0x18);
+    var_f18_117 = sp48;
+    var_v0_120 = &sp48 + 4;
+    var_f16_123 = M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0) * (*var_a0_98 - var_f18_117);
+    if (var_v0_120 != &sp54) {
+        do {
+            temp_f14_126 = var_f16_123 + var_f18_117;
+            var_f18_117 = *var_v0_120;
+            var_v0_120 += 4;
+            *var_v1_97 = temp_f14_126;
+            temp_f12_132 = M2C_FIELD(var_a0_98, f32 *, 4) - var_f18_117;
+            var_v1_97 += 4;
+            var_a0_98 += 4;
+            var_f16_123 = M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0) * temp_f12_132;
+        } while (var_v0_120 != &sp54);
+    }
+    M2C_FIELD((var_v1_97 + 4), f32 *, -4) = (f32) (var_f16_123 + var_f18_117);
+    M2C_FIELD(arg0, f32 *, 0x340) = sp3C;
+    temp_t0_150 = M2C_FIELD(arg0, f32 **, 0x384);
+    M2C_FIELD(arg0, f32 *, 0x344) = sp40;
+    M2C_FIELD(arg0, f32 *, 0x348) = sp44;
+    M2C_FIELD(temp_t0_150, f32 *, 0) += M2C_FIELD(temp_t0_150, f32 *, 0x1C);
+    temp_t0_161 = M2C_FIELD(arg0, f32 **, 0x384);
+    M2C_FIELD(temp_t0_161, f32 *, 0x1C) = (f32) ((f64) M2C_FIELD(temp_t0_161, f32 *, 0x1C) + 0.001);
+    temp_t0_170 = M2C_FIELD(arg0, f32 **, 0x384);
+    M2C_FIELD(arg0, f32 *, 0x360) = (f32) ((f64) M2C_FIELD(arg0, f32 *, 0x360) * 0.975);
+    M2C_FIELD(arg0, f32 *, 0x364) = (f32) ((f64) M2C_FIELD(arg0, f32 *, 0x364) * 0.975);
+    M2C_FIELD(temp_t0_170, f32 *, 0x20) = (f32) (M2C_FIELD(temp_t0_170, f32 *, 0x20) + M2C_FIELD(temp_t0_170, f32 *, 0x24));
+    guScaleF((f32 (*)[4]) &spA0[0], M2C_FIELD(arg0, f32 *, 0x360), M2C_FIELD(arg0, f32 *, 0x364), 0.0f);
+    guRotateF((f32 (*)[4]) &sp60[0], M2C_FIELD(M2C_FIELD(arg0, f32 **, 0x384), f32 *, 0x20), 0.0f, 0.0f, 1.0f);
+    guMtxCatF((f32 (*)[4]) &spA0[0], (f32 (*)[4]) &sp60[0], (f32 (*)[4]) &spA0[0]);
+    guMtxF2L((f32 (*)[4]) &spA0[0], arg0 + (D_global_asm_807444FC << 6) + 0x128);
+    M2C_FIELD(arg0, s8 *, 0x32C) = 2;
+}
+#endif
 
 extern f32 D_807FDB50;
 extern f32 D_807FDB54;
@@ -1469,7 +1570,67 @@ void func_global_asm_8071C914(Struct80717D84 *arg0, s32 arg1) {
 }
 
 // Matrix stuff, regalloc
+#if 1 // NMDRAFT func_global_asm_8071C9E8
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_11BE00/func_global_asm_8071C9E8.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_global_asm_8071C9E8(void *arg0, M2C_UNK arg1) {
+    u8 sp5B;
+    s16 sp58;
+    Struct80717D84_unk384_8071C9E8_sub6 *temp_v1_182;
+    Struct80717D84_unk384_8071C9E8_sub6 *temp_v1_48;
+    s16 temp_v1_102;
+    void *temp_v0_31;
+    void *var_a1_16;
+
+    var_a1_16 = M2C_FIELD(arg0, void **, 0x384);
+    if (var_a1_16 == NULL) {
+        sp5B = (u8) ((s32) ((s32) (rand() >> 0xF) % 1000) % 6);
+        temp_v0_31 = malloc(0xEU);
+        M2C_FIELD(arg0, void **, 0x384) = temp_v0_31;
+        M2C_FIELD(temp_v0_31, s16 *, 4) = (s16) (((s32) (rand() >> 0xF) % 5) + 0xA);
+        temp_v1_48 = &D_global_asm_80755650[sp5B];
+        M2C_FIELD(temp_v0_31, s16 *, 6) = (s16) temp_v1_48->unk0;
+        M2C_FIELD(temp_v0_31, s16 *, 8) = (s16) temp_v1_48->unk2;
+        M2C_FIELD(temp_v0_31, s16 *, 0xC) = 0;
+        M2C_FIELD(temp_v0_31, s16 *, 0xA) = (s16) temp_v1_48->unk4;
+        M2C_FIELD(temp_v0_31, s16 *, 2) = (s16) (s32) M2C_FIELD(arg0, f32 *, 0x344);
+        var_a1_16 = M2C_FIELD(arg0, void **, 0x384);
+    }
+    if (gPlayerPointer->position.f[2] < 340.0f) {
+        M2C_FIELD(var_a1_16, s16 *, 6) = 0x12C;
+        M2C_FIELD(var_a1_16, s16 *, 8) = 0x96;
+        M2C_FIELD(var_a1_16, s16 *, 0xA) = 0x64;
+    }
+    sp58 = func_global_asm_80665DE0((f32) M2C_FIELD(var_a1_16, s16 *, 6), (f32) M2C_FIELD(var_a1_16, s16 *, 0xA), M2C_FIELD(arg0, f32 *, 0x340), M2C_FIELD(arg0, f32 *, 0x348));
+    temp_v1_102 = M2C_FIELD(var_a1_16, s16 *, 2);
+    M2C_FIELD(var_a1_16, s16 *, 0) = func_global_asm_806CC190(M2C_FIELD(var_a1_16, s16 *, 0), sp58, (f32) (((s32) (rand() >> 0xF) % 10) + 5));
+    M2C_FIELD(var_a1_16, s16 *, 2) = (s16) (s32) (((f64) (M2C_FIELD(var_a1_16, s16 *, 8) - temp_v1_102) * 0.1) + (f64) temp_v1_102);
+    M2C_FIELD(arg0, f32 *, 0x340) = (f32) (M2C_FIELD(arg0, f32 *, 0x340) + ((f32) M2C_FIELD(var_a1_16, s16 *, 4) * func_global_asm_80612794(M2C_FIELD(var_a1_16, s16 *, 0))));
+    M2C_FIELD(arg0, f32 *, 0x348) = (f32) (M2C_FIELD(arg0, f32 *, 0x348) + ((f32) M2C_FIELD(var_a1_16, s16 *, 4) * func_global_asm_80612790(M2C_FIELD(var_a1_16, s16 *, 0))));
+    M2C_FIELD(arg0, f32 *, 0x344) = (f32) (((f64) func_global_asm_80612794((s16) ((M2C_FIELD(var_a1_16, s16 *, 4) + 0x32) * object_timer)) * 40.0) + (f64) (M2C_FIELD(var_a1_16, s16 *, 2) + 0x28));
+    if (((s32) (rand() >> 0xF) % 1000) >= 0x3DF) {
+        temp_v1_182 = &D_global_asm_80755650[((s32) ((s32) (rand() >> 0xF) % 1000) % 6) & 0xFF];
+        M2C_FIELD(var_a1_16, s16 *, 6) = (s16) temp_v1_182->unk0;
+        M2C_FIELD(var_a1_16, s16 *, 8) = (s16) temp_v1_182->unk2;
+        M2C_FIELD(var_a1_16, s16 *, 0xA) = (s16) temp_v1_182->unk4;
+    }
+    func_global_asm_806595F0(1U);
+    createLight(M2C_FIELD(arg0, f32 *, 0x340), M2C_FIELD(arg0, f32 *, 0x344), M2C_FIELD(arg0, f32 *, 0x348), 0.0f, 0.0f, 0.0f, 150.0f, 0U, 0x96U, 0x96U, 0xFFU);
+    if (!(object_timer & 3)) {
+        func_global_asm_807149B8(1U);
+        func_global_asm_8071498C(func_global_asm_8071C818);
+        drawSpriteAtPosition(&D_global_asm_8071FB08, 1.6f, M2C_FIELD(arg0, f32 *, 0x340), M2C_FIELD(arg0, f32 *, 0x344), M2C_FIELD(arg0, f32 *, 0x348));
+    }
+    M2C_FIELD(var_a1_16, s16 *, 0xC) = (s16) (M2C_FIELD(var_a1_16, s16 *, 0xC) + M2C_FIELD(var_a1_16, s16 *, 4));
+    guScaleF((f32 (*)[4]) &spA0[0], M2C_FIELD(arg0, f32 *, 0x360), M2C_FIELD(arg0, f32 *, 0x364), 0.0f);
+    guRotateF((f32 (*)[4]) &sp60[0], (f32) M2C_FIELD(var_a1_16, s16 *, 0xC), 0.0f, 0.0f, 1.0f);
+    guMtxCatF((f32 (*)[4]) &spA0[0], (f32 (*)[4]) &sp60[0], (f32 (*)[4]) &spA0[0]);
+    guMtxF2L((f32 (*)[4]) &spA0[0], arg0 + (D_global_asm_807444FC << 6) + 0x128);
+    M2C_FIELD(arg0, s8 *, 0x32C) = 2;
+}
+#endif
 
 /*
 void func_global_asm_8071C9E8(Struct80717D84 *arg0, s8 *arg1) {

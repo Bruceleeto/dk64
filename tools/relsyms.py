@@ -16,6 +16,7 @@ Anchors are restricted to symbols present in both ELFs, so they exist in
 either build.
 """
 import bisect
+import glob
 import re
 import subprocess
 import sys
@@ -43,9 +44,18 @@ def main():
             if m and LO <= int(m.group(2), 16) < HI:
                 pinned[m.group(1)] = int(m.group(2), 16)
 
+    # Data labels inside asm/nonmatchings (late_rodata, jump tables) disappear when
+    # that function is built from C instead, so they can't be anchors.
+    volatile = set()
+    for path in glob.glob('asm/nonmatchings/**/*.s', recursive=True):
+        for line in open(path, errors='replace'):
+            m = re.match(r'\s*(?:dlabel|jlabel)\s+(\w+)', line)
+            if m:
+                volatile.add(m.group(1))
+
     anchors = sorted((addr, name) for name, (addr, kind) in match.items()
                      if kind.isupper() and kind != 'A' and LO <= addr < HI and name in nonmatch and nonmatch[name][1].isupper() and nonmatch[name][1] != 'A'
-                     and name not in pinned and not name.startswith(('.', '$'))
+                     and name not in pinned and name not in volatile and not name.startswith(('.', '$'))
                      and not name.endswith(('_VRAM', '_START', '_END', '_SIZE')))
     addrs = [a for a, _ in anchors]
 

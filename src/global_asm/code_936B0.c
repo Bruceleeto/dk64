@@ -288,7 +288,202 @@ void func_global_asm_8068EF54(void) {
     renderActor(gCurrentActorPointer, 1);
 }
 
+#if 1 // NMDRAFT func_global_asm_8068F72C
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_8068F72C.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern s16 D_global_asm_8075033C;
+
+void func_global_asm_8068F72C(Struct8002F490 *arg0, void *arg1, u8 arg2, u8 arg3) {
+    enum actors_e sp58;
+    f32 sp54;
+    f32 sp50;
+    s16 sp4A;
+    s16 sp48;
+    u8 sp47;
+    u8 sp46;
+    f32 sp40;
+    f32 sp3C;
+    f32 sp38;
+    s16 sp34;
+    f32 sp28;
+    f32 temp_f0_136;
+    f32 temp_f0_452;
+    f32 temp_f0_512;
+    f32 temp_f10_271;
+    f32 temp_f12_307;
+    f32 temp_f12_433;
+    f32 temp_f16_161;
+    f32 temp_f2_130;
+    f32 temp_f2_222;
+    f32 temp_f2_270;
+    f32 temp_f2_434;
+    f32 temp_f2_535;
+    f32 var_f0_392;
+    f32 var_f12_146;
+    f32 var_f12_458;
+    f32 var_f14_139;
+    f32 var_f16_165;
+    f32 var_f2_381;
+    s16 temp_v0_256;
+    s16 var_a0_339;
+    s32 var_v0_401;
+    u32 temp_v1_74;
+    u8 var_t1_63;
+
+    sp4A = 0;
+    sp48 = 0;
+    sp58 = character_change_array[arg0->unk28].playerPointer->unk58;
+    var_t1_63 = 0;
+    if (gCurrentActorPointer->position.f[1] <= (gCurrentActorPointer->unkAC + 1.0f)) {
+        var_t1_63 = 1;
+    }
+    sp47 = var_t1_63;
+    sp46 = gCurrentActorPointer->unk6A & 1;
+    temp_v1_74 = gCurrentActorPointer->object_properties_bitfield;
+    if (!(temp_v1_74 & 0x10)) {
+        gCurrentActorPointer->object_properties_bitfield = temp_v1_74 | 0x10400;
+        gCurrentActorPointer->control_state = 0;
+        gCurrentActorPointer->control_state_progress = 0;
+        gCurrentActorPointer->unkB8 = 0.0f;
+        arg0->pad34[0] = 0;
+        arg0->pad34[1] = 0;
+        if (arg0->unk27 == 0) {
+            gCurrentActorPointer->noclip_byte = 0x3C;
+            gCurrentActorPointer->y_acceleration = -20.0f;
+        } else {
+            gCurrentActorPointer->noclip_byte |= 0x18;
+            gCurrentActorPointer->y_acceleration = -30.0f;
+        }
+        gCurrentActorPointer->terminal_velocity = -900.0f;
+        gCurrentActorPointer->unkF8 = 0x12C;
+    }
+    sp40 = func_global_asm_80612794(gCurrentActorPointer->unkEE) * gCurrentActorPointer->unkB8;
+    temp_f2_130 = gCurrentActorPointer->unkB8;
+    sp3C = func_global_asm_80612790(gCurrentActorPointer->unkEE) * temp_f2_130;
+    if (sp47 != 0) {
+        temp_f0_136 = M2C_FIELD(arg0, f32 *, 4);
+        var_f14_139 = temp_f0_136 * 50.0f;
+        if (sp58 == ACTOR_DK) {
+            var_f12_146 = 5000.0f;
+        } else {
+            var_f12_146 = 10000.0f;
+        }
+        temp_f16_161 = ((1.0f / var_f12_146) * (temp_f2_130 * temp_f2_130)) + M2C_FIELD(arg0, f32 *, 8);
+        if (temp_f0_136 != 0.0f) {
+            var_f16_165 = temp_f16_161 + 30.0f;
+        } else {
+            var_f16_165 = temp_f16_161 + 3.0f;
+        }
+        sp54 = var_f16_165;
+    } else if (sp46 != 0) {
+        var_f14_139 = M2C_FIELD(arg0, f32 *, 4) * 4.0f;
+        sp54 = M2C_FIELD(arg0, f32 *, 8) + (temp_f2_130 * temp_f2_130 * 0.00002f) + 2.0f;
+    } else {
+        var_f14_139 = M2C_FIELD(arg0, f32 *, 4) * 2.0f;
+        sp54 = M2C_FIELD(arg0, f32 *, 8) + (temp_f2_130 * temp_f2_130 * 0.00002f) + 2.0f;
+    }
+    sp38 = var_f14_139;
+    sp40 += func_global_asm_80612794(M2C_FIELD(arg0, s16 *, 0)) * var_f14_139;
+    temp_f2_222 = sp3C + (func_global_asm_80612790(M2C_FIELD(arg0, s16 *, 0)) * var_f14_139);
+    sp3C = temp_f2_222;
+    gCurrentActorPointer->unkB8 = sqrtf((sp40 * sp40) + (temp_f2_222 * temp_f2_222));
+    gCurrentActorPointer->unkEE = (s16) (s32) (((f64) func_global_asm_80611BB4(sp40, sp3C) * 4096.0) / 6.2831854820251465);
+    if (sp46 != 0) {
+        sp34 = 0x400 - gCurrentActorPointer->unkDE;
+        temp_v0_256 = func_global_asm_806CC10C(gCurrentActorPointer->unkDC, M2C_FIELD(arg0, s16 *, 0));
+        temp_f2_270 = (f32) sp34;
+        temp_f10_271 = func_global_asm_80612790(temp_v0_256) * temp_f2_270;
+        sp28 = temp_f2_270;
+        sp4A = (s16) (s32) temp_f10_271;
+        sp48 = (s16) (s32) (func_global_asm_80612794(temp_v0_256) * temp_f2_270);
+    } else if (arg3 == 0) {
+        gCurrentActorPointer->z_rotation = func_global_asm_806CC190(gCurrentActorPointer->z_rotation, 0, 4.0f);
+        gCurrentActorPointer->x_rotation = func_global_asm_806CC190(gCurrentActorPointer->x_rotation, 0, 5.0f);
+    }
+    temp_f12_307 = M2C_FIELD(arg0, f32 *, 0x10) * M2C_FIELD(arg0, f32 *, 0xC);
+    if (arg3 != 0) {
+        if ((sp47 != 0) || (sp46 != 0)) {
+            var_a0_339 = gCurrentActorPointer->z_rotation;
+            sp4A = (s32) ((f64) sp4A + ((f64) (M2C_FIELD(arg0, f32 *, 4) * -50.0f) + ((f64) gCurrentActorPointer->unkB8 * -0.5))) & 0xFFF;
+        } else {
+            var_a0_339 = gCurrentActorPointer->z_rotation;
+            sp4A = var_a0_339;
+        }
+        sp48 = (s32) ((f32) sp48 + (temp_f12_307 * 200.0f)) & 0xFFF;
+        sp50 = temp_f12_307;
+        gCurrentActorPointer->z_rotation = func_global_asm_806CC190(var_a0_339, sp4A, 4.0f);
+        gCurrentActorPointer->x_rotation = func_global_asm_806CC190(gCurrentActorPointer->x_rotation, sp48, 5.0f);
+    }
+    gCurrentActorPointer->unkB8 -= sp54;
+    var_f2_381 = gCurrentActorPointer->unkB8;
+    if (var_f2_381 < 0.0f) {
+        gCurrentActorPointer->unkB8 = 0.0f;
+        var_f2_381 = gCurrentActorPointer->unkB8;
+    }
+    var_f0_392 = var_f2_381 - gCurrentActorPointer->unkBC;
+    if (var_f0_392 < 0.0f) {
+        var_f0_392 = 0.0f;
+    }
+    var_v0_401 = -0x28;
+    if (sp58 == ACTOR_DK) {
+        var_v0_401 = -0x1E;
+    }
+    M2C_FIELD(arg0, s16 *, 0) = (s16) (s32) ((f64) M2C_FIELD(arg0, s16 *, 0) + ((f64) (temp_f12_307 * (f32) var_v0_401) * (1.0 + ((f64) var_f0_392 * 0.05))));
+    M2C_FIELD(arg0, s16 *, 0) = (s16) (M2C_FIELD(arg0, s16 *, 0) & 0xFFF);
+    if (arg2 != 0) {
+        temp_f12_433 = gCurrentActorPointer->position.f[1];
+        temp_f2_434 = gCurrentActorPointer->unkAC;
+        if (temp_f12_433 < temp_f2_434) {
+            gCurrentActorPointer->y_velocity += ((temp_f2_434 - temp_f12_433) * 3.0f) + 15.0f;
+            temp_f0_452 = gCurrentActorPointer->y_velocity;
+            if (temp_f0_452 > 0.0f) {
+                var_f12_458 = temp_f0_452;
+            } else {
+                var_f12_458 = -temp_f0_452;
+            }
+            if (var_f12_458 > 20.0f) {
+                gCurrentActorPointer->y_velocity = temp_f0_452 - (temp_f0_452 / 12.0f);
+            }
+        }
+    }
+    gCurrentActorPointer->y_velocity += gCurrentActorPointer->y_acceleration;
+    if (M2C_FIELD(arg1, u8 *, 4) != 0) {
+        M2C_FIELD(arg1, u8 *, 4) = 0U;
+        if (sp47 != 0) {
+            if (sp58 == ACTOR_DK) {
+                gCurrentActorPointer->y_velocity = 200.0f;
+            } else {
+                gCurrentActorPointer->y_velocity = (f32) D_global_asm_8075033C;
+            }
+        } else if (sp46 != 0) {
+            gCurrentActorPointer->y_velocity += 200.0f;
+        }
+    }
+    temp_f0_512 = gCurrentActorPointer->terminal_velocity;
+    if (gCurrentActorPointer->y_velocity < temp_f0_512) {
+        gCurrentActorPointer->y_velocity = temp_f0_512;
+    }
+    func_global_asm_80665160(gCurrentActorPointer, gCurrentActorPointer->y_rotation, M2C_FIELD(arg0, s16 *, 0));
+    func_global_asm_806651FC(gCurrentActorPointer);
+    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
+    if (arg2 == 0) {
+        temp_f2_535 = gCurrentActorPointer->unkAC;
+        if (gCurrentActorPointer->position.f[1] < temp_f2_535) {
+            gCurrentActorPointer->position.f[1] = temp_f2_535;
+            gCurrentActorPointer->y_velocity = gCurrentActorPointer->y_acceleration;
+        }
+    }
+    if (D_global_asm_807FBB64 & 0x2000) {
+        func_race_8002F490(arg0);
+    }
+    if ((sp46 != 0) && !(gCurrentActorPointer->unk6C & 1)) {
+        gCurrentActorPointer->y_velocity = -10.0f;
+    }
+    gCurrentActorPointer->y_rotation = (M2C_FIELD(arg0, s16 *, 0) + M2C_FIELD(arg0, s16 *, 2)) & 0xFFF;
+}
+#endif
 
 typedef struct {
     s32 unk0;
@@ -560,7 +755,86 @@ typedef struct {
     s32 unk1C;
 } GunProjectileAAD;
 
+#if 1 // NMDRAFT func_global_asm_80690C60
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_80690C60.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_global_asm_80690C60(u16 arg0, Actor *arg1, SpriteData *arg2, u8 arg3) {
+    s32 sp78;
+    s16 sp76;
+    s16 sp70;
+    s16 sp6E;
+    s16 sp6C;
+    f32 sp60;
+    void *sp50;
+    f32 sp4C;
+    f32 sp48;
+    f32 sp44;
+    f32 temp_f0_121;
+    f32 temp_f0_126;
+    f32 temp_f2_122;
+    f32 var_f0_172;
+    f64 var_f8_161;
+    s16 temp_t0_92;
+    s16 temp_v0_78;
+    s16 temp_v1_88;
+    s32 temp_lo_87;
+    u8 temp_t4_156;
+
+    sp50 = arg1->AAD_as_array[0];
+    if (!((f64) arg1->unkB8 < 0.1)) {
+        if ((arg2 != NULL) && (M2C_FIELD(M2C_FIELD(M2C_FIELD(arg1->unk11C->AAD_as_array[0], void **, 0x104), void **, 0x174), u8 *, 0xF3) == 3)) {
+            func_global_asm_8071498C(func_global_asm_8071D260);
+            func_global_asm_80714950(0x32);
+            drawSpriteAtPosition(arg2, M2C_FIELD(sp50, f32 *, 0x14), gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2]);
+        }
+        if (func_global_asm_80690F30(arg0, &sp78, (Actor **) arg1, 0, (s32) arg3, arg3 == 0, &sp4C, &sp48, &sp44) != 0) {
+            temp_v0_78 = func_global_asm_80665DE0(sp4C, sp44, arg1->position.f[0], arg1->position.f[2]);
+            sp76 = temp_v0_78;
+            temp_lo_87 = func_global_asm_806CC14C(temp_v0_78, arg1->unkEE) / 10;
+            temp_v1_88 = arg1->unkEE;
+            temp_t0_92 = (temp_v1_88 + temp_lo_87) & 0xFFF;
+            sp6E = (temp_v1_88 - temp_lo_87) & 0xFFF;
+            sp70 = temp_t0_92;
+            sp6C = func_global_asm_806CC14C(temp_t0_92, sp76);
+            if (sp6C < func_global_asm_806CC14C(sp6E, sp76)) {
+                arg1->unkEE = sp70;
+            } else {
+                arg1->unkEE = sp6E;
+            }
+            if (arg3 == 0) {
+                temp_f0_121 = sp4C - arg1->position.f[0];
+                temp_f2_122 = sp44 - arg1->position.f[2];
+                temp_f0_126 = sqrtf((temp_f0_121 * temp_f0_121) + (temp_f2_122 * temp_f2_122));
+                if (temp_f0_126 < 100.0f) {
+                    M2C_FIELD(sp50, s32 *, 0x1C) = sp78;
+                    if ((sp78 != 0) && (D_global_asm_807FBB64 & 0x04000000)) {
+                        sp60 = temp_f0_126;
+                        func_multiplayer_800268C0(0x80U);
+                    }
+                }
+                if (sp78 != 0) {
+                    temp_t4_156 = M2C_FIELD(sp78, u8 *, 0x15E);
+                    var_f8_161 = (f64) temp_t4_156;
+                    if ((s32) temp_t4_156 < 0) {
+                        var_f8_161 += 4294967296.0;
+                    }
+                    var_f0_172 = (f32) (var_f8_161 * 0.5);
+                } else {
+                    var_f0_172 = 0.0f;
+                }
+                arg1->y_velocity = (((sp48 + var_f0_172) - arg1->position.f[1]) / (temp_f0_126 / (arg1->unkB8 * 0.025f))) / 0.025f;
+            }
+        } else if (M2C_FIELD(sp50, s32 *, 0x1C) != 0) {
+            if (D_global_asm_807FBB64 & 0x04000000) {
+                func_multiplayer_800268C0(4U);
+            }
+            M2C_FIELD(sp50, s32 *, 0x1C) = 0;
+        }
+    }
+}
+#endif
 
 s32 func_global_asm_80690F30(u16, s32 *, Actor **, s32, s32, s32, f32 *, f32 *, f32 *);
 
@@ -639,7 +913,245 @@ void func_global_asm_80690C60(u16 arg0, Actor *arg1, SpriteData *arg2, u8 arg3) 
 */
 
 // Jumptable
+#if 1 // NMDRAFT func_global_asm_80690F30
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_80690F30.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern s32 D_global_asm_80747D70;
+
+s32 func_global_asm_80690F30(u16 arg0, s32 *arg1, Actor **arg2, s32 arg3, s32 arg4, s32 arg5, f32 *arg6, f32 *arg7, f32 *arg8) {
+    f32 spBC;
+    f32 spB8;
+    f32 spB4;
+    f32 spB0;
+    f32 spAC;
+    f32 spA8;
+    f32 spA0;
+    f32 sp9C;
+    f32 sp98;
+    f32 sp90;
+    f32 sp88;
+    f32 sp84;
+    f32 sp80;
+    f32 sp74;
+    Actor *temp_s0_169;
+    CharacterChange *temp_v0_82;
+    GlobalASMStruct53 *var_s1_142;
+    f32 temp_f0_122;
+    f32 temp_f0_131;
+    f32 temp_f0_186;
+    f32 temp_f0_251;
+    f32 temp_f0_263;
+    f32 temp_f0_297;
+    f32 temp_f0_362;
+    f32 temp_f0_379;
+    f32 temp_f0_391;
+    f32 temp_f12_109;
+    f32 temp_f12_268;
+    f32 temp_f12_396;
+    f32 temp_f14_272;
+    f32 temp_f14_400;
+    f32 temp_f18_121;
+    f32 temp_f22_238;
+    f32 temp_f22_366;
+    f32 temp_f22_98;
+    f32 temp_f24_367;
+    f32 temp_f26_370;
+    f32 temp_f28_358;
+    f32 temp_f2_108;
+    f32 temp_f2_125;
+    f32 temp_f2_298;
+    f32 temp_f30_363;
+    f32 temp_f4_106;
+    f32 var_f14_85;
+    f32 var_f16_86;
+    f32 var_f20_280;
+    f32 var_f20_408;
+    f32 var_f20_84;
+    f32 var_f2_138;
+    f32 var_f2_192;
+    f32 var_f2_256;
+    f32 var_f2_384;
+    f64 var_f4_224;
+    s16 temp_t5_342;
+    s32 temp_t6_46;
+    s32 temp_v1_334;
+    s32 var_fp_64;
+    s32 var_s0_338;
+    s32 var_s2_150;
+    s32 var_v0_446;
+    u16 temp_v0_172;
+    u8 temp_t1_218;
+    u8 var_v1_203;
+    void *temp_v0_341;
+
+    temp_t6_46 = arg3 & 0xFF;
+    var_fp_64 = 0;
+    sp90 = 0.7f;
+    if (temp_t6_46 != 0) {
+        sp90 = 0.92f;
+    }
+    *arg1 = 0;
+    if (temp_t6_46 != 0) {
+        temp_v0_82 = &character_change_array[M2C_FIELD(M2C_FIELD(arg2, void **, 0x174), u8 *, 0x1A4)];
+        var_f20_84 = temp_v0_82->look_at_at_x;
+        var_f14_85 = temp_v0_82->look_at_at_y;
+        var_f16_86 = temp_v0_82->look_at_at_z;
+        sp88 = temp_v0_82->look_at_eye[0];
+        sp84 = temp_v0_82->look_at_eye[1];
+        sp80 = temp_v0_82->look_at_eye[2];
+    } else {
+        temp_f22_98 = M2C_FIELD(arg2, f32 *, 0xB8) * 0.025f;
+        var_f20_84 = (func_global_asm_80612794(M2C_FIELD(arg2, s16 *, 0xEE)) * temp_f22_98) + M2C_FIELD(arg2, f32 *, 0x7C);
+        temp_f4_106 = func_global_asm_80612790(M2C_FIELD(arg2, s16 *, 0xEE)) * temp_f22_98;
+        temp_f2_108 = M2C_FIELD(arg2, f32 *, 0x84);
+        temp_f12_109 = M2C_FIELD(arg2, f32 *, 0x80);
+        sp80 = temp_f2_108;
+        sp84 = temp_f12_109;
+        sp88 = M2C_FIELD(arg2, f32 *, 0x7C);
+        var_f16_86 = temp_f4_106 + temp_f2_108;
+        var_f14_85 = temp_f12_109 + (M2C_FIELD(arg2, f32 *, 0xC0) * 0.025f);
+    }
+    temp_f18_121 = var_f20_84 - sp88;
+    temp_f0_122 = var_f14_85 - sp84;
+    spB4 = temp_f18_121;
+    temp_f2_125 = var_f16_86 - sp80;
+    spB8 = temp_f0_122;
+    spBC = temp_f2_125;
+    temp_f0_131 = sqrtf((temp_f2_125 * temp_f2_125) + ((temp_f18_121 * temp_f18_121) + (temp_f0_122 * temp_f0_122)));
+    var_f2_138 = temp_f0_131;
+    var_s1_142 = D_global_asm_807FB930;
+    if ((f64) temp_f0_131 == 0.0) {
+        var_f2_138 = 0.1f;
+    }
+    var_s2_150 = 0;
+    spA0 = temp_f18_121 / var_f2_138;
+    sp9C = spB8 / var_f2_138;
+    sp98 = spBC / var_f2_138;
+    if ((s32) D_global_asm_807FBB34 > 0) {
+        do {
+            temp_s0_169 = var_s1_142->unk0;
+            if ((arg2 != temp_s0_169) && ((temp_v0_172 = temp_s0_169->interactable, ((temp_v0_172 & 2) == 0)) || (temp_s0_169->control_state != 0x37)) && (temp_v0_172 & arg0)) {
+                if ((u8) arg4 != 0) {
+                    temp_f0_186 = temp_s0_169->position.f[1];
+                    if (sp84 < temp_f0_186) {
+                        var_f2_192 = temp_f0_186 - sp84;
+                    } else {
+                        var_f2_192 = -(temp_f0_186 - sp84);
+                    }
+                    if (var_f2_192 < 30.0f) {
+                        goto block_18;
+                    }
+                } else {
+block_18:
+                    var_v1_203 = 1;
+                    if (temp_v0_172 & 1) {
+                        var_v1_203 = character_change_array[M2C_FIELD(temp_s0_169->AAD_as_array[0], u8 *, 0x1A4)].does_player_exist;
+                    }
+                    if (var_v1_203 != 0) {
+                        temp_t1_218 = temp_s0_169->unk15E;
+                        var_f4_224 = (f64) temp_t1_218;
+                        if ((s32) temp_t1_218 < 0) {
+                            var_f4_224 += 4294967296.0;
+                        }
+                        temp_f22_238 = (f32) ((f64) temp_s0_169->position.f[1] + (var_f4_224 * 0.5)) - sp84;
+                        spB4 = temp_s0_169->position.f[0] - sp88;
+                        spB8 = temp_f22_238;
+                        spBC = temp_s0_169->position.f[2] - sp80;
+                        temp_f0_251 = sqrtf((spBC * spBC) + ((spB4 * spB4) + (spB8 * spB8)));
+                        var_f2_256 = temp_f0_251;
+                        if ((f64) temp_f0_251 == 0.0) {
+                            var_f2_256 = 0.1f;
+                        }
+                        temp_f0_263 = spB4 / var_f2_256;
+                        temp_f12_268 = spB8 / var_f2_256;
+                        spA8 = temp_f0_263;
+                        temp_f14_272 = spBC / var_f2_256;
+                        spAC = temp_f12_268;
+                        spB0 = temp_f14_272;
+                        var_f20_280 = (temp_f14_272 * sp98) + ((temp_f0_263 * spA0) + (temp_f12_268 * sp9C));
+                        if ((f64) var_f20_280 < 0.0) {
+                            var_f20_280 = 0.0f;
+                        }
+                        if (sp90 < var_f20_280) {
+                            temp_f0_297 = temp_s0_169->position.f[0] - sp88;
+                            temp_f2_298 = temp_s0_169->position.f[2] - sp80;
+                            if (sqrtf((temp_f0_297 * temp_f0_297) + (temp_f22_238 * temp_f22_238) + (temp_f2_298 * temp_f2_298)) < 1000.0f) {
+                                sp90 = var_f20_280;
+                                *arg1 = (s32) temp_s0_169;
+                                var_fp_64 = 1;
+                                *arg6 = temp_s0_169->position.f[0];
+                                *arg7 = temp_s0_169->position.f[1];
+                                *arg8 = temp_s0_169->position.f[2];
+                            }
+                        }
+                    }
+                }
+            }
+            var_s2_150 += 1;
+            var_s1_142 += 8;
+        } while (var_s2_150 < (s32) D_global_asm_807FBB34);
+    }
+    if ((u8) arg5 != 0) {
+        temp_v1_334 = D_global_asm_80747D70;
+        var_s0_338 = 0;
+        if (temp_v1_334 > 0) {
+            do {
+                temp_v0_341 = D_global_asm_807F6000 + var_s0_338;
+                temp_t5_342 = M2C_FIELD(temp_v0_341, s16 *, 0x84);
+                switch (temp_t5_342) {
+                case 0x125:
+                case 0x126:
+                case 0x127:
+                case 0x128:
+                case 0x129:
+                    temp_f28_358 = M2C_FIELD(temp_v0_341, f32 *, 0);
+                    temp_f0_362 = M2C_FIELD(temp_v0_341, f32 *, 8);
+                    temp_f30_363 = (f32) ((f64) M2C_FIELD(temp_v0_341, f32 *, 4) + 10.0);
+                    sp74 = temp_f0_362;
+                    temp_f22_366 = temp_f28_358 - sp88;
+                    temp_f24_367 = temp_f30_363 - sp84;
+                    spB4 = temp_f22_366;
+                    temp_f26_370 = temp_f0_362 - sp80;
+                    spB8 = temp_f24_367;
+                    spBC = temp_f26_370;
+                    temp_f0_379 = sqrtf((spBC * spBC) + ((spB4 * spB4) + (spB8 * spB8)));
+                    var_f2_384 = temp_f0_379;
+                    if ((f64) temp_f0_379 == 0.0) {
+                        var_f2_384 = 0.1f;
+                    }
+                    temp_f0_391 = spB4 / var_f2_384;
+                    temp_f12_396 = spB8 / var_f2_384;
+                    spA8 = temp_f0_391;
+                    temp_f14_400 = spBC / var_f2_384;
+                    spAC = temp_f12_396;
+                    spB0 = temp_f14_400;
+                    var_f20_408 = (temp_f14_400 * sp98) + ((temp_f0_391 * spA0) + (temp_f12_396 * sp9C));
+                    if ((f64) var_f20_408 < 0.0) {
+                        var_f20_408 = 0.0f;
+                    }
+                    if ((sp90 < var_f20_408) && (sqrtf((temp_f22_366 * temp_f22_366) + (temp_f24_367 * temp_f24_367) + (temp_f26_370 * temp_f26_370)) < 800.0f)) {
+                        sp90 = var_f20_408;
+                        *arg1 = 0;
+                        *arg6 = temp_f28_358;
+                        *arg7 = temp_f30_363;
+                        var_fp_64 = 1;
+                        *arg8 = sp74;
+                    }
+                    var_v0_446 = D_global_asm_80747D70 * 9;
+                    break;
+                default:
+                    var_v0_446 = temp_v1_334 * 9;
+                    break;
+                }
+                var_s0_338 += 0x90;
+            } while (var_s0_338 < (var_v0_446 * 0x10));
+        }
+    }
+    return var_fp_64;
+}
+#endif
 
 void func_global_asm_806915B0(void) {
     f32 randomZ, randomY, randomX;
@@ -712,7 +1224,166 @@ void func_global_asm_80691930(u8 arg0, u8 arg1, f32 arg2, f32 arg3, u8 arg4, u8 
     gLastSpawnedActor->unk168 = arg5;
 }
 
+#if 1 // NMDRAFT func_global_asm_806919E0
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_806919E0.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_global_asm_806919E0(void *arg0) {
+    f32 sp64;
+    f32 sp48;                                       /* compiler-managed */
+    Actor *temp_s0_28;
+    Actor *temp_s0_393;
+    Actor *temp_s0_448;
+    Actor *temp_v0_77;
+    f32 temp_f0_138;
+    f32 temp_f0_405;
+    f32 temp_f0_41;
+    f32 temp_f2_408;
+    f32 temp_f2_414;
+    f64 var_f0_244;
+    s32 var_s1_484;
+    u32 temp_t5_98;
+    u32 var_v0_132;
+    u8 temp_v0_257;
+    u8 temp_v0_294;
+    u8 temp_v0_297;
+    void *temp_s3_33;
+
+    temp_s0_28 = gCurrentActorPointer;
+    temp_s3_33 = temp_s0_28->AAD_as_array[0];
+    sp64 = temp_s0_28->unk124->unkC;
+    if (!(temp_s0_28->object_properties_bitfield & 0x10)) {
+        temp_f0_41 = temp_s0_28->position.f[1];
+        temp_s0_28->unk9C = temp_f0_41;
+        gCurrentActorPointer->unkA0 = temp_f0_41;
+        gCurrentActorPointer->unk6E[0] = -2;
+        gCurrentActorPointer->unk6A &= ~1;
+        gCurrentActorPointer->unkEE = (s16) (s32) ((gCurrentActorPointer->unk124->unk0 / 6.2831855f) * 4095.0f);
+        gCurrentActorPointer->y_rotation = gCurrentActorPointer->unkEE;
+        gCurrentActorPointer->unkB8 = gCurrentActorPointer->unk124->unk4;
+        gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
+        temp_v0_77 = gCurrentActorPointer->unk11C;
+        if ((temp_v0_77 != NULL) && (temp_v0_77->unk58 == ACTOR_CONTROLLER_GETOUT)) {
+            gCurrentActorPointer->noclip_byte = 0x24;
+        } else {
+            gCurrentActorPointer->noclip_byte = 0x3C;
+        }
+        temp_t5_98 = (u32) gCurrentActorPointer->unk124->unk10;
+        M2C_FIELD(temp_s3_33, u8 *, 0x13) = (u8) temp_t5_98;
+        if (temp_t5_98 & 0xFF) {
+            var_v0_132 = 0xC8;
+        } else {
+            var_v0_132 = 0x3C;
+        }
+        temp_f0_138 = (f32) var_v0_132;
+        sp48 = temp_f0_138;
+        func_global_asm_8066EB40(gCurrentActorPointer, temp_f0_138);
+        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 35.0f, -1);
+        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, sp48, -1);
+        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        func_global_asm_807149FC(-1);
+        func_global_asm_807149B8(1U);
+        func_global_asm_807149A8(0x3E8);
+        func_global_asm_80714A28(4U);
+        func_global_asm_80714C08(arg0, sp64, gCurrentActorPointer, 1, 2U);
+        if ((s32) M2C_FIELD(temp_s3_33, u8 *, 0x13) >= 0xB) {
+            gCurrentActorPointer->unk132 = 2;
+        }
+        M2C_FIELD(temp_s3_33, u32 *, 0) = (u32) D_global_asm_8076A068;
+        if (M2C_FIELD(temp_s3_33, u8 *, 0x13) == 5) {
+            M2C_FIELD(temp_s3_33, u32 *, 0) = (u32) ((D_global_asm_8076A068 - D_global_asm_80750344) + 0x1E);
+        }
+        M2C_FIELD(temp_s3_33, u8 *, 0x12) = 0U;
+        gCurrentActorPointer->object_properties_bitfield |= 0x80000;
+        gCurrentActorPointer->unkEC = 0;
+    }
+    func_global_asm_8067ACB4(temp_s0_28);
+    func_global_asm_806651FC(gCurrentActorPointer);
+    if (gCurrentActorPointer->noclip_byte & 8) {
+        if (M2C_FIELD(temp_s3_33, u8 *, 0x13) != 0) {
+            var_f0_244 = (f64) sp64 * 6.0 * 4.0;
+        } else {
+            var_f0_244 = 0.0;
+        }
+        func_global_asm_80665564(gCurrentActorPointer, (f32) var_f0_244);
+    }
+    temp_v0_257 = M2C_FIELD(temp_s3_33, u8 *, 0x13);
+    if ((s32) temp_v0_257 >= 0xA) {
+        if (temp_v0_257 == 0x1E) {
+            func_global_asm_8065D244(3U);
+        }
+        func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0x1E, 0x1E, 1U, 0x320, 0x78U, 0, 1.0f);
+        if (gCurrentActorPointer->unk6A & 1) {
+            temp_v0_294 = M2C_FIELD(temp_s3_33, u8 *, 0x12);
+            if (temp_v0_294 == 0) {
+                temp_v0_297 = M2C_FIELD(temp_s3_33, u8 *, 0x13);
+                switch (temp_v0_297) {              /* irregular */
+                case 11:
+                    func_global_asm_80691930(0U, 0U, 5.0f, 2.0f, 1U, 0U);
+                    break;
+                case 20:
+                    func_global_asm_80691930(1U, 7U, 5.0f, 3.0f, 0xC8U, 0x20U);
+                    break;
+                }
+                func_global_asm_8061F0B0(D_global_asm_807F5D10, 0xAU, 0x14U);
+                M2C_FIELD(temp_s3_33, u8 *, 0x12) = 2U;
+            } else {
+                M2C_FIELD(temp_s3_33, u8 *, 0x12) = (u8) (temp_v0_294 - 1);
+            }
+        }
+    } else {
+        func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xE, 0xE, 1U, 0x78, 0x78U, 0, 1.0f);
+        if ((gCurrentActorPointer->unk6A & 1) && (M2C_FIELD(temp_s3_33, u8 *, 0x12) == 0) && (gCurrentActorPointer->noclip_byte & 8)) {
+            M2C_FIELD(temp_s3_33, u8 *, 0x12) = 0xAU;
+        }
+        if (M2C_FIELD(temp_s3_33, u8 *, 0x12) != 0) {
+            func_global_asm_807149B8(1U);
+            func_global_asm_807149FC(1);
+            func_global_asm_8071498C(func_global_asm_8071BB14);
+            drawSpriteAtPosition(&D_global_asm_80720340, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2]);
+            M2C_FIELD(temp_s3_33, u8 *, 0x12) = (u8) (M2C_FIELD(temp_s3_33, u8 *, 0x12) - 1);
+        }
+    }
+    temp_s0_393 = gCurrentActorPointer;
+    if (temp_s0_393->unkEC == 0) {
+        temp_f0_405 = temp_s0_393->position.f[0] - character_change_array->look_at_eye[0];
+        temp_f2_408 = temp_s0_393->position.f[1] - character_change_array->look_at_eye[1];
+        temp_f2_414 = temp_s0_393->position.f[2] - character_change_array->look_at_eye[2];
+        if (((temp_f2_414 * temp_f2_414) + ((temp_f2_408 * temp_f2_408) + (temp_f0_405 * temp_f0_405))) < 20000.0f) {
+            playSoundAtActorPosition(temp_s0_393, 0x128, 0xFFU, 0x7F, 0U);
+            gCurrentActorPointer->unkEC += 1;
+        }
+    }
+    if ((temp_s0_393->unkFC != 0) || (M2C_FIELD(temp_s3_33, u8 *, 0x12) == 1) || (D_global_asm_807FBB85 != 0)) {
+        func_global_asm_807149B8(1U);
+        func_global_asm_807149FC(1);
+        temp_s0_448 = gCurrentActorPointer;
+        if ((temp_s0_448->unk58 != ACTOR_BOSS_PROJECTILE_FIREBALL_2) && (M2C_FIELD(temp_s3_33, u8 *, 0x13) != 0x63)) {
+            func_global_asm_80714950(0x100FA);
+            func_global_asm_8071498C(func_global_asm_8071A8B0);
+        }
+        drawSpriteAtPosition(&D_global_asm_80720340, (f32) (2.0 * (f64) temp_s0_448->unk124->unkC), temp_s0_448->position.f[0], temp_s0_448->position.f[1], temp_s0_448->position.f[2]);
+        var_s1_484 = -0x12C;
+        if ((s32) M2C_FIELD(temp_s3_33, u8 *, 0x13) < 0xA) {
+            sp48 = func_global_asm_8071BC80;
+            do {
+                func_global_asm_807149B8(1U);
+                func_global_asm_807149FC(2);
+                func_global_asm_80714950((s32) (gCurrentActorPointer->unkEE + var_s1_484) % 4095);
+                func_global_asm_8071498C(sp48);
+                drawSpriteAtPosition(&D_global_asm_8072038C, (f32) ((f64) gCurrentActorPointer->unk124->unkC * 0.5), gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2]);
+                var_s1_484 += 0x32;
+            } while (var_s1_484 != 0x12C);
+        }
+        playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0xF6, 0xFFU, 0x7F, 0x1EU, 0x1EU, 0.7f, 0U);
+        deleteActor(gCurrentActorPointer);
+    }
+    if ((u32) (M2C_FIELD(temp_s3_33, u32 *, 0) + D_global_asm_80750344) < (u32) D_global_asm_8076A068) {
+        deleteActor(gCurrentActorPointer);
+    }
+}
+#endif
 
 typedef struct {
     s32 unk0;
@@ -1049,7 +1720,214 @@ void func_global_asm_8069329C(void) {
     playSoundAtActorPosition(gCurrentActorPointer, 0xF6, 0xFF, 0x7F, 0x1E);
 }
 
+#if 1 // NMDRAFT func_global_asm_8069346C
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_8069346C.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern s16 D_global_asm_80750348;
+extern s16 D_global_asm_8075034C;
+
+void func_global_asm_8069346C(void) {
+    void *sp64;
+    f32 sp5C;
+    void (*sp48)(Struct80717D84 *, s8 *);
+    f64 sp40;
+    f32 sp3C;
+    Actor *temp_s1_24;
+    Actor *temp_s1_362;
+    f32 temp_f0_365;
+    f32 temp_f0_409;
+    f32 temp_f0_433;
+    f64 temp_f0_50;
+    s16 temp_v0_317;
+    s16 var_a1_327;
+    s32 temp_t2_374;
+    s32 var_s0_32;
+    s32 var_s0_592;
+    s32 var_s0_619;
+    s32 var_v1_376;
+    u16 var_a0_291;
+    u32 temp_v1_235;
+    u8 temp_v0_382;
+    u8 temp_v1_670;
+    u8 var_v0_167;
+    void (*var_v0_620)(Struct80717D84 *, s8 *);
+
+    temp_s1_24 = gCurrentActorPointer;
+    sp64 = temp_s1_24->AAD_as_array[0];
+    var_s0_32 = 0;
+    sp5C = temp_s1_24->unk124->unkC * 2.5f;
+    if (!(temp_s1_24->object_properties_bitfield & 0x10)) {
+        playSoundAtActorPosition(temp_s1_24, 0xF4, 0xFFU, 0x7F, 5U);
+        temp_f0_50 = (f64) sp5C;
+        gCurrentActorPointer->unk6A &= 0xFFFE;
+        gCurrentActorPointer->unkEE = (s16) (s32) ((gCurrentActorPointer->unk124->unk0 / 6.2831855f) * 4095.0f);
+        gCurrentActorPointer->unkB8 = (f32) ((f64) (gCurrentActorPointer->unk124->unk4 / 4.0f) * 2.6);
+        gCurrentActorPointer->unkB8 *= sp5C;
+        gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
+        gCurrentActorPointer->noclip_byte = 0x3C;
+        sp40 = temp_f0_50;
+        func_global_asm_8066EB40(gCurrentActorPointer, (f32) (temp_f0_50 * 60.0));
+        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, (f32) (temp_f0_50 * 50.0), -1);
+        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        M2C_FIELD(sp64, u8 *, 0x13) = (u8) (u32) gCurrentActorPointer->unk124->unk10;
+        func_global_asm_807149FC(-1);
+        func_global_asm_807149B8(1U);
+        var_v0_167 = M2C_FIELD(sp64, u8 *, 0x13);
+        M2C_FIELD(sp64, u32 *, 0) = (u32) D_global_asm_8076A068;
+        if ((s32) var_v0_167 >= 0xCA) {
+            func_global_asm_80714950(0xA);
+            func_global_asm_8071498C(func_global_asm_8071A8B0);
+            var_v0_167 = M2C_FIELD(sp64, u8 *, 0x13);
+        }
+        if ((s32) var_v0_167 >= 0xCB) {
+            gCurrentActorPointer->y_velocity = 250.0f * sp5C;
+            M2C_FIELD(sp64, u32 *, 0) = (u32) (M2C_FIELD(sp64, u32 *, 0) - (D_global_asm_80750348 - D_global_asm_8075034C));
+        } else {
+            gCurrentActorPointer->y_velocity = 200.0f * sp5C;
+        }
+        func_global_asm_80714C08(&D_global_asm_80720268, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2U);
+        M2C_FIELD(sp64, u8 *, 4) = 0U;
+        gCurrentActorPointer->object_properties_bitfield |= 0x01080000;
+        gCurrentActorPointer->unkFA = 0x2328;
+        temp_v1_235 = (u32) (60.0f * sp5C);
+        gCurrentActorPointer->unk16E = (u8) temp_v1_235;
+        gCurrentActorPointer->unk16F = (u8) temp_v1_235;
+        M2C_FIELD(sp64, s32 *, 0x1C) = 0;
+        M2C_FIELD(sp64, u8 *, 0x20) = 0U;
+    }
+    if ((u32) (M2C_FIELD(sp64, u32 *, 0) + 5) < (u32) D_global_asm_8076A068) {
+        temp_s1_24->object_properties_bitfield &= 0xFFF7FFFF;
+    }
+    var_a0_291 = 2;
+    if ((s32) cc_number_of_players >= 2) {
+        var_a0_291 = 3;
+    }
+    func_global_asm_80690C60(var_a0_291, temp_s1_24, NULL, 1U);
+    func_global_asm_8067ACB4(gCurrentActorPointer);
+    if ((gCurrentActorPointer->unkFC != 0) && (func_global_asm_806725A0(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0)) {
+        playSoundAtActorPosition(gCurrentActorPointer, 0xF5, 0xFFU, 0x7F, 0x1EU);
+        temp_v0_317 = func_global_asm_80672A70(gCurrentActorPointer->unkF4, gCurrentActorPointer->unkF6);
+        gCurrentActorPointer->unkEE = temp_v0_317 + (temp_v0_317 - ((gCurrentActorPointer->unkEE + 0x800) & 0xFFF));
+        var_a1_327 = gCurrentActorPointer->unkEE;
+        if (var_a1_327 < 0) {
+            gCurrentActorPointer->unkEE = var_a1_327 + 0xFFF;
+            var_a1_327 = gCurrentActorPointer->unkEE;
+        }
+        if (var_a1_327 >= 0x1000) {
+            gCurrentActorPointer->unkEE = var_a1_327 - 0xFFF;
+            var_a1_327 = gCurrentActorPointer->unkEE;
+        }
+        if (func_global_asm_806725A0(gCurrentActorPointer, var_a1_327) == 0) {
+            var_s0_32 = 1;
+        }
+    }
+    func_global_asm_806651FC(gCurrentActorPointer);
+    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
+    gCurrentActorPointer->y_velocity += D_global_asm_807502E4 * sp5C;
+    temp_s1_362 = gCurrentActorPointer;
+    temp_f0_365 = (f32) D_global_asm_807502D0;
+    if (temp_s1_362->y_velocity < temp_f0_365) {
+        temp_s1_362->y_velocity = temp_f0_365;
+    }
+    temp_t2_374 = temp_s1_362->unk6A & 1;
+    var_v1_376 = temp_t2_374;
+    if ((temp_t2_374 != 0) && !(temp_s1_362->unk6C & 1)) {
+        temp_v0_382 = M2C_FIELD(sp64, u8 *, 4);
+        switch (temp_v0_382) {                      /* irregular */
+        case 0:
+            temp_s1_362->y_velocity = 200.0f * sp5C;
+            break;
+        case 1:
+            temp_f0_409 = 100.0f * sp5C;
+            temp_s1_362->y_velocity = 150.0f * sp5C;
+            sp3C = temp_f0_409;
+            func_global_asm_8066EB40(gCurrentActorPointer, temp_f0_409);
+            func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, temp_f0_409, -1);
+            break;
+        case 2:
+            temp_f0_433 = 150.0f * sp5C;
+            temp_s1_362->y_velocity = 100.0f * sp5C;
+            sp3C = temp_f0_433;
+            func_global_asm_8066EB40(gCurrentActorPointer, temp_f0_433);
+            func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, temp_f0_433, -1);
+            break;
+        case 3:
+            temp_s1_362->y_velocity = 80.0f * sp5C;
+            break;
+        }
+        playSoundAtActorPosition(temp_s1_362, 0xF5, 0xFFU, 0x7F, 0x1EU);
+        M2C_FIELD(sp64, u8 *, 4) = (u8) (M2C_FIELD(sp64, u8 *, 4) + 1);
+        gCurrentActorPointer->unkB8 = (f32) (((f64) gCurrentActorPointer->unkB8 / 3.0) * 2.5);
+        var_v1_376 = gCurrentActorPointer->unk6A & 1;
+    }
+    if ((var_v1_376 != 0) && (temp_s1_362->unk6C & 1)) {
+        M2C_FIELD(sp64, u8 *, 0x20) = (u8) (M2C_FIELD(sp64, u8 *, 0x20) + 1);
+    } else {
+        M2C_FIELD(sp64, u8 *, 0x20) = 0U;
+    }
+    if (M2C_FIELD(sp64, u8 *, 0x20) == 4) {
+        D_global_asm_807FBB70.unk15 = 1;
+    }
+    if ((gCurrentActorPointer->unk124->unk14 != 0.0f) && ((u32) (M2C_FIELD(sp64, u32 *, 0) + 1) < (u32) D_global_asm_8076A068)) {
+        D_global_asm_807FBB70.unk15 = 1;
+    }
+    if ((gCurrentActorPointer->unk64 & 0x100) || (var_s0_32 != 0)) {
+        D_global_asm_807FBB70.unk15 = 1;
+    }
+    if ((((gCurrentActorPointer->unk6A & 1) && (M2C_FIELD(sp64, u8 *, 4) == 4)) || (D_global_asm_807FBB70.unk15 != 0)) && (gCurrentActorPointer->control_state == 0)) {
+        sp3C = 250.0f * sp5C;
+        if (M2C_FIELD(sp64, u8 *, 0x13) != 0xCA) {
+            func_global_asm_807149B8(1U);
+            func_global_asm_80714950(0x100D2);
+            func_global_asm_8071498C(func_global_asm_8071A8B0);
+            drawSpriteAtPosition(&D_global_asm_80720120, 2.0f, gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1] + 22.0f, gCurrentActorPointer->position.f[2]);
+            func_global_asm_806915B0();
+            var_s0_592 = 0;
+            if (D_global_asm_80750AD0 == 0) {
+                sp48 = func_global_asm_8071ABDC;
+                do {
+                    func_global_asm_807149B8(1U);
+                    func_global_asm_80714950(var_s0_592 + 0x0B010000);
+                    func_global_asm_8071498C(sp48);
+                    drawSpriteAtPosition(&D_global_asm_807200EC, 0.35f, gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2]);
+                    var_s0_592 += 1;
+                } while (var_s0_592 != 0xC);
+            }
+        }
+        var_s0_619 = 0;
+        var_v0_620 = NULL;
+        if ((s32) cc_number_of_players > 0) {
+            do {
+                sp48 = var_v0_620;
+                func_global_asm_8061EF4C(M2C_FIELD(M2C_FIELD(M2C_FIELD((character_change_array + var_v0_620), void **, 4), void **, 0x174), Actor **, 0x104), 7U, 0x16U, gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 200.0f, 400.0f);
+                var_s0_619 += 1;
+                var_v0_620 += 0x2F0;
+            } while (var_s0_619 < (s32) cc_number_of_players);
+        }
+        func_global_asm_8066EB40(gCurrentActorPointer, sp3C);
+        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, sp3C, -1);
+        gCurrentActorPointer->control_state = 1;
+    } else {
+        temp_v1_670 = gCurrentActorPointer->control_state;
+        if (temp_v1_670 != 0) {
+            gCurrentActorPointer->control_state = temp_v1_670 + 1;
+            if ((temp_v1_670 ^ 2) == 0) {
+                if (M2C_FIELD(sp64, u8 *, 0x13) != 0xCA) {
+                    playSoundAtActorPosition(gCurrentActorPointer, 0xF6, 0xFFU, 0x7F, 0x1EU);
+                }
+                deleteActor(gCurrentActorPointer);
+                M2C_FIELD(func_menu_80029EF8, s8 *, 0xA8) = (s8) (M2C_FIELD(func_menu_80029EF8, s8 *, 0xA8) - 1);
+            }
+        }
+    }
+    if ((u32) (M2C_FIELD(sp64, u32 *, 0) + D_global_asm_80750348) < (u32) D_global_asm_8076A068) {
+        deleteActor(gCurrentActorPointer);
+        M2C_FIELD(func_menu_80029EF8, s8 *, 0xA8) = (s8) (M2C_FIELD(func_menu_80029EF8, s8 *, 0xA8) - 1);
+    }
+}
+#endif
 
 typedef struct {
     s32 unk0; // Used

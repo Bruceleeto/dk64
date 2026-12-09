@@ -1,7 +1,100 @@
 #include "common.h"
 
 
+#if 1 // NMDRAFT func_global_asm_80674B90
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_79890/func_global_asm_80674B90.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern u8 D_global_asm_807FB606;
+
+u8 func_global_asm_80674B90(Actor *arg0, Actor *arg1, f32 *arg2, f32 *arg3) {
+    ActorCollision *spC4;
+    LedgeInfo *spA0;
+    u8 sp8F;
+    u8 sp8E;
+    s16 *sp74;
+    ActorCollision *temp_t8_143;
+    LedgeInfo8C *var_s0_80;
+    f32 temp_f22_38;
+    f32 temp_f24_39;
+    f32 temp_f26_41;
+    s32 temp_a0_82;
+    s32 temp_f18_68;
+    s32 temp_f6_70;
+    s32 temp_v1_84;
+    s32 var_s2_58;
+    s32 var_v0_78;
+    void *var_s1_55;
+
+    sp8E = 0;
+    sp8F = 0;
+    D_global_asm_807FB606 = 0;
+    spC4 = arg0->collision_queue_pointer;
+    spA0 = arg0->ledge_info_pointer;
+    func_global_asm_80671880(arg0, 1);
+    if (func_global_asm_8067AF44(arg1) == 0) {
+        return 0U;
+    }
+    temp_f22_38 = arg1->position.f[0];
+    temp_f24_39 = arg1->position.f[1];
+    temp_f26_41 = arg1->position.f[2];
+    if (spC4 != NULL) {
+loop_4:
+        if ((spC4->unk0 == 0x8000) && (arg1 == spC4->collisionSource)) {
+            var_s1_55 = spC4->unk10;
+            sp8F = 1;
+            var_s2_58 = 0;
+            if ((s32) spC4->unkC > 0) {
+                sp74 = &arg1->unkF6;
+                temp_f18_68 = (s32) (temp_f26_41 * 8.0f);
+                temp_f6_70 = (s32) (temp_f22_38 * 8.0f);
+                do {
+                    var_v0_78 = M2C_FIELD(var_s1_55, s32 *, 0x14) - 1;
+                    var_s0_80 = spA0->unk8C;
+                    if (var_v0_78 != 0) {
+                        temp_a0_82 = -(var_v0_78 & 3);
+                        temp_v1_84 = temp_a0_82 + var_v0_78;
+                        if (temp_a0_82 != 0) {
+                            do {
+                                var_v0_78 -= 1;
+                                var_s0_80 = var_s0_80->next;
+                            } while (temp_v1_84 != var_v0_78);
+                            if (var_v0_78 != 0) {
+                                goto loop_12;
+                            }
+                        } else {
+                            do {
+loop_12:
+                                var_v0_78 -= 4;
+                                var_s0_80 = var_s0_80->next->next->next->next;
+                            } while (var_v0_78 != 0);
+                        }
+                    }
+                    if (func_global_asm_80674ADC(temp_f6_70, (s32) (temp_f24_39 * 8.0f), temp_f18_68, (s32) (M2C_FIELD(var_s1_55, f32 *, 0) * 8.0f), var_s0_80->unk10, var_s0_80->unk14, var_s0_80->unk18, var_s0_80->unk1C) != 0) {
+                        sp8E = 1;
+                        func_global_asm_80675478((Struct80675478_arg0 *) arg0, (Struct80675478_arg1 *) var_s1_55, arg2, arg3);
+                    }
+                    func_global_asm_806755A8(temp_f6_70, temp_f18_68, var_s0_80->unk10, var_s0_80->unk18, (s32) &arg1->unkF4, (s32) sp74);
+                    arg1->unkFC = 1;
+                    arg1->unkFD = 1;
+                    var_s2_58 += 1;
+                    var_s1_55 += 0x1C;
+                } while (var_s2_58 < (s32) spC4->unkC);
+            }
+        }
+        temp_t8_143 = spC4->next;
+        spC4 = temp_t8_143;
+        if ((temp_t8_143 != NULL) && (sp8F == 0)) {
+            goto loop_4;
+        }
+    }
+    if (D_global_asm_807FB606 != 0) {
+        arg1->unk64 |= 0x100;
+    }
+    return sp8E;
+}
+#endif
 
 typedef struct Struct80675478_node {
     u8 unk0[0x20 - 0x0];

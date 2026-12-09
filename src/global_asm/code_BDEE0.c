@@ -436,7 +436,156 @@ void func_global_asm_806BA8C8(void) {
 }
 
 // Huge, float matrix stuff
+#if 1 // NMDRAFT func_global_asm_806BA93C
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_BDEE0/func_global_asm_806BA93C.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_global_asm_806BA93C(u8 arg0, u8 arg1, u8 arg2) {
+    f32 sp58;
+    s32 sp44;
+    s32 sp40;
+    Actor *temp_s0_52;
+    f32 temp_f0_337;
+    f32 temp_f0_536;
+    f32 temp_f2_190;
+    f32 var_f16_484;
+    f32 var_f4_444;
+    s16 temp_a1_217;
+    s16 temp_v0_137;
+    s16 temp_v1_201;
+    s16 temp_v1_413;
+    s16 temp_v1_99;
+    s32 var_s0_276;
+    s32 var_v0_202;
+    u16 temp_t6_439;
+    u16 temp_t9_161;
+    u16 temp_t9_481;
+    u32 temp_t2_498;
+    u8 temp_v0_365;
+    u8 temp_v0_91;
+    void *temp_s1_41;
+
+    temp_s1_41 = gCurrentActorPointer->AAD_as_array[1];
+    if ((D_global_asm_807FDC9C->unkA_u8[0] == 0) || (func_global_asm_806BA240(0x64U, 0) == 0)) {
+        temp_s0_52 = gCurrentActorPointer;
+        if (((D_global_asm_807FBB70.unk200 == 9) || (D_global_asm_807FBB70.unk15 != 0)) && (temp_s0_52->control_state != 0x37)) {
+            playSoundAtActorPosition(temp_s0_52, 0x1CA, 0xFFU, 0x7F, 0x32U);
+            func_global_asm_8072D714(D_global_asm_807FBB70.unk1FC, 0);
+            D_global_asm_807FDC90->unk2C = 0xA6;
+            M2C_FIELD(temp_s1_41, u16 *, 4) = 0x32U;
+        }
+        func_global_asm_806BA76C(temp_s0_52->unkB8 * 5.0f);
+        temp_v0_91 = gCurrentActorPointer->control_state;
+        switch (temp_v0_91) {                       /* switch 1; irregular */
+        case 0x4:                                   /* switch 1 */
+            temp_v1_99 = M2C_FIELD(temp_s1_41, s16 *, 0);
+            M2C_FIELD(temp_s1_41, s16 *, 0) = (s16) (s32) ((f64) temp_v1_99 + ((f64) -temp_v1_99 * 0.3));
+            break;
+        case 0x37:                                  /* switch 1 */
+            func_global_asm_8072AB74(0x37U, 0.0f, 0.0f, 0x12U, 0.0f);
+            if (gCurrentActorPointer->control_state_progress == 0) {
+                D_global_asm_807FDC90->unk2C += M2C_FIELD(temp_s1_41, u16 *, 4);
+                temp_v0_137 = D_global_asm_807FDC90->unk2C;
+                if ((temp_v0_137 == 0x196) || (temp_v0_137 == 0x244) || (temp_v0_137 == 0x307) || (temp_v0_137 == 0x3B1) || (temp_v0_137 == 0x45C) || (temp_v0_137 == 0x508)) {
+                    playSoundAtActorPosition(gCurrentActorPointer, 0x17D, 0x9BU, (s16) (M2C_FIELD(temp_s1_41, u16 *, 4) + 0x5A), 0U);
+                }
+                temp_t9_161 = M2C_FIELD(temp_s1_41, u16 *, 4) - 1;
+                M2C_FIELD(temp_s1_41, u16 *, 4) = temp_t9_161;
+                if ((temp_t9_161 & 0xFFFF) < 2) {
+                    gCurrentActorPointer->control_state_progress += 1;
+                    M2C_FIELD(temp_s1_41, u16 *, 4) = 0U;
+                    D_global_asm_807FDC90->unk30 = 0.0f;
+                }
+            }
+            break;
+        }
+        if (M2C_FIELD(temp_s1_41, s16 *, 0) >= 0x801) {
+            temp_f2_190 = (f32) (arg0 * 2);
+            sp58 = sqrtf((f32) ((1.0 - (f64) func_global_asm_80612D10(0.7853982f)) * (f64) (2.0f * temp_f2_190 * temp_f2_190)));
+            temp_v1_201 = M2C_FIELD(temp_s1_41, s16 *, 2);
+            var_v0_202 = -1;
+            if (temp_v1_201 != 0) {
+                var_v0_202 = 1;
+            }
+            M2C_FIELD(temp_s1_41, s16 *, 2) = (s16) (temp_v1_201 ^ 1);
+            M2C_FIELD(temp_s1_41, s16 *, 0) = (s16) (M2C_FIELD(temp_s1_41, s16 *, 0) - 0x800);
+            temp_a1_217 = var_v0_202 << 8;
+            sp44 = (s32) temp_a1_217;
+            gCurrentActorPointer->position.f[0] += gCurrentActorPointer->animation_state->scale[1] * sp58 * func_global_asm_80612794((s16) (gCurrentActorPointer->y_rotation + temp_a1_217));
+            gCurrentActorPointer->position.f[2] += gCurrentActorPointer->animation_state->scale[1] * sp58 * func_global_asm_80612790((s16) (gCurrentActorPointer->y_rotation + temp_a1_217));
+            playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x1B1, 0xFFU, 0x7F, 0xAU, 0x3CU, 0.3f, 0U);
+        }
+        sp44 = (s32) arg0;
+        func_global_asm_806BA8C8();
+        var_s0_276 = 1;
+        if (M2C_FIELD(temp_s1_41, s16 *, 2) != 0) {
+            var_s0_276 = -1;
+        }
+        guTranslateF((f32 (*)[4]) &spA4[0], (f32) (var_s0_276 * sp44), 0.0f, 0.0f);
+        func_global_asm_80612CA0((f32 (*)[4]) &sp64[0], func_global_asm_80612794(M2C_FIELD(temp_s1_41, s16 *, 0)) * (f32) (var_s0_276 * arg1));
+        guMtxCatF((f32 (*)[4]) &spA4[0], (f32 (*)[4]) &sp64[0], (f32 (*)[4]) &spA4[0]);
+        if (gCurrentActorPointer->control_state == 0x37) {
+            func_global_asm_80612C30((f32 (*)[4]) &sp64[0], (f32) (var_s0_276 * D_global_asm_807FDC90->unk2C));
+            sp40 = -var_s0_276;
+        } else {
+            temp_f0_337 = func_global_asm_80612794((s16) (M2C_FIELD(temp_s1_41, s16 *, 0) - 0x400));
+            sp40 = -var_s0_276;
+            func_global_asm_80612C30((f32 (*)[4]) &sp64[0], temp_f0_337 * (f32) (var_s0_276 * -0x2D));
+        }
+        guMtxCatF((f32 (*)[4]) &spA4[0], (f32 (*)[4]) &sp64[0], (f32 (*)[4]) &spA4[0]);
+        if (gCurrentActorPointer->control_state == 0x37) {
+            temp_v0_365 = gCurrentActorPointer->control_state_progress;
+            switch (temp_v0_365) {                  /* switch 2; irregular */
+            case 1:                                 /* switch 2 */
+                D_global_asm_807FDC90->unk2C = (s16) ((s32) (func_global_asm_806CC190((s16) ((s32) (D_global_asm_807FDC90->unk2C << 0xC) / 360), 0, 3.0f) * 0x168) / 4096);
+                temp_v1_413 = M2C_FIELD(temp_s1_41, s16 *, 0);
+                M2C_FIELD(temp_s1_41, s16 *, 0) = (s16) (s32) ((f64) temp_v1_413 + ((f64) -temp_v1_413 * 0.3));
+                guTranslateF((f32 (*)[4]) &sp64[0], 0.0f, 0.0f, (f32) -(s32) arg2);
+                guMtxCatF((f32 (*)[4]) &spA4[0], (f32 (*)[4]) &sp64[0], (f32 (*)[4]) &spA4[0]);
+                temp_t6_439 = M2C_FIELD(temp_s1_41, u16 *, 4);
+                var_f4_444 = (f32) temp_t6_439;
+                if ((s32) temp_t6_439 < 0) {
+                    var_f4_444 += 4294967296.0f;
+                }
+                func_global_asm_80612BC0((f32 (*)[4]) &sp64[0], var_f4_444);
+                guMtxCatF((f32 (*)[4]) &spA4[0], (f32 (*)[4]) &sp64[0], (f32 (*)[4]) &spA4[0]);
+                guTranslateF((f32 (*)[4]) &sp64[0], 0.0f, 0.0f, (f32) arg2);
+                D_global_asm_807FDC90->unk30 += 2.0f;
+                temp_t9_481 = M2C_FIELD(temp_s1_41, u16 *, 4);
+                var_f16_484 = (f32) temp_t9_481;
+                if ((s32) temp_t9_481 < 0) {
+                    var_f16_484 += 4294967296.0f;
+                }
+                temp_t2_498 = (u32) (var_f16_484 + D_global_asm_807FDC90->unk30);
+                M2C_FIELD(temp_s1_41, u16 *, 4) = (u16) temp_t2_498;
+                if ((temp_t2_498 & 0xFFFF) >= 0x5B) {
+                    M2C_FIELD(temp_s1_41, u16 *, 4) = 0x5AU;
+                    temp_f0_536 = D_global_asm_807FDC90->unk30;
+                    if (temp_f0_536 < 3.0f) {
+                        gCurrentActorPointer->control_state_progress += 1;
+                    } else {
+                        playSoundAtPosition(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], 0x1B1, (u8) (u32) ((temp_f0_536 * 255.0f) / 20.0f), (s16) (s32) (temp_f0_536 + 100.0f), 0U, 0x3CU, 0.3f, 0U);
+                        D_global_asm_807FDC90->unk30 = (f32) -((f64) D_global_asm_807FDC90->unk30 * 0.5);
+                    }
+                }
+                break;
+            case 2:                                 /* switch 2 */
+                guTranslateF((f32 (*)[4]) &sp64[0], 0.0f, 0.0f, (f32) -(s32) arg2);
+                guMtxCatF((f32 (*)[4]) &spA4[0], (f32 (*)[4]) &sp64[0], (f32 (*)[4]) &spA4[0]);
+                func_global_asm_80612BC0((f32 (*)[4]) &sp64[0], 90.0f);
+                guMtxCatF((f32 (*)[4]) &spA4[0], (f32 (*)[4]) &sp64[0], (f32 (*)[4]) &spA4[0]);
+                guTranslateF((f32 (*)[4]) &sp64[0], 0.0f, 0.0f, (f32) arg2);
+                break;
+            }
+            guMtxCatF((f32 (*)[4]) &spA4[0], (f32 (*)[4]) &sp64[0], (f32 (*)[4]) &spA4[0]);
+        }
+        guTranslateF((f32 (*)[4]) &sp64[0], (f32) (sp40 * sp44), 0.0f, 0.0f);
+        guMtxCatF((f32 (*)[4]) &spA4[0], (f32 (*)[4]) &sp64[0], (f32 (*)[4]) &gCurrentActorPointer->unkC);
+        renderActor(gCurrentActorPointer, 1U);
+    }
+}
+#endif
 
 void func_global_asm_806BB32C(void) {
     initializeCharacterSpawnerActor();

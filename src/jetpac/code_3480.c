@@ -217,7 +217,175 @@ void func_jetpac_80027D64(Competitor *arg0) {
 
 // Close...
 // https://decomp.me/scratch/eraHv
+#if 1 // NMDRAFT func_jetpac_80027EC0
 #pragma GLOBAL_ASM("asm/nonmatchings/jetpac/code_3480/func_jetpac_80027EC0.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern f32 D_jetpac_8002F054;
+extern s32 D_jetpac_8002F064;
+extern s32 D_jetpac_8002F06C;
+extern s32 D_jetpac_8002F070;
+extern s32 D_jetpac_8002F074;
+extern s32 D_jetpac_8002F078;
+
+void func_jetpac_80027EC0(void *arg0) {
+    Competitor *sp34;
+    Competitor *temp_t9_30;
+    f32 temp_f0_128;
+    f32 temp_f0_61;
+    f32 temp_f16_126;
+    f32 temp_f16_69;
+    f32 temp_f18_53;
+    f32 temp_f2_64;
+    f32 var_f6_101;
+    s32 temp_hi_219;
+    s32 temp_t0_205;
+    s32 temp_t4_297;
+    s32 temp_t6_239;
+    s32 temp_t7_192;
+    s32 temp_v0_209;
+    s32 temp_v0_242;
+    s32 temp_v0_300;
+    s32 temp_v0_35;
+    s32 temp_v0_86;
+    s32 temp_v1_258;
+    s32 var_v1_243;
+    s32 var_v1_301;
+
+    temp_t9_30 = &D_jetpac_8002EC30.player[D_jetpac_8002EC30.player_index];
+    sp34 = temp_t9_30;
+    if (D_jetpac_8002EC30.player[D_jetpac_8002EC30.player_index].rocket_stage != 0) {
+        temp_v0_35 = M2C_FIELD(arg0, s32 *, 0x34);
+        if (temp_v0_35 < temp_t9_30->bonus_item_counter_limit) {
+            M2C_FIELD(arg0, s32 *, 0x34) = (s32) (temp_v0_35 + 1);
+            return;
+        }
+        if (M2C_FIELD(arg0, s32 *, 0x1C) == 1) {
+            M2C_FIELD(arg0, s32 *, 0x1C) = 2;
+        }
+        if (M2C_FIELD(arg0, s32 *, 0x38) == 0) {
+            temp_f18_53 = M2C_FIELD(arg0, f32 *, 0x14);
+            if (temp_f18_53 > 0.0f) {
+                temp_f0_61 = M2C_FIELD(arg0, f32 *, 8);
+                temp_f2_64 = M2C_FIELD(arg0, f32 *, 0x10);
+                temp_f16_69 = M2C_FIELD(arg0, f32 *, 0xC);
+                temp_v0_86 = func_jetpac_80028CF8((f32) M2C_FIELD(arg0, s32 *, 0x24) + temp_f0_61 + temp_f2_64, (f32) M2C_FIELD(arg0, s32 *, 0x28) + temp_f16_69 + temp_f18_53, (f32) M2C_FIELD(arg0, s32 *, 0x2C) + temp_f0_61 + temp_f2_64, (f32) M2C_FIELD(arg0, s32 *, 0x30) + temp_f16_69 + temp_f18_53, 0);
+                if (temp_v0_86 >= 0) {
+                    var_f6_101 = D_jetpac_8002EC30.platforms[temp_v0_86].spatial_state.posY - 16.0f;
+                    M2C_FIELD(arg0, f32 *, 0x14) = 0.0f;
+                } else {
+                    var_f6_101 = M2C_FIELD(arg0, f32 *, 0xC) + M2C_FIELD(arg0, f32 *, 0x14);
+                }
+                M2C_FIELD(arg0, f32 *, 0xC) = var_f6_101;
+            }
+            if ((D_jetpac_8002EC30.unk78C == 2) && (D_jetpac_8002F064 == 3)) {
+                temp_f16_126 = M2C_FIELD(arg0, f32 *, 0xC);
+                temp_f0_128 = M2C_FIELD(arg0, f32 *, 8);
+                if (func_jetpac_80027250(temp_f0_128 + (f32) M2C_FIELD(arg0, s32 *, 0x24), temp_f16_126 + (f32) M2C_FIELD(arg0, s32 *, 0x28), temp_f0_128 + (f32) M2C_FIELD(arg0, s32 *, 0x2C), temp_f16_126 + (f32) M2C_FIELD(arg0, s32 *, 0x30), D_jetpac_8002F050.spatial_state.posX + (f32) D_jetpac_8002F06C, D_jetpac_8002F054 + (f32) D_jetpac_8002F070, D_jetpac_8002F050.spatial_state.posX + (f32) D_jetpac_8002F074, D_jetpac_8002F054 + (f32) D_jetpac_8002F078) != 0) {
+                    if (M2C_FIELD(arg0, s32 *, 0x40) == 6) {
+                        setFlag(0x62, 1U, 2U);
+                    }
+                    sp34->current_score += M2C_FIELD(arg0, s32 *, 0x3C);
+                    func_jetpac_80024E70(3);
+                    func_jetpac_80027D64(sp34);
+                    return;
+                }
+            }
+            goto block_17;
+        }
+block_17:
+        temp_t7_192 = M2C_FIELD(arg0, s32 *, 0x40);
+        switch (temp_t7_192) {
+        case 6:
+            temp_t0_205 = M2C_FIELD(arg0, s32 *, 0x34) + 1;
+            M2C_FIELD(arg0, s32 *, 0x34) = temp_t0_205;
+            temp_v0_209 = temp_t0_205 - sp34->bonus_item_counter_limit;
+            if (temp_v0_209 >= 0x97) {
+                func_jetpac_80027D64(sp34);
+                return;
+            }
+            temp_hi_219 = temp_v0_209 % 24;
+            if (temp_hi_219 < 0xC) {
+                M2C_FIELD(arg0, s8 *, 0x1A) = 0xFF;
+                M2C_FIELD(arg0, s8 *, 0x18) = 0;
+                M2C_FIELD(arg0, s8 *, 0x19) = 0;
+                return;
+            }
+            if (temp_hi_219 < 0x18) {
+                M2C_FIELD(arg0, s8 *, 0x18) = 0xFF;
+                M2C_FIELD(arg0, s8 *, 0x19) = 0xFF;
+                M2C_FIELD(arg0, s8 *, 0x1A) = 0;
+                return;
+            }
+            break;
+        case 1:
+            temp_t6_239 = M2C_FIELD(arg0, s32 *, 0x34) + 1;
+            M2C_FIELD(arg0, s32 *, 0x34) = temp_t6_239;
+            temp_v0_242 = sp34->bonus_item_counter_limit;
+            var_v1_243 = temp_t6_239 - temp_v0_242;
+            if (var_v1_243 >= 0x1C) {
+                var_v1_243 -= 0x1C;
+                M2C_FIELD(arg0, s32 *, 0x34) = temp_v0_242;
+            }
+            if (var_v1_243 < 0x1C) {
+                temp_v1_258 = (var_v1_243 / 4) + 1;
+                if (temp_v1_258 & 1) {
+                    M2C_FIELD(arg0, s8 *, 0x1A) = 0xFF;
+                } else {
+                    M2C_FIELD(arg0, s8 *, 0x1A) = 0;
+                }
+                if (temp_v1_258 & 2) {
+                    M2C_FIELD(arg0, s8 *, 0x18) = 0xFF;
+                } else {
+                    M2C_FIELD(arg0, s8 *, 0x18) = 0;
+                }
+                if (temp_v1_258 & 4) {
+                    M2C_FIELD(arg0, s8 *, 0x19) = 0xFF;
+                    return;
+                }
+                M2C_FIELD(arg0, s8 *, 0x19) = 0;
+                return;
+            }
+            break;
+        case 2:
+            M2C_FIELD(arg0, s8 *, 0x18) = 0xFF;
+            M2C_FIELD(arg0, s8 *, 0x19) = 0xFF;
+            M2C_FIELD(arg0, s8 *, 0x1A) = 0;
+            return;
+        case 5:
+            M2C_FIELD(arg0, s8 *, 0x19) = 0xFF;
+            M2C_FIELD(arg0, s8 *, 0x18) = 0;
+            M2C_FIELD(arg0, s8 *, 0x1A) = 0;
+            return;
+        case 3:
+        case 4:
+            temp_t4_297 = M2C_FIELD(arg0, s32 *, 0x34) + 1;
+            M2C_FIELD(arg0, s32 *, 0x34) = temp_t4_297;
+            temp_v0_300 = sp34->bonus_item_counter_limit;
+            var_v1_301 = temp_t4_297 - temp_v0_300;
+            if (var_v1_301 >= 0x18) {
+                var_v1_301 -= 0x18;
+                M2C_FIELD(arg0, s32 *, 0x34) = temp_v0_300;
+            }
+            if (var_v1_301 < 0xC) {
+                M2C_FIELD(arg0, s8 *, 0x18) = 0;
+                M2C_FIELD(arg0, s8 *, 0x19) = 0;
+                M2C_FIELD(arg0, s8 *, 0x1A) = 0;
+                return;
+            }
+            if (var_v1_301 < 0x18) {
+                M2C_FIELD(arg0, s8 *, 0x18) = 0;
+                M2C_FIELD(arg0, s8 *, 0x19) = 0xFF;
+                M2C_FIELD(arg0, s8 *, 0x1A) = 0xFF;
+            }
+            break;
+        }
+    } else {
+    default:
+    }
+}
+#endif
 
 /*
 void func_jetpac_80027EC0(JetpacPickupStruct *arg0) {

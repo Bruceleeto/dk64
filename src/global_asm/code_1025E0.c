@@ -128,7 +128,343 @@ void func_global_asm_806FDF54(f32 *arg0, f32 *arg1) {
 }
 
 // Jumptable, Close
+#if 1 // NMDRAFT func_global_asm_806FE078
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1025E0/func_global_asm_806FE078.s")
+#else
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+extern M2C_UNK D_global_asm_80754A37;
+
+Gfx *func_global_asm_806FE078(Gfx *dl, s16 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+    f32 sp7C;
+    f32 sp70;
+    Gfx *temp_a0_948;
+    Gfx *var_a0_959;
+    Struct806FD9FC *temp_s1_808;
+    Struct806FD9FC *temp_s1_813;
+    Struct806FD9FC *temp_s1_818;
+    Struct806FD9FC *temp_v0_782;
+    Struct806FD9FC *temp_v0_791;
+    Struct806FD9FC *temp_v0_800;
+    Struct806FD9FC *temp_v0_829;
+    Struct80754AD0 *temp_v0_159;
+    f32 temp_f0_783;
+    f32 temp_f0_830;
+    f32 temp_f12_801;
+    f32 temp_f18_346;
+    f32 temp_f24_542;
+    f32 temp_f2_322;
+    f32 temp_f2_792;
+    f32 temp_f4_669;
+    f32 temp_f8_183;
+    f32 var_f10_279;
+    f32 var_f10_293;
+    f32 var_f10_439;
+    f32 var_f10_453;
+    f32 var_f10_565;
+    f32 var_f10_619;
+    f32 var_f16_477;
+    f32 var_f16_491;
+    f32 var_f16_587;
+    f32 var_f16_917;
+    f32 var_f18_874;
+    f32 var_f24_189;
+    f32 var_f26_140;
+    f32 var_f28_191;
+    f32 var_f4_380;
+    f32 var_f4_394;
+    f32 var_f6_534;
+    f32 var_f6_888;
+    f32 var_f8_193;
+    f32 var_f8_717;
+    f64 temp_f20_684;
+    f64 temp_f20_742;
+    f64 var_f16_852;
+    s16 var_s3_162;
+    s16 var_s5_201;
+    s32 temp_a0_268;
+    s32 temp_a1_258;
+    s32 temp_a2_261;
+    s32 temp_s1_260;
+    s32 temp_t6_436;
+    s32 var_s6_199;
+    s32 var_s7_200;
+    u32 temp_v1_229;
+    u8 temp_t0_188;
+    u8 temp_v0_848;
+    u8 temp_v1_213;
+    u8 var_a1_205;
+
+    var_f26_140 = arg3;
+    temp_v0_159 = func_global_asm_806FD9B4(arg1);
+    var_s3_162 = 0;
+    temp_f8_183 = ((f32) D_global_asm_80744490 - ((f32) getCenterOfString((s16) temp_v0_159->unkC, temp_v0_159->unk4) * arg6)) / 2.0f;
+    sp7C = (f32) ((s16) D_global_asm_80744490 >> 3);
+    temp_t0_188 = temp_v0_159->unkD;
+    var_f24_189 = temp_v0_159->unk10;
+    var_f28_191 = temp_f8_183 + -3.0f;
+    var_f8_193 = (f32) temp_t0_188;
+    if ((s32) temp_t0_188 < 0) {
+        var_f8_193 += 4294967296.0f;
+    }
+    var_s6_199 = 1;
+    var_s7_200 = 1;
+    var_s5_201 = 1;
+    sp70 = 6.2831855f / var_f8_193;
+    var_a1_205 = *temp_v0_159->unk4;
+    if (var_a1_205 != 0) {
+        do {
+            temp_v1_213 = temp_v0_159->unkC;
+            if (var_a1_205 != 0x20) {
+                temp_v1_229 = (u32) ((f32) func_global_asm_806FD7A8((s16) temp_v1_213, var_a1_205) * arg6);
+                temp_a1_258 = temp_v1_229 & 0xFF;
+                temp_s1_260 = temp_v1_229 & 0xFF;
+                temp_a2_261 = temp_a1_258 / 2;
+                temp_a0_268 = temp_a2_261 & 0xFF;
+                switch (arg2) {                     /* switch 1 */
+                case 8:                             /* switch 1 */
+                    var_f10_279 = (f32) temp_a0_268;
+                    if (temp_a0_268 < 0) {
+                        var_f10_279 += 4294967296.0f;
+                    }
+                    var_f10_293 = (f32) temp_s1_260;
+                    temp_v0_159->unk8[var_s3_162].unkC = (var_f10_279 + var_f26_140) * 4.0f;
+                    temp_v0_159->unk8[var_s3_162].unk10 = arg4 * 4.0f;
+                    if (temp_s1_260 < 0) {
+                        var_f10_293 += 4294967296.0f;
+                    }
+                    var_f26_140 += var_f10_293;
+                    temp_v0_159->unk8[var_s3_162].unk34 = (f32) (((f64) func_global_asm_80612D1C(temp_v0_159->unk18) * 0.5) + (f64) arg6);
+                    temp_f2_322 = temp_v0_159->unk18;
+                    if (temp_f2_322 > 0.0f) {
+                        temp_v0_159->unk18 = (f32) ((f64) temp_f2_322 - 0.1);
+                    } else {
+                        temp_v0_159->unk18 = 0.0f;
+                    }
+                    break;
+                case 6:                             /* switch 1 */
+                    var_s6_199 = 0;
+                    temp_f18_346 = (var_f26_140 + 20.0f) * 4.0f;
+                    var_s7_200 = 0;
+                    var_f26_140 += 28.0f;
+                    temp_v0_159->unk8[var_s3_162].unk0 = temp_f18_346;
+                    temp_v0_159->unk8[var_s3_162].unk4 = arg4 * 4.0f;
+                    temp_v0_159->unk8[var_s3_162].unk20 = (f32) ((f64) func_global_asm_80612D1C(temp_v0_159->unk18) * 0.35);
+                    temp_v0_159->unk8[var_s3_162].unk30 = 1.5f;
+                    break;
+                case 5:                             /* switch 1 */
+                    var_s6_199 = 0;
+                    var_s7_200 = 0;
+                    var_f4_380 = (f32) temp_a0_268;
+                    if (temp_a0_268 < 0) {
+                        var_f4_380 += 4294967296.0f;
+                    }
+                    var_f4_394 = (f32) temp_s1_260;
+                    temp_v0_159->unk8[var_s3_162].unk0 = (var_f4_380 + var_f28_191) * 4.0f;
+                    temp_v0_159->unk8[var_s3_162].unk4 = arg4 * 4.0f;
+                    if (temp_s1_260 < 0) {
+                        var_f4_394 += 4294967296.0f;
+                    }
+                    var_f28_191 += var_f4_394;
+                    temp_v0_159->unk8[var_s3_162].unk20 = 0.0f;
+                    temp_v0_159->unk8[var_s3_162].unk30 = (f32) (((f64) func_global_asm_80612D1C(var_f24_189) * 0.05) + 1.0);
+                    var_f24_189 += sp70;
+                    temp_v0_159->unk10 = (f32) ((f64) temp_v0_159->unk10 + 0.1);
+                    break;
+                case 4:                             /* switch 1 */
+                    temp_t6_436 = temp_a2_261 & 0xFF;
+                    var_f10_439 = (f32) temp_t6_436;
+                    if (temp_t6_436 < 0) {
+                        var_f10_439 += 4294967296.0f;
+                    }
+                    var_f10_453 = (f32) temp_a1_258;
+                    temp_v0_159->unk8[var_s3_162].unkC = (var_f10_439 + var_f28_191) * 4.0f;
+                    temp_v0_159->unk8[var_s3_162].unk10 = arg4 * 4.0f;
+                    if (temp_a1_258 < 0) {
+                        var_f10_453 += 4294967296.0f;
+                    }
+                    var_f28_191 += var_f10_453;
+                    temp_v0_159->unk8[var_s3_162].unk34 = 1.0f;
+                    break;
+                case 3:                             /* switch 1 */
+                    var_f16_477 = (f32) temp_a0_268;
+                    if (temp_a0_268 < 0) {
+                        var_f16_477 += 4294967296.0f;
+                    }
+                    var_f16_491 = (f32) temp_s1_260;
+                    temp_v0_159->unk8[var_s3_162].unkC = (var_f16_477 + var_f28_191) * 4.0f;
+                    temp_v0_159->unk8[var_s3_162].unk10 = arg4 * 4.0f;
+                    if (temp_s1_260 < 0) {
+                        var_f16_491 += 4294967296.0f;
+                    }
+                    var_f28_191 += var_f16_491;
+                    temp_v0_159->unk8[var_s3_162].unk2C = 0.0f;
+                    temp_v0_159->unk8[var_s3_162].unk34 = (f32) (((f64) func_global_asm_80612D1C(var_f24_189) * 0.3) + 1.2);
+                    var_f24_189 += sp70;
+                    temp_v0_159->unk10 = (f32) ((f64) temp_v0_159->unk10 + 0.04);
+                    break;
+                case 1:                             /* switch 1 */
+                    var_f6_534 = (f32) temp_a0_268;
+                    if (temp_a0_268 < 0) {
+                        var_f6_534 += 4294967296.0f;
+                    }
+                    temp_f24_542 = var_f24_189 - (var_f6_534 * 0.013f);
+                    temp_v0_159->unk8[var_s3_162].unkC = ((func_global_asm_80612D1C(temp_f24_542) * sp7C) + var_f26_140) * 4.0f;
+                    var_f10_565 = (f32) temp_s1_260;
+                    temp_v0_159->unk8[var_s3_162].unk10 = ((func_global_asm_80612D10(temp_f24_542) * sp7C) + arg4) * 4.0f;
+                    temp_v0_159->unk8[var_s3_162].unk2C = 3.1415927f - temp_f24_542;
+                    if (temp_s1_260 < 0) {
+                        var_f10_565 += 4294967296.0f;
+                    }
+                    var_f24_189 = temp_f24_542 - (var_f10_565 * 0.013f);
+                    break;
+                case 2:                             /* switch 1 */
+                    var_f16_587 = (f32) temp_a0_268;
+                    if (temp_a0_268 < 0) {
+                        var_f16_587 += 4294967296.0f;
+                    }
+                    temp_v0_159->unk8[var_s3_162].unkC = (var_f16_587 + var_f28_191) * 4.0f;
+                    var_f10_619 = (f32) temp_s1_260;
+                    temp_v0_159->unk8[var_s3_162].unk10 = (f32) ((((f64) func_global_asm_80612D1C(var_f24_189 * 2.0f) * 5.0) + (f64) arg4) * 4.0);
+                    if (temp_s1_260 < 0) {
+                        var_f10_619 += 4294967296.0f;
+                    }
+                    var_f24_189 += sp70;
+                    var_f28_191 += var_f10_619;
+                    temp_v0_159->unk8[var_s3_162].unk20 = (f32) ((f64) func_global_asm_80612D1C(var_f24_189 * 2.0f) * 0.5);
+                    temp_v0_159->unk10 = (f32) ((f64) temp_v0_159->unk10 - 0.01);
+                    temp_v0_159->unk8[var_s3_162].unk34 = arg6;
+                    break;
+                case 9:                             /* switch 1 */
+                    temp_f4_669 = var_f26_140 - (f32) (temp_a0_268 * 4);
+                    var_f26_140 -= (f32) (temp_s1_260 * 4);
+                    temp_v0_159->unk8[var_s3_162].unkC = temp_f4_669;
+                    temp_v0_159->unk8[var_s3_162].unk10 = arg4;
+                    temp_v0_159->unk8[var_s3_162].unk14 = arg5;
+                    var_f24_189 += sp70;
+                    temp_f20_684 = (f64) arg6;
+                    temp_v0_159->unk8[var_s3_162].unk34 = (f32) (((f64) func_global_asm_80612D1C(var_f24_189) * (0.2 * temp_f20_684)) + temp_f20_684);
+                    temp_v0_159->unk8[var_s3_162].unk2C = 3.1415927f;
+                    temp_v0_159->unk10 = (f32) ((f64) temp_v0_159->unk10 - 0.08);
+                    break;
+                case 10:                            /* switch 1 */
+                    var_f8_717 = (f32) temp_s1_260;
+                    temp_v0_159->unk8[var_s3_162].unkC = var_f26_140;
+                    temp_v0_159->unk8[var_s3_162].unk10 = arg4;
+                    if (temp_s1_260 < 0) {
+                        var_f8_717 += 4294967296.0f;
+                    }
+                    temp_v0_159->unk8[var_s3_162].unk14 = var_f8_717 + arg5;
+                    var_f24_189 += sp70;
+                    arg5 += (f32) (temp_s1_260 * 4);
+                    temp_f20_742 = (f64) arg6;
+                    temp_v0_159->unk8[var_s3_162].unk34 = (f32) (((f64) func_global_asm_80612D1C(var_f24_189) * (0.2 * temp_f20_742)) + temp_f20_742);
+                    temp_v0_159->unk8[var_s3_162].unk24 = 1.5707964f;
+                    temp_v0_159->unk8[var_s3_162].unk28 = -1.5707964f;
+                    temp_v0_159->unk8[var_s3_162].unk2C = 0.0f;
+                    temp_v0_159->unk10 = (f32) ((f64) temp_v0_159->unk10 - 0.08);
+                    break;
+                }
+                if (var_s6_199 != 0) {
+                    temp_v0_782 = &temp_v0_159->unk8[var_s3_162];
+                    temp_f0_783 = temp_v0_782->unk0;
+                    temp_v0_782->unk0 = ((temp_v0_782->unkC - temp_f0_783) * temp_v0_159->unk14) + temp_f0_783;
+                    temp_v0_791 = &temp_v0_159->unk8[var_s3_162];
+                    temp_f2_792 = temp_v0_791->unk4;
+                    temp_v0_791->unk4 = ((temp_v0_791->unk10 - temp_f2_792) * temp_v0_159->unk14) + temp_f2_792;
+                    temp_v0_800 = &temp_v0_159->unk8[var_s3_162];
+                    temp_f12_801 = temp_v0_800->unk8;
+                    temp_v0_800->unk8 = ((temp_v0_800->unk14 - temp_f12_801) * temp_v0_159->unk14) + temp_f12_801;
+                    temp_s1_808 = &temp_v0_159->unk8[var_s3_162];
+                    func_global_asm_806FDF54(&temp_s1_808->unk18, &temp_s1_808->unk24);
+                    temp_s1_813 = &temp_v0_159->unk8[var_s3_162];
+                    func_global_asm_806FDF54(&temp_s1_813->unk1C, &temp_s1_813->unk28);
+                    temp_s1_818 = &temp_v0_159->unk8[var_s3_162];
+                    func_global_asm_806FDF54(&temp_s1_818->unk20, &temp_s1_818->unk2C);
+                }
+                if (var_s7_200 != 0) {
+                    temp_v0_829 = &temp_v0_159->unk8[var_s3_162];
+                    temp_f0_830 = temp_v0_829->unk30;
+                    temp_v0_829->unk30 = ((temp_v0_829->unk34 - temp_f0_830) * temp_v0_159->unk14) + temp_f0_830;
+                }
+                var_s3_162 += 1;
+            } else {
+                temp_v0_848 = *(&D_global_asm_80754A37 + (temp_v1_213 * 6));
+                var_f16_852 = (f64) temp_v0_848;
+                if ((s32) temp_v0_848 < 0) {
+                    var_f16_852 += 4294967296.0;
+                }
+                switch (arg2) {                     /* switch 2 */
+                case 1:                             /* switch 2 */
+                    var_f18_874 = (f32) temp_v0_848;
+                    if ((s32) temp_v0_848 < 0) {
+                        var_f18_874 += 4294967296.0f;
+                    }
+                    var_f24_189 -= var_f18_874 * 0.013f;
+                    break;
+                case 2:                             /* switch 2 */
+                case 3:                             /* switch 2 */
+                case 4:                             /* switch 2 */
+                case 5:                             /* switch 2 */
+                case 8:                             /* switch 2 */
+                    var_f6_888 = (f32) temp_v0_848;
+                    if ((s32) temp_v0_848 < 0) {
+                        var_f6_888 += 4294967296.0f;
+                    }
+                    var_f28_191 += var_f6_888;
+                    break;
+                case 6:                             /* switch 2 */
+                    var_f26_140 += 32.0f;
+                    break;
+                case 10:                            /* switch 2 */
+                    arg5 += (f32) temp_v0_848;
+                    break;
+                default:                            /* switch 2 */
+                    var_f16_917 = (f32) temp_v0_848;
+                    if ((s32) temp_v0_848 < 0) {
+                        var_f16_917 += 4294967296.0f;
+                    }
+                    var_f26_140 += var_f16_917;
+                    break;
+                }
+                var_f24_189 = (f32) ((f64) var_f24_189 - (var_f16_852 * 0.019));
+            }
+            if (var_f24_189 < 0.0f) {
+                var_f24_189 += 6.2831855f;
+            }
+            var_a1_205 = *(var_s5_201 + temp_v0_159->unk4);
+            var_s5_201 += 1;
+        } while (var_a1_205 != 0);
+    }
+    temp_a0_948 = dl + 8;
+    dl->words.w0 = 0xE7000000;
+    dl->words.w1 = 0;
+    M2C_FIELD(dl, s32 *, 8) = 0xE200001C;
+    temp_a0_948->words.w1 = 0x504240;
+    var_a0_959 = temp_a0_948 + 8;
+    switch (arg2) {                                 /* switch 3; irregular */
+    case 0x9:                                       /* switch 3 */
+    case 0xA:                                       /* switch 3 */
+        return func_global_asm_806FD094(var_a0_959, temp_v0_159);
+    case 0xFF:                                      /* switch 3 */
+        temp_v0_159->unk10 = (f32) ((f64) temp_v0_159->unk10 + 0.04);
+        return func_global_asm_806FD094(var_a0_959, temp_v0_159);
+    case 0x8:                                       /* switch 3 */
+        dl = var_a0_959;
+        if (func_global_asm_805FCA64() == 0) {
+            return dl;
+        }
+        var_a0_959 = dl;
+    default:                                        /* switch 3 */
+block_80:
+        temp_v0_159->unk10 = (f32) ((f64) temp_v0_159->unk10 + 0.04);
+        return func_global_asm_806FCC88(var_a0_959, temp_v0_159);
+    case 0x1:                                       /* switch 3 */
+        temp_v0_159->unk10 = (f32) ((f64) temp_v0_159->unk10 + 0.02);
+        goto block_80;
+    }
+}
+#endif
 
 Gfx *func_global_asm_806FCC88(Gfx *, Struct80754AD0 *);
 Gfx *func_global_asm_806FD094(Gfx *, Struct80754AD0 *);
