@@ -1504,7 +1504,13 @@ s32 func_global_asm_8066B5C8(s32 pointerTableIndex, s32 fileIndex) {
 
 void func_global_asm_8066B5F4(s32 pointerTableIndex) {
     s32 tbl_off;
+#ifdef __GNUC__
+    // DMA target: give it a cache line of its own.
+    union { u64 v; u8 line[16]; } file_addr_buf ALIGNED(16);
+#define file_addr file_addr_buf.v
+#else
     u64 file_addr;
+#endif
     u32 i;
     u32 file_size;
     u32 size;
@@ -1534,6 +1540,7 @@ void func_global_asm_8066B5F4(s32 pointerTableIndex) {
             break;
     }
 }
+#undef file_addr
 
 typedef struct global_asm_struct_40 GlobalASMStruct40;
 

@@ -28,6 +28,11 @@ void func_global_asm_8060B140(u32 arg0, u8 *arg1, s32 *arg2, u8 arg3, u8 arg4, u
     } else {
         sp5C = arg1;
     }
+#ifdef __GNUC__
+    // Invalidating drops whole 16-byte lines: flush first, or dirty neighbours of a small,
+    // unaligned buffer (e.g. *arg2 itself on the caller's stack) are lost. IDO's stack layout hid this.
+    osWritebackDCache(sp5C, *arg2);
+#endif
     osInvalDCache(sp5C, *arg2);
     var_v1 = *arg2;
     var_a0 = var_v1 >> 0xE;
