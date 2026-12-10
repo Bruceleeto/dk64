@@ -1,0 +1,10 @@
+# host src/global_asm/code_F56F0.c
+# their playerWeaponSpawnProjectile src/global/F56F0_player_weapon.c
+actorGetNodePos getBonePosition
+gDiddyChainAnimWeights D_global_asm_80752D4E+0xA2 weak
+mathAngleRadDeltaTurns func_global_asm_806F1B90
+mathAtan2 func_global_asm_80611BB4
+playerWeaponCalculateTrajectory24 func_global_asm_806F1A18
+playerWeaponCalculateTrajectory25 func_global_asm_806F1AE0
+playerWeaponCalculateTrajectory26 func_global_asm_806F1B58
+playerWeaponSpawnProjectile func_global_asm_806F1EB0
