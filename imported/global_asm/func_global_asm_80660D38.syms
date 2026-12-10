@@ -1,0 +1,4 @@
+# host src/global_asm/code_63EC0.c
+# their effectWaterSetMeshPositionsUV src/global/63EC0_effect_water.c
+mathSinF func_global_asm_80612794
+effectWaterSetMeshPositionsUV func_global_asm_80660D38

@@ -653,91 +653,10 @@ block_20:
 }
 #endif
 
-#if 1 // NMDRAFT func_global_asm_80660D38
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80660D38)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_80660D38.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s16 func_global_asm_80660D38(void *arg0, void *arg1) {
-    s32 sp94;
-    s32 sp90;
-    s16 sp8A;
-    s16 sp88;
-    s32 sp7C;
-    s32 sp5C;
-    s32 sp50;
-    f32 temp_f20_88;
-    f32 temp_f22_94;
-    f32 temp_f2_144;
-    f32 temp_f8_132;
-    s16 temp_fp_26;
-    s16 temp_s5_122;
-    s16 temp_s7_24;
-    s16 var_s0_67;
-    s16 var_s6_62;
-    s16 var_v0_25;
-    s32 temp_a2_46;
-    s32 temp_f10_134;
-    s32 temp_s4_105;
-    s32 temp_t0_191;
-    s32 temp_t2_45;
-    s32 var_s3_68;
-    void *temp_v1_19;
-    void *temp_v1_76;
-    void *var_s2_17;
-
-    var_s2_17 = arg0;
-    sp8A = M2C_FIELD(arg1, s16 *, 0x2C);
-    temp_v1_19 = M2C_FIELD(arg1, void **, 0);
-    sp88 = M2C_FIELD(temp_v1_19, s16 *, 0x46);
-    temp_s7_24 = M2C_FIELD(temp_v1_19, s16 *, 0x4A);
-    var_v0_25 = M2C_FIELD(temp_v1_19, s16 *, 0x48);
-    temp_fp_26 = M2C_FIELD(temp_v1_19, s16 *, 0x4C);
-    temp_t2_45 = ((s32) (temp_s7_24 - sp88) / sp8A) + 1;
-    temp_a2_46 = ((s32) (temp_fp_26 - var_v0_25) / sp8A) + 1;
-    sp5C = temp_t2_45;
-    sp94 = temp_t2_45;
-    sp90 = temp_a2_46;
-    var_s6_62 = var_v0_25;
-    sp7C = 0;
-    if (temp_a2_46 >= 0) {
-        do {
-            var_s0_67 = sp88;
-            var_s3_68 = 0;
-            if (sp5C >= 0) {
-                sp50 = sp94 + 1;
-                do {
-                    temp_v1_76 = M2C_FIELD(arg1, void **, 0);
-                    if (temp_s7_24 < var_s0_67) {
-                        var_s0_67 = temp_s7_24;
-                    }
-                    if (temp_fp_26 < var_s6_62) {
-                        var_s6_62 = temp_fp_26;
-                    }
-                    temp_f20_88 = (f32) var_s0_67;
-                    temp_f22_94 = (f32) var_s6_62;
-                    temp_s4_105 = (s32) (M2C_FIELD(temp_v1_76, f32 *, 0x20) * temp_f22_94);
-                    temp_s5_122 = (s16) (s32) ((func_global_asm_80612794((s16) ((M2C_FIELD(arg1, s32 *, 0x38) + (s32) (M2C_FIELD(temp_v1_76, f32 *, 0x1C) * temp_f20_88)) & 0xFFF)) * M2C_FIELD(M2C_FIELD(arg1, void **, 0), f32 *, 0x24)) + temp_f20_88);
-                    var_s3_68 += 1;
-                    var_s2_17 += 0x10;
-                    temp_f8_132 = (func_global_asm_80612794((s16) ((M2C_FIELD(arg1, s32 *, 0x3C) + temp_s4_105) & 0xFFF)) * M2C_FIELD(M2C_FIELD(arg1, void **, 0), f32 *, 0x28)) + temp_f22_94;
-                    M2C_FIELD(var_s2_17, s16 *, -0x10) = (s16) (temp_s5_122 * 3);
-                    temp_f10_134 = (s32) temp_f8_132;
-                    var_v0_25 = (s16) temp_f10_134;
-                    M2C_FIELD(var_s2_17, s16 *, -0xC) = (s16) ((s16) temp_f10_134 * 3);
-                    temp_f2_144 = M2C_FIELD(M2C_FIELD(arg1, void **, 0), f32 *, 0);
-                    M2C_FIELD(var_s2_17, s16 *, -8) = (s16) ((s32) (temp_f20_88 * temp_f2_144) % 32767);
-                    M2C_FIELD(var_s2_17, s16 *, -6) = (s16) ((s32) (temp_f22_94 * temp_f2_144) % 32767);
-                    var_s0_67 += sp8A;
-                } while (sp50 != var_s3_68);
-            }
-            temp_t0_191 = sp7C + 1;
-            sp7C = temp_t0_191;
-            var_s6_62 += sp8A;
-        } while (sp90 >= temp_t0_191);
-    }
-    return var_v0_25;
-}
+// C: imported/global_asm/func_global_asm_80660D38.c (tools/import_fn.py)
 #endif
 
 s32 func_global_asm_8066104C(s32 arg0) {
