@@ -410,90 +410,10 @@ void func_menu_80025E04(MenuStruct1 *arg0, CharacterProgress *arg1) {
     func_global_asm_8060DEC8(); // saveTheGame()
 }
 
-#if 1 // NMDRAFT func_menu_80025FB4
+#if !defined(NONMATCHING) || defined(NMOFF_func_menu_80025FB4)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80025FB4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern u8 D_global_asm_807FCC4C;
-
-void func_menu_80025FB4(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
-    PurchaseStruct (*var_v1_50)[7];
-    PurchaseStruct *var_a1_75;
-    enum actors_e temp_v1_39;
-    s16 temp_a0_79;
-    s16 temp_v0_111;
-    s32 temp_s0_30;
-    s32 var_a2_43;
-    s32 var_s0_12;
-    s32 var_s1_11;
-
-    var_s1_11 = 0;
-    var_s0_12 = 6;
-    if (isFlagSet(0x1CB, 0U) == 0) {
-loop_1:
-        var_s0_12 -= 1;
-        if (var_s0_12 >= 0) {
-            if (isFlagSet((s16) (var_s0_12 + 0x1C5), 0U) == 0) {
-                goto loop_1;
-            }
-        }
-    }
-    temp_s0_30 = var_s0_12 + 1;
-    arg0->unkC = getLevelIndex(D_global_asm_8076A0AB, 0U);
-    temp_v1_39 = gCurrentActorPointer->unk58;
-    var_a2_43 = 0 * 6;
-    switch (temp_v1_39) {                           /* irregular */
-    default:
-        var_v1_50 = sp2C;
-        break;
-    case ACTOR_CRANKY:
-        var_v1_50 = D_menu_80033260;
-        break;
-    case ACTOR_CANDY:
-        var_v1_50 = D_menu_80033334;
-        break;
-    case ACTOR_FUNKY:
-        var_v1_50 = D_menu_80033408;
-        break;
-    }
-    if (temp_s0_30 > 0) {
-        var_a1_75 = &var_v1_50[*current_character_index][0];
-loop_12:
-        temp_a0_79 = var_a1_75->purchase_type;
-        var_a2_43 += 6;
-        if (temp_a0_79 >= 0) {
-            if ((temp_a0_79 == 2) || (temp_a0_79 == 4)) {
-                if (!((1 << (var_a1_75->purchase_value + 0x1F)) & *(arg1 + temp_a0_79))) {
-                    goto block_18;
-                }
-            } else if ((s32) *(arg1 + temp_a0_79) < var_a1_75->purchase_value) {
-block_18:
-                var_s1_11 = 1;
-            }
-            if (var_s1_11 != 0) {
-                arg0->unkB = (s8) temp_a0_79;
-                temp_v0_111 = var_a1_75->price;
-                arg0->unk4 = temp_v0_111;
-                D_global_asm_80750AC8 = (u16) temp_v0_111;
-                arg0->unk11 = (u8) var_a1_75->purchase_value;
-            }
-        }
-        var_a1_75 += 6;
-        if ((var_a2_43 < (temp_s0_30 * 6)) && (var_s1_11 == 0)) {
-            goto loop_12;
-        }
-    }
-    if (var_s1_11 == 0) {
-        arg0->unk4 = 0;
-        arg0->unkB = -1;
-        D_global_asm_80750AC8 = (u16) arg0->unk4;
-        if (temp_s0_30 >= 7) {
-            arg0->unkB = -2;
-        }
-    }
-    arg0->unk10 = D_global_asm_807FCC4C;
-}
+// C: imported/menu/func_menu_80025FB4.c (tools/import_fn.py)
 #endif
 
 extern u8 D_807FCC4C;

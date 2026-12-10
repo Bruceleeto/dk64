@@ -1,0 +1,13 @@
+# host src/menu/code_1AF0.c
+# their menuSelectNextShopOffer src/menu/1AF0_shop.c
+flagGet isFlagSet
+gCurrentActor gCurrentActorPointer
+gCurrentWorldId D_global_asm_8076A0AB
+gPlayerCharacterId current_character_index
+gPlayerInventoryTable D_global_asm_807FC950
+gShopCandyOffers D_menu_80033334 weak
+gShopCrankyOffers D_menu_80033260 weak
+gShopFunkyOffers D_menu_80033408 weak
+gTextNumberArg D_global_asm_80750AC8
+mapGetHubWorldIndex getLevelIndex
+menuSelectNextShopOffer func_menu_80025FB4
