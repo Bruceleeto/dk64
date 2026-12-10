@@ -1,0 +1,7 @@
+# host src/jetpac/code_15D4.c
+# their jetpacGridAddTiledSprite src/jetpac/1460_sprite_grid.c
+gGfxBufferIndex D_global_asm_807444FC
+jetpacGridAddSprite func_jetpac_800254B8
+jetpacTiledSpriteCount D_jetpac_80045BD0
+jetpacTiledSpriteTiles D_jetpac_80042BD0
+jetpacGridAddTiledSprite func_jetpac_80025700
