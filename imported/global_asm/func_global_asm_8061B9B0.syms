@@ -1,0 +1,14 @@
+# host src/global_asm/code_201B0.c
+# their camFloorSnap src/global/201B0_camera.c
+camFindClearYaw func_global_asm_80620628
+camSortFloorHits func_global_asm_8061B84C
+collisionCheckActorFloor func_global_asm_8066635C
+collisionGetWaterSurface func_global_asm_8066715C
+gCurrentMap current_map
+gFrameCounter object_timer
+gGlobalCutsceneFlags D_global_asm_807FBB68
+gGlobalOverlayFlags D_global_asm_807FBB64
+mathSinF func_global_asm_80612794
+sCamFloorHitCount D_global_asm_807F9510
+sCamFloorHits D_global_asm_807F94C0
+camFloorSnap func_global_asm_8061B9B0
