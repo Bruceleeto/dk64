@@ -1,0 +1,11 @@
+# host src/bonus/code_2690.c
+# their bonusTurtleTroubleSnakeUpdate src/bonus/2690_minigames.c
+actorScriptStart playActorAnimation
+actorUpdateModelMatrix renderActor
+gActorGlobalState D_global_asm_807FBB70
+gCurrentActor gCurrentActorPointer
+heapAlloc malloc
+heapClearBlock func_global_asm_80611690
+mathCosF func_global_asm_80612790
+mathSinF func_global_asm_80612794
+bonusTurtleTroubleSnakeUpdate func_bonus_8002881C
