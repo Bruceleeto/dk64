@@ -1,0 +1,7 @@
+# host src/race/code_1770.c
+# their raceInitSplinePoints src/race/1770_path_follow.c
+gMinecartTrackCount D_global_asm_807F5FD0
+gMinecartTrackPoints D_global_asm_807F5FD4
+heapAlloc malloc
+memcpy memcpy
+raceInitSplinePoints func_race_8002597C
