@@ -230,47 +230,10 @@ Gfx *func_global_asm_806FFB2C(Gfx *dl, Actor *arg1) {
 }
 
 // Hmm, weird m2c errors
-#if 1 // NMDRAFT func_global_asm_806FFC04
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806FFC04)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/func_global_asm_806FFC04.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s16 func_global_asm_806FFC04(u16 arg0) {
-    f32 temp_f0_109;
-    f64 temp_f18_43;
-    f64 var_f8_94;
-    s32 temp_f4_47;
-    s32 temp_t7_27;
-    s32 temp_v1_15;
-    s32 var_a0_71;
-
-    temp_v1_15 = arg0 & 0xFFFF;
-    temp_t7_27 = ((((s32) (temp_v1_15 & 0xF800) >> 0xB) & 0xFF) + (((s32) (temp_v1_15 & 0x7C0) >> 6) & 0xFF) + (((s32) (temp_v1_15 & 0x3E) >> 1) & 0xFF)) & 0xFFFF;
-    if (temp_t7_27 >= 0x30) {
-        temp_f18_43 = ((f64) (temp_t7_27 - 0x30) / 45.0) * 18.0;
-        temp_f4_47 = (s32) temp_f18_43;
-        if (M2C_ERROR(/* cfc1 */) & 0x78) {
-            if (!(M2C_ERROR(/* cfc1 */) & 0x78)) {
-                var_a0_71 = ((s32) (temp_f18_43 - 2147483648.0) | 0x80000000) & 0xFF;
-            } else {
-                goto block_4;
-            }
-        } else if (temp_f4_47 >= 0) {
-            var_a0_71 = temp_f4_47 & 0xFF;
-        } else {
-block_4:
-            var_a0_71 = -1 & 0xFF;
-        }
-    } else {
-        var_a0_71 = 0;
-    }
-    var_f8_94 = (f64) temp_t7_27;
-    if (temp_t7_27 < 0) {
-        var_f8_94 += 4294967296.0;
-    }
-    temp_f0_109 = (f32) (var_f8_94 / 93.0);
-    return ((((u32) ((28.0f * temp_f0_109) + 3.0f) & 0xFF) << 0xB) + (((u32) ((19.0f * temp_f0_109) + 3.0f) & 0xFF) << 6) + (var_a0_71 * 2) + (temp_v1_15 & 1)) & 0xFFFF;
-}
+// C: imported/global_asm/func_global_asm_806FFC04.c (tools/import_fn.py)
 #endif
 
 s16 func_global_asm_806FFC04(u16);
