@@ -782,79 +782,10 @@ s32 func_global_asm_80726164(Actor *actor, s16 x, s16 y, s16 z, FenceStruct *arg
 }
 
 // arg0 Actor, doable, rodata
-#if 1 // NMDRAFT func_global_asm_807264B0
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_807264B0)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/func_global_asm_807264B0.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s32 func_global_asm_807264B0(void *arg0, M2C_UNK arg1, M2C_UNK arg2, void *arg3) {
-    f32 temp_f0_108;
-    f32 temp_f20_35;
-    f32 temp_f22_36;
-    f32 temp_f24_37;
-    f32 temp_f2_110;
-    f64 var_f10_70;
-    s16 temp_a2_99;
-    s16 temp_a3_100;
-    s16 temp_v0_81;
-    s16 var_s1_39;
-    s16 var_t0_31;
-    s32 temp_t9_56;
-    s32 var_s5_34;
-    u8 temp_a1_53;
-    u8 temp_t3_66;
-    u8 temp_v0_101;
-    void *temp_v1_52;
-
-    M2C_FIELD(arg0, s16 *, 0xF4) = 0;
-    M2C_FIELD(arg0, s16 *, 0xF6) = 0xFFF;
-    var_t0_31 = M2C_FIELD(arg3, s16 *, 0x10);
-    var_s5_34 = 0;
-    temp_f20_35 = M2C_FIELD(arg0, f32 *, 0x7C);
-    temp_f22_36 = M2C_FIELD(arg0, f32 *, 0x80);
-    temp_f24_37 = M2C_FIELD(arg0, f32 *, 0x84);
-    var_s1_39 = 0;
-    if (var_t0_31 > 0) {
-        do {
-            temp_v1_52 = M2C_FIELD(arg3, s32 *, 0x14) + (var_s1_39 * 0xA);
-            temp_a1_53 = M2C_FIELD(temp_v1_52, u8 *, 6);
-            temp_t9_56 = temp_a1_53 & 0x7F;
-            if (!(temp_a1_53 & 0x80)) {
-                if ((temp_t9_56 != 0) && (temp_t9_56 != 1)) {
-                    if (temp_t9_56 == 5) {
-                        temp_t3_66 = D_global_asm_807FDC9C->unkD;
-                        var_f10_70 = (f64) temp_t3_66;
-                        if ((s32) temp_t3_66 < 0) {
-                            var_f10_70 += 4294967296.0;
-                        }
-                        if ((f64) M2C_FIELD(arg0, f32 *, 0xB8) < (var_f10_70 * 1.4)) {
-                            goto block_9;
-                        }
-                    }
-                } else {
-block_9:
-                    temp_v0_81 = M2C_FIELD(temp_v1_52, s16 *, 2);
-                    if (((f32) temp_v0_81 <= temp_f22_36) && (temp_f22_36 <= (f32) (temp_v0_81 + M2C_FIELD(temp_v1_52, u8 *, 8)))) {
-                        temp_a2_99 = M2C_FIELD(temp_v1_52, s16 *, 0);
-                        temp_a3_100 = M2C_FIELD(temp_v1_52, s16 *, 4);
-                        temp_v0_101 = M2C_FIELD(temp_v1_52, u8 *, 7);
-                        temp_f0_108 = temp_f20_35 - (f32) temp_a2_99;
-                        temp_f2_110 = temp_f24_37 - (f32) temp_a3_100;
-                        if (((temp_f0_108 * temp_f0_108) + (temp_f2_110 * temp_f2_110)) < (f32) (temp_v0_101 * temp_v0_101)) {
-                            var_s5_34 = 1;
-                            func_global_asm_806755A8((s32) temp_f20_35, (s32) temp_f24_37, (s32) temp_a2_99, (s32) temp_a3_100, (s32) (arg0 + 0xF4), (s32) (arg0 + 0xF6));
-                            M2C_FIELD(arg0, s8 *, 0xFC) = 1;
-                            M2C_FIELD(arg0, s8 *, 0xFD) = 1;
-                            var_t0_31 = M2C_FIELD(arg3, s16 *, 0x10);
-                        }
-                    }
-                }
-            }
-            var_s1_39 += 1;
-        } while (var_s1_39 < var_t0_31);
-    }
-    return var_s5_34;
-}
+// C: imported/global_asm/func_global_asm_807264B0.c (tools/import_fn.py)
 #endif
 
 void func_global_asm_807266E8(Actor *arg0, CharacterSpawner *arg1) {
