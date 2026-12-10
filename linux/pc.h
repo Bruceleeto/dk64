@@ -12,6 +12,7 @@ typedef struct {
     u32 count;
     void *cur, *next;
     u8 black;
+    u8 swapped; // osViSwapBuffer since the last VI
 } PcVi;
 
 typedef struct {
@@ -28,6 +29,11 @@ void pc_thread_adopt(OSThread *t);
 s32 pc_compare_due(void);
 void pc_rom_read(void *dst, u32 devAddr, u32 size);
 void pc_input_read(OSContPad *pad);
-void pc_rsp_run(OSTask *task);
+// The renderer (linux/gfx, from webby-kong).
+extern u32 gPortViWidth;
+void portGfxInit(void);
+void portGfxRunTask(OSTask *task);
+void portGfxPresent(void *fb, int black);
+void portGfxPumpEvents(void); // exits when the window closes
 
 #endif

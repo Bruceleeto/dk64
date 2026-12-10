@@ -105,33 +105,81 @@ def _dims(text):
     return n
 
 
-def _layout(body, structs):
-    """[(offset, width)] and (size, align) of a struct body, or None."""
+def _members(body):
+    """Split a struct body into its members at brace depth 0: plain field
+    strings, or (kind, inner body, trailing declarator) for nested blocks."""
+    out, cur, i = [], "", 0
+    while i < len(body):
+        c = body[i]
+        if c == "{":
+            depth, j = 1, i + 1
+            while depth:
+                depth += {"{": 1, "}": -1}.get(body[j], 0)
+                j += 1
+            k = body.index(";", j)
+            kind = cur.split()[0] if cur.split() else ""
+            out.append((kind, body[i + 1:j - 1], " ".join(body[j:k].split())))
+            cur, i = "", k + 1
+            continue
+        if c == ";":
+            if cur.strip():
+                out.append(" ".join(cur.split()))
+            cur = ""
+        else:
+            cur += c
+        i += 1
+    if cur.strip():
+        out.append(" ".join(cur.split()))
+    return out
+
+
+def _layout(body, structs, union=False):
+    """[(offset, width)] and (size, align) of a struct body, or None. A
+    union lays out as its first member that has a layout."""
     fields = []
     off = 0
     align = 1
-    for f in body.split(";"):
-        f = " ".join(f.split())
-        if not f:
-            continue
-        if "{" in f or "}" in f or ":" in f:
-            return None
-        m = FIELD_RE.match(f)
-        if not m:
-            return None
-        typ, ptr, fptr, _, dims, fargs = m.groups()
-        n = _dims(dims)
-        if n is None:
-            return None
-        if ptr or fptr or fargs:
-            sub, size, al = [(0, 4)], 4, 4
-        elif typ in BASE_SIZES:
-            w = BASE_SIZES[typ]
-            sub, size, al = [(0, w)], w, w
-        elif typ in structs:
-            sub, size, al = structs[typ]
+    for f in _members(body):
+        if isinstance(f, tuple):
+            kind, inner, decl = f
+            if kind not in ("struct", "union"):
+                return None
+            lay = _layout(inner, structs, kind == "union")
+            if not lay:
+                return None
+            sub, size, al = lay
+            n = 1
+            if decl:
+                dm = re.fullmatch(r"\w+\s*((?:\[[^\]]*\]\s*)*)", decl)
+                n = _dims(dm.group(1)) if dm else None
+                if n is None:
+                    return None
         else:
-            return None
+            if ":" in f:
+                return None
+            m = FIELD_RE.match(f)
+            if not m:
+                return None
+            typ, ptr, fptr, _, dims, fargs = m.groups()
+            n = _dims(dims)
+            if n is None:
+                return None
+            if ptr or fptr or fargs:
+                sub, size, al = [(0, 4)], 4, 4
+            elif typ in BASE_SIZES:
+                w = BASE_SIZES[typ]
+                sub, size, al = [(0, w)], w, w
+            elif typ in structs:
+                sub, size, al = structs[typ]
+            else:
+                return None
+        if union:
+            # every member must parse (for the size); the first one's fields win
+            if not fields:
+                fields = [(o, w) for i in range(n) for o, w in [(i * size + o2, w2) for o2, w2 in sub]]
+            off = max(off, n * size)
+            align = max(align, al)
+            continue
         off = (off + al - 1) // al * al
         for i in range(n):
             fields += [(off + i * size + o, w) for o, w in sub]
@@ -142,15 +190,27 @@ def _layout(body, structs):
     return fields, (off + align - 1) // align * align, align
 
 
-STRUCT_RE = re.compile(r"typedef\s+struct\s*\w*\s*\{([^{}]*)\}\s*(\w+)\s*;")
+STRUCT_RE = re.compile(r"typedef\s+struct\s*\w*\s*\{")
+
+
+def _struct_defs(text):
+    """(body, name) of each `typedef struct ... { body } name;`, nesting allowed."""
+    for m in STRUCT_RE.finditer(text):
+        depth, j = 1, m.end()
+        while depth and j < len(text):
+            depth += {"{": 1, "}": -1}.get(text[j], 0)
+            j += 1
+        n = re.match(r"\s*(\w+)\s*;", text[j:])
+        if n:
+            yield text[m.end():j - 1], n.group(1)
 
 
 def _parse_structs(text, structs):
     for _ in range(3):  # a few passes, for structs defined after their users
-        for m in STRUCT_RE.finditer(text):
-            lay = _layout(re.sub(r"//[^\n]*|/\*.*?\*/", "", m.group(1), flags=re.S), structs)
+        for body, name in _struct_defs(text):
+            lay = _layout(re.sub(r"//[^\n]*|/\*.*?\*/", "", body, flags=re.S), structs)
             if lay:
-                structs[m.group(2)] = lay
+                structs[name] = lay
 
 
 def c_structs():
