@@ -1,0 +1,20 @@
+# host src/global_asm/code_201B0.c
+# their camPathGetLength src/global/201B0_camera.c
+camComputeEyeFocus func_global_asm_80622B24
+camLoadPathPoint func_global_asm_8061D898
+gCamActivePaths D_global_asm_807476FC weak
+gCamActor D_global_asm_807F5D10 weak
+gCamPathFlags D_global_asm_807F5CF4 weak
+gCamPathFramesLeft D_global_asm_807F5CEC weak
+gCamPathIndex D_global_asm_807476F4 weak
+gCamPathLookActor D_global_asm_807F5CE8 weak
+gCamPathStartX D_global_asm_807F5D04 weak
+gCamPathStartY D_global_asm_807F5D06 weak
+gCamPathStartYaw D_global_asm_807F5D0A weak
+gCamPathStartZ D_global_asm_807F5D08 weak
+gCamPathStep D_global_asm_807F5CF0 weak
+gCamPathStepFrames D_global_asm_807F5CFC weak
+gCamPathStepProgress D_global_asm_807F5D00 weak
+gPlayerSlots character_change_array
+mathAngleBetweenPoints2D func_global_asm_80665DE0
+camPathGetLength func_global_asm_8061C804
