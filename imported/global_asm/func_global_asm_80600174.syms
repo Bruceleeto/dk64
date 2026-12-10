@@ -1,0 +1,4 @@
+# host src/global_asm/code_3C10.c
+# their mapFindSavedPositionSlot src/global/3C10_map_transition.c
+gSavedMapSlots D_global_asm_8076A160 weak
+mapFindSavedPositionSlot func_global_asm_80600174
