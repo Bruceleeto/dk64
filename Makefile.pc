@@ -20,7 +20,7 @@ CFLAGS          := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES)
 CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) -I imported/include \
                    $(INCLUDES)
 # linux/ uses the host's headers.
-CFLAGS_LINUX    := $(BASE_CFLAGS) -std=gnu11 -DTARGET_PC -DLINUX -D_LANGUAGE_C -I include -I include/2.0L
+CFLAGS_LINUX    := $(BASE_CFLAGS) -std=gnu11 -DTARGET_PC -DLINUX -D_LANGUAGE_C -DF3DEX_GBI_2 -I include -I include/2.0L
 LIBS := -m32 -no-pie -Wl,-Ttext-segment=0x40000000 -lm -lSDL2 -lGL
 
 # libultra: the thread/message/timer and gu C is kept; whatever touches N64
