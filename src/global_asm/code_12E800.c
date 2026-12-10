@@ -2,91 +2,10 @@
 
 // doable, close
 // https://decomp.me/scratch/KfxB4
-#if 1 // NMDRAFT initializeCharacterSpawnerActor
+#if !defined(NONMATCHING) || defined(NMOFF_initializeCharacterSpawnerActor)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/initializeCharacterSpawnerActor.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void initializeCharacterSpawnerActor(void) {
-    Actor *temp_a2_29;
-    EnemySpawner *temp_t9_15;
-    f32 var_f10_172;
-    u16 var_v0_96;
-    u32 temp_a0_30;
-    u8 temp_t3_166;
-    u8 temp_v0_34;
-    u8 temp_v0_77;
-    void *temp_t7_7;
-    void *temp_v1_194;
-
-    temp_t7_7 = gCurrentActorPointer->AAD_as_array[0];
-    D_global_asm_807FDC90 = (Struct807FDC90 *) temp_t7_7;
-    D_global_asm_807FDC94 = M2C_FIELD(temp_t7_7, Actor **, 4);
-    temp_t9_15 = M2C_FIELD(temp_t7_7, EnemySpawner **, 0);
-    D_global_asm_807FDC98 = temp_t9_15;
-    D_global_asm_807FDC9C = (CharacterSpawner *) temp_t9_15;
-    D_global_asm_807FDCA0 = (Struct807FDCA0 *) temp_t9_15->movement_box_pointer;
-    M2C_FIELD(temp_t7_7, u16 *, 0x18) = (u16) (M2C_FIELD(temp_t7_7, u16 *, 0x18) + 1);
-    temp_a2_29 = gCurrentActorPointer;
-    temp_a0_30 = temp_a2_29->object_properties_bitfield;
-    if (temp_a0_30 & 0x20000000) {
-        temp_v0_34 = temp_a2_29->control_state;
-        if ((temp_v0_34 != 0x37) && (temp_v0_34 != 0x36) && (D_global_asm_807FDC90->unk16 != D_global_asm_807FDC94->animation_state->unk0->unk10)) {
-            temp_a2_29->object_properties_bitfield = temp_a0_30 & 0xDFFFFFFF;
-        }
-    }
-    if (temp_a2_29->interactable & 2) {
-        if (((is_cutscene_active == 1) && (D_global_asm_807FDC98->properties_bitfield & 8)) || ((D_global_asm_807FDC94 != NULL) && (D_global_asm_807FDC94->control_state == 0x42))) {
-            temp_v0_77 = temp_a2_29->control_state;
-            if (((s32) temp_v0_77 >= 0x23) && ((s32) temp_v0_77 < 0x36)) {
-                temp_a2_29->noclip_byte = 1;
-                gCurrentActorPointer->control_state = 0x3A;
-                gCurrentActorPointer->control_state_progress = 0;
-            }
-        }
-        var_v0_96 = D_global_asm_807FDC98->properties_bitfield;
-        if ((D_global_asm_807FBB70.unk1B != 0) && (temp_a2_29->control_state != 0x39)) {
-            if (var_v0_96 & 0x800) {
-                D_global_asm_807FBB70.unk15 = 1;
-                var_v0_96 = D_global_asm_807FDC98->properties_bitfield;
-            } else {
-                func_global_asm_8067AC38();
-                gCurrentActorPointer->unk138 = 0;
-                gCurrentActorPointer->object_properties_bitfield &= 0xFFFD7FFF;
-                gCurrentActorPointer->noclip_byte = 1;
-                gCurrentActorPointer->control_state = 0x39;
-                gCurrentActorPointer->control_state_progress = 0;
-                playActorAnimation(gCurrentActorPointer, (s32) D_global_asm_807FDC98->unk2A);
-                playSoundAtActorPosition(gCurrentActorPointer, 0x16, 0xFFU, 0x7F, 0x14U);
-                gCurrentActorPointer->y_velocity = -220.0f;
-                var_v0_96 = D_global_asm_807FDC98->properties_bitfield;
-            }
-        }
-        if ((var_v0_96 & 0x4000) && (temp_a2_29->unk6A & 4)) {
-            temp_t3_166 = temp_a2_29->unk15E;
-            var_f10_172 = (f32) temp_t3_166;
-            if ((s32) temp_t3_166 < 0) {
-                var_f10_172 += 4294967296.0f;
-            }
-            if ((temp_a2_29->position.f[1] + var_f10_172) < temp_a2_29->unkAC) {
-                D_global_asm_807FBB70.unk15 = 1;
-            }
-        }
-        if ((current_map == MAP_FUNGI) && (D_global_asm_807FDC94->interactable & 1)) {
-            temp_v1_194 = D_global_asm_807FDC94->AAD_as_array[0];
-            if ((M2C_FIELD(temp_v1_194, s32 *, 0x1F0) ^ M2C_FIELD(temp_v1_194, s32 *, 0x1F8)) & 0x100000) {
-                func_global_asm_80605314(temp_a2_29, 0U);
-                gCurrentActorPointer->control_state = 0;
-                gCurrentActorPointer->control_state_progress = 0;
-                D_global_asm_807FBB85 = 1;
-            }
-        }
-    }
-    if ((temp_a2_29->unk58 != ACTOR_KABOOM) && (temp_a2_29->control_state == 0x37) && (temp_a2_29->unk138 != 0)) {
-        temp_a2_29->unk138 = 0;
-    }
-    func_global_asm_806663F8();
-}
+// C: imported/global_asm/initializeCharacterSpawnerActor.c (tools/import_fn.py)
 #endif
 
 extern s8 D_global_asm_807FBB85;
