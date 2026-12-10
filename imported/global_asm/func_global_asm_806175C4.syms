@@ -1,0 +1,7 @@
+# host src/global_asm/code_18750.c
+# their scriptOpPlayDistanceVolumeSound src/global/19A00_actor_script.c
+sScriptPc D_global_asm_807F5AF0
+scriptReadU16 getAnimationArg16
+scriptReadU8 getAnimationArg8
+sfxPlayAtPositionPooled playSoundAtPosition
+scriptOpPlayDistanceVolumeSound func_global_asm_806175C4
