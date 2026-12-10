@@ -1,0 +1,6 @@
+# host src/global_asm/code_10E1D0.c
+# their meshApplyAnimation src/global/10E1D0_screen_transition.c
+mtxLookDirPosF func_global_asm_8070D07C
+mtxMulAffineF func_global_asm_8070C590
+mtxRotateZDegF func_global_asm_8070CBA4
+meshApplyAnimation func_global_asm_8070A220
