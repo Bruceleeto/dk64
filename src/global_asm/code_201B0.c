@@ -94,36 +94,10 @@ u8 func_global_asm_8061B4B0(void) {
 
 // Matches, but D_global_asm_807F5CE0 needs to be static which requires .bss migration
 // https://decomp.me/scratch/Ssf91
-#if 1 // NMDRAFT func_global_asm_8061B4E4
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061B4E4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061B4E4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern u32 D_global_asm_807F5CE4;
-
-void func_global_asm_8061B4E4(void) {
-    Struct80747708 *temp_a2_33;
-    u32 temp_v1_4;
-    u64 temp_ret_15;
-    u64 temp_ret_20;
-    u64 temp_ret_4;
-    u8 temp_t4_46;
-
-    temp_ret_4 = osGetTime();
-    temp_v1_4 = (u32) temp_ret_4;
-    temp_ret_15 = __ll_mul(/* u64+0x0 */ ((temp_ret_4 - D_global_asm_807F5CE0) - (temp_v1_4 < (u32) D_global_asm_807F5CE4)), /* u64+0x4 */ (temp_v1_4 - D_global_asm_807F5CE4), /* u64+0x0 */ 0, /* u64+0x4 */ 0x40);
-    temp_ret_20 = __ull_div(/* u64+0x0 */ temp_ret_15, /* u64+0x4 */ (u32) temp_ret_15, /* u64+0x0 */ 0, /* u64+0x4 */ 0xBB8);
-    temp_a2_33 = &D_global_asm_80747708[D_global_asm_807F5D14];
-    if ((u32) __ull_div(/* u64+0x0 */ temp_ret_20, /* u64+0x4 */ (u32) temp_ret_20, /* u64+0x0 */ 0, /* u64+0x4 */ 0x2710) >= (u32) temp_a2_33->unk0) {
-        func_global_asm_80712524((enum map_e) temp_a2_33->unk4, (s32) temp_a2_33->unk5);
-        temp_t4_46 = D_global_asm_807F5D14 + 1;
-        D_global_asm_807F5D14 = temp_t4_46;
-        if ((temp_t4_46 & 0xFF) >= 6) {
-            D_global_asm_807F5CE0 = 0;
-            D_global_asm_807F5CE0 = 0;
-        }
-    }
-}
+// C: imported/global_asm/func_global_asm_8061B4E4.c (tools/import_fn.py)
 #endif
 
 typedef struct {
