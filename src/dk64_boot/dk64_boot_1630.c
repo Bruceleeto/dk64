@@ -31,7 +31,63 @@ void func_dk64_boot_80000A30(void) {
 }
 
 // handwritten asm, to rewrite in C
+#ifndef __GNUC__
 #pragma GLOBAL_ASM("hasm/dk64_boot/func_dk64_boot_80000AA0.s")
+#else
+extern u16 *D_dk64_boot_8000ED0C[2]; // framebuffers
+extern s16 D_dk64_boot_8000ED14[2];  // VI retraces to show each one
+extern u8 D_dk64_boot_8000DE88[];    // gzipped 64x64 image
+extern OSMesgQueue D_dk64_boot_80013A78;
+extern OSMesg D_dk64_boot_80013A90[];
+void func_dk64_boot_800024E0(u8 **arg0, s32 *arg1, void *arg2);
+void func_dk64_boot_80000D8C(void *);
+
+// Boot display thread: unpack the image, clear both framebuffers, draw the
+// image (rows flipped), then alternate framebuffers forever.
+void func_dk64_boot_80000AA0(void) {
+    u16 *fb[2];
+    s16 wait[2];
+    u8 *src;
+    u8 *dst;
+    s32 i, j, k, cur;
+
+    fb[0] = D_dk64_boot_8000ED0C[0];
+    fb[1] = D_dk64_boot_8000ED0C[1];
+    wait[0] = D_dk64_boot_8000ED14[0];
+    wait[1] = D_dk64_boot_8000ED14[1];
+    src = D_dk64_boot_8000DE88;
+    dst = (u8 *)0x80280000;
+    func_dk64_boot_800024E0(&src, (s32 *)&dst, (void *)0x80180000);
+    for (i = 0; i < 0x25800; i += 2) {
+        *(u16 *)(0x80200000 + i) = 0;
+        *(u16 *)(0x80100000 + i) = 0;
+    }
+    for (i = 0; i < 0x40; i++) {
+        for (j = 0; j < 0x80; j += 2) {
+            *(s16 *)(0x80109700 + i * 0x280 + j) = *(s16 *)(0x80280000 + (0x3F - i) * 0x80 + j);
+        }
+    }
+    osWritebackDCache((void *)0x80100000, 0x25800);
+    osCreateMesgQueue(&D_dk64_boot_80013A78, D_dk64_boot_80013A90, 5);
+    osViSetEvent(&D_dk64_boot_80013A78, NULL, 1);
+    if (osTvType == OS_TV_PAL) {
+        for (;;) {}
+    }
+    func_dk64_boot_80000CD4();
+    func_dk64_boot_80000D8C((void *)0x80200000);
+    cur = 1;
+    for (;;) {
+        k = 0;
+        do {
+            osRecvMesg(&D_dk64_boot_80013A78, NULL, OS_MESG_BLOCK);
+            k++;
+        } while (k < wait[cur]);
+        osViSwapBuffer(fb[cur]);
+        osViBlack(0);
+        cur = (s8)(1 - cur);
+    }
+}
+#endif
 
 void func_dk64_boot_80000CD4(void) {
     s16 *tmp_v0 = (void*)0x80100000;
