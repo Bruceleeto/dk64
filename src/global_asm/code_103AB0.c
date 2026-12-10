@@ -292,14 +292,7 @@ u16 *func_global_asm_806FFF88(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80700088)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/func_global_asm_80700088.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s32 func_global_asm_80700088(f32 arg0, s32 arg1) {
-    s32 temp_v1_2;
-
-    temp_v1_2 = arg1 & 0xFFFF;
-    return ((((u32) (((f32) (((s32) (temp_v1_2 & 0xF800) >> 0xB) - 0x1F) * arg0) + 31.0f) & 0xFF) << 0xB) + (((u32) (((f32) (((s32) (temp_v1_2 & 0x7C0) >> 6) - 0x1F) * arg0) + 31.0f) & 0xFF) << 6) + (((u32) (((f32) (((s32) (temp_v1_2 & 0x3E) >> 1) - 0x1F) * arg0) + 31.0f) & 0xFF) * 2) + (temp_v1_2 & 1)) & 0xFFFF;
-}
+// C: imported/global_asm/func_global_asm_80700088.c (tools/import_fn.py)
 #endif
 
 s32 func_global_asm_80700088(f32 arg0, s32 arg1);
