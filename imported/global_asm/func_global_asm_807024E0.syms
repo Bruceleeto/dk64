@@ -1,0 +1,8 @@
+# host src/global_asm/code_103AB0.c
+# their gfxDrawTexturedTileGrid src/global/103AB0_view_effects.c
+heapAlloc malloc
+heapFreeDeferred func_global_asm_8061134C
+osVirtualToPhysical osVirtualToPhysical
+vtxSetColor func_global_asm_80704130
+vtxSetPosTex func_global_asm_80704444
+gfxDrawTexturedTileGrid func_global_asm_807024E0
