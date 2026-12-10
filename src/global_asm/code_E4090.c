@@ -1546,106 +1546,10 @@ void func_global_asm_806E3D14(f32 arg0) {
 
 // rodata regalloc close
 // https://decomp.me/scratch/Tovqc
-#if 1 // NMDRAFT func_global_asm_806E3E40
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806E3E40)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/func_global_asm_806E3E40.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806E3E40(void) {
-    s32 unksp1E; /* m2c: undeclared stack slot */
-    f32 sp34;
-    s32 sp1C;
-    f32 temp_f14_151;
-    f32 temp_f2_86;
-    f32 var_f12_110;
-    f32 var_f12_122;
-    f32 var_f12_162;
-    f32 var_f12_174;
-    f32 var_f12_195;
-    f32 var_f12_212;
-    f32 var_f12_96;
-    f32 var_f14_62;
-    f32 var_f2_147;
-    s32 temp_f8_71;
-    u8 temp_t5_239;
-
-    if ((func_global_asm_806F8AD4(5U, cc_player_index) != 0) && (extra_player_info_pointer->unk1A3 != 0)) {
-        if (*(D_global_asm_807FD63C + (cc_player_index * 0x34)) & 0x2000) {
-            D_global_asm_807FD6E0 = 0;
-            D_global_asm_807FD6E1 = 0;
-        }
-        var_f14_62 = (f32) (gCurrentActorPointer->unkEE - gCurrentActorPointer->y_rotation);
-        if (var_f14_62 < 0.0f) {
-            var_f14_62 += 4096.0f;
-        }
-        temp_f8_71 = (s32) var_f14_62;
-        sp34 = var_f14_62;
-        sp1C = (s32) (s16) temp_f8_71;
-        temp_f2_86 = func_global_asm_80612794((s16) temp_f8_71) * gCurrentActorPointer->unkB8;
-        if (temp_f2_86 > 0.0f) {
-            var_f12_96 = temp_f2_86;
-        } else {
-            var_f12_96 = -temp_f2_86;
-        }
-        if (var_f12_96 > 10.0f) {
-            if (var_f14_62 > 2048.0f) {
-                var_f12_110 = 1024.0f;
-            } else {
-                var_f12_110 = 3072.0f;
-            }
-            var_f12_122 = var_f12_110 + (f32) gCurrentActorPointer->y_rotation;
-            if (var_f12_122 >= 4096.0f) {
-                var_f12_122 -= 4096.0f;
-            }
-            extra_player_info_pointer->unk2C = 8.0f;
-            func_global_asm_806CD424((s16) (s32) var_f12_122, 0.0f, extra_player_info_pointer->unk38);
-        }
-        var_f2_147 = gCurrentActorPointer->y_velocity;
-        temp_f14_151 = func_global_asm_80612790(unksp1E) * gCurrentActorPointer->unkB8;
-        if (var_f2_147 > 0.0f) {
-            var_f2_147 = 0.0f;
-        }
-        if (temp_f14_151 > 0.0f) {
-            var_f12_162 = temp_f14_151;
-        } else {
-            var_f12_162 = -temp_f14_151;
-        }
-        if (var_f12_162 > 10.0f) {
-            if (var_f2_147 > 0.0f) {
-                var_f12_174 = var_f2_147;
-            } else {
-                var_f12_174 = -var_f2_147;
-            }
-            sp34 = temp_f14_151;
-            var_f12_195 = (f32) ((((f64) (func_global_asm_80611BB4(var_f12_174, temp_f14_151) - 1.5707964f) * 16384.0) / 1.5707963705062866) + 63000.0);
-        } else {
-            var_f12_195 = 63000.0f;
-        }
-        sp34 = temp_f14_151;
-        func_global_asm_806E3D14(var_f12_195);
-        if (temp_f14_151 > 0.0f) {
-            var_f12_212 = temp_f14_151;
-        } else {
-            var_f12_212 = -temp_f14_151;
-        }
-        if (((var_f12_212 > 10.0f) || (gCurrentActorPointer->y_velocity < 0.0f)) && (D_global_asm_807FD6E1 == 0)) {
-            D_global_asm_807FD6E0 = 4;
-        }
-        if (D_global_asm_807FD6E0 != 0) {
-            temp_t5_239 = (D_global_asm_807FD6E0 - 1) & 0xFF;
-            D_global_asm_807FD6E0 = temp_t5_239;
-            if (temp_t5_239 == 0) {
-                D_global_asm_807FD6E1 = 8;
-            }
-            func_global_asm_806E384C();
-        } else {
-            func_global_asm_80605314(gCurrentActorPointer, 0U);
-        }
-        if (D_global_asm_807FD6E1 != 0) {
-            D_global_asm_807FD6E1 -= 1;
-        }
-    }
-}
+// C: imported/global_asm/func_global_asm_806E3E40.c (tools/import_fn.py)
 #endif
 
 extern u8 D_global_asm_807FD6E0;
