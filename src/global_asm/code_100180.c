@@ -34,62 +34,10 @@ void func_global_asm_806FB488(void) {
 // C: imported/global_asm/func_global_asm_806FB490.c (tools/import_fn.py)
 #endif
 
-#if 1 // NMDRAFT func_global_asm_806FB714
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806FB714)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/func_global_asm_806FB714.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s32 D_global_asm_807549FC;
-extern u8 D_global_asm_80754A35;
-
-void func_global_asm_806FB714(s32 arg0, s32 arg1, u8 *arg2) {
-    u8 sp63;
-    u8 sp61;
-    Struct80754A18_inner *temp_v1_68;
-    s32 temp_s3_42;
-    s32 var_a0_43;
-    s32 var_s0_37;
-    s32 var_s2_16;
-    u8 *var_a2_19;
-    u8 temp_t1_94;
-    u8 temp_t6_15;
-    void *temp_v1_50;
-
-    sp61 = 0;
-    temp_t6_15 = *arg2;
-    var_s2_16 = arg0;
-    var_a2_19 = arg2 + 1;
-    sp63 = temp_t6_15;
-    if (temp_t6_15 & 0xFF) {
-        do {
-            if (sp63 != 0x20) {
-                var_s0_37 = 1;
-                arg2 = var_a2_19;
-                temp_s3_42 = func_global_asm_806FB914(0, &sp63) & 0xFF;
-                var_a0_43 = D_global_asm_80754A35 + 1;
-                if (var_a0_43 >= 2) {
-                    do {
-                        temp_v1_50 = D_global_asm_807549FC + var_s0_37;
-                        if (((s32) sp63 >= (s32) M2C_FIELD(temp_v1_50, u8 *, -1)) && ((s32) sp63 < (s32) M2C_FIELD(temp_v1_50, u8 *, 0))) {
-                            func_global_asm_806FBB9C((s16) (var_s0_37 - 1));
-                            temp_v1_68 = &(*D_global_asm_80754A18)->character[sp63];
-                            var_s2_16 = func_global_asm_806FB490(temp_v1_68->width, var_s2_16, M2C_FIELD(&D_global_asm_807FD7F0[var_s0_37], s32 *, -4), temp_v1_68->x_start, temp_s3_42, (s8 *) &sp61, arg1 & 0xFF);
-                            var_a0_43 = D_global_asm_80754A35 + 1;
-                        }
-                        var_s0_37 += 1;
-                    } while (var_s0_37 < var_a0_43);
-                }
-                var_a2_19 = arg2;
-            } else {
-                var_s2_16 += 3;
-                sp61 += 6;
-            }
-            temp_t1_94 = *var_a2_19;
-            var_a2_19 += 1;
-            sp63 = temp_t1_94;
-        } while (temp_t1_94 & 0xFF);
-    }
-}
+// C: imported/global_asm/func_global_asm_806FB714.c (tools/import_fn.py)
 #endif
 
 void func_global_asm_806FB8B0(s32 arg0) {
