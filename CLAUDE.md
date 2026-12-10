@@ -180,6 +180,13 @@ be spliced into a native build; use it as a reference instead.
 
 ## Port notes (phases 3–4)
 
+- **Memory model: host pointers, no fixed mapping** (like OoT `../oot`, commit
+  `305e51be5`, and DKR). Under `LINUX`, `OS_K0_TO_PHYSICAL`/`OS_PHYSICAL_TO_K0`
+  etc. are identity: the N64 masks (`& 0x1FFFFFFF`) corrupt host pointers. The
+  ~22 hard-coded RAM addresses in C (`0x80100000` framebuffers, `0x80280000`
+  scratch, heap/overlay bounds; `grep -rE "0x80[0-7][0-9A-F]{5}" src`) become
+  real arrays/symbols, which Dreamcast needs anyway. Don't mmap 8 MB at 0x80000000.
+
 - **Graphics:** F3DEX2 (standard), so a stock display-list interpreter fits better
   than DKR's custom F3DDKR one.
 - **Overlays:** global_asm at 0x805FB300; menu, race, boss and the others share one

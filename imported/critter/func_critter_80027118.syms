@@ -5,7 +5,7 @@ critterInitGroupType2 func_critter_8002427C
 critterInitGroupType3 func_critter_80024154
 critterInitGroupType4 func_critter_8002409C
 critterPlaceInZone func_critter_80025F8C
-critterScaleFactor critter_TEXT_END+0x78C weak
+critterScaleFactor D_critter_80029F7C weak
 critterSetRandomOffset func_critter_80025F3C
 heapAlloc malloc
 heapClearBlock func_global_asm_80611690
