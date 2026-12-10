@@ -1,0 +1,16 @@
+# host src/bonus/code_2690.c
+# their bonusBigBugBashFlyUpdate src/bonus/2690_minigames.c
+actorDespawn deleteActor
+actorScriptStart playActorAnimation
+actorUpdateModelMatrix renderActor
+gCurrentActor gCurrentActorPointer
+mathAngleBetweenPoints2D func_global_asm_80665DE0
+mathAngleSignedDistance func_global_asm_806CC10C
+mathCosF func_global_asm_80612790
+mathSinF func_global_asm_80612794
+randomFloat func_global_asm_806119FC
+randomLcgNext func_global_asm_806119A0
+sfxPlayActorSound func_global_asm_80604CBC
+sfxPlayFromActorDirect func_global_asm_8060866C
+sfxStopSlotSound func_global_asm_80605314
+bonusBigBugBashFlyUpdate func_bonus_8002B920
