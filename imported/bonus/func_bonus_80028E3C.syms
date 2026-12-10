@@ -11,7 +11,7 @@ gCurrentActor gCurrentActorPointer
 mathCosF func_global_asm_80612790
 mathSinF func_global_asm_80612794
 randomNonNegative rand
-sTurtleWarnSfx D_bonus_8002D863+0x5D weak
+sTurtleWarnSfx D_bonus_8002D8C0 weak
 scriptSetActorRampTarget func_global_asm_80614D00
 sfxPlayAtPositionPooled playSoundAtPosition
 sfxPlayFromActorWithAltitudeCheck playSoundAtActorPosition

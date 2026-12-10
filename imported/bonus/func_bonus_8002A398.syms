@@ -23,7 +23,7 @@ hudSpawnCountdownTimer func_global_asm_806A2A10
 playerStateQueueCallback setAction
 renderCallbacksRegister addActorToTextOverlayRenderArray
 resQueueAttachActor loadText
-sPathPanicSnapDelay D_bonus_8002D8CA+0x36 weak
+sPathPanicSnapDelay D_bonus_8002D900 weak
 sfxAllocateChannel playSong
 sfxPlayOnFreeSlot playSound
 textTableGetString getTextString

@@ -1,60 +1,60 @@
 #include "common.h"
 
 // .data
-static s16 D_boss_80035B00[] = {
+s16 D_boss_80035B00[] = {
     0x0000,
     0x026C,
     0x0000,
     0xFD94,
 };
 
-static s16 D_boss_80035B08[] = {
+s16 D_boss_80035B08[] = {
     0x026C,
     0x0000,
     0xFD94,
     0x0000,
 };
 
-static s16 D_boss_80035B10[] = {
+s16 D_boss_80035B10[] = {
     0x0800,
     0x0C00,
     0x0000,
     0x0400,
 };
 
-static s16 D_boss_80035B18[] = {
+s16 D_boss_80035B18[] = {
     0x0000,
     0xFFB5,
     0x0000,
     0x004B,
 };
 
-static s16 D_boss_80035B20[] = {
+s16 D_boss_80035B20[] = {
     0xFFB5,
     0x0000,
     0x004B,
     0x0000,
 };
 
-static s8 D_boss_80035B28 = -1;
+s8 D_boss_80035B28 = -1;
 
-static s16 D_boss_80035B2C = 0x0000;
+s16 D_boss_80035B2C = 0x0000;
 
-static u8 D_boss_80035B30[] = {7, 3, 1, 0}; // TODO: last 0 is padding?
+u8 D_boss_80035B30[] = {7, 3, 1, 0}; // TODO: last 0 is padding?
 
-static u8 D_boss_80035B34 = 0;
-static u8 D_boss_80035B38 = 0xFF; // TODO: Just a u8 with padding?
+u8 D_boss_80035B34 = 0;
+u8 D_boss_80035B38 = 0xFF; // TODO: Just a u8 with padding?
 
-static f32 D_boss_80035B3C = 0.0f;
+f32 D_boss_80035B3C = 0.0f;
 
-static s8 D_boss_80035B40 = 0;
-static s8 D_boss_80035B44[] = {2, 3, 4, 0}; // TODO: last 0 is padding?
+s8 D_boss_80035B40 = 0;
+s8 D_boss_80035B44[] = {2, 3, 4, 0}; // TODO: last 0 is padding?
 
 static s8 D_boss_80035B48[] = {1, 0, 0, 0}; // TODO: Just a u8 with padding?
 
-static s16 D_boss_80035B4C[] = {2, 3, 4, 5, 6, 0}; // TODO: last 0 is padding?
+s16 D_boss_80035B4C[] = {2, 3, 4, 5, 6, 0}; // TODO: last 0 is padding?
 
-static u8 D_boss_80035B58[] = {
+u8 D_boss_80035B58[] = {
     0x02,
     0x01,
     0x03,
@@ -65,7 +65,7 @@ static u8 D_boss_80035B58[] = {
     0x00, // TODO: Padding?
 };
 
-static s16 D_boss_80035B60[4] = {
+s16 D_boss_80035B60[4] = {
     0x00DC,
     0x00DD,
     0x00DE,

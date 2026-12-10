@@ -13,21 +13,21 @@ camResumePath func_global_asm_8061CB08
 camStartPath playCutscene
 collisionCheckActorFloor func_global_asm_8066635C
 gActorGlobalState D_global_asm_807FBB70
-gBossFollowerPitch D_boss_80035ACF+0x5D weak
+gBossFollowerPitch D_boss_80035B2C weak
 gBossFollowerPlayerDistSq D_boss_80036DC4
-gBossFollowerRaisedMask D_boss_80035ACF+0x59 weak
-gBossFollowerSpawnIds D_boss_80035ACF+0x91 weak
-gBossKongActorTypes D_boss_80035ACF+0x7D weak
-gBossKongOrder D_boss_80035ACF+0x75 weak
-gBossKongSegmentFlags D_boss_80035ACF+0x89 weak
+gBossFollowerRaisedMask D_boss_80035B28 weak
+gBossFollowerSpawnIds D_boss_80035B60 weak
+gBossKongActorTypes D_boss_80035B4C weak
+gBossKongOrder D_boss_80035B44 weak
+gBossKongSegmentFlags D_boss_80035B58 weak
 gBossKongsFreed D_80036DC0
-gBossRaisedMaskStep D_boss_80035ACF+0x65 weak
-gBossRaisedMaskSteps D_boss_80035ACF+0x61 weak
-gBossSavedPlayerCollisionMode D_boss_80035ACF+0x69 weak
-gBossSideOffsetX D_boss_80035ACF+0x31 weak
-gBossSideOffsetZ D_boss_80035ACF+0x39 weak
-gBossSpawnerPrevBounceDir D_boss_80035ACF+0x71 weak
-gBossSpawnerSpinFrame D_boss_80035ACF+0x6D weak
+gBossRaisedMaskStep D_boss_80035B34 weak
+gBossRaisedMaskSteps D_boss_80035B30 weak
+gBossSavedPlayerCollisionMode D_boss_80035B38 weak
+gBossSideOffsetX D_boss_80035B00 weak
+gBossSideOffsetZ D_boss_80035B08 weak
+gBossSpawnerPrevBounceDir D_boss_80035B40 weak
+gBossSpawnerSpinFrame D_boss_80035B3C weak
 gCurrentActor gCurrentActorPointer
 gPrimaryPlayerActor gPlayerPointer
 gSpawnedActor gLastSpawnedActor

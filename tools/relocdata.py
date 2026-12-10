@@ -29,6 +29,14 @@ LIST = 'tools/relocdata_ptrs.txt'
 LINE = re.compile(r'^\s*/\* [0-9A-F]+ ([0-9A-F]{8}) [0-9A-F]* ?\*/ \.(byte|short|word)\s+(0x[0-9A-Fa-f]+|\d+|ptr_[0-9A-F]{8})\s*$')
 SIZE = {'byte': 1, 'short': 2, 'word': 4}
 
+# Pointers from global_asm data into an overlay. Overlays share one VRAM, so an
+# address alone doesn't say which function is meant and --scan can't find these.
+# Player control states 0x85/0x86 (D_global_asm_80750B50) run menu code.
+OVERLAY_PTRS = {
+    ('data_155850.data.s', 0x80750F78): 'func_menu_80031B08',
+    ('data_155850.data.s', 0x80750F80): 'func_menu_80031A5C',
+}
+
 
 def parse(path):
     """-> list of lines, and {vram: (line index, size, value)} for data lines."""
@@ -84,11 +92,23 @@ def apply():
             sites.setdefault(name, []).append(int(vram, 16))
     pinned = set()
     for path in sorted(glob.glob(FILES)):
-        vrams = sites.get(os.path.basename(path))
-        if not vrams:
+        base = os.path.basename(path)
+        vrams = sites.get(base, [])
+        named = {v: n for (f, v), n in OVERLAY_PTRS.items() if f == base}
+        if not vrams and not named:
             continue
         lines, items = parse(path)
         changed = False
+        for vram, name in named.items():
+            if any(l is not None and f' {vram:08X} ' in l and l.endswith(f'.word {name}') for l in lines):
+                continue  # already applied
+            w = word_at(items, vram)
+            if w is None:
+                sys.exit(f'relocdata: {path} {vram:08X} is not a 4-byte data spot')
+            lines[w[1][0]] = re.match(r'^\s*/\*.*?\*/', lines[w[1][0]]).group(0) + f' .word {name}'
+            for j in w[1][1:]:
+                lines[j] = None
+            changed = True
         for vram in vrams:
             w = word_at(items, vram)
             if w is None:
@@ -171,6 +191,8 @@ def defuse_tamper_checks():
             if not any(f'ori        $at, $at, (0x{k:08X} & 0xFFFF)' in line for k in TAMPER_SUMS):
                 continue
             j = i + 1
+            if 'beq_tamper' in lines[j]:
+                continue  # already defused
             m = re.search(r'\bbeq(\s+)(\$\w+, \$at, )', lines[j])
             assert m, f'{path}: no beq after checksum constant'
             lines[j] = lines[j].replace(m.group(0), f'beq_tamper {m.group(2)}', 1)

@@ -1,6 +1,6 @@
 #include "common.h"
 
-static const s32 D_boss_800362F0[] = {
+const s32 D_boss_800362F0[] = {
     0x09000102,
     0x03040506,
     0x07080000,

@@ -4,15 +4,15 @@ actorDespawn deleteActor
 actorUpdateModelMatrix renderActor
 controllerAnimSetStateIfChanged func_global_asm_80613C48
 controllerApplyMotionWindow func_global_asm_80614644
-gBossFollowerPitch D_boss_80035ACF+0x5D weak
+gBossFollowerPitch D_boss_80035B2C weak
 gBossFollowerPlayerDistSq D_boss_80036DC4
-gBossFollowerRaisedMask D_boss_80035ACF+0x59 weak
-gBossSideAimOffsetX D_boss_80035ACF+0x49 weak
-gBossSideAimOffsetZ D_boss_80035ACF+0x51 weak
-gBossSideOffsetX D_boss_80035ACF+0x31 weak
-gBossSideOffsetZ D_boss_80035ACF+0x39 weak
-gBossSideYaw D_boss_80035ACF+0x41 weak
-gBossSpawnerSpinFrame D_boss_80035ACF+0x6D weak
+gBossFollowerRaisedMask D_boss_80035B28 weak
+gBossSideAimOffsetX D_boss_80035B18 weak
+gBossSideAimOffsetZ D_boss_80035B20 weak
+gBossSideOffsetX D_boss_80035B00 weak
+gBossSideOffsetZ D_boss_80035B08 weak
+gBossSideYaw D_boss_80035B10 weak
+gBossSpawnerSpinFrame D_boss_80035B3C weak
 gCurrentActor gCurrentActorPointer
 gPrimaryPlayerActor gPlayerPointer
 projectileAimAndSpawn func_global_asm_80690A28

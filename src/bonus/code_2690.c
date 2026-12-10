@@ -1,7 +1,7 @@
 #include "common.h"
 
 // .data
-static s16 D_bonus_8002D8C0[] = {
+s16 D_bonus_8002D8C0[] = {
     0x01B3,
     0x01B4,
     0x01B5,
@@ -48,7 +48,7 @@ static s16 D_bonus_8002D8F8 = 0;
 
 static s16 D_bonus_8002D8FC = 0;
 
-static s16 D_bonus_8002D900[] = {0, 0};
+s16 D_bonus_8002D900[] = {0, 0};
 
 static s8 D_bonus_8002D904 = 0;
 
