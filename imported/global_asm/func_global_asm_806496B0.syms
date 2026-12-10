@@ -1,0 +1,21 @@
+# host src/global_asm/propScripts.c
+# their csCmdCameraVectorTargetUpdate src/global/478F0_cutscene_cmds.c
+effectCreateAtPosition drawSpriteAtPosition
+effectLerpPathUpdate func_global_asm_8071F8E4
+effectSetCallback func_global_asm_8071498C
+effectSetDepth func_global_asm_807149B8
+effectSetDuration func_global_asm_807149FC
+gCsPosX D_global_asm_807F621C
+gCsPosY D_global_asm_807F6220
+gCsPosZ D_global_asm_807F6224
+gCsRotY D_global_asm_807F622C
+gEffectSpriteGlintYellow D_global_asm_80720A7C
+gPlayerSlots character_change_array
+gPuffSprites D_global_asm_8074E880
+heapAlloc malloc
+mathCosF func_global_asm_80612790
+mathSinF func_global_asm_80612794
+randomFloat func_global_asm_806119FC
+randomNonNegative rand
+sfxPlayOnFreeSlot playSound
+csCmdCameraVectorTargetUpdate func_global_asm_806496B0
