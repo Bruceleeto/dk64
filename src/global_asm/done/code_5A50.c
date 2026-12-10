@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef TARGET_PC
+#include "port/port.h"
+#endif
 
 typedef struct {
     u8 unk0[0xF8];
@@ -93,6 +96,9 @@ void func_global_asm_80600D50(void) {
     func_global_asm_8060B140(gOverlayTable[15].rom_code_start, temp_v0, &spC0, 0xD, 0, 2, 0);
     temp_v0_2 = alHeapDBAlloc(NULL, 0, &D_global_asm_8076D1E8, 1, spC0);
     func_global_asm_8060B140(gOverlayTable[15].rom_code_start, temp_v0_2, &spC0, 0xD, 0, 2, 0);
+#ifdef TARGET_PC
+    portSwapBankFile(temp_v0_2);
+#endif
     alBnkfNew(temp_v0_2, gOverlayTable[14].rom_code_start);
     D_global_asm_8076D1FC = temp_v0_2->bankArray[0];
     spC0 = gOverlayTable[16].rom_data_end - gOverlayTable[16].rom_code_start;
@@ -100,6 +106,9 @@ void func_global_asm_80600D50(void) {
     free(temp_v0);
     temp_v0_3 = alHeapDBAlloc(NULL, 0, &D_global_asm_8076D1E8, 1, spC0);
     func_global_asm_8060B140(gOverlayTable[16].rom_code_start, temp_v0_3, &spC0, 0xD, 0, 2, 0);
+#ifdef TARGET_PC
+    portSwapBankFile(temp_v0_3);
+#endif
     alBnkfNew(temp_v0_3, gOverlayTable[17].rom_code_start);
     D_global_asm_8076D1F8 = temp_v0_3->bankArray[0];
     sp78.unk0 = 0x2C;
@@ -138,9 +147,15 @@ void func_global_asm_806010A0(void) {
 
     sp34 = 0x80;
     func_global_asm_8060B140(gOverlayTable[11].rom_code_start, (u8*)&D_global_asm_8076D200, &sp34, 0, 0, 0, 0);
+#ifdef TARGET_PC
+    portSwap32(&D_global_asm_8076D200, 1);
+#endif
     sp30 = 0x2C0;
     sp2C = D_global_asm_8076D200;
     func_global_asm_8060B140(gOverlayTable[11].rom_code_start + sp2C, (u8*)&D_global_asm_8076D200, &sp30, 0, 0, 0, 0);
+#ifdef TARGET_PC
+    portSwap32(&D_global_asm_8076D200, 0x2C0 / 4); // sequence ROM offsets
+#endif
 }
 
 void func_global_asm_80601120(u8 arg0) {
