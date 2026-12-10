@@ -1695,69 +1695,10 @@ void func_global_asm_8064911C(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
 }
 
 // close
-#if 1 // NMDRAFT func_global_asm_806491F4
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806491F4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/func_global_asm_806491F4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern M2C_UNK D_global_asm_807505AE;
-
-void func_global_asm_806491F4(s32 arg0, s16 arg1, s16 arg2, M2C_UNK arg3) {
-    s32 sp28;
-    s32 sp20;
-    s8 *sp1C;                                       /* compiler-managed */
-    s32 temp_a2_110;
-    s32 temp_v0_13;
-    s32 temp_v0_92;
-    s32 var_a2_17;
-    s32 var_v0_106;
-    s8 *temp_v0_51;
-    s8 temp_t1_95;
-    s8 var_v1_86;
-    u8 temp_t0_22;
-
-    if (arg2 == 0) {
-        temp_v0_13 = getLevelIndex(D_global_asm_8076A0AB, 0U);
-        var_a2_17 = temp_v0_13;
-        if (temp_v0_13 >= 8) {
-            var_a2_17 = 0;
-        }
-        temp_t0_22 = D_global_asm_807446F0[var_a2_17];
-        sp28 = (s32) temp_t0_22;
-        if (isFlagSet((s16) D_global_asm_80744710[var_a2_17], 0U) != 0) {
-            func_global_asm_80635018((s32) arg1, 1, 0xB, 0);
-            func_global_asm_80635018((s32) arg1, 2, 0xB, 0);
-            return;
-        }
-        sp28 = (s32) temp_t0_22;
-        if (func_global_asm_805FF0C8() != 0) {
-            temp_v0_51 = &D_global_asm_80748170[temp_t0_22];
-            sp1C = temp_v0_51;
-            func_global_asm_80635018((s32) arg1, 1, (s32) *temp_v0_51, 0);
-            func_global_asm_80635018((s32) arg1, 2, (s32) *temp_v0_51, 0);
-            return;
-        }
-        func_global_asm_80635018((s32) arg1, 1, 0xA, 0);
-        func_global_asm_80635018((s32) arg1, 2, 0xA, 0);
-        return;
-    }
-    var_v1_86 = D_global_asm_80748178 + 1;
-    if (var_v1_86 >= 0x15) {
-        var_v1_86 = 0;
-    }
-    temp_v0_92 = var_v1_86 >> 2;
-    temp_t1_95 = D_global_asm_80748170[temp_v0_92];
-    D_global_asm_80748178 = var_v1_86;
-    if ((temp_v0_92 > 0) && (sp20 = (s32) temp_t1_95, (isFlagSet(*(&D_global_asm_807505AE + (temp_v0_92 * 2)), 0U) == 0))) {
-        var_v0_106 = 5;
-    } else {
-        var_v0_106 = 0;
-    }
-    temp_a2_110 = temp_t1_95 + var_v0_106;
-    sp1C = temp_a2_110;
-    func_global_asm_80635018((s32) arg1, 1, temp_a2_110, 0);
-    func_global_asm_80635018((s32) arg1, 2, temp_a2_110, 0);
-}
+// C: imported/global_asm/func_global_asm_806491F4.c (tools/import_fn.py)
 #endif
 
 extern s8 D_global_asm_80748170[];
