@@ -1,0 +1,10 @@
+# host src/global_asm/code_CEAE0.c
+# their playerApproachVelocity src/global/CEAE0_player_update.c
+gActivePlayerState extra_player_info_pointer
+gCurrentActor gCurrentActorPointer
+mathApproachF32 func_global_asm_806CD898
+mathAtan2 func_global_asm_80611BB4
+mathCosF func_global_asm_80612790
+mathSinF func_global_asm_80612794
+sqrtf sqrtf
+playerApproachVelocity func_global_asm_806CD424
