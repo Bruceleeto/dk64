@@ -75,55 +75,10 @@ s32 func_race_8002578C(s32 arg0, s32 arg1) {
     return arg1 - 1;
 }
 
-#if 1 // NMDRAFT func_race_800257A4
+#if !defined(NONMATCHING) || defined(NMOFF_func_race_800257A4)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_1770/func_race_800257A4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-M2C_UNK func_global_asm_8068EB3C(f32, f32, s32, Struct807F5FD4_unk0 *, Struct807F5FD4_unk0 *, Struct807F5FD4_unk0 *, Struct807F5FD4_unk0 *, f32 *, M2C_UNK *, M2C_UNK *); /* extern */
-
-void func_race_800257A4(void *arg0, f32 *arg1, void *arg2, s32 arg3, s32 arg4) {
-    M2C_UNK sp58;
-    M2C_UNK sp54;
-    M2C_UNK sp50;
-    f32 sp4C;
-    s8 sp47;
-    Struct807F5FD4_unk0 *temp_t0_43;
-    Struct807F5FD4_unk0 *temp_v0_24;
-    f32 *var_v0_102;
-    f32 *var_v1_106;
-    f32 temp_f14_111;
-    f32 var_f16_108;
-    f32 var_f18_103;
-    u8 temp_v1_17;
-
-    temp_v1_17 = M2C_FIELD(arg0, u8 *, 1);
-    temp_v0_24 = D_global_asm_807F5FD4->unk0[temp_v1_17];
-    sp47 = M2C_FIELD(arg0, u8 *, 0) - temp_v1_17;
-    temp_t0_43 = &temp_v0_24[arg3];
-    func_global_asm_8068EB3C(M2C_FIELD(arg2, f32 *, 0), M2C_FIELD(arg2, f32 *, 4), M2C_FIELD(arg2, s32 *, 8), &temp_v0_24[M2C_FIELD(arg0, u16 *, 2)], temp_t0_43, temp_t0_43, &temp_v0_24[arg4], &sp4C, &sp50, &sp54);
-    M2C_FIELD(arg0, f32 *, 8) = (f32) ((f64) M2C_FIELD(arg0, f32 *, 8) + (0.01 * (f64) gCurrentActorPointer->unkB8));
-    if (M2C_FIELD(arg0, f32 *, 8) >= 1.0f) {
-        M2C_FIELD(arg0, f32 *, 8) = 1.0f;
-        M2C_FIELD(arg0, u8 *, 0) = (u8) M2C_FIELD(arg0, u8 *, 1);
-    }
-    M2C_FIELD(arg0, f32 *, 0xC) = (f32) (func_global_asm_80612794((s16) (s32) (M2C_FIELD(arg0, f32 *, 8) * 2048.0f)) * (f32) (sp47 * 0x12C));
-    var_v0_102 = arg1;
-    var_f18_103 = *var_v0_102;
-    var_v1_106 = &sp4C + 4;
-    var_f16_108 = (sp4C - var_f18_103) * M2C_FIELD(arg0, f32 *, 8);
-    if (var_v1_106 != &sp58) {
-        do {
-            temp_f14_111 = var_f16_108 + var_f18_103;
-            var_f18_103 = M2C_FIELD(var_v0_102, f32 *, 4);
-            var_v1_106 += 4;
-            var_v0_102 += 4;
-            M2C_FIELD(var_v0_102, f32 *, -4) = temp_f14_111;
-            var_f16_108 = (M2C_FIELD(var_v1_106, f32 *, -4) - var_f18_103) * M2C_FIELD(arg0, f32 *, 8);
-        } while (var_v1_106 != &sp58);
-    }
-    M2C_FIELD((var_v0_102 + 4), f32 *, -4) = (f32) (var_f16_108 + var_f18_103);
-}
+// C: imported/race/func_race_800257A4.c (tools/import_fn.py)
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_func_race_8002597C)
