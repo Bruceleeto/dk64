@@ -8,13 +8,30 @@ running tools/boottest.py. Pass = reaches current_map 0x4C (the menu map) by
 20 s with object_timer still ticking.
 
   python3 tools/nmbisect.py [name ...]   # default: every NMOFF_ function in src
+  python3 tools/nmbisect.py --play [name ...]  # pass = no crashed (STOPPED) thread after
+                                         # 60 s of scripted play (tools/playtest.js)
   python3 tools/nmbisect.py --demote     # repeat; each culprit that is an m2c draft is
                                          # switched back to NMDRAFT (asm) until it boots
 """
 import re, subprocess, sys
 
+PLAY = '--play' in sys.argv
+if PLAY:
+    sys.argv.remove('--play')
+ARES_TEST = '/home/bruce/Downloads/ares-64/build_headless/test-runner/ares-test'
+
+
+def plays():
+    """60 s of mashed input into a new game; False if any thread faulted."""
+    nm = subprocess.run(['mips-linux-gnu-nm', 'build/us/donkeykong64.us.elf'], capture_output=True, text=True).stdout
+    aq = '0x' + next(l.split()[0] for l in nm.splitlines() if l.endswith(' __osActiveQueue'))
+    r = subprocess.run([ARES_TEST, 'tools/playtest.js', 'build/us/donkeykong64.us.z64', '61', aq, '--timeout', '900'],
+                       capture_output=True, text=True)
+    states = re.findall(r'^THREAD \S+ id \d+ state (\d+)', r.stdout, re.M)
+    return bool(states) and '1' not in states
+
 def nm_functions():
-    out = subprocess.run("grep -rhoE 'NMOFF_\\w+' src", shell=True, capture_output=True, text=True).stdout
+    out = subprocess.run("grep -rhoE 'NMOFF_\\w+' src imported", shell=True, capture_output=True, text=True).stdout
     return sorted(set(n[len('NMOFF_'):] for n in out.split()))
 
 def boots(enabled, everything):
@@ -24,6 +41,10 @@ def boots(enabled, everything):
     r = subprocess.run(['make', '-j16', 'NON_MATCHING=1', 'NM_OFF=' + ' '.join(off)], capture_output=True, text=True)
     if r.returncode:
         print(r.stdout[-2000:] + r.stderr[-2000:]); raise SystemExit('build failed')
+    if PLAY:
+        ok = plays()
+        print(('PLAYS ' if ok else 'CRASH ') + ' '.join(enabled), flush=True)
+        return ok
     r = subprocess.run([sys.executable, 'tools/boottest.py', '--seconds', '20', '--step', '5'], capture_output=True, text=True)
     ts = re.findall(r'object_timer=0x([0-9a-f]+)', r.stdout)
     ms = re.findall(r'current_map=0x([0-9a-f]+)', r.stdout)

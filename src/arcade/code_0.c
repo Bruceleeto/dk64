@@ -26811,16 +26811,13 @@ s32 func_arcade_8002A264(s32 arg0, s32 arg1) {
 
 s32 func_arcade_8002A390(s32 arg0, s32 arg1) {
     if (arcade_background_visual == 1) {
-        func_arcade_80029ACC(arg0, arg1);
-        return;
+        return func_arcade_80029ACC(arg0, arg1);
     }
     if (arcade_background_visual == 2) {
-        func_arcade_80029CD0(arg0, arg1);
-        return;
+        return func_arcade_80029CD0(arg0, arg1);
     }
     if (arcade_background_visual == 3) {
-        func_arcade_80029EFC(arg0, arg1);
-        return;
+        return func_arcade_80029EFC(arg0, arg1);
     }
     return func_arcade_8002A264(arg0, arg1);
 }

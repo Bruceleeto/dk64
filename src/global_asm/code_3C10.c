@@ -902,6 +902,11 @@ void func_global_asm_80600674(void) {
     }
     osdata = &D_global_asm_80767A40;
     D_global_asm_80744478 = osdata->frame_count - D_global_asm_8076AF10;
+    // A frame that finishes within one VI gives 0, and callers divide by this
+    // (806CC970). IDO code never got there that fast; gcc's does.
+    if (D_global_asm_80744478 == 0) {
+        D_global_asm_80744478 = 1;
+    }
     D_global_asm_8076AF10 = osdata->frame_count;
 }
 #endif

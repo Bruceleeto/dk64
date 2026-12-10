@@ -53,7 +53,7 @@ typedef struct MoveNameStruct {
 #define OFFER_GUN(lvl, price) { PURCHASE_TYPE_GUN, lvl, price }
 #define OFFER_AMMOBELT(lvl, price) { PURCHASE_TYPE_AMMOBELT, lvl, price }
 
-static PurchaseStruct D_menu_80033260[5][7] = {
+PurchaseStruct D_menu_80033260[5][7] = {
     {
         OFFER_SPECIAL_MOVE(1, 3),
         OFFER_SPECIAL_MOVE(2, 5),
@@ -100,7 +100,7 @@ static PurchaseStruct D_menu_80033260[5][7] = {
         OFFER_SLAM(3, 7),
     },
 };
-static PurchaseStruct D_menu_80033334[5][7] = {
+PurchaseStruct D_menu_80033334[5][7] = {
     {
         OFFER_NOTHING(),
         OFFER_INSTRUMENT(1, 3),
@@ -147,7 +147,7 @@ static PurchaseStruct D_menu_80033334[5][7] = {
         OFFER_INSTRUMENT(4, 9),
     },
 };
-static PurchaseStruct D_menu_80033408[5][7] = {
+PurchaseStruct D_menu_80033408[5][7] = {
     {
         OFFER_GUN(1, 3),
         OFFER_NOTHING(),
@@ -195,7 +195,7 @@ static PurchaseStruct D_menu_80033408[5][7] = {
     },
 };
 static u8 D_menu_800334DC[8] = {2, 2, 2, 3, 3, 3};
-static u16 D_menu_800334E4[4] = {0, 0x12, 0x13, 0x14};
+u16 D_menu_800334E4[4] = {0, 0x12, 0x13, 0x14};
 static u16 D_menu_800334EC[10] = {
     0,  3,  4,  5,
     6,  7,  8,  9,
@@ -216,10 +216,10 @@ static u16 D_menu_80033528[10] = {
     9,  10, 13, 14,
     0,  0
 };
-static s32 D_menu_8003353C[2] = {
+s32 D_menu_8003353C[2] = {
     1, 6
 };
-static MoveNameStruct D_menu_80033544[5][4] = {
+MoveNameStruct D_menu_80033544[5][4] = {
     {
         { 0,  0  },
         { 6,  7  },
@@ -251,28 +251,28 @@ static MoveNameStruct D_menu_80033544[5][4] = {
         { 34, 35 },
     },
 };
-static MoveNameStruct D_menu_800335E4[4] = {
+MoveNameStruct D_menu_800335E4[4] = {
     { 0, 0 },
     { 0, 1 },
     { 2, 3 },
     { 4, 5 },
 };
-static s32 D_menu_80033604[5] = {
+s32 D_menu_80033604[5] = {
     36, 37, 38, 39, 40
 };
-static s32 D_menu_80033618[4] = {
+s32 D_menu_80033618[4] = {
     0, 0, 46, 47
 };
-static s32 D_menu_80033628[3] = {
+s32 D_menu_80033628[3] = {
     0, 48, 49
 };
-static s32 D_menu_80033634[5] = {
+s32 D_menu_80033634[5] = {
     41, 42, 43, 44, 45
 };
-static s32 D_menu_80033648[5] = {
+s32 D_menu_80033648[5] = {
     0, 0, 51, 0, 52
 };
-static s32 D_menu_8003365C = -1;
+s32 D_menu_8003365C = -1;
 static s32 D_menu_80033660 = -1;
 
 const u16 D_menu_80033A50[6][4] = {
@@ -312,7 +312,11 @@ Gfx *func_menu_80025B64(Gfx *dl, Actor *arg1) {
     s32 pad2;
     s32 pad[8];
     A178_menu_80025B64 *a178;
+#if defined(NONMATCHING) || defined(__GNUC__)
+    char sp4C[0xC0]; // sprintf target; the original size overflowed into IDO's spare frame space
+#else
     char sp4C[4]; // TODO: Proper size
+#endif
 
     a178 = arg1->unk178;
     if (a178->unkD == 1) {

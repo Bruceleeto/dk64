@@ -40,7 +40,7 @@ typedef struct MysteryMenuMovesStruct {
 } MysteryMenuMovesStruct;
 
 static s16 D_menu_80033670 = 0;
-static s16 D_menu_80033674 = 250;
+s16 D_menu_80033674 = 250;
 static f32 D_menu_80033678[] = {
     0.0f,
     -0.02f,
@@ -51,7 +51,7 @@ static f32 D_menu_80033678[] = {
     -0.06f,
     -0.06f,
 };
-static s8 barrel_visibility_timer = 0;
+s8 barrel_visibility_timer = 0;
 static f32 dk_screen_transition_height = 0.0f;
 static s16 D_menu_800336A0 = 0;
 static s16 D_menu_800336A4[64] = {
@@ -131,8 +131,8 @@ static s16 D_menu_80033724[] = {
     0x0352,
 };
 static s8 opening_cutscene_transition = 0;
-static s8 D_menu_80033738 = 0;
-static f32 D_menu_8003373C[20] = {
+s8 D_menu_80033738 = 0;
+f32 D_menu_8003373C[20] = {
     0,
     100,
     0,
@@ -154,7 +154,7 @@ static f32 D_menu_8003373C[20] = {
     0,
     0,
 };
-static f32 D_menu_8003378C[20] = {
+f32 D_menu_8003378C[20] = {
     -60,
     -10,
     0,
@@ -176,7 +176,7 @@ static f32 D_menu_8003378C[20] = {
     0,
     0,
 };
-static rgba D_menu_800337DC[5] = {
+rgba D_menu_800337DC[5] = {
     { 0xFF, 0x00, 0x00, 0xFF },
     { 0xFF, 0x00, 0x00, 0xFF },
     { 0x16, 0x99, 0xFF, 0xFF },
@@ -190,13 +190,13 @@ static Struct800337FC D_menu_800337FC = {
     0x0003FFFF,
     0x00C80000,
 };
-static s8 D_menu_80033804[5] = {
+s8 D_menu_80033804[5] = {
     TRUE, FALSE, FALSE, FALSE,
     FALSE
 };
-static s32 D_menu_8003380C = 0;
-static s32 D_menu_80033810 = 0;
-static u32 D_menu_80033814 = 0;
+s32 D_menu_8003380C = 0;
+s32 D_menu_80033810 = 0;
+u32 D_menu_80033814 = 0;
 static u8 D_menu_80033818 = 0; // Current input index
 static u16 D_menu_8003381C[7] = {
     U_JPAD, L_JPAD,
@@ -204,24 +204,24 @@ static u16 D_menu_8003381C[7] = {
     R_JPAD, D_JPAD, 
     Z_TRIG
 }; // Required input sequence
-static s32 D_menu_8003382C[2] = {
+s32 D_menu_8003382C[2] = {
     1, 0, 
 };
-static s32 D_menu_80033834[6] = {
+s32 D_menu_80033834[6] = {
     4, 2, 1, 0, 3, 5
 };
-static u8 D_menu_8003384C[4] = {
+u8 D_menu_8003384C[4] = {
     2, 1, 4, 0
 };
 static s8 D_menu_80033850[8] = {
     0, 1, 3, 1,
     1, 2, 0, 0,
 };
-static s32 D_menu_80033858 = 0;
-static s32 D_menu_8003385C[4] = {
+s32 D_menu_80033858 = 0;
+s32 D_menu_8003385C[4] = {
     0, 0, 0, 0
 };
-static s16 D_menu_8003386C[6] = {
+s16 D_menu_8003386C[6] = {
     0x0004,
     0x0001,
     0x0006,
@@ -229,20 +229,20 @@ static s16 D_menu_8003386C[6] = {
     0x000C,
     0x00DB,
 };
-static u8 D_menu_80033878 = 0;
+u8 D_menu_80033878 = 0;
 static u8 D_menu_8003387C[24] = { // TODO: How many elements here?
     0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0,
 };
-static Menu80033894 D_menu_80033894[4] = {
+Menu80033894 D_menu_80033894[4] = {
     { 160, 70  }, 
     { 210, 120 }, 
     { 160, 170 }, 
     { 110, 120 }, 
 };
-static s32 D_menu_800338B4[3][6] = {
+s32 D_menu_800338B4[3][6] = {
     { 0x06F, 0x133, 0x16C, 0x19E, 0x1DB, 0x1DC },
     { 0x42F, 0x430, 0x431, 0x432, 0x433, 0x434 },
     { 0x435, 0x436, 0x437, 0x438, 0x439, 0x43A },
@@ -292,19 +292,19 @@ static s16 D_menu_80033998[5] = {
     0, 0, 0, 0, 0
 };
 static s16 D_menu_800339A4 = -1;
-static s8 D_menu_800339A8 = 0;
+s8 D_menu_800339A8 = 0;
 static char *D_menu_800339AC[] = {
     // TODO: Replace these with the strings?
     D_menu_80033BE0,
     D_menu_80033BE4,
     D_menu_80033BE8,
 };
-static MysteryMenuWarpStruct D_menu_800339B8[] = {
+MysteryMenuWarpStruct D_menu_800339B8[] = {
     { MAP_RAMBI_ARENA,      KONG_RAMBI       },
     { MAP_ENGUARDE_ARENA,   KONG_ENGUARDE    },
 };
-static s8 D_menu_800339C0 = 0;
-static char D_menu_800339C4[] = "???";
+s8 D_menu_800339C0 = 0;
+char D_menu_800339C4[] = "???";
 
 // Rodata
 // const char D_menu_80033B30[] = "%s";
@@ -771,7 +771,11 @@ Gfx *func_menu_80028D3C(Actor *arg0, Gfx *dl) {
     f32 temp[4][4];
     void *aaD = arg0->additional_actor_data;
     s32 pad2;
+#if defined(NONMATCHING) || defined(__GNUC__)
+    char sp2C[0xC0]; // a label string; the original's 4-byte buffer overflowed into IDO's spare frame space
+#else
     char sp2C[4]; // TODO: How big?
+#endif
 
     global_properties_bitfield &= ~0x10;
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -1039,7 +1043,11 @@ Gfx *func_menu_80029BB4(Actor *arg0, Gfx *dl) {
     f32 temp2[4][4];
     f32 temp[4][4];
     void *aaD = arg0->additional_actor_data;
+#if defined(NONMATCHING) || defined(__GNUC__)
+    char sp34[0xC0]; // sprintf target; the original size overflowed into IDO's spare frame space
+#else
     char sp34[4];
+#endif
 
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
     fileIndex = func_menu_800317E8(aaD, 160.0f, 25.0f, &sp110, &sp10C, 3, 1, 0.45f);
@@ -2822,8 +2830,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
     switch (aaD->unk12) {
         case 0:
             if (arg1 == 1) {
-                func_menu_80027F34(actor, dl);
-                return;
+                return func_menu_80027F34(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_80027E60(actor, sp18);
@@ -2833,8 +2840,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 1:
             if (arg1 == 1) {
-                func_menu_800286C8(actor, dl);
-                return;
+                return func_menu_800286C8(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_80027FAC(actor, sp18);
@@ -2844,8 +2850,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 2:
             if (arg1 == 1) {
-                func_menu_80028D3C(actor, dl);
-                return;
+                return func_menu_80028D3C(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_80028C20(actor, sp18);
@@ -2855,8 +2860,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 3:
             if (arg1 == 1) {
-                func_menu_800291CC(actor, dl);
-                return;
+                return func_menu_800291CC(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_80029114(actor, sp18);
@@ -2866,8 +2870,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 4:
             if (arg1 == 1) {
-                func_menu_80029BB4(actor, dl);
-                return;
+                return func_menu_80029BB4(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_80029AAC(actor, sp18);
@@ -2877,8 +2880,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 5:
             if (arg1 == 1) {
-                func_menu_8002A088(actor, dl);
-                return;
+                return func_menu_8002A088(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_80029EF8(actor, sp18);
@@ -2888,8 +2890,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 6:
             if (arg1 == 1) {
-                func_menu_8002A638(actor, dl);
-                return;
+                return func_menu_8002A638(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_8002A468(actor, sp18);
@@ -2899,8 +2900,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 7:
             if (arg1 == 1) {
-                func_menu_8002B708(actor, dl);
-                return;
+                return func_menu_8002B708(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_8002ADC8(actor, sp18);
@@ -2910,8 +2910,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 11:
             if (arg1 == 1) {
-                func_menu_8002C634(actor, dl);
-                return;
+                return func_menu_8002C634(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_8002C584(actor, sp18);
@@ -2921,8 +2920,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 8:
             if (arg1 == 1) {
-                func_menu_8002D520(actor, dl);
-                return;
+                return func_menu_8002D520(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_8002CFA4(actor, sp18);
@@ -2932,8 +2930,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 9:
             if (arg1 == 1) {
-                func_menu_8002DBDC(actor, dl);
-                return;
+                return func_menu_8002DBDC(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_8002D8AC(actor, sp18);
@@ -2943,8 +2940,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 10:
             if (arg1 == 1) {
-                func_menu_8002E420(actor, dl);
-                return;
+                return func_menu_8002E420(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_8002DFA8(actor, sp18);
@@ -2954,8 +2950,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 12:
             if (arg1 == 1) {
-                func_menu_8002F284(actor, dl);
-                return;
+                return func_menu_8002F284(actor, dl);
             }
             if (arg1 == 2) {
                 func_menu_8002EF68(actor, sp18);

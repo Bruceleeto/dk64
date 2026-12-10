@@ -513,6 +513,56 @@ typedef struct {
     s8 sp79;
 } Struct8066DB40_stack4C;
 
+#if defined(NONMATCHING) || defined(__GNUC__)
+// The original passed &sp28 to collisionBuildPlane (8066DD34), which takes a whole
+// 0x58-byte CollisionBox: sp28..sp48 were its plane fields and sp4C.. its vertices,
+// adjacent only in IDO's stack layout. gcc placed them elsewhere, so the callee
+// wrote over the saved ra. Same layout as one struct:
+typedef struct {
+    s64 nx, ny, nz, d;  // 0x00
+    f32 len;            // 0x20
+    s32 v[9];           // 0x24: vertices * 8
+    s16 normalYaw;      // 0x48
+    u8 axis;            // 0x4A
+    u8 slopeClass;      // 0x4B
+    u8 normalFlipped;   // 0x4C
+    u8 pushable;        // 0x4D
+    s8 mtxIndex;        // 0x4E
+    u8 partId;          // 0x4F
+    u8 boundaryCondition; // 0x50
+    u8 damageSurface;   // 0x51
+    u8 pad52[6];
+} Struct8066DB40_box;
+
+s32 func_global_asm_8066DB40(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg1) {
+    Struct8066DB40_box box;
+    s32 i;
+    s16 lo, hi;
+
+    for (i = 0; i < 9; i++) {
+        box.v[i] = arg0->unk0[i] * 8;
+    }
+    box.normalYaw = arg0->unk12;
+    box.normalFlipped = arg0->unk14;
+    box.pushable = 0;
+    box.partId = 0;
+    box.damageSurface = (arg0->unk16 & 4) ? 1 : 0;
+    box.boundaryCondition = arg0->unk15;
+    box.slopeClass = 1;
+    func_global_asm_8066DD34(&box);
+    arg1->unk0 = box.nx;
+    arg1->unk8 = box.ny;
+    arg1->unk10 = box.nz;
+    arg1->unk18 = box.d;
+    arg1->unk20 = box.len;
+
+    lo = MIN(arg0->unk0[1], arg0->unk0[4]);
+    arg1->unk24 = MIN(lo, arg0->unk0[7]);
+    hi = MAX(arg0->unk0[1], arg0->unk0[4]);
+    arg1->unk26 = MAX(hi, arg0->unk0[7]);
+    return 1;
+}
+#else
 s32 func_global_asm_8066DB40(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg1) {
     s16 temp_a0;
     s16 temp_v1;
@@ -579,6 +629,7 @@ s32 func_global_asm_8066DB40(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg
     arg1->unk26 = MAX(arg1->unk26, arg0->unk0[7]);
     return 1;
 }
+#endif
 
 // 64 bit stuff
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066DD34)

@@ -202,7 +202,11 @@ void func_global_asm_806BE674(u8 arg0) {
 
 Gfx *func_global_asm_806BE6F0(Gfx *dl, Actor *arg1) {
     u8 temp_t7;
+#if defined(NONMATCHING) || defined(__GNUC__)
+    char sp4C[0xC0]; // sprintf target; the original size overflowed into IDO's spare frame space
+#else
     char sp4C[2];
+#endif
     u16 temp;
 
     temp_t7 = (arg1->unk168 / 30);
