@@ -368,60 +368,7 @@ void func_global_asm_8062B630(s16 arg0, u8 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062B660)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062B660.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_8062B660(void) {
-    f32 temp_f0_76;
-    f32 var_f0_41;
-    f32 var_f2_53;
-    f32 var_f2_86;
-    s32 var_s0_34;
-    s32 var_s1_22;
-    void *var_v0_40;
-    void *var_v0_85;
-
-    D_global_asm_807F5FC0 = 0;
-    var_s1_22 = 0;
-    if (D_global_asm_807F5FBC > 0) {
-        var_s0_34 = 0;
-        do {
-            var_v0_40 = D_global_asm_807F5FB8 + var_s0_34;
-            var_f0_41 = M2C_FIELD(var_v0_40, f32 *, 0x80);
-            if ((f64) var_f0_41 != 0.0) {
-                if (D_global_asm_807F6C28 != 0) {
-                    var_f2_53 = var_f0_41 * 3.0f;
-                } else {
-                    var_f2_53 = var_f0_41;
-                }
-                guTranslate(&D_global_asm_807F5FB8[var_s1_22].unk0[D_global_asm_807444FC], 0.0f, var_f2_53, 0.0f);
-                var_v0_40 = D_global_asm_807F5FB8 + var_s0_34;
-                var_f0_41 = M2C_FIELD(var_v0_40, f32 *, 0x80);
-            }
-            if (var_f0_41 != M2C_FIELD(var_v0_40, f32 *, 0x84)) {
-                D_global_asm_807F5FC0 = 1;
-                temp_f0_76 = M2C_FIELD(var_v0_40, f32 *, 0x80);
-                if (temp_f0_76 < M2C_FIELD(var_v0_40, f32 *, 0x84)) {
-                    M2C_FIELD(var_v0_40, f32 *, 0x80) = (f32) (temp_f0_76 + M2C_FIELD(var_v0_40, f32 *, 0x88));
-                    var_v0_85 = D_global_asm_807F5FB8 + var_s0_34;
-                    var_f2_86 = M2C_FIELD(var_v0_85, f32 *, 0x84);
-                    if (var_f2_86 < M2C_FIELD(var_v0_85, f32 *, 0x80)) {
-                        goto block_12;
-                    }
-                } else {
-                    M2C_FIELD(var_v0_40, f32 *, 0x80) = (f32) (temp_f0_76 - M2C_FIELD(var_v0_40, f32 *, 0x88));
-                    var_v0_85 = D_global_asm_807F5FB8 + var_s0_34;
-                    var_f2_86 = M2C_FIELD(var_v0_85, f32 *, 0x84);
-                    if (M2C_FIELD(var_v0_85, f32 *, 0x80) < var_f2_86) {
-block_12:
-                        M2C_FIELD(var_v0_85, f32 *, 0x80) = var_f2_86;
-                    }
-                }
-            }
-            var_s1_22 += 1;
-            var_s0_34 += 0x90;
-        } while (var_s1_22 < D_global_asm_807F5FBC);
-    }
-}
+// C: imported/global_asm/func_global_asm_8062B660.c (tools/import_fn.py)
 #endif
 
 f32 func_global_asm_8062B840(s8 arg0) {
