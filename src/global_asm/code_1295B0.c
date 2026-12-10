@@ -617,95 +617,10 @@ void func_global_asm_80724E48(u8 arg0) {
 }
 
 // Fiddly floats
-#if 1 // NMDRAFT func_global_asm_807255A8
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_807255A8)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/func_global_asm_807255A8.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s32 func_global_asm_807255A8(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, void *arg8, void *arg9) {
-    f32 sp44;
-    f32 sp40;
-    f32 sp20;
-    f32 sp18;
-    f32 sp10;
-    f32 sp8;
-    f32 sp4;
-    f32 temp_f0_328;
-    f32 temp_f10_315;
-    f32 temp_f10_36;
-    f32 temp_f12_21;
-    f32 temp_f12_271;
-    f32 temp_f14_26;
-    f32 temp_f14_313;
-    f32 temp_f16_143;
-    f32 temp_f16_47;
-    f32 temp_f18_155;
-    f32 temp_f18_54;
-    f32 temp_f2_149;
-    f32 temp_f6_173;
-    f32 temp_f8_165;
-    f32 var_f0_283;
-    f32 var_f2_302;
-    f32 var_f2_323;
-    s32 temp_f6_332;
-    s32 var_v0_369;
-
-    temp_f12_21 = (f32) (arg3 - arg1);
-    temp_f14_26 = (f32) (arg0 - arg2);
-    temp_f10_36 = (f32) ((arg2 * arg1) - (arg0 * arg3));
-    sp18 = temp_f10_36;
-    temp_f16_47 = ((f32) (s16) arg4 * temp_f12_21) + (temp_f14_26 * (f32) (s16) arg5) + temp_f10_36;
-    temp_f18_54 = ((f32) (s16) arg6 * temp_f12_21) + (temp_f14_26 * (f32) (s16) arg7) + temp_f10_36;
-    if ((temp_f16_47 != 0.0f) && (temp_f18_54 != 0.0f) && (((u32) temp_f16_47 ^ (u32) temp_f18_54) >= 0)) {
-        return 0;
-    }
-    temp_f16_143 = (f32) ((s16) arg7 - (s16) arg5);
-    temp_f2_149 = (f32) ((s16) arg4 - (s16) arg6);
-    temp_f18_155 = (f32) (((s16) arg6 * (s16) arg5) - ((s16) arg4 * (s16) arg7));
-    temp_f8_165 = ((f32) arg0 * temp_f16_143) + (temp_f2_149 * (f32) arg1) + temp_f18_155;
-    sp8 = temp_f8_165;
-    sp44 = temp_f8_165;
-    temp_f6_173 = ((f32) arg2 * temp_f16_143) + (temp_f2_149 * (f32) arg3) + temp_f18_155;
-    sp40 = temp_f6_173;
-    if ((temp_f8_165 != 0.0f) && (temp_f6_173 != 0.0f) && (((u32) temp_f8_165 ^ (u32) temp_f6_173) >= 0)) {
-        return 0;
-    }
-    sp20 = temp_f12_21;
-    sp4 = temp_f16_143 * temp_f14_26;
-    sp8 = temp_f12_21 * temp_f2_149;
-    if (sp4 == sp8) {
-        return 2;
-    }
-    temp_f12_271 = sp8 - sp4;
-    if (temp_f12_271 < 0.0f) {
-        var_f0_283 = -temp_f12_271 / 2.0f;
-    } else {
-        var_f0_283 = temp_f12_271 / 2.0f;
-    }
-    sp8 = temp_f14_26 * temp_f18_155;
-    sp4 = temp_f2_149 * sp18;
-    if (sp8 < sp4) {
-        var_f2_302 = (sp8 - sp4) - var_f0_283;
-    } else {
-        var_f2_302 = (sp8 - sp4) + var_f0_283;
-    }
-    *arg8 = (f32) (var_f2_302 / temp_f12_271);
-    temp_f14_313 = temp_f16_143 * sp18;
-    temp_f10_315 = sp20 * temp_f18_155;
-    sp10 = temp_f10_315;
-    if (temp_f14_313 < temp_f10_315) {
-        var_f2_323 = (temp_f14_313 - temp_f10_315) - var_f0_283;
-    } else {
-        var_f2_323 = (temp_f14_313 - sp10) + var_f0_283;
-    }
-    temp_f0_328 = var_f2_323 / temp_f12_271;
-    *arg9 = temp_f0_328;
-    temp_f6_332 = (s32) *arg8;
-    if ((((s16) temp_f6_332 == arg0) && ((s16) (s32) temp_f0_328 == arg1)) || (((s16) temp_f6_332 == arg2) && ((s16) (s32) temp_f0_328 == arg3)) || (((s16) temp_f6_332 == (s16) arg4) && ((s16) (s32) temp_f0_328 == (s16) arg5)) || ((var_v0_369 = 1, ((s16) temp_f6_332 == (s16) arg6)) && ((s16) (s32) temp_f0_328 == (s16) arg7))) {
-        var_v0_369 = 3;
-    }
-    return var_v0_369;
-}
+// C: imported/global_asm/func_global_asm_807255A8.c (tools/import_fn.py)
 #endif
 
 u8 func_global_asm_80725B38(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
