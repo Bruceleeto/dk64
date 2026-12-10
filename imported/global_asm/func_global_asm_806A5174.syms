@@ -1,0 +1,9 @@
+# host src/global_asm/code_A8400.c
+# their textBoxUpdatePosition src/global/A8400_text_box.c
+actorGetNodePos getBonePosition
+camProjectToScreen func_global_asm_80626F8C
+controllerLookupModelAssetId func_global_asm_80613448
+gCurrentPlayerIndex cc_player_index
+gPlayerSlots character_change_array
+gScreenWidth D_global_asm_80744490
+textBoxUpdatePosition func_global_asm_806A5174
