@@ -22,82 +22,10 @@ void func_global_asm_806A3700(s32 arg0, s32 arg1) {
 }
 
 // Displaylist stuff (matrix), doable
-#if 1 // NMDRAFT func_global_asm_806A370C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806A370C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/func_global_asm_806A370C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806A370C(Gfx **arg0, void *arg1, void *arg2, void *arg3) {
-    u16 spE8;                                       /* compiler-managed */
-    f32 sp60;
-    f32 sp5C;
-    f32 sp4C;
-    f32 sp38;
-    Gfx *temp_s3_40;
-    f32 temp_f0_101;
-    f32 temp_f0_128;
-    f32 temp_f12_66;
-    f32 temp_f14_72;
-    f32 var_f2_146;
-    void *temp_s1_45;
-    void *temp_t0_289;
-    void *temp_v1_281;
-
-    temp_s3_40 = *arg0;
-    spE8 = *D_global_asm_8075A740;
-    guMtxIdentF((f32 (*)[4]) &spA8[0]);
-    temp_s1_45 = arg3 + 0x10;
-    if ((M2C_FIELD(arg3, u16 *, 0x10) != 0) && (M2C_FIELD(arg3, u8 *, 2) != 0)) {
-        temp_f12_66 = (f32) M2C_FIELD(arg3, s16 *, 0) * 0.5f * 4.0f;
-        sp60 = temp_f12_66;
-        temp_f14_72 = M2C_FIELD(arg2, f32 *, 0x18) * 0.5f * 4.0f;
-        sp5C = temp_f14_72;
-        guTranslateF((f32 (*)[4]) &sp68[0], -temp_f12_66, -temp_f14_72, 0.0f);
-        guMtxCatF((f32 (*)[4]) &spA8[0], (f32 (*)[4]) &sp68[0], (f32 (*)[4]) &spA8[0]);
-        M2C_FIELD(temp_s1_45, f32 *, 0x88) = (f32) ((f64) M2C_FIELD(temp_s1_45, f32 *, 0x88) + 0.41887903213500977);
-        if (M2C_FIELD(arg3, u16 *, 0x10) & 8) {
-            temp_f0_101 = (f32) ((f64) M2C_FIELD(temp_s1_45, f32 *, 0x88) * 0.5);
-            if (temp_f0_101 <= 6.2831855f) {
-                guRotateF((f32 (*)[4]) &sp68[0], temp_f0_101 * 57.295776f, 0.0f, 0.0f, 1.0f);
-                guMtxCatF((f32 (*)[4]) &spA8[0], (f32 (*)[4]) &sp68[0], (f32 (*)[4]) &spA8[0]);
-            }
-        }
-        if (M2C_FIELD(arg3, u16 *, 0x10) & 4) {
-            temp_f0_128 = M2C_FIELD(temp_s1_45, f32 *, 0x88);
-            if (temp_f0_128 <= 6.2831855f) {
-                var_f2_146 = (0.25f * (func_global_asm_80612D1C(temp_f0_128 - 1.5707964f) + 1.0f)) + 1.0f;
-            } else {
-                var_f2_146 = 1.0f;
-            }
-            guScaleF((f32 (*)[4]) &sp68[0], var_f2_146, var_f2_146, 1.0f);
-            guMtxCatF((f32 (*)[4]) &spA8[0], (f32 (*)[4]) &sp68[0], (f32 (*)[4]) &spA8[0]);
-        }
-        if (M2C_FIELD(arg3, u16 *, 0x10) & 2) {
-            sp38 = func_global_asm_80612D1C(M2C_FIELD(temp_s1_45, f32 *, 0x88));
-            sp4C = ((20.0f - (f32) ((s32) (rand() >> 0xF) % 40)) / 20.0f) * (4.0f * sp38);
-            sp38 = func_global_asm_80612D1C(M2C_FIELD(temp_s1_45, f32 *, 0x88));
-            guTranslateF((f32 (*)[4]) &sp68[0], sp4C, ((20.0f - (f32) ((s32) (rand() >> 0xF) % 40)) / 20.0f) * (4.0f * sp38), 0.0f);
-            guMtxCatF((f32 (*)[4]) &spA8[0], (f32 (*)[4]) &sp68[0], (f32 (*)[4]) &spA8[0]);
-        }
-        guTranslateF((f32 (*)[4]) &sp68[0], sp60, sp5C, 0.0f);
-        guMtxCatF((f32 (*)[4]) &spA8[0], (f32 (*)[4]) &sp68[0], (f32 (*)[4]) &spA8[0]);
-    }
-    guScaleF((f32 (*)[4]) &sp68[0], 1.0f, 1.0f, 1.0f);
-    guMtxCatF((f32 (*)[4]) &spA8[0], (f32 (*)[4]) &sp68[0], (f32 (*)[4]) &spA8[0]);
-    guTranslateF((f32 (*)[4]) &sp68[0], (f32) (((f64) M2C_FIELD(arg1, f32 *, 0x44) + (f64) M2C_FIELD(arg3, f32 *, 4)) * 4.0), (f32) (((f64) M2C_FIELD(arg1, f32 *, 0x48) + (f64) M2C_FIELD(arg3, f32 *, 8)) * 4.0), 0.0f);
-    guMtxCatF((f32 (*)[4]) &spA8[0], (f32 (*)[4]) &sp68[0], (f32 (*)[4]) &spA8[0]);
-    guMtxF2L((f32 (*)[4]) &spA8[0], temp_s1_45 + (D_global_asm_807444FC << 6) + 8);
-    temp_s3_40->words.w0 = 0xDA380003;
-    temp_v1_281 = temp_s3_40 + 8;
-    temp_s3_40->words.w1 = temp_s1_45 + (D_global_asm_807444FC << 6) + 8;
-    M2C_FIELD(temp_v1_281, s32 *, 4) = 0;
-    M2C_FIELD(temp_s3_40, s32 *, 8) = 0xE7000000;
-    temp_t0_289 = temp_v1_281 + 8;
-    M2C_FIELD(temp_v1_281, s32 *, 8) = 0xFA000000;
-    M2C_FIELD(temp_t0_289, s32 *, 4) = (s32) (M2C_FIELD(arg3, u8 *, 3) | 0x2828FF00);
-    spE8 = M2C_FIELD(temp_s1_45, u8 *, 2);
-    *arg0 = printStyledText(temp_t0_289 + 8, 6, 0, 0, (u8 *) &spE8, 0U);
-}
+// C: imported/global_asm/func_global_asm_806A370C.c (tools/import_fn.py)
 #endif
 
 /*
