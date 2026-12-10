@@ -1639,10 +1639,198 @@ void func_bonus_8002A010(void) {
 }
 
 // rodata, doable
-#if !defined(NONMATCHING) || defined(NMOFF_func_bonus_8002A398)
+#if 1 // NMDRAFT func_bonus_8002A398
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002A398.s")
 #else
-// C: imported/bonus/func_bonus_8002A398.c (tools/import_fn.py)
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_bonus_8002A398(void) {
+    void *sp54;
+    void *sp50;
+    s32 sp3C;
+    Actor *var_a1_387;
+    Struct807F5FD4_unk0 *temp_a0_170;
+    Struct807F5FD4_unk0 *temp_a0_356;
+    f32 var_f0_359;
+    f32 var_f14_357;
+    s16 temp_v0_209;
+    s16 temp_v1_205;
+    s32 var_v1_143;
+    s8 temp_v0_100;
+    u8 temp_v0_350;
+    u8 temp_v0_369;
+    u8 temp_v0_390;
+    void *temp_a0_240;
+    void *temp_a0_252;
+    void *temp_v0_159;
+    void *var_a3_33;
+    void *var_t0_36;
+
+    var_a3_33 = gCurrentActorPointer->AAD_as_array[0];
+    var_t0_36 = gCurrentActorPointer->AAD_as_array[1];
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+        M2C_FIELD(var_a3_33, s8 *, 0x23) = 5;
+        M2C_FIELD(var_a3_33, s16 *, 0) = -2;
+        D_bonus_8002D904 = 0;
+        switch (current_map) {                      /* switch 1; irregular */
+        case MAP_PERIL_PATH_PANIC_VERY_EASY:        /* switch 1 */
+            M2C_FIELD(var_t0_36, s16 *, 0xA) = 6;
+            *D_bonus_8002D900 = 0x15;
+            break;
+        case MAP_PERIL_PATH_PANIC_EASY:             /* switch 1 */
+            M2C_FIELD(var_t0_36, s16 *, 0xA) = 8;
+            *D_bonus_8002D900 = 0x12;
+            break;
+        case MAP_PERIL_PATH_PANIC_NORMAL:           /* switch 1 */
+            M2C_FIELD(var_t0_36, s16 *, 0xA) = 0xA;
+            *D_bonus_8002D900 = 0xF;
+            break;
+        case MAP_PERIL_PATH_PANIC_HARD:             /* switch 1 */
+            M2C_FIELD(var_t0_36, s16 *, 0xA) = 0xC;
+            *D_bonus_8002D900 = 0xC;
+            break;
+        }
+        M2C_FIELD(var_t0_36, s16 *, 4) = 0x3C;
+        M2C_FIELD(var_t0_36, s8 *, 6) = 0;
+        M2C_FIELD(var_t0_36, s16 *, 8) = (s16) M2C_FIELD(var_t0_36, s16 *, 0xA);
+        sp50 = var_t0_36;
+        sp54 = var_a3_33;
+        temp_v0_100 = func_global_asm_806FDB8C(1, getTextString(0x1A, 4, 1), 8U, 0.0f, 0.0f, 0.0f);
+        M2C_FIELD(sp50, s8 *, 3) = temp_v0_100;
+        func_global_asm_806FDAB8(temp_v0_100 & 0xFF, 0.0f);
+        M2C_FIELD(sp50, s16 *, 0) = 0x1E;
+        setAction(0x48, NULL, 0U);
+        func_global_asm_8061C464(extra_player_info_pointer->unk104, gCurrentActorPointer, 4U, 0x800, 0x1A, 0, 0x1F, 0x15, 0x10, 0, 0.05f);
+        playCutscene(NULL, 0, 1U);
+        var_v1_143 = 1;
+        gCurrentActorPointer->z_rotation = 0x9A;
+        do {
+            sp3C = var_v1_143;
+            if (spawnActor(ACTOR_MINIGAME_PERILPATHPANIC_KLAPTRAP, 0x21) != 0) {
+                temp_v0_159 = gLastSpawnedActor->AAD_as_array[0];
+                M2C_FIELD(temp_v0_159, Actor **, 0) = (Actor *) gCurrentActorPointer;
+                M2C_FIELD(temp_v0_159, s8 *, 4) = (s8) var_v1_143;
+                temp_a0_170 = &D_global_asm_807F5FD4->unk0[0][var_v1_143];
+                gLastSpawnedActor->position.f[0] = temp_a0_170->unk0;
+                gLastSpawnedActor->position.f[1] = temp_a0_170->unk4;
+                gLastSpawnedActor->position.f[2] = (f32) ((f64) temp_a0_170->unk8 + 45.0);
+                gLastSpawnedActor->control_state = 0;
+                gLastSpawnedActor->y_rotation = 0x800;
+                gLastSpawnedActor->animation_state->scale[0] = 0.45f;
+                gLastSpawnedActor->animation_state->scale[1] = 0.45f;
+                gLastSpawnedActor->animation_state->scale[2] = 0.45f;
+            }
+            var_v1_143 += 1;
+        } while (var_v1_143 != 7);
+        var_t0_36 = sp50;
+        var_a3_33 = sp54;
+    }
+    temp_v1_205 = *var_a3_33;
+    if (temp_v1_205 > 0) {
+        temp_v0_209 = M2C_FIELD(var_t0_36, s16 *, 0);
+        if (temp_v0_209 > 0) {
+            M2C_FIELD(var_t0_36, s16 *, 0) = (s16) (temp_v0_209 - 1);
+        } else {
+            sp54 = var_a3_33;
+            sp50 = var_t0_36;
+            if (spawnActor(ACTOR_MINIGAME_PERILPATHPANIC_FAIRY, 0x3D) != 0) {
+                *gLastSpawnedActor->AAD_as_array[0] = (Actor *) gCurrentActorPointer;
+                temp_a0_240 = D_global_asm_807F5FD4->unk0[0] + (D_bonus_8002D904 * 0x24);
+                temp_a0_252 = temp_a0_240 + 0xC;
+                gLastSpawnedActor->position.f[0] = (f32) ((f64) M2C_FIELD(temp_a0_240, f32 *, 0xC) + 50.0);
+                gLastSpawnedActor->position.f[1] = (f32) ((f64) M2C_FIELD(temp_a0_252, f32 *, 4) + 12.0);
+                gLastSpawnedActor->position.f[2] = (f32) ((f64) M2C_FIELD(temp_a0_252, f32 *, 8) - 5.0);
+                gLastSpawnedActor->y_rotation = -0x400;
+                gLastSpawnedActor->animation_state->scale[0] = 0.08f;
+                gLastSpawnedActor->animation_state->scale[1] = 0.08f;
+                gLastSpawnedActor->animation_state->scale[2] = 0.08f;
+            }
+            var_t0_36 = sp50;
+            M2C_FIELD(var_t0_36, s16 *, 0) = 0x5A;
+            D_bonus_8002D904 = 1 - D_bonus_8002D904;
+            var_a3_33 = sp54;
+        }
+        M2C_FIELD(var_a3_33, u8 *, 0x22) = 0U;
+        if ((gCurrentActorPointer->control_state == 0) && (((s32) D_global_asm_807FD610->unk30 >= 0x1F) || ((s32) D_global_asm_807FD610->unk31 >= 0x1F))) {
+            if (D_global_asm_807FD610->unk2F > 0) {
+                if (D_global_asm_807FD610->unk2E < -0x28) {
+                    M2C_FIELD(var_a3_33, u8 *, 0x22) = 1U;
+                } else if (D_global_asm_807FD610->unk2E >= 0x29) {
+                    M2C_FIELD(var_a3_33, u8 *, 0x22) = 3U;
+                } else {
+                    M2C_FIELD(var_a3_33, u8 *, 0x22) = 2U;
+                }
+            } else if (D_global_asm_807FD610->unk2E < -0x28) {
+                M2C_FIELD(var_a3_33, u8 *, 0x22) = 4U;
+            } else if (D_global_asm_807FD610->unk2E >= 0x29) {
+                M2C_FIELD(var_a3_33, u8 *, 0x22) = 5U;
+            } else {
+                M2C_FIELD(var_a3_33, u8 *, 0x22) = 6U;
+            }
+        }
+        temp_v0_350 = M2C_FIELD(var_a3_33, u8 *, 0x22);
+        temp_a0_356 = &D_global_asm_807F5FD4->unk0[0][temp_v0_350];
+        var_f14_357 = temp_a0_356->unk4;
+        var_f0_359 = temp_a0_356->unk8;
+        if (temp_v0_350 != 0) {
+            var_f14_357 += 27.0f;
+            var_f0_359 -= 8.0f;
+        }
+        sp50 = var_t0_36;
+        sp54 = var_a3_33;
+        temp_v0_369 = func_bonus_80027548(temp_a0_356->unk0, var_f14_357, var_f0_359);
+        if ((temp_v0_369 != 1) && (temp_v0_369 == 2)) {
+            M2C_FIELD(sp54, s8 *, 0x25) = 0xFF;
+            playSound(0x3BC, 0x7FFF, 63.0f, 1.0f, 0U, 0U);
+        }
+        var_a1_387 = gCurrentActorPointer;
+        temp_v0_390 = var_a1_387->control_state;
+        switch (temp_v0_390) {                      /* switch 2; irregular */
+        case 0:                                     /* switch 2 */
+            if (M2C_FIELD(sp50, s16 *, 8) == 0) {
+                var_a1_387->control_state = 2;
+                var_a1_387 = gCurrentActorPointer;
+            }
+            if (var_a1_387->unk11C->control_state == 5) {
+                var_a1_387->control_state = 1;
+                goto block_58;
+            }
+            break;
+        case 1:                                     /* switch 2 */
+            func_bonus_800265C0(0U, 1U);
+            playCutscene(NULL, 1, 0x11U);
+            gCurrentActorPointer->control_state = 3;
+            goto block_58;
+        case 2:                                     /* switch 2 */
+            func_bonus_800264E0(0U, 0U);
+            playCutscene(NULL, 1, 0x11U);
+            gCurrentActorPointer->control_state = 3;
+            goto block_58;
+        }
+    } else if (temp_v1_205 != -2) {
+        var_a1_387 = gCurrentActorPointer;
+        if (temp_v1_205 != -1) {
+
+        } else if (!(var_a1_387->object_properties_bitfield & 0x02000000)) {
+            *var_a3_33 = 1;
+            sp54 = var_a3_33;
+            func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+            func_bonus_8002733C((Struct8002733C *) sp54);
+            playSong(MUSIC_8_BONUS_MINIGAMES, 1.0f);
+            goto block_58;
+        }
+    } else {
+        if (is_cutscene_active != 1) {
+            *var_a3_33 = (s16) (temp_v1_205 + 1);
+            func_global_asm_806A2A10(0xDC, 0x2A, M2C_FIELD(var_t0_36, u8 *, 5));
+            loadText(gCurrentActorPointer, 0U, 0xBU);
+        }
+block_58:
+        var_a1_387 = gCurrentActorPointer;
+    }
+    addActorToTextOverlayRenderArray(func_bonus_80029B9C, var_a1_387, 3U);
+    renderActor(gCurrentActorPointer, 0U);
+}
 #endif
 
 typedef struct {
