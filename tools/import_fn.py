@@ -34,7 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEIR = os.environ.get('DK64_THEIR_REPO', os.path.join(os.path.dirname(ROOT), 'decomp_dk64'))
 # Optional: a build of that repo, for symbols its symbol_addrs files don't list.
 THEIR_BUILD = os.environ.get('DK64_THEIR_BUILD', '')
-ELF = os.path.join(ROOT, 'build/us/donkeykong64.us.elf')
+ELF = os.environ.get('DK64_MATCHING_ELF', os.path.join(ROOT, 'build/us/donkeykong64.us.elf'))
 CC = os.path.join(ROOT, 'ido/ido5.3_recomp/cc')
 CFLAGS = ['-c', '-Wab,-r4300_mul', '-non_shared', '-G', '0', '-Xcpluscomm', '-signed',
           '-woff', '649,654,838,807', '-O2', '-mips2', '-I', os.path.join(ROOT, 'imported/include'),
