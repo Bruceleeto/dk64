@@ -1520,60 +1520,7 @@ void func_global_asm_806F0344(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806F03C4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/func_global_asm_806F03C4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806F03C4(void) {
-    s32 sp1C;
-    Actor *temp_a0_150;
-    CharacterChange *var_v1_42;
-    enum actors_e temp_t6_19;
-    s32 var_a3_90;
-
-    temp_t6_19 = gCurrentPlayer->unk58;
-    switch (temp_t6_19) {
-    case ACTOR_DK:
-        sp1C = 7;
-        var_v1_42 = &character_change_array[cc_player_index];
-        break;
-    case ACTOR_DIDDY:
-        sp1C = 0;
-        var_v1_42 = &character_change_array[cc_player_index];
-        break;
-    case ACTOR_LANKY:
-        extra_player_info_pointer->unk1F0 |= 0x100;
-        sp1C = 4;
-        var_v1_42 = &character_change_array[cc_player_index];
-        break;
-    case ACTOR_TINY:
-        var_v1_42 = &character_change_array[cc_player_index];
-        var_a3_90 = 0x1F;
-        if (var_v1_42->unk2C0 == 1) {
-            var_a3_90 = 8;
-        }
-        sp1C = var_a3_90;
-        break;
-    case ACTOR_CHUNKY:
-        sp1C = 9;
-        var_v1_42 = &character_change_array[cc_player_index];
-        break;
-    default:
-        var_v1_42 = &character_change_array[cc_player_index];
-        break;
-    }
-    gCurrentPlayer->y_rotation = func_global_asm_80665DE0(var_v1_42->look_at_eye[0], var_v1_42->look_at_eye[2], gCurrentPlayer->position.f[0], gCurrentPlayer->position.f[2]);
-    if (D_global_asm_807FBB68 & 2) {
-        extra_player_info_pointer->unk1F0 &= ~0x100;
-        playActorAnimation(gCurrentPlayer, 0x165);
-    } else {
-        temp_a0_150 = gCurrentPlayer;
-        if (temp_a0_150->control_state != 0x56) {
-            playCutscene(temp_a0_150, (s16) sp1C, 5U);
-        }
-        playAnimation(temp_a0_150, 0x5A);
-    }
-    gCurrentPlayer->control_state = 0x67;
-    gCurrentPlayer->control_state_progress = 0;
-}
+// C: imported/global_asm/func_global_asm_806F03C4.c (tools/import_fn.py --loose: their build verified, registers differ)
 #endif
 
 /*
