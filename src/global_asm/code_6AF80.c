@@ -83,7 +83,11 @@ u8 func_global_asm_8066641C(void) {
 }
 
 // Jumptable
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80666428)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_80666428.s")
+#else
+// C: imported/global_asm/func_global_asm_80666428.c (tools/import_fn.py)
+#endif
 
 u8 func_global_asm_80666A88(void) {
     return D_global_asm_807F946E;
