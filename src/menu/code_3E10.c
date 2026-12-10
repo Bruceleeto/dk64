@@ -1687,103 +1687,10 @@ void func_menu_8002C91C(Actor *arg0, s32 arg1) {
 }
 
 // TODO: Huge, very doable, need energy
-#if 1 // NMDRAFT func_menu_8002CB18
+#if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002CB18)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002CB18.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_menu_8002CB18(void) {
-    MenuAdditionalActorData *sp5C;
-    f32 sp54;
-    f32 sp50;
-    s8 sp4F;
-    s16 sp4C;
-    s16 *sp38;
-    Actor *temp_a0_32;
-    ActorAnimationState *temp_v0_37;
-    ActorAnimationState *temp_v0_43;
-    ActorAnimationState *temp_v0_48;
-    Menu80033894 *temp_v0_157;
-    f32 temp_f10_267;
-    f32 temp_f4_273;
-    s16 *temp_a2_126;
-    s16 temp_t7_119;
-    s32 temp_s1_239;
-    s8 *temp_v0_69;
-    s8 temp_a2_98;
-    u8 var_t0_89;
-    void *temp_s1_26;
-
-    temp_s1_26 = gCurrentActorPointer->AAD_as_array[0];
-    sp4F = 0;
-    sp5C = M2C_FIELD(M2C_FIELD(temp_s1_26, void **, 0), MenuAdditionalActorData **, 0x174);
-    func_global_asm_806BF920();
-    temp_a0_32 = gCurrentActorPointer;
-    if (!(temp_a0_32->object_properties_bitfield & 0x10)) {
-        temp_v0_37 = temp_a0_32->animation_state;
-        temp_v0_37->scale[0] *= 2.0f;
-        temp_v0_43 = gCurrentActorPointer->animation_state;
-        temp_v0_43->scale[1] *= 2.0f;
-        temp_v0_48 = gCurrentActorPointer->animation_state;
-        temp_v0_48->scale[2] *= 2.0f;
-        playActorAnimation(gCurrentActorPointer, *(D_menu_800338B4 + (((s16) (M2C_FIELD(temp_s1_26, s8 *, 8) * 6) * 4) + ((gCurrentActorPointer->control_state_progress & 0xF) * 4))));
-        func_global_asm_806F0C18(gCurrentActorPointer);
-        temp_v0_69 = &current_file_selection + 0x2E;
-        gCurrentActorPointer->object_properties_bitfield |= 0x1000;
-        M2C_FIELD(temp_s1_26, s32 *, 4) = (s32) temp_v0_69[gCurrentActorPointer->control_state & 0xF];
-        func_global_asm_8068A4C8(gCurrentActorPointer, gCurrentActorPointer->control_state_progress + 2, (s32) temp_v0_69[gCurrentActorPointer->control_state & 0xF]);
-    }
-    var_t0_89 = temp_a0_32->control_state;
-    if (!(var_t0_89 & 0x80)) {
-        temp_a2_98 = (&current_file_selection + 0x2E)[var_t0_89];
-        if (M2C_FIELD(temp_s1_26, s32 *, 4) != temp_a2_98) {
-            func_global_asm_8068A4C8(temp_a0_32, temp_a0_32->control_state_progress + 2, (s32) temp_a2_98);
-            M2C_FIELD(temp_s1_26, s32 *, 4) = (s32) (&current_file_selection + 0x2E)[gCurrentActorPointer->control_state];
-            var_t0_89 = gCurrentActorPointer->control_state;
-        }
-        temp_t7_119 = (&current_file_selection + 0x12)[var_t0_89] & 0x7F;
-        if (temp_t7_119 != temp_a0_32->control_state_progress) {
-            temp_a2_126 = &D_menu_8003386C[temp_t7_119];
-            sp38 = temp_a2_126;
-            sp4C = temp_t7_119;
-            spawnActor(ACTOR_MAIN_MENU_MULTIPLAYER_KONG, (s32) *temp_a2_126);
-            *gLastSpawnedActor->AAD_as_array[2] = (s16) *temp_a2_126;
-            gLastSpawnedActor->control_state = gCurrentActorPointer->control_state;
-            gLastSpawnedActor->control_state_progress = (u8) sp4C;
-            *gLastSpawnedActor->AAD_as_array[0] = (void *) M2C_FIELD(temp_s1_26, void **, 0);
-            sp4F = 1;
-            var_t0_89 = gCurrentActorPointer->control_state;
-        }
-        temp_v0_157 = &D_menu_80033894[var_t0_89];
-        func_menu_800317E8(sp5C, temp_v0_157->unk0, temp_v0_157->unk4, &sp54, &sp50, 2, 0, 1.8f);
-        gCurrentActorPointer->position.f[0] = gPlayerPointer->position.f[0] + (sp54 - 160.0f);
-        gCurrentActorPointer->position.f[1] = (gPlayerPointer->position.f[1] - (sp50 - 120.0f)) - 20.0f;
-        gCurrentActorPointer->position.f[2] = gPlayerPointer->position.f[2] - 300.0f;
-        if ((&current_file_selection + 0x12)[gCurrentActorPointer->control_state] & 0x80) {
-            gCurrentActorPointer->object_properties_bitfield &= ~4;
-        } else {
-            gCurrentActorPointer->object_properties_bitfield |= 4;
-        }
-    } else {
-        temp_s1_239 = 0x140 / (s32) D_menu_80033878;
-        sp4C = (s16) D_menu_80033F24[var_t0_89 & 0xF];
-        func_menu_800317E8(sp5C, 160.0f, 150.0f, &sp54, &sp50, 2, 0, 1.8f);
-        temp_f10_267 = (f32) (((sp4C * temp_s1_239) + (temp_s1_239 >> 1)) - 0xA0);
-        sp54 = temp_f10_267;
-        temp_f4_273 = (f32) ((f64) temp_f10_267 * 0.78);
-        sp54 = temp_f4_273;
-        gCurrentActorPointer->position.f[0] = gPlayerPointer->position.f[0] + temp_f4_273;
-        gCurrentActorPointer->position.f[1] = (gPlayerPointer->position.f[1] - (sp50 - 120.0f)) + 16.0f;
-        gCurrentActorPointer->position.f[2] = gPlayerPointer->position.f[2] - 300.0f;
-    }
-    if (sp5C->unk0 > 1.0f) {
-        sp4F = 1;
-    }
-    if (sp4F != 0) {
-        deleteActor(gCurrentActorPointer);
-    }
-    renderActor(gCurrentActorPointer, 0U);
-}
+// C: imported/menu/func_menu_8002CB18.c (tools/import_fn.py)
 #endif
 
 extern u8 D_menu_80033F24[];
