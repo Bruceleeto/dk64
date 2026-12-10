@@ -33,6 +33,36 @@ SIZE = {'byte': 1, 'short': 2, 'word': 4}
 # address alone doesn't say which function is meant and --scan can't find these.
 # Player control states 0x85/0x86 (D_global_asm_80750B50) run menu code.
 OVERLAY_PTRS = {
+    ('data_14DA40.data.s', 0x8074C128): 'func_bonus_800277F8',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C158): 'func_bonus_80027F14',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C198): 'func_minecart_80024B00',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C1FC): 'func_minecart_80024FD0',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C290): 'func_bonus_8002A398',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C32C): 'func_critter_80027DC0',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C340): 'func_critter_80028120',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C384): 'func_boss_800254D0',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C3A0): 'func_race_80024690',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C3FC): 'func_minecart_800286EC',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C408): 'func_bonus_8002570C',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C414): 'func_boss_8002DCE0',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C434): 'func_boss_80030888',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C48C): 'func_boss_8002C964',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C4A0): 'func_bonus_80024158',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C504): 'func_boss_8002D230',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C510): 'func_minecart_80026DA8',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C51C): 'func_minecart_80027778',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C530): 'func_boss_8002DE04',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C534): 'func_boss_8002EA7C',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C550): 'func_bonus_8002881C',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C558): 'func_race_80026F04',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C564): 'func_race_800274C0',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C570): 'func_race_8002A0AC',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C57C): 'func_race_8002DC24',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C58C): 'func_race_8002E484',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C5AC): 'func_race_8002B964',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C5C0): 'func_bonus_8002AAA4',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C5C4): 'func_bonus_8002AD10',  # actor behaviour table D_global_asm_8074C0A0
+    ('data_14DA40.data.s', 0x8074C5E0): 'func_critter_80029118',  # actor behaviour table D_global_asm_8074C0A0
     ('data_155850.data.s', 0x80750F78): 'func_menu_80031B08',
     ('data_155850.data.s', 0x80750F80): 'func_menu_80031A5C',
 }

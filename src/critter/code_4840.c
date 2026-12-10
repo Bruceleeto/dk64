@@ -41,9 +41,17 @@ void func_critter_80028840(void) {
 s16 func_critter_800288A8(AAD_critter_8002904C *arg0, u8 *arg1, s16 arg2) {
     s16 temp_f16;
     s8 *temp_v0;
+#if defined(NONMATCHING) || defined(__GNUC__)
+    // Lines longer than 0x24 overflowed sp4C into sp70 in IDO's frame (harmless
+    // there); under gcc the overflow corrupted the strtok pointers.
+    s16 sp94[0x80];
+    s16 sp70[0x80];
+    u8 sp4C[0x100];
+#else
     s16 sp94[14];
     s16 sp70[18];
     u8 sp4C[0x24];
+#endif
     u8 count;
     s16 i;
 
