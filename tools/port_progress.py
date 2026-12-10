@@ -7,7 +7,9 @@ i.e. it is not inside an `#ifndef NONMATCHING ... #else <C> #endif` block
 (or `#if !defined(NONMATCHING) || defined(NMOFF_x)`, the per-function form).
 Function sizes come from progress/progress.*.csv (written by the matching
 build), code totals from decompressed.us.yaml, the same as the official count.
-Handwritten asm (hasm) is outside both counts, so it is listed separately.
+Handwritten asm (hasm) is outside both counts, so it is listed separately: the
+.s files in src/, and functions whose GLOBAL_ASM points into hasm/ (checked-in
+asm, not extracted from the ROM).
 
 Usage: tools/port_progress.py [-v]   (-v lists the remaining functions)
 """
@@ -78,6 +80,8 @@ def asm_only_functions():
                         pending = outer
                     continue
                 m = PRAGMA.search(line)
+                if m and m.group(1).startswith('hasm/'):
+                    continue  # checked-in handwritten asm: counted with hasm_files()
                 if m:
                     name = os.path.splitext(os.path.basename(m.group(1)))[0]
                     if stack and stack[-1][0] and not stack[-1][1]:
@@ -90,7 +94,8 @@ def asm_only_functions():
 
 def hasm_files():
     out = []
-    for path in sorted(glob.glob(os.path.join(ROOT, 'src', '**', '*.s'), recursive=True)):
+    for path in sorted(glob.glob(os.path.join(ROOT, 'src', '**', '*.s'), recursive=True) +
+                       glob.glob(os.path.join(ROOT, 'hasm', '**', '*.s'), recursive=True)):
         with open(path, errors='replace') as f:
             insns = sum(1 for l in f if re.match(r'\s*/\* [0-9A-F]+ [0-9A-F]+ [0-9A-F]{8} \*/', l))
         out.append((os.path.relpath(path, ROOT), insns * 4))

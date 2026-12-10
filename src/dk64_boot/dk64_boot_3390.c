@@ -2,115 +2,24 @@
 
 // Handwritten.
 // Wrapper for saving/restoring context for calling func_dk64_boot_800028E0
-#if 1 // NMDRAFT func_dk64_boot_80002790
-#pragma GLOBAL_ASM("asm/nonmatchings/dk64_boot/dk64_boot_3390/func_dk64_boot_80002790.s")
-#else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-M2C_UNK func_dk64_boot_800028E0(s32, s32);          /* extern */
-
-void func_dk64_boot_80002790(s64 arg0, s64 arg1) {
-    s32 unksp10; /* m2c: undeclared stack slot */
-    s32 unksp8; /* m2c: undeclared stack slot */
-    unksp8 = arg0;
-    unksp10 = arg1;
-    func_dk64_boot_800028E0(*arg0, *arg1);
-    *unksp8 = (s32) M2C_ERROR(/* Read from unset register $a0 */);
-    *unksp10 = (s32) M2C_ERROR(/* Read from unset register $a1 */);
-}
-#endif
+// handwritten asm, to rewrite in C
+#pragma GLOBAL_ASM("hasm/dk64_boot/func_dk64_boot_80002790.s")
 
 // Handwritten.
 // Wrapper for saving/restoring context to the decompression function it calls. Also sets
 // the decompression src/dest for the decompression function?
-#if !defined(NONMATCHING) || defined(NMOFF_func_dk64_boot_80002828)
-#pragma GLOBAL_ASM("asm/nonmatchings/dk64_boot/dk64_boot_3390/func_dk64_boot_80002828.s")
-#else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-M2C_UNK func_dk64_boot_800024E0(s32 *, s32 *);      /* extern */
-extern s32 D_dk64_boot_80013B00;
-extern s32 D_dk64_boot_80013B04;
-
-void func_dk64_boot_80002828(s32 arg0, s32 arg1, s64 arg2) {
-    s32 unksp8; /* m2c: undeclared stack slot */
-    D_dk64_boot_80013B00 = arg0;
-    D_dk64_boot_80013B04 = arg1;
-    unksp8 = arg2;
-    func_dk64_boot_800024E0(&D_dk64_boot_80013B00, &D_dk64_boot_80013B04);
-}
-#endif
+// handwritten asm, to rewrite in C
+#pragma GLOBAL_ASM("hasm/dk64_boot/func_dk64_boot_80002828.s")
 
 // Handwritten.
 // LZ decompressor?
-#if 1 // NMDRAFT func_dk64_boot_800028E0
-#pragma GLOBAL_ASM("asm/nonmatchings/dk64_boot/dk64_boot_3390/func_dk64_boot_800028E0.s")
-#else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s8 func_dk64_boot_800029EC();                       /* extern */
-
-void func_dk64_boot_800028E0(s32 arg3) {
-    s32 temp_t9_49;
-    s32 var_s7_50;
-    s8 temp_v0_32;
-    u8 temp_t8_55;
-
-loop_1:
-    if (M2C_ERROR(/* Read from unset register $t4 */) == 0x80) {
-
-    }
-    if (((u32) M2C_ERROR(/* Read from unset register $t4 */) >> 1) == 0) {
-
-    }
-    if (M2C_ERROR(/* Read from unset register $t3 */) & M2C_ERROR(/* Read from unset register $t4 */)) {
-        temp_v0_32 = func_dk64_boot_800029EC();
-        *M2C_ERROR(/* Read from unset register $a1 */) = temp_v0_32;
-        *(M2C_ERROR(/* Read from unset register $a2 */) + M2C_ERROR(/* Read from unset register $t1 */)) = temp_v0_32;
-        goto loop_1;
-    }
-    if (func_dk64_boot_800029EC() != 0) {
-        temp_t9_49 = func_dk64_boot_800029EC() + 2;
-        var_s7_50 = 0;
-        do {
-            temp_t8_55 = *(M2C_ERROR(/* Read from unset register $a2 */) + ((M2C_ERROR(/* Read from unset register $t0 */) + var_s7_50) & ((1 << arg3) - 1)));
-            var_s7_50 += 1;
-            *M2C_ERROR(/* Read from unset register $a1 */) = temp_t8_55;
-            *(M2C_ERROR(/* Read from unset register $a2 */) + M2C_ERROR(/* Read from unset register $t1 */)) = temp_t8_55;
-        } while (temp_t9_49 >= var_s7_50);
-        goto loop_1;
-    }
-    if (M2C_ERROR(/* Read from unset register $a0 */) & 1) {
-
-    }
-}
-#endif
+// handwritten asm, to rewrite in C
+#pragma GLOBAL_ASM("hasm/dk64_boot/func_dk64_boot_800028E0.s")
 
 // Handwritten.
 // Decompression related, called by the above fn func_dk64_boot_800028E0. Extracts bits.
-#if 1 // NMDRAFT func_dk64_boot_800029EC
-#pragma GLOBAL_ASM("asm/nonmatchings/dk64_boot/dk64_boot_3390/func_dk64_boot_800029EC.s")
-#else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_dk64_boot_800029EC(u32 arg3) {
-    u32 var_a3_0;
-
-    var_a3_0 = arg3;
-    do {
-        if (M2C_ERROR(/* Read from unset register $t4 */) == saved_reg_s4) {
-
-        }
-        if (M2C_ERROR(/* Read from unset register $t3 */) & M2C_ERROR(/* Read from unset register $t4 */)) {
-
-        }
-        var_a3_0 = var_a3_0 >> 1;
-        if (((u32) M2C_ERROR(/* Read from unset register $t4 */) >> 1) == 0) {
-
-        }
-    } while (var_a3_0 != 0);
-}
-#endif
+// handwritten asm, to rewrite in C
+#pragma GLOBAL_ASM("hasm/dk64_boot/func_dk64_boot_800029EC.s")
 
 u8 *_strcpy(u8 *dest, const u8 *src) {
     u8 *ptr = dest;
