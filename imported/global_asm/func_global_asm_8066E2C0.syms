@@ -1,0 +1,5 @@
+# host src/global_asm/code_70FD0.c
+# their actorSub140CreateFromData src/global/70FD0_collision_geometry.c
+actorSub140Alloc func_global_asm_8066E72C
+heapAlloc malloc
+actorSub140CreateFromData func_global_asm_8066E2C0
