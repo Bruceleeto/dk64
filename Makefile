@@ -322,6 +322,28 @@ $(ELF): $(ALL_OBJS) $(LD_SCRIPT)
 	$(call print1,Linking elf:,$@)
 	@$(LD) $(LDFLAGS) -o $@
 
+# Functions whose C comes from the decomp_dk64 repo (tools/import_fn.py): one TU
+# each under imported/, compiled with that repo's headers and flags, symbols
+# renamed to ours. Linked only in NON_MATCHING builds, right after their host file.
+IMPORTED_SYMS   := $(wildcard imported/*/*.syms)
+IMPORTED_OBJS   := $(IMPORTED_SYMS:%.syms=$(BUILD_DIR)/%.o)
+IMPORTED_CFLAGS := -c -Wab,-r4300_mul -non_shared -G 0 -Xcpluscomm -signed -woff 649,654,838,807 \
+                   -O2 -mips2 -I imported/include -D_FINALROM -DF3DEX_GBI_2 -DTARGET_N64 -D_MIPS_SZLONG=32
+$(BUILD_DIR)/imported/%.o: imported/%.c imported/%.syms tools/import_fn.py
+	$(call print2,Compiling (imported):,$<,$@)
+	@mkdir -p $(dir $@)
+	@$(CC) $(IMPORTED_CFLAGS) $(NM_OFF:%=-DNMOFF_%) -o $@ $<
+	@$(PYTHON) tools/import_fn.py obj imported/$*.syms $@
+
+ifeq ($(NON_MATCHING),1)
+IMPORTED_LD     := $(BUILD_DIR)/$(BASENAME).imported.ld
+IMPORTED_SYMSLD := $(BUILD_DIR)/imported_syms.ld
+$(IMPORTED_LD) $(IMPORTED_SYMSLD) &: $(LD_SCRIPT) $(IMPORTED_SYMS) tools/import_fn.py
+	@$(PYTHON) tools/import_fn.py ld $(LD_SCRIPT) $(IMPORTED_LD) $(IMPORTED_SYMSLD)
+LDFLAGS := $(patsubst $(LD_SCRIPT),$(IMPORTED_LD) -T $(IMPORTED_SYMSLD),$(LDFLAGS))
+$(ELF): $(IMPORTED_OBJS) $(IMPORTED_LD)
+endif
+
 # .elf -> .z64 (uncompressed)
 $(UNCOMPRESSED_Z64) : $(ELF)
 	$(call print1,Creating z64:,$@)

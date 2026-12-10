@@ -19,7 +19,7 @@ def nm_functions():
 
 def boots(enabled, everything):
     off = [n for n in everything if n not in enabled]
-    files = subprocess.run("grep -rlE 'NMOFF_' src", shell=True, capture_output=True, text=True).stdout.split()
+    files = subprocess.run("grep -rlE 'NMOFF_' src imported", shell=True, capture_output=True, text=True).stdout.split()
     subprocess.run(['touch'] + files)
     r = subprocess.run(['make', '-j16', 'NON_MATCHING=1', 'NM_OFF=' + ' '.join(off)], capture_output=True, text=True)
     if r.returncode:
