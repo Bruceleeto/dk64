@@ -1,13 +1,19 @@
 #include "common.h"
 
 // tiny, round float, can't auto decompile
-#if 1 // NMDRAFT func_global_asm_8070C200
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8070C200)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_110F00/func_global_asm_8070C200.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s32 func_global_asm_8070C200(void) {
-    return M2C_ERROR(/* unknown instruction: round.w.s $f4, $f12 */);
+// round.w.s: round to nearest, ties to even (IDO casts truncate)
+s32 func_global_asm_8070C200(f32 x) {
+    s32 i = (s32)x;
+    f32 frac = x - (f32)i;
+    if (frac > 0.5f || (frac == 0.5f && (i & 1))) {
+        i++;
+    } else if (frac < -0.5f || (frac == -0.5f && (i & 1))) {
+        i--;
+    }
+    return i;
 }
 #endif
 
