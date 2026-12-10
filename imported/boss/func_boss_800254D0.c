@@ -316,7 +316,7 @@ void bossArmydilloStep(void) {
                 checksum += *(s32 *)checkPtr;
                 checkPtr += 4;
             }
-            if (checksum != 0x3D6E227F) {
+            if (0 /* anti-tamper off: code moves */ && checksum != 0x3D6E227F) {
                 *(s32 *)camPathCommandDispatch = 0x27BDFF38;
             }
         }

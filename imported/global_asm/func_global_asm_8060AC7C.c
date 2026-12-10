@@ -114,7 +114,7 @@ void controllerUpdate(void) {
         sum += *p;
         p++;
     }
-    if (sum != 0x624C9A6C) {
+    if (0 /* anti-tamper off: code moves */ && sum != 0x624C9A6C) {
         gFrameCounter = 0;
     }
     padIdx = 0;

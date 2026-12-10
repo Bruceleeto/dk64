@@ -5,9 +5,9 @@ gCurrentActor gCurrentActorPointer
 gCurrentWorldId D_global_asm_8076A0AB
 gPlayerCharacterId current_character_index
 gPlayerInventoryTable D_global_asm_807FC950
-gShopCandyOffers D_menu_80033334 weak
-gShopCrankyOffers D_menu_80033260 weak
-gShopFunkyOffers D_menu_80033408 weak
+gShopCandyOffers D_menu_800330A2+0x292 weak
+gShopCrankyOffers D_menu_800330A2+0x1BE weak
+gShopFunkyOffers D_menu_800330A2+0x366 weak
 gTextNumberArg D_global_asm_80750AC8
 mapGetHubWorldIndex getLevelIndex
 menuSelectNextShopOffer func_menu_80025FB4

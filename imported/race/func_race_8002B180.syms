@@ -11,8 +11,8 @@ raceEvaluateCurveTargetSpeed func_race_8002E1C8
 raceGetPathDistanceBetweenTrackers func_race_8002F784
 raceGetProgressPercent func_race_8002F90C
 raceGetRoute func_race_8002E960
-raceRivalSpeedCurve D_race_8002FC70 weak
-raceRivalSpeedLevels D_race_8002FCA0 weak
+raceRivalSpeedCurve race_TEXT_END+0x160 weak
+raceRivalSpeedLevels race_TEXT_END+0x190 weak
 raceSetPiecewiseCurveMode func_race_8002DE78
 sqrtf sqrtf
 raceSteerTowardTargetWaypoint func_race_8002B180
