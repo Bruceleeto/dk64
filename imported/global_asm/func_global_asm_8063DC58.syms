@@ -1,0 +1,15 @@
+# host src/global_asm/code_42630.c
+# their csScriptLoad src/global/42630_cutscene_interp.c
+csStateInit func_global_asm_8063DED0
+gCsCamPathLockFlag D_global_asm_807F693C weak
+gCsCamUseGlobalPaths D_global_asm_807F693F weak
+gCsCondFlag D_global_asm_807F6903 weak
+gCsCountdown D_global_asm_807F61F0 weak
+gCsFlagBits D_global_asm_807F693E weak
+gCsInvulnerable D_global_asm_807F6902 weak
+gCsModelIds D_global_asm_807F6240 weak
+gModelSlots D_global_asm_807F6000
+hashTableLookup func_global_asm_80659470
+heapAlloc malloc
+memcpy memcpy
+csScriptLoad func_global_asm_8063DC58
