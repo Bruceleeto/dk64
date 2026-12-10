@@ -7,6 +7,7 @@
 #define MAX_QUEUED_BYTES (22050 * 4 / 4) // 250 ms at 22050 Hz stereo s16
 
 static SDL_AudioDeviceID sDev;
+static unsigned int sDeviceBytes;
 
 int pc_audio_open(unsigned int freq) {
     SDL_AudioSpec want, got;
@@ -28,6 +29,7 @@ int pc_audio_open(unsigned int freq) {
         fprintf(stderr, "audio: %s; running silent\n", SDL_GetError());
         return 0;
     }
+    sDeviceBytes = (unsigned int) got.samples * 4;
     SDL_PauseAudioDevice(sDev, 0);
     return 1;
 }
@@ -36,6 +38,11 @@ void pc_audio_push(const void *buf, unsigned int size) {
     if (sDev != 0 && SDL_GetQueuedAudioSize(sDev) + size <= MAX_QUEUED_BYTES) {
         SDL_QueueAudio(sDev, buf, size);
     }
+}
+
+// SDL drains the queue a device buffer at a time; this much more stays queued so it never runs dry.
+unsigned int pc_audio_cushion(void) {
+    return sDeviceBytes * 2;
 }
 
 unsigned int pc_audio_queued(void) {

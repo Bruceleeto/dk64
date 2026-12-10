@@ -34,6 +34,7 @@ void portAudioRunTask(OSTask *task);
 int pc_audio_open(unsigned int freq);
 void pc_audio_push(const void *buf, unsigned int size);
 unsigned int pc_audio_queued(void);
+unsigned int pc_audio_cushion(void);
 extern int gPcHeadless;
 void pc_vi_tick(void); // advances the CPU counter one VI
 void pc_interrupt_begin(void);
