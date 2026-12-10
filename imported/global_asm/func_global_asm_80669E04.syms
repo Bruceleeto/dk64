@@ -1,0 +1,3 @@
+# host src/global_asm/code_6AF80.c
+# their collisionCheckTriangleContainsPointXZ src/global/6AD90_collision.c
+collisionCheckTriangleContainsPointXZ func_global_asm_80669E04
