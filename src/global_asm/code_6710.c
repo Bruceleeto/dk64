@@ -1884,107 +1884,10 @@ void func_global_asm_80604CBC(Actor *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, 
     arg0->unk6E[arg4] = func_global_asm_80604D70(arg0, arg1, arg2, arg3, arg5, arg6, arg7);
 }
 
-#if 1 // NMDRAFT func_global_asm_80604D70
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80604D70)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80604D70.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern M2C_UNK D_global_asm_80745848;
-extern M2C_UNK D_global_asm_807460AE;
-extern M2C_UNK D_global_asm_80770788;
-extern M2C_UNK D_global_asm_80770CC8;
-extern M2C_UNK D_global_asm_80770CF8;
-extern M2C_UNK D_global_asm_80770D10;
-extern M2C_UNK D_global_asm_80770D40;
-extern M2C_UNK D_global_asm_80770D70;
-
-s16 func_global_asm_80604D70(Actor *arg0, s16 arg1, u8 arg2, s32 arg3, u8 arg4, f32 arg5, s8 arg6) {
-    s16 *temp_a3_171;
-    s16 temp_a0_172;
-    s16 var_a2_24;
-    s16 var_t0_15;
-    s16 var_v0_39;
-    s16 var_v1_46;
-    s32 temp_t1_131;
-    s8 temp_t7_7;
-
-    temp_t7_7 = arg3 & 0xFF;
-    var_t0_15 = 0;
-loop_1:
-    if (D_global_asm_80770628[var_t0_15] == -1) {
-        var_a2_24 = var_t0_15;
-    } else {
-        var_a2_24 = (var_t0_15 + 1) & 0xFF;
-        var_t0_15 = var_a2_24;
-        if (var_a2_24 < 0x16) {
-            goto loop_1;
-        }
-    }
-    if (var_a2_24 == 0x16) {
-        return 0xFF;
-    }
-    var_v0_39 = 0;
-    if (temp_t7_7 != 0) {
-        var_v0_39 = 0x16;
-        var_v1_46 = 0x16;
-    } else {
-loop_9:
-        if (((u8) D_global_asm_807706F8[var_v0_39] == 0) && (arg1 == D_global_asm_80770710[var_v0_39])) {
-            var_v1_46 = var_v0_39;
-        } else {
-            var_v1_46 = (var_v0_39 + 1) & 0xFF;
-            var_v0_39 = var_v1_46;
-            if (var_v1_46 < 0x16) {
-                goto loop_9;
-            }
-        }
-    }
-    if (var_v1_46 == 0x16) {
-        var_v0_39 = 0;
-loop_15:
-        if ((D_global_asm_80770710[var_v0_39] == 0) && (*(&D_global_asm_80745848 + (var_v0_39 * 4)) == 0)) {
-            var_v1_46 = var_v0_39;
-        } else {
-            var_v1_46 = (var_v0_39 + 1) & 0xFF;
-            var_v0_39 = var_v1_46;
-            if (var_v1_46 < 0x16) {
-                goto loop_15;
-            }
-        }
-        if (var_v1_46 == 0x16) {
-            return 0xFF;
-        }
-        D_global_asm_80770710[var_v0_39] = arg1;
-        D_global_asm_807706F8[var_v0_39] = temp_t7_7;
-        D_global_asm_80770C18[var_v0_39] = arg5;
-        D_global_asm_80770C70[var_v0_39] = arg5;
-        D_global_asm_80770B68[var_v0_39] = 1.0f;
-        D_global_asm_80770BC0[var_v0_39] = 0.0f;
-        *(&D_global_asm_80770CC8 + var_v0_39) = 0;
-        goto block_22;
-    }
-block_22:
-    temp_t1_131 = var_v0_39 * 2;
-    if (arg2 != 0) {
-        *(&D_global_asm_80770788 + var_t0_15) = arg2;
-    } else {
-        *(&D_global_asm_80770788 + var_t0_15) = *(&D_global_asm_807460AE + (D_global_asm_80770710[var_v0_39] * 2));
-    }
-    D_global_asm_80770CE0[var_v0_39] = arg4;
-    *(&D_global_asm_80770D10 + temp_t1_131) = -1;
-    *(&D_global_asm_80770D70 + (var_v0_39 * 4)) = arg5;
-    *(&D_global_asm_80770D40 + temp_t1_131) = -1;
-    *(&D_global_asm_80770CF8 + var_v0_39) = arg6;
-    D_global_asm_807706E0[var_v0_39] = 0;
-    temp_a3_171 = &D_global_asm_80770740[var_v0_39];
-    temp_a0_172 = *temp_a3_171;
-    D_global_asm_80770628[var_t0_15] = var_v1_46;
-    D_global_asm_80770658[var_t0_15] = temp_a0_172;
-    *(D_global_asm_807707A0 + ((var_v0_39 * 0x2C) + (temp_a0_172 * 2))) = var_a2_24;
-    *temp_a3_171 = temp_a0_172 + 1;
-    D_global_asm_807705A0[var_t0_15] = (s32) arg0;
-    return var_t0_15;
-}
+// C: imported/global_asm/func_global_asm_80604D70.c (tools/import_fn.py)
 #endif
 
 #if 1 // NMDRAFT func_global_asm_80605044
