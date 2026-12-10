@@ -955,76 +955,10 @@ void func_global_asm_80646770(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s32 arg
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_80646978
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80646978)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/func_global_asm_80646978.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80646978(s32 arg0, M2C_UNK arg1, M2C_UNK arg2, M2C_UNK arg3) {
-    f32 sp90;
-    f32 sp8C;
-    f32 sp88;
-    f32 temp_f4_236;
-    f64 var_f10_107;
-    f64 var_f18_80;
-    f64 var_f6_55;
-    s16 var_s0_25;
-    s32 var_s0_211;
-    u32 temp_hi_48;
-    u32 temp_hi_73;
-    u32 temp_hi_98;
-
-    var_s0_25 = 0;
-    if (D_global_asm_80748148 > 0) {
-        do {
-            temp_hi_48 = (u32) (func_global_asm_806119A0() / 1000U) % 100U;
-            var_f6_55 = (f64) temp_hi_48;
-            if ((s32) temp_hi_48 < 0) {
-                var_f6_55 += 4294967296.0;
-            }
-            temp_hi_73 = (u32) (func_global_asm_806119A0() / 1000U) % 100U;
-            var_f18_80 = (f64) temp_hi_73;
-            if ((s32) temp_hi_73 < 0) {
-                var_f18_80 += 4294967296.0;
-            }
-            temp_hi_98 = (u32) (func_global_asm_806119A0() / 1000U) % 100U;
-            var_f10_107 = (f64) temp_hi_98;
-            if ((s32) temp_hi_98 < 0) {
-                var_f10_107 += 4294967296.0;
-            }
-            func_global_asm_8071496C(var_s0_25);
-            func_global_asm_807149B8(1U);
-            if (var_s0_25 == 0) {
-                func_global_asm_80714950(D_global_asm_80748150 + 0x10000);
-                func_global_asm_8071498C(func_global_asm_8071AADC);
-                func_global_asm_80714998(D_global_asm_80748154.unk3);
-            } else {
-                func_global_asm_8071498C(func_global_asm_8071BB14);
-            }
-            drawSpriteAtPosition(&D_global_asm_80720BE8, D_global_asm_80748140, D_global_asm_807F621C + (f32) (var_f6_55 - 50.0), D_global_asm_807F6220 + (f32) (var_f18_80 - 50.0), D_global_asm_807F6224 + (f32) (var_f10_107 - 50.0));
-            var_s0_25 += 1;
-        } while (var_s0_25 < D_global_asm_80748148);
-        var_s0_25 = 0;
-    }
-    do {
-        func_global_asm_8071498C(func_global_asm_8071E864);
-        func_global_asm_80714950((s32) var_s0_25);
-        func_global_asm_807149B8(1U);
-        changeActorColor(0x8CU, 0x8CU, 0x8CU, 0xFFU);
-        func_global_asm_80714998(3U);
-        drawSpriteAtPosition(&D_global_asm_8071FFA0, D_global_asm_80748144, D_global_asm_807F621C, D_global_asm_807F6220 + D_global_asm_8074814C, D_global_asm_807F6224);
-        var_s0_25 += 1;
-    } while (var_s0_25 < 0xC);
-    var_s0_211 = 0;
-    do {
-        temp_f4_236 = (f32) ((s32) (rand() >> 0xF) % (s32) D_global_asm_8074812C);
-        sp8C = (f32) var_s0_211;
-        sp88 = temp_f4_236 + D_global_asm_80748120;
-        sp90 = (f32) ((s32) (rand() >> 0xF) % (s32) D_global_asm_80748130) + D_global_asm_80748124;
-        func_global_asm_806891D8(0x5A, D_global_asm_807F621C, D_global_asm_807F6220 + D_global_asm_8074811C, D_global_asm_807F6224, 0, D_global_asm_80748128, NULL, (Struct807500B4 *) &sp88);
-        var_s0_211 += 0x190;
-    } while (var_s0_211 != 0x1130);
-}
+// C: imported/global_asm/func_global_asm_80646978.c (tools/import_fn.py)
 #endif
 
 typedef struct Struct80748154 {
