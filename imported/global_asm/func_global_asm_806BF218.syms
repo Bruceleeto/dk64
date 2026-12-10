@@ -1,0 +1,23 @@
+# host src/global_asm/code_C2A90.c
+# their appleWormUpdate src/global/C2A90.c
+actorClearMovementFlags func_global_asm_80672C30
+actorCopyPoseAndScale moveAndScaleActorToAnother
+actorDespawn deleteActor
+actorHideAndDisable func_global_asm_8068A2FC
+actorListSpawnNodeEntry func_global_asm_806891D8
+actorScriptStart playActorAnimation
+camResumePath func_global_asm_8061CB08
+camStartPath playCutscene
+csModelStateSetFirstByte func_global_asm_8063DA40
+flagGet isFlagSet
+flagSet setFlag
+gCurrentActor gCurrentActorPointer
+gPrimaryPlayerActor gPlayerPointer
+gZoneTable D_global_asm_80755690
+mathAngleBetweenPoints2D func_global_asm_80665DE0
+memcpy memcpy
+resQueueAttachActor loadText
+resQueueSetValue func_global_asm_8070E8DC
+spawnNodeIsInCooldown func_global_asm_80726DC0
+zoneEntryGetPosition func_global_asm_80724B5C
+appleWormUpdate func_global_asm_806BF218
