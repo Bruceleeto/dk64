@@ -897,102 +897,10 @@ void func_global_asm_806E0D40(void) {
 */
 
 // TODO: Good progress
-#if 1 // NMDRAFT func_global_asm_806E0FAC
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806E0FAC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/func_global_asm_806E0FAC.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern M2C_UNK D_global_asm_807FD618;
-
-void func_global_asm_806E0FAC(void) {
-    f32 sp1C;
-    Actor *temp_a3_135;
-    PlayerAdditionalActorData *var_v1_20;
-    f32 temp_f0_111;
-    f32 temp_f2_44;
-    f32 var_f0_63;
-    f32 var_f2_117;
-    f32 var_f2_47;
-    s16 temp_a1_55;
-    u16 temp_a1_148;
-    u16 temp_a1_178;
-    u16 temp_a1_218;
-    u16 temp_a1_238;
-    u8 temp_v0_138;
-    u8 temp_v0_208;
-
-    func_global_asm_806E007C();
-    var_v1_20 = extra_player_info_pointer;
-    if ((var_v1_20->unk4 != 0.0f) && (gCurrentActorPointer->unkB8 == 0.0f)) {
-        temp_f2_44 = *(&D_global_asm_807FD618 + (cc_player_index * 0x34));
-        var_f2_47 = temp_f2_44 * temp_f2_44;
-        if ((f64) var_f2_47 < 0.2) {
-            var_f2_47 = 0.2f;
-        }
-        temp_a1_55 = var_v1_20->unkA;
-        var_f0_63 = (f32) (gCurrentActorPointer->y_rotation - temp_a1_55);
-        if (var_f0_63 >= 2048.0f) {
-            var_f0_63 -= 4096.0f;
-        }
-        if (var_f0_63 <= -2048.0f) {
-            var_f0_63 += 4096.0f;
-        }
-        if (var_f0_63 > 400.0f) {
-            var_f0_63 = 400.0f;
-        }
-        if (var_f0_63 < -400.0f) {
-            var_f0_63 = -400.0f;
-        }
-        temp_f0_111 = (f32) ((f64) var_f0_63 * ((f64) var_v1_20->unk48 / 400.0)) * var_f2_47;
-        if (temp_f0_111 > 0.0f) {
-            var_f2_117 = temp_f0_111;
-        } else {
-            var_f2_117 = -temp_f0_111;
-        }
-        sp1C = temp_f0_111;
-        func_global_asm_806DF494(&gCurrentActorPointer->y_rotation, temp_a1_55, (s16) (s32) var_f2_117);
-        if (temp_f0_111 != 0.0f) {
-            temp_a3_135 = gCurrentActorPointer;
-            temp_v0_138 = temp_a3_135->control_state;
-            if (temp_v0_138 != 0x3C) {
-                if (temp_v0_138 == 0x62) {
-                    temp_a1_148 = M2C_FIELD((D_global_asm_807FBB54 + (temp_a3_135->unk58 * 2)), u16 *, 0x478);
-                    if (temp_a1_148 != temp_a3_135->animation_state->unk64) {
-                        sp1C = temp_f0_111;
-                        playActorAnimation(temp_a3_135, (s32) temp_a1_148);
-                    }
-                    func_global_asm_80614D00(temp_a3_135, (f32) ((f64) temp_f0_111 / 80.0), 0.0f);
-                }
-            } else {
-                temp_a1_178 = M2C_FIELD((D_global_asm_807FBB54 + (temp_a3_135->unk58 * 2)), u16 *, 0xA4);
-                if (temp_a1_178 != temp_a3_135->animation_state->unk64) {
-                    sp1C = temp_f0_111;
-                    playActorAnimation(temp_a3_135, (s32) temp_a1_178);
-                }
-                func_global_asm_80614D00(temp_a3_135, (f32) ((f64) temp_f0_111 / 80.0), 0.0f);
-            }
-        }
-        goto block_32;
-    }
-    temp_v0_208 = gCurrentActorPointer->control_state;
-    if (temp_v0_208 != 0x3C) {
-        if (temp_v0_208 == 0x62) {
-            temp_a1_218 = M2C_FIELD((D_global_asm_807FBB54 + (gCurrentActorPointer->unk58 * 2)), u16 *, 0x486);
-            if (temp_a1_218 != gCurrentActorPointer->animation_state->unk64) {
-                playActorAnimation(gCurrentActorPointer, (s32) temp_a1_218);
-                goto block_32;
-            }
-        }
-    } else if (gCurrentActorPointer->control_state_progress == 1) {
-        temp_a1_238 = M2C_FIELD((D_global_asm_807FBB54 + (gCurrentActorPointer->unk58 * 2)), u16 *, 0x96);
-        if (temp_a1_238 != gCurrentActorPointer->animation_state->unk64) {
-            playActorAnimation(gCurrentActorPointer, (s32) temp_a1_238);
-block_32:
-            var_v1_20 = extra_player_info_pointer;
-        }
-    }
-    var_v1_20->unk4 = 0.0f;
-}
+// C: imported/global_asm/func_global_asm_806E0FAC.c (tools/import_fn.py)
 #endif
 
 typedef struct {
