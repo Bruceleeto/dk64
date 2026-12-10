@@ -1806,77 +1806,10 @@ void func_global_asm_8061EA78(void) {
 }
 
 // rodata, doable
-#if 1 // NMDRAFT func_global_asm_8061EB04
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061EB04)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061EB04.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s32 func_global_asm_8061DBD4(Actor *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *); /* extern */
-
-s32 func_global_asm_8061EB04(Actor *playerPointer, u8 playerIndex) {
-    s32 sp40;
-    Actor *temp_v0_29;
-    CharacterChange *temp_v1_150;
-    f64 var_f8_56;
-    s16 var_v0_99;
-    s16 var_v1_102;
-    s32 temp_v0_167;
-    u8 temp_v0_48;
-    void *temp_s0_32;
-
-    temp_v0_29 = M2C_FIELD(playerPointer->AAD_as_array[0], Actor **, 0x104);
-    temp_s0_32 = temp_v0_29->AAD_as_array[0];
-    D_global_asm_807476FC = D_global_asm_807F5B10;
-    M2C_FIELD(temp_s0_32, Actor **, 0) = playerPointer;
-    M2C_FIELD(temp_s0_32, u8 *, 0xFB) = playerIndex;
-    M2C_FIELD(temp_s0_32, f32 *, 0x60) = 5.0f;
-    if (is_cutscene_active == 1) {
-        func_global_asm_8061D4E4(temp_v0_29);
-    }
-    temp_v0_48 = temp_v0_29->unk15F;
-    if (temp_v0_48 != 0) {
-        var_f8_56 = (f64) temp_v0_48;
-        if ((s32) temp_v0_48 < 0) {
-            var_f8_56 += 4294967296.0;
-        }
-        M2C_FIELD(temp_s0_32, s16 *, 0xB2) = (s16) (s32) ((var_f8_56 / 255.0) * 4095.0);
-    } else {
-        M2C_FIELD(temp_s0_32, s16 *, 0xB2) = (s16) (s32) (f64) playerPointer->y_rotation;
-    }
-    temp_v0_29->unk15F = 0;
-    global_properties_bitfield |= 0x2000;
-    M2C_FIELD(temp_s0_32, s8 *, 0xF3) = 1;
-    M2C_FIELD(temp_s0_32, s16 *, 0x9E) = (s16) playerPointer->y_rotation;
-    if (current_map == MAP_FACTORY_MAD_JACK) {
-        var_v0_99 = 1;
-    } else {
-        var_v1_102 = 2;
-        if (D_global_asm_807FBB64 & 1) {
-            var_v1_102 = 3;
-        }
-        var_v0_99 = var_v1_102;
-    }
-    func_global_asm_8062217C(temp_v0_29, var_v0_99);
-    M2C_FIELD(temp_s0_32, u8 *, 0xEE) = (u8) M2C_FIELD(temp_s0_32, u8 *, 0xEF);
-    M2C_FIELD(temp_s0_32, f32 *, 0xA0) = (f32) M2C_FIELD(temp_s0_32, f32 *, 0xA4);
-    temp_v0_29->distance_from_floor = M2C_FIELD(temp_s0_32, f32 *, 0xB8);
-    M2C_FIELD(temp_s0_32, s16 *, 0xE8) = 0;
-    M2C_FIELD(temp_s0_32, s32 *, 0xAC) = (s32) (M2C_FIELD(temp_s0_32, s32 *, 0xAC) | 0x100);
-    M2C_FIELD(temp_s0_32, s16 *, 0xB0) = 0;
-    M2C_FIELD(temp_s0_32, f32 *, 0x6C) = 123456.0f;
-    M2C_FIELD(temp_s0_32, f32 *, 0x70) = 123456.0f;
-    M2C_FIELD(temp_s0_32, s16 *, 0xEA) = (s16) M2C_FIELD(temp_s0_32, s16 *, 0xE8);
-    M2C_FIELD(temp_s0_32, f32 *, 0xC) = -32768.0f;
-    playerPointer->unk12C = func_global_asm_806531B8(playerPointer->position.f[0], playerPointer->position.f[1], playerPointer->position.f[2], 0);
-    temp_v1_150 = &character_change_array[playerIndex];
-    sp40 = playerIndex * 0x2F0;
-    temp_v0_167 = func_global_asm_8061DBD4(temp_v0_29, temp_v1_150->look_at_eye, &temp_v1_150->look_at_eye[1], &temp_v1_150->look_at_eye[2], &temp_v1_150->look_at_at_x, &temp_v1_150->look_at_at_y, &temp_v1_150->look_at_at_z, &temp_v1_150->look_at_up_x, &temp_v1_150->look_at_up_y, &temp_v1_150->look_at_up_z);
-    M2C_FIELD(temp_s0_32, s32 *, 0xAC) = (s32) (M2C_FIELD(temp_s0_32, s32 *, 0xAC) & ~0x100);
-    temp_v0_29->unk88 = character_change_array[playerIndex].look_at_eye[0];
-    temp_v0_29->unk8C = character_change_array[playerIndex].look_at_eye[1];
-    temp_v0_29->unk90 = character_change_array[playerIndex].look_at_eye[2];
-    return temp_v0_167;
-}
+// C: imported/global_asm/func_global_asm_8061EB04.c (tools/import_fn.py)
 #endif
 
 
