@@ -513,88 +513,10 @@ void func_global_asm_807063B8(Struct807069A4_12C *arg0, u8 *arg1, s32 arg2, f32 
 #endif
 
 // Jumptable, doable
-#if 1 // NMDRAFT func_global_asm_807065F8
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_807065F8)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_109660/func_global_asm_807065F8.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_807065F8(s16 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
-    Struct80754F58 *temp_a2_88;
-    Struct80754F58 *temp_v1_93;
-    f32 temp_f0_107;
-    f32 var_f16_162;
-    f32 var_f6_108;
-    f32 var_f8_216;
-    s16 temp_a1_94;
-    s32 temp_lo_74;
-    s32 temp_t5_73;
-    s32 var_v0_66;
-    u8 temp_a3_95;
-    u8 temp_t0_154;
-    u8 temp_t1_208;
-
-    if (current_map >= 0x4C) {
-        switch (current_map);                       /* switch 1; jump table: jtbl_global_asm_8075DFF0 */
-    } else if (current_map >= 0xF) {
-        switch (current_map) {                      /* switch 2 */
-        case MAP_STEALTHY_SNOOP_NORMAL:             /* switch 2 */
-        case MAP_MAD_MAZE_MAUL_HARD:                /* switch 2 */
-        case MAP_STASH_SNATCH_NORMAL:               /* switch 2 */
-        case MAP_MAD_MAZE_MAUL_EASY:                /* switch 2 */
-        case MAP_MAD_MAZE_MAUL_NORMAL:              /* switch 2 */
-        case MAP_STASH_SNATCH_EASY:                 /* switch 2 */
-        case MAP_STASH_SNATCH_HARD:                 /* switch 2 */
-        case MAP_MAD_MAZE_MAUL_INSANE:              /* switch 1 */
-        case MAP_STASH_SNATCH_INSANE:               /* switch 1 */
-        case MAP_STEALTHY_SNOOP_VERY_EASY:          /* switch 1 */
-        case MAP_STEALTHY_SNOOP_EASY:               /* switch 1 */
-        case MAP_STEALTHY_SNOOP_HARD:               /* switch 1 */
-            *arg1 = 0x3F;
-            *arg2 = 0x3F;
-            *arg3 = 0x3F;
-            return;
-        }
-    } else {
-        if (current_map == MAP_AZTEC_BEETLE_RACE) {
-            var_v0_66 = 0;
-            if (arg0 < M2C_FIELD(D_global_asm_80754F58, s16 *, 6)) {
-                do {
-                    temp_t5_73 = (var_v0_66 + 1) & 0xFF;
-                    temp_lo_74 = temp_t5_73 * 6;
-                    var_v0_66 = temp_t5_73;
-                } while (arg0 < M2C_FIELD((D_global_asm_80754F58 + temp_lo_74), s16 *, 6));
-            }
-            temp_a2_88 = &D_global_asm_80754F58[var_v0_66];
-            temp_v1_93 = &D_global_asm_80754F58[var_v0_66];
-            temp_a1_94 = M2C_FIELD(temp_v1_93, s16 *, 6);
-            temp_a3_95 = M2C_FIELD(temp_v1_93, u8 *, 8);
-            temp_f0_107 = (f32) (arg0 - temp_a1_94) / (f32) (temp_a2_88->unk0 - temp_a1_94);
-            var_f6_108 = (f32) temp_a3_95;
-            if ((s32) temp_a3_95 < 0) {
-                var_f6_108 += 4294967296.0f;
-            }
-            *arg1 = (u8) (u32) (((f32) (M2C_FIELD(temp_a2_88, u8 *, 2) - temp_a3_95) * temp_f0_107) + var_f6_108);
-            temp_t0_154 = M2C_FIELD(temp_v1_93, u8 *, 9);
-            var_f16_162 = (f32) temp_t0_154;
-            if ((s32) temp_t0_154 < 0) {
-                var_f16_162 += 4294967296.0f;
-            }
-            *arg2 = (u8) (u32) (((f32) (M2C_FIELD(temp_a2_88, u8 *, 3) - temp_t0_154) * temp_f0_107) + var_f16_162);
-            temp_t1_208 = M2C_FIELD(temp_v1_93, u8 *, 0xA);
-            var_f8_216 = (f32) temp_t1_208;
-            if ((s32) temp_t1_208 < 0) {
-                var_f8_216 += 4294967296.0f;
-            }
-            *arg3 = (u8) (u32) (((f32) (M2C_FIELD(temp_a2_88, u8 *, 4) - temp_t1_208) * temp_f0_107) + var_f8_216);
-            return;
-        }
-    default:                                        /* switch 2 */
-    default:                                        /* switch 1 */
-        *arg1 = 0xFF;
-        *arg2 = 0xFF;
-        *arg3 = 0xFF;
-    }
-}
+// C: imported/global_asm/func_global_asm_807065F8.c (tools/import_fn.py)
 #endif
 
 extern Struct80754F58 D_global_asm_80754F58[];
