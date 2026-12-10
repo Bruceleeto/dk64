@@ -48,59 +48,10 @@ extern char *D_global_asm_80750338[];
 
 // Jumptable, close, doable
 // https://decomp.me/scratch/yqWRH
-#if 1 // NMDRAFT func_global_asm_8069E210
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8069E210)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A2F10/func_global_asm_8069E210.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_8069E210(void) {
-    s16 temp_v0_76;
-    s16 var_s1_50;
-    u32 temp_v0_28;
-
-    temp_v0_28 = gCurrentActorPointer->object_properties_bitfield;
-    if (!(temp_v0_28 & 0x10)) {
-        gCurrentActorPointer->object_properties_bitfield = temp_v0_28 & ~4;
-        func_global_asm_80613C48(gCurrentActorPointer, 0x407, 0.0f, 0.0f);
-        func_global_asm_80614D00(gCurrentActorPointer, 0.0f, 0.0f);
-    }
-    var_s1_50 = 0;
-    if ((s32) D_global_asm_807FBB70.unk254 > 0) {
-        do {
-            if (D_global_asm_807FBB70.unk278[var_s1_50]->unk0 == 0) {
-                gCurrentActorPointer->object_properties_bitfield |= 4;
-                func_global_asm_80613CA8(gCurrentActorPointer, 0x407, 0.0f, 0.0f);
-                func_global_asm_80614D00(gCurrentActorPointer, 1.0f, 0.0f);
-                temp_v0_76 = func_global_asm_80688E68(gCurrentActorPointer);
-                switch (temp_v0_76) {
-                case 5:
-                    playSound(0x1D7, 0x7FFF, 63.0f, 1.0f, 0x1EU, 0U);
-                    break;
-                case 6:
-                    playSound(0x1D8, 0x7FFF, 63.0f, 1.0f, 0x1EU, 0U);
-                    break;
-                case 7:
-                    playSound(0x1D9, 0x7FFF, 63.0f, 1.0f, 0U, 0U);
-                    break;
-                case 8:
-                    playSound(0x1DA, 0x7FFF, 63.0f, 1.0f, 2U, 0U);
-                    break;
-                case 9:
-                    playSound(0x1DB, 0x7FFF, 63.0f, 1.0f, 0x1EU, 0U);
-                    break;
-                case 10:
-                    playSound(0x1DC, 0x7FFF, 63.0f, 1.0f, 0x1EU, 0U);
-                    break;
-                }
-            }
-            var_s1_50 += 1;
-        } while (var_s1_50 < (s32) D_global_asm_807FBB70.unk254);
-    }
-    if (M2C_FIELD(*gCurrentActorPointer->animation_state, f32 *, 0x24) == 0.0f) {
-        gCurrentActorPointer->object_properties_bitfield &= ~4;
-    }
-    renderActor(gCurrentActorPointer, 0U);
-}
+// C: imported/global_asm/func_global_asm_8069E210.c (tools/import_fn.py)
 #endif
 
 s32 func_global_asm_80613CA8(Actor *, s32, f32, f32);
