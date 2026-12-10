@@ -2,6 +2,17 @@
 
 <img src="./progress/progress_total.svg">
 
+## Port progress (2026-12-10)
+
+| | |
+|---|---|
+| Functions with C (`make NON_MATCHING=1`, `tools/port_progress.py`) | **100%** of every overlay |
+| Byte-matching C (official count, badges below) | 71.19% of bytes, 92.34% of functions |
+| Handwritten asm still to rewrite in C | 38 files, ~34 KB (`tools/port_progress.py -v`) |
+
+The matching build is identical to the original ROM; the NON_MATCHING build (all C)
+and a shifted build (`NMPAD=1`) boot to the main menu.
+
 | Progress | .data | .rodata |
 | -------- | ----- | ------- |
 | <img src="./progress/progress_dk64_boot.svg"> | <img src="./progress/data_percent_dk64_boot.svg"> | <img src="./progress/rodata_percent_dk64_boot.svg"> |
