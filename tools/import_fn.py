@@ -601,6 +601,11 @@ def import_one(name, write=True):
     for n in undef:
         # What the original code itself uses wins: their symbol files have a few
         # addresses that are off (some global data by 0x40).
+        if re.fullmatch(r'\w+_(VRAM|VRAM_END|BSS_START|BSS_END|ROM_START|ROM_END|TEXT_START|TEXT_END|DATA_START|DATA_END)', n) \
+                and n in by_name:
+            # Linker-defined segment bounds: ours, by name (they follow our layout).
+            mapping[n] = (n, 0, derived.get(n, by_name[n][0]))
+            continue
         a = derived.get(n, theirs.get(n))
         if a is None:
             missing.append(n); continue
