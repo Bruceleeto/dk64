@@ -1,0 +1,6 @@
+# host src/global_asm/code_36880.c
+# their envTextureDrawMipChain src/global/41090_env_texture.c
+fogGetEnabled func_global_asm_80659190
+gEnvMipChainScroll D_global_asm_807F6178
+gEnvMipChainTexture D_global_asm_807F617C
+envTextureDrawMipChain func_global_asm_8063C7C4
