@@ -1,0 +1,10 @@
+# host src/multiplayer/code_0.c
+# their mpDrawScoreGlyphs src/multiplayer/0_match.c
+D_1000118 D_1000118
+D_20000C0 D_20000C0
+gPlayerCount cc_number_of_players
+gPlayerInventoryTable D_global_asm_807FC950
+gPlayerSlots character_change_array
+gSplitScreenMode D_global_asm_80750AB8
+mpDrawGlyph func_multiplayer_800245B0
+mpDrawScoreGlyphs func_multiplayer_800246EC
