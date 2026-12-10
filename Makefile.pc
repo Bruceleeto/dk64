@@ -29,7 +29,7 @@ LIBULTRA_KEEP := createmesgqueue createthread destroythread getthreadid getthrea
                  recvmesg sendmesg seteventmesg setthreadpri startthread stopthread thread \
                  yieldthread getcurrfaultthread gettime settime settimer timerintr \
                  resetglobalintmask setglobalintmask virtualtophysical
-SRC_FILES := $(wildcard linux/*.c linux/gfx/*.c) $(wildcard port/*/*.c) \
+SRC_FILES := $(wildcard linux/*.c linux/gfx/*.c linux/audio/*.c) $(wildcard port/*/*.c) \
              $(filter-out src/dk64_boot/ll.c src/global_asm/code_15010.hasm.c \
                           src/dk64_boot/os/% src/dk64_boot/io/%, \
                           $(shell find src -name '*.c')) \
@@ -59,6 +59,10 @@ $(TARGET): $(O_FILES) $(DATA_DIR)/data.o
 $(BUILD)/port/%.o: port/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS_LINUX) -I port -c -o $@ $<
+
+$(BUILD)/linux/audio/%.o: linux/audio/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_LINUX) -c -o $@ $<
 
 $(BUILD)/linux/gfx/%.o: linux/gfx/%.c
 	@mkdir -p $(dir $@)

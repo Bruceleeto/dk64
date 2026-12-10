@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef TARGET_PC
+#include "port/port.h"
+#endif
 #pragma intrinsic sqrtf
 
 
@@ -234,9 +237,6 @@ s32 func_global_asm_80601EE4(void *arg0v, void *lastInfov) {
     Acmd *cmdEnd;
     s32 pending;
 
-#ifdef TARGET_PC
-    return 0; // TODO: audio (the banks need byte-swapping first)
-#endif
     audioPtr = (s16 *) osVirtualToPhysical(arg0->data);
     func_global_asm_80602314();
     samplesLeft = D_A4500004 >> 2;
@@ -512,9 +512,6 @@ void func_global_asm_806025D4(void) {
     s32 *cmd;
     u8 vol;
 
-#ifdef TARGET_PC
-    return; // TODO: audio (music streams sequences through big-endian tables)
-#endif
     channelSlot = D_global_asm_80745B20;
     channelState = D_global_asm_80745B24;
     if (D_global_asm_80745650) {
@@ -1513,9 +1510,6 @@ extern u8 D_global_asm_8077058E;
 s16 playSound(s16 arg0, s32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
     s16 var_v1;
 
-#ifdef TARGET_PC
-    return 0; // TODO: audio
-#endif
 
     if (arg4) {
         arg1 = (1.0 - ((f64)func_global_asm_806119A0() / 0xFFFFFFFF) * (arg4 / 155.0)) * arg1; // Is 155.0 a typo?
@@ -1662,6 +1656,9 @@ void func_global_asm_8060A1B0(s32 arg0, u8 arg1, f32 arg2) {
         temp_a0,
         D_global_asm_8076BF38[arg0], &temp_a1, 0x80U, 0U, 1U, temp_s0);
     free(temp_s0);
+#ifdef TARGET_PC
+    portSwapSeqHeader(D_global_asm_8076BF38[arg0]);
+#endif
     n_alCSeqNew(&D_global_asm_8076BF48[arg0], D_global_asm_8076BF38[arg0]);
     alSeqpSetSeq(D_global_asm_8076BF20[arg0], &D_global_asm_8076BF48[arg0]);
     func_global_asm_80737F40(D_global_asm_8076BF20[arg0]);

@@ -9,5 +9,8 @@ void portAssetDrained(s32 slot);
 void portSwapCollisionTris(void *tris, u32 size);
 void portSwap16(void *p, u32 count);
 void portSwap32(void *p, u32 count);
+// Audio (port/endian/audio_swap.c): a bank file before alBnkfNew, a sequence header before n_alCSeqNew.
+void portSwapBankFile(void *ctl);
+void portSwapSeqHeader(void *hdr);
 
 #endif

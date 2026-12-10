@@ -7,6 +7,7 @@
 #include "pc.h"
 
 static int sHeadless;
+int gPcHeadless;
 u32 gPortViWidth = 320;
 
 typedef struct {
@@ -93,8 +94,11 @@ static void frame(void) {
                 portGfxRunTask(task);
             }
             post(OS_EVENT_DP);
+        } else if (task->t.type == M_AUDTASK) {
+            portAudioRunTask(task);
         }
     }
+    D_A4500004 = osAiGetLength();
     gPcVi.count++;
     if (gPcVi.swapped && !sHeadless) {
         portGfxPresent(gPcVi.next, gPcVi.black);
@@ -120,6 +124,7 @@ int main(int argc, char **argv) {
             seconds = atoi(argv[++i]);
         } else if (!__builtin_strcmp(argv[i], "--headless")) {
             sHeadless = 1;
+            gPcHeadless = 1;
         } else {
             rom = argv[i];
         }
@@ -137,7 +142,9 @@ int main(int argc, char **argv) {
         struct timespec ts = { 0, 1000000000 / 60 };
 
         nanosleep(&ts, NULL);
+        pc_interrupt_begin();
         frame();
+        pc_interrupt_end();
         if (i % 60 == 59) {
             printf("t=%d vi=%u map=%X object_timer=%u\n", (i + 1) / 60, gPcVi.count, be32(current_map),
                    be32(object_timer));

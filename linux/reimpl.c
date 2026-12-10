@@ -102,8 +102,34 @@ void __osDispatchThread(void) {
     switch_to(&sDeadCtx);
 }
 
+// Inside an "interrupt" (main.c's frame()) nothing switches threads: as on the N64, threads woken
+// by a handler only run once it returns (pc_interrupt_end). Switching mid-handler let a woken thread
+// free a stack OSTimer that __osTimerInterrupt was still reading.
+static s32 sInInterrupt;
+static s32 sReschedule;
+void __osEnqueueAndYield(OSThread **queue);
+
+void pc_interrupt_begin(void) {
+    sInInterrupt = 1;
+}
+void pc_interrupt_end(void) {
+    sInInterrupt = 0;
+    if (sReschedule) {
+        sReschedule = 0;
+        __osRunningThread->state = OS_STATE_RUNNABLE;
+        __osEnqueueAndYield(&__osRunQueue);
+    }
+}
+
 void __osEnqueueAndYield(OSThread **queue) {
     OSThread *cur = __osRunningThread;
+
+    if (sInInterrupt) {
+        // Only osStartThread's preemption gets here (handlers never block): defer it.
+        cur->state = OS_STATE_RUNNING;
+        sReschedule = 1;
+        return;
+    }
 
     if (queue != NULL) {
         __osEnqueueThread(queue, cur);
@@ -264,16 +290,26 @@ void osDpSetStatus(u32 v) {
 
 // ---------------------------------------------------------------- AI
 
+// Buffers go to SDL (linux/audio/output.c). The AI plays one buffer while the next waits; its
+// length register counts what is left of the playing one, which the game uses to size the next.
+static u32 sAiLastSize;
+
 s32 osAiSetFrequency(u32 freq) {
+    if (!gPcHeadless) {
+        pc_audio_open(freq);
+    }
     return freq;
 }
 s32 osAiSetNextBuffer(void *buf, u32 size) {
+    pc_audio_push(buf, size);
+    sAiLastSize = size;
     return 0;
 }
 u32 osAiGetLength(void) {
-    return 0;
+    u32 queued = pc_audio_queued();
+    return queued < sAiLastSize ? queued : sAiLastSize;
 }
-// AI_LEN_REG: the audio thread reads it directly (code_6710.c).
+// AI_LEN_REG: the audio thread reads it directly (code_6710.c); main.c refreshes it every VI.
 u32 D_A4500004;
 
 // ---------------------------------------------------------------- SI
@@ -296,7 +332,7 @@ void osContGetReadData(OSContPad *pads) {
     s32 i;
 
     __builtin_memset(pads, 0, sizeof(OSContPad) * 4);
-    pc_input_read(&pads[0]);
+    pc_input_host(&pads[0].button, &pads[0].stick_x, &pads[0].stick_y);
     for (i = 1; i < 4; i++) {
         pads[i].errno = CONT_NO_RESPONSE_ERROR;
     }

@@ -28,7 +28,17 @@ void pc_fatal(const char *fmt, ...) __attribute__((noreturn));
 void pc_thread_adopt(OSThread *t);
 s32 pc_compare_due(void);
 void pc_rom_read(void *dst, u32 devAddr, u32 size);
-void pc_input_read(OSContPad *pad);
+// linux/input.c: controller 1 from the keyboard and a game controller.
+// linux/audio: the RSP audio HLE and SDL output.
+void portAudioRunTask(OSTask *task);
+int pc_audio_open(unsigned int freq);
+void pc_audio_push(const void *buf, unsigned int size);
+unsigned int pc_audio_queued(void);
+extern int gPcHeadless;
+void pc_interrupt_begin(void);
+void pc_interrupt_end(void);
+extern u32 D_A4500004; // AI_LEN_REG (reimpl.c)
+void pc_input_host(unsigned short *button, signed char *stickX, signed char *stickY);
 // The renderer (linux/gfx, from webby-kong).
 extern u32 gPortViWidth;
 void portGfxInit(void);
