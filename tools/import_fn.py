@@ -791,7 +791,16 @@ def cmd_ld(src_ld, out_ld, syms_ld):
                 pat = cands[-1]
             text = text.replace(pat, pat + ''.join(f'\n        {o}({sec});' for o in objs), 1)
     open(out_ld, 'w').write(text)
-    open(syms_ld, 'w').write(''.join(f'{k} = {v};\n' for k, v in sorted(defs.items())))
+    # Jump tables of an imported function that splat left in shared rodata still
+    # name labels in its asm, which is no longer linked: those tables are dead, so
+    # give the labels a value. PROVIDE leaves them alone when NM_OFF brings the asm back.
+    labels = set()
+    for p in glob.glob(os.path.join(ROOT, 'imported/*/*.syms')):
+        name = os.path.basename(p)[:-5]
+        for asm in glob.glob(os.path.join(ROOT, f'asm/nonmatchings/**/{name}.s'), recursive=True):
+            labels.update(re.findall(r'^\s*(?:jlabel\s+)?(\.L\w+)\s*:?\s*$', open(asm, errors='replace').read(), re.M))
+    open(syms_ld, 'w').write(''.join(f'{k} = {v};\n' for k, v in sorted(defs.items())) +
+                             ''.join(f'PROVIDE("{l}" = 0);\n' for l in sorted(labels)))
 
 
 def main():
