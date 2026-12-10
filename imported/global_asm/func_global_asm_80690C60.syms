@@ -1,0 +1,14 @@
+# host src/global_asm/code_936B0.c
+# their projectileSteerTowardTarget src/global/936B0_projectile.c
+effectCreateAtPosition drawSpriteAtPosition
+effectLifetimeCountdownUpdate func_global_asm_8071D260
+effectSetCallback func_global_asm_8071498C
+effectSetSpeed func_global_asm_80714950
+func_800268C0 func_multiplayer_800268C0
+gCurrentActor gCurrentActorPointer
+gGlobalOverlayFlags D_global_asm_807FBB64
+mathAngleBetweenPoints2D func_global_asm_80665DE0
+mathAngleDistance func_global_asm_806CC14C
+projectileFindHomingTarget func_global_asm_80690F30
+sqrtf sqrtf
+projectileSteerTowardTarget func_global_asm_80690C60

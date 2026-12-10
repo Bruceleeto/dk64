@@ -755,85 +755,10 @@ typedef struct {
     s32 unk1C;
 } GunProjectileAAD;
 
-#if 1 // NMDRAFT func_global_asm_80690C60
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80690C60)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_80690C60.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80690C60(u16 arg0, Actor *arg1, SpriteData *arg2, u8 arg3) {
-    s32 sp78;
-    s16 sp76;
-    s16 sp70;
-    s16 sp6E;
-    s16 sp6C;
-    f32 sp60;
-    void *sp50;
-    f32 sp4C;
-    f32 sp48;
-    f32 sp44;
-    f32 temp_f0_121;
-    f32 temp_f0_126;
-    f32 temp_f2_122;
-    f32 var_f0_172;
-    f64 var_f8_161;
-    s16 temp_t0_92;
-    s16 temp_v0_78;
-    s16 temp_v1_88;
-    s32 temp_lo_87;
-    u8 temp_t4_156;
-
-    sp50 = arg1->AAD_as_array[0];
-    if (!((f64) arg1->unkB8 < 0.1)) {
-        if ((arg2 != NULL) && (M2C_FIELD(M2C_FIELD(M2C_FIELD(arg1->unk11C->AAD_as_array[0], void **, 0x104), void **, 0x174), u8 *, 0xF3) == 3)) {
-            func_global_asm_8071498C(func_global_asm_8071D260);
-            func_global_asm_80714950(0x32);
-            drawSpriteAtPosition(arg2, M2C_FIELD(sp50, f32 *, 0x14), gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2]);
-        }
-        if (func_global_asm_80690F30(arg0, &sp78, (Actor **) arg1, 0, (s32) arg3, arg3 == 0, &sp4C, &sp48, &sp44) != 0) {
-            temp_v0_78 = func_global_asm_80665DE0(sp4C, sp44, arg1->position.f[0], arg1->position.f[2]);
-            sp76 = temp_v0_78;
-            temp_lo_87 = func_global_asm_806CC14C(temp_v0_78, arg1->unkEE) / 10;
-            temp_v1_88 = arg1->unkEE;
-            temp_t0_92 = (temp_v1_88 + temp_lo_87) & 0xFFF;
-            sp6E = (temp_v1_88 - temp_lo_87) & 0xFFF;
-            sp70 = temp_t0_92;
-            sp6C = func_global_asm_806CC14C(temp_t0_92, sp76);
-            if (sp6C < func_global_asm_806CC14C(sp6E, sp76)) {
-                arg1->unkEE = sp70;
-            } else {
-                arg1->unkEE = sp6E;
-            }
-            if (arg3 == 0) {
-                temp_f0_121 = sp4C - arg1->position.f[0];
-                temp_f2_122 = sp44 - arg1->position.f[2];
-                temp_f0_126 = sqrtf((temp_f0_121 * temp_f0_121) + (temp_f2_122 * temp_f2_122));
-                if (temp_f0_126 < 100.0f) {
-                    M2C_FIELD(sp50, s32 *, 0x1C) = sp78;
-                    if ((sp78 != 0) && (D_global_asm_807FBB64 & 0x04000000)) {
-                        sp60 = temp_f0_126;
-                        func_multiplayer_800268C0(0x80U);
-                    }
-                }
-                if (sp78 != 0) {
-                    temp_t4_156 = M2C_FIELD(sp78, u8 *, 0x15E);
-                    var_f8_161 = (f64) temp_t4_156;
-                    if ((s32) temp_t4_156 < 0) {
-                        var_f8_161 += 4294967296.0;
-                    }
-                    var_f0_172 = (f32) (var_f8_161 * 0.5);
-                } else {
-                    var_f0_172 = 0.0f;
-                }
-                arg1->y_velocity = (((sp48 + var_f0_172) - arg1->position.f[1]) / (temp_f0_126 / (arg1->unkB8 * 0.025f))) / 0.025f;
-            }
-        } else if (M2C_FIELD(sp50, s32 *, 0x1C) != 0) {
-            if (D_global_asm_807FBB64 & 0x04000000) {
-                func_multiplayer_800268C0(4U);
-            }
-            M2C_FIELD(sp50, s32 *, 0x1C) = 0;
-        }
-    }
-}
+// C: imported/global_asm/func_global_asm_80690C60.c (tools/import_fn.py)
 #endif
 
 s32 func_global_asm_80690F30(u16, s32 *, Actor **, s32, s32, s32, f32 *, f32 *, f32 *);
