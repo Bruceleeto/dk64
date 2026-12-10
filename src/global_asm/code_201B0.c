@@ -3111,57 +3111,10 @@ void func_global_asm_806225C0(Actor *arg0) {
     aaD->unkF3 = 1;
 }
 
-#if 1 // NMDRAFT func_global_asm_806225D4
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806225D4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_806225D4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806225D4(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
-    void *sp34;
-    s16 sp2E;
-    void *sp28;
-    s8 sp27;
-    void *sp18;
-    Actor *temp_v0_108;
-    Actor *temp_v0_16;
-    s16 temp_v0_100;
-    u8 temp_v1_20;
-    void *temp_t0_7;
-    void *temp_v1_29;
-
-    temp_t0_7 = M2C_FIELD(arg0, void **, 0x174);
-    sp2E = (M2C_FIELD(M2C_FIELD(temp_t0_7, void **, 0x44), s16 *, 0xE6) + M2C_FIELD(temp_t0_7, s16 *, 0x4C)) & 0xFFF;
-    temp_v0_16 = M2C_FIELD(temp_t0_7, Actor **, 0);
-    sp27 = 1;
-    sp28 = temp_v0_16->AAD_as_array[0];
-    temp_v1_20 = temp_v0_16->control_state;
-    if ((temp_v1_20 != 0x21) && (temp_v1_20 != 0x38)) {
-        sp34 = temp_t0_7;
-        temp_v1_29 = temp_t0_7 + 0x44;
-        *arg1 = (func_global_asm_80612794(sp2E) * (f32) M2C_FIELD(temp_v1_29, s16 *, 0xA)) + M2C_FIELD(M2C_FIELD(temp_t0_7, void **, 0x44), f32 *, 0x7C);
-        sp18 = temp_v1_29;
-        *arg3 = (func_global_asm_80612790(sp2E) * (f32) M2C_FIELD(temp_v1_29, s16 *, 0xA)) + M2C_FIELD(M2C_FIELD(temp_t0_7, void **, 0x44), f32 *, 0x84);
-        *arg2 = M2C_FIELD(M2C_FIELD(temp_t0_7, void **, 0x44), f32 *, 0x80) + (f32) M2C_FIELD(temp_v1_29, s16 *, 0x10);
-        if ((current_map == MAP_JAPES_MINECART) || (current_map == MAP_AZTEC_BEETLE_RACE) || (current_map == MAP_FUNGI_MINECART) || (current_map == MAP_CASTLE_MINECART)) {
-            if (M2C_FIELD(sp28, s32 *, 0x1F0) & 0x10000002) {
-                sp27 = -1;
-            }
-            sp34 = temp_t0_7;
-            sp18 = temp_v1_29;
-            *arg2 += (f32) (sp27 * M2C_FIELD(temp_v1_29, s16 *, 0xA)) * func_global_asm_80612794(M2C_FIELD(M2C_FIELD(temp_t0_7, void **, 0x44), s16 *, 0xE8));
-        }
-        temp_v0_100 = M2C_FIELD(temp_v1_29, s16 *, 0x14);
-        if ((temp_v0_100 != 0) && ((M2C_FIELD(temp_v1_29, s16 *, 0x14) = (s16) (temp_v0_100 - 1), (M2C_FIELD(temp_v1_29, s16 *, 0x14) == 0)) || ((temp_v0_108 = M2C_FIELD(temp_t0_7, Actor **, 0), ((temp_v0_108->unk6C & 1) == 0)) && (temp_v0_108->unk6A & 1)))) {
-            M2C_FIELD(temp_t0_7, void **, 0x44) = NULL;
-            func_global_asm_8061EB04(M2C_FIELD(temp_t0_7, Actor **, 0), M2C_FIELD(temp_t0_7, u8 *, 0xFB));
-            global_properties_bitfield |= 0x2000;
-            if (D_global_asm_8076A0B1 & 0x10) {
-                D_global_asm_8076A0B1 &= 0xFFEF;
-                D_global_asm_8076A0B3 = 0xFF;
-            }
-        }
-    }
-}
+// C: imported/global_asm/func_global_asm_806225D4.c (tools/import_fn.py)
 #endif
 
 typedef struct {
