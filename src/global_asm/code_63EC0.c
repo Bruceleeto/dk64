@@ -416,69 +416,7 @@ s32 func_global_asm_8066104C(s32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80661054)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_80661054.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s8 D_global_asm_80746834;
-extern OSMesgQueue D_global_asm_807655F0;
-extern OSIoMesg D_global_asm_807ECE00;
-
-void func_global_asm_80661054(void) {
-    M2C_UNK sp64;
-    M2C_UNK sp60;
-    GlobalASMStruct58 *var_s0_11;
-    M2C_UNK *var_s1_4;
-    f32 temp_f0_92;
-    f32 temp_f2_90;
-    s32 temp_s2_16;
-    s32 temp_t1_51;
-    s32 temp_t3_52;
-    u32 temp_s1_64;
-    u32 temp_s2_66;
-
-    var_s1_4 = &sp60;
-    var_s0_11 = D_global_asm_807F93C0;
-    if ((s32) var_s1_4 & 7) {
-        var_s1_4 = &sp64;
-    }
-    temp_s2_16 = func_global_asm_8066104C(-0xF81);
-    osWritebackDCache(var_s1_4, 0x10);
-    osPiStartDma(&D_global_asm_807ECE00, 0, 0, (u32) temp_s2_16, var_s1_4, 0x10U, &D_global_asm_807655F0);
-    D_global_asm_80746834 = 6;
-    osRecvMesg(&D_global_asm_807655F0, NULL, 1);
-    D_global_asm_80746834 = 0;
-    osInvalDCache(var_s1_4, 0x10);
-    temp_t1_51 = M2C_FIELD(var_s1_4, s32 *, 0) - 0x3E0EF0F0;
-    temp_t3_52 = M2C_FIELD(var_s1_4, s32 *, 4) - 0x3E0EF0F0;
-    M2C_FIELD(var_s1_4, s32 *, 0) = temp_t1_51;
-    M2C_FIELD(var_s1_4, s32 *, 4) = temp_t3_52;
-    if ((temp_t1_51 != 0x3050A14A) || (temp_t3_52 != 0xBCFCF506)) {
-        temp_s1_64 = func_global_asm_806119A0();
-        temp_s2_66 = func_global_asm_806119A0();
-        osPiStartDma(&D_global_asm_807ECE00, 0, 0, temp_s1_64 & 0xFFFF, (temp_s2_66 & 0xFFFFE) + 0x80500000, (func_global_asm_806119A0() & 0xFF) + 0x100, &D_global_asm_807655F0);
-    }
-    if (var_s0_11 != NULL) {
-        do {
-            temp_f2_90 = var_s0_11->unk8;
-            temp_f0_92 = var_s0_11->unk4;
-            if (temp_f2_90 != temp_f0_92) {
-                if (temp_f0_92 < temp_f2_90) {
-                    var_s0_11->unk4 = temp_f0_92 + var_s0_11->unkC;
-                    if (temp_f2_90 < var_s0_11->unk4) {
-                        goto block_12;
-                    }
-                } else {
-                    var_s0_11->unk4 = temp_f0_92 - var_s0_11->unkC;
-                    if (var_s0_11->unk4 < temp_f2_90) {
-block_12:
-                        var_s0_11->unk4 = temp_f2_90;
-                    }
-                }
-            }
-            D_global_asm_80748A90[var_s0_11->unk0->unk66].unk8(var_s0_11);
-            var_s0_11 = var_s0_11->next;
-        } while (var_s0_11 != NULL);
-    }
-}
+// C: imported/global_asm/func_global_asm_80661054.c (tools/import_fn.py)
 #endif
 
 void func_global_asm_80661264(s32 arg0, u8 arg1) {
