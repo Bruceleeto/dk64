@@ -498,64 +498,10 @@ void func_race_8002F490(Struct8002F490 *arg0) {
 }
 
 // close, doable, float, stack
-#if 1 // NMDRAFT func_race_8002F784
+#if !defined(NONMATCHING) || defined(NMOFF_func_race_8002F784)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_A960/func_race_8002F784.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-f32 func_race_8002F784(void *arg0, void *arg1, void *arg2) {
-    s32 sp54;
-    f32 sp4C;
-    f32 sp48;
-    RaceStruct2_unkC *temp_s0_65;
-    f32 var_f20_30;
-    f32 var_f22_41;
-    f32 var_f24_40;
-    s32 temp_s1_31;
-    s32 temp_v1_25;
-    s32 var_s1_20;
-    s32 var_s2_37;
-    s32 var_s4_24;
-    s32 var_v0_87;
-    u16 temp_v0_13;
-
-    temp_v0_13 = M2C_FIELD(arg0, u16 *, 0);
-    var_s1_20 = (M2C_FIELD(arg1, s8 *, 0x37) * temp_v0_13) + M2C_FIELD(arg1, u16 *, 0x3A);
-    var_s4_24 = (M2C_FIELD(arg2, s8 *, 0x37) * temp_v0_13) + M2C_FIELD(arg2, u16 *, 0x3A);
-    temp_v1_25 = var_s4_24 - var_s1_20;
-    sp54 = temp_v1_25;
-    var_f20_30 = M2C_FIELD(arg1, f32 *, 0x40) - M2C_FIELD(arg2, f32 *, 0x40);
-    if (temp_v1_25 < 0) {
-        temp_s1_31 = var_s1_20 ^ var_s4_24;
-        var_s4_24 ^= temp_s1_31;
-        var_s1_20 = temp_s1_31 ^ var_s4_24;
-        var_f20_30 = -var_f20_30;
-    }
-    var_s2_37 = 1;
-    if (var_s1_20 != var_s4_24) {
-        var_f24_40 = sp48;
-        if (var_s4_24 >= var_s1_20) {
-            var_f22_41 = sp4C;
-            do {
-                temp_s0_65 = func_race_8002E9AC(*(M2C_FIELD(arg0, s32 *, 4) + ((var_s1_20 % (s32) M2C_FIELD(arg0, u16 *, 0)) * 2)) & 0xFF);
-                var_s2_37 = 0;
-                if (var_s2_37 == 0) {
-                    var_f20_30 += func_race_8002F304((RaceStruct10 *) temp_s0_65, var_f22_41, var_f24_40);
-                }
-                var_s1_20 += 1;
-                var_f22_41 = (f32) temp_s0_65->unk0;
-                var_f24_40 = (f32) temp_s0_65->unk4;
-            } while (var_s4_24 >= var_s1_20);
-            sp48 = var_f24_40;
-            sp4C = var_f22_41;
-        }
-    }
-    var_v0_87 = -1;
-    if (sp54 >= 0) {
-        var_v0_87 = 1;
-    }
-    return var_f20_30 * (f32) var_v0_87;
-}
+// C: imported/race/func_race_8002F784.c (tools/import_fn.py)
 #endif
 
 typedef struct {
