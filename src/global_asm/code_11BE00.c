@@ -1570,66 +1570,10 @@ void func_global_asm_8071C914(Struct80717D84 *arg0, s32 arg1) {
 }
 
 // Matrix stuff, regalloc
-#if 1 // NMDRAFT func_global_asm_8071C9E8
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8071C9E8)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_11BE00/func_global_asm_8071C9E8.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_8071C9E8(void *arg0, M2C_UNK arg1) {
-    u8 sp5B;
-    s16 sp58;
-    Struct80717D84_unk384_8071C9E8_sub6 *temp_v1_182;
-    Struct80717D84_unk384_8071C9E8_sub6 *temp_v1_48;
-    s16 temp_v1_102;
-    void *temp_v0_31;
-    void *var_a1_16;
-
-    var_a1_16 = M2C_FIELD(arg0, void **, 0x384);
-    if (var_a1_16 == NULL) {
-        sp5B = (u8) ((s32) ((s32) (rand() >> 0xF) % 1000) % 6);
-        temp_v0_31 = malloc(0xEU);
-        M2C_FIELD(arg0, void **, 0x384) = temp_v0_31;
-        M2C_FIELD(temp_v0_31, s16 *, 4) = (s16) (((s32) (rand() >> 0xF) % 5) + 0xA);
-        temp_v1_48 = &D_global_asm_80755650[sp5B];
-        M2C_FIELD(temp_v0_31, s16 *, 6) = (s16) temp_v1_48->unk0;
-        M2C_FIELD(temp_v0_31, s16 *, 8) = (s16) temp_v1_48->unk2;
-        M2C_FIELD(temp_v0_31, s16 *, 0xC) = 0;
-        M2C_FIELD(temp_v0_31, s16 *, 0xA) = (s16) temp_v1_48->unk4;
-        M2C_FIELD(temp_v0_31, s16 *, 2) = (s16) (s32) M2C_FIELD(arg0, f32 *, 0x344);
-        var_a1_16 = M2C_FIELD(arg0, void **, 0x384);
-    }
-    if (gPlayerPointer->position.f[2] < 340.0f) {
-        M2C_FIELD(var_a1_16, s16 *, 6) = 0x12C;
-        M2C_FIELD(var_a1_16, s16 *, 8) = 0x96;
-        M2C_FIELD(var_a1_16, s16 *, 0xA) = 0x64;
-    }
-    sp58 = func_global_asm_80665DE0((f32) M2C_FIELD(var_a1_16, s16 *, 6), (f32) M2C_FIELD(var_a1_16, s16 *, 0xA), M2C_FIELD(arg0, f32 *, 0x340), M2C_FIELD(arg0, f32 *, 0x348));
-    temp_v1_102 = M2C_FIELD(var_a1_16, s16 *, 2);
-    M2C_FIELD(var_a1_16, s16 *, 0) = func_global_asm_806CC190(M2C_FIELD(var_a1_16, s16 *, 0), sp58, (f32) (((s32) (rand() >> 0xF) % 10) + 5));
-    M2C_FIELD(var_a1_16, s16 *, 2) = (s16) (s32) (((f64) (M2C_FIELD(var_a1_16, s16 *, 8) - temp_v1_102) * 0.1) + (f64) temp_v1_102);
-    M2C_FIELD(arg0, f32 *, 0x340) = (f32) (M2C_FIELD(arg0, f32 *, 0x340) + ((f32) M2C_FIELD(var_a1_16, s16 *, 4) * func_global_asm_80612794(M2C_FIELD(var_a1_16, s16 *, 0))));
-    M2C_FIELD(arg0, f32 *, 0x348) = (f32) (M2C_FIELD(arg0, f32 *, 0x348) + ((f32) M2C_FIELD(var_a1_16, s16 *, 4) * func_global_asm_80612790(M2C_FIELD(var_a1_16, s16 *, 0))));
-    M2C_FIELD(arg0, f32 *, 0x344) = (f32) (((f64) func_global_asm_80612794((s16) ((M2C_FIELD(var_a1_16, s16 *, 4) + 0x32) * object_timer)) * 40.0) + (f64) (M2C_FIELD(var_a1_16, s16 *, 2) + 0x28));
-    if (((s32) (rand() >> 0xF) % 1000) >= 0x3DF) {
-        temp_v1_182 = &D_global_asm_80755650[((s32) ((s32) (rand() >> 0xF) % 1000) % 6) & 0xFF];
-        M2C_FIELD(var_a1_16, s16 *, 6) = (s16) temp_v1_182->unk0;
-        M2C_FIELD(var_a1_16, s16 *, 8) = (s16) temp_v1_182->unk2;
-        M2C_FIELD(var_a1_16, s16 *, 0xA) = (s16) temp_v1_182->unk4;
-    }
-    func_global_asm_806595F0(1U);
-    createLight(M2C_FIELD(arg0, f32 *, 0x340), M2C_FIELD(arg0, f32 *, 0x344), M2C_FIELD(arg0, f32 *, 0x348), 0.0f, 0.0f, 0.0f, 150.0f, 0U, 0x96U, 0x96U, 0xFFU);
-    if (!(object_timer & 3)) {
-        func_global_asm_807149B8(1U);
-        func_global_asm_8071498C(func_global_asm_8071C818);
-        drawSpriteAtPosition(&D_global_asm_8071FB08, 1.6f, M2C_FIELD(arg0, f32 *, 0x340), M2C_FIELD(arg0, f32 *, 0x344), M2C_FIELD(arg0, f32 *, 0x348));
-    }
-    M2C_FIELD(var_a1_16, s16 *, 0xC) = (s16) (M2C_FIELD(var_a1_16, s16 *, 0xC) + M2C_FIELD(var_a1_16, s16 *, 4));
-    guScaleF((f32 (*)[4]) &spA0[0], M2C_FIELD(arg0, f32 *, 0x360), M2C_FIELD(arg0, f32 *, 0x364), 0.0f);
-    guRotateF((f32 (*)[4]) &sp60[0], (f32) M2C_FIELD(var_a1_16, s16 *, 0xC), 0.0f, 0.0f, 1.0f);
-    guMtxCatF((f32 (*)[4]) &spA0[0], (f32 (*)[4]) &sp60[0], (f32 (*)[4]) &spA0[0]);
-    guMtxF2L((f32 (*)[4]) &spA0[0], arg0 + (D_global_asm_807444FC << 6) + 0x128);
-    M2C_FIELD(arg0, s8 *, 0x32C) = 2;
-}
+// C: imported/global_asm/func_global_asm_8071C9E8.c (tools/import_fn.py)
 #endif
 
 /*
