@@ -1,7 +1,7 @@
 # host src/menu/code_3E10.c
 # their menuEvaluateSelectorSpline src/menu/3E10_screens.c
-gSelectorSplineX D_menu_80033542+0x1FA weak
-gSelectorSplineY D_menu_80033542+0x24A weak
+gSelectorSplineX D_menu_8003373C weak
+gSelectorSplineY D_menu_8003378C weak
 menuEvaluateSpline func_menu_80031980
 sMenuMainEnterProgress menu_icon_transition_scale
 menuEvaluateSelectorSpline func_menu_8003155C

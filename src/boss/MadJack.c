@@ -24,7 +24,7 @@ static const s32 D_boss_80036C30[] = {
     0x50000000
 };
 
-static const f32 D_boss_80036C40[] = {
+const f32 D_boss_80036C40[] = {
     0.8f,
     0.9f,
     1.0f,
@@ -40,7 +40,7 @@ typedef struct {
 
 static Struct80035B80 D_boss_80035B80 = {{0x05, 0x06, 0x09, 0x0A}};
 
-static void *D_boss_80035B84[5] = {
+void *D_boss_80035B84[5] = {
     D_boss_80036C10,
     D_boss_80036C18,
     D_boss_80036C20,
@@ -48,7 +48,7 @@ static void *D_boss_80035B84[5] = {
     D_boss_80036C30,
 };
 
-static u16 D_boss_80035B98[32] = {
+u16 D_boss_80035B98[32] = {
     0x000F,
     0x00F0,
     0x0F00,
@@ -83,13 +83,13 @@ static u16 D_boss_80035B98[32] = {
     0x1000,
 };
 
-static u8 D_boss_80035BD8[4] = {0x09, 0x0A, 0x0E, 0x00};
+u8 D_boss_80035BD8[4] = {0x09, 0x0A, 0x0E, 0x00};
 
 static u8 D_boss_80035BDC[8] = {0x10, 0x12, 0x15, 0x17, 0x18, 0x1A, 0x1D, 0x1F};
 
 static u8 D_boss_80035BE4[8] = {0x11, 0x13, 0x14, 0x16, 0x19, 0x1B, 0x1C, 0x1E};
 
-static u8 D_boss_80035BEC[4 * 4] = {
+u8 D_boss_80035BEC[4 * 4] = {
     0, 1, 0, 1,
     1, 0, 1, 0,
     0, 1, 0, 1,

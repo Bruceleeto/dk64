@@ -66,8 +66,8 @@ static u8 D_menu_800330C0[16] = {
     MAP_TEST_MAP,
     MAP_TEST_MAP,
 };
-static Mtx *D_menu_800330D0 = NULL;
-static Vtx *D_menu_800330D4 = NULL;
+Mtx *D_menu_800330D0 = NULL;
+Vtx *D_menu_800330D4 = NULL;
 static s16 D_menu_800330D8 = NULL;
 static Vtx D_menu_800330E0[20] = {
     {{{120,  132,  -10}, 0, {0x0000, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
@@ -113,7 +113,7 @@ static u8 D_menu_80033228[16 * 3] = {
     0x00, 0xFF, 0x00,
     0x00, 0xFF, 0x00,
 };
-static s8 D_menu_80033258 = FALSE;
+s8 D_menu_80033258 = FALSE;
 
 void func_menu_80024000(MenuStruct80024000 *arg0) {
     s32 temp_v1;

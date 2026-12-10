@@ -9,9 +9,9 @@ gFrameCounter object_timer
 gGfxBufferIndex D_global_asm_807444FC
 guMtxF2L guMtxF2L
 guTranslateF guTranslateF
-menuFrameVtx D_menu_800330A2+0x32 weak
-menuGridMtx D_menu_800330A2+0x2E weak
-menuGridRecolored D_menu_800330A2+0x1B6 weak
+menuFrameVtx D_menu_800330D4 weak
+menuGridMtx D_menu_800330D0 weak
+menuGridRecolored D_menu_80033258 weak
 menuGridVtx D_80033F10
 osVirtualToPhysical osVirtualToPhysical
 texCacheFindOrLoad func_global_asm_8068C12C
