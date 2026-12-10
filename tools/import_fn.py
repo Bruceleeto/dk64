@@ -141,8 +141,16 @@ def find_host(name):
 
 
 def original_words(asm):
-    words = []
+    # Only the function's own .text: rodata (jump tables, floats) may come first.
+    name = os.path.basename(asm)[:-2]
+    words, on = [], False
     for line in open(asm, errors='replace'):
+        if re.match(rf'\s*glabel\s+{re.escape(name)}\b', line):
+            on = True; continue
+        if on and re.match(r'\s*\.section\b', line):
+            break
+        if not on:
+            continue
         m = re.match(r'\s*/\* [0-9A-F]+ ([0-9A-F]{8}) ([0-9A-F]{8}) \*/', line)
         if m:
             words.append((int(m.group(1), 16), int(m.group(2), 16)))
