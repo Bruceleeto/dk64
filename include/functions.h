@@ -472,11 +472,11 @@ f32 func_global_asm_80612790(s16 arg0);
 // TODO: func_global_asm_80612800 has no documented signature but has been matched
 
 // global_asm/code_17540.c
-// TODO: func_global_asm_80612840 has no documented signature
-// TODO: func_global_asm_806128A8 has no documented signature
-// TODO: func_global_asm_80612910 has no documented signature
-// TODO: func_global_asm_80612970 has no documented signature
-// TODO: func_global_asm_80612A14 has no documented signature
+tuple_f *func_global_asm_80612840(tuple_f *output, tuple_f a0, tuple_f a1);
+tuple_f *func_global_asm_806128A8(tuple_f *output, tuple_f arg1, tuple_f arg4);
+tuple_f *func_global_asm_80612910(tuple_f *output, tuple_f input, f32 scale);
+tuple_f *func_global_asm_80612970(tuple_f *output, tuple_f arg1);
+f32 func_global_asm_80612A14(tuple_f a0, tuple_f a1);
 // TODO: func_global_asm_80612A54 has no documented signature
 void func_global_asm_80612AD8(f32 *arg0, f32 arg1, f32 arg2, f32 arg3);
 
@@ -3286,7 +3286,7 @@ Gfx *func_global_asm_806FF628(Gfx *dl, Actor *arg1);
 Gfx *func_global_asm_806FFB2C(Gfx *dl, Actor *arg1);
 // TODO: func_global_asm_806FFC04 has no documented signature
 s16 *func_global_asm_806FFEAC(s16 *arg0, s16 *arg1);
-void func_global_asm_806FFF5C(void);
+void *func_global_asm_806FFF5C(void);
 // TODO: func_global_asm_806FFF88 has no documented signature
 // TODO: func_global_asm_80700088 has no documented signature
 void func_global_asm_807002AC(u16 *arg0, s16 **arg1, f32 arg2);
@@ -3649,7 +3649,7 @@ void func_global_asm_80723380(s32 arg0, u8 arg1);
 void func_global_asm_807233B4(Actor *arg0);
 void func_global_asm_80723428(s32 arg0);
 void func_global_asm_80723484(s32 arg0, Actor *arg1);
-// TODO: func_global_asm_807238D4 has no documented signature
+void func_global_asm_807238D4(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3);
 u8 func_global_asm_80723C98(s32 arg0);
 // TODO: func_global_asm_80723CCC has no documented signature
 // TODO: func_global_asm_80723F88 has no documented signature

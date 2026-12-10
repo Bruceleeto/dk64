@@ -727,6 +727,37 @@ struct sndstate *func_global_asm_80737638(ALBank *arg0, s16 soundnum, u16 vol, A
 	return state2;
 }
 
+#if defined(NONMATCHING) || defined(__GNUC__)
+// The original built the event from two loose locals that IDO happened to place
+// 4 bytes apart (type, then state); gcc doesn't, so the event got a garbage state.
+void func_global_asm_80737924(SoundState *arg0) {
+    N_ALSndpEvent evt;
+
+    evt.common.type = AL_SNDP_0400_EVT;
+    evt.common.state = (N_ALSoundState *)arg0;
+    if (arg0 != NULL) {
+        arg0->status &= ~0x10;
+        alEvtqPostEvent(&D_global_asm_807563CC->evtq, (ALEvent *)&evt, 0);
+    }
+}
+
+void func_global_asm_80737990(u8 arg0) {
+    u32 mask;
+    N_ALSndpEvent evt;
+    SoundState *state;
+
+    mask = osSetIntMask(OS_IM_NONE);
+    for (state = D_global_asm_807563C0; state != NULL; state = state->node.next) {
+        evt.common.type = AL_SNDP_0400_EVT;
+        evt.common.state = (N_ALSoundState *)state;
+        if ((state->status & arg0) == arg0) {
+            state->status &= ~0x10;
+            alEvtqPostEvent(&D_global_asm_807563CC->evtq, (ALEvent *)&evt, 0);
+        }
+    }
+    osSetIntMask(mask);
+}
+#else
 void func_global_asm_80737924(SoundState *arg0) {
     s32 pad2[2];
     SoundState *sp1C;
@@ -762,6 +793,7 @@ void func_global_asm_80737990(u8 arg0) {
     }
     osSetIntMask(sp2C);
 }
+#endif
 
 void func_global_asm_80737A4C(void) {
     func_global_asm_80737990(1);

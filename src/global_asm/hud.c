@@ -747,7 +747,11 @@ extern s16 D_global_asm_80744490;
 Gfx *func_global_asm_806F9D8C(s32 arg0, Struct806FA504_arg1 *arg1, Gfx *dl) {
     Struct806F9D8C_arg14 *sp74;
     Struct80750948 *temp_v0_3;
+#if defined(NONMATCHING) || defined(__GNUC__)
+    char sp6C[0xC0]; // sprintf target; the original size overflowed into IDO's spare frame space
+#else
     char sp6C[4];
+#endif
     u8 sp6B;
     f32 temp_f0;
     s32 var_a2;

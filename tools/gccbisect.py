@@ -27,6 +27,9 @@ BUILD = os.path.join(ROOT, 'build', 'us')
 JOBS = str(os.cpu_count() or 4)
 
 
+PLAY = False
+ARES_TEST = '/home/bruce/Downloads/ares-64/build_headless/test-runner/ares-test'
+
 def sh(cmd, **kw):
     return subprocess.run(cmd, cwd=ROOT, shell=isinstance(cmd, str), capture_output=True, text=True, **kw)
 
@@ -90,6 +93,12 @@ def boots(gcc_set, all_objs, seconds):
     r = relink(dict(os.environ, LIBGCC_SEG='global_asm'))
     if r.returncode:
         sys.exit(f'mixed link failed:\n{r.stdout[-3000:]}{r.stderr[-3000:]}')
+    if PLAY:  # no faulted (STOPPED) thread after scripted play into a new game
+        aq = '0x' + next(l.split()[0] for l in sh(['mips-linux-gnu-nm', 'build/us/donkeykong64.us.elf']).stdout.splitlines()
+                         if l.endswith(' __osActiveQueue'))
+        r = sh([ARES_TEST, 'tools/playtest.js', 'build/us/donkeykong64.us.z64', str(seconds), aq, '--timeout', '1200'])
+        states = re.findall(r'^THREAD \S+ id \d+ state (\d+)', r.stdout, re.M)
+        return bool(states) and '1' not in states
     r = sh([sys.executable, 'tools/boottest.py', '--seconds', str(seconds), '--step', str(max(1, seconds // 3))])
     # Must reach the menu and keep running there: object_timer still moving
     # between the last two samples (it resets on a map change).
@@ -101,7 +110,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--rebuild', action='store_true', help='rebuild both object caches')
     ap.add_argument('--seconds', type=int, default=40)
+    ap.add_argument('--play', action='store_true', help='pass = no crashed thread after scripted play (tools/playtest.js)')
     args = ap.parse_args()
+    global PLAY
+    PLAY = args.play
 
     if args.rebuild or not os.path.isdir(os.path.join(CACHE, 'gcc')):
         print('building with IDO (NON_MATCHING=1)...', flush=True)

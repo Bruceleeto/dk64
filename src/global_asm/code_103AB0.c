@@ -250,9 +250,9 @@ s16 *func_global_asm_806FFEAC(s16 *arg0, s16 *arg1) {
     return arg0;
 }
 
-void func_global_asm_806FFF5C(void) {
+void *func_global_asm_806FFF5C(void) {
     // Texture, maybe pulling it into cache?
-    getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x138B, 1, 1);
+    return getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x138B, 1, 1);
 }
 
 extern s32 D_global_asm_80744470[];
@@ -267,8 +267,8 @@ u16 *func_global_asm_806FFF88(void) {
 
     var_s3 = 7;
     if (gCurrentActorPointer->unk58 == ACTOR_UNKNOWN_217) {
-        func_global_asm_806FFF5C();
-        return;
+        // The original returned this through v0 from a void function; gcc doesn't.
+        return func_global_asm_806FFF5C();
     }
     temp_v0 = malloc(0xA000);
     sp34 = temp_v0;
