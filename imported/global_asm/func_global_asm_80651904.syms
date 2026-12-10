@@ -1,0 +1,5 @@
+# host src/global_asm/code_55B20.c
+# their mapChunkBuildCellTable src/global/55B20_map_chunk.c
+gMapCells D_global_asm_807F70B0
+gMapChunks chunk_array_pointer
+mapChunkBuildCellTable func_global_asm_80651904
