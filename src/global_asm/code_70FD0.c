@@ -1062,79 +1062,10 @@ void func_global_asm_8066EBF4(Actor *arg0) {
 }
 
 // Loop, memcpy, matrix
-#if 1 // NMDRAFT func_global_asm_8066EC6C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066EC6C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066EC6C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_8066EC6C(LedgeInfo *arg0) {
-    s32 sp118;
-    s32 sp8C;
-    Struct8066EE50_1 sp68;
-    LedgeInfoA0 *temp_v0_14;
-    LedgeInfoA0 *var_s0_43;
-    LedgeInfoA0 *var_s5_40;
-    Mtx *temp_s7_36;
-    Struct8066EE50_1 *var_s2_45;
-    f32 *var_s1_47;
-    f32 *var_s3_46;
-    s32 temp_t7_112;
-    s32 temp_v0_49;
-    s32 temp_v0_93;
-    u8 var_v1_27;
-
-    temp_v0_14 = arg0->unkA0;
-    if (temp_v0_14 != NULL) {
-        if (object_timer == arg0->unk88) {
-            var_v1_27 = D_global_asm_807444FC;
-        } else {
-            var_v1_27 = (D_global_asm_807444FC ^ 1) & 0xFF;
-        }
-        temp_s7_36 = arg0->unk74[var_v1_27];
-        sp118 = 0;
-        sp8C = arg0->unkA4;
-        var_s5_40 = temp_v0_14;
-        if (arg0->unk9C > 0) {
-            do {
-                var_s0_43 = var_s5_40;
-                var_s2_45 = &sp68;
-                var_s3_46 = &sp68.unkC;
-                var_s1_47 = &sp68.unk18;
-loop_6:
-                temp_v0_49 = var_s5_40->unk24;
-                if (temp_v0_49 == -1) {
-                    memcpy(&spCC[0], arg0->unk70, 0x40U);
-                    guMtxXFMF((f32 (*)[4]) &spCC[0], m2c_bits_to_f32(var_s0_43->unk0), m2c_bits_to_f32(var_s0_43->unkC), m2c_bits_to_f32(var_s0_43->unk18), &var_s2_45->unk0, var_s3_46, var_s1_47);
-                } else {
-                    guMtxXFML(&temp_s7_36[(u32) temp_v0_49 >> 6], m2c_bits_to_f32(var_s0_43->unk0), m2c_bits_to_f32(var_s0_43->unkC), m2c_bits_to_f32(var_s0_43->unk18), &var_s2_45->unk0, var_s3_46, var_s1_47);
-                }
-                var_s1_47 += 4;
-                var_s0_43 += 4;
-                var_s2_45 += 4;
-                var_s3_46 += 4;
-                if (var_s1_47 != &sp8C) {
-                    goto loop_6;
-                }
-                if (func_global_asm_8066EE50(&sp68, (Struct8066EE50_2 *) sp8C) != 0) {
-                    if ((u8) var_s5_40->unk2A == 0) {
-                        M2C_FIELD(sp8C, s8 *, 0x4B) = 0;
-                    }
-                    temp_v0_93 = var_s5_40->unk24;
-                    if (temp_v0_93 == -1) {
-                        M2C_FIELD(sp8C, s8 *, 0x4E) = -1;
-                    } else {
-                        M2C_FIELD(sp8C, s8 *, 0x4E) = (s8) ((u32) temp_v0_93 >> 6);
-                    }
-                    sp8C += 0x58;
-                }
-                var_s5_40 += 0x2C;
-                temp_t7_112 = sp118 + 1;
-                sp118 = temp_t7_112;
-            } while (temp_t7_112 < arg0->unk9C);
-        }
-        arg0->unkA8 = sp8C;
-    }
-}
+// C: imported/global_asm/func_global_asm_8066EC6C.c (tools/import_fn.py)
 #endif
 
 typedef struct {
