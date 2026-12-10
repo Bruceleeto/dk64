@@ -2344,77 +2344,7 @@ s32 func_global_asm_80639F1C(PropModel50_B8 *arg0, s32 *arg1, s32 *arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80639FC0)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80639FC0.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80639FC0(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 *arg6, f32 *arg7, f32 *arg8, u8 arg9) {
-    f32 sp4C;
-    s16 sp4A;
-    f32 sp28;
-    f32 sp24;
-    f32 temp_f0_217;
-    f32 temp_f0_232;
-    f32 temp_f0_61;
-    f32 temp_f0_66;
-    f32 temp_f14_60;
-    f32 var_f2_225;
-    f32 var_f2_242;
-    f32 var_f2_72;
-    s16 var_a0_264;
-    s16 var_v1_108;
-    s32 temp_v1_260;
-
-    if (arg9 == 0) {
-        temp_f14_60 = arg3 - arg0;
-        temp_f0_61 = arg5 - arg2;
-        sp28 = temp_f14_60;
-        sp24 = temp_f0_61;
-        temp_f0_66 = sqrtf((temp_f14_60 * temp_f14_60) + (temp_f0_61 * temp_f0_61));
-        var_f2_72 = temp_f0_66;
-        if ((f64) temp_f0_66 < 1.0) {
-            var_f2_72 = 1.0f;
-        }
-        if ((arg0 <= arg3) && (arg2 <= arg5)) {
-            sp4C = var_f2_72;
-            sp4A = (s16) (func_global_asm_80611E60((s32) (((f64) temp_f14_60 * 65535.9) / (f64) var_f2_72)) >> 4);
-        }
-        var_v1_108 = sp4A;
-        if ((arg0 <= arg3) && (arg5 < arg2)) {
-            sp4C = var_f2_72;
-            var_v1_108 = (func_global_asm_80611E60((s32) (((f64) (arg2 - arg5) * 65535.9) / (f64) var_f2_72)) >> 4) + 0x400;
-        }
-        if ((arg3 < arg0) && (arg5 < arg2)) {
-            sp4C = var_f2_72;
-            var_v1_108 = (func_global_asm_80611E60((s32) (((f64) (arg0 - arg3) * 65535.9) / (f64) var_f2_72)) >> 4) + 0x800;
-        }
-        if ((arg3 < arg0) && (arg2 <= arg5)) {
-            var_v1_108 = (func_global_asm_80611E60((s32) (((f64) sp24 * 65535.9) / (f64) var_f2_72)) >> 4) + 0xC00;
-        }
-        *arg8 = 0.0f;
-        *arg6 = 0.0f;
-        *arg7 = (f32) (((f64) var_v1_108 / 4095.0) * 360.0);
-        return;
-    }
-    temp_f0_217 = func_global_asm_80715E38(arg3, arg4, arg5, arg0, arg1, arg2);
-    var_f2_225 = temp_f0_217;
-    if ((f64) temp_f0_217 < 0.1) {
-        var_f2_225 = 1.0f;
-    }
-    temp_f0_232 = (arg4 - arg1) / var_f2_225;
-    if (temp_f0_232 > 0.0f) {
-        var_f2_242 = temp_f0_232;
-    } else {
-        var_f2_242 = -temp_f0_232;
-    }
-    sp24 = temp_f0_232;
-    temp_v1_260 = func_global_asm_80611E60((s32) (f32) (s32) ((f64) var_f2_242 * 65536.0)) >> 4;
-    var_a0_264 = (s16) temp_v1_260;
-    if (temp_f0_232 >= 0.0f) {
-        var_a0_264 = 0xFFF - temp_v1_260;
-    }
-    *arg6 = (f32) (((f64) var_a0_264 / 4095.0) * 360.0);
-    *arg7 = func_global_asm_80665E48(arg3, arg5, arg0, arg2) * 57.295776f;
-    *arg8 = 0.0f;
-}
+// C: imported/global_asm/func_global_asm_80639FC0.c (tools/import_fn.py)
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063A38C)
