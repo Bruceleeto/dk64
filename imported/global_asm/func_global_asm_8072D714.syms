@@ -1,0 +1,11 @@
+# host src/global_asm/code_12E800.c
+# their behaviourCalculateDamageForce src/global/12E800_behaviour.c
+actorSetBehaviourState func_global_asm_8072B59C
+behaviourSpawnPuffParticle func_global_asm_8072D9D4
+func_8002D7E8 func_bonus_8002D7E8
+gBehaviourTargetActor D_global_asm_807FDC94
+gCurrentActor gCurrentActorPointer
+gCurrentMap current_map
+gEnemyDefeatCount enemies_killed
+mathAngleDistance func_global_asm_806CC14C
+behaviourCalculateDamageForce func_global_asm_8072D714
