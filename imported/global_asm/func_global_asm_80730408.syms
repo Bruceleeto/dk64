@@ -1,0 +1,18 @@
+# host src/global_asm/code_133A90.c
+# their proxPathActorFollowSpline src/global/133A90_prox_path.c
+gModelSlots D_global_asm_807F6000
+guAlignF guAlignF
+guMtxCatF guMtxCatF
+guMtxF2L guMtxF2L
+guMtxL2F guMtxL2F
+guMtxXFMF guMtxXFMF
+guRotateF guRotateF
+guScaleF guScaleF
+guTranslateF guTranslateF
+hashTableLookup func_global_asm_80659470
+mathAtan2 func_global_asm_80611BB4
+mathNudgeCoords func_global_asm_80611A70
+mtxLerpL func_global_asm_80730E18
+proxPathInterpolatePosition func_global_asm_80730AEC
+splineSetBasisTension func_global_asm_80627B58
+proxPathActorFollowSpline func_global_asm_80730408
