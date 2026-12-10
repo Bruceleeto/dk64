@@ -54,6 +54,12 @@ BUILD_DIR         := $(BUILD_ROOT)/$(VERSION)
 # original asm. The ROM no longer matches, so verify is skipped. Switching the
 # flag rebuilds every C file (see NM_FLAG below).
 NON_MATCHING      ?= 0
+# COMPILER=gcc builds every C file with gcc instead of IDO (implies NON_MATCHING=1).
+# No asm-processor: the few handwritten asm functions (hasm/) are linked as .s objects.
+COMPILER          ?= ido
+ifeq ($(COMPILER),gcc)
+NON_MATCHING      := 1
+endif
 C_SRCS            := $(shell find $(SRC_ROOT) -type f -iname '*.c' 2> /dev/null)
 BOOT_C_SRCS       := $(wildcard $(SRC_ROOT)/done/*.c)
 ALL_ASM_SRCS      := $(filter-out $(ASM_ROOT)/$(NONMATCHINGS), $(shell find $(ASM_ROOT) -name $(NONMATCHINGS) -prune -o -iname '*.s' 2> /dev/null))
@@ -220,7 +226,7 @@ $(TOTAL_PROG_CSV): $(OVERLAY_PROG_CSVS) $(MAIN_PROG_CSV)
 	@cat $^ > $@
 
 # Flag file: changes name with NON_MATCHING, so every C object is rebuilt on a switch
-NM_FLAG := $(BUILD_DIR)/nonmatching.$(NON_MATCHING)
+NM_FLAG := $(BUILD_DIR)/nonmatching.$(NON_MATCHING).$(COMPILER)
 $(NM_FLAG): | $(BUILD_DIR)
 	@$(RM) -f $(BUILD_DIR)/nonmatching.*
 	@touch $@
@@ -247,6 +253,21 @@ $(BIN_OBJS) : $(BUILD_DIR)/%.bin.o : %.bin | $(BIN_BUILD_DIRS)
 	$(call print2,Objcopying:,$<,$@)
 	@$(OBJCOPY) $(BINOFLAGS) $< $@
 
+ifeq ($(COMPILER),gcc)
+# gcc for every C file (game, boot, libultra). Flags as in Diddy Kong Racing's gcc build.
+# IDO's -signed: plain char is signed.
+GCC_CFLAGS := -c -std=gnu89 -EB -march=vr4300 -mabi=32 -mgp32 -mfp32 -mhard-float -mfix4300 \
+              -mno-check-zero-division -mno-abicalls -mno-shared -fno-PIC -mno-long-calls -G 0 \
+              -ffreestanding -fno-builtin -fno-common -fno-toplevel-reorder -fno-merge-constants \
+              -fno-strict-aliasing -fno-zero-initialized-in-bss -fsigned-char -Os \
+              -D_LANGUAGE_C -D_MIPS_SZLONG=32 -D_MIPS_SZINT=32 -DAVOID_UB -nostdinc -w \
+              -D_FINALROM -DF3DEX_GBI_2 -DTARGET_N64 -DVERSION='$(C_VERSION)' \
+              -Werror=return-type -Wno-error=implicit-function-declaration -Wno-error=implicit-int \
+              -Wno-error=int-conversion -Wno-error=incompatible-pointer-types
+$(BUILD_DIR)/%.c.o : %.c | $(C_BUILD_DIRS)
+	$(call print2,Compiling (gcc):,$<,$@)
+	@$(GCC) $(GCC_CFLAGS) $(CPPFLAGS) $(INCLUDE_CFLAGS) -o $@ $<
+else
 # .c -> .o
 $(BUILD_DIR)/%.c.o : %.c | $(C_BUILD_DIRS)
 	$(call print2,Compiling:,$<,$@)
@@ -280,6 +301,8 @@ $(BOOT_MIPS3_OBJS) : $(BUILD_DIR)/%.c.o : %.c | $(C_BUILD_DIRS)
 	@tools/set_o32abi_bit.py $@
 	$(OBJCOPY) $@
 	$(OBJCOPY) --strip-unneeded $@
+
+endif
 
 # Split baserom
 $(BUILD_DIR)/SPLAT_TIMESTAMP: decompressed.$(VERSION).yaml $(SYMBOL_ADDRS) $(DECOMPRESSED_BASEROM) | $(BUILD_DIR)
@@ -320,7 +343,7 @@ $(PRELIM_Z64) : $(PRELIM_ELF)
 # .o -> .elf (game)
 $(ELF): $(ALL_OBJS) $(LD_SCRIPT)
 	$(call print1,Linking elf:,$@)
-	@$(LD) $(LDFLAGS) -o $@
+	@$(LD) $(LDFLAGS) -o $@ $(LD_EXTRA)
 
 # Functions whose C comes from the decomp_dk64 repo (tools/import_fn.py): one TU
 # each under imported/, compiled with that repo's headers and flags, symbols
@@ -329,19 +352,34 @@ IMPORTED_SYMS   := $(wildcard imported/*/*.syms)
 IMPORTED_OBJS   := $(IMPORTED_SYMS:%.syms=$(BUILD_DIR)/%.o)
 IMPORTED_CFLAGS := -c -Wab,-r4300_mul -non_shared -G 0 -Xcpluscomm -signed -woff 649,654,838,807 \
                    -O2 -mips2 -I imported/include -D_FINALROM -DF3DEX_GBI_2 -DTARGET_N64 -D_MIPS_SZLONG=32
-$(BUILD_DIR)/imported/%.o: imported/%.c imported/%.syms tools/import_fn.py
+$(BUILD_DIR)/imported/%.o: imported/%.c imported/%.syms tools/import_fn.py $(NM_FLAG)
 	$(call print2,Compiling (imported):,$<,$@)
 	@mkdir -p $(dir $@)
-	@$(CC) $(IMPORTED_CFLAGS) $(NM_OFF:%=-DNMOFF_%) -o $@ $<
+	@$(if $(filter gcc,$(COMPILER)),$(GCC) $(GCC_CFLAGS) -I imported/include -D_FINALROM -DF3DEX_GBI_2 -DTARGET_N64,$(CC) $(IMPORTED_CFLAGS)) $(NM_OFF:%=-DNMOFF_%) -o $@ $<
 	@$(PYTHON) tools/import_fn.py obj imported/$*.syms $@
 
 ifeq ($(NON_MATCHING),1)
 IMPORTED_LD     := $(BUILD_DIR)/$(BASENAME).imported.ld
 IMPORTED_SYMSLD := $(BUILD_DIR)/imported_syms.ld
-$(IMPORTED_LD) $(IMPORTED_SYMSLD) &: $(LD_SCRIPT) $(IMPORTED_SYMS) tools/import_fn.py
-	@$(PYTHON) tools/import_fn.py ld $(LD_SCRIPT) $(IMPORTED_LD) $(IMPORTED_SYMSLD)
+$(IMPORTED_LD) $(IMPORTED_SYMSLD) &: $(LD_SCRIPT) $(IMPORTED_SYMS) tools/import_fn.py $(NM_FLAG)
+	@$(PYTHON) tools/import_fn.py ld $(LD_SCRIPT) $(IMPORTED_LD) $(IMPORTED_SYMSLD) $(if $(filter gcc,$(COMPILER)),--gcc)
 LDFLAGS := $(patsubst $(LD_SCRIPT),$(IMPORTED_LD) -T $(IMPORTED_SYMSLD),$(LDFLAGS))
 $(ELF): $(IMPORTED_OBJS) $(IMPORTED_LD)
+endif
+
+ifeq ($(COMPILER),gcc)
+# Handwritten asm that IDO builds pull in with GLOBAL_ASM: assembled on its own,
+# linked right after its host file (tools/import_fn.py ld --gcc).
+HASM_SRCS := $(shell grep -rhoE '^\#pragma GLOBAL_ASM\("hasm/[^"]+\.s"\)' $(SRC_ROOT) | sed -E 's/.*"(.*)".*/\1/')
+HASM_OBJS := $(HASM_SRCS:%.s=$(BUILD_DIR)/%.s.o)
+$(BUILD_DIR)/hasm/%.s.o: hasm/%.s include/prelude.s
+	$(call print2,Assembling (hasm):,$<,$@)
+	@mkdir -p $(dir $@)
+	@(cat include/prelude.s; echo '.text'; sed 's/\.late_rodata/.rodata/' $<) | $(AS) $(ASFLAGS) -o $@ -
+# No libgcc: the system one is PIC; src/dk64_boot/ll.c defines the helpers gcc calls.
+$(ELF): $(HASM_OBJS)
+LD_EXTRA := $(HASM_OBJS)
+$(IMPORTED_LD) $(IMPORTED_SYMSLD): $(HASM_SRCS)
 endif
 
 # .elf -> .z64 (uncompressed)

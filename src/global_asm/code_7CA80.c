@@ -441,7 +441,7 @@ void func_global_asm_80678824(void) {
 }
 */
 
-void (*D_global_asm_8074C0A0[])();
+extern void (*D_global_asm_8074C0A0[])();
 extern u16 D_global_asm_807FBB3C;
 
 void func_global_asm_8067889C(u8 arg0) {

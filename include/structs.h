@@ -282,6 +282,9 @@ typedef struct {
 } LedgeInfoA0;
 
 typedef struct LedgeInfo74 {
+#ifdef __GNUC__
+    u8 gccNamedMember[0]; // gcc: a flexible array can't be the only member
+#endif
     Mtx unk0[];
 } LedgeInfo74;
 

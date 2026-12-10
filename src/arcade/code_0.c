@@ -25896,7 +25896,11 @@ void func_arcade_80026680(Gfx **gpp) {
     int i;
     int j;
     Gfx *dl;
+#ifdef __GNUC__ // IDO copies an array initialiser; gcc needs it spelled out
+    s32 sp64[0xC]; __builtin_memcpy(sp64, D_arcade_8004A798, sizeof(sp64));
+#else
     s32 sp64[0xC] = D_arcade_8004A798;
+#endif
     s32 word;
 
     dl = *gpp;
@@ -26314,7 +26318,11 @@ void arcade_100m_setup(void) {
     s32 indx;
     f32 f6;
 
+#ifdef __GNUC__ // IDO copies an array initialiser; gcc needs it spelled out
+    u8 sp3C[8][2]; __builtin_memcpy(sp3C, D_arcade_8004A81C, sizeof(sp3C));
+#else
     u8 sp3C[8][2] = D_arcade_8004A81C;
+#endif
     u32 s1 = 1;
 
     arcade_objects[arcade_get_first_empty_slot()] = arcade_pauline_bottom_obj_template;
