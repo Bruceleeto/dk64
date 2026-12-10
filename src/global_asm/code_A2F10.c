@@ -946,7 +946,13 @@ void func_global_asm_806A112C(void) {
             scale = gCurrentActorPointer->animation_state->scale_y / 0.15;
             aaD->unk0 = getPointerTableFile(TABLE_19_UNKNOWN, 6, 1, 1);
             j = 0;
+#if defined(NONMATCHING) || defined(__GNUC__)
+            // Unspecified argument order: the original read both tables with the old j.
+            func_global_asm_806A0F78(gCurrentActorPointer, D_global_asm_807503D4[j], D_global_asm_807503E0[j]);
+            j++;
+#else
             func_global_asm_806A0F78(gCurrentActorPointer, D_global_asm_807503D4[j++], D_global_asm_807503E0[j]);
+#endif
             temp_f20 = 75.0f * scale;
             for (i = 1; i < 0xC; i++) {
                 spawnActor(ACTOR_ROPE, 0xE1);
@@ -958,7 +964,13 @@ void func_global_asm_806A112C(void) {
                 gLastSpawnedActor->y_position = gCurrentActorPointer->y_position + (((i % 3) & 0xFF) * 0x11);
                 gLastSpawnedActor->z_position = gCurrentActorPointer->z_position - (func_global_asm_80612790(gLastSpawnedActor->y_rotation) * temp_f20);
                 func_global_asm_807248B0(gLastSpawnedActor, gCurrentActorPointer->animation_state->scale_y);
+#if defined(NONMATCHING) || defined(__GNUC__)
+                // Unspecified argument order: the original read both tables with the old j.
+                func_global_asm_806A0F78(gLastSpawnedActor, D_global_asm_807503D4[j], D_global_asm_807503E0[j]);
+                j++;
+#else
                 func_global_asm_806A0F78(gLastSpawnedActor, D_global_asm_807503D4[j++], D_global_asm_807503E0[j]);
+#endif
             }
 
             gCurrentActorPointer->x_position -= temp_f20 * func_global_asm_80612794(gCurrentActorPointer->y_rotation);

@@ -3389,6 +3389,12 @@ void func_menu_800324CC(void) {
     label_string_pointer_array = malloc(101 * sizeof(s32));
     i = 0;
     while (i != 101) {
+#if defined(NONMATCHING) || defined(__GNUC__)
+        // arr[i++] = f(i) is unsequenced: IDO passed the old i, gcc the new one.
+        label_string_pointer_array[i] = getTextString(0x25, i, 0);
+        i++;
+#else
         label_string_pointer_array[i++] = getTextString(0x25, i, 0);
+#endif
     }
 }
