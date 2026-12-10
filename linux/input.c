@@ -102,7 +102,15 @@ static int pad_axis(int v) {
     return v > STICK_MAX ? STICK_MAX : v < -STICK_MAX ? -STICK_MAX : v;
 }
 
+int pc_warp_is_open(void); // linux/warp.c
+
 void pc_input_host(unsigned short *button, signed char *stickX, signed char *stickY) {
+    if (pc_warp_is_open()) { // the menu has the keyboard; the game sees nothing held
+        *button = 0;
+        *stickX = 0;
+        *stickY = 0;
+        return;
+    }
     const Uint8 *keys;
     unsigned short buttons = 0;
     int x, y, i;

@@ -813,10 +813,37 @@ static void captureIfRequested(int w, int h) {
     sCaptureSeq++;
 }
 
+// Warp menu (linux/warp.c), drawn over the presented image as scissored clears.
+int pc_warp_is_open(void);
+void pc_warp_toggle(void);
+void pc_warp_key(int key);
+void pc_warp_draw(void (*rect)(int x, int y, int w, int h, unsigned int rgb), int winW, int winH);
+static int sOverlayH;
+
+static void overlayRect(int x, int y, int w, int h, unsigned int rgb) {
+    glScissor(x, sOverlayH - y - h, w, h);
+    glClearColor(((rgb >> 16) & 0xFF) / 255.0f, ((rgb >> 8) & 0xFF) / 255.0f, (rgb & 0xFF) / 255.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+}
+
+static void drawOverlay(int w, int h) {
+    if (!pc_warp_is_open()) {
+        return;
+    }
+    sOverlayH = h;
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, w, h);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glEnable(GL_SCISSOR_TEST);
+    pc_warp_draw(overlayRect, w, h);
+    glDisable(GL_SCISSOR_TEST);
+}
+
 void gfxBackendPresent(u32 fb, int black) {
     int w, h;
     SDL_GL_GetDrawableSize(sWindow, &w, &h);
     gfxFbPresent(fb, black, w, h);
+    drawOverlay(w, h);
     captureIfRequested(w, h);
 #ifndef __EMSCRIPTEN__
     SDL_GL_SwapWindow(sWindow); // the browser presents on its own; SDL doesn't
@@ -952,6 +979,22 @@ void portGfxPumpEvents(void) {
     while (SDL_PollEvent(&e)) {
         if (e.type == SDL_QUIT) {
             exit(0);
+        }
+        if (e.type == SDL_KEYDOWN) {
+            // Warp menu: M (no N64 button) opens and closes it; keys match linux/warp.c's enum.
+            static const SDL_Scancode keys[] = { SDL_SCANCODE_UP, SDL_SCANCODE_DOWN, SDL_SCANCODE_PAGEUP,
+                                                 SDL_SCANCODE_PAGEDOWN, SDL_SCANCODE_RETURN, SDL_SCANCODE_ESCAPE };
+            unsigned k;
+
+            if (e.key.keysym.scancode == SDL_SCANCODE_M && !e.key.repeat) {
+                pc_warp_toggle();
+            } else if (pc_warp_is_open()) {
+                for (k = 0; k < sizeof(keys) / sizeof(keys[0]); k++) {
+                    if (e.key.keysym.scancode == keys[k]) {
+                        pc_warp_key(k);
+                    }
+                }
+            }
         }
     }
 }

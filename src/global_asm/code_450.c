@@ -1,5 +1,7 @@
 #include "common.h"
 #ifdef TARGET_PC
+void func_arcade_80024000(void);
+void func_jetpac_80024000(void);
 #include "port/port.h"
 #endif
 
@@ -333,10 +335,18 @@ void func_global_asm_805FBFF4(s32 arg0) {
                 func_global_asm_8070A934(next_map, next_exit);
                 break;
             case 3:
+#ifdef TARGET_PC
+                func_arcade_80024000(); // every overlay is linked in: name the one loaded at 0x80024000
+#else
                 func_80024000();
+#endif
                 break;
             case 4:
+#ifdef TARGET_PC
+                func_jetpac_80024000();
+#else
                 func_80024000();
+#endif
                 break;
             case 5:
                 break;

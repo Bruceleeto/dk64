@@ -94,6 +94,17 @@ void gfxWarnOnce(const char *key, const char *fmt, ...) {
     printf("\n");
 }
 
+/* Stand-in for N64 RDRAM below our executable: a stale or unresolved address in a display list
+ * (a texture index during a map change, 0xb44) reads whatever RDRAM holds there on the N64, which
+ * draws garbage for a frame; here it reads zeros. Allocated on first use, outside game memory
+ * (naudio needs that in one 16 MB block); calloc maps it lazily. */
+#define LOW_RDRAM_SIZE 0x800000u
+static u8 *sLowRdram;
+
+static int inLowRdram(const u8 *p) {
+    return sLowRdram != NULL && p >= sLowRdram && p < sLowRdram + LOW_RDRAM_SIZE;
+}
+
 u8 *gfxHost(u32 a) {
     // PC: full host pointers pass through; anything below is segmented.
     // The game adds 0x80000000 (KSEG0) to some addresses; host pointers are all below it.
@@ -102,15 +113,18 @@ u8 *gfxHost(u32 a) {
     }
     u32 host = a >= 0x10000000 ? a : R.seg[(a >> 24) & 0xF] + (a & 0x00FFFFFF);
     host = portHostAddr(host);
-    if (host >= PORT_GAME_LIMIT || (host >= 0x400 && host < (u32)__executable_start)) {
+    if (host < LOW_RDRAM_SIZE && host < (u32)__executable_start) {
+        char key[16];
+        if (sLowRdram == NULL && (sLowRdram = calloc(1, LOW_RDRAM_SIZE)) == NULL) {
+            portAbort("PORT: out of memory");
+        }
+        snprintf(key, sizeof key, "low%02x", (unsigned)(sCurW0 >> 24));
+        gfxWarnOnce(key, "PORT: gfx low-RDRAM address 0x%08x in command %08x %08x (reads zeros)", a, sCurW0, sCurW1);
+        return sLowRdram + host;
+    }
+    if (host >= PORT_GAME_LIMIT || host < (u32)__executable_start) {
         portAbort("PORT: gfx address 0x%08x resolves outside game memory (0x%08x) in command %08x %08x at 0x%x, "
                   "list stack %s", a, host, sCurW0, sCurW1, sCurCmd, dlStackString());
-    }
-    if (host < 0x400) {
-        /* the RSP would read RDRAM's first page; reads are harmless here, display lists there are skipped */
-        char key[16];
-        snprintf(key, sizeof key, "null%02x", (unsigned)(sCurW0 >> 24));
-        gfxWarnOnce(key, "PORT: gfx null-page address 0x%08x in command %08x %08x", a, sCurW0, sCurW1);
     }
     return (u8 *)host;
 }
@@ -1049,7 +1063,7 @@ static void runDl(u32 addr, int depth) {
             break;
         case G_BRANCH_Z: {
             int vi = (w0 & 0xFFF) / 2;
-            if (interpBranch(vi < MAX_VTX && R.vtx[vi].sz <= (float)(s32)w1)) {
+            if (interpBranch(vi < MAX_VTX && R.vtx[vi].sz <= (float)(s32)w1) && !inLowRdram(gfxHost(R.rdpHalf1))) {
                 cmd = (const u32 *)gfxHost(R.rdpHalf1);
             }
             break;
@@ -1096,8 +1110,8 @@ static void runDl(u32 addr, int depth) {
             moveMem(w0, w1);
             break;
         case G_DL:
-            if ((u32)gfxHost(w1) < 0x400) {
-                break; /* would execute exception-vector bytes */
+            if (inLowRdram(gfxHost(w1))) {
+                break; /* would execute whatever RDRAM holds there */
             }
             if (((w0 >> 16) & 0xFF) == G_DL_PUSH) {
                 runDl(w1, depth + 1);
