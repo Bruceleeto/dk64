@@ -624,69 +624,7 @@ void func_global_asm_8072D08C(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8072D714)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/func_global_asm_8072D714.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_8072D714(Actor *arg0, s32 arg1) {
-    f64 sp18;
-    ActorAnimationState *temp_v1_118;
-    f32 temp_f0_82;
-    f32 temp_f12_88;
-    f32 var_f2_106;
-    f32 var_f2_94;
-    f64 temp_f0_32;
-    f64 var_f2_38;
-
-    if (arg0 != NULL) {
-        temp_f0_32 = (f64) (gCurrentActorPointer->health - 1) * -0.6;
-        if (temp_f0_32 > 2.0) {
-            var_f2_38 = 2.0;
-        } else {
-            var_f2_38 = temp_f0_32;
-        }
-        gCurrentActorPointer->unkEE = (arg0->unkEE + 0x800) & 0xFFF;
-        if (arg0 == D_global_asm_807FDC94) {
-            sp18 = var_f2_38;
-            if (func_global_asm_806CC14C(arg0->unkEE, arg0->y_rotation) >= 0x401) {
-                gCurrentActorPointer->unkEE += 0x800;
-            }
-        }
-        sp18 = var_f2_38;
-        func_global_asm_8072B59C(0x37U, 0, arg1);
-        temp_f0_82 = arg0->unkB8;
-        temp_f12_88 = 66.0f * (f32) (var_f2_38 + 0.5);
-        if (temp_f12_88 < temp_f0_82) {
-            var_f2_94 = temp_f0_82;
-        } else {
-            var_f2_94 = temp_f12_88;
-        }
-        if (var_f2_94 < 150.0f) {
-            if (temp_f12_88 < temp_f0_82) {
-                var_f2_106 = temp_f0_82;
-            } else {
-                var_f2_106 = temp_f12_88;
-            }
-            gCurrentActorPointer->unkB8 = -var_f2_106;
-        } else {
-            gCurrentActorPointer->unkB8 = -150.0f;
-        }
-        temp_v1_118 = arg0->animation_state;
-        if (temp_v1_118 != NULL) {
-            gCurrentActorPointer->unkB8 = (f32) ((f64) gCurrentActorPointer->unkB8 * ((f64) temp_v1_118->scale[1] / 0.15));
-        }
-    } else {
-        func_global_asm_8072B59C(0x37U, 0, arg1);
-        gCurrentActorPointer->unkB8 = -60.0f;
-    }
-    gCurrentActorPointer->unk138 &= 0xFFFF7FFF;
-    gCurrentActorPointer->object_properties_bitfield &= 0xFFFF7FFF;
-    if ((arg0 == NULL) || (arg0 == D_global_asm_807FDC94) || (arg0->unk58 == ACTOR_PROJECTILE_FEATHER)) {
-        func_global_asm_8072D9D4();
-    }
-    enemies_killed += 1;
-    if (current_map == MAP_RAMBI_ARENA) {
-        func_bonus_8002D7E8(M2C_FIELD(gCurrentActorPointer, s16 *, 0x5A));
-    }
-}
+// C: imported/global_asm/func_global_asm_8072D714.c (tools/import_fn.py)
 #endif
 
 /*
