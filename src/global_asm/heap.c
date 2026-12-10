@@ -543,69 +543,10 @@ block_16:
 }
 #endif
 
-#if 1 // NMDRAFT malloc
+#if !defined(NONMATCHING) || defined(NMOFF_malloc)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/malloc.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s32 D_global_asm_80746A34;
-
-void *malloc(u32 size) {
-    HeapArenaMeta *temp_v0_53;
-    s32 var_a1_32;
-    u16 *var_v0_33;
-    u16 var_v1_34;
-    u32 var_a0_28;
-    u32 var_s0_17;
-    void *temp_t9_57;
-    void *temp_v0_69;
-    void *temp_v1_54;
-
-    var_s0_17 = size;
-loop_1:
-    var_a0_28 = D_global_asm_807F0A50;
-    var_s0_17 = (var_s0_17 + 0xF) & ~0xF;
-    var_a1_32 = var_a0_28 * 2;
-    if (var_a0_28 != 0) {
-        var_v0_33 = &D_global_asm_807F0A30[var_a0_28];
-        var_v1_34 = *var_v0_33;
-        if (var_s0_17 < var_v1_34) {
-            do {
-                var_v1_34 = M2C_FIELD(var_v0_33, u16 *, -2);
-                var_a0_28 -= 1;
-                var_a1_32 -= 2;
-                var_v0_33 -= 2;
-            } while (var_s0_17 < var_v1_34);
-        }
-        if ((var_s0_17 == var_v1_34) && (var_a0_28 != 0)) {
-            temp_v0_53 = &D_global_asm_807F0988[*(D_global_asm_807F0A40 + var_a1_32)];
-            temp_v1_54 = temp_v0_53->tail;
-            if (temp_v1_54 != NULL) {
-                temp_t9_57 = M2C_FIELD(temp_v1_54, void **, 8);
-                temp_v0_53->tail = temp_t9_57;
-                if (temp_t9_57 != NULL) {
-                    M2C_FIELD(temp_t9_57, s32 *, 0xC) = 0;
-                }
-                M2C_FIELD(temp_v1_54, s8 *, 0xB) = 0;
-                D_global_asm_80746A30 = 1;
-                return temp_v1_54 + 0x10;
-            }
-        }
-        goto block_10;
-    }
-block_10:
-    temp_v0_69 = func_global_asm_806111F8(0, var_s0_17);
-    if (temp_v0_69 != NULL) {
-        D_global_asm_80746A30 = 1;
-        return temp_v0_69 + 0x10;
-    }
-    if ((D_global_asm_80746A30 != 0) && (func_global_asm_8061116C() != 0)) {
-        D_global_asm_80746A34 = 1;
-        goto loop_1;
-    }
-    D_global_asm_80746A30 = 1;
-    return NULL;
-}
+// C: imported/global_asm/malloc.c (tools/import_fn.py)
 #endif
 
 u8 func_global_asm_80611154(void) {
