@@ -1696,40 +1696,10 @@ void func_global_asm_806AB808(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4
 */
 
 // Displaylist stuff
-#if 1 // NMDRAFT func_global_asm_806ABA6C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806ABA6C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_ACDC0/func_global_asm_806ABA6C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern f32 D_global_asm_807FC808;
-
-Gfx *func_global_asm_806ABA6C(void *arg0, void *arg1, s32 arg2) {
-    s32 sp60;
-    s32 sp5C;
-    s32 sp2C;
-    Gfx *temp_s0_70;
-    s16 temp_t0_42;
-    s32 temp_t2_31;
-    s8 var_v1_33;
-    void *temp_v0_15;
-
-    temp_v0_15 = arg1 + (arg2 * 2);
-    temp_t2_31 = D_global_asm_807FC7E8[D_global_asm_80750560[M2C_FIELD(temp_v0_15, s16 *, 8)]];
-    if (M2C_FIELD(arg1, s8 *, 0x12) == 1) {
-        var_v1_33 = M2C_FIELD(arg1, s8 *, 0x14);
-    } else {
-        var_v1_33 = 5;
-    }
-    M2C_FIELD(arg0, s32 *, 4) = -1;
-    M2C_FIELD(arg0, s32 *, 0) = 0xFA000000;
-    temp_t0_42 = (M2C_FIELD(temp_v0_15, s16 *, 0xC) * 4) + 0x40;
-    sp2C = (s32) temp_t0_42;
-    sp5C = temp_t2_31;
-    sp60 = (s32) var_v1_33;
-    temp_s0_70 = printText(printText(arg0 + 8, 0x280, temp_t0_42, 0.7f, (s8 *) temp_t2_31), 0x280, (s16) (temp_t0_42 + 0x38), 0.5f, M2C_FIELD(&D_global_asm_807FC7E0[var_v1_33], s8 **, 0x24));
-    D_global_asm_807FC808 = (f32) ((f64) (f32) getCenterOfString(1, (u8 *) sp5C) * 1.4);
-    return temp_s0_70;
-}
+// C: imported/global_asm/func_global_asm_806ABA6C.c (tools/import_fn.py)
 #endif
 
 Gfx *printText(Gfx *dl, s16 x, s16 y, f32 scale, char *string) {
