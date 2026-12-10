@@ -1,0 +1,8 @@
+# host src/global_asm/code_1135F0.c
+# their dlAppendTextureRectangle src/global/1135F0_dl_texture.c
+gCurrentTexture D_global_asm_807550D0 weak
+gTextureFlipS D_global_asm_807FD9D4
+gTextureFlipT D_global_asm_807FD9D5
+gTextureScaleS D_global_asm_807FD9D0
+gTextureScaleT D_global_asm_807FD9D2
+dlAppendTextureRectangle func_global_asm_8070F2FC
