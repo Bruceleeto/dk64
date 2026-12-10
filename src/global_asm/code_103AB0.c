@@ -548,91 +548,10 @@ u16 func_global_asm_80700AE4(s16 arg0, s16 arg1) {
     return new_var4 >> 3;
 }
 
-#if 1 // NMDRAFT func_global_asm_80700BF4
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80700BF4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/func_global_asm_80700BF4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s16 D_global_asm_807FD800;
-extern s16 D_global_asm_807FD802;
-extern s16 D_global_asm_807FD804;
-extern s16 D_global_asm_807FD806;
-extern M2C_UNK D_global_asm_807FD840;
-
-void func_global_asm_80700BF4(void) {
-    CharacterChange *temp_v1_169;
-    Struct807FD610 *temp_v0_183;
-    f32 temp_f0_63;
-    f32 temp_f2_49;
-    f64 var_f18_194;
-    s16 temp_s1_187;
-    s16 temp_s3_186;
-    s16 var_a2_126;
-    s32 temp_t4_245;
-    s32 temp_t8_292;
-    s32 var_s4_156;
-    u8 temp_t2_185;
-    u8 temp_t9_36;
-    u8 var_v1_6;
-    void *temp_a0_48;
-    void *temp_s0_177;
-    void *var_a1_33;
-
-    var_v1_6 = D_global_asm_80754BC0;
-    if (var_v1_6 != 0) {
-        var_a1_33 = (D_global_asm_807444FC * 0x24) + &D_global_asm_807FD840;
-        do {
-            temp_t9_36 = var_v1_6 - 1;
-            D_global_asm_80754BC0 = temp_t9_36;
-            var_v1_6 = temp_t9_36 & 0xFF;
-            temp_a0_48 = var_a1_33 + (var_v1_6 * 0xC);
-            temp_f2_49 = M2C_FIELD(temp_a0_48, f32 *, 0);
-            if (((f32) character_change_array->unk270[0] < temp_f2_49) && (temp_f2_49 < (f32) character_change_array->unk270[2])) {
-                temp_f0_63 = M2C_FIELD(temp_a0_48, f32 *, 4);
-                if (((f32) character_change_array->unk270[1] < temp_f0_63) && (temp_f0_63 < (f32) character_change_array->unk270[3]) && !(global_properties_bitfield & 2)) {
-                    var_v1_6 = D_global_asm_80754BC0;
-                    var_a1_33 = &D_global_asm_807FD840 + (D_global_asm_807444FC * 0x24);
-                    if (M2C_FIELD((var_a1_33 + (var_v1_6 * 0xC)), f32 *, 8) < (f32) func_global_asm_807009F4(func_global_asm_80700AE4((s16) (s32) temp_f2_49, (s16) (s32) temp_f0_63))) {
-                        D_global_asm_807FD838[D_global_asm_807444FC][var_v1_6] = 5;
-                    }
-                }
-            }
-        } while (var_v1_6 != 0);
-    }
-    var_a2_126 = func_global_asm_80700AE4(0xA0, 0xDC) == 0x7FFF;
-    if (var_a2_126 == 0) {
-        var_a2_126 = func_global_asm_80700AE4(0xC, 0x78) == 0x7FFF;
-        if (var_a2_126 == 0) {
-            var_a2_126 = func_global_asm_80700AE4(0x134, 0x78) == 0x7FFF;
-        }
-    }
-    D_global_asm_807FD800 = var_a2_126;
-    D_global_asm_807FD802 = func_global_asm_807009F4(func_global_asm_80700AE4(D_global_asm_807FD804, D_global_asm_807FD806));
-    var_s4_156 = 0;
-    if ((s32) cc_number_of_players > 0) {
-        do {
-            temp_v1_169 = &character_change_array[var_s4_156];
-            if (temp_v1_169->does_player_exist != 0) {
-                temp_s0_177 = temp_v1_169->playerPointer->AAD_as_array[0];
-                temp_v0_183 = &D_global_asm_807FD610[var_s4_156];
-                temp_t2_185 = temp_v0_183->unk30;
-                temp_s3_186 = M2C_FIELD(temp_s0_177, s16 *, 0x110) - 0x14;
-                temp_s1_187 = M2C_FIELD(temp_s0_177, s16 *, 0x10E) + temp_v0_183->unk2E;
-                var_f18_194 = (f64) temp_t2_185;
-                if ((s32) temp_t2_185 < 0) {
-                    var_f18_194 += 4294967296.0;
-                }
-                temp_t4_245 = (u32) ((f64) 0x28 + (var_f18_194 / 1.5)) & 0xFFFF;
-                M2C_FIELD(temp_s0_177, s16 *, 0x114) = func_global_asm_807009F4(func_global_asm_80700AE4(temp_s1_187, temp_s3_186));
-                M2C_FIELD(temp_s0_177, s16 *, 0x116) = func_global_asm_807009F4(func_global_asm_80700AE4(temp_s1_187, M2C_FIELD(temp_s0_177, s16 *, 0x112)));
-                M2C_FIELD(temp_s0_177, s16 *, 0x118) = func_global_asm_807009F4(func_global_asm_80700AE4((s16) (temp_s1_187 - temp_t4_245), temp_s3_186));
-                M2C_FIELD(temp_s0_177, s16 *, 0x11A) = func_global_asm_807009F4(func_global_asm_80700AE4((s16) (temp_s1_187 + temp_t4_245), temp_s3_186));
-            }
-            temp_t8_292 = (var_s4_156 + 1) & 0xFF;
-            var_s4_156 = temp_t8_292;
-        } while (temp_t8_292 < (s32) cc_number_of_players);
-    }
-}
+// C: imported/global_asm/func_global_asm_80700BF4.c (tools/import_fn.py)
 #endif
 
 // Displaylist stuff
