@@ -2140,104 +2140,10 @@ Gfx *func_global_asm_80655DD0(Gfx * dl, Struct80655DD0_arg1 * arg1, f32 arg2, f3
 }
 
 // Displaylist stuff, chunks
-#if 1 // NMDRAFT func_global_asm_80656B98
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80656B98)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80656B98.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void *func_global_asm_80656B98(Gfx *arg0, s32 arg1, s32 arg2) {
-    Chunk *var_t0_25;
-    Chunk4C *temp_a1_91;
-    Chunk4C *temp_a3_105;
-    Gfx *temp_s0_137;
-    Gfx *temp_s0_144;
-    Gfx *temp_s0_156;
-    Gfx *temp_s1_32;
-    Gfx *temp_s1_35;
-    Gfx *temp_s1_37;
-    Gfx *temp_s1_40;
-    Gfx *var_s0_28;
-    Struct807F70B0 *var_v0_107;
-    s32 temp_t4_88;
-    s32 var_s3_86;
-    s32 var_t1_84;
-    s32 var_v1_99;
-
-    arg0->words.w0 = 0xE7000000;
-    arg0->words.w1 = 0;
-    var_t0_25 = &chunk_array_pointer[arg1];
-    var_s0_28 = arg0 + 8;
-    if (var_t0_25->visible != 2) {
-        temp_s1_32 = var_s0_28;
-        if ((u8) arg2 != 0) {
-            temp_s1_35 = var_s0_28;
-            if ((u8) arg2 != 1) {
-                temp_s1_37 = var_s0_28;
-                if ((u8) arg2 != 2) {
-                    temp_s1_40 = var_s0_28;
-                    if ((u8) arg2 != 3) {
-
-                    } else {
-                        M2C_FIELD(arg0, s32 *, 8) = 0xDE000000;
-                        var_s0_28 += 8;
-                        temp_s1_40->words.w1 = osVirtualToPhysical((void *) chunk_array_pointer[arg1].unk38);
-                    }
-                } else {
-                    M2C_FIELD(arg0, s32 *, 8) = 0xDE000000;
-                    var_s0_28 += 8;
-                    temp_s1_37->words.w1 = osVirtualToPhysical((void *) chunk_array_pointer[arg1].unk34);
-                }
-            } else {
-                M2C_FIELD(arg0, s32 *, 8) = 0xDE000000;
-                var_s0_28 += 8;
-                temp_s1_35->words.w1 = osVirtualToPhysical((void *) chunk_array_pointer[arg1].unk30);
-            }
-        } else {
-            M2C_FIELD(arg0, s32 *, 8) = 0xDE000000;
-            var_s0_28 += 8;
-            temp_s1_32->words.w1 = osVirtualToPhysical((void *) chunk_array_pointer[arg1].unk2C);
-        }
-    } else {
-        var_t1_84 = var_t0_25->unk50;
-        var_s3_86 = 0;
-        temp_t4_88 = (u8) arg2 * 4;
-        if (var_t1_84 > 0) {
-            do {
-                temp_a1_91 = var_t0_25->unk4C;
-                var_v1_99 = 0;
-                if (M2C_FIELD((&temp_a1_91[var_s3_86] + temp_t4_88), s32 *, 4) != -1) {
-                    temp_a3_105 = &temp_a1_91[var_s3_86];
-                    var_v0_107 = D_global_asm_807F70B0;
-                    do {
-                        if (var_v0_107->unk2 == temp_a3_105->unk0) {
-                            var_v1_99 = 1;
-                        } else {
-                            var_v0_107 += 0x1C;
-                        }
-                    } while (var_v1_99 == 0);
-                    if ((var_v0_107->unk18 != 0) && (temp_a3_105->unk2 & (1 << (u8) arg2))) {
-                        var_s0_28->words.w0 = 0xDB060018;
-                        temp_s0_137 = var_s0_28 + 8;
-                        var_s0_28->words.w1 = osVirtualToPhysical(M2C_FIELD((&chunk_array_pointer[arg1].unk4C[var_s3_86] + temp_t4_88), void **, 0x14));
-                        temp_s0_144 = temp_s0_137 + 8;
-                        temp_s0_137->words.w1 = 0;
-                        M2C_FIELD(var_s0_28, s32 *, 8) = 0xE7000000;
-                        M2C_FIELD(temp_s0_137, s32 *, 8) = 0xDE000000;
-                        temp_s0_156 = temp_s0_144 + 8;
-                        temp_s0_144->words.w1 = osVirtualToPhysical(M2C_FIELD((&chunk_array_pointer[arg1].unk4C[var_s3_86] + temp_t4_88), void **, 4));
-                        M2C_FIELD(temp_s0_144, s32 *, 8) = 0xE7000000;
-                        temp_s0_156->words.w1 = 0;
-                        var_s0_28 = temp_s0_156 + 8;
-                        var_t0_25 = &chunk_array_pointer[arg1];
-                        var_t1_84 = var_t0_25->unk50;
-                    }
-                }
-                var_s3_86 += 1;
-            } while (var_s3_86 < var_t1_84);
-        }
-    }
-    return var_s0_28;
-}
+// C: imported/global_asm/func_global_asm_80656B98.c (tools/import_fn.py)
 #endif
 
 void func_global_asm_80656E58(s16 arg0, s16 arg1, u8 arg2, u8 arg3) {
