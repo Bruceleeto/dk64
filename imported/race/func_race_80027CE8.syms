@@ -1,0 +1,18 @@
+# host src/race/code_36B0.c
+# their raceAiUpdateSpeedAndLane src/race/36B0_racer_ai.c
+gCurrentActor gCurrentActorPointer
+raceCarSpeedCurve race_TEXT_END+0xC0 weak
+raceCarSpeedLevels race_TEXT_END+0xF0 weak
+raceChangeLaneRandom func_race_80027B30
+raceChangeLaneRelative func_race_80027AF8
+raceEvaluateCurveTargetSpeed func_race_8002E1C8
+raceGetCompletionFraction func_race_80027BD0
+raceGetPathDistanceBetweenRacers func_race_80027920
+raceSetPiecewiseCurveMode func_race_8002DE78
+raceTriggerBoostParticles func_race_80027C60
+randomLcgNext func_global_asm_806119A0
+sfxPlayActorSound func_global_asm_80604CBC
+sfxStopSlotSound func_global_asm_80605314
+spawnNodeActivate getSpawnerTiedActor
+spawnNodeHasActor func_global_asm_80726D7C
+raceAiUpdateSpeedAndLane func_race_80027CE8
