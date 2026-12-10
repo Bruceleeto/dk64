@@ -25,6 +25,8 @@ Matching builds are unaffected either way.
   python3 tools/m2c_draft.py fixup
       Mechanical rewrites in disabled drafts so more of them compile (invented
       type names, undeclared stack slots, exact bit casts). Run promote after.
+  python3 tools/m2c_draft.py check [--keep] func ...
+      Compile one draft alone and print IDO's errors next to the source lines.
   python3 tools/m2c_draft.py reset [func ...]
       Put drafts back to bare pragmas (to redraft them).
   python3 tools/m2c_draft.py status
@@ -297,6 +299,41 @@ def cmd_fixup(args):
     print(f'fixed up {n} drafts')
 
 
+def find_block(name):
+    for p in glob.glob(os.path.join(ROOT, 'src/**/*.c'), recursive=True):
+        lines = open(p, errors='replace').read().split('\n')
+        for b in blocks(lines):
+            if b[3] == name:
+                return p, lines, b
+    return None, None, None
+
+
+def cmd_check(args):
+    """Compile one draft on its own and show IDO's errors with the source lines."""
+    for name in args.funcs:
+        path, lines, b = find_block(name)
+        if path is None:
+            print(f'{name}: no block'); continue
+        rel = os.path.relpath(path, ROOT)
+        orig = '\n'.join(lines)
+        lines[b[0]] = ENABLED_IF.format(name)
+        open(path, 'w').write('\n'.join(lines))
+        try:
+            obj = f'build/us/{rel}.o'
+            if os.path.exists(os.path.join(ROOT, obj)):
+                os.remove(os.path.join(ROOT, obj))
+            r = run(['make', 'NON_MATCHING=1', obj])
+        finally:
+            if not args.keep or r.returncode:
+                open(path, 'w').write(orig)
+        if r.returncode == 0:
+            print(f'{name}: compiles' + (' (left enabled)' if args.keep else '')); continue
+        print(f'{name} ({rel}, lines {b[1] + 1}-{b[2] + 1}):')
+        for m in re.finditer(rf'cfe: Error: {re.escape(rel)}, line (\d+): (.*)', r.stdout + r.stderr):
+            ln = int(m.group(1))
+            print(f'  {ln}: {m.group(2).strip()[:70]}  |  {lines[ln - 1].strip()[:100]}')
+
+
 def cmd_reset(args):
     """Turn m2c drafts (enabled or not) back into their bare GLOBAL_ASM pragma."""
     n = 0
@@ -331,9 +368,11 @@ def main():
     p = sub.add_parser('promote'); p.add_argument('files', nargs='*')
     r = sub.add_parser('reset'); r.add_argument('funcs', nargs='*')
     sub.add_parser('fixup')
+    c = sub.add_parser('check'); c.add_argument('funcs', nargs='+')
+    c.add_argument('--keep', action='store_true', help='leave it enabled if it compiles')
     sub.add_parser('status')
     a = ap.parse_args()
-    {'draft': cmd_draft, 'promote': cmd_promote, 'fixup': cmd_fixup, 'reset': cmd_reset, 'status': cmd_status}[a.cmd](a)
+    {'draft': cmd_draft, 'promote': cmd_promote, 'fixup': cmd_fixup, 'check': cmd_check, 'reset': cmd_reset, 'status': cmd_status}[a.cmd](a)
 
 
 if __name__ == '__main__':
