@@ -963,93 +963,10 @@ void func_global_asm_8063393C(s32 arg0, u8 arg1, u8 arg2, u8 arg3) {
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_80633A1C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80633A1C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80633A1C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-M2C_UNK func_global_asm_8066C7F4(void *, s32, f32 (*)[4]); /* extern */
-
-void func_global_asm_80633A1C(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
-    s32 sp17C;
-    s32 sp64;
-    void *sp60;
-    Prop_sub48 *temp_s6_26;
-    Prop_unk48 *var_s0_90;
-    Prop_unk78 *temp_a2_21;
-    Struct80634768 *var_s1_89;
-    s32 temp_t1_55;
-    s32 var_s2_144;
-    s8 temp_v0_149;
-    s8 var_s7_24;
-
-    temp_a2_21 = D_global_asm_807F6000[arg0].unk78;
-    var_s7_24 = -1;
-    temp_s6_26 = &D_global_asm_807F6000[arg0].unk48;
-    if (temp_a2_21 != NULL) {
-        sp64 = *(temp_a2_21 + (D_global_asm_807444FC * 4));
-    } else {
-        sp64 = 0;
-    }
-    sp60 = arg1->unk60 + arg1;
-    if (arg1->unk0 & 4) {
-        temp_s6_26->unk24 |= 2;
-    } else {
-        temp_s6_26->unk24 &= 0xFFFD;
-    }
-    temp_t1_55 = *(arg1->unk50 + arg1);
-    sp17C = temp_t1_55;
-    if (temp_t1_55 == 0) {
-        temp_s6_26->unk0 = NULL;
-        temp_s6_26->unk4 = 0;
-        temp_s6_26->unk24 |= 1;
-        temp_s6_26->unk8 = (s32) object_timer;
-        return;
-    }
-    if (!(temp_s6_26->unk24 & 1)) {
-        temp_s6_26->unk0 = malloc(sp17C * 0x28);
-    }
-    temp_s6_26->unk24 |= 4;
-    var_s1_89 = arg1->unk50 + arg1 + 0x10;
-    var_s0_90 = temp_s6_26->unk0;
-    guScaleF((f32 (*)[4]) &sp138[0], arg8, arg8, arg8);
-    guRotateF((f32 (*)[4]) &spF8[0], arg5, 1.0f, 0.0f, 0.0f);
-    guMtxCatF((f32 (*)[4]) &sp138[0], (f32 (*)[4]) &spF8[0], (f32 (*)[4]) &sp138[0]);
-    guRotateF((f32 (*)[4]) &spF8[0], arg6, 0.0f, 1.0f, 0.0f);
-    guMtxCatF((f32 (*)[4]) &sp138[0], (f32 (*)[4]) &spF8[0], (f32 (*)[4]) &sp138[0]);
-    guRotateF((f32 (*)[4]) &spF8[0], arg7, 0.0f, 0.0f, 1.0f);
-    guMtxCatF((f32 (*)[4]) &sp138[0], (f32 (*)[4]) &spF8[0], (f32 (*)[4]) &sp138[0]);
-    guTranslateF((f32 (*)[4]) &spF8[0], arg2, arg3, arg4);
-    guMtxCatF((f32 (*)[4]) &sp138[0], (f32 (*)[4]) &spF8[0], (f32 (*)[4]) &sp138[0]);
-    func_global_asm_80633DC0((f32 (*)[4]) &sp138[0], arg1->unk50 + arg1 + 4, (Struct80633DC0_arg2 *) temp_s6_26);
-    var_s2_144 = 0;
-    if (sp17C > 0) {
-        do {
-            temp_v0_149 = var_s1_89->unk13;
-            if (temp_v0_149 == -1) {
-                if (func_global_asm_80634768(var_s1_89, (Struct80634768_arg1 *) var_s0_90, (f32 (*)[4]) &sp138[0]) != 0) {
-                    goto block_19;
-                }
-            } else {
-                if (var_s7_24 != temp_v0_149) {
-                    func_global_asm_8066C7F4((temp_v0_149 << 5) + sp60, sp64, (f32 (*)[4]) &spB8[0]);
-                    guMtxCatF((f32 (*)[4]) &spB8[0], (f32 (*)[4]) &sp138[0], (f32 (*)[4]) &sp78[0]);
-                    var_s7_24 = var_s1_89->unk13;
-                }
-                if (func_global_asm_80634768(var_s1_89, (Struct80634768_arg1 *) var_s0_90, (f32 (*)[4]) &sp78[0]) != 0) {
-                    func_global_asm_80633D30((f32 *) var_s0_90, (f32 *) &temp_s6_26->unkC);
-block_19:
-                    var_s0_90 += 0x28;
-                }
-            }
-            var_s2_144 += 1;
-            var_s1_89 += 0x18;
-        } while (var_s2_144 != sp17C);
-    }
-    temp_s6_26->unk4 = (s32) var_s0_90;
-    temp_s6_26->unk24 |= 1;
-    temp_s6_26->unk8 = (s32) object_timer;
-}
+// C: imported/global_asm/func_global_asm_80633A1C.c (tools/import_fn.py)
 #endif
 
 void func_global_asm_80633D30(f32 *arg0, f32 *arg1) {
