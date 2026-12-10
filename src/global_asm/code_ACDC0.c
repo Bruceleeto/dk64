@@ -1608,91 +1608,10 @@ void func_global_asm_806AB4EC(PauseAAD *arg0, SpriteData *arg1, s32 arg2, s32 ar
     D_global_asm_807FC80F = 1;
 }
 
-#if 1 // NMDRAFT func_global_asm_806AB808
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806AB808)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_ACDC0/func_global_asm_806AB808.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s8 D_global_asm_807FC810;
-
-void func_global_asm_806AB808(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    s32 sp50;
-    s32 sp38;
-    s8 sp37;
-    s8 sp2C;
-    f32 sp24;
-    f32 sp20;
-    f32 temp_f0_121;
-    f32 temp_f14_107;
-    f32 temp_f16_109;
-    f32 temp_f2_130;
-    s32 temp_a3_116;
-    s32 var_a1_141;
-    s8 *temp_v0_181;
-    s8 *var_v1_142;
-    s8 temp_a2_115;
-    s8 temp_v1_108;
-    u8 var_a0_165;
-    void *temp_v0_134;
-    void *var_v0_162;
-
-    sp37 = 0;
-    if (arg7 & 0x80) {
-        sp37 = 1;
-        arg7 &= ~0x80;
-    }
-    switch (arg7) {                                 /* irregular */
-    case 1:
-        _sprintf(&sp2C, "%02d", arg5);
-        break;
-    case 2:
-        _sprintf(&sp2C, "%d", arg5);
-        arg3 -= getCenterOfString(1, (u8 *) &sp2C) >> 1;
-        break;
-    default:
-        _sprintf(&sp2C, "%d", arg5);
-        break;
-    }
-    if (sp37 != 0) {
-        arg3 -= getCenterOfString(1, (u8 *) &sp2C);
-    }
-    D_global_asm_807FC810 = getCenterOfString(1, (u8 *) &sp2C);
-    temp_f14_107 = 640.0f - (f32) (arg1 * 4);
-    temp_v1_108 = M2C_FIELD(arg0, s8 *, 0x15);
-    temp_f16_109 = 480.0f - (f32) (arg2 * 4);
-    temp_a2_115 = D_global_asm_807FC7F8[temp_v1_108];
-    temp_a3_116 = *(&D_global_asm_807FC7F0 + (temp_v1_108 * 4));
-    sp20 = temp_f16_109;
-    sp24 = temp_f14_107;
-    sp50 = (s32) temp_a2_115;
-    sp38 = temp_a3_116;
-    temp_f0_121 = sqrtf((temp_f14_107 * temp_f14_107) + (temp_f16_109 * temp_f16_109));
-    temp_f2_130 = 1040.0f - temp_f0_121;
-    temp_v0_134 = temp_a3_116 + (temp_a2_115 * 0x18);
-    var_a1_141 = 0;
-    var_v1_142 = &sp2C;
-    M2C_FIELD(temp_v0_134, f32 *, 0) = (f32) (-(temp_f14_107 / temp_f0_121) * temp_f2_130);
-    M2C_FIELD(temp_v0_134, f32 *, 4) = (f32) (-(temp_f16_109 / temp_f0_121) * temp_f2_130);
-    M2C_FIELD(temp_v0_134, s16 *, 8) = arg1;
-    M2C_FIELD(temp_v0_134, s16 *, 0xA) = arg2;
-    M2C_FIELD(temp_v0_134, s16 *, 0xC) = arg3;
-    M2C_FIELD(temp_v0_134, s16 *, 0xE) = arg4;
-    M2C_FIELD(temp_v0_134, s8 *, 0x10) = (s8) arg6;
-    var_v0_162 = temp_a3_116 + (temp_a2_115 * 0x18);
-    if ((u8) sp2C != 0) {
-        var_a0_165 = (u8) *var_v1_142;
-        do {
-            M2C_FIELD(var_v0_162, u8 *, 0x11) = var_a0_165;
-            var_a0_165 = M2C_FIELD(var_v1_142, u8 *, 1);
-            var_a1_141 += 1;
-            var_v0_162 += 1;
-            var_v1_142 += 1;
-        } while (var_a0_165 != 0);
-    }
-    M2C_FIELD((temp_a3_116 + (temp_a2_115 * 0x18) + var_a1_141), s8 *, 0x11) = 0;
-    temp_v0_181 = &D_global_asm_807FC7F8[M2C_FIELD(arg0, s8 *, 0x15)];
-    *temp_v0_181 += 1;
-}
+// C: imported/global_asm/func_global_asm_806AB808.c (tools/import_fn.py)
 #endif
 
 /*
