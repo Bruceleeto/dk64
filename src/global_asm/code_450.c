@@ -97,7 +97,11 @@ void func_global_asm_805FB7E4(void) {
     var_v1 = D_global_asm_80744470[0];
     end = &var_v1[0x12C00];
     while (var_v1 < end) {
+#ifdef TARGET_PC
+        *var_v1++ = BE16(1); // framebuffers are big-endian for the renderer
+#else
         *var_v1++ = 1;
+#endif
     }
     osWritebackDCacheAll();
     temp_s0 = &D_global_asm_80744470[1][0x6400];
@@ -118,9 +122,17 @@ void func_global_asm_805FB7E4(void) {
     var_v1 = D_global_asm_80744470[1];
     end = &var_v1[0x12C00];
     while (var_v1 < end) {
+#ifdef TARGET_PC
+        *var_v1++ = BE16(1); // framebuffers are big-endian for the renderer
+#else
         *var_v1++ = 1;
+#endif
     }
     osWritebackDCacheAll();
+#ifdef TARGET_PC
+    portGfxCpuWrote(D_global_asm_80744470[0], 0x12C00 * 2);
+    portGfxCpuWrote(D_global_asm_80744470[1], 0x12C00 * 2);
+#endif
 }
 
 void func_global_asm_80610350(u8, u8, s32);

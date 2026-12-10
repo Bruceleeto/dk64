@@ -35,6 +35,7 @@ int pc_audio_open(unsigned int freq);
 void pc_audio_push(const void *buf, unsigned int size);
 unsigned int pc_audio_queued(void);
 extern int gPcHeadless;
+void pc_vi_tick(void); // advances the CPU counter one VI
 void pc_interrupt_begin(void);
 void pc_interrupt_end(void);
 extern u32 D_A4500004; // AI_LEN_REG (reimpl.c)

@@ -12,5 +12,7 @@ void portSwap32(void *p, u32 count);
 // Audio (port/endian/audio_swap.c): a bank file before alBnkfNew, a sequence header before n_alCSeqNew.
 void portSwapBankFile(void *ctl);
 void portSwapSeqHeader(void *hdr);
+// The renderer keeps framebuffers big-endian, as RDRAM; CPU writes to one must be reported.
+void portGfxCpuWrote(const void *p, u32 len);
 
 #endif
