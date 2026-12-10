@@ -519,7 +519,6 @@ void func_menu_80026290(MenuStruct1 *arg0, u32 *arg1) {
 }
 
 
-extern u8 D_menu_800334DD[];
 typedef struct {
     u8 unk0;
     u8 unk1;
@@ -557,7 +556,7 @@ void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
                     temp_v0_2 = func_menu_80025AF0(arg0, 1);
                     if (((u8 *) arg1)[arg0->unkB] & 1) {
                         var_a2 = 9;
-                        if (D_global_asm_807FC950[0].melons < D_menu_800334DD[((u8 *) arg1)[arg0->unkB]]) {
+                        if (D_global_asm_807FC950[0].melons < (D_menu_800334DC + 1)[((u8 *) arg1)[arg0->unkB]]) {
                             sp3A = 6;
                             var_t0 = 0xD;
                             var_t1 = 0xF;

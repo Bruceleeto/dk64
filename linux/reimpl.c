@@ -272,6 +272,8 @@ s32 osAiSetNextBuffer(void *buf, u32 size) {
 u32 osAiGetLength(void) {
     return 0;
 }
+// AI_LEN_REG: the audio thread reads it directly (code_6710.c).
+u32 D_A4500004;
 
 // ---------------------------------------------------------------- SI
 
@@ -318,7 +320,9 @@ s32 __osMotorAccess(OSPfs *pfs, s32 flag) {
     return PFS_ERR_NOPACK;
 }
 
+void __osTimerServicesInit(void);
 void osInitialize(void) {
+    __osTimerServicesInit();
 }
 
 // ---------------------------------------------------------------- linker symbols

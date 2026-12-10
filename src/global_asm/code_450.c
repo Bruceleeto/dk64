@@ -99,8 +99,8 @@ void func_global_asm_805FB7E4(void) {
     osWritebackDCacheAll();
     temp_s0 = &D_global_asm_80744470[1][0x6400];
     func_global_asm_805FB750(0x38, 0x10, temp_s0);
-    func_global_asm_805FB750(temp_s0[0] + 0x178, 0x10, temp_s0);
-    func_global_asm_805FB750(temp_s0[0], temp_s0[1] - temp_s0[0], temp_s0);
+    func_global_asm_805FB750(BE32(temp_s0[0]) + 0x178, 0x10, temp_s0);
+    func_global_asm_805FB750(BE32(temp_s0[0]), BE32(temp_s0[1]) - BE32(temp_s0[0]), temp_s0);
     sp3C = temp_s0;
     sp38 = D_global_asm_80744470[1];
     sp4C = D_global_asm_80744470[1];

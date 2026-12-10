@@ -24,6 +24,7 @@ void *osRomBase = (void *)0xB0000000;
 s32 osResetType = 0;
 u32 osMemSize = 0x800000;
 s32 osAppNMIBuffer[16];
+s32 D_80000310 = 0x17D9; // left by the IPL; the game checks it (code_119370.c)
 
 void pc_fatal(const char *fmt, ...) {
     va_list ap;
@@ -100,6 +101,7 @@ int main(int argc, char **argv) {
     __builtin_memset(&idle, 0, sizeof(idle));
     idle.priority = OS_PRIORITY_IDLE;
     pc_thread_adopt(&idle);
+    osInitialize();
     pc_boot();
     for (i = 0; seconds == 0 || i < seconds * 60; i++) {
         struct timespec ts = { 0, 1000000000 / 60 };

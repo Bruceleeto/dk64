@@ -1251,6 +1251,7 @@ void func_global_asm_8066ADA0(void) {
     sp40 = 0x80;
     D_global_asm_807F9520 = malloc(0x80);
     func_global_asm_8060B140(gOverlayTable[11].rom_code_start, D_global_asm_807F9520, &sp40, 0, 0, 0, 0);
+    BE32_BUF(D_global_asm_807F9520, 0x80);
     for (i = 0; i < 0x20; i++) {
         D_global_asm_807F9528[i] = NULL;
         D_global_asm_807F95A8[i] = 0;
@@ -1350,7 +1351,7 @@ s32 func_global_asm_8066B06C(s32 pointerTableIndex, s32 fileIndex) {
     s32 uncompressedSize;
 
     if (D_global_asm_80748E18[pointerTableIndex] != 0) {
-        uncompressedSize = D_global_asm_807FB1A0[pointerTableIndex][fileIndex];
+        uncompressedSize = BE32(D_global_asm_807FB1A0[pointerTableIndex][fileIndex]); // table 26 is ROM data
     } else {
         func_global_asm_8066B5F4(pointerTableIndex);
         func_global_asm_8066B4D4(pointerTableIndex, fileIndex, &sp1C, &uncompressedSize);
@@ -1397,7 +1398,7 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
         return NULL;
     }
     if (D_global_asm_80748E18[pointerTableIndex] != 0) {
-        var_a1 = D_global_asm_807FB1A0[pointerTableIndex][fileIndex];
+        var_a1 = BE32(D_global_asm_807FB1A0[pointerTableIndex][fileIndex]); // table 26 is ROM data
     } else {
         var_a1 = sp4C;
     }
@@ -1522,9 +1523,14 @@ void func_global_asm_8066B5F4(s32 pointerTableIndex) {
     }
     tbl_off = D_global_asm_807F9520[pointerTableIndex];
     func_global_asm_8060B140(gOverlayTable[11].rom_code_start + tbl_off, (u8*)&file_addr, &size, 0, 0, 0, 0);
+#ifdef TARGET_PC
+    file_size = BE32(*(u32 *)&file_addr) - tbl_off;
+#else
     file_size = (s32)(file_addr >> 32) - tbl_off;
+#endif
     D_global_asm_807F9528[pointerTableIndex] = malloc(file_size);
     func_global_asm_8060B140(gOverlayTable[11].rom_code_start + tbl_off, (u8*)D_global_asm_807F9528[pointerTableIndex], &file_size, 0, 0, 0, 0);
+    BE32_BUF(D_global_asm_807F9528[pointerTableIndex], file_size);
     switch (pointerTableIndex) {
         case 4:
         case 7:

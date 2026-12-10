@@ -905,7 +905,7 @@ void func_global_asm_8071A440(Struct80717D84 *arg0, s32 arg1) {
     }
 }
 
-extern Struct80717D84 *D_8002FBB0[];
+extern Struct80717D84 *D_race_8002FBB0[]; // race overlay data
 
 void func_global_asm_8071A674(Struct80717D84 *arg0, s8 *arg1) {
     // Race overlay only (uses unprotected reference to an array in the race overlay)
@@ -917,7 +917,7 @@ void func_global_asm_8071A674(Struct80717D84 *arg0, s8 *arg1) {
         var_f0 = 1.0f;
     }
     for (i = 0; i < 4; i++) {
-        if (D_8002FBB0[i] == arg0) {
+        if (D_race_8002FBB0[i] == arg0) {
             func_global_asm_806595F0(1);
             createLight(
                 arg0->unk340, arg0->unk344, arg0->unk348,
