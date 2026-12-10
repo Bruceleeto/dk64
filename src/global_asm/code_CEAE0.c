@@ -1813,51 +1813,7 @@ void func_global_asm_806CF0D0(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806CF138)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_CEAE0/func_global_asm_806CF138.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806CF138(Struct806CF138 *arg0) {
-    f32 sp74;
-    f32 sp70;
-    f32 sp6C;
-    f32 sp68;
-    f32 sp64;
-    f32 sp60;
-    f32 sp5C;
-    f32 sp54;
-    f32 sp4C;
-    f32 sp48;
-    f32 sp44;
-    f32 sp40;
-    f32 sp3C;
-    f32 sp38;
-    s32 sp30;
-    s32 sp2C;
-    f32 temp_f0_45;
-    f32 temp_f14_50;
-    f32 temp_f16_86;
-    f32 temp_f18_84;
-    f32 temp_f2_48;
-    f32 temp_f2_80;
-
-    func_global_asm_806CF2EC(&sp30, &sp2C);
-    getBonePosition(arg0->unk0, sp30, &sp70, &sp68, &sp60);
-    getBonePosition(arg0->unk0, sp2C, &sp74, &sp6C, &sp64);
-    temp_f0_45 = sp6C - sp68;
-    temp_f2_48 = sp64 - sp60;
-    sp5C = temp_f0_45;
-    temp_f14_50 = sp74 - sp70;
-    sp54 = func_global_asm_806118FC(sp5C / sqrtf((temp_f2_48 * temp_f2_48) + ((temp_f14_50 * temp_f14_50) + (temp_f0_45 * temp_f0_45)))) * 57.295776f;
-    sp48 = func_global_asm_80612794(arg0->unk0->y_rotation) * 50.0f;
-    temp_f2_80 = func_global_asm_80612790(arg0->unk0->y_rotation) * 50.0f;
-    temp_f18_84 = sp64 - sp60;
-    sp4C = temp_f2_80;
-    temp_f16_86 = sp74 - sp70;
-    sp44 = temp_f18_84;
-    sp40 = temp_f16_86;
-    sp3C = (temp_f18_84 * temp_f2_80) + (sp48 * temp_f16_86);
-    sp38 = sqrtf((temp_f2_80 * temp_f2_80) + (sp48 * sp48));
-    func_global_asm_8067AA58(arg0->unk0, arg0->unk4, sp54, (f32) (90.0 - (f64) (func_global_asm_80611850(sp3C / (sp38 * sqrtf((temp_f18_84 * temp_f18_84) + (temp_f16_86 * temp_f16_86)))) * 57.295776f)));
-}
+// C: imported/global_asm/func_global_asm_806CF138.c (tools/import_fn.py)
 #endif
 
 /*
