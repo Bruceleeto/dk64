@@ -1109,40 +1109,10 @@ void func_menu_80029EF8(Actor *arg0, s32 arg1) {
 
 // Displaylist stuff, close, doable
 // https://decomp.me/scratch/6uUtt
-#if 1 // NMDRAFT func_menu_8002A088
+#if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002A088)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002A088.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_menu_8002A088(void *arg0, void *arg1) {
-    MenuAdditionalActorData *sp12C;
-    f32 sp118;
-    f32 sp114;
-    s16 sp106;
-    s8 sp3C;
-    Gfx *temp_s0_119;
-    Gfx *temp_s0_153;
-    MenuAdditionalActorData *temp_a0_29;
-    s32 temp_f4_57;
-
-    temp_a0_29 = M2C_FIELD(arg0, MenuAdditionalActorData **, 0x174);
-    M2C_FIELD(arg1, s32 *, 4) = -1;
-    M2C_FIELD(arg1, s32 *, 0) = 0xFA000000;
-    sp12C = temp_a0_29;
-    func_menu_800317E8(temp_a0_29, 160.0f, 25.0f, &sp118, &sp114, 5, 0, 0.45f);
-    temp_f4_57 = (s32) (sp114 * 4.0f);
-    sp106 = (s16) (s32) (sp118 * 4.0f);
-    if (func_menu_800322D0((s32) D_menu_80033F48) != 0) {
-        _sprintf(&sp3C, "%s", M2C_FIELD(label_string_pointer_array, s32 *, 0x18));
-    } else {
-        _sprintf(&sp3C, "%s %d", M2C_FIELD(label_string_pointer_array, s32 *, 0x1C), D_menu_80033F48 + 1);
-    }
-    temp_s0_119 = printText(printText(arg1 + 8, sp106, (s16) temp_f4_57, 0.6f, &sp3C), (s16) (s32) (sp118 * 4.0f), (s16) ((s16) temp_f4_57 - 0x3C), 0.6f, M2C_FIELD(label_string_pointer_array, s8 **, 0x20));
-    func_menu_800317E8(sp12C, 160.0f, 80.0f, &sp118, &sp114, 5, 0, 2.0f);
-    temp_s0_153 = printText(temp_s0_119, (s16) (s32) (sp118 * 4.0f), (s16) (s32) (sp114 * 4.0f), 0.6f, M2C_FIELD(label_string_pointer_array, s8 **, 0x24));
-    func_menu_800317E8(sp12C, 80.0f, 120.0f, &sp118, &sp114, 5, 0, 2.0f);
-    printText(printText(temp_s0_153, (s16) (s32) (sp118 * 4.0f), (s16) (s32) (sp114 * 4.0f), 0.6f, M2C_FIELD(label_string_pointer_array, s8 **, 0x28)), (s16) (0x500 - (s32) (sp118 * 4.0f)), (s16) (s32) (sp114 * 4.0f), 0.6f, M2C_FIELD(label_string_pointer_array, s8 **, 0x2C));
-}
+// C: imported/menu/func_menu_8002A088.c (tools/import_fn.py)
 #endif
 
 /*
