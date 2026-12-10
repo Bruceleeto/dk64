@@ -1342,40 +1342,10 @@ void func_global_asm_806E35D8(void) {
 }
 
 // Jumptable, close
-#if 1 // NMDRAFT func_global_asm_806E36B4
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806E36B4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/func_global_asm_806E36B4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806E36B4(void) {
-    enum actors_e temp_v0_85;
-
-    if (*(D_global_asm_807FD63C + (cc_player_index * 0x34)) & 0x8000) {
-        extra_player_info_pointer->unk58 = (s32) D_global_asm_80767CC0;
-    }
-    if ((u32) (D_global_asm_80767CC0 - extra_player_info_pointer->unk58) < 0xFU) {
-        gCurrentActorPointer->control_state = 0x4C;
-        gCurrentActorPointer->control_state_progress = 0;
-        extra_player_info_pointer->unk54 = D_global_asm_807535CC[D_global_asm_807FD584];
-        extra_player_info_pointer->unk50 = 0;
-        temp_v0_85 = extra_player_info_pointer->unk1AC->unk58;
-        switch ((u32) temp_v0_85) {                 /* irregular */
-        case 0x3D:
-        case 0x3F:
-        case 0x40:
-        case 0x41:
-        case 0x42:
-        case 0x55:
-        case 0x82:
-            playActorAnimation(gCurrentActorPointer, 0x1CB);
-            break;
-        default:
-            playAnimation(gCurrentActorPointer, 0x30);
-            break;
-        }
-        extra_player_info_pointer->unk58 = D_global_asm_80767CC0 - 0x1E;
-    }
-}
+// C: imported/global_asm/func_global_asm_806E36B4.c (tools/import_fn.py --loose: their build verified, registers differ)
 #endif
 
 /*
