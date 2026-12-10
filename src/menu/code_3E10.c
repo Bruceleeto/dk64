@@ -2375,105 +2375,10 @@ void func_menu_8002EE18(void) {
     func_global_asm_8060DEA8();
 }
 
-#if 1 // NMDRAFT func_menu_8002EF68
+#if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002EF68)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002EF68.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_menu_8002EF68(Actor *arg0, s32 arg1) {
-    MenuAdditionalActorData *sp2C;
-    MysteryMenuWarpStruct *temp_v0_38;
-    Struct80757044 *var_a2_15;
-    s32 var_v0_84;
-    s8 var_v1_79;
-    u8 *temp_v1_113;
-    u8 temp_a0_114;
-    u8 temp_a0_140;
-
-    sp2C = arg0->AAD_as_array[0];
-    if (D_menu_800339A8 == 0) {
-        var_a2_15 = D_global_asm_80744548;
-    } else {
-        var_a2_15 = D_global_asm_80744568;
-    }
-    if (sp2C->unk0 == 0.0f) {
-        if (D_menu_80033F60 < 0) {
-            if (arg1 & 1) {
-                temp_v0_38 = &D_menu_800339B8[D_menu_800339A8];
-                func_global_asm_807126B0((enum map_e) temp_v0_38->map, 0, (s32) temp_v0_38->kong, 3, 3, 1, 3);
-                D_global_asm_80744514 = D_menu_800339A8 + 6;
-            }
-            if (arg1 & 2) {
-                playSound(0x2C9, 0x7FFF, 63.0f, 1.0f, 0U, 0U);
-                sp2C->unk16 = 0;
-                sp2C->unk13 = 0xA;
-            }
-        } else {
-            if (arg1 & 0xC) {
-                var_v1_79 = D_menu_800339C0 + 1;
-            } else {
-                var_v1_79 = 0;
-            }
-            var_v0_84 = 0;
-            if ((var_v1_79 == 1) || (D_menu_800339C0 = var_v1_79, ((var_v1_79 < 0x10) == 0))) {
-                D_menu_800339C0 = var_v1_79;
-                var_v0_84 = arg1;
-                if (var_v1_79 >= 0x10) {
-                    D_menu_800339C0 = 0xF;
-                    if (!(object_timer & 1)) {
-                        var_v0_84 = 0;
-                    }
-                }
-            }
-            temp_v1_113 = &var_a2_15[D_menu_80033F60].initials[D_menu_80033F61];
-            if (var_v0_84 & 4) {
-                temp_a0_114 = *temp_v1_113;
-                switch (temp_a0_114) {              /* switch 1; irregular */
-                default:                            /* switch 1 */
-                    *temp_v1_113 = temp_a0_114 - 1;
-                    break;
-                case 0x20:                          /* switch 1 */
-                    *temp_v1_113 = 0x2E;
-                    break;
-                case 0x2E:                          /* switch 1 */
-                    *temp_v1_113 = 0x5A;
-                    break;
-                case 0x41:                          /* switch 1 */
-                    *temp_v1_113 = 0x20;
-                    break;
-                }
-            } else if (var_v0_84 & 8) {
-                temp_a0_140 = *temp_v1_113;
-                switch (temp_a0_140) {              /* switch 2; irregular */
-                default:                            /* switch 2 */
-                    *temp_v1_113 = temp_a0_140 + 1;
-                    break;
-                case 0x20:                          /* switch 2 */
-                    *temp_v1_113 = 0x41;
-                    break;
-                case 0x2E:                          /* switch 2 */
-                    *temp_v1_113 = 0x20;
-                    break;
-                case 0x5A:                          /* switch 2 */
-                    *temp_v1_113 = 0x2E;
-                    break;
-                }
-            }
-            if (arg1 & 1) {
-                D_menu_80033F61 += 1;
-                if (D_menu_80033F61 == 3) {
-                    D_menu_80033F60 = -1;
-                    func_menu_80030894(sp2C, &D_global_asm_80720CF0, 0x122, 0xD2, 0.75f, 2U, 0);
-                    func_menu_80030894(sp2C, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2U, 0);
-                    func_menu_8002EE18();
-                }
-            } else if ((arg1 & 2) && (D_menu_80033F61 > 0)) {
-                D_menu_80033F61 -= 1;
-            }
-        }
-    }
-    func_menu_8002FC1C(arg0, sp2C, 1);
-}
+// C: imported/menu/func_menu_8002EF68.c (tools/import_fn.py)
 #endif
 
 extern s8 D_menu_80033F60;
