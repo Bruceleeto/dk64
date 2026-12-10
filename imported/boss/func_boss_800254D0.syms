@@ -20,7 +20,7 @@ bossArmydilloInitArena func_boss_8002413C
 bossArmydilloOpenCannons func_boss_80024FA8
 bossArmydilloShowCannons func_boss_80025364
 bossArmydilloSpawnExhaustSmoke func_boss_800253AC
-bossArmydilloSpawnSmoke boss_VRAM
+bossArmydilloSpawnSmoke func_boss_80024000
 bossInitScriptData func_boss_80027840
 bossPieceListStep func_boss_800251A0
 bossPieceSetAngle func_boss_80024524
@@ -73,7 +73,7 @@ randomNonNegative rand
 sArmydilloArenaPath D_boss_80035CC0 weak
 sArmydilloCannonPieceList D_boss_80035984 weak
 sArmydilloFlightPath D_boss_80035CB8 weak
-sArmydilloPhaseScripts boss_TEXT_END weak
+sArmydilloPhaseScripts D_boss_800358B0 weak
 scriptSetActorRampTarget func_global_asm_80614D00
 sfxPlayActorSound func_global_asm_80604CBC
 sfxPlayAtPositionPooled playSoundAtPosition

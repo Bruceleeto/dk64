@@ -12,7 +12,7 @@ guTranslateF guTranslateF
 menuFrameVtx D_menu_800330A2+0x32 weak
 menuGridMtx D_menu_800330A2+0x2E weak
 menuGridRecolored D_menu_800330A2+0x1B6 weak
-menuGridVtx menu_bss_VRAM
+menuGridVtx D_80033F10
 osVirtualToPhysical osVirtualToPhysical
 texCacheFindOrLoad func_global_asm_8068C12C
 menuDrawProgressGrid func_menu_800252AC
