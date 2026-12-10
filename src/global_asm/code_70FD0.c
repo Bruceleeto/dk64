@@ -242,78 +242,10 @@ void func_global_asm_8066C904(Prop_unk28 *arg0) {
 }
 
 // Loads walls for the current map from pointer table 2
-#if 1 // NMDRAFT func_global_asm_8066C958
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066C958)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066C958.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s32 D_global_asm_807FB530;
-
-void func_global_asm_8066C958(void *arg0) {
-    s32 *sp60;
-    s32 *sp5C;
-    s32 *sp58;
-    s32 sp38;
-    void *sp30;
-    s32 *temp_a0_80;
-    s32 *temp_v0_13;
-    s32 *var_a2_69;
-    s32 *var_s0_20;
-    s32 *var_v1_72;
-    s32 temp_lo_67;
-    s32 var_a3_71;
-    s32 var_v0_70;
-    void *temp_v0_28;
-
-    temp_v0_13 = getPointerTableFile(TABLE_02_MAP_WALLS, current_map, 1U, 0U);
-    D_global_asm_807FB549 = 0;
-    var_s0_20 = temp_v0_13;
-    if (M2C_FIELD(arg0, u8 *, 9) & 1) {
-        sp60 = temp_v0_13;
-        var_s0_20 = malloc(M2C_FIELD(arg0, u32 *, 0));
-        temp_v0_28 = malloc(0x2400U);
-        sp30 = temp_v0_28;
-        sp5C = var_s0_20;
-        sp58 = sp60;
-        func_dk64_boot_800024E0(&sp58, &sp5C, temp_v0_28);
-        free(sp30);
-        func_global_asm_8066B424();
-        func_global_asm_8066B434(sp60, 0x14C, 0xA);
-        D_global_asm_807FB549 = 1;
-    }
-    sp38 = func_global_asm_8066B020(2, current_map);
-    D_global_asm_807FB530 = *var_s0_20;
-    D_global_asm_807FB534 = malloc(0x1518U);
-    temp_lo_67 = M2C_FIELD(arg0, s16 *, 0x10) * M2C_FIELD(arg0, s16 *, 0x12);
-    var_a2_69 = var_s0_20 + 4;
-    var_v0_70 = 0;
-    var_a3_71 = 0;
-    var_v1_72 = var_s0_20 + 4;
-    D_global_asm_807FB538 = temp_lo_67;
-    if (temp_lo_67 > 0) {
-        do {
-            temp_a0_80 = var_v1_72 + 4;
-            if (D_global_asm_807FB549 != 0) {
-                M2C_FIELD((D_global_asm_807FB534 + var_v0_70), s32 **, 4) = temp_a0_80;
-            } else {
-                M2C_FIELD((D_global_asm_807FB534 + var_v0_70), s32 *, 4) = 0;
-            }
-            *(D_global_asm_807FB534 + var_v0_70) = 0;
-            var_v1_72 = var_s0_20 + *var_a2_69;
-            M2C_FIELD((D_global_asm_807FB534 + var_v0_70), s32 *, 0xC) = (s32) (sp38 + (temp_a0_80 - var_s0_20));
-            var_a3_71 += 1;
-            M2C_FIELD((D_global_asm_807FB534 + var_v0_70), s32 *, 0x10) = (s32) (var_v1_72 - temp_a0_80);
-            var_a2_69 = var_v1_72;
-            M2C_FIELD((D_global_asm_807FB534 + var_v0_70), s32 *, 8) = 0;
-            M2C_FIELD((D_global_asm_807FB534 + var_v0_70), s32 *, 0x14) = (s32) ((s32) (var_v1_72 - temp_a0_80) / 24);
-            var_v0_70 += 0x18;
-        } while (var_a3_71 < D_global_asm_807FB538);
-    }
-    if (D_global_asm_807FB549 == 0) {
-        func_global_asm_8066B424();
-        func_global_asm_8066B434(var_s0_20, 0x17C, 0xA);
-    }
-}
+// C: imported/global_asm/func_global_asm_8066C958.c (tools/import_fn.py)
 #endif
 
 void func_dk64_boot_800024E0(s32 **, s32 **, void *);

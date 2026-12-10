@@ -1,0 +1,15 @@
+# host src/global_asm/code_70FD0.c
+# their collisionInitStaticCache src/global/70FD0_collision_geometry.c
+assetFreeBuffer func_global_asm_8066B434
+assetGetRomAddress func_global_asm_8066B020
+assetLoad getPointerTableFile
+assetSetImmediateFree func_global_asm_8066B424
+gCurrentMap current_map
+gunzip func_dk64_boot_800024E0
+heapAlloc malloc
+heapFree free
+sStaticCollisionCellCount D_global_asm_807FB538
+sStaticCollisionCells D_global_asm_807FB534
+sStaticCollisionResident D_global_asm_807FB549
+sStaticCollisionTriCount D_global_asm_807FB530
+collisionInitStaticCache func_global_asm_8066C958
