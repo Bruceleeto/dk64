@@ -75,10 +75,124 @@ void func_global_asm_806BD170(void) {
 }
 
 // close
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806BD3E4)
+#if 1 // NMDRAFT func_global_asm_806BD3E4
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_C1E70/func_global_asm_806BD3E4.s")
 #else
-// C: imported/global_asm/func_global_asm_806BD3E4.c (tools/import_fn.py)
+// m2c draft, not yet verified
+#include "m2c_macros.h"
+void func_global_asm_806BD3E4(void) {
+    void *sp34;
+    u8 sp2B;
+    u16 sp28;
+    s16 sp26;
+    s16 sp24;
+    f32 temp_f0_114;
+    f32 temp_f2_117;
+    s16 var_t0_183;
+    s16 var_t0_91;
+    s16 var_v1_8;
+    s8 temp_v0_215;
+    u8 temp_v0_169;
+    u8 temp_v1_123;
+
+    var_v1_8 = D_global_asm_8076A0A6;
+    sp34 = gCurrentActorPointer->AAD_as_array[1];
+    if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
+        if (areAllKeysTurnedIn() != 0) {
+            gCurrentActorPointer->control_state = 0x40;
+            return;
+        }
+        gCurrentActorPointer->draw_distance = 0x7D0;
+        gCurrentActorPointer->object_properties_bitfield |= 0x400;
+        sp26 = 0;
+        D_global_asm_807506B4 = 0;
+        spawnActor(ACTOR_KLUMSY_CAGE, 0xC4);
+        moveAndScaleActorToAnother(gLastSpawnedActor, gCurrentActorPointer, gCurrentActorPointer->animation_state->scale[1]);
+        gLastSpawnedActor->unk64 |= 0x20;
+        gLastSpawnedActor->object_properties_bitfield |= 0x400;
+        gLastSpawnedActor->draw_distance = 0x7D0;
+        *sp34 = (Actor *) gLastSpawnedActor;
+        D_global_asm_807FC8D4 = 1000.0f;
+        func_global_asm_806BD170();
+        gCurrentActorPointer->control_state = 0;
+        if (D_global_asm_80750660 != 0) {
+            D_global_asm_80750660 = 0;
+        }
+        var_v1_8 = sp26;
+        if (isFlagSet(0x1BB, 0U) == 0) {
+            gCurrentActorPointer->control_state = 1;
+        }
+        goto block_7;
+    }
+block_7:
+    var_t0_91 = -1;
+    if (var_v1_8 != 0) {
+        var_t0_91 = 0;
+        if (!(var_v1_8 & 1)) {
+            do {
+                var_v1_8 = (s16) (var_v1_8 >> 1);
+                var_t0_91 += 1;
+            } while (!(var_v1_8 & 1));
+        }
+    }
+    temp_f0_114 = gCurrentActorPointer->position.f[0] - gPlayerPointer->position.f[0];
+    sp28 = 0;
+    temp_f2_117 = gCurrentActorPointer->position.f[2] - gPlayerPointer->position.f[2];
+    D_global_asm_807FC8D4 = (temp_f0_114 * temp_f0_114) + (temp_f2_117 * temp_f2_117);
+    temp_v1_123 = gCurrentActorPointer->control_state;
+    switch (temp_v1_123) {                          /* irregular */
+    case 1:
+        sp24 = var_t0_91;
+        playActorAnimation(gCurrentActorPointer, 0x2EF);
+        gCurrentActorPointer->control_state = 2;
+        playCutscene(gPlayerPointer, 2, 1U);
+        break;
+    case 2:
+        sp24 = var_t0_91;
+        if (func_global_asm_80629148() != 0) {
+            sp24 = var_t0_91;
+            playSong(MUSIC_125_K_LUMSY_CELEBRATION, 1.0f);
+            playActorAnimation(gCurrentActorPointer, 0x2F1);
+            gCurrentActorPointer->control_state = 3;
+            gCurrentActorPointer->control_state_progress = 0;
+        }
+        break;
+    case 3:
+        temp_v0_169 = gCurrentActorPointer->control_state_progress;
+        if (temp_v0_169 & 1) {
+            gCurrentActorPointer->control_state_progress = temp_v0_169 + 1;
+            sp28 = 0x28;
+            sp2B = 0xF;
+        }
+        break;
+    }
+    sp24 = var_t0_91;
+    var_t0_183 = var_t0_91;
+    if ((func_global_asm_8061CB50() == 0) && (gCurrentActorPointer->animation_state->unk64 != 0x2F0)) {
+        sp24 = var_t0_183;
+        playActorAnimation(gCurrentActorPointer, 0x2F0);
+    }
+    if (sp28 != 0) {
+        sp24 = var_t0_183;
+        func_global_asm_8061F0B0(D_global_asm_807F5D10, sp2B, sp28);
+    }
+    if (var_t0_183 >= 0) {
+        temp_v0_215 = D_global_asm_807506B4 + 1;
+        if (var_t0_183 == D_global_asm_807506A8[D_global_asm_807506B4]) {
+            D_global_asm_807506B4 = temp_v0_215;
+            if (D_global_asm_807506A8[temp_v0_215] == -1) {
+                playSound(0x1DA, 0x7FFF, 63.0f, 1.0f, 5U, 0U);
+                setFlag(0x28, 1U, 1U);
+                setFlag(0x26, 1U, 1U);
+                D_global_asm_807506B4 = -1;
+            }
+        } else {
+            D_global_asm_807506B4 = 0;
+        }
+    }
+    D_global_asm_8076A0A6 = 0;
+    renderActor(gCurrentActorPointer, 0U);
+}
 #endif
 
 extern s8 D_global_asm_807506B4;
