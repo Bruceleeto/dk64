@@ -1730,6 +1730,7 @@ extern M2C_UNK D_7FFF;
 extern M2C_UNK func_global_asm_80717404;
 
 void func_global_asm_807289E8(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+    s32 unksp8B; /* m2c: undeclared stack slot */
     Struct80755690_unk4 *spE4;
     s16 spE2;
     s16 spE0;

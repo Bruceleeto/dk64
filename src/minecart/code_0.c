@@ -904,7 +904,7 @@ block_53:
     }
     if (M2C_FIELD(arg0, f32 *, 0x2C) != 0.0f) {
         temp_v1_716 = &D_global_asm_807F5FD4->unk0[(M2C_FIELD(arg0->unk34, u8 *, 0) + (u8) arg0->unk3E[2]) & 0x3F][arg0->unk10];
-        func_global_asm_8068EB3C(spE0, temp_f14_559, M2C_BITWISE(f32, (s16) temp_lo_605), M2C_BITWISE(Struct807F5FD4_unk0 *, temp_f2_563), temp_v1_716 - 0xC, temp_v1_716, temp_v1_716, &(temp_v1_716 + 0xC)->unk0, &sp7C, &sp78, &sp74);
+        func_global_asm_8068EB3C(spE0, temp_f14_559, m2c_bits_to_f32((s16) temp_lo_605), M2C_BITWISE(Struct807F5FD4_unk0 *, temp_f2_563), temp_v1_716 - 0xC, temp_v1_716, temp_v1_716, &(temp_v1_716 + 0xC)->unk0, &sp7C, &sp78, &sp74);
         temp_f0_735 = gCurrentActorPointer->position.f[0];
         gCurrentActorPointer->position.f[0] = temp_f0_735 + ((sp7C - temp_f0_735) * M2C_FIELD(arg0, f32 *, 0x2C));
         temp_f2_746 = gCurrentActorPointer->position.f[2];

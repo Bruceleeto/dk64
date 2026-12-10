@@ -66,6 +66,8 @@ def main():
             if not demote(c):
                 print('CULPRIT', c, 'is not an m2c draft: fix it by hand'); return
             demoted.append(c)
+            with open('tools/m2c_broken.txt', 'a') as f:  # tools/m2c_draft.py promote skips these
+                f.write(f'{c}  breaks the boot test\n')
             print('DEMOTED', c, flush=True)
     everything = nm_functions()
     c = find_culprit(args or everything, everything)

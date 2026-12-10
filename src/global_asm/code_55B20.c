@@ -1607,6 +1607,7 @@ void func_global_asm_80653F68(s16 index) {
 extern s32 D_global_asm_807FBB68;
 
 void func_global_asm_80653FA4(void) {
+    s32 unkspA7; /* m2c: undeclared stack slot */
     s32 spA4;
     u8 sp90;
     u8 sp5C;
@@ -2006,7 +2007,7 @@ void func_global_asm_80654BC0(s32 arg0, u8 arg1) {
 }
 
 // rodata
-#if 1 // NMDRAFT func_global_asm_80654CCC
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80654CCC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80654CCC.s")
 #else
 // m2c draft, not yet verified
@@ -2091,7 +2092,7 @@ s32 func_global_asm_80654E84(Struct80654E84 *arg0, f32 arg1, f32 arg2) {
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_80654FEC
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80654FEC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80654FEC.s")
 #else
 // m2c draft, not yet verified

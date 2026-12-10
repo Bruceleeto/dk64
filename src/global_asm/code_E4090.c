@@ -1880,6 +1880,7 @@ void func_global_asm_806E3D14(f32 arg0) {
 // m2c draft, not yet verified
 #include "m2c_macros.h"
 void func_global_asm_806E3E40(void) {
+    s32 unksp1E; /* m2c: undeclared stack slot */
     f32 sp34;
     s32 sp1C;
     f32 temp_f14_151;

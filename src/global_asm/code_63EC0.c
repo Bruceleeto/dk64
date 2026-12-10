@@ -937,7 +937,7 @@ s32 func_global_asm_8066104C(s32 arg0) {
     return ~arg0;
 }
 
-#if 1 // NMDRAFT func_global_asm_80661054
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80661054)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_80661054.s")
 #else
 // m2c draft, not yet verified

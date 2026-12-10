@@ -22,6 +22,9 @@ Matching builds are unaffected either way.
       Enable every NMDRAFT block in the files, compile them for NON_MATCHING,
       and put back to NMDRAFT each block IDO reports an error in, until the file
       compiles. Prints what stayed a draft.
+  python3 tools/m2c_draft.py fixup
+      Mechanical rewrites in disabled drafts so more of them compile (invented
+      type names, undeclared stack slots, exact bit casts). Run promote after.
   python3 tools/m2c_draft.py reset [func ...]
       Put drafts back to bare pragmas (to redraft them).
   python3 tools/m2c_draft.py status
@@ -34,6 +37,13 @@ PRAGMA = re.compile(r'^#pragma\s+GLOBAL_ASM\(\s*"([^"]+)"\s*\)\s*$')
 DRAFT_IF = '#if 1 // NMDRAFT {}'
 ENABLED_IF = '#if !defined(NONMATCHING) || defined(NMOFF_{})'
 MARK = '// m2c draft, not yet verified'
+BROKEN_LIST = os.path.join(ROOT, 'tools/m2c_broken.txt')  # drafts that compile but misbehave
+
+
+def broken():
+    if not os.path.exists(BROKEN_LIST):
+        return set()
+    return {l.split()[0] for l in open(BROKEN_LIST) if l.strip() and not l.startswith('#')}
 OK_MACROS = {'M2C_FIELD', 'M2C_UNK', 'M2C_UNK8', 'M2C_UNK16', 'M2C_UNK32', 'M2C_UNK64', 'M2C_MACROS_H'}
 BLOCK_IF = re.compile(r'^#if (?:1 // NMDRAFT (\w+)|!defined\(NONMATCHING\) \|\| defined\(NMOFF_(\w+)\))\s*$')
 
@@ -152,7 +162,12 @@ def cmd_promote(args):
                     set(re.findall(r'\b(?:M2C|GLUE)_\w+', '\n'.join(lines[b[1]:b[2]]))) - OK_MACROS:
                 lines[b[0]] = DRAFT_IF.format(b[3])
         open(path, 'w').write('\n'.join(lines))
-        drafts = [b for b in blocks(lines) if not b[4]]
+        bad_list = broken()
+        for b in blocks(lines):  # never leave a known-broken draft enabled
+            if b[4] and b[3] in bad_list and lines[b[1] + 1] == MARK:
+                lines[b[0]] = DRAFT_IF.format(b[3])
+        open(path, 'w').write('\n'.join(lines))
+        drafts = [b for b in blocks(lines) if not b[4] and b[3] not in bad_list]
         # m2c's error markers (M2C_ERROR(...) etc.) would compile as calls to an
         # undeclared function, so such drafts need a hand fix before anything else.
         unsure = [b for b in drafts
@@ -181,9 +196,105 @@ def cmd_promote(args):
                 lines[b[0]] = DRAFT_IF.format(b[3])
                 demoted.append(b[3])
             open(path, 'w').write('\n'.join(lines))
+        # An error IDO can't pin on one draft switches off a whole batch, so give
+        # every switched-off draft another chance on its own.
+        for name in list(demoted):
+            lines = open(path).read().split('\n')
+            b = next((b for b in blocks(lines) if b[3] == name and not b[4]), None)
+            if b is None:
+                continue
+            lines[b[0]] = ENABLED_IF.format(name)
+            open(path, 'w').write('\n'.join(lines))
+            if compile_errors(rel):
+                lines[b[0]] = DRAFT_IF.format(name)
+                open(path, 'w').write('\n'.join(lines))
+            else:
+                demoted.remove(name)
+        if demoted:
+            compile_errors(rel)  # leave a fresh object for the final state
         ok = len(drafts) - len(demoted)
         print(f'{rel}: {ok} enabled, {len(demoted)} still drafts' +
               (f' ({", ".join(sorted(demoted))})' if demoted else ''), flush=True)
+
+
+C_WORDS = {'if', 'else', 'while', 'for', 'do', 'return', 'switch', 'case', 'default', 'goto', 'break',
+           'continue', 'sizeof', 'struct', 'union', 'enum', 'static', 'extern', 'const', 'volatile',
+           'void', 'char', 'short', 'int', 'long', 'float', 'double', 'signed', 'unsigned'}
+
+
+def known_types():
+    """Type names the code base defines (typedefs and struct/union tags)."""
+    names = set()
+    paths = glob.glob(os.path.join(ROOT, 'include/**/*.h'), recursive=True) + \
+        glob.glob(os.path.join(ROOT, 'src/**/*.[ch]'), recursive=True)
+    for p in paths:
+        t = open(p, errors='replace').read()
+        names.update(re.findall(r'}\s*(\w+)\s*;', t))
+        names.update(re.findall(r'typedef\s+[^;{]*?\b(\w+)\s*;', t))
+        names.update(re.findall(r'typedef\s+[^;{(]*\(\s*\*\s*(\w+)\s*\)', t))
+        names.update(re.findall(r'\b(?:struct|union)\s+(\w+)', t))
+    return names
+
+
+def fixup_draft(body, types):
+    """Mechanical rewrites that make m2c output compile under IDO without changing
+    what it does. Returns (new body, extra file-scope lines)."""
+    body = body.replace('M2C_BITWISE(f32, ', 'm2c_bits_to_f32(')
+    body = body.replace('M2C_BITWISE(s16 *, ', 'm2c_ptr_s16(')
+    body = body.replace('GLUE_F64(', 'm2c_glue_f64(')
+    extra = []
+    # Type names m2c invented (ARG0_80028648, ...): bytes, since every field access
+    # through them is already an exact-offset M2C_FIELD.
+    # Only real type positions: casts `(T *)`, local declarations at the top of the
+    # function, and the parameter list. Never expressions: `(x * y)` is a multiply.
+    sig, _, rest = body.partition('{')
+    decls = rest[:len(rest) - len(rest.lstrip())] + rest.lstrip()
+    decl_part = []
+    for line in decls.split('\n'):
+        if line.strip() and not re.match(r'\s*(?:struct\s+)?\w+[\s\*]+\w+(\[[^\]]*\])?\s*;', line):
+            break
+        decl_part.append(line)
+    cands = set(re.findall(r'\(\s*(?:struct\s+)?([A-Za-z_]\w*)\s*\*+\s*\)', body))
+    cands |= set(re.findall(r'^\s*(?:struct\s+)?([A-Za-z_]\w*)\s*\*+\s*\w+\s*;', '\n'.join(decl_part), re.M))
+    cands |= set(re.findall(r'[(,]\s*(?:struct\s+)?([A-Za-z_]\w*)\s*\*+\s*\w+\s*(?=[,)])', sig))
+    for name in sorted(cands):
+        # Invented type names start with a capital (ARG0_80028648); variables don't,
+        # except globals (D_..., gFoo), which are never types.
+        if name in types or name in C_WORDS or name.startswith(('M2C_', 'D_')) \
+                or not name[0].isupper():
+            continue
+        body = re.sub(rf'\bstruct\s+{name}\b', name, body)
+        extra += [f'#ifndef M2CT_{name}', f'#define M2CT_{name}', f'typedef u8 {name};', '#endif']
+    # Stack slots m2c refers to but never declared.
+    used = set(re.findall(r'\bunksp[0-9A-F]+\b', body))
+    declared = set(re.findall(r'^\s*[\w\s\*]+?\b(unksp[0-9A-F]+)\s*[;\[]', body, re.M))
+    missing = sorted(used - declared)
+    if missing:
+        i = body.index('{') + 1
+        body = body[:i] + ''.join(f'\n    s32 {n}; /* m2c: undeclared stack slot */' for n in missing) + body[i:]
+    return body, extra
+
+
+def cmd_fixup(args):
+    types = known_types()
+    n = 0
+    for p in glob.glob(os.path.join(ROOT, 'src/**/*.c'), recursive=True):
+        lines = open(p, errors='replace').read().split('\n')
+        changed = False
+        for b in reversed(blocks(lines)):
+            if b[4] or b[1] is None or lines[b[1] + 1] != MARK:
+                continue
+            head = b[1] + 3  # after '#else', MARK, '#include "m2c_macros.h"'
+            if lines[b[1] + 2] != '#include "m2c_macros.h"':
+                continue
+            body = '\n'.join(lines[head:b[2]])
+            new, extra = fixup_draft(body, types)
+            if new != body or extra:
+                lines[head:b[2]] = extra + new.split('\n')
+                changed = True; n += 1
+        if changed:
+            open(p, 'w').write('\n'.join(lines))
+    print(f'fixed up {n} drafts')
 
 
 def cmd_reset(args):
@@ -219,9 +330,10 @@ def main():
     d.add_argument('--min-size', type=int, default=0); d.add_argument('--overlay')
     p = sub.add_parser('promote'); p.add_argument('files', nargs='*')
     r = sub.add_parser('reset'); r.add_argument('funcs', nargs='*')
+    sub.add_parser('fixup')
     sub.add_parser('status')
     a = ap.parse_args()
-    {'draft': cmd_draft, 'promote': cmd_promote, 'reset': cmd_reset, 'status': cmd_status}[a.cmd](a)
+    {'draft': cmd_draft, 'promote': cmd_promote, 'fixup': cmd_fixup, 'reset': cmd_reset, 'status': cmd_status}[a.cmd](a)
 
 
 if __name__ == '__main__':

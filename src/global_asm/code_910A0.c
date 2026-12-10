@@ -42,6 +42,9 @@ M2C_UNK func_global_asm_80704444(f32, s16, void *, s16, s16, s16, s32, s32); /* 
 extern u16 D_global_asm_807FC79E;
 
 Gfx *displayImage(Gfx *dl, u16 textureIndex, s32 arg3, s32 codec, s32 width, s32 height, s16 x, s16 y, f32 xScale, f32 yScale, s32 arg11, f32 arg12) {
+    s32 unksp5E; /* m2c: undeclared stack slot */
+    s32 unksp66; /* m2c: undeclared stack slot */
+    s32 unksp82; /* m2c: undeclared stack slot */
     void *sp1A4;
     Mtx *sp108;
     Gfx *spA0;
@@ -395,15 +398,15 @@ Gfx *displayImage(Gfx *dl, u16 textureIndex, s32 arg3, s32 codec, s32 width, s32
             sp6C = (s32) unksp82;
             temp_f16_688 = (s32) ((f32) sp70 + temp_f0_636);
             sp58 = (s32) (s16) temp_f16_688;
-            func_global_asm_80704444(M2C_BITWISE(f32, temp_s0_657), unksp82, (void *) (s16) temp_t6_617, (s16) temp_f16_688, (s16) (s32) (s16) temp_f8_665, 6);
+            func_global_asm_80704444(m2c_bits_to_f32(temp_s0_657), unksp82, (void *) (s16) temp_t6_617, (s16) temp_f16_688, (s16) (s32) (s16) temp_f8_665, 6);
             temp_a2_702 = sp7C * -1;
             temp_f6_703 = (s32) (0.0f - sp68);
             sp80 = (s32) temp_a2_702;
-            sp74 = M2C_BITWISE(f32, (s16) temp_f6_703);
+            sp74 = m2c_bits_to_f32((s16) temp_f6_703);
             temp_s0_715 = temp_s0_684 + 0x10;
-            func_global_asm_80704444(M2C_BITWISE(f32, temp_s0_684), unksp82, (void *) temp_a2_702, (s16) temp_f16_688, (s16) (s32) (s16) temp_f6_703, 6);
+            func_global_asm_80704444(m2c_bits_to_f32(temp_s0_684), unksp82, (void *) temp_a2_702, (s16) temp_f16_688, (s16) (s32) (s16) temp_f6_703, 6);
             var_s0_721 = temp_s0_715 + 0x10;
-            func_global_asm_80704444(M2C_BITWISE(f32, temp_s0_715), unksp66, (void *) temp_a2_702, unksp5E, (s16) (s32) (s16) temp_f6_703, 6);
+            func_global_asm_80704444(m2c_bits_to_f32(temp_s0_715), unksp66, (void *) temp_a2_702, unksp5E, (s16) (s32) (s16) temp_f6_703, 6);
         } else {
             temp_a1_731 = sp80 * -1;
             temp_f0_740 = (f32) (u8) width * arg12;
@@ -425,15 +428,15 @@ Gfx *displayImage(Gfx *dl, u16 textureIndex, s32 arg3, s32 codec, s32 width, s32
             sp6C = (s32) unksp82;
             temp_f8_790 = (s32) ((f32) sp70 + temp_f0_740);
             sp58 = (s32) (s16) temp_f8_790;
-            func_global_asm_80704444(M2C_BITWISE(f32, temp_s0_761), unksp82, NULL, (s16) temp_f8_790, (s16) (s32) (s16) temp_f6_768, 6);
+            func_global_asm_80704444(m2c_bits_to_f32(temp_s0_761), unksp82, NULL, (s16) temp_f8_790, (s16) (s32) (s16) temp_f6_768, 6);
             temp_a2_804 = sp78 * -1;
             temp_f10_805 = (s32) (0.0f - sp68);
             sp80 = (s32) temp_a2_804;
-            sp74 = M2C_BITWISE(f32, (s16) temp_f10_805);
+            sp74 = m2c_bits_to_f32((s16) temp_f10_805);
             temp_s0_817 = temp_s0_785 + 0x10;
-            func_global_asm_80704444(M2C_BITWISE(f32, temp_s0_785), unksp82, (void *) temp_a2_804, (s16) temp_f8_790, (s16) (s32) (s16) temp_f10_805, 6);
+            func_global_asm_80704444(m2c_bits_to_f32(temp_s0_785), unksp82, (void *) temp_a2_804, (s16) temp_f8_790, (s16) (s32) (s16) temp_f10_805, 6);
             var_s0_721 = temp_s0_817 + 0x10;
-            func_global_asm_80704444(M2C_BITWISE(f32, temp_s0_817), unksp66, (void *) temp_a2_804, unksp5E, (s16) (s32) (s16) temp_f10_805, 6);
+            func_global_asm_80704444(m2c_bits_to_f32(temp_s0_817), unksp66, (void *) temp_a2_804, unksp5E, (s16) (s32) (s16) temp_f10_805, 6);
         }
         temp_t6_828 = dl;
         dl = temp_t6_828 + 8;

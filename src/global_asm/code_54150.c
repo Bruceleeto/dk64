@@ -338,7 +338,7 @@ void func_global_asm_8064FB64(u8 arg0, s32 arg1, s32 *arg2, void *arg3, s32 arg4
     } else if (temp_f0_78 > 180.0) {
         spF8 = (f32) (temp_f0_78 - 360.0);
     }
-    temp_f4_107 = spF8 * M2C_BITWISE(f32, arg1);
+    temp_f4_107 = spF8 * m2c_bits_to_f32(arg1);
     spF8 = temp_f4_107;
     spF8 = temp_f4_107 + temp_f14_72;
     temp_f14_114 = M2C_FIELD(temp_a1_70, f32 *, 0x10);
@@ -350,7 +350,7 @@ void func_global_asm_8064FB64(u8 arg0, s32 arg1, s32 *arg2, void *arg3, s32 arg4
     } else if (temp_f0_116 > 180.0) {
         spF4 = (f32) (temp_f0_116 - 360.0);
     }
-    temp_f8_141 = spF4 * M2C_BITWISE(f32, arg1);
+    temp_f8_141 = spF4 * m2c_bits_to_f32(arg1);
     spF4 = temp_f8_141;
     spF4 = temp_f8_141 + temp_f14_114;
     temp_f14_147 = M2C_FIELD(temp_a1_70, f32 *, 0x14);
@@ -364,20 +364,20 @@ void func_global_asm_8064FB64(u8 arg0, s32 arg1, s32 *arg2, void *arg3, s32 arg4
     temp_f0_167 = M2C_FIELD(temp_a1_70, f32 *, 0x18);
     temp_f2_170 = M2C_FIELD(temp_a1_70, f32 *, 0x1C);
     temp_t9_177 = (u8) arg4 & 0xF;
-    var_f16_180 = (var_f16_148 * M2C_BITWISE(f32, arg1)) + temp_f14_147;
-    spE8 = ((M2C_FIELD(temp_v1_69, f32 *, 0x40) - temp_f2_170) * M2C_BITWISE(f32, arg1)) + temp_f2_170;
+    var_f16_180 = (var_f16_148 * m2c_bits_to_f32(arg1)) + temp_f14_147;
+    spE8 = ((M2C_FIELD(temp_v1_69, f32 *, 0x40) - temp_f2_170) * m2c_bits_to_f32(arg1)) + temp_f2_170;
     temp_f2_186 = M2C_FIELD(temp_a1_70, f32 *, 0x20);
     spE4 = M2C_FIELD(temp_v1_69, f32 *, 0x44) - temp_f2_186;
-    temp_f4_190 = spE4 * M2C_BITWISE(f32, arg1);
+    temp_f4_190 = spE4 * m2c_bits_to_f32(arg1);
     spE4 = temp_f4_190;
     spE4 = temp_f4_190 + temp_f2_186;
     temp_f0_195 = M2C_FIELD(temp_a1_70, f32 *, 0);
-    spE0 = ((M2C_FIELD(temp_v1_69, f32 *, 0x24) - temp_f0_195) * M2C_BITWISE(f32, arg1)) + temp_f0_195;
+    spE0 = ((M2C_FIELD(temp_v1_69, f32 *, 0x24) - temp_f0_195) * m2c_bits_to_f32(arg1)) + temp_f0_195;
     temp_f0_201 = M2C_FIELD(temp_a1_70, f32 *, 4);
-    spEC = ((M2C_FIELD(temp_v1_69, f32 *, 0x3C) - temp_f0_167) * M2C_BITWISE(f32, arg1)) + temp_f0_167;
-    var_f18_206 = ((M2C_FIELD(temp_v1_69, f32 *, 0x28) - temp_f0_201) * M2C_BITWISE(f32, arg1)) + temp_f0_201;
+    spEC = ((M2C_FIELD(temp_v1_69, f32 *, 0x3C) - temp_f0_167) * m2c_bits_to_f32(arg1)) + temp_f0_167;
+    var_f18_206 = ((M2C_FIELD(temp_v1_69, f32 *, 0x28) - temp_f0_201) * m2c_bits_to_f32(arg1)) + temp_f0_201;
     temp_f0_207 = M2C_FIELD(temp_a1_70, f32 *, 8);
-    temp_f2_210 = ((M2C_FIELD(temp_v1_69, f32 *, 0x2C) - temp_f0_207) * M2C_BITWISE(f32, arg1)) + temp_f0_207;
+    temp_f2_210 = ((M2C_FIELD(temp_v1_69, f32 *, 0x2C) - temp_f0_207) * m2c_bits_to_f32(arg1)) + temp_f0_207;
     spD8 = temp_f2_210;
     switch (temp_t9_177) {
     case 1:

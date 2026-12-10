@@ -603,7 +603,7 @@ block_46:
     case 0x2A0:                                     /* switch 2 */
         var_v0_334 = temp_v1_324->unk0->unk10;
         if (var_v0_334 == 0x4A7) {
-            func_race_80029F88(var_a0_321, M2C_BITWISE(f32, temp_s0_31), var_a0_321->unkB8 - M2C_FIELD(sp4C, Actor **, 0)->unkB8, (sp48 - D_race_8002FC30->unk0) * 40.0f, 23.0f);
+            func_race_80029F88(var_a0_321, m2c_bits_to_f32(temp_s0_31), var_a0_321->unkB8 - M2C_FIELD(sp4C, Actor **, 0)->unkB8, (sp48 - D_race_8002FC30->unk0) * 40.0f, 23.0f);
             goto block_46;
         }
         goto block_44;

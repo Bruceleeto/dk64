@@ -484,12 +484,12 @@ void func_boss_80033AF0(void) {
                 if (temp_v0_488 != 0) {
                     var_f16_494 = (f32) 0.27;
                 } else {
-                    var_f16_494 = (f32) GLUE_F64(0x3FF00000U, 0U);
+                    var_f16_494 = (f32) m2c_glue_f64(0x3FF00000U, 0U);
                 }
                 if (temp_v0_488 != 0) {
                     var_f2_501 = (f32) 0.62;
                 } else {
-                    var_f2_501 = (f32) GLUE_F64(0x3FF00000U, 0U);
+                    var_f2_501 = (f32) m2c_glue_f64(0x3FF00000U, 0U);
                 }
                 sp50 = temp_a1_477;
                 sp70 = var_f2_501;

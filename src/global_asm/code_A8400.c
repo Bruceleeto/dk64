@@ -400,7 +400,7 @@ void func_global_asm_806A495C(void *arg0, void *arg1, void *arg2) {
 */
 
 // fiddly
-#if 1 // NMDRAFT func_global_asm_806A4B84
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806A4B84)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/func_global_asm_806A4B84.s")
 #else
 // m2c draft, not yet verified

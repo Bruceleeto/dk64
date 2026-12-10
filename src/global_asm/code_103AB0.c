@@ -870,6 +870,11 @@ void func_global_asm_80702464(Gfx **dl, void *texture, s32 arg2, s32 arg3, s32 a
 // m2c draft, not yet verified
 #include "m2c_macros.h"
 void func_global_asm_807024E0(Gfx **arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11, f32 arg12, s32 arg13, s32 arg14, s32 arg15, s32 arg16) {
+    s32 unksp1CA; /* m2c: undeclared stack slot */
+    s32 unksp6A; /* m2c: undeclared stack slot */
+    s32 unksp7E; /* m2c: undeclared stack slot */
+    s32 unksp82; /* m2c: undeclared stack slot */
+    s32 unksp8A; /* m2c: undeclared stack slot */
     s32 sp1D0;
     s32 sp1C8;
     s32 sp1C4;

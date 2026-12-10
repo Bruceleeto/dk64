@@ -1151,6 +1151,7 @@ s32 func_global_asm_8069B85C(void) {
 // m2c draft, not yet verified
 #include "m2c_macros.h"
 void func_global_asm_8069B908(void) {
+    s32 unksp72; /* m2c: undeclared stack slot */
     void *sp13C;
     f32 spAC;
     f32 spA4;

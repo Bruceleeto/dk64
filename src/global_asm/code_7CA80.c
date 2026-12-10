@@ -586,7 +586,7 @@ void func_global_asm_8067889C(u8 arg0) {
 }
 
 // Jumptable, close
-#if 1 // NMDRAFT func_global_asm_806789E4
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806789E4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/func_global_asm_806789E4.s")
 #else
 // m2c draft, not yet verified

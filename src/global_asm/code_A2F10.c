@@ -216,6 +216,7 @@ s32 func_global_asm_8069E724(Actors actorBehaviourIndex) {
 s32 func_global_asm_80613448(Actor *);              /* extern */
 
 void func_global_asm_8069E774(void) {
+    s32 unksp62; /* m2c: undeclared stack slot */
     u16 sp8E;
     f32 sp88;
     u8 sp87;

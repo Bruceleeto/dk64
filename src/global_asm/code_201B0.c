@@ -641,7 +641,7 @@ void func_global_asm_8061C6A8(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 a
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_8061C804
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061C804)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061C804.s")
 #else
 // m2c draft, not yet verified
@@ -2528,7 +2528,7 @@ void func_global_asm_80620628(Actor* arg0, f32 arg1, s16 arg2, u8 arg3) {
 
 
 // rodata
-#if 1 // NMDRAFT func_global_asm_80620B38
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80620B38)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80620B38.s")
 #else
 // m2c draft, not yet verified
@@ -3850,11 +3850,11 @@ block_135:
                 spB4 = temp_a1_1032;
                 spB8 = temp_a0_1025;
                 spF8 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) *temp_a0_1025, temp_a0_1025, temp_a1_1032, temp_a2_1039, (f32) *temp_a1_1032, (f32) *temp_a2_1039, (f32) *temp_t0_1048);
-                spF4 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s16 *, 2), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spB0, s16 *, 2)), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spAC, s16 *, 2)));
-                spF0 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s16 *, 4), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spB0, s16 *, 4)), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spAC, s16 *, 4)));
-                spEC = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s16 *, 6), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spB0, s16 *, 6)), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spAC, s16 *, 6)));
-                spE8 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s16 *, 8), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spB0, s16 *, 8)), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spAC, s16 *, 8)));
-                spE4 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s16 *, 0xA), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spB0, s16 *, 0xA)), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spAC, s16 *, 0xA)));
+                spF4 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s16 *, 2), m2c_ptr_s16((f32) M2C_FIELD(spB0, s16 *, 2)), m2c_ptr_s16((f32) M2C_FIELD(spAC, s16 *, 2)));
+                spF0 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s16 *, 4), m2c_ptr_s16((f32) M2C_FIELD(spB0, s16 *, 4)), m2c_ptr_s16((f32) M2C_FIELD(spAC, s16 *, 4)));
+                spEC = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s16 *, 6), m2c_ptr_s16((f32) M2C_FIELD(spB0, s16 *, 6)), m2c_ptr_s16((f32) M2C_FIELD(spAC, s16 *, 6)));
+                spE8 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s16 *, 8), m2c_ptr_s16((f32) M2C_FIELD(spB0, s16 *, 8)), m2c_ptr_s16((f32) M2C_FIELD(spAC, s16 *, 8)));
+                spE4 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s16 *, 0xA), m2c_ptr_s16((f32) M2C_FIELD(spB0, s16 *, 0xA)), m2c_ptr_s16((f32) M2C_FIELD(spAC, s16 *, 0xA)));
                 temp_t8_1171 = M2C_FIELD(spB8, u8 *, 0xC);
                 var_f14_1177 = (f32) temp_t8_1171;
                 if ((s32) temp_t8_1171 < 0) {
@@ -3871,9 +3871,9 @@ block_135:
                 if ((s32) temp_t6_1204 < 0) {
                     var_f10_1207 += 4294967296.0f;
                 }
-                character_change_array[M2C_FIELD(temp_s0_200, u8 *, 0xFB)].fov_y = func_global_asm_80627A00(((Actor *) arg7)->unk160, var_f14_1177, M2C_BITWISE(s16 *, var_f10_1207));
+                character_change_array[M2C_FIELD(temp_s0_200, u8 *, 0xFB)].fov_y = func_global_asm_80627A00(((Actor *) arg7)->unk160, var_f14_1177, m2c_ptr_s16(var_f10_1207));
                 if (D_global_asm_807476E4 == 0) {
-                    arg0->x_rotation = (s16) (s32) (((f64) func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s8 *, 0xD), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spB0, s8 *, 0xD)), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spAC, s8 *, 0xD))) / 127.0) * 2048.0);
+                    arg0->x_rotation = (s16) (s32) (((f64) func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spB8, s8 *, 0xD), m2c_ptr_s16((f32) M2C_FIELD(spB0, s8 *, 0xD)), m2c_ptr_s16((f32) M2C_FIELD(spAC, s8 *, 0xD))) / 127.0) * 2048.0);
                 }
                 break;
             case 5:                                 /* switch 3 */
@@ -3887,8 +3887,8 @@ block_135:
                 spA4 = temp_a0_1269;
                 spA8 = temp_v1_1276;
                 spF8 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) *temp_v1_1276, temp_a0_1269, temp_a1_1270, temp_a2_1281, (f32) *temp_a0_1269, (f32) *temp_a1_1270, (f32) *temp_a2_1281);
-                spF4 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spA8, s16 *, 2), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spA0, s16 *, 2)), M2C_BITWISE(s16 *, (f32) M2C_FIELD(sp9C, s16 *, 2)));
-                spF0 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spA8, s16 *, 4), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spA0, s16 *, 4)), M2C_BITWISE(s16 *, (f32) M2C_FIELD(sp9C, s16 *, 4)));
+                spF4 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spA8, s16 *, 2), m2c_ptr_s16((f32) M2C_FIELD(spA0, s16 *, 2)), m2c_ptr_s16((f32) M2C_FIELD(sp9C, s16 *, 2)));
+                spF0 = func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spA8, s16 *, 4), m2c_ptr_s16((f32) M2C_FIELD(spA0, s16 *, 4)), m2c_ptr_s16((f32) M2C_FIELD(sp9C, s16 *, 4)));
                 temp_t4_1344 = M2C_FIELD(spA8, u8 *, 6);
                 var_f14_1350 = (f32) temp_t4_1344;
                 if ((s32) temp_t4_1344 < 0) {
@@ -3905,9 +3905,9 @@ block_135:
                 if ((s32) temp_t9_1377 < 0) {
                     var_f4_1380 += 4294967296.0f;
                 }
-                character_change_array[M2C_FIELD(temp_s0_200, u8 *, 0xFB)].fov_y = func_global_asm_80627A00(((Actor *) arg7)->unk160, var_f14_1350, M2C_BITWISE(s16 *, var_f4_1380));
+                character_change_array[M2C_FIELD(temp_s0_200, u8 *, 0xFB)].fov_y = func_global_asm_80627A00(((Actor *) arg7)->unk160, var_f14_1350, m2c_ptr_s16(var_f4_1380));
                 if (D_global_asm_807476E4 == 0) {
-                    arg0->x_rotation = (s16) (s32) (((f64) func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spA8, s8 *, 7), M2C_BITWISE(s16 *, (f32) M2C_FIELD(spA0, s8 *, 7)), M2C_BITWISE(s16 *, (f32) M2C_FIELD(sp9C, s8 *, 7))) / 127.0) * 2048.0);
+                    arg0->x_rotation = (s16) (s32) (((f64) func_global_asm_80627A00(((Actor *) arg7)->unk160, (f32) M2C_FIELD(spA8, s8 *, 7), m2c_ptr_s16((f32) M2C_FIELD(spA0, s8 *, 7)), m2c_ptr_s16((f32) M2C_FIELD(sp9C, s8 *, 7))) / 127.0) * 2048.0);
                 }
                 goto block_135;
             }
@@ -4094,7 +4094,7 @@ block_186:
 }
 #endif
 
-#if 1 // NMDRAFT func_global_asm_80624978
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80624978)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80624978.s")
 #else
 // m2c draft, not yet verified
@@ -5304,7 +5304,7 @@ s32 func_global_asm_80626BC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s
     return sqrtf((SQ((s64)(arg1 - arg4)) + (SQ((s64)(arg0 - arg3)) + SQ((s64)(arg2 - arg5)))));
 }
 
-#if 1 // NMDRAFT func_global_asm_80626CAC
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80626CAC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80626CAC.s")
 #else
 // m2c draft, not yet verified

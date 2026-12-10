@@ -3225,7 +3225,7 @@ int func_global_asm_806832F4(Actors arg0, s32 arg1) {
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_806833DC
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806833DC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/func_global_asm_806833DC.s")
 #else
 // m2c draft, not yet verified
