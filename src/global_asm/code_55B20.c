@@ -1515,80 +1515,10 @@ void func_global_asm_806545D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, 
 }
 #endif
 
-#if 1 // NMDRAFT func_global_asm_806547A8
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806547A8)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_806547A8.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-f32 func_global_asm_80654CCC(Struct80654E84 *, f32, f32); /* extern */
-s32 func_global_asm_80654FEC(Struct80654E84 *, f32, f32); /* extern */
-
-void func_global_asm_806547A8(f32 arg0, f32 arg1, f32 arg2) {
-    Struct807F70B8 **sp5C;
-    Struct807F70B8 *temp_v0_36;
-    Struct807F70B8_sub8 *var_s4_59;
-    f32 temp_f0_78;
-    s32 var_a0_106;
-    s32 var_a3_94;
-    s32 var_s5_60;
-    s32 var_v1_107;
-    u8 *var_v0_113;
-    u8 var_s7_33;
-
-    D_global_asm_807F7058 = 0;
-    D_global_asm_807F7070 = 0;
-    sp5C = D_global_asm_807F70B8;
-    var_s7_33 = 0;
-    do {
-        temp_v0_36 = *sp5C;
-        if ((temp_v0_36 != NULL) && ((f32) temp_v0_36->unk10 <= arg1) && (arg1 <= (f32) (temp_v0_36->unk12 + temp_v0_36->unkE))) {
-            var_s4_59 = temp_v0_36->unk8;
-            var_s5_60 = 0;
-            if (temp_v0_36->unkC > 0) {
-                do {
-                    if ((func_global_asm_80654E84((Struct80654E84 *) var_s4_59, arg0, arg2) != 0) && (func_global_asm_80654FEC((Struct80654E84 *) var_s4_59, arg0, arg2) != 0)) {
-                        temp_f0_78 = func_global_asm_80654CCC((Struct80654E84 *) var_s4_59, arg0, arg2);
-                        if ((temp_f0_78 <= arg1) && (arg1 <= ((f32) temp_v0_36->unkE + temp_f0_78))) {
-                            var_a3_94 = 0;
-                            if (D_global_asm_807F7058 != 0x10) {
-                                D_global_asm_807F7048[D_global_asm_807F7058] = var_s7_33;
-                                D_global_asm_807F7058 += 1;
-                            }
-                            if ((s32) temp_v0_36->unk68 > 0) {
-                                do {
-                                    var_a0_106 = 0;
-                                    var_v1_107 = 0;
-                                    if ((s32) D_global_asm_807F7070 > 0) {
-                                        var_v0_113 = D_global_asm_807F7060;
-loop_14:
-                                        if (*var_v0_113 == M2C_FIELD((temp_v0_36 + (var_a3_94 * 2)), s16 *, 0x58)) {
-                                            var_a0_106 = 1;
-                                        } else {
-                                            var_v1_107 += 1;
-                                            var_v0_113 += 1;
-                                        }
-                                        if ((var_a0_106 == 0) && (var_v1_107 < (s32) D_global_asm_807F7070)) {
-                                            goto loop_14;
-                                        }
-                                    }
-                                    if ((var_a0_106 == 0) && (var_v1_107 != 0x10)) {
-                                        D_global_asm_807F7060[D_global_asm_807F7070] = (u8) M2C_FIELD((temp_v0_36 + (var_a3_94 * 2)), s16 *, 0x58);
-                                        D_global_asm_807F7070 += 1;
-                                    }
-                                    var_a3_94 += 1;
-                                } while (var_a3_94 < (s32) temp_v0_36->unk68);
-                            }
-                        }
-                    }
-                    var_s5_60 += 1;
-                    var_s4_59 += 0x12;
-                } while (var_s5_60 < temp_v0_36->unkC);
-            }
-        }
-        var_s7_33 += 1;
-        sp5C += 4;
-    } while (var_s7_33 != 0x20);
-}
+// C: imported/global_asm/func_global_asm_806547A8.c (tools/import_fn.py)
 #endif
 
 extern u8 D_global_asm_807F7048[];
