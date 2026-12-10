@@ -858,60 +858,7 @@ void func_global_asm_80704130(Struct80704130 *arg0, u8 arg1, u8 arg2, u8 arg3, u
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80704298)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/func_global_asm_80704298.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80704298(Struct80704130 *arg0, s32 arg1, u8 arg2) {
-    s16 sp3C;
-    s32 sp34;
-    s32 sp30;
-    s32 sp2C;
-    Struct80704130 *temp_s0_63;
-    Struct80704130 *temp_s0_79;
-    s16 temp_v0_18;
-    s16 temp_v0_30;
-    s16 var_t0_23;
-    s16 var_t1_25;
-    s32 temp_t6_7;
-    s32 temp_v0_57;
-    s32 temp_v0_73;
-    s32 temp_v1_86;
-
-    temp_t6_7 = arg1 & 0xFF;
-    if ((s16) D_global_asm_807FD892 >= 0x4000) {
-        temp_v0_18 = (s16) D_global_asm_807FD892 - 0x4200 + (temp_t6_7 * 0x14);
-        var_t0_23 = temp_v0_18;
-        var_t1_25 = temp_v0_18 + 0xA;
-    } else {
-        temp_v0_30 = (s16) D_global_asm_807FD892 - (temp_t6_7 * 0x14);
-        var_t0_23 = temp_v0_30;
-        var_t1_25 = temp_v0_30 - 0xA;
-    }
-    if (var_t0_23 < 0) {
-        var_t0_23 = 0;
-    }
-    if (var_t0_23 >= 0x100) {
-        var_t0_23 = 0xFF;
-    }
-    if (var_t1_25 < 0) {
-        var_t1_25 = 0;
-    }
-    if (var_t1_25 >= 0x100) {
-        var_t1_25 = 0xFF;
-    }
-    temp_v0_57 = var_t0_23 & 0xFF;
-    sp34 = temp_v0_57;
-    temp_s0_63 = arg0 + 0x10;
-    sp3C = var_t1_25;
-    func_global_asm_80704130(arg0, D_global_asm_807FD894, D_global_asm_807FD895, D_global_asm_807FD896, (u8) temp_v0_57, (u8) (s32) arg2);
-    temp_v0_73 = var_t1_25 & 0xFF;
-    sp30 = temp_v0_73;
-    temp_s0_79 = temp_s0_63 + 0x10;
-    func_global_asm_80704130(temp_s0_63, D_global_asm_807FD894, D_global_asm_807FD895, D_global_asm_807FD896, (u8) temp_v0_73, (u8) (s32) arg2);
-    temp_v1_86 = (arg2 | 0x40) & 0xFF;
-    sp2C = temp_v1_86;
-    func_global_asm_80704130(temp_s0_79, D_global_asm_807FD897, D_global_asm_807FD898, D_global_asm_807FD899, (u8) temp_v0_73, (u8) temp_v1_86);
-    func_global_asm_80704130(temp_s0_79 + 0x10, D_global_asm_807FD897, D_global_asm_807FD898, D_global_asm_807FD899, (u8) sp34, (u8) temp_v1_86);
-}
+// C: imported/global_asm/func_global_asm_80704298.c (tools/import_fn.py)
 #endif
 
 extern u8 D_global_asm_807FD896;
