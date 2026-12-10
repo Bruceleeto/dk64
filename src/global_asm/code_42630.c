@@ -16,33 +16,10 @@ extern u8 D_global_asm_807F693F;
 // close, last loop is wrong somehow
 // Requires D_global_asm_807F66F0 to be static, requiring bss migration
 // https://decomp.me/scratch/rsGMj
-#if 1 // NMDRAFT func_global_asm_8063D930
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063D930)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_42630/func_global_asm_8063D930.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern M2C_UNK D_global_asm_807F66F2;
-
-void func_global_asm_8063D930(void) {
-    M2C_UNK *var_v1_16;
-    s16 *var_v1_5;
-
-    var_v1_5 = D_global_asm_807F6240;
-    do {
-        var_v1_5 += 2;
-        M2C_FIELD(var_v1_5, s16 *, -2) = -1;
-    } while ((u32) var_v1_5 < (u32) D_global_asm_807F66F0);
-    var_v1_16 = &D_global_asm_807F66F2;
-    *D_global_asm_807F66F0 = 0;
-    *D_global_asm_807F66F0 = 0;
-    do {
-        var_v1_16 += 4;
-        M2C_FIELD(var_v1_16, s8 *, -4) = 0;
-        M2C_FIELD(var_v1_16, s8 *, -3) = 0;
-        M2C_FIELD(var_v1_16, s8 *, -2) = 0;
-        M2C_FIELD(var_v1_16, s8 *, -1) = 0;
-    } while (var_v1_16 != &D_global_asm_807F6902);
-}
+// C: imported/global_asm/func_global_asm_8063D930.c (tools/import_fn.py)
 #endif
 
 extern u8 D_global_asm_807F66F0[];

@@ -1,0 +1,5 @@
+# host src/global_asm/code_42630.c
+# their csModelIdTableReset src/global/42630_cutscene_interp.c
+gCsModelIds D_global_asm_807F6240 weak
+gCsVarsDirty D_global_asm_807F66F0 weak
+csModelIdTableReset func_global_asm_8063D930
