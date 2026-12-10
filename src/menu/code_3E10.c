@@ -854,94 +854,10 @@ void func_menu_80029114(Actor *arg0, s32 arg1) {
 
 // Displaylist stuff
 // https://decomp.me/scratch/KMnAm
-#if 1 // NMDRAFT func_menu_800291CC
+#if !defined(NONMATCHING) || defined(NMOFF_func_menu_800291CC)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_800291CC.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_menu_800291CC(void *arg0, Gfx *arg1) {
-    f32 spD0;
-    f32 spCC;
-    s8 spA4;
-    Gfx *temp_s2_174;
-    Gfx *temp_s2_195;
-    Gfx *temp_s2_223;
-    Gfx *temp_v0_278;
-    Gfx *temp_v0_318;
-    Gfx *temp_v0_352;
-    Gfx *var_s2_72;
-    Gfx *var_v0_104;
-    MenuAdditionalActorData *temp_s4_73;
-    f32 temp_f12_266;
-    f32 temp_f14_262;
-    f32 temp_f20_264;
-    f32 temp_f20_292;
-    f32 temp_f22_254;
-    f32 temp_f24_301;
-    f32 temp_f2_245;
-    f32 var_f20_47;
-    s16 temp_s0_159;
-    s16 temp_s0_170;
-    s16 temp_s0_190;
-    s32 var_s0_75;
-    s8 *var_s1_74;
-
-    var_f20_47 = 66.0f;
-    var_s2_72 = arg1;
-    temp_s4_73 = M2C_FIELD(arg0, MenuAdditionalActorData **, 0x174);
-    var_s1_74 = D_menu_80033804;
-    var_s0_75 = 0;
-    do {
-        func_menu_800317E8(temp_s4_73, var_f20_47, 85.0f, &spD0, &spCC, 4, 0, 1.5f);
-        if (*var_s1_74 != 0) {
-            var_v0_104 = func_menu_8002FB88(var_s2_72, var_s0_75, spD0, spCC, (f32) ((f64) 3.0f * 0.85));
-        } else {
-            var_v0_104 = func_menu_8002FB88(var_s2_72, var_s0_75 | 0x80, spD0, spCC, 3.0f);
-        }
-        var_s2_72 = var_v0_104;
-        var_s0_75 += 1;
-        var_s1_74 += 1;
-        var_f20_47 += 55.0f;
-    } while (var_s0_75 != 5);
-    var_s2_72->words.w1 = -1U;
-    var_s2_72->words.w0 = 0xFA000000;
-    func_menu_800317E8(temp_s4_73, 160.0f, 180.0f, &spD0, &spCC, 5, 1, 2.0f);
-    D_menu_80033F4C = spCC * 4.0f;
-    temp_s0_159 = (s32) D_menu_80033F4C - 0x140;
-    _sprintf(&spA4, "%d%%", D_menu_80033F51);
-    temp_s0_170 = temp_s0_159 + 0x8C;
-    temp_s2_174 = printStyledText(var_s2_72 + 8, 1, 0x280, temp_s0_159, (u8 *) &spA4, 0x81U);
-    _sprintf(&spA4, "%03d", D_menu_8003380C);
-    temp_s0_190 = temp_s0_170 + 0x8C;
-    temp_s2_195 = printStyledText(temp_s2_174, 1, 0x280, temp_s0_170, (u8 *) &spA4, 0x81U);
-    _sprintf(&spA4, "%03d:%02d", D_menu_80033810, D_menu_80033814);
-    temp_s2_223 = printStyledText(temp_s2_195, 1, 0x280, temp_s0_190, (u8 *) &spA4, 0x81U);
-    temp_f2_245 = (func_global_asm_80612794((s16) ((object_timer * 0x78) & 0xFFF)) * 0.1f) + 0.5f;
-    temp_f22_254 = (f32) (s16) (s32) ((f32) temp_s0_190 + 40.0f);
-    temp_f14_262 = 85.0f * 4.0f;
-    temp_f20_264 = 0.5f * 4.0f;
-    temp_f12_266 = ((temp_f22_254 * 0.25f) + (32.0f * temp_f2_245)) * 4.0f;
-    spD0 = temp_f14_262;
-    spCC = temp_f12_266;
-    temp_v0_278 = displayImage(temp_s2_223, 0xA1U, 3, 0, 0x40, 0x40, (s16) (s32) temp_f14_262, (s16) (s32) temp_f12_266, temp_f20_264, -(temp_f2_245 * 4.0f), 0, 0.0f);
-    temp_v0_278->words.w0 = 0xE7000000;
-    temp_v0_278->words.w1 = 0;
-    spCC = temp_f22_254;
-    temp_f20_292 = temp_f20_264 * 0.75f;
-    temp_f24_301 = -temp_f20_292;
-    spD0 = 340.0f;
-    temp_v0_318 = displayImage(temp_v0_278 + 8, 0xA0U, 3, 0, 0x20, 0x20, (s16) (s32) 340.0f, (s16) (s32) spCC, temp_f20_292, temp_f24_301 * 0.5f, (s32) ((u32) object_timer % 360U), 0.0f);
-    temp_v0_318->words.w0 = 0xE7000000;
-    temp_v0_318->words.w1 = 0;
-    temp_v0_352 = displayImage(temp_v0_318 + 8, 0xA0U, 3, 0, 0x20, 0x20, (s16) (s32) spD0, (s16) (s32) spCC, temp_f20_292, temp_f24_301, (s32) ((u32) (object_timer * 0xC) % 360U), 0.0f);
-    temp_v0_352->words.w0 = 0xE7000000;
-    temp_v0_352->words.w1 = 0;
-    M2C_FIELD(temp_v0_352, s32 *, 0xC) = -1;
-    M2C_FIELD(temp_v0_352, s32 *, 8) = 0xFA000000;
-    func_menu_800317E8(temp_s4_73, 160.0f, 15.0f, &spD0, &spCC, 5, 1, 0.3f);
-    _sprintf(&spA4, "%s %d", M2C_FIELD(label_string_pointer_array, s32 *, 0x1C), D_menu_80033F48 + 1);
-    printText(temp_v0_352 + 0x10, (s16) (s32) (spD0 * 4.0f), (s16) (s32) (spCC * 4.0f), 0.6f, &spA4);
-}
+// C: imported/menu/func_menu_800291CC.c (tools/import_fn.py)
 #endif
 
 extern f32 D_menu_80033F4C;
