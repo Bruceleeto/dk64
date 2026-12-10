@@ -1,0 +1,12 @@
+# host src/global_asm/code_12E800.c
+# their patrolPathStep src/global/12E800_behaviour.c
+actorSetTargetSpeed func_global_asm_8072B324
+gBehaviourAnimState D_global_asm_807FDC98
+gBehaviourExtraState D_global_asm_807FDC9C
+gBehaviourWorkState D_global_asm_807FDC90
+gBehaviourZone D_global_asm_807FDCA0
+gCurrentActor gCurrentActorPointer
+gEnemyDefeatCount enemies_killed
+mathAngleBetweenPoints2D func_global_asm_80665DE0
+patrolGetTargetAngle func_global_asm_8072D08C
+patrolPathStep func_global_asm_8072D13C
