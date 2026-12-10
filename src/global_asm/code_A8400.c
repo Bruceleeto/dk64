@@ -241,51 +241,10 @@ Gfx* func_global_asm_806A4284(Gfx* dl, Actor* arg1) {
     return dl;
 }
 
-#if 1 // NMDRAFT func_global_asm_806A495C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806A495C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/func_global_asm_806A495C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern M2C_UNK D_global_asm_80755390;
-
-void func_global_asm_806A495C(void *arg0, void *arg1, void *arg2) {
-    f32 sp38;
-    f32 sp34;
-    f32 sp30;
-    void *sp2C;
-    Struct80717D84 *temp_v0_65;
-    f32 temp_f2_16;
-    void *temp_v1_53;
-    void *temp_v1_88;
-
-    sp38 = (f32) M2C_FIELD(arg0, s16 *, 0) * 0.5f;
-    temp_f2_16 = M2C_FIELD(arg0, f32 *, 4);
-    sp34 = temp_f2_16;
-    sp30 = M2C_FIELD(arg0, f32 *, 8);
-    if (M2C_FIELD(arg0, s32 *, 0x14) == 0) {
-        sp34 = temp_f2_16;
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(0U);
-        func_global_asm_8071495C();
-        func_global_asm_80714998(2U);
-        func_global_asm_80714A68((s16) (s32) M2C_FIELD(arg2, f32 *, 0x44), (s16) (s32) M2C_FIELD(arg2, f32 *, 0x48), (s16) (s32) M2C_FIELD(arg2, f32 *, 0x4C), (s16) (s32) M2C_FIELD(arg2, f32 *, 0x50));
-        temp_v1_53 = arg0 + 0x10;
-        sp2C = temp_v1_53;
-        temp_v0_65 = drawSpriteAtPosition(*(&D_global_asm_80755390 + (M2C_FIELD(arg0, u16 *, 0x10) * 4)), 1.0f, M2C_FIELD(arg2, f32 *, 0x44), M2C_FIELD(arg2, f32 *, 0x48), 1.0f);
-        M2C_FIELD(temp_v1_53, Struct80717D84 **, 4) = temp_v0_65;
-        if (M2C_FIELD(temp_v1_53, u8 *, 2) != 0) {
-            temp_v0_65->unk360 *= -1.0f;
-        }
-    }
-    temp_v1_88 = arg0 + 0x10;
-    M2C_FIELD(M2C_FIELD(temp_v1_88, void **, 4), f32 *, 0x340) = (f32) (((f64) M2C_FIELD(arg2, f32 *, 0x44) + (f64) (sp34 + sp38)) * 4.0);
-    M2C_FIELD(M2C_FIELD(temp_v1_88, void **, 4), f32 *, 0x344) = (f32) (((f64) M2C_FIELD(arg2, f32 *, 0x48) + (f64) (sp30 + (M2C_FIELD(arg1, f32 *, 0x18) * 0.5f))) * 4.0);
-    M2C_FIELD(M2C_FIELD(temp_v1_88, void **, 4), u8 *, 0x36D) = (u8) M2C_FIELD(arg0, u8 *, 3);
-    M2C_FIELD(M2C_FIELD(temp_v1_88, void **, 4), s16 *, 0x38E) = (s16) (s32) M2C_FIELD(arg2, f32 *, 0x44);
-    M2C_FIELD(M2C_FIELD(temp_v1_88, void **, 4), s16 *, 0x390) = (s16) (s32) M2C_FIELD(arg2, f32 *, 0x48);
-    M2C_FIELD(M2C_FIELD(temp_v1_88, void **, 4), s16 *, 0x392) = (s16) (s32) M2C_FIELD(arg2, f32 *, 0x4C);
-    M2C_FIELD(M2C_FIELD(temp_v1_88, void **, 4), s16 *, 0x394) = (s16) (s32) M2C_FIELD(arg2, f32 *, 0x50);
-}
+// C: imported/global_asm/func_global_asm_806A495C.c (tools/import_fn.py)
 #endif
 
 /*
