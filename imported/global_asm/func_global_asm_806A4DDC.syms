@@ -1,0 +1,8 @@
+# host src/global_asm/code_A8400.c
+# their textBoxUpdateRows src/global/A8400_text_box.c
+gPlayerSlots character_change_array
+mathAddWaveOffset func_global_asm_806A3DA0
+resNodeFree func_global_asm_8070D9AC
+resQueueProcessNext func_global_asm_8070E808
+textBoxRowUpdateGlyphs func_global_asm_806A4B84
+textBoxUpdateRows func_global_asm_806A4DDC
