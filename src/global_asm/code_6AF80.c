@@ -382,47 +382,7 @@ u8 func_global_asm_80667180(f32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066785C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_8066785C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern f64 D_global_asm_80758F18;
-extern f64 D_global_asm_80758F20;
-extern f64 D_global_asm_80758F28;
-extern f64 D_global_asm_80758F30;
-
-f32 func_global_asm_8066785C(void *arg0, f32 arg1, f32 arg2) {
-    f64 temp_f0_31;
-    f64 temp_f12_47;
-    f64 temp_f16_23;
-    f64 temp_f18_17;
-    f64 temp_f20_36;
-    f64 temp_f22_35;
-    f64 temp_f24_38;
-    f64 temp_f2_27;
-    f64 temp_f2_51;
-    s16 temp_a1_9;
-    s16 temp_a2_8;
-    s16 temp_a3_14;
-    s16 temp_t0_19;
-    s16 temp_v0_11;
-    s16 temp_v1_10;
-
-    temp_a2_8 = M2C_FIELD(arg0, s16 *, 8);
-    temp_a1_9 = M2C_FIELD(arg0, s16 *, 6);
-    temp_v1_10 = M2C_FIELD(arg0, s16 *, 2);
-    temp_v0_11 = M2C_FIELD(arg0, s16 *, 0);
-    temp_a3_14 = M2C_FIELD(arg0, s16 *, 0xC);
-    temp_f18_17 = (f64) (temp_a1_9 - temp_a2_8);
-    temp_t0_19 = M2C_FIELD(arg0, s16 *, 0xE);
-    temp_f16_23 = (f64) (temp_v0_11 - temp_v1_10);
-    temp_f2_27 = (f64) (temp_a3_14 - M2C_FIELD(arg0, s16 *, 0x10));
-    temp_f0_31 = (f64) (temp_a3_14 - temp_t0_19);
-    temp_f22_35 = (f64) (temp_a1_9 - M2C_FIELD(arg0, s16 *, 0xA));
-    temp_f20_36 = (f64) (temp_v0_11 - M2C_FIELD(arg0, s16 *, 4));
-    temp_f24_38 = (temp_f18_17 * temp_f2_27) - (temp_f0_31 * temp_f22_35);
-    temp_f12_47 = (temp_f0_31 * temp_f20_36) - (temp_f16_23 * temp_f2_27);
-    temp_f2_51 = (temp_f16_23 * temp_f22_35) - (temp_f18_17 * temp_f20_36);
-    return (f32) ((D_global_asm_80758F28 * (0.0 - ((((f64) arg1 * temp_f24_38) + (temp_f12_47 * D_global_asm_80758F18) + (temp_f2_51 * (f64) arg2) + -(((f64) temp_t0_19 * temp_f2_51) + ((temp_f24_38 * (f64) temp_v1_10) + (temp_f12_47 * (f64) temp_a2_8)))) / (temp_f12_47 * D_global_asm_80758F20)))) - D_global_asm_80758F30);
-}
+// C: imported/global_asm/func_global_asm_8066785C.c (tools/import_fn.py)
 #endif
 
 /*
