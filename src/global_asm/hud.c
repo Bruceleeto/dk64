@@ -661,87 +661,10 @@ void func_global_asm_806F9744(Struct806F9744_arg0 *arg0, s32 arg1, f32 arg2, f32
     func_global_asm_806F94AC(temp_s0->unk8, arg1);
 }
 
-#if 1 // NMDRAFT func_global_asm_806F9848
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806F9848)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806F9848.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806F9848(u32 arg0) {
-    GlobalASMStruct71 *sp44;
-    s32 sp3C;
-    s32 sp30;
-    GlobalASMStruct71 **temp_s0_147;
-    GlobalASMStruct71 **var_s0_25;
-    GlobalASMStruct71 *temp_a0_117;
-    GlobalASMStruct71 *temp_a0_39;
-    GlobalASMStruct71 *temp_v0_164;
-    s32 var_a1_26;
-    s32 var_s1_27;
-    void *temp_v0_127;
-    void *temp_v0_49;
-
-    var_s0_25 = &D_global_asm_80754280->hud_item[arg0].counter_pointer;
-    var_a1_26 = 1;
-    var_s1_27 = -1;
-    if (((f64) D_global_asm_80744490 * 0.5) < (f64) D_global_asm_80754280->hud_item[arg0].screen_x) {
-        var_a1_26 = -1;
-    }
-    sp30 = arg0 * 0x30;
-    sp3C = var_a1_26;
-    func_global_asm_806F9608((Struct806F9744_arg0 **) var_s0_25);
-    temp_a0_39 = *var_s0_25;
-    sp44 = temp_a0_39->unk14;
-    func_global_asm_806F96CC((GS71_F32 *) temp_a0_39, arg0);
-    temp_v0_49 = D_global_asm_80754280 + sp30;
-    func_global_asm_806F9744((Struct806F9744_arg0 *) *var_s0_25, (s32) arg0, (f32) M2C_FIELD(temp_v0_49, s32 *, 8), (f32) M2C_FIELD(temp_v0_49, s32 *, 0xC), 0);
-    *sp44 = 0xFF;
-    (*var_s0_25)->unk10 = 0;
-    if (current_map != MAP_FUNKYS_STORE) {
-        if (current_map != MAP_CRANKYS_LAB) {
-            if (current_map != MAP_CANDYS_MUSIC_SHOP) {
-                if ((current_map == MAP_TROFF_N_SCOFF) && (arg0 == 0xD)) {
-                    var_s1_27 = 0x10;
-                }
-            } else {
-                goto block_13;
-            }
-        } else {
-            goto block_10;
-        }
-    } else {
-        if (arg0 == 0xE) {
-            var_s1_27 = 0x11;
-        }
-block_10:
-        if ((var_s1_27 == -1) && (arg0 == 0xE)) {
-            var_s1_27 = 0x13;
-        }
-block_13:
-        if ((var_s1_27 == -1) && (arg0 == 0xE)) {
-            var_s1_27 = 0x12;
-        } else if (arg0 == 1) {
-            var_s1_27 = *current_character_index + 0x14;
-        }
-    }
-    if (var_s1_27 >= 0) {
-        var_s0_25 = &(*var_s0_25)->unk18;
-        func_global_asm_806F9608((Struct806F9744_arg0 **) var_s0_25);
-        temp_a0_117 = *var_s0_25;
-        sp44 = temp_a0_117->unk14;
-        func_global_asm_806F96CC((GS71_F32 *) temp_a0_117, arg0);
-        temp_v0_127 = D_global_asm_80754280 + sp30;
-        func_global_asm_806F9744((Struct806F9744_arg0 *) *var_s0_25, var_s1_27, (f32) M2C_FIELD(temp_v0_127, s32 *, 8), (f32) (M2C_FIELD(temp_v0_127, s32 *, 0xC) + 0x20), 0);
-        *sp44 = 0xFF;
-        (*var_s0_25)->unk10 = 0;
-    }
-    temp_s0_147 = &(*var_s0_25)->unk18;
-    func_global_asm_806F966C((Struct806F9744_arg0 **) temp_s0_147);
-    func_global_asm_806F96CC((GS71_F32 *) *temp_s0_147, arg0);
-    (*temp_s0_147)->unk10 = 0;
-    temp_v0_164 = (*temp_s0_147)->unk14;
-    temp_v0_164->unk0 = M2C_FIELD((D_global_asm_80754280 + sp30), s32 *, 8) + (sp3C * 0x14);
-    temp_v0_164->unk4 = M2C_FIELD((D_global_asm_80754280 + sp30), s32 *, 0xC) - 0xA;
-}
+// C: imported/global_asm/func_global_asm_806F9848.c (tools/import_fn.py)
 #endif
 
 void func_global_asm_806F9AF0(Struct806F9AF0_arg0 *arg0, s8 *arg1) {
