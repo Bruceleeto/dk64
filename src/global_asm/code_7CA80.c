@@ -522,29 +522,10 @@ void func_global_asm_8067881C(void) {
 }
 
 // close, doable
-#if 1 // NMDRAFT func_global_asm_80678824
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80678824)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/func_global_asm_80678824.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s32 D_global_asm_807FBFE4;
-extern s32 D_global_asm_807FBFE8;
-
-void func_global_asm_80678824(void) {
-    D_global_asm_807FBE09 = 1;
-    D_global_asm_807FBF10 = 0;
-    D_global_asm_807FBFE4 = 0;
-    D_global_asm_807FBFE4 = 0;
-    D_global_asm_807FBFE8 = 0;
-    D_global_asm_807FBFE8 = 0;
-    func_global_asm_8067889C(1U);
-    func_global_asm_8067889C(2U);
-    func_global_asm_806790F4(1U);
-    func_global_asm_80678B04();
-    D_global_asm_807FBE09 = 0;
-    func_global_asm_806783BC();
-    func_global_asm_80679334();
-}
+// C: imported/global_asm/func_global_asm_80678824.c (tools/import_fn.py)
 #endif
 
 extern s16 D_global_asm_807FBF10;
