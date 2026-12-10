@@ -927,67 +927,7 @@ void func_global_asm_806CC5DC(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806CC638)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_CEAE0/func_global_asm_806CC638.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806CC638(f32 arg0) {
-    f32 sp34;
-    f32 sp30;
-    f32 sp28;
-    f32 sp24;
-    Actor *var_a0_43;
-    f32 temp_f0_110;
-    f32 temp_f14_74;
-    f32 temp_f2_41;
-    f32 var_f14_47;
-    f32 var_f16_49;
-    f32 var_f2_59;
-    s16 temp_v1_23;
-
-    temp_v1_23 = extra_player_info_pointer->unk10;
-    if (temp_v1_23 != 0) {
-        extra_player_info_pointer->unk10 = temp_v1_23 - 1;
-        sp24 = func_global_asm_80612790(extra_player_info_pointer->unk12);
-        temp_f2_41 = extra_player_info_pointer->unk38;
-        var_a0_43 = gCurrentActorPointer;
-        var_f14_47 = temp_f2_41 * -func_global_asm_80612794(extra_player_info_pointer->unk12);
-        var_f16_49 = 0.0f;
-        sp34 = temp_f2_41 * sp24;
-        if (temp_f2_41 < var_a0_43->unkB8) {
-            var_f2_59 = extra_player_info_pointer->unk2C * 8.0f;
-        } else {
-            var_f2_59 = extra_player_info_pointer->unk2C;
-        }
-    } else {
-        temp_f14_74 = gCurrentActorPointer->unkB8 * -func_global_asm_80612794(gCurrentActorPointer->z_rotation);
-        sp30 = temp_f14_74;
-        var_f14_47 = temp_f14_74;
-        gCurrentActorPointer->y_velocity = func_global_asm_806CD898(gCurrentActorPointer->y_velocity, temp_f14_74, 2.0f);
-        sp34 = 0.0f;
-        var_a0_43 = gCurrentActorPointer;
-        var_f16_49 = 0.0f;
-        var_f2_59 = extra_player_info_pointer->unk30;
-    }
-    if ((var_f14_47 >= 0.0f) && ((var_a0_43->unkAC - var_a0_43->position.f[1]) < (f32) D_global_asm_80753A2C[D_global_asm_807FD584])) {
-        temp_f0_110 = D_global_asm_80753A5C[D_global_asm_807FD584];
-        if (temp_f0_110 > 0.0f) {
-            var_f16_49 = temp_f0_110;
-        } else {
-            var_f16_49 = -temp_f0_110;
-        }
-    }
-    if ((var_a0_43->distance_from_floor == 0.0f) && ((f64) var_a0_43->y_velocity < -0.1)) {
-        var_a0_43->y_velocity = -0.1f;
-        var_a0_43 = gCurrentActorPointer;
-    }
-    sp28 = var_f2_59;
-    gCurrentActorPointer->y_velocity = func_global_asm_806CD898(var_a0_43->y_velocity, var_f14_47 + var_f16_49, (f32) (2.0 * (f64) var_f2_59));
-    gCurrentActorPointer->unkB8 = func_global_asm_806CD898(gCurrentActorPointer->unkB8, sp34, var_f2_59);
-    gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
-    func_global_asm_80665160(gCurrentActorPointer, gCurrentActorPointer->unkEE, gCurrentActorPointer->y_rotation);
-    func_global_asm_806653C0(gCurrentActorPointer, gCurrentActorPointer->unkB8, gCurrentActorPointer->y_velocity);
-    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
-    func_global_asm_806CC364(0U);
-}
+// C: imported/global_asm/func_global_asm_806CC638.c (tools/import_fn.py)
 #endif
 
 /*
