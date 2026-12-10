@@ -1,0 +1,9 @@
+# host src/global_asm/code_79890.c
+# their actorCollisionGetNodeHitPoint src/global/79890_collision_hit.c
+actorTableContains func_global_asm_8067AF44
+actorUpdateCollisionSpheres func_global_asm_80671880
+collisionComputeArcYawBounds func_global_asm_806755A8
+collisionNodeLocalToWorldXZ func_global_asm_80675478
+collisionSpheresOverlap func_global_asm_80674ADC
+gCollisionArcWidened D_global_asm_807FB606
+actorCollisionGetNodeHitPoint func_global_asm_80674B90
