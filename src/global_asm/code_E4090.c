@@ -591,45 +591,7 @@ void func_global_asm_806E0BEC(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806E0D40)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/func_global_asm_806E0D40.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806E0D40(void) {
-    Struct807FD610 *temp_a1_114;
-    f32 var_f0_47;
-    s16 temp_v1_37;
-    s16 var_v1_92;
-    s32 temp_a0_42;
-
-    func_global_asm_806E007C();
-    if (extra_player_info_pointer->unk4 != 0.0f) {
-        temp_v1_37 = gCurrentActorPointer->y_rotation;
-        temp_a0_42 = temp_v1_37 - extra_player_info_pointer->unkA;
-        if (temp_a0_42 > 0) {
-            var_f0_47 = (f32) temp_a0_42;
-        } else {
-            var_f0_47 = (f32) -temp_a0_42;
-        }
-        if (var_f0_47 > 2048.0f) {
-            var_f0_47 = 4096.0f - var_f0_47;
-        }
-        if (var_f0_47 > 400.0f) {
-
-        }
-        gCurrentActorPointer->y_rotation = (s16) (s32) ((f32) temp_v1_37 - (f32) ((s32) (D_global_asm_807FD610[cc_player_index].unk2E * extra_player_info_pointer->unk48) / 400));
-        var_v1_92 = gCurrentActorPointer->y_rotation;
-        if (var_v1_92 >= 0x1000) {
-            gCurrentActorPointer->y_rotation = var_v1_92 - 0x1000;
-            var_v1_92 = gCurrentActorPointer->y_rotation;
-        }
-        if (var_v1_92 < 0) {
-            gCurrentActorPointer->y_rotation = var_v1_92 + 0x1000;
-        }
-    }
-    temp_a1_114 = &D_global_asm_807FD610[cc_player_index];
-    if (!(temp_a1_114->unk2A & 0x2000)) {
-        extra_player_info_pointer->unk1A0 = (u16) (u32) (((f64) (temp_a1_114->unk2F * 0xCC) * 0.6) + 63000.0);
-    }
-}
+// C: imported/global_asm/func_global_asm_806E0D40.c (tools/import_fn.py)
 #endif
 
 /*
