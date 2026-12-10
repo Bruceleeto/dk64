@@ -1,0 +1,24 @@
+# host src/global_asm/code_C1E70.c
+# their actorNodeRingUpdate src/global/C1E70_rings.c
+actorCopyPoseAndScale moveAndScaleActorToAnother
+actorNodeRingSpawnRings func_global_asm_806BD170
+actorScriptStart playActorAnimation
+actorSpawn spawnActor
+actorUpdateModelMatrix renderActor
+camIsCutsceneActive func_global_asm_8061CB50
+camStartPath playCutscene
+camStartShake func_global_asm_8061F0B0
+currentActorTestClearFlag func_global_asm_80629148
+flagGet isFlagSet
+flagSet setFlag
+gCamActor D_global_asm_807F5D10
+gCurrentActor gCurrentActorPointer
+gPrimaryPlayerActor gPlayerPointer
+gRingNodePlayerDistSq D_807FC8D4
+gSpawnedActor gLastSpawnedActor
+gVolumeTriggerPressedButtons D_global_asm_8076A0A6
+ringAllCleared areAllKeysTurnedIn
+sRingActiveStarted D_global_asm_80750660 weak
+sfxAllocateChannel playSong
+sfxPlayOnFreeSlot playSound
+actorNodeRingUpdate func_global_asm_806BD3E4
