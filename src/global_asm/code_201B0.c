@@ -1206,51 +1206,10 @@ void func_global_asm_8061D1FC(Actor* arg0) {
 
 // Matched but needs .data migrated for D_global_asm_807476C8 to be marked static.
 // https://decomp.me/scratch/olW4u
-#if 1 // NMDRAFT func_global_asm_8061D4E4
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061D4E4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061D4E4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s32 D_global_asm_807476CC;
-
-void func_global_asm_8061D4E4(Actor *arg0) {
-    void *sp1C;
-    void *temp_v0_9;
-
-    temp_v0_9 = arg0->AAD_as_array[0];
-    if (is_cutscene_active == 1) {
-        if (D_global_asm_807F5CF4 & 4) {
-            D_global_asm_807476FC = D_global_asm_807F5B10;
-        }
-        sp1C = temp_v0_9;
-        func_global_asm_80602488(0U);
-        is_cutscene_active = 0;
-        D_global_asm_8076A0B1 &= 0xFFEF;
-        if (!(D_global_asm_807F5CF4 & 8)) {
-            D_global_asm_8076A0B3 = 0xFF;
-        }
-        sp1C = temp_v0_9;
-        deleteActor(D_global_asm_807F5D0C);
-        global_properties_bitfield |= 0x1000;
-        M2C_FIELD(temp_v0_9, s32 *, 0xAC) = (s32) (M2C_FIELD(temp_v0_9, s32 *, 0xAC) | 0x40000);
-        M2C_FIELD(temp_v0_9, f32 *, 0xC) = -32768.0f;
-        if (D_global_asm_807F5CF4 & 1) {
-            global_properties_bitfield |= 0x2000;
-            sp1C = temp_v0_9;
-            func_global_asm_8061B5C4((s16) M2C_FIELD(temp_v0_9, u8 *, 0xFB));
-        }
-        character_change_array[M2C_FIELD(temp_v0_9, u8 *, 0xFB)].fov_y = 45.0f;
-        arg0->x_rotation = 0;
-        D_global_asm_80770DC9 = D_global_asm_807F5CF6;
-        D_global_asm_8076A068 += 0x1869F;
-        func_global_asm_80600C68();
-        D_global_asm_8076A068 += 0xFFFE7961;
-        D_global_asm_807F5CF4 = 0;
-        D_global_asm_807476CC = 0;
-        D_global_asm_807476CC = 0;
-        gPlayerPointer->object_properties_bitfield &= ~0x400;
-    }
-}
+// C: imported/global_asm/func_global_asm_8061D4E4.c (tools/import_fn.py)
 #endif
 
 extern OSTime D_global_asm_807476C8; // TODO: Not 100% on datatype, needs to be static and initialized to 0.
