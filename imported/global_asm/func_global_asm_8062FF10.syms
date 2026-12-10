@@ -1,0 +1,5 @@
+# host src/global_asm/code_2F550.c
+# their matrix4Invert src/global/2F550_map_render.c
+matrix3Invert func_global_asm_8062F998
+matrix4NormalizeProjective func_global_asm_8062FBC8
+matrix4Invert func_global_asm_8062FF10
