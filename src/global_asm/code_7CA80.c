@@ -462,43 +462,7 @@ void func_global_asm_8067889C(u8 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806789E4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/func_global_asm_806789E4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s32 D_global_asm_807FBFE4;
-extern s32 D_global_asm_807FBFE8;
-
-void func_global_asm_806789E4(void) {
-    Actor *var_a0_33;
-    s32 var_v0_15;
-    u16 temp_t8_60;
-
-    D_global_asm_807FBFE4 = 0;
-    D_global_asm_807FBFE4 = 0;
-    D_global_asm_807FBFE8 = 0;
-    D_global_asm_807FBFE8 = 0;
-    var_v0_15 = 0 & 0xFFFF;
-    D_global_asm_807FBB3C = 0;
-    if (var_v0_15 < (s32) D_global_asm_807FBB34) {
-        do {
-            var_a0_33 = D_global_asm_807FB930[var_v0_15].unk0;
-            gCurrentActorPointer = var_a0_33;
-            if (var_a0_33->unk64 & 2) {
-                func_global_asm_80678BBC(var_a0_33);
-                D_global_asm_8074C0A0[gCurrentActorPointer->unk58]();
-                func_global_asm_80678CC8(gCurrentActorPointer);
-                var_a0_33 = gCurrentActorPointer;
-            }
-            if (var_a0_33->animation_state != NULL) {
-                func_global_asm_80614A64(var_a0_33);
-            }
-            temp_t8_60 = D_global_asm_807FBB3C + 1;
-            var_v0_15 = temp_t8_60 & 0xFFFF;
-            D_global_asm_807FBB3C = temp_t8_60;
-        } while (var_v0_15 < (s32) D_global_asm_807FBB34);
-    }
-    func_global_asm_806790F4(1U);
-    func_global_asm_80678B04();
-}
+// C: imported/global_asm/func_global_asm_806789E4.c (tools/import_fn.py)
 #endif
 
 /*

@@ -1,0 +1,14 @@
+# host src/global_asm/code_7CA80.c
+# their actorUpdateWhilePaused src/global/7CA80_actor_manager.c
+actorCheckWorldBounds func_global_asm_80614A64
+actorGlobalCallbacksDispatchAndFree func_global_asm_806790F4
+actorPostTick func_global_asm_80678CC8
+actorPreTick func_global_asm_80678BBC
+actorUpdateLightingAndFog func_global_asm_80678B04
+gActiveActorCount D_global_asm_807FBB34
+gActiveActors D_global_asm_807FB930
+gActorGlobalCallbacks D_global_asm_807FBFE0 weak
+gActorUpdateFuncs D_global_asm_8074C0A0
+gActorUpdateIndex D_global_asm_807FBB3C
+gCurrentActor gCurrentActorPointer
+actorUpdateWhilePaused func_global_asm_806789E4
