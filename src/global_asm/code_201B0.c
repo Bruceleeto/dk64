@@ -2936,89 +2936,10 @@ block_115:
 #endif
 
 // rodata
-#if 1 // NMDRAFT func_global_asm_80621E9C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80621E9C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80621E9C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80621E9C(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
-    f32 temp_f0_160;
-    f32 temp_f0_192;
-    f32 temp_f12_174;
-    f32 temp_f12_193;
-    f32 var_f0_44;
-    f32 var_f2_55;
-    f32 var_f2_78;
-    f64 temp_f2_119;
-    f64 var_f0_129;
-    f64 var_f0_140;
-    f64 var_f12_147;
-    s16 var_a1_57;
-    u8 temp_v1_30;
-    u8 temp_v1_50;
-    void *temp_v0_28;
-    void *temp_v1_156;
-
-    temp_v0_28 = M2C_FIELD(arg0, void **, 0);
-    temp_v1_30 = M2C_FIELD(temp_v0_28, u8 *, 0x154);
-    if ((temp_v1_30 == 0x5B) || (temp_v1_30 == 0x59) || (temp_v1_30 == 0x57) || (temp_v1_30 == 0x58) || (temp_v1_30 == 0x3E)) {
-        var_f0_44 = (f32) 0.11;
-    } else {
-        var_f0_44 = (f32) 0.17;
-    }
-    temp_v1_50 = M2C_FIELD(temp_v0_28, u8 *, 0x15E);
-    var_f2_55 = 0.0f;
-    if ((s32) temp_v1_50 >= 0x15) {
-        var_a1_57 = 0x14;
-    } else {
-        var_a1_57 = (s16) temp_v1_50;
-    }
-    if (D_global_asm_807476B0 >= 0.0f) {
-        if (var_f0_44 < D_global_asm_807476B0) {
-            var_f2_78 = D_global_asm_807476B0 - var_f0_44;
-        } else {
-            var_f2_78 = 0.0f;
-        }
-        if ((f64) (var_f2_78 * 2.0f) > 1.0) {
-            var_f2_55 = (f32) 1.0;
-        } else if (var_f0_44 < D_global_asm_807476B0) {
-            var_f2_55 = (f32) (f64) ((D_global_asm_807476B0 - var_f0_44) * 2.0f);
-        } else {
-            var_f2_55 = (f32) (f64) (0.0f * 2.0f);
-        }
-    } else if ((f64) D_global_asm_807476B0 < -0.1) {
-        temp_f2_119 = (f64) (D_global_asm_807476B0 - var_f0_44) + 0.3;
-        if (temp_f2_119 < 0.0) {
-            var_f0_129 = temp_f2_119;
-        } else {
-            var_f0_129 = 0.0;
-        }
-        if ((var_f0_129 * 2.0) < -1.0) {
-            var_f0_140 = -1.0;
-        } else {
-            if (temp_f2_119 < 0.0) {
-                var_f12_147 = temp_f2_119;
-            } else {
-                var_f12_147 = 0.0;
-            }
-            var_f0_140 = var_f12_147 * 2.0;
-        }
-        var_f2_55 = (f32) (0.0 - var_f0_140);
-    }
-    temp_v1_156 = M2C_FIELD(arg0, void **, 4);
-    if (temp_v1_156 != NULL) {
-        temp_f0_160 = M2C_FIELD(temp_v1_156, f32 *, 0x7C);
-        *arg1 = (f32) ((f64) temp_f0_160 + ((f64) (M2C_FIELD(temp_v0_28, f32 *, 0x7C) - temp_f0_160) * 0.9));
-        temp_f12_174 = M2C_FIELD(M2C_FIELD(arg0, void **, 4), f32 *, 0x84);
-        *arg3 = (f32) ((f64) temp_f12_174 + ((f64) (M2C_FIELD(temp_v0_28, f32 *, 0x84) - temp_f12_174) * 0.9));
-    } else {
-        *arg1 = M2C_FIELD(temp_v0_28, f32 *, 0x7C);
-        *arg3 = M2C_FIELD(temp_v0_28, f32 *, 0x84);
-    }
-    temp_f0_192 = (f32) var_a1_57;
-    temp_f12_193 = M2C_FIELD(arg0, f32 *, 0x6C) + temp_f0_192;
-    *arg2 = (((M2C_FIELD(arg0, f32 *, 0xDC) + temp_f0_192) - temp_f12_193) * var_f2_55) + temp_f12_193;
-}
+// C: imported/global_asm/func_global_asm_80621E9C.c (tools/import_fn.py)
 #endif
 
 typedef struct {
