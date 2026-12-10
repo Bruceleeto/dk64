@@ -1,0 +1,14 @@
+# host src/race/code_7BD0.c
+# their raceManagerBehaviorUpdate src/race/7BD0_manager.c
+gCurrentActor gCurrentActorPointer
+gCurrentMap current_map
+gPlayerSlots character_change_array
+menuIsTransitionType3Or4 gameIsInDKTVMode
+racePlayStartRaceMusic func_race_8002D4A0
+raceRenderMinimapAndCountdown func_race_8002CBEC
+raceSetAllParticipantsStatus func_race_8002D224
+raceUpdateStandings func_race_8002D524
+raceUpdateWaypointActivation func_race_8002F950
+renderCallbacksRegister addActorToTextOverlayRenderArray
+sfxPlayOnFreeSlot playSound
+raceManagerBehaviorUpdate func_race_8002D778
