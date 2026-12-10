@@ -62,83 +62,10 @@ f32 func_global_asm_8062A850(void) {
 }
 
 // Close
-#if 1 // NMDRAFT func_global_asm_8062A944
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062A944)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062A944.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern f32 D_global_asm_807F5DF4;
-extern f32 D_global_asm_807F5DF8;
-extern f32 D_global_asm_807F5DFC;
-extern f32 D_global_asm_807F5E00;
-extern f32 D_global_asm_807F5E04;
-extern f32 D_global_asm_807F5E08;
-extern f32 D_global_asm_807F5E0C;
-extern f32 D_global_asm_807F5E10;
-extern f32 D_global_asm_807F5E14;
-extern f32 D_global_asm_807F5E18;
-extern f32 D_global_asm_807F5E1C;
-
-void func_global_asm_8062A944(f32 arg0, f32 arg1, f32 arg2) {
-    f32 sp6C;
-    f32 sp68;
-    f32 sp64;
-    f32 sp58;
-    f32 sp54;
-    f32 sp4C;
-    f32 temp_f0_150;
-    f32 temp_f0_167;
-    f32 temp_f0_179;
-    f32 temp_f0_192;
-    f32 temp_f0_19;
-    f32 temp_f0_43;
-    f32 temp_f0_67;
-    f32 temp_f10_171;
-    f32 temp_f10_183;
-    f32 temp_f18_158;
-    f32 temp_f20_29;
-    f32 temp_f6_196;
-
-    temp_f0_19 = (f32) ((f64) arg0 * 0.5);
-    sp58 = temp_f0_19;
-    guRotateF((f32 (*)[4]) &spB0[0], temp_f0_19, 1.0f, 0.0f, 0.0f);
-    temp_f20_29 = -arg2;
-    guMtxXFMF((f32 (*)[4]) &spB0[0], 0.0f, 0.0f, temp_f20_29, &sp64, &sp68, &sp6C);
-    temp_f0_43 = sp58 * arg1;
-    sp54 = temp_f0_43;
-    guRotateF((f32 (*)[4]) &sp70[0], temp_f0_43, 0.0f, 1.0f, 0.0f);
-    guMtxXFMF((f32 (*)[4]) &sp70[0], sp64, sp68, sp6C, *D_global_asm_807F5DF0, &D_global_asm_807F5DF4, &D_global_asm_807F5DF8);
-    temp_f0_67 = -sp54;
-    sp4C = temp_f0_67;
-    guRotateF((f32 (*)[4]) &sp70[0], temp_f0_67, 0.0f, 1.0f, 0.0f);
-    guMtxXFMF((f32 (*)[4]) &sp70[0], sp64, sp68, sp6C, &D_global_asm_807F5DFC, &D_global_asm_807F5E00, &D_global_asm_807F5E04);
-    guRotateF((f32 (*)[4]) &spB0[0], -sp58, 1.0f, 0.0f, 0.0f);
-    guMtxXFMF((f32 (*)[4]) &spB0[0], 0.0f, 0.0f, temp_f20_29, &sp64, &sp68, &sp6C);
-    guRotateF((f32 (*)[4]) &sp70[0], sp54, 0.0f, 1.0f, 0.0f);
-    guMtxXFMF((f32 (*)[4]) &sp70[0], sp64, sp68, sp6C, &D_global_asm_807F5E08, &D_global_asm_807F5E0C, &D_global_asm_807F5E10);
-    guRotateF((f32 (*)[4]) &sp70[0], sp4C, 0.0f, 1.0f, 0.0f);
-    guMtxXFMF((f32 (*)[4]) &sp70[0], sp64, sp68, sp6C, &D_global_asm_807F5E14, &D_global_asm_807F5E18, &D_global_asm_807F5E1C);
-    temp_f0_150 = temp_f20_29 / D_global_asm_807F5DF8;
-    temp_f18_158 = D_global_asm_807F5DF0[0][0] * temp_f0_150;
-    D_global_asm_807F5DF0[0][0] *= temp_f0_150;
-    D_global_asm_807F5DF0[0][0] = temp_f18_158;
-    D_global_asm_807F5DF8 = temp_f20_29;
-    temp_f0_167 = temp_f20_29 / D_global_asm_807F5E04;
-    D_global_asm_807F5DFC *= temp_f0_167;
-    temp_f10_171 = D_global_asm_807F5E00;
-    D_global_asm_807F5E00 = temp_f20_29;
-    D_global_asm_807F5E00 = temp_f10_171 * temp_f0_167;
-    temp_f0_179 = temp_f20_29 / D_global_asm_807F5E10;
-    temp_f10_183 = D_global_asm_807F5E08 * temp_f0_179;
-    D_global_asm_807F5E08 *= temp_f0_179;
-    D_global_asm_807F5E08 = temp_f10_183;
-    D_global_asm_807F5E10 = temp_f20_29;
-    temp_f0_192 = temp_f20_29 / D_global_asm_807F5E1C;
-    D_global_asm_807F5E14 *= temp_f0_192;
-    temp_f6_196 = D_global_asm_807F5E18;
-    D_global_asm_807F5E18 = temp_f20_29;
-    D_global_asm_807F5E18 = temp_f6_196 * temp_f0_192;
-}
+// C: imported/global_asm/func_global_asm_8062A944.c (tools/import_fn.py)
 #endif
 
 extern f32 D_global_asm_807F5DF0[][3];
