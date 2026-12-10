@@ -1,0 +1,22 @@
+# host src/global_asm/code_201B0.c
+# their camInit src/global/201B0_camera.c
+assetFreeBuffer func_global_asm_8066B434
+assetLoad getPointerTableFile
+camInitZones func_global_asm_80625C30
+camLoadPathTable func_global_asm_806261EC
+gCamActivePaths D_global_asm_807476FC weak
+gCamFastTurnScale D_global_asm_807F5CCC weak
+gCamFreezeBelowY D_global_asm_807476B8 weak
+gCamFreezeYAbove D_global_asm_807476BC weak
+gCamGlobalPathsPtr D_global_asm_80747700 weak
+gCamMapFocusOffset D_global_asm_807476B4 weak
+gCamMapPaths D_global_asm_807F5B10 weak
+gCamPathFlags D_global_asm_807F5CF4 weak
+gCamPathLastTime D_global_asm_807476D0 weak
+gCamPathTimeDelta D_global_asm_807476C8 weak
+gCamZoneGroups D_global_asm_807476C0 weak
+gCamZoneSorted D_global_asm_80747704 weak
+gCurrentMap current_map
+gGlobalOverlayFlags D_global_asm_807FBB64
+splineSetBasisTension func_global_asm_80627B58
+camInit func_global_asm_80626264
