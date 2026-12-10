@@ -4175,70 +4175,10 @@ void func_global_asm_806261EC(s32 arg0, Struct806261EC_arg1 *arg1, u8 arg2) {
 }
 
 // jumptable, rodata, close, doable
-#if 1 // NMDRAFT func_global_asm_80626264
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80626264)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80626264.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s32 D_global_asm_807476CC;
-extern s32 D_global_asm_807476D4;
-extern f32 D_global_asm_807F5CCC;
-
-void func_global_asm_80626264(s32 arg0) {
-    void *sp1C;
-
-    sp1C = getPointerTableFile(TABLE_08_CUTSCENES, 0, 1U, 1U);
-    func_global_asm_80627B58(0.5f);
-    D_global_asm_807476FC = D_global_asm_807F5B10;
-    D_global_asm_807F5CF4 = 0;
-    D_global_asm_807476C0 = 0;
-    D_global_asm_80747704 = 0;
-    func_global_asm_806261EC(arg0, (Struct806261EC_arg1 *) D_global_asm_807476FC, 1U);
-    func_global_asm_806261EC((s32) sp1C, D_global_asm_80747700, 0U);
-    func_global_asm_8066B434(sp1C, 0x10B4, 0xC);
-    func_global_asm_80625C30();
-    D_global_asm_807476B4 = 0;
-    D_global_asm_807476B8 = 0;
-    D_global_asm_807476BC = 0;
-    D_global_asm_807F5CCC = 6.0f;
-    if (D_global_asm_807FBB64 & 1) {
-        D_global_asm_807F5CCC = 12.0f;
-    }
-    switch (current_map) {                          /* irregular */
-    case MAP_BUSY_BARREL_BARRAGE_EASY:
-    case MAP_BUSY_BARREL_BARRAGE_NORMAL:
-    case MAP_BUSY_BARREL_BARRAGE_HARD:
-        D_global_asm_807476B4 = 0x1E;
-        break;
-    case MAP_JAPES_BARREL_BLAST:
-    case MAP_AZTEC_BARREL_BLAST:
-        D_global_asm_807476B8 = 0x1F4;
-        break;
-    case MAP_GALLEON_BARREL_BLAST:
-        D_global_asm_807476B8 = 0xFA;
-        break;
-    case MAP_FACTORY_BARREL_BLAST:
-        D_global_asm_807476B8 = 0x226;
-        break;
-    case MAP_CAVES_BARREL_BLAST:
-        D_global_asm_807476B8 = 0xFA;
-        break;
-    case MAP_CASTLE_BARREL_BLAST:
-    case MAP_FUNGI_BARREL_BLAST:
-        D_global_asm_807476B8 = 0x12C;
-        break;
-    case MAP_GALLEON_SEAL_RACE:
-        D_global_asm_807F5CCC = 10.0f;
-        break;
-    case MAP_GALLEON_MERMAID:
-        D_global_asm_807476BC = 0x78;
-        break;
-    }
-    D_global_asm_807476CC = 0;
-    D_global_asm_807476CC = 0;
-    D_global_asm_807476D4 = 0;
-    D_global_asm_807476D4 = 0;
-}
+// C: imported/global_asm/func_global_asm_80626264.c (tools/import_fn.py)
 #endif
 
 void func_global_asm_80625C30();
