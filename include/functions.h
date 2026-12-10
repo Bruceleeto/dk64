@@ -3357,7 +3357,7 @@ u8 isIntroStoryPlaying(void);
 // TODO: func_global_asm_8070B7EC has no documented signature
 
 // global_asm/code_110F00.c
-// TODO: func_global_asm_8070C200 has no documented signature
+s32 func_global_asm_8070C200(f32 x);
 void func_global_asm_8070C210(float (*mf)[4], f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 void func_global_asm_8070C27C(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 // TODO: func_global_asm_8070C2D8 has no documented signature

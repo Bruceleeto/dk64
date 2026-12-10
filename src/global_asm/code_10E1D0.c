@@ -215,7 +215,7 @@ s32 func_global_asm_80709ACC(Struct807FD9A8 *arg0) {
     return 1;
 }
 
-s16 func_global_asm_8070C200(f32);                  /* extern */
+
 
 typedef struct Struct80709BC4 {
     s32 unk0;
