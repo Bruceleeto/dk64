@@ -116,61 +116,10 @@ s32 func_race_800276B0(s32 arg0, RaceStruct15 *arg1, RaceStruct15 *arg2) {
 }
 
 // Similar to below
-#if 1 // NMDRAFT func_race_80027710
+#if !defined(NONMATCHING) || defined(NMOFF_func_race_80027710)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_36B0/func_race_80027710.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-M2C_UNK func_global_asm_8068EB3C(f32, f32, Struct807F5FD4_unk0 *, M2C_UNK, s32, Struct807F5FD4_unk0 *, Struct807F5FD4_unk0 *, Struct807F5FD4_unk0 *, void *, f32 *, f32 *, f32 *); /* extern */
-
-f32 func_race_80027710(s32 arg0, s32 arg1, RaceStruct15 *arg2) {
-    s32 sp74;
-    Struct807F5FD4_unk0 *sp68;
-    f32 sp5C;
-    f32 sp58;
-    f32 sp54;
-    f32 sp50;
-    f32 sp4C;
-    Struct807F5FD4_unk0 *sp48;
-    f32 sp40;
-    f32 sp3C;
-    f32 sp38;
-    f32 sp30;
-    Struct807F5FD4_unk0 *temp_a0_33;
-    Struct807F5FD4_unk0 *temp_a3_37;
-    Struct807F5FD4_unk0 *temp_v1_23;
-    f32 temp_f0_52;
-    f32 temp_f14_61;
-    f32 temp_f16_71;
-    f32 temp_f18_77;
-    f32 temp_f2_56;
-    f32 temp_f6_72;
-    s32 temp_lo_29;
-    s32 temp_v0_7;
-
-    temp_v0_7 = func_race_80025770(arg0, (s32) arg2->unk2);
-    sp74 = temp_v0_7;
-    temp_v1_23 = D_global_asm_807F5FD4->unk0[arg2->unk0];
-    temp_lo_29 = func_race_80025770(arg0, temp_v0_7) * 0xC;
-    temp_a0_33 = &temp_v1_23[sp74];
-    temp_a3_37 = &temp_v1_23[arg2->unk2];
-    sp68 = temp_a3_37;
-    sp48 = temp_a0_33;
-    func_global_asm_8068EB3C(M2C_FIELD(arg1, f32 *, 0x7C), M2C_FIELD(arg1, f32 *, 0x80), temp_a0_33, 0xC, M2C_FIELD(arg1, s32 *, 0x84), temp_a3_37, temp_a0_33, temp_a0_33, temp_lo_29 + temp_v1_23, &sp54, &sp58, &sp5C);
-    temp_f0_52 = sp68->unk0;
-    sp40 = temp_f0_52 - sp48->unk0;
-    temp_f2_56 = sp68->unk4;
-    sp38 = temp_f2_56 - sp48->unk4;
-    temp_f14_61 = sp68->unk8;
-    sp30 = temp_f14_61 - sp48->unk8;
-    temp_f16_71 = temp_f14_61 - sp5C;
-    temp_f6_72 = (sp40 * sp40) + (sp38 * sp38) + (sp30 * sp30);
-    sp50 = temp_f6_72;
-    temp_f18_77 = temp_f0_52 - sp54;
-    sp3C = temp_f2_56 - sp58;
-    sp4C = (temp_f16_71 * temp_f16_71) + ((temp_f18_77 * temp_f18_77) + (sp3C * sp3C));
-    return m2c_bits_to_f32(M2C_BITWISE(s32, sqrtf(sp4C / temp_f6_72)));
-}
+// C: imported/race/func_race_80027710.c (tools/import_fn.py)
 #endif
 
 f32 func_race_80027880(s32 arg0, u16 arg1, u16 arg2) {
