@@ -3382,67 +3382,10 @@ void func_menu_80030C14(void *arg0, s8 *arg1) {
 }
 #endif
 
-#if 1 // NMDRAFT func_menu_8003155C
+#if !defined(NONMATCHING) || defined(NMOFF_func_menu_8003155C)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8003155C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s32 func_menu_8003155C(void *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 *arg5, s16 *arg6) {
-    s32 sp30;
-    s32 sp2C;
-    f32 *sp28;
-    f32 *temp_a3_35;
-    f32 *temp_v0_31;
-    f32 temp_f0_58;
-    f32 var_f0_77;
-    s32 temp_t7_26;
-    s32 var_s0_20;
-
-    var_s0_20 = arg1 + M2C_FIELD(arg0, s8 *, 0x17);
-    if (var_s0_20 >= 5) {
-        var_s0_20 -= 5;
-    }
-    temp_t7_26 = var_s0_20 * 4;
-    temp_v0_31 = &D_menu_8003378C[temp_t7_26];
-    temp_a3_35 = &D_menu_8003373C[temp_t7_26];
-    sp30 = var_s0_20;
-    M2C_FIELD(temp_a3_35, f32 *, 8) = (f32) -M2C_FIELD(temp_v0_31, f32 *, 0);
-    M2C_FIELD(temp_a3_35, f32 *, 0xC) = (f32) -M2C_FIELD(temp_v0_31, f32 *, 4);
-    M2C_FIELD(temp_v0_31, f32 *, 8) = (f32) M2C_FIELD(temp_a3_35, f32 *, 0);
-    M2C_FIELD(temp_v0_31, f32 *, 0xC) = (f32) M2C_FIELD(temp_a3_35, f32 *, 4);
-    sp2C = temp_t7_26 * 4;
-    sp28 = temp_a3_35;
-    *arg2 = func_menu_80031980((Struct80031980 *) &D_menu_8003373C[temp_t7_26], M2C_FIELD(arg0, f32 *, 4), NULL);
-    temp_f0_58 = func_menu_80031980((Struct80031980 *) &D_menu_8003378C[temp_t7_26], M2C_FIELD(arg0, f32 *, 4), NULL);
-    *arg3 = temp_f0_58;
-    if (temp_f0_58 < -40.0f) {
-        var_f0_77 = -*arg3 - 40.0f;
-        if (var_f0_77 > 20.0f) {
-            var_f0_77 = 20.0f;
-        }
-        *arg4 = (var_f0_77 / 60.0f) + 1.0f;
-        *arg5 = (s32) (var_f0_77 * 6.2f) + 0x80;
-    } else {
-        *arg4 = 1.0f;
-        *arg5 = 0x80;
-    }
-    *arg6 = 0xFF;
-    if (temp_a3_35 == D_menu_8003373C) {
-        *arg3 *= 1.0f - menu_icon_transition_scale;
-        *arg4 += menu_icon_transition_scale * 3.5f;
-        if (menu_icon_transition_scale != 0.0f) {
-            *arg6 = 0xFF - (s32) (M2C_FIELD(arg0, f32 *, 0) * 255.0f);
-            if (*arg6 < 0) {
-                *arg6 = 0;
-            }
-        }
-    }
-    *arg2 *= 4.0f + (M2C_FIELD(arg0, f32 *, 0) * 4.0f);
-    *arg3 *= 4.0f + (M2C_FIELD(arg0, f32 *, 0) * 4.0f);
-    *arg2 += 640.0f;
-    *arg3 += 480.0f;
-    return sp30;
-}
+// C: imported/menu/func_menu_8003155C.c (tools/import_fn.py)
 #endif
 
 s32 func_menu_800317E8(MenuAdditionalActorData *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, s32 arg5, s8 arg6, f32 arg7) {
