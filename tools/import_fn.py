@@ -128,7 +128,81 @@ def resolve_ours(addr, seg, by_addr):
             best = (a, names)
     if best:
         return best_name(best[1]), addr - best[0]
+    # Overlay address seen from global code: only if exactly one overlay has it.
+    hits = [names for (ss, a), names in by_addr.items()
+            if a == addr and ss not in ('global_asm', 'dk64_boot')]
+    if len(hits) == 1:
+        return best_name(hits[0]), 0
     return None, None
+
+
+def obj_text(obj):
+    tmp = obj + '.text.bin'
+    run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text', obj, tmp])
+    b = open(tmp, 'rb').read()
+    os.remove(tmp)
+    return b
+
+
+def sext16(v):
+    return v - 0x10000 if v & 0x8000 else v
+
+
+def derive_addrs(obj, tsym, addr, words):
+    """Address of each external symbol, read off the original instructions at the
+    places the object refers to it (jal targets, %hi/%lo pairs)."""
+    text = obj_text(obj)
+    ow = lambda off: int.from_bytes(text[off:off + 4], 'big')
+    rels = [r for r in text_relocs(obj) if not r[2].startswith('.')]
+    out = {}
+    for i, (off, typ, sym) in enumerate(rels):
+        k = (off - tsym) // 4
+        if sym in out or not 0 <= k < len(words):
+            continue
+        # Only where the original has the same instruction (opcode, registers):
+        # elsewhere the code doesn't line up and the word says nothing.
+        if typ == 'R_MIPS_26':
+            if words[k] >> 26 != ow(off) >> 26:
+                continue
+            add = (ow(off) & 0x3FFFFFF) << 2
+            out[sym] = (((addr + k * 4) & 0xF0000000) | ((words[k] & 0x3FFFFFF) << 2)) - add
+        elif typ == 'R_MIPS_HI16':
+            lo = next((r for r in rels[i + 1:] if r[1] == 'R_MIPS_LO16' and r[2] == sym), None)
+            j = (lo[0] - tsym) // 4 if lo else -1
+            if 0 <= j < len(words) and words[k] >> 16 == ow(off) >> 16 \
+                    and words[j] >> 16 == ow(lo[0]) >> 16:
+                add = ((ow(off) & 0xFFFF) << 16) + sext16(ow(lo[0]) & 0xFFFF)
+                out[sym] = (((words[k] & 0xFFFF) << 16) + sext16(words[j] & 0xFFFF) - add) & 0xFFFFFFFF
+    return out
+
+
+def section_bases(obj, tsym, words):
+    """{'.bss': addr, '.data': addr}: where the object's own .data/.bss (function-level
+    statics) sit in the original, read off the original %hi/%lo pairs that use them."""
+    text = obj_text(obj)
+    ow = lambda off: int.from_bytes(text[off:off + 4], 'big')
+    rels = text_relocs(obj)
+    bases = {}
+    for i, (off, typ, sym) in enumerate(rels):
+        if sym not in ('.data', '.bss') or typ != 'R_MIPS_LO16':
+            continue
+        # Pair with the `lui` that loaded this instruction's base register.
+        rs = (ow(off) >> 21) & 31
+        hi = next((r for r in reversed(rels[:i]) if r[1] == 'R_MIPS_HI16' and r[2] == sym
+                   and (ow(r[0]) >> 16) & 31 == rs), None)
+        if hi is None:
+            die(f'no %hi for the %lo of its own {sym} at +{off - tsym:X}')
+        k, j = (hi[0] - tsym) // 4, (off - tsym) // 4
+        if not (0 <= k < len(words) and 0 <= j < len(words)) or words[k] >> 16 != ow(hi[0]) >> 16 \
+                or words[j] >> 16 != ow(off) >> 16:
+            die(f'code using its own {sym} does not line up with the original at +{off - tsym:X}')
+        add = ((ow(hi[0]) & 0xFFFF) << 16) + sext16(ow(off) & 0xFFFF)
+        base = (((words[k] & 0xFFFF) << 16) + sext16(words[j] & 0xFFFF) - add) & 0xFFFFFFFF
+        bases.setdefault(sym, set()).add(base)
+    for sym, b in bases.items():
+        if len(b) != 1:
+            die(f'its own {sym} maps to several original addresses: {sorted(map(hex, b))}')
+    return {sym: b.pop() for sym, b in bases.items()}
 
 
 def find_host(name):
@@ -167,12 +241,17 @@ def their_symbols(seg):
     """name -> addr as seen from their segment `seg` (own symbols first)."""
     tdir, sfile = SEGS[seg]
     syms = {}
+    tseg = {}
     files = [sfile] + ([] if sfile == 'symbol_addrs.us.txt' else ['symbol_addrs.us.txt'])
     for f in reversed(files):  # own segment last so it wins
         for line in open(os.path.join(THEIR, f)):
             m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+);', line)
             if m:
-                syms[m.group(1)] = int(m.group(2), 16)
+                a = int(m.group(2), 16)
+                syms[m.group(1)] = a
+                tseg[m.group(1)] = (next(k for k, v in SEGS.items() if v[1] == f) if f != 'symbol_addrs.us.txt'
+                                    else seg_of_addr(a) or 'dk64_boot')
+    their_symbols.seg = tseg
     if THEIR_BUILD:
         elf = os.path.join(THEIR_BUILD, 'build', ('global' if tdir == 'global' else
                                                  'dk64.us' if tdir == 'boot' else tdir) + '.elf')
@@ -184,9 +263,25 @@ def their_symbols(seg):
     return syms
 
 
+def def_pattern(n):
+    # also old-style (K&R) definitions: `T f(a, b)\n T a;\n T b;\n{`
+    return re.compile(rf'^[A-Za-z_][\w \t\*]*\b{re.escape(n)}\s*\([^;{{]*?\)\s*(?:[^{{}};]*;\s*)*\{{', re.M)
+
+
+_their_text = {}
+
+
+def their_texts(seg):
+    tdir = SEGS[seg][0]
+    if tdir not in _their_text:
+        _their_text[tdir] = [open(p, errors='replace').read() for p in
+                             sorted(glob.glob(os.path.join(THEIR, 'src', tdir, '**/*.c'), recursive=True))]
+    return _their_text[tdir]
+
+
 def their_source(seg, their_name):
     tdir = SEGS[seg][0]
-    pat = re.compile(rf'^[A-Za-z_][\w \t\*]*\b{re.escape(their_name)}\s*\([^;]*?\)\s*\{{', re.M)
+    pat = def_pattern(their_name)
     for p in sorted(glob.glob(os.path.join(THEIR, 'src', tdir, '**/*.c'), recursive=True)):
         if pat.search(open(p, errors='replace').read()):
             return p
@@ -341,7 +436,24 @@ def decl_name(decl):
     return m.group(1) if m else None
 
 
-def transform_decl(text, used=frozenset()):
+def sized(decl, init):
+    """`T x[]` with its initializer -> `T x[N]` (N counted from the initializer)."""
+    if not re.search(r'\[\s*\]\s*$', decl) or init is None:
+        return decl
+    init = strip_comments(init).strip()
+    if init.startswith('"'):
+        n = len(bytes(init[1:init.rindex('"')], 'utf-8').decode('unicode_escape')) + 1
+    else:
+        inner = init[init.index('{') + 1:init.rindex('}')].strip().rstrip(',')
+        n, d = (1 if inner else 0), 0
+        for c in inner:
+            d += c in '([{'
+            d -= c in ')]}'
+            n += c == ',' and d == 0
+    return re.sub(r'\[\s*\]\s*$', f'[{n}]', decl)
+
+
+def transform_decl(text, used=frozenset(), init_copies=False):
     """A top-level declaration, made safe to compile alongside our own data."""
     s = strip_comments(text).strip()
     if not s or s.startswith(('typedef', 'extern')):
@@ -350,6 +462,8 @@ def transform_decl(text, used=frozenset()):
         return text  # a type definition without declarators
     eq = depth0_find(s, '=')
     decl = s if eq < 0 else s[:eq]
+    if eq >= 0:
+        decl = sized(decl.rstrip(), s[eq + 1:].rstrip().rstrip(';'))
     m = re.search(r'\b(\w+)\s*\(', decl)
     if eq < 0 and m and m.group(1) not in ('ALIGNED', '__attribute__') \
             and not re.match(r'\s*\*', decl[m.end():]):
@@ -363,7 +477,9 @@ def transform_decl(text, used=frozenset()):
     # Only data the imported function uses stays a definition (made weak later).
     if decl_name(decl) not in used or re.search(r'\[\s*\]\s*$', decl):
         return f'extern {decl};\n'
-    return f'{decl};\n'
+    # With function-level statics in .bss, the copies go to .data (zero initializer)
+    # so .bss holds only the statics, laid out as in the original.
+    return f'{decl} = {{0}};\n' if init_copies else f'{decl};\n'
 
 
 def strip_unit(text, keep):
@@ -371,6 +487,7 @@ def strip_unit(text, keep):
     items = top_level_items(text)
     body = next((it[1] for it in items if it[0] == 'func' and it[2] == keep), '')
     used = frozenset(re.findall(r'\b\w+\b', strip_comments(body[find_body_open(body):]))) if body else frozenset()
+    statics = bool(re.search(r'^\s+static\s+(?!const\b)', strip_comments(body), re.M))
     for it in items:
         if out and not out[-1].endswith('\n'):
             out.append('\n')
@@ -385,7 +502,7 @@ def strip_unit(text, keep):
                     head = head[:head.index('(', head.index(it[2])) + 1] + ')'
                 out.append(re.sub(r'^static\s+', '', head) + ';\n')
         else:
-            out.append(transform_decl(it[1], used))
+            out.append(transform_decl(it[1], used, statics))
     return ''.join(out)
 
 
@@ -477,23 +594,43 @@ def import_one(name, write=True):
     if bad:
         die(f'{name}: object still defines {bad} (data or functions the stripper kept)')
     undef = [n for a, t, n in syms if t == 'U'] + weak
+    tsym = next(a for a, t, n in defined if n == their_name)  # offset in the object
+    derived = derive_addrs(obj, tsym, addr, words)
     mapping, missing = {}, []
+    tseg = getattr(their_symbols, 'seg', {})
     for n in undef:
-        if n not in theirs:
+        # What the original code itself uses wins: their symbol files have a few
+        # addresses that are off (some global data by 0x40).
+        a = derived.get(n, theirs.get(n))
+        if a is None:
             missing.append(n); continue
-        our, off = resolve_ours(theirs[n], seg, by_addr)
+        if n in by_name and by_name[n][0] == a and n in by_addr.get((by_name[n][1], a), []):
+            our, off = n, 0  # same name, same place (linker symbols, libultra)
+        else:
+            our, off = resolve_ours(a, tseg.get(n, seg), by_addr)
         if our is None:
             missing.append(n); continue
-        mapping[n] = (our, off, theirs[n])
+        mapping[n] = (our, off, a)
     if missing:
         die(f'{name}: no address for {missing}')
+    # Function-level statics: the object's own .data/.bss get laid over the
+    # game's real data, where the original code says they are.
+    bases = section_bases(obj, tsym, words)
+    base_syms = {}
+    for sec, b in bases.items():
+        our, off = resolve_ours(b, seg, by_addr)
+        if our is None:
+            die(f'{name}: no symbol of ours near {b:08X} for its own {sec}')
+        base_syms[sec] = (our, off, b)
     # verify
     vobj = obj + '.v.elf'
     lds = obj + '.ld'
     open(lds, 'w').write(
         'SECTIONS {\n'
-        f'  .text 0x{addr:08X} : {{ *(.text) }}\n'
-        '  .rodata 0x10000000 : { *(.rodata) *(.data) *(.bss) *(COMMON) }\n'
+        f'  .text 0x{addr - tsym:08X} : SUBALIGN(4) {{ *(.text) }}\n'
+        '  .rodata 0x10000000 : { *(.rodata) }\n'
+        f'  .data 0x{bases.get(".data", 0x10100000):08X} : SUBALIGN(4) {{ *(.data) }}\n'
+        f'  .bss 0x{bases.get(".bss", 0x10200000):08X} : SUBALIGN(4) {{ *(.bss) *(COMMON) }}\n'
         '  /DISCARD/ : { *(.MIPS.*) *(.reginfo) *(.pdr) *(.comment) *(.mdebug) *(.gptab.*) *(.options) }\n'
         '}\n')
     defs = []
@@ -506,20 +643,17 @@ def import_one(name, write=True):
     binf = obj + '.bin'
     run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text', vobj, binf])
     got = open(binf, 'rb').read()
-    tsym = next(a for a, t, n in defined if n == their_name)  # offset in the object
     sec = int(re.search(r'\.text\s+PROGBITS\s+([0-9a-f]+)', run([CROSS + 'readelf', '-SW', vobj]).stdout).group(1), 16)
     fn = next(a for a, t, n in nm(vobj) if n == their_name)
     got = got[fn - sec:]
     rels = text_relocs(obj)
-    own_state = sorted({sym for off, typ, sym in rels if sym in ('.data', '.bss', '.sdata', '.sbss')})
-    if own_state:
-        # Function-level statics: a private copy would not be the game's real state.
-        die(f'{name}: refers to its own {"/".join(own_state)} (function-level static data)')
+    if any(sym in ('.sdata', '.sbss') for off, typ, sym in rels):
+        die(f'{name}: small-data sections')
     masked = {off - tsym for off, typ, sym in rels if sym in ('.rodata', '.rdata')}
     diffs = []
     for k, w in enumerate(words):
         g = int.from_bytes(got[k * 4:k * 4 + 4], 'big') if k * 4 + 4 <= len(got) else None
-        if k * 4 in masked:
+        if k * 4 in masked or (g is None and w == 0):  # own rodata; trailing alignment
             continue
         if g != w:
             diffs.append((addr + k * 4, w, g))
@@ -534,6 +668,8 @@ def import_one(name, write=True):
     for n, (our, off, a) in sorted(mapping.items()):
         lines.append(f'{n} {our}' + (f'+0x{off:X}' if off else '') + (' weak' if n in weak else ''))
     lines.append(f'{their_name} {name}')
+    for sec, (our, off, b) in sorted(base_syms.items()):
+        lines.append(f'@section {sec} {our}' + (f'+0x{off:X}' if off else ''))
     open(path[:-2] + '.syms', 'w').write('\n'.join(lines) + '\n')
     if write:
         switch_host(host, name, seg)
@@ -547,10 +683,8 @@ def their_defines(seg, n):
     """Is `n` a function defined in their sources for this segment? (cheap check)"""
     key = (seg, n)
     if key not in _defines_cache:
-        tdir = SEGS[seg][0]
-        r = subprocess.run(['grep', '-rlE', rf'^[A-Za-z_][[:alnum:]_ *]*\b{n}\s*\(', '--include=*.c',
-                            os.path.join(THEIR, 'src', tdir)], capture_output=True, text=True)
-        _defines_cache[key] = bool(r.stdout.strip())
+        pat = def_pattern(n)
+        _defines_cache[key] = any(pat.search(t) for t in their_texts(seg))
     return _defines_cache[key]
 
 
@@ -594,7 +728,7 @@ def cmd_obj(src_syms, obj):
     """Rename an imported object's symbols to ours. Offsets go through __imp_ aliases."""
     ren, weak = [], []
     for line in open(src_syms):
-        if line.startswith('#') or not line.strip():
+        if line.startswith(('#', '@')) or not line.strip():
             continue
         f = line.split()
         their, our = f[0], f[1]
@@ -614,12 +748,16 @@ def cmd_ld(src_ld, out_ld, syms_ld):
     """Link the imported objects right after their host files (NON_MATCHING only)."""
     hosts = {}
     defs = {}
+    overlays = []  # (obj, section, address expression)
     for p in sorted(glob.glob(os.path.join(ROOT, 'imported/*/*.syms'))):
         name = os.path.basename(p)[:-5]
         seg = os.path.basename(os.path.dirname(p))
         for line in open(p):
             if line.startswith('# host '):
                 hosts.setdefault(line.split()[2], []).append(f'build/us/imported/{seg}/{name}.o')
+            elif line.startswith('@section '):
+                _, sec, where = line.split()
+                overlays.append((f'build/us/imported/{seg}/{name}.o', sec, where))
             elif not line.startswith('#') and '+' in line:
                 their, our = line.split()[:2]
                 defs[f'__imp_{their}'] = our
@@ -627,9 +765,17 @@ def cmd_ld(src_ld, out_ld, syms_ld):
     # .data/.bss of an imported object only hold the weak copies of data its
     # function uses (our own definitions win), so keep them out of game RAM.
     allobjs = [o for objs in hosts.values() for o in objs]
+    laid = {(o, sec) for o, sec, w in overlays}
     unused = ('    .imported_unused 0x90000000 (NOLOAD) :\n    {\n' +
-              ''.join(f'        {o}(.data);\n        {o}(.bss);\n        {o}(COMMON);\n' for o in allobjs) +
-              '    }\n\n    /DISCARD/ :')
+              ''.join(f'        {o}(.data);\n' * ((o, '.data') not in laid) +
+                      f'        {o}(.bss);\n        {o}(COMMON);\n' * ((o, '.bss') not in laid)
+                      for o in allobjs) + '    }\n\n')
+    # Function-level statics: laid over the game's real data, so the function uses it.
+    for o, sec, where in overlays:
+        tag = re.sub(r'\W', '_', os.path.basename(o)[:-2] + sec)
+        extra = f' {o}(COMMON);' if sec == '.bss' else ''
+        unused += f'    .imp_{tag} ({where}) (NOLOAD) : SUBALIGN(4) {{ {o}({sec});{extra} }}\n'
+    unused += '\n    /DISCARD/ :'
     if text.count('/DISCARD/ :') != 1:
         die(f'{src_ld}: expected one /DISCARD/ section')
     text = text.replace('/DISCARD/ :', unused.lstrip(), 1)
