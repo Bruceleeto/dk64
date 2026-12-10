@@ -28,5 +28,6 @@ void pc_thread_adopt(OSThread *t);
 s32 pc_compare_due(void);
 void pc_rom_read(void *dst, u32 devAddr, u32 size);
 void pc_input_read(OSContPad *pad);
+void pc_rsp_run(OSTask *task);
 
 #endif

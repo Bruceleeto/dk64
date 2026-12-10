@@ -7,5 +7,7 @@ void portAssetSwap(s32 table, s32 index, void *buffer, u32 size);
 void portAssetQueued(s32 slot, s32 table, s32 index, void *buffer, u32 size);
 void portAssetDrained(s32 slot);
 void portSwapCollisionTris(void *tris, u32 size);
+void portSwap16(void *p, u32 count);
+void portSwap32(void *p, u32 count);
 
 #endif

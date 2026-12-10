@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef TARGET_PC
+#include "port/port.h"
+#endif
 
 extern s32 D_dk64_boot_8000DDE4;
 
@@ -248,6 +251,11 @@ void func_global_asm_805FBE04(void) {
     osInvalDCache((void*)0x80000000, 0x800000);
     D_global_asm_8076A080 = &D_global_asm_807FF100;
     func_global_asm_8060B140(D_dk64_boot_8000DDE4, D_global_asm_8076A080, &D_global_asm_8076A084, 0, 0, 0, 0);
+#ifdef TARGET_PC
+    // Segment 1: two Vp (s16) at 0x00-0x1F, then display lists.
+    portSwap16(D_global_asm_8076A080, 0x20 / 2);
+    portSwap32((u8 *)D_global_asm_8076A080 + 0x20, (D_global_asm_8076A084 - 0x20) / 4);
+#endif
     D_global_asm_8076A0A4 = 0;
     func_global_asm_8060AA04();
     object_timer = 0;

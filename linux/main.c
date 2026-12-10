@@ -5,6 +5,9 @@
 #include <stdlib.h>
 #include <time.h>
 #include "pc.h"
+#include "gfx.h"
+
+static int sHeadless;
 
 typedef struct {
     OSMesgQueue *messageQueue;
@@ -82,6 +85,9 @@ static void frame(void) {
         gPcSp.pending = NULL;
         post(OS_EVENT_SP);
         if (task->t.type == M_GFXTASK) {
+            if (!sHeadless) {
+                pc_rsp_run(task);
+            }
             post(OS_EVENT_DP);
         }
     }
@@ -104,11 +110,16 @@ int main(int argc, char **argv) {
     for (i = 1; i < argc; i++) {
         if (!__builtin_strcmp(argv[i], "--seconds") && i + 1 < argc) {
             seconds = atoi(argv[++i]);
+        } else if (!__builtin_strcmp(argv[i], "--headless")) {
+            sHeadless = 1;
         } else {
             rom = argv[i];
         }
     }
     load_rom(rom);
+    if (!sHeadless) {
+        gfx_window_init(320, 240, 3);
+    }
     __builtin_memset(&idle, 0, sizeof(idle));
     idle.priority = OS_PRIORITY_IDLE;
     pc_thread_adopt(&idle);

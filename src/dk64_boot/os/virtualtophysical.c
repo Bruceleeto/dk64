@@ -3,6 +3,9 @@
 
 u32 osVirtualToPhysical(void *addr)
 {
+#ifdef TARGET_PC
+    return (u32)addr; // host pointers, no mapping
+#endif
     if (IS_KSEG0(addr))
     {
         return K0_TO_PHYS(addr);
