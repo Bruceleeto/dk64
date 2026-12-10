@@ -746,93 +746,10 @@ void func_global_asm_80661658(u8 arg0) {
 }
 
 // Displaylist stuff, similar to below
-#if 1 // NMDRAFT func_global_asm_806616A0
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806616A0)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_806616A0.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern M2C_UNK D_global_asm_80748A9C;
-
-void *func_global_asm_806616A0(void *arg0, void **arg1, s32 arg2) {
-    s32 temp_t8_120;
-    void *temp_a0_23;
-    void *temp_a0_43;
-    void *temp_a0_82;
-    void *temp_a3_10;
-    void *temp_t0_60;
-    void *temp_t0_95;
-    void *temp_t1_104;
-    void *temp_t1_17;
-    void *temp_t1_33;
-    void *temp_t1_64;
-    void *temp_t2_36;
-    void *temp_t2_74;
-    void *temp_t3_105;
-    void *temp_t3_77;
-    void *temp_t4_47;
-    void *temp_v0_28;
-    void *temp_v1_57;
-    void *temp_v1_94;
-
-    M2C_FIELD(arg0, s32 *, 0) = 0xE7000000;
-    M2C_FIELD(arg0, s32 *, 4) = 0;
-    temp_a3_10 = arg0 + 8;
-    M2C_FIELD(arg0, s32 *, 8) = 0xFD180000;
-    temp_t1_17 = temp_a3_10 + 8;
-    M2C_FIELD(temp_a3_10, s32 *, 4) = (s32) *(&D_global_asm_80748A9C + ((arg2 & 0xFF) * 0x18));
-    M2C_FIELD(temp_a3_10, s32 *, 8) = 0xF5180000;
-    temp_a0_23 = temp_t1_17 + 8;
-    M2C_FIELD(temp_t1_17, s32 *, 4) = 0x0701785E;
-    M2C_FIELD(temp_t1_17, s32 *, 8) = 0xE6000000;
-    M2C_FIELD(temp_a0_23, s32 *, 4) = 0;
-    temp_v0_28 = temp_a0_23 + 8;
-    M2C_FIELD(temp_a0_23, s32 *, 8) = 0xF3000000;
-    temp_t1_33 = temp_v0_28 + 8;
-    M2C_FIELD(temp_v0_28, s32 *, 4) = 0x073FF080;
-    M2C_FIELD(temp_v0_28, s32 *, 8) = 0xE7000000;
-    temp_t2_36 = temp_t1_33 + 8;
-    M2C_FIELD(temp_t1_33, s32 *, 4) = 0;
-    M2C_FIELD(temp_t2_36, s32 *, 4) = 0x1785E;
-    temp_a0_43 = temp_t2_36 + 8;
-    M2C_FIELD(temp_t1_33, s32 *, 8) = 0xF5181000;
-    temp_t4_47 = temp_a0_43 + 8;
-    M2C_FIELD(temp_t2_36, s32 *, 8) = 0xF2000000;
-    M2C_FIELD(temp_a0_43, s32 *, 4) = 0x7C07C;
-    M2C_FIELD(temp_t4_47, s32 *, 4) = 0xFF13F3FF;
-    M2C_FIELD(temp_a0_43, s32 *, 8) = 0xFC20FE04;
-    temp_v1_57 = temp_t4_47 + 8;
-    temp_t0_60 = temp_v1_57 + 8;
-    M2C_FIELD(temp_v1_57, s32 *, 4) = 0x100000;
-    M2C_FIELD(temp_t4_47, s32 *, 8) = 0xE3000A01;
-    temp_t1_64 = temp_t0_60 + 8;
-    M2C_FIELD(temp_v1_57, s32 *, 8) = 0xD9000000;
-    M2C_FIELD(temp_t0_60, s32 *, 4) = 0;
-    M2C_FIELD(temp_t0_60, s32 *, 8) = 0xD9FFFFFF;
-    M2C_FIELD(temp_t1_64, s32 *, 4) = 0x200005;
-    temp_t2_74 = temp_t1_64 + 8;
-    temp_t3_77 = temp_t2_74 + 8;
-    M2C_FIELD(temp_t1_64, s32 *, 8) = 0xE3000F00;
-    M2C_FIELD(temp_t2_74, s32 *, 4) = 0;
-    temp_a0_82 = temp_t3_77 + 8;
-    M2C_FIELD(temp_t3_77, s32 *, 4) = -1;
-    M2C_FIELD(temp_t2_74, s32 *, 8) = 0xD7000902;
-    M2C_FIELD(temp_a0_82, s32 *, 4) = 0x0C184A50;
-    M2C_FIELD(temp_t3_77, s32 *, 8) = 0xE200001C;
-    temp_v1_94 = temp_a0_82 + 8;
-    temp_t0_95 = temp_v1_94 + 8;
-    M2C_FIELD(temp_v1_94, s32 *, 4) = 0x0107C07C;
-    temp_t1_104 = temp_t0_95 + 8;
-    temp_t3_105 = temp_t1_104 + 8;
-    M2C_FIELD(temp_a0_82, s32 *, 8) = (s32) (((s32) M2C_FIELD(*arg1, f32 *, 0x3C) & 0xFFF) | 0xF2000000);
-    M2C_FIELD(temp_t0_95, s32 *, 4) = 0x0101785E;
-    M2C_FIELD(temp_v1_94, s32 *, 8) = 0xF5181000;
-    M2C_FIELD(temp_t1_104, s32 *, 4) = 0x0207C07C;
-    temp_t8_120 = (s32) M2C_FIELD(*arg1, f32 *, 0x40) & 0xFFF;
-    M2C_FIELD(temp_t0_95, s32 *, 8) = (s32) (temp_t8_120 | 0xF2000000 | (temp_t8_120 << 0xC));
-    M2C_FIELD(temp_t3_105, s32 *, 4) = 0x0201745D;
-    M2C_FIELD(temp_t1_104, s32 *, 8) = 0xF5181000;
-    return temp_t3_105 + 8;
-}
+// C: imported/global_asm/func_global_asm_806616A0.c (tools/import_fn.py)
 #endif
 
 // TODO: Could this just be an array of void*?
