@@ -1,0 +1,6 @@
+# host src/global_asm/heap.c
+# their heapFreeToPool src/global/15050_heap.c
+gHeapPoolCount D_global_asm_807F0A28
+gHeapPools D_global_asm_807F0988
+heapCoalesce func_global_asm_80611534
+heapFreeToPool func_global_asm_80611408
