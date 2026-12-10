@@ -550,36 +550,10 @@ s16 func_global_asm_80652F9C(f32 arg0, f32 arg1, f32 arg2, s16 arg3) {
 }
 
 // fiddly
-#if 1 // NMDRAFT func_global_asm_80652FDC
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80652FDC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80652FDC.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80652FDC(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4, s16 *arg5) {
-    Struct807F70B4 *temp_v0_45;
-    s16 temp_v1_40;
-    s32 var_s0_27;
-    s32 var_s1_24;
-    void *temp_v0_33;
-
-    var_s1_24 = 0;
-    if (D_global_asm_807F70AC > 0) {
-        var_s0_27 = 0;
-        do {
-            temp_v0_33 = D_global_asm_807F70B0 + var_s0_27;
-            if ((arg3 == M2C_FIELD(temp_v0_33, s16 *, 0)) && (arg4 == M2C_FIELD(temp_v0_33, s16 *, 4))) {
-                temp_v1_40 = M2C_FIELD(temp_v0_33, s16 *, 2);
-                temp_v0_45 = &D_global_asm_807F70B4[temp_v1_40];
-                if (((f32) temp_v0_45->unk0 <= arg0) && (arg0 <= (f32) temp_v0_45->unk6) && ((f32) temp_v0_45->unk2 <= arg1) && (arg1 <= (f32) temp_v0_45->unk8) && ((f32) temp_v0_45->unk4 <= arg2) && (arg2 <= (f32) temp_v0_45->unkA)) {
-                    *arg5 = temp_v1_40;
-                    func_global_asm_80652FDC(arg0, arg1, arg2, arg3, (s16) (s32) temp_v1_40, arg5);
-                }
-            }
-            var_s1_24 += 1;
-            var_s0_27 += 0x1C;
-        } while (var_s1_24 < D_global_asm_807F70AC);
-    }
-}
+// C: imported/global_asm/func_global_asm_80652FDC.c (tools/import_fn.py)
 #endif
 
 typedef struct {
