@@ -1769,49 +1769,7 @@ void func_global_asm_806CEED8(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806CEFBC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_CEAE0/func_global_asm_806CEFBC.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806CEFBC(Struct806CEFBC *arg0) {
-    f32 sp64;
-    f32 sp60;
-    f32 sp5C;
-    f32 sp58;
-    f32 sp54;
-    f32 sp50;
-    f32 sp44;
-    f32 sp40;
-    f32 sp3C;
-    f32 sp38;
-    s32 sp34;
-    s32 sp30;
-    Actor *temp_a1_42;
-    f32 temp_f0_43;
-    f32 temp_f10_47;
-    f32 temp_f12_49;
-    f32 temp_f14_55;
-    f32 temp_f2_44;
-    f32 temp_f4_40;
-    f32 temp_f6_53;
-    f32 temp_f8_59;
-
-    func_global_asm_806CF2EC(&sp34, &sp30);
-    getBonePosition(arg0->unk4, sp34, &sp60, &sp58, &sp50);
-    getBonePosition(arg0->unk4, sp30, &sp64, &sp5C, &sp54);
-    temp_f4_40 = (sp54 + sp50) / 2.0f;
-    sp44 = temp_f4_40;
-    temp_a1_42 = arg0->unk8;
-    temp_f0_43 = arg0->unk0;
-    temp_f2_44 = temp_a1_42->position.f[0];
-    temp_f10_47 = ((((sp64 + sp60) / 2.0f) - temp_f2_44) * temp_f0_43) + temp_f2_44;
-    sp40 = temp_f10_47;
-    temp_f12_49 = temp_a1_42->position.f[1];
-    temp_f6_53 = ((((sp5C + sp58) / 2.0f) - temp_f12_49) * temp_f0_43) + temp_f12_49;
-    sp3C = temp_f6_53;
-    temp_f14_55 = temp_a1_42->position.f[2];
-    temp_f8_59 = ((temp_f4_40 - temp_f14_55) * temp_f0_43) + temp_f14_55;
-    sp38 = temp_f8_59;
-    func_global_asm_8067A70C(arg0->unk4, temp_a1_42, temp_f10_47, temp_f6_53, temp_f8_59, 2U, 1U);
-}
+// C: imported/global_asm/func_global_asm_806CEFBC.c (tools/import_fn.py)
 #endif
 
 /*
