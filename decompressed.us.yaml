@@ -710,6 +710,7 @@ segments:
     start: 0x2193BC0
     vram: 0x80024000
     exclusive_ram_id: overlay
+    bss_size: 0x20 # rap-intro state (D_critter_8002A1B0..CE) lives past the code
     subsegments:
       - [0x2193BC0, c, code_0]
       - [0x2196F00, c, code_3340]
@@ -775,12 +776,14 @@ segments:
     start: 0x21ACB30
     vram: 0x80024000
     exclusive_ram_id: overlay
+    bss_size: 0x1B40 # up to 0x8004C740: D_arcade_8004C6D0.. live past code_0's .bss
     subsegments:
       - [0x21ACB30, c, code_0]
       - [0x21BAD50, .data, code_0]
       - [0x21D3370, .rodata, code_0]
       - { start: 0x21D3730, type: bss, vram: 0x8004AC00 }
       - [0x21D47B0, .bss, code_0]
+      - { start: 0x21D47B0, type: bss, vram: 0x8004BC90, name: arcade_BSS_tail }
   - name: jetpac
     dir: jetpac
     type: code
