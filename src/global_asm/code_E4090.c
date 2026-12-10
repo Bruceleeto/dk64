@@ -2124,66 +2124,10 @@ void func_global_asm_806E4634(void) {
 
 // regalloc
 // https://decomp.me/scratch/3Zy9S
-#if 1 // NMDRAFT func_global_asm_806E4740
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806E4740)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/func_global_asm_806E4740.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806E4740(void) {
-    u8 temp_v0_33;
-    u8 temp_v0_72;
-
-    if (*(D_global_asm_807FD63C + (cc_player_index * 0x34)) & 0x4000) {
-        if ((D_global_asm_8075318C[D_global_asm_807FD584] < extra_player_info_pointer->unk20) && ((temp_v0_33 = current_character_index[cc_player_index], (temp_v0_33 == 3)) || (temp_v0_33 == 0) || (temp_v0_33 == 5))) {
-            if (temp_v0_33 == 3) {
-                gCurrentActorPointer->y_velocity = 200.0f;
-            }
-            setYAccelerationFrom80753578();
-            gCurrentActorPointer->control_state = 0x2B;
-            gCurrentActorPointer->control_state_progress = 0;
-            playAnimation(gCurrentActorPointer, 0x45);
-            extra_player_info_pointer->unkC8 = 0x32;
-            return;
-        }
-        temp_v0_72 = current_character_index[cc_player_index];
-        switch (temp_v0_72) {                       /* irregular */
-        case 2:
-            if ((s32) *(D_global_asm_807FCA0C + (cc_player_index * 0x306)) > 0) {
-                setAction(0x25, NULL, cc_player_index);
-                return;
-            }
-            break;
-        case 4:
-            if ((s32) *(D_global_asm_807FCAC8 + (cc_player_index * 0x306)) >= 2) {
-                setAction(0x26, NULL, cc_player_index);
-                return;
-            }
-            break;
-        case 1:
-            if ((s32) *(D_global_asm_807FC9AE + (cc_player_index * 0x306)) > 0) {
-                extra_player_info_pointer->unk48 = 0x64;
-                gCurrentActorPointer->control_state = 0x2E;
-                gCurrentActorPointer->control_state_progress = 0;
-                playAnimation(gCurrentActorPointer, 0x48);
-                extra_player_info_pointer->unk68 = (f32) (D_global_asm_8075380C[D_global_asm_807FD584] * 4);
-                extra_player_info_pointer->unk38 = (f32) (D_global_asm_8075381C[D_global_asm_807FD584] * 2);
-                extra_player_info_pointer->unk30 = (f32) D_global_asm_8075382C[D_global_asm_807FD584];
-                return;
-            }
-            break;
-        case 6:
-            gCurrentActorPointer->control_state = 0x2F;
-            gCurrentActorPointer->control_state_progress = 0;
-            playAnimation(gCurrentActorPointer, 0x48);
-            extra_player_info_pointer->unk68 = (f32) D_global_asm_8075380C[D_global_asm_807FD584];
-            extra_player_info_pointer->unk38 = (f32) D_global_asm_8075381C[D_global_asm_807FD584];
-            extra_player_info_pointer->unk30 = (f32) D_global_asm_8075382C[D_global_asm_807FD584];
-            extra_player_info_pointer->unk48 = D_global_asm_8075385C[D_global_asm_807FD584];
-            gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
-            break;
-        }
-    }
-}
+// C: imported/global_asm/func_global_asm_806E4740.c (tools/import_fn.py)
 #endif
 
 extern f32 D_global_asm_8075318C[];
