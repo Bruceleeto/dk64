@@ -1746,38 +1746,7 @@ s32 func_global_asm_80658134(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8065850C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_8065850C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_8065850C(f32 (*arg0)[4], f32 (*arg1)[4], s32 arg2, f32 (*arg3)[4]) {
-    f32 sp24;
-    f32 (*temp_v0_10)[4];
-    f32 temp_f12_7;
-    f32 temp_f18_12;
-    f32 temp_f18_50;
-    f32 temp_f22_17;
-    f32 temp_f22_59;
-    f64 temp_f14_13;
-    f64 temp_f16_14;
-    f64 temp_f20_18;
-    f64 temp_f24_43;
-    f64 temp_f2_11;
-
-    temp_f12_7 = arg0[0][0];
-    temp_v0_10 = D_global_asm_807F5E68[arg2];
-    temp_f2_11 = M2C_FIELD(temp_v0_10, f64 *, 0x20);
-    temp_f18_12 = arg0[0][1];
-    temp_f14_13 = (f64) temp_f12_7;
-    temp_f16_14 = M2C_FIELD(temp_v0_10, f64 *, 0x28);
-    temp_f22_17 = arg0[0][2];
-    temp_f20_18 = M2C_FIELD(temp_v0_10, f64 *, 0x30);
-    sp24 = arg1[0][0];
-    temp_f24_43 = (M2C_FIELD(temp_v0_10, f64 *, 0x38) + ((temp_f2_11 * temp_f14_13) + (temp_f16_14 * (f64) temp_f18_12) + (temp_f20_18 * (f64) temp_f22_17))) / (((f64) (temp_f22_17 - arg1[0][2]) * temp_f20_18) + ((temp_f2_11 * (f64) (temp_f12_7 - sp24)) + (temp_f16_14 * (f64) (temp_f18_12 - arg1[0][1]))));
-    arg3[0][0] = (f32) (((f64) (sp24 - temp_f12_7) * temp_f24_43) + temp_f14_13);
-    temp_f18_50 = arg0[0][1];
-    arg3[0][1] = (f32) (((f64) (arg1[0][1] - temp_f18_50) * temp_f24_43) + (f64) temp_f18_50);
-    temp_f22_59 = arg0[0][2];
-    arg3[0][2] = (f32) (((f64) (arg1[0][2] - temp_f22_59) * temp_f24_43) + (f64) temp_f22_59);
-}
+// C: imported/global_asm/func_global_asm_8065850C.c (tools/import_fn.py)
 #endif
 
 /*
