@@ -356,83 +356,10 @@ void func_global_asm_807002AC(u16 *arg0, s16 **arg1, f32 arg2) {
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_8070033C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8070033C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/func_global_asm_8070033C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-M2C_UNK func_global_asm_80612970(f32 *, s32, s32, s32); /* extern */
-extern M2C_UNK D_global_asm_807FD840;
-extern M2C_UNK D_global_asm_807FD848;
-
-void func_global_asm_8070033C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, u32 arg7, u32 arg8, u32 arg9) {
-    f32 sp84;
-    f32 sp80;
-    u8 sp7F;
-    f32 sp78;
-    f32 sp74;
-    f32 sp70;
-    f32 sp64;
-    f32 sp58;
-    Struct807FD808 *temp_v0_194;
-    f32 temp_f0_110;
-    f32 temp_f0_145;
-    f32 temp_f14_108;
-    f32 temp_f14_143;
-    f32 temp_f2_107;
-    f32 temp_f2_142;
-    f32 var_f2_86;
-    u8 var_v1_26;
-    void *temp_a0_209;
-
-    if ((s32) D_global_asm_80754BC0 < 2) {
-        var_v1_26 = 1;
-        if (arg6 != 0.0f) {
-            sp70 = arg3 - arg0;
-            sp74 = arg4 - arg1;
-            sp78 = arg5 - arg2;
-            sp7F = 1;
-            func_global_asm_80612970(&sp58, subroutine_arg1, M2C_FIELD(&sp70, s32 *, 4), M2C_FIELD(&sp70, s32 *, 8));
-            sp70 = character_change_array->look_at_eye[0] - arg0;
-            sp74 = character_change_array->look_at_eye[1] - arg1;
-            sp78 = character_change_array->look_at_eye[2] - arg2;
-            func_global_asm_80612970(&sp64, subroutine_arg1, M2C_FIELD(&sp70, s32 *, 4), M2C_FIELD(&sp70, s32 *, 8));
-            var_v1_26 = sp7F;
-            var_f2_86 = (sp64 * sp58) + (sp68 * sp5C) + (sp6C * sp60);
-            if ((f64) var_f2_86 < 0.0) {
-                var_f2_86 = 0.0f;
-            }
-            if (var_f2_86 < arg6) {
-                var_v1_26 = 0;
-            }
-        }
-        if (var_v1_26 != 0) {
-            temp_f2_107 = character_change_array->unk21C - arg0;
-            temp_f14_108 = character_change_array->unk220 - arg1;
-            temp_f0_110 = character_change_array->unk224 - arg2;
-            if (sqrtf((temp_f0_110 * temp_f0_110) + ((temp_f2_107 * temp_f2_107) + (temp_f14_108 * temp_f14_108))) > 995.0f) {
-                *(&D_global_asm_807FD848 + ((D_global_asm_807444FC * 0x24) + (D_global_asm_80754BC0 * 0xC))) = 995.0f;
-            } else {
-                temp_f2_142 = character_change_array->unk21C - arg0;
-                temp_f14_143 = character_change_array->unk220 - arg1;
-                temp_f0_145 = character_change_array->unk224 - arg2;
-                *(&D_global_asm_807FD848 + ((D_global_asm_807444FC * 0x24) + (D_global_asm_80754BC0 * 0xC))) = sqrtf((temp_f0_145 * temp_f0_145) + ((temp_f2_142 * temp_f2_142) + (temp_f14_143 * temp_f14_143)));
-            }
-            func_global_asm_80626F8C(arg0, arg1, arg2, &sp84, &sp80, 0, 4.0f, 0);
-            temp_v0_194 = &D_global_asm_807FD808[D_global_asm_80754BC0];
-            temp_a0_209 = (D_global_asm_807444FC * 0x24) + (D_global_asm_80754BC0 * 0xC) + &D_global_asm_807FD840;
-            M2C_FIELD(temp_a0_209, f32 *, 0) = (f32) ((f64) sp84 * 0.25);
-            M2C_FIELD(temp_a0_209, f32 *, 4) = (f32) ((f64) sp80 * 0.25);
-            temp_v0_194->position.f[0] = arg0;
-            temp_v0_194->position.f[1] = arg1;
-            temp_v0_194->position.f[2] = arg2;
-            temp_v0_194->unkC.red = (u8) arg7;
-            temp_v0_194->unkC.as_array[1] = (u8) arg8;
-            temp_v0_194->unkC.as_array[2] = (u8) arg9;
-            D_global_asm_80754BC0 += 1;
-        }
-    }
-}
+// C: imported/global_asm/func_global_asm_8070033C.c (tools/import_fn.py)
 #endif
 
 Gfx *func_global_asm_8070068C(Gfx *dl) {
