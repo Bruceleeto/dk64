@@ -231,6 +231,7 @@ void osViSetEvent(OSMesgQueue *mq, OSMesg msg, u32 retraceCount) {
 }
 void osViSwapBuffer(void *fb) {
     gPcVi.next = fb;
+    gPcVi.swapped = 1;
 }
 void *osViGetCurrentFramebuffer(void) {
     return gPcVi.cur;

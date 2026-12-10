@@ -5,9 +5,9 @@
 #include <stdlib.h>
 #include <time.h>
 #include "pc.h"
-#include "gfx.h"
 
 static int sHeadless;
+u32 gPortViWidth = 320;
 
 typedef struct {
     OSMesgQueue *messageQueue;
@@ -81,17 +81,25 @@ static u32 be32(const u8 *p) { // game RAM is native-endian; this reads our ints
 static void frame(void) {
     OSTask *task = gPcSp.pending;
 
+    if (!sHeadless) {
+        portGfxPumpEvents();
+    }
+
     if (task != NULL) {
         gPcSp.pending = NULL;
         post(OS_EVENT_SP);
         if (task->t.type == M_GFXTASK) {
             if (!sHeadless) {
-                pc_rsp_run(task);
+                portGfxRunTask(task);
             }
             post(OS_EVENT_DP);
         }
     }
     gPcVi.count++;
+    if (gPcVi.swapped && !sHeadless) {
+        portGfxPresent(gPcVi.next, gPcVi.black);
+    }
+    gPcVi.swapped = 0;
     gPcVi.cur = gPcVi.next;
     if (gPcVi.mq != NULL && gPcVi.retraceCount != 0 && gPcVi.count % gPcVi.retraceCount == 0) {
         osSendMesg(gPcVi.mq, gPcVi.msg, OS_MESG_NOBLOCK);
@@ -118,7 +126,7 @@ int main(int argc, char **argv) {
     }
     load_rom(rom);
     if (!sHeadless) {
-        gfx_window_init(320, 240, 3);
+        portGfxInit();
     }
     __builtin_memset(&idle, 0, sizeof(idle));
     idle.priority = OS_PRIORITY_IDLE;
