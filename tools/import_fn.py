@@ -87,6 +87,8 @@ def our_symbols():
             if seg == 'entry':
                 seg = 'dk64_boot'
         if seg not in SEGS:
+            if LINKER_NAME.fullmatch(name):
+                by_name.setdefault(name, (addr, None))  # segment bounds: looked up by name only
             continue
         by_name.setdefault(name, (addr, seg))
         # File-local (static) symbols can't be linked to from another object.
@@ -108,9 +110,16 @@ def seg_of_addr(addr):
     return None  # overlay range: ambiguous without a name
 
 
+LINKER_NAME = re.compile(r'\w+_(?:VRAM(?:_END)?|[A-Za-z]+_(?:START|END)|[a-z]+_VRAM)')
+# Their segment names -> ours, for linker-defined bounds.
+THEIR_SEG = {'boot': 'dk64_boot', 'global': 'global_asm'}
+
+
 def best_name(names):
-    # Prefer a real name over a placeholder, a function/data name over anything else.
-    return sorted(names, key=lambda n: (n.startswith(('func_', 'D_')), len(n), n))[0]
+    # Prefer a real name over a placeholder, a function/data name over anything else,
+    # and anything over a linker-defined segment bound that happens to share the address.
+    return sorted(names, key=lambda n: (bool(LINKER_NAME.fullmatch(n)), n.startswith(('func_', 'D_')),
+                                        len(n), n))[0]
 
 
 def resolve_ours(addr, seg, by_addr):
@@ -601,10 +610,13 @@ def import_one(name, write=True):
     for n in undef:
         # What the original code itself uses wins: their symbol files have a few
         # addresses that are off (some global data by 0x40).
-        if re.fullmatch(r'\w+_(VRAM|VRAM_END|BSS_START|BSS_END|ROM_START|ROM_END|TEXT_START|TEXT_END|DATA_START|DATA_END)', n) \
-                and n in by_name:
+        m = re.fullmatch(r'(\w+?)_(VRAM|VRAM_END|BSS_START|BSS_END|ROM_START|ROM_END|TEXT_START|TEXT_END|DATA_START|DATA_END)', n)
+        if m:
+            ours_n = f'{THEIR_SEG.get(m.group(1), m.group(1))}_{m.group(2)}'
+            if ours_n not in by_name:
+                die(f'{name}: no segment bound {ours_n} of ours for their {n}')
             # Linker-defined segment bounds: ours, by name (they follow our layout).
-            mapping[n] = (n, 0, derived.get(n, by_name[n][0]))
+            mapping[n] = (ours_n, 0, derived.get(n, by_name[ours_n][0]))
             continue
         a = derived.get(n, theirs.get(n))
         if a is None:
@@ -731,13 +743,15 @@ def cmd_add(names, write=True):
 
 def cmd_obj(src_syms, obj):
     """Rename an imported object's symbols to ours. Offsets go through __imp_ aliases."""
-    ren, weak = [], []
+    ren, weak, seen = [], [], set()
     for line in open(src_syms):
         if line.startswith(('#', '@')) or not line.strip():
             continue
         f = line.split()
         their, our = f[0], f[1]
-        new = our if '+' not in our else '__imp_' + their
+        # objcopy renames one to one: a second name for the same symbol goes via an alias.
+        new = our if '+' not in our and our not in seen else '__imp_' + their
+        seen.add(our)
         ren.append(f'{their} {new}')
         if 'weak' in f[2:]:
             weak.append(new)
@@ -757,7 +771,15 @@ def cmd_ld(src_ld, out_ld, syms_ld):
     for p in sorted(glob.glob(os.path.join(ROOT, 'imported/*/*.syms'))):
         name = os.path.basename(p)[:-5]
         seg = os.path.basename(os.path.dirname(p))
+        seen = set()
         for line in open(p):
+            f = line.split()
+            dup = not line.startswith(('#', '@')) and len(f) >= 2 and '+' not in f[1] and f[1] in seen
+            if not line.startswith(('#', '@')) and len(f) >= 2:
+                seen.add(f[1])
+            if dup:
+                defs[f'__imp_{f[0]}'] = f[1]
+                continue
             if line.startswith('# host '):
                 hosts.setdefault(line.split()[2], []).append(f'build/us/imported/{seg}/{name}.o')
             elif line.startswith('@section '):

@@ -1,6 +1,6 @@
 # host src/global_asm/code_100180.c
 # their textObjectDrawFlat src/global/100180_text_font.c
-D_2000000 assets2_ROM_END
+D_2000000 D_2000000
 D_2000200 D_2000200
 gTextFontLineStarts D_global_asm_807549FC weak
 gTextFonts D_global_asm_80754A34 weak

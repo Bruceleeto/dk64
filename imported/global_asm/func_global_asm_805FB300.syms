@@ -9,9 +9,9 @@ bonus_BSS_START bonus_BSS_START
 bonus_VRAM bonus_VRAM
 bonus_VRAM_END bonus_VRAM_END
 boot_BSS_END dk64_boot_BSS_END
-boot_BSS_START dk64_boot_bss_VRAM
-boot_VRAM entry_BSS_END
-boot_VRAM_END dk64_boot_BSS_END
+boot_BSS_START dk64_boot_BSS_START
+boot_VRAM dk64_boot_VRAM
+boot_VRAM_END dk64_boot_VRAM_END
 boss_BSS_END boss_BSS_END
 boss_BSS_START boss_BSS_START
 boss_VRAM boss_VRAM
@@ -25,12 +25,12 @@ gMainThread D_global_asm_80761430 weak
 gMainThreadStack D_global_asm_80761684+0x4 weak
 gMainThreadStackSentinel gStackCanary weak
 gPiMgrCmdMesgs D_global_asm_80761068 weak
-gPiMgrCmdQueue global_asm_bss_VRAM weak
+gPiMgrCmdQueue D_global_asm_80761050 weak
 gSegmentTable gOverlayTable
 global_BSS_END global_asm_BSS_END
-global_BSS_START global_asm_bss_VRAM
+global_BSS_START global_asm_BSS_START
 global_VRAM global_asm_VRAM
-global_VRAM_END global_asm_BSS_END
+global_VRAM_END global_asm_VRAM_END
 jetpac_BSS_END jetpac_BSS_END
 jetpac_BSS_START jetpac_BSS_START
 jetpac_VRAM jetpac_VRAM

@@ -20,7 +20,7 @@ gBossFollowerSpawnIds D_boss_80035ACF+0x91 weak
 gBossKongActorTypes D_boss_80035ACF+0x7D weak
 gBossKongOrder D_boss_80035ACF+0x75 weak
 gBossKongSegmentFlags D_boss_80035ACF+0x89 weak
-gBossKongsFreed boss_bss_VRAM
+gBossKongsFreed D_80036DC0
 gBossRaisedMaskStep D_boss_80035ACF+0x65 weak
 gBossRaisedMaskSteps D_boss_80035ACF+0x61 weak
 gBossSavedPlayerCollisionMode D_boss_80035ACF+0x69 weak
