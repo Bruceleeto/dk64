@@ -1,0 +1,18 @@
+# host src/menu/code_0.c
+# their menuDrawProgressGrid src/menu/0_main_state.c
+D_1000118 D_1000118
+D_20000C0 D_20000C0
+D_2000180 D_2000180
+flagGet isFlagSet
+flagGridIndex func_global_asm_807319D8
+gFrameCounter object_timer
+gGfxBufferIndex D_global_asm_807444FC
+guMtxF2L guMtxF2L
+guTranslateF guTranslateF
+menuFrameVtx D_menu_800330D4 weak
+menuGridMtx D_menu_800330D0 weak
+menuGridRecolored D_menu_80033258 weak
+menuGridVtx menu_bss_VRAM
+osVirtualToPhysical osVirtualToPhysical
+texCacheFindOrLoad func_global_asm_8068C12C
+menuDrawProgressGrid func_menu_800252AC
