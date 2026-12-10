@@ -2096,73 +2096,10 @@ void func_global_asm_80636C00(void) {
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_80636D38
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80636D38)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636D38.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80636D38(Prop *arg0, s32 arg1, s32 arg2) {
-    PropModel *sp3C;
-    u32 sp30;
-    PropModel50_B8 *sp2C;
-    u8 sp2B;
-    s32 sp24;
-    s32 sp20;
-    PropModel *temp_s0_9;
-    PropModel50_B8 *temp_a2_46;
-    Prop_unk24 *temp_v0_11;
-    s32 temp_a0_41;
-    s32 temp_a0_57;
-    s32 temp_a0_72;
-    s32 temp_a0_78;
-    s32 temp_t1_49;
-    s32 temp_t1_59;
-    s32 temp_v1_40;
-    u8 temp_a3_19;
-    u8 temp_t8_69;
-    u8 var_v1_71;
-
-    temp_s0_9 = arg0->model_pointer;
-    temp_v0_11 = arg0->unk24;
-    sp3C = temp_s0_9;
-    temp_v0_11->unk8 = (s32) object_timer;
-    temp_a3_19 = arg0->unk8C;
-    if (!(temp_a3_19 & 0x20) && (!(temp_v0_11->unk0 & 0x10) || ((u8) arg2 != 0))) {
-        arg0->unk8C = temp_a3_19 | 0x20;
-        temp_v0_11->unk3C += 1;
-        if (temp_v0_11->unk1C == 1) {
-            temp_v1_40 = temp_s0_9->unkA0[2];
-            temp_a0_41 = temp_s0_9->unkA0[0];
-            temp_a2_46 = arg0->model_pointer->unkB8;
-            temp_t1_49 = ((u32) (temp_v1_40 - temp_a0_41) >> 3) * 8;
-            sp24 = temp_t1_49;
-            sp30 = (u32) (temp_s0_9->unkB0 - temp_v1_40) >> 3;
-            sp2C = temp_a2_46;
-            temp_a0_57 = temp_s0_9->unkA0[2];
-            sp2B = func_global_asm_80636EFC((Gfx *) temp_a0_41, temp_a0_41 + temp_t1_49, (GlobalASMStruct35 *) temp_a2_46, (u8) arg2);
-            temp_t1_59 = sp30 * 8;
-            sp20 = temp_t1_59;
-            temp_t8_69 = (sp2B | func_global_asm_80636EFC((Gfx *) temp_a0_57, temp_a0_57 + temp_t1_59, (GlobalASMStruct35 *) temp_a2_46, (u8) arg2)) & 0xFF;
-            var_v1_71 = temp_t8_69;
-            if (temp_a2_46 != NULL) {
-                temp_a0_72 = temp_s0_9->unkA0[1];
-                sp2B = temp_t8_69;
-                temp_a0_78 = temp_s0_9->unkA0[3];
-                sp2B |= func_global_asm_80636EFC((Gfx *) temp_a0_72, temp_a0_72 + sp24, (GlobalASMStruct35 *) temp_a2_46, (u8) arg2);
-                var_v1_71 = (sp2B | func_global_asm_80636EFC((Gfx *) temp_a0_78, temp_a0_78 + sp20, (GlobalASMStruct35 *) sp2C, (u8) arg2)) & 0xFF;
-            }
-            if (var_v1_71 != 0) {
-                temp_v0_11->unk0 &= ~0x10;
-            }
-        } else {
-            if ((sp3C->unk50 != NULL) || (arg1 & 0xFF)) {
-                func_global_asm_80635468(temp_v0_11, (Struct80635468_arg1 *) sp3C);
-                return;
-            }
-            func_global_asm_80635548((s32) temp_v0_11, (Struct80635548 *) sp3C);
-        }
-    }
-}
+// C: imported/global_asm/func_global_asm_80636D38.c (tools/import_fn.py)
 #endif
 
 s32 func_global_asm_80636EFC(Gfx *arg0, Gfx *arg1, GlobalASMStruct35 *arg2, u8 arg3) {
