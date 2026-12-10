@@ -2517,51 +2517,7 @@ void func_menu_8002F8EC(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002F980)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002F980.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-Gfx *func_menu_8002F980(Gfx *arg0, MenuAdditionalActorData *arg1, s8 **arg2, s8 arg3, u32 *arg4, s32 arg5, f32 *arg6, f32 arg7, s32 arg8) {
-    u32 sp44;
-    f32 sp40;
-    f32 sp3C;
-    f32 sp38;
-    Gfx *var_v0_102;
-    f32 temp_f2_8;
-    f32 var_f0_36;
-    f32 var_f0_51;
-    s32 temp_f10_81;
-    s8 var_v1_12;
-
-    temp_f2_8 = arg1->unk4;
-    var_v1_12 = arg1->unk17;
-    if (temp_f2_8 != 0.0f) {
-        if (temp_f2_8 > 0.5f) {
-            var_v1_12 += 1;
-        }
-        if (var_v1_12 >= arg3) {
-            var_v1_12 = 0;
-        }
-    }
-    var_f0_36 = temp_f2_8 - 0.5f;
-    if (var_f0_36 < 0.0f) {
-        var_f0_36 = -var_f0_36;
-    }
-    var_f0_51 = (0.5f - var_f0_36) * 800.0f;
-    if (menu_rotation_speed < 0.0f) {
-        var_f0_51 = -var_f0_51;
-    }
-    sp44 = (u32) var_v1_12;
-    sp40 = var_f0_51;
-    func_menu_800317E8(arg1, (f32) ((f64) var_f0_51 + 160.0), arg7, &sp3C, &sp38, 2, 0, 2.0f);
-    temp_f10_81 = (s32) (sp38 * 4.0f);
-    if ((s16) arg8 & (1 << sp44)) {
-        var_v0_102 = printStyledText(arg0, (s16) arg5, (s16) (s32) (sp3C * 4.0f), (s16) temp_f10_81, (u8 *) arg2[sp44], 0x81U);
-    } else {
-        var_v0_102 = printStyledText(arg0, (s16) arg5, (s16) (s32) (sp3C * 4.0f), (s16) temp_f10_81, (u8 *) D_menu_800339C4, 0x81U);
-    }
-    *arg6 = sp40;
-    *arg4 = sp44;
-    return var_v0_102;
-}
+// C: imported/menu/func_menu_8002F980.c (tools/import_fn.py)
 #endif
 
 typedef struct {
