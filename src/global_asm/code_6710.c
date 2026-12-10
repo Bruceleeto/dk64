@@ -294,79 +294,10 @@ void func_global_asm_80602104(s32 arg0)
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_80602144
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80602144)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80602144.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-u32 func_global_asm_80602144(u32 arg0, s32 arg1, void *arg2) {
-    void *sp44;
-    ALLink *sp30;
-    ALLink *temp_a0_39;
-    ALLink *temp_s0_37;
-    ALLink *temp_s1_62;
-    ALLink *var_a2_11;
-    ALLink *var_s0_13;
-    s32 temp_s1_75;
-    s32 temp_t4_89;
-    u32 temp_a3_76;
-    u32 temp_v0_14;
-    void *temp_t0_84;
-
-    var_a2_11 = NULL;
-    var_s0_13 = D_global_asm_80770188.unk4;
-    if (D_global_asm_80770188.unk4 != NULL) {
-loop_1:
-        temp_v0_14 = M2C_FIELD(var_s0_13, u32 *, 8);
-        if (arg0 >= temp_v0_14) {
-            var_a2_11 = var_s0_13;
-            if ((temp_v0_14 + 0x800) >= (arg0 + arg1)) {
-                M2C_FIELD(var_s0_13, u32 *, 0xC) = (u32) D_global_asm_807452C0;
-                return osVirtualToPhysical((M2C_FIELD(var_s0_13, s32 *, 0x10) + arg0) - temp_v0_14);
-            }
-            var_s0_13 = var_s0_13->next;
-            if (var_s0_13 == NULL) {
-                goto block_5;
-            }
-            goto loop_1;
-        }
-        goto block_5;
-    }
-block_5:
-    temp_s0_37 = D_global_asm_80770188.unk8;
-    temp_a0_39 = temp_s0_37;
-    if (temp_s0_37 == NULL) {
-        return osVirtualToPhysical(D_global_asm_80770188.unk4);
-    }
-    sp30 = var_a2_11;
-    D_global_asm_80770188.unk8 = temp_s0_37->next;
-    alUnlink(temp_a0_39);
-    if (var_a2_11 != NULL) {
-        alLink(temp_s0_37, var_a2_11);
-    } else {
-        temp_s1_62 = D_global_asm_80770188.unk4;
-        if (temp_s1_62 != NULL) {
-            D_global_asm_80770188.unk4 = temp_s0_37;
-            temp_s0_37->next = temp_s1_62;
-            temp_s0_37->prev = NULL;
-            temp_s1_62->prev = temp_s0_37;
-        } else {
-            D_global_asm_80770188.unk4 = temp_s0_37;
-            temp_s0_37->next = NULL;
-            temp_s0_37->prev = NULL;
-        }
-    }
-    temp_s1_75 = arg0 & 1;
-    temp_a3_76 = arg0 - temp_s1_75;
-    M2C_FIELD(temp_s0_37, u32 *, 8) = temp_a3_76;
-    M2C_FIELD(temp_s0_37, u32 *, 0xC) = (u32) D_global_asm_807452C0;
-    temp_t0_84 = M2C_FIELD(temp_s0_37, void **, 0x10);
-    temp_t4_89 = D_global_asm_807452C4 * 0x18;
-    D_global_asm_807452C4 += 1;
-    sp44 = temp_t0_84;
-    osPiStartDma(temp_t4_89 + D_global_asm_807701A8, 1, 0, temp_a3_76, temp_t0_84, 0x800U, &D_global_asm_807704A8);
-    return osVirtualToPhysical(sp44) + temp_s1_75;
-}
+// C: imported/global_asm/func_global_asm_80602144.c (tools/import_fn.py)
 #endif
 
 typedef struct {
