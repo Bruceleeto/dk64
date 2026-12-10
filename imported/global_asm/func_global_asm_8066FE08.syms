@@ -1,0 +1,19 @@
+# host src/global_asm/code_70FD0.c
+# their modelSlotUpdateFacingTrigger src/global/70FD0_collision_geometry.c
+camDistance3D func_global_asm_80626BC8
+cosApprox func_global_asm_80612D10
+gCollisionHitBox D_global_asm_807FB5D8
+gCollisionPlanePointX D_global_asm_807FB5C4
+gCollisionPlanePointY D_global_asm_807FB5C8
+gCollisionPlanePointZ D_global_asm_807FB5CC
+gCurrentActor gCurrentActorPointer
+gModelSlots D_global_asm_807F6000
+guMtxCatF guMtxCatF
+guMtxXFMF guMtxXFMF
+guRotateF guRotateF
+guScaleF guScaleF
+guTranslateF guTranslateF
+matrix4Invert func_global_asm_8062FF10
+modelSlotGetTransformVectors func_global_asm_806357F8
+sinApprox func_global_asm_80612D1C
+modelSlotUpdateFacingTrigger func_global_asm_8066FE08
