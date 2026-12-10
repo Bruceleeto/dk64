@@ -1539,37 +1539,7 @@ s32 func_global_asm_806174B4(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806175C4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_18750/func_global_asm_806175C4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s32 func_global_asm_806175C4(void *arg0) {
-    s16 sp46;
-    u8 sp45;
-    u8 sp44;
-    u8 sp43;
-    u8 sp42;
-    f32 var_f2_82;
-    f64 temp_f0_76;
-    f64 var_f10_64;
-
-    D_global_asm_807F5AF0 += 1;
-    getAnimationArg16(&sp46);
-    getAnimationArg8(&sp43);
-    getAnimationArg8(&sp42);
-    getAnimationArg8(&sp45);
-    getAnimationArg8(&sp44);
-    var_f10_64 = (f64) sp43;
-    if ((s32) sp43 < 0) {
-        var_f10_64 += 4294967296.0;
-    }
-    temp_f0_76 = (((((f64) M2C_FIELD(M2C_FIELD(arg0, void **, 4), f32 *, 0x34) / 0.4381361) * 200.0) + 55.0) * var_f10_64) / 255.0;
-    if (temp_f0_76 > 255.0) {
-        var_f2_82 = (f32) 255.0;
-    } else {
-        var_f2_82 = (f32) temp_f0_76;
-    }
-    playSoundAtPosition(M2C_FIELD(arg0, f32 *, 0x7C), M2C_FIELD(arg0, f32 *, 0x80), M2C_FIELD(arg0, f32 *, 0x84), sp46, (u8) (u32) var_f2_82, (s16) (s32) sp42, (u8) (s32) sp45, (u8) (s32) sp44, 0.3f, 0U);
-    return 1;
-}
+// C: imported/global_asm/func_global_asm_806175C4.c (tools/import_fn.py)
 #endif
 
 /*
