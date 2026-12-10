@@ -1,0 +1,7 @@
+# host src/global_asm/code_1295B0.c
+# their zoneFindBestReachablePoint src/global/1295B0_spawn_nodes.c
+gBehaviourTargetActor D_global_asm_807FDC94
+randomNonNegative rand
+segmentIntersectsCircle2D func_global_asm_80725DC0
+zoneCanReachPoint func_global_asm_80726164
+zoneFindBestReachablePoint func_global_asm_80725ED4
