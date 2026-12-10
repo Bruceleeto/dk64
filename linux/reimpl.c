@@ -1,0 +1,347 @@
+// libultra / N64 hardware layer for the Linux port (DKR's linux/reimpl.c, plus
+// real threads). libultra's own thread/message C runs unchanged; underneath
+// it, each OSThread gets a host ucontext. The host main() is the idle thread
+// (priority 0): it runs only when every game thread is blocked, and then plays
+// the part of the interrupts (linux/main.c).
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <ucontext.h>
+#include "pc.h"
+
+// ---------------------------------------------------------------- threads
+
+#define HOST_STACK_SIZE (1024 * 1024)
+
+typedef struct {
+    OSThread *t;
+    ucontext_t ctx;
+} HostThread;
+
+static HostThread sHost[32];
+static s32 sHostCount;
+static ucontext_t sDeadCtx; // where a destroyed thread's context goes
+
+extern OSThread *__osRunQueue;
+extern OSThread *__osRunningThread;
+extern struct __osThreadTail { OSThread *next; OSPri priority; } __osThreadTail;
+void osDestroyThread(OSThread *t);
+
+static void thread_entry(void) {
+    OSThread *t = __osRunningThread;
+
+    ((void (*)(void *))(uintptr_t)t->context.pc)((void *)(uintptr_t)t->context.a0);
+    osDestroyThread(NULL); // what __osCleanupThread does on the N64
+}
+
+static HostThread *host_of(OSThread *t) {
+    s32 i;
+
+    for (i = 0; i < sHostCount; i++) {
+        if (sHost[i].t == t) {
+            return &sHost[i];
+        }
+    }
+    if (sHostCount == 32) {
+        pc_fatal("too many threads");
+    }
+    sHost[sHostCount].t = t;
+    getcontext(&sHost[sHostCount].ctx);
+    sHost[sHostCount].ctx.uc_stack.ss_sp = malloc(HOST_STACK_SIZE);
+    sHost[sHostCount].ctx.uc_stack.ss_size = HOST_STACK_SIZE;
+    sHost[sHostCount].ctx.uc_link = NULL;
+    makecontext(&sHost[sHostCount].ctx, thread_entry, 0);
+    return &sHost[sHostCount++];
+}
+
+// The host main() becomes the idle thread, running on its own stack.
+void pc_thread_adopt(OSThread *t) {
+    HostThread *h = &sHost[sHostCount++];
+
+    h->t = t;
+    getcontext(&h->ctx);
+    t->state = OS_STATE_RUNNING;
+    __osRunningThread = t;
+}
+
+void __osEnqueueThread(OSThread **queue, OSThread *t) {
+    OSThread *pred = (OSThread *)queue;
+    OSThread *succ = pred->next;
+
+    while (succ->priority >= t->priority) {
+        pred = succ;
+        succ = succ->next;
+    }
+    t->next = succ;
+    pred->next = t;
+    t->queue = queue;
+}
+
+OSThread *__osPopThread(OSThread **queue) {
+    OSThread *t = *queue;
+
+    *queue = t->next;
+    return t;
+}
+
+static void switch_to(ucontext_t *from) {
+    OSThread *next = __osPopThread(&__osRunQueue);
+    HostThread *h = host_of(next);
+
+    __osRunningThread = next;
+    next->state = OS_STATE_RUNNING;
+    if (from == NULL) {
+        setcontext(&h->ctx);
+    } else if (from != &h->ctx) {
+        swapcontext(from, &h->ctx);
+    }
+}
+
+void __osDispatchThread(void) {
+    switch_to(&sDeadCtx);
+}
+
+void __osEnqueueAndYield(OSThread **queue) {
+    OSThread *cur = __osRunningThread;
+
+    if (queue != NULL) {
+        __osEnqueueThread(queue, cur);
+    }
+    switch_to(&host_of(cur)->ctx);
+}
+
+void __osCleanupThread(void) {
+    osDestroyThread(NULL);
+}
+
+s32 __osDisableInt(void) {
+    return 0;
+}
+void __osRestoreInt(s32 mask) {
+}
+u32 __OSGlobalIntMask = 0x003FFF01;
+u32 osSetIntMask(u32 mask) {
+    return 0;
+}
+
+// ---------------------------------------------------------------- CPU
+
+static u32 sCompare;
+static s32 sCompareSet;
+
+u32 osGetCount(void) { // 46.875 MHz
+    struct timespec ts;
+
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (u32)((u64)ts.tv_sec * 46875000ull + (u64)ts.tv_nsec * 46875ull / 1000000ull);
+}
+void __osSetCompare(u32 v) {
+    sCompare = v;
+    sCompareSet = v != 0;
+}
+s32 pc_compare_due(void) {
+    if (sCompareSet && (s32)(osGetCount() - sCompare) >= 0) {
+        sCompareSet = 0;
+        return 1;
+    }
+    return 0;
+}
+static u32 sFpcCsr = 0x01000800;
+u32 __osGetFpcCsr(void) {
+    return sFpcCsr;
+}
+u32 __osSetFpcCsr(u32 v) {
+    u32 old = sFpcCsr;
+
+    sFpcCsr = v;
+    return old;
+}
+u32 __osProbeTLB(void *vaddr) {
+    return (u32)(uintptr_t)vaddr;
+}
+void osInvalDCache(void *vaddr, s32 size) {
+}
+void osInvalICache(void *vaddr, s32 size) {
+}
+void osWritebackDCache(void *vaddr, s32 size) {
+}
+void osWritebackDCacheAll(void) {
+}
+
+// ---------------------------------------------------------------- PI (ROM)
+
+u8 *gPcRom;
+u32 gPcRomSize;
+OSPiHandle *__osCurrentHandle[2];
+
+void pc_rom_read(void *dst, u32 devAddr, u32 size) {
+    u32 off = devAddr & 0x0FFFFFFF;
+
+    if (off + size > gPcRomSize) {
+        pc_fatal("ROM read 0x%X+0x%X past the end", off, size);
+    }
+    __builtin_memcpy(dst, gPcRom + off, size);
+}
+s32 osPiRawStartDma(s32 direction, u32 devAddr, void *dramAddr, u32 size) {
+    pc_rom_read(dramAddr, devAddr, size);
+    return 0;
+}
+s32 osPiStartDma(OSIoMesg *mb, s32 priority, s32 direction, u32 devAddr, void *vAddr, u32 nbytes,
+                 OSMesgQueue *mq) {
+    pc_rom_read(vAddr, devAddr, nbytes);
+    osSendMesg(mq, mb, OS_MESG_NOBLOCK);
+    return 0;
+}
+s32 osPiReadIo(u32 devAddr, u32 *data) {
+    u8 b[4];
+
+    pc_rom_read(b, devAddr, 4);
+    *data = (b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3];
+    return 0;
+}
+u32 osPiGetStatus(void) {
+    return 0;
+}
+void osCreatePiManager(OSPri pri, OSMesgQueue *cmdQ, OSMesg *cmdBuf, s32 cmdMsgCnt) {
+    osCreateMesgQueue(cmdQ, cmdBuf, cmdMsgCnt);
+}
+
+// ---------------------------------------------------------------- VI
+
+PcVi gPcVi;
+
+void osCreateViManager(OSPri pri) {
+}
+void osViSetMode(OSViMode *mode) {
+    gPcVi.mode = mode;
+}
+u32 osViGetCurrentMode(void) {
+    return gPcVi.mode != NULL ? gPcVi.mode->type : 2;
+}
+void osViBlack(u8 black) {
+    gPcVi.black = black;
+}
+void osViSetSpecialFeatures(u32 f) {
+}
+void osViSetEvent(OSMesgQueue *mq, OSMesg msg, u32 retraceCount) {
+    gPcVi.mq = mq;
+    gPcVi.msg = msg;
+    gPcVi.retraceCount = retraceCount;
+}
+void osViSwapBuffer(void *fb) {
+    gPcVi.next = fb;
+}
+void *osViGetCurrentFramebuffer(void) {
+    return gPcVi.cur;
+}
+void *osViGetNextFramebuffer(void) {
+    return gPcVi.next;
+}
+
+// ---------------------------------------------------------------- RSP/RDP
+
+PcSp gPcSp;
+
+void osSpTaskLoad(OSTask *task) {
+}
+void osSpTaskStartGo(OSTask *task) {
+    gPcSp.pending = task;
+}
+void osSpTaskYield(void) {
+}
+u32 osSpTaskYielded(OSTask *task) {
+    return 0;
+}
+void __osSpSetStatus(u32 v) {
+}
+u32 osDpGetStatus(void) {
+    return 0;
+}
+void osDpSetStatus(u32 v) {
+}
+
+// ---------------------------------------------------------------- AI
+
+s32 osAiSetFrequency(u32 freq) {
+    return freq;
+}
+s32 osAiSetNextBuffer(void *buf, u32 size) {
+    return 0;
+}
+u32 osAiGetLength(void) {
+    return 0;
+}
+
+// ---------------------------------------------------------------- SI
+
+s32 osContInit(OSMesgQueue *mq, u8 *bitpattern, OSContStatus *status) {
+    *bitpattern = 1;
+    __builtin_memset(status, 0, sizeof(OSContStatus) * 4);
+    status[0].type = CONT_TYPE_NORMAL;
+    status[1].errno = status[2].errno = status[3].errno = CONT_NO_RESPONSE_ERROR;
+    return 0;
+}
+s32 osContSetCh(u8 ch) {
+    return 0;
+}
+s32 osContStartReadData(OSMesgQueue *mq) {
+    osSendMesg(mq, NULL, OS_MESG_NOBLOCK);
+    return 0;
+}
+void osContGetReadData(OSContPad *pads) {
+    s32 i;
+
+    __builtin_memset(pads, 0, sizeof(OSContPad) * 4);
+    pc_input_read(&pads[0]);
+    for (i = 1; i < 4; i++) {
+        pads[i].errno = CONT_NO_RESPONSE_ERROR;
+    }
+}
+
+static u8 sEeprom[2048];
+s32 osEepromProbe(OSMesgQueue *mq) {
+    return EEPROM_TYPE_16K;
+}
+s32 osEepromRead(OSMesgQueue *mq, u8 address, u8 *buffer) {
+    __builtin_memcpy(buffer, sEeprom + address * 8, 8);
+    return 0;
+}
+s32 osEepromWrite(OSMesgQueue *mq, u8 address, u8 *buffer) {
+    __builtin_memcpy(sEeprom + address * 8, buffer, 8);
+    return 0;
+}
+s32 osMotorInit(OSMesgQueue *mq, OSPfs *pfs, int channel) {
+    return PFS_ERR_NOPACK;
+}
+s32 __osMotorAccess(OSPfs *pfs, s32 flag) {
+    return PFS_ERR_NOPACK;
+}
+
+void osInitialize(void) {
+}
+
+// ---------------------------------------------------------------- linker symbols
+
+// Overlay bounds: everything is linked at once and overlay loading is a no-op,
+// so each range is empty.
+#define SEGMENT(name)                                                     \
+    __asm__(".globl " #name "_VRAM, " #name "_VRAM_END, " #name "_BSS_START, " #name "_BSS_END\n" \
+            ".data\n" #name "_VRAM:\n" #name "_VRAM_END:\n" #name "_BSS_START:\n" #name "_BSS_END:\n" \
+            ".long 0\n.text");
+SEGMENT(dk64_boot)
+SEGMENT(global_asm)
+SEGMENT(multiplayer)
+SEGMENT(minecart)
+SEGMENT(bonus)
+SEGMENT(race)
+SEGMENT(critter)
+SEGMENT(boss)
+SEGMENT(jetpac)
+SEGMENT(menu)
+SEGMENT(arcade)
+__asm__(".globl rspText_VRAM, rspText_VRAM_END\n.data\nrspText_VRAM:\nrspText_VRAM_END:\n.long 0\n.text");
+
+// RSP microcode: never run (rendering and audio are HLE).
+u8 _binary_bin_global_asm_n_aspMainText_bin_start[8], _binary_bin_global_asm_n_aspMainText_bin_end[1];
+u8 _binary_bin_global_asm_f3dex2_bin_start[8], _binary_bin_global_asm_f3dex2_bin_end[1];

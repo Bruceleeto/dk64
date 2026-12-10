@@ -78,3 +78,4 @@ dk64_matches.csv
 matches.txt
 unmatched.txt
 *.m2c
+/dk64

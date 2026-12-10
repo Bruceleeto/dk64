@@ -1,0 +1,116 @@
+// Linux port entry. Headless for now: runs the game threads and prints a status
+// line per second (as tools/boottest.py does in ares).
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include "pc.h"
+
+typedef struct {
+    OSMesgQueue *messageQueue;
+    OSMesg message;
+} PcEventState;
+extern PcEventState __osEventStateTab[];
+extern OSThread *__osRunQueue;
+void __osTimerInterrupt(void);
+void pc_boot(void); // src/dk64_boot/dk64_boot_1050.c
+
+extern u8 current_map[4];
+extern u8 object_timer[4];
+
+// N64 low memory (boot parameters), pinned to 0x800003xx there.
+s32 osTvType = OS_TV_NTSC;
+void *osRomBase = (void *)0xB0000000;
+s32 osResetType = 0;
+u32 osMemSize = 0x800000;
+s32 osAppNMIBuffer[16];
+
+void pc_fatal(const char *fmt, ...) {
+    va_list ap;
+
+    va_start(ap, fmt);
+    fputs("dk64: ", stderr);
+    vfprintf(stderr, fmt, ap);
+    fputc('\n', stderr);
+    va_end(ap);
+    exit(1);
+}
+
+static void load_rom(const char *path) {
+    FILE *f = fopen(path, "rb");
+
+    if (f == NULL) {
+        pc_fatal("can't open %s", path);
+    }
+    fseek(f, 0, SEEK_END);
+    gPcRomSize = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    gPcRom = malloc(gPcRomSize);
+    if (fread(gPcRom, 1, gPcRomSize, f) != gPcRomSize) {
+        pc_fatal("can't read %s", path);
+    }
+    fclose(f);
+}
+
+static void post(s32 event) {
+    if (__osEventStateTab[event].messageQueue != NULL) {
+        osSendMesg(__osEventStateTab[event].messageQueue, __osEventStateTab[event].message, OS_MESG_NOBLOCK);
+    }
+}
+
+static u32 be32(const u8 *p) { // game RAM is native-endian; this reads our ints
+    return *(const u32 *)p;
+}
+
+// One VI period: what the N64's interrupts would deliver.
+static void frame(void) {
+    OSTask *task = gPcSp.pending;
+
+    if (task != NULL) {
+        gPcSp.pending = NULL;
+        post(OS_EVENT_SP);
+        if (task->t.type == M_GFXTASK) {
+            post(OS_EVENT_DP);
+        }
+    }
+    gPcVi.count++;
+    gPcVi.cur = gPcVi.next;
+    if (gPcVi.mq != NULL && gPcVi.retraceCount != 0 && gPcVi.count % gPcVi.retraceCount == 0) {
+        osSendMesg(gPcVi.mq, gPcVi.msg, OS_MESG_NOBLOCK);
+    }
+    if (pc_compare_due()) {
+        __osTimerInterrupt();
+    }
+}
+
+int main(int argc, char **argv) {
+    static OSThread idle;
+    const char *rom = "baserom.us.z64";
+    s32 seconds = 0;
+    s32 i;
+
+    for (i = 1; i < argc; i++) {
+        if (!__builtin_strcmp(argv[i], "--seconds") && i + 1 < argc) {
+            seconds = atoi(argv[++i]);
+        } else {
+            rom = argv[i];
+        }
+    }
+    load_rom(rom);
+    __builtin_memset(&idle, 0, sizeof(idle));
+    idle.priority = OS_PRIORITY_IDLE;
+    pc_thread_adopt(&idle);
+    pc_boot();
+    for (i = 0; seconds == 0 || i < seconds * 60; i++) {
+        struct timespec ts = { 0, 1000000000 / 60 };
+
+        nanosleep(&ts, NULL);
+        frame();
+        if (i % 60 == 59) {
+            printf("t=%d vi=%u map=%X object_timer=%u\n", (i + 1) / 60, gPcVi.count, be32(current_map),
+                   be32(object_timer));
+            fflush(stdout);
+        }
+    }
+    return 0;
+}
