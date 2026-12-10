@@ -10,8 +10,8 @@
 
 #define TEX_CACHE_SIZE 4096
 #define TEX_INDEX_SIZE (2 * TEX_CACHE_SIZE)
-#define WIN_W 960
-#define WIN_H 720
+#define WIN_W 640
+#define WIN_H 480
 
 typedef struct {
     u64 key;

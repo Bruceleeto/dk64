@@ -115,6 +115,7 @@ static void frame(void) {
 
 int main(int argc, char **argv) {
     static OSThread idle;
+    struct timespec next;
     const char *rom = "baserom.us.z64";
     s32 seconds = 0;
     s32 i;
@@ -138,10 +139,23 @@ int main(int argc, char **argv) {
     pc_thread_adopt(&idle);
     osInitialize();
     pc_boot();
+    clock_gettime(CLOCK_MONOTONIC, &next);
     for (i = 0; seconds == 0 || i < seconds * 60; i++) {
-        struct timespec ts = { 0, 1000000000 / 60 };
+        struct timespec now;
 
-        nanosleep(&ts, NULL);
+        // A VI every 1/60 s against an absolute deadline, so frame time doesn't slow the game (and
+        // starve the audio it generates for real time). More than 100 ms behind: catch up, don't race.
+        next.tv_nsec += 1000000000 / 60;
+        if (next.tv_nsec >= 1000000000) {
+            next.tv_nsec -= 1000000000;
+            next.tv_sec++;
+        }
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        if ((now.tv_sec - next.tv_sec) * 1000000000LL + (now.tv_nsec - next.tv_nsec) > 100000000LL) {
+            next = now;
+        }
+        clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+        pc_vi_tick();
         pc_interrupt_begin();
         frame();
         pc_interrupt_end();

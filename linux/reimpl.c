@@ -156,11 +156,27 @@ u32 osSetIntMask(u32 mask) {
 static u32 sCompare;
 static s32 sCompareSet;
 
-u32 osGetCount(void) { // 46.875 MHz
+// The CPU counter (46.875 MHz) runs on VI time: one VI's worth per VI (pc_vi_tick), plus wall-clock
+// progress within the current VI, capped at half a VI. Timers only fire at a VI, so a slow VI (or
+// main.c catching up) must not push the scheduler's ~6 ms audio timer past the next one: re-arming
+// it pending corrupts the timer list, and firing it a VI late desyncs the audio thread's handshake
+// with the scheduler (no audio task is queued when its tick arrives, and it waits forever).
+#define COUNT_PER_VI (46875000u / 60)
+static u32 sViCount;
+static struct timespec sViWall;
+
+void pc_vi_tick(void) {
+    sViCount += COUNT_PER_VI;
+    clock_gettime(CLOCK_MONOTONIC, &sViWall);
+}
+u32 osGetCount(void) {
     struct timespec ts;
+    u64 ns;
 
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (u32)((u64)ts.tv_sec * 46875000ull + (u64)ts.tv_nsec * 46875ull / 1000000ull);
+    ns = (u64)(ts.tv_sec - sViWall.tv_sec) * 1000000000ull + (u64)(ts.tv_nsec - sViWall.tv_nsec);
+    ns = ns * 46875ull / 1000000ull;
+    return sViCount + (ns < COUNT_PER_VI / 2 ? (u32)ns : COUNT_PER_VI / 2);
 }
 void __osSetCompare(u32 v) {
     sCompare = v;

@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef TARGET_PC
+#include "port/port.h"
+#endif
 
 #ifdef TARGET_PC
 u8 gPcRam[0x805FAE00 - 0x80024000] __attribute__((aligned(64)));
@@ -310,8 +313,15 @@ void func_global_asm_80610350(u8 arg0, u8 arg1, s32 arg2) {
         var_v0 = (u32*)D_global_asm_80744470[var_a1_2];
         temp_v1_6 = (((s32) (D_global_asm_8074450C * 0x12C00 * D_global_asm_8074450C) / 2) * 4) + (s32) var_v0;
         for (; (u32) var_v0 < temp_v1_6; var_v0++) {
+#ifdef TARGET_PC
+            *var_v0 = BE32(0x00010001); // framebuffers are big-endian for the renderer
+#else
             *var_v0 = 0x00010001;
+#endif
         }
+#ifdef TARGET_PC
+        portGfxCpuWrote(D_global_asm_80744470[var_a1_2], temp_v1_6 - (s32) D_global_asm_80744470[var_a1_2]);
+#endif
     }
 }
 #endif

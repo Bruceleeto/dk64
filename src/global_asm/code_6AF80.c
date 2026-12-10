@@ -544,6 +544,9 @@ void func_global_asm_806686F4(s32 arg0) {
             D_global_asm_807F9514[arg0].unk0 = malloc(sp34);
             D_global_asm_807F9514[arg0].unk4 = &D_global_asm_807F9514[arg0].unk0[sp34 / 24U];
             func_global_asm_8060B140(D_global_asm_807F9514[arg0].unkC, D_global_asm_807F9514[arg0].unk0, &sp34, 0, 0, 0, 0);
+#ifdef TARGET_PC
+            portSwapCollisionTris(D_global_asm_807F9514[arg0].unk0, D_global_asm_807F9514[arg0].unk10); // streamed straight from ROM
+#endif
         }
     }
     D_global_asm_807F9514[arg0].unk8 = object_timer;
