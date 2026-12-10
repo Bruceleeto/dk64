@@ -1541,48 +1541,7 @@ void func_global_asm_8062E67C(Struct8062E67C *arg0, Struct8062E67C *arg1, u8 arg
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062EBB8)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062EBB8.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s32 func_global_asm_8062EBB8(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
-    s32 sp4C;
-    f32 *var_v0_66;
-    f32 temp_f0_31;
-    f32 temp_f14_36;
-    f32 temp_f2_33;
-    f64 temp_f0_112;
-    f64 temp_f2_121;
-    f64 temp_f2_54;
-    f64 temp_f30_47;
-    f64 var_f12_69;
-
-    sp4C = 0;
-    temp_f0_31 = M2C_FIELD(arg0, f32 *, 0x4C);
-    temp_f2_33 = M2C_FIELD(arg0, f32 *, 0x50);
-    temp_f14_36 = M2C_FIELD(arg0, f32 *, 0x54);
-    temp_f30_47 = (f64) ((temp_f0_31 * arg1) + (temp_f2_33 * arg2) + (temp_f14_36 * arg3) + M2C_FIELD(arg0, f32 *, 0x58));
-    temp_f2_54 = temp_f30_47 / (f64) sqrtf((temp_f0_31 * temp_f0_31) + (temp_f2_33 * temp_f2_33) + (temp_f14_36 * temp_f14_36));
-    var_v0_66 = D_global_asm_807F5E20[sp4C];
-    var_f12_69 = temp_f2_54;
-    if (temp_f2_54 < 0.0) {
-        var_f12_69 = 0.0 - temp_f2_54;
-    }
-    if (var_f12_69 > 300.0) {
-        return 2;
-    }
-loop_5:
-    temp_f0_112 = ((f64) M2C_FIELD(arg0, f32 *, 0x4C) * (f64) (M2C_FIELD(var_v0_66, f32 *, 0) - arg1)) + ((f64) M2C_FIELD(arg0, f32 *, 0x50) * (f64) (var_v0_66[1] - arg2)) + ((f64) M2C_FIELD(arg0, f32 *, 0x54) * (f64) (var_v0_66[2] - arg3));
-    if ((temp_f0_112 > 0.01) || (temp_f0_112 < -0.01)) {
-        temp_f2_121 = temp_f30_47 / temp_f0_112;
-        if ((temp_f2_121 <= 0.0) && ((0.0 - temp_f2_121) <= 1.0)) {
-            return 0;
-        }
-    }
-    var_v0_66 += 0xC;
-    if ((u32) var_v0_66 >= (u32) D_global_asm_807F5E50) {
-        return 1;
-    }
-    goto loop_5;
-}
+// C: imported/global_asm/func_global_asm_8062EBB8.c (tools/import_fn.py)
 #endif
 
 typedef struct {
