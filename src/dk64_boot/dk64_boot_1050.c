@@ -1,5 +1,12 @@
 #include "common.h"
 
+// Entry point of global_asm. A NON_MATCHING build can move it, so jump to the symbol.
+#ifdef NONMATCHING
+#define GLOBAL_ASM_ENTRY ((void (*)(OSMesgQueue *, s32))func_global_asm_805FB300)
+#else
+#define GLOBAL_ASM_ENTRY ((void (*)(OSMesgQueue *, s32))0x805FB300)
+#endif
+
 extern u8 D_1050;
 extern u8 D_11320;
 extern u8 D_113F0;
@@ -51,7 +58,7 @@ void func_dk64_boot_800004F4(s32 arg0) {
     switch ((u32)sp24) {
         case 0x29d:
             if (D_dk64_boot_8000DCB0) {
-                gaFunc = (void*)0x805fb300; //TODO-shift: this number is hardcoded to the overlay starting address
+                gaFunc = GLOBAL_ASM_ENTRY;
                 gaFunc(&D_dk64_boot_80011548, 2);
                 break;
             }
@@ -59,7 +66,7 @@ void func_dk64_boot_800004F4(s32 arg0) {
             while(1);
         case 0x309:
             osSetThreadPri(NULL, 0x12);
-            gaFunc = (void*)0x805fb300; //TODO-shift: this number is hardcoded to the overlay starting address
+            gaFunc = GLOBAL_ASM_ENTRY;
             gaFunc(&D_dk64_boot_80011548, 1);
             while(1);
     }
@@ -126,7 +133,7 @@ void func_dk64_boot_800005A8(void *arg0) {
         gOverlayTable[17].rom_code_start = &D_1ABCBF0;
         osSetThreadPri(NULL, OS_PRIORITY_IDLE);
         D_dk64_boot_8000DCB0 = 1;
-        ((void (*)(OSMesgQueue *, s32))0x805FB300)(&D_dk64_boot_80011548, 0);
+        GLOBAL_ASM_ENTRY(&D_dk64_boot_80011548, 0);
     }
     while(1);
 }

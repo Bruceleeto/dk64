@@ -145,7 +145,7 @@ f32 __ull_to_f(u64 l);
 // TODO: bcmp has no documented signature
 
 // global_asm/code_0.c
-// TODO: func_global_asm_805FB300 has no documented signature
+void func_global_asm_805FB300(OSMesgQueue *queue, s32 haltReason);
 // TODO: func_global_asm_805FB5C4 has no documented signature
 
 // global_asm/code_450.c
