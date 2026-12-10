@@ -1594,51 +1594,10 @@ void func_menu_8002C584(Actor *arg0, s32 arg1) {
 }
 
 // Displaylist stuff
-#if 1 // NMDRAFT func_menu_8002C634
+#if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002C634)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002C634.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_menu_8002C634(void *arg0, void *arg1) {
-    f32 sp13C;
-    f32 sp138;
-    f32 sp134;
-    s16 sp12C;
-    s8 sp64;
-    Gfx *temp_s4_176;
-    Gfx *var_s4_57;
-    MenuAdditionalActorData *temp_s0_48;
-    s16 var_s0_105;
-    s32 temp_f18_106;
-    s32 temp_lo_89;
-    s32 var_s1_111;
-    u8 *var_s2_108;
-
-    temp_s0_48 = M2C_FIELD(arg0, MenuAdditionalActorData **, 0x174);
-    M2C_FIELD(arg1, s32 *, 4) = -1;
-    M2C_FIELD(arg1, s32 *, 0) = 0xFA000000;
-    var_s4_57 = arg1 + 8;
-    func_menu_800317E8(temp_s0_48, 160.0f, 45.0f, &sp13C, &sp138, 2, 0, 1.8f);
-    func_menu_800317E8(temp_s0_48, 160.0f, 185.0f, &sp13C, &sp134, 2, 0, 1.8f);
-    temp_lo_89 = 0x11D / (s32) D_menu_80033878;
-    var_s0_105 = (temp_lo_89 * 2) + 0x46;
-    temp_f18_106 = (s32) ((f64) sp138 * 4.0);
-    var_s2_108 = D_menu_80033F20;
-    var_s1_111 = 0;
-    sp12C = (s16) (s32) ((f64) sp134 * 4.0);
-    if ((s32) D_menu_80033878 > 0) {
-        do {
-            _sprintf(&sp64, "P %d", *var_s2_108 + 1);
-            temp_s4_176 = printText(printText(var_s4_57, var_s0_105, (s16) temp_f18_106, 0.6f, &sp64), var_s0_105, (s16) ((s16) temp_f18_106 + 0x30), 0.6f, M2C_FIELD(&label_string_pointer_array[var_s1_111 == D_global_asm_8076A105], s8 **, 0x74));
-            _sprintf(&sp64, "%d", D_80744524[*var_s2_108]);
-            var_s1_111 += 1;
-            var_s2_108 += 1;
-            var_s4_57 = printText(temp_s4_176, var_s0_105, sp12C, 0.6f, &sp64);
-            var_s0_105 += temp_lo_89 * 4;
-        } while (var_s1_111 < (s32) D_menu_80033878);
-    }
-    printText(var_s4_57, 0x280, (s16) (sp12C - 0x50), 0.6f, M2C_FIELD(label_string_pointer_array, s8 **, 0x7C));
-}
+// C: imported/menu/func_menu_8002C634.c (tools/import_fn.py)
 #endif
 
 extern u8 D_menu_80033F20[];

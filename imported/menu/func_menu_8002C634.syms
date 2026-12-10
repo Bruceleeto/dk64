@@ -1,0 +1,11 @@
+# host src/menu/code_3E10.c
+# their menuDrawMultiplayerResults src/menu/3E10_screens.c
+_sprintf _sprintf
+gMpWinCounts D_80744524
+gMpWinnerIndex D_global_asm_8076A105
+hudDrawScaledText printText
+menuComputeElementPosition func_menu_800317E8
+sMenuResultsPlayerCount D_menu_80033878 weak
+sMenuResultsPlayers D_menu_80033F20
+sMenuTextTable label_string_pointer_array
+menuDrawMultiplayerResults func_menu_8002C634
