@@ -104,88 +104,10 @@ s8 func_global_asm_806FB914(s16, u8 *);
 
 // Jumptable, doable, string processing
 // Matches outside of rodata
-#if 1 // NMDRAFT func_global_asm_806FB914
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806FB914)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/func_global_asm_806FB914.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s8 func_global_asm_806FB914(s16 arg0, u8 *arg1) {
-    s8 spDF;
-    u8 spA4;
-    u8 sp74;
-    u8 sp38;
-    u8 sp28;
-    M2C_UNK *temp_t9_183;
-    s8 *temp_t3_161;
-    u8 *temp_t6_111;
-    u8 *temp_t8_161;
-    u8 temp_v1_201;
-    u8 temp_v1_77;
-
-    spDF = 0;
-    switch (arg0) {                                 /* switch 1 */
-    case 0:                                         /* switch 1 */
-        temp_v1_77 = *arg1;
-        if ((s32) temp_v1_77 >= 0x2F) {
-            switch (temp_v1_77) {                   /* switch 2 */
-            case 0x61:                              /* switch 2 */
-            case 0x79:                              /* switch 2 */
-                spDF = 1;
-                break;
-            }
-        } else if (temp_v1_77 == 0x2E) {
-        case 0x67:                                  /* switch 2 */
-        case 0x70:                                  /* switch 2 */
-        case 0x71:                                  /* switch 2 */
-        case 0x80:                                  /* switch 2 */
-            spDF = 2;
-        }
-        *arg1 = temp_v1_77 - 0x21;
-        break;
-    case 1:                                         /* switch 1 */
-        M2C_MEMCPY_ALIGNED(&spA4, &D_global_asm_80754A64, 0x30);
-        temp_t6_111 = &spA4 + 0x30;
-        M2C_FIELD(&spA4, s32 *, 0x30) = (s32) M2C_FIELD(&D_global_asm_80754A64.unk0[0x30], s32 *, 0);
-        M2C_FIELD(temp_t6_111, s32 *, 4) = (s32) M2C_FIELD(&D_global_asm_80754A64.unk0[0x30], s32 *, 4);
-        M2C_FIELD(temp_t6_111, u8 *, 8) = (u8) M2C_FIELD(&D_global_asm_80754A64.unk0[0x30], u8 *, 8);
-        *arg1 = _strchr(&spA4, (s32) *arg1) - &spA4;
-        break;
-    case 6:                                         /* switch 1 */
-        M2C_MEMCPY_ALIGNED(&sp74, &D_global_asm_80754AA0, 0x30);
-        *arg1 = _strchr(&sp74, (s32) *arg1) - &sp74;
-        break;
-    case 2:                                         /* switch 1 */
-        M2C_MEMCPY_ALIGNED(&sp38, D_global_asm_8075DC20, 0x30);
-        temp_t8_161 = &sp38 + 0x30;
-        temp_t3_161 = D_global_asm_8075DC20 + 0x30;
-        M2C_FIELD(&sp38, s32 *, 0x30) = (s32) M2C_FIELD(D_global_asm_8075DC20, s32 *, 0x30);
-        M2C_FIELD(temp_t8_161, s32 *, 4) = (s32) M2C_FIELD(temp_t3_161, s32 *, 4);
-        M2C_FIELD(temp_t8_161, u16 *, 8) = (u16) M2C_FIELD(temp_t3_161, u16 *, 8);
-        *arg1 = _strchr(&sp38, (s32) *arg1) - &sp38;
-        break;
-    case 3:                                         /* switch 1 */
-    case 7:                                         /* switch 1 */
-        temp_t9_183 = "0123456789%/";
-        M2C_FIELD(&sp28, s32 *, 0) = (s32) M2C_FIELD(temp_t9_183, s32 *, 0);
-        M2C_FIELD(&sp28, s32 *, 4) = (s32) M2C_FIELD(temp_t9_183, s32 *, 4);
-        M2C_FIELD(&sp28, s32 *, 8) = (s32) M2C_FIELD(temp_t9_183, s32 *, 8);
-        M2C_FIELD(&sp28, u8 *, 0xC) = (u8) M2C_FIELD(temp_t9_183, u8 *, 0xC);
-        *arg1 = _strchr(&sp28, (s32) *arg1) - &sp28;
-        break;
-    case 4:                                         /* switch 1 */
-        temp_v1_201 = *arg1;
-        if (temp_v1_201 == 0x40) {
-            *arg1 = 0x60;
-        } else {
-            *arg1 = temp_v1_201 - 0x21;
-        }
-        break;
-    case 5:                                         /* switch 1 */
-        *arg1 -= 0x21;
-        break;
-    }
-    return spDF;
-}
+// C: imported/global_asm/func_global_asm_806FB914.c (tools/import_fn.py)
 #endif
 
 typedef struct {
