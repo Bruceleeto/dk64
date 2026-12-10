@@ -632,71 +632,10 @@ void func_global_asm_8061138C(void *arg0) {
     D_global_asm_807F5A58++;
 }
 
-#if 1 // NMDRAFT func_global_asm_80611408
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80611408)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80611408.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80611408(u32 arg0) {
-    HeapArenaMeta *temp_a1_32;
-    HeapArenaMeta *var_a1_10;
-    s32 temp_v0_13;
-    s32 var_v1_8;
-    u32 var_v0_36;
-    void *var_a0_33;
-
-    var_v1_8 = 0;
-    if (D_global_asm_807F0A28 > 0) {
-        var_a1_10 = D_global_asm_807F0988;
-loop_2:
-        temp_v0_13 = arg0 - var_a1_10->start;
-        if ((temp_v0_13 < 0) || ((u32) temp_v0_13 >= (u32) var_a1_10->bin_size)) {
-            var_v1_8 += 1;
-            var_a1_10 += 0x14;
-            if (var_v1_8 < D_global_asm_807F0A28) {
-                goto loop_2;
-            }
-        }
-    }
-    temp_a1_32 = &D_global_asm_807F0988[var_v1_8];
-    var_a0_33 = temp_a1_32->tail;
-    if (var_a0_33 != NULL) {
-        var_v0_36 = M2C_FIELD(var_a0_33, u32 *, 8);
-        if ((var_v0_36 != 0) && (var_v0_36 < arg0)) {
-loop_8:
-            var_a0_33 = (void *) var_v0_36;
-            var_v0_36 = M2C_FIELD(var_v0_36, u32 *, 8);
-            if (var_v0_36 != 0) {
-                if (var_v0_36 < arg0) {
-                    goto loop_8;
-                }
-            }
-        }
-    }
-    if ((var_a0_33 != NULL) && ((u32) var_a0_33 < arg0)) {
-        M2C_FIELD(arg0, void **, 0xC) = var_a0_33;
-        M2C_FIELD(arg0, u32 *, 8) = (u32) M2C_FIELD(var_a0_33, u32 *, 8);
-        M2C_FIELD(var_a0_33, u32 *, 8) = arg0;
-        if (M2C_FIELD(arg0, u32 *, 8) != 0) {
-            goto block_17;
-        }
-    } else {
-        M2C_FIELD(arg0, void **, 0xC) = NULL;
-        M2C_FIELD(arg0, u32 *, 8) = (u32) var_a0_33;
-        if (var_a0_33 != NULL) {
-            M2C_FIELD(var_a0_33, u32 *, 0xC) = arg0;
-        }
-        temp_a1_32->tail = (void *) arg0;
-        if (M2C_FIELD(arg0, u32 *, 8) != 0) {
-block_17:
-            M2C_FIELD((void *) M2C_FIELD(arg0, u32 *, 8), u32 *, 0xC) = arg0;
-        }
-    }
-    if (temp_a1_32->chunk_size == 0) {
-        func_global_asm_80611534((Struct807F0988_unk8 *) M2C_FIELD(arg0, u32 *, 8));
-        func_global_asm_80611534((Struct807F0988_unk8 *) arg0);
-    }
-}
+// C: imported/global_asm/func_global_asm_80611408.c (tools/import_fn.py)
 #endif
 
 void func_global_asm_80611534(Struct807F0988_unk8 *arg0)
