@@ -1,0 +1,5 @@
+# host src/global_asm/code_63EC0.c
+# their effectWaterSetMeshHeightsAlpha src/global/63EC0_effect_water.c
+effectWaterGetHeightAt func_global_asm_806608FC
+gWaterTypeTable D_global_asm_80748A90 weak
+effectWaterSetMeshHeightsAlpha func_global_asm_80660520
