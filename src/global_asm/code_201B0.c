@@ -5069,104 +5069,10 @@ s16 func_global_asm_80626CAC(void *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg
 }
 #endif
 
-#if 1 // NMDRAFT func_global_asm_80626F8C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80626F8C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80626F8C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s32 func_global_asm_80626F8C(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, s32 arg5, f32 arg6, s32 arg7) {
-    f32 sp44;
-    CharacterChange *temp_v0_119;
-    f32 temp_f0_203;
-    f32 temp_f10_146;
-    f32 temp_f10_172;
-    f32 temp_f16_150;
-    f32 temp_f18_142;
-    f32 temp_f18_163;
-    f32 temp_f18_197;
-    f32 temp_f2_141;
-    f32 temp_f4_144;
-    f32 temp_f6_152;
-    f32 temp_f6_266;
-    f32 temp_f8_184;
-    f32 temp_f8_264;
-    f32 var_f0_213;
-    f32 var_f0_240;
-    f64 var_f4_126;
-    s32 var_v0_222;
-    s32 var_v0_248;
-    u16 temp_t6_120;
-
-    sp44 = 1.0f;
-    if (arg5 != 0) {
-        func_global_asm_80627388((Mtx *) arg5, arg0, arg1, arg2, 0x3F800000, &arg0, &arg1, &arg2, &sp44);
-    }
-    func_global_asm_80627388(&character_change_array[(u8) arg7].unk8[D_global_asm_807444FC], arg0, arg1, arg2, M2C_BITWISE(s32, sp44), &arg0, &arg1, &arg2, &sp44);
-    if ((f64) arg2 >= 0.0) {
-        *arg3 = 16384.0f;
-        *arg4 = 16384.0f;
-        return 1;
-    }
-    func_global_asm_80627388(&character_change_array[(u8) arg7].unk88[D_global_asm_807444FC], arg0, arg1, arg2, M2C_BITWISE(s32, sp44), &arg0, &arg1, &arg2, &sp44);
-    temp_v0_119 = &character_change_array[(u8) arg7];
-    temp_t6_120 = temp_v0_119->unk188;
-    var_f4_126 = (f64) temp_t6_120;
-    if ((s32) temp_t6_120 < 0) {
-        var_f4_126 += 4294967296.0;
-    }
-    temp_f2_141 = (f32) (var_f4_126 / 65535.0);
-    temp_f18_142 = arg0 * temp_f2_141;
-    temp_f4_144 = arg1 * temp_f2_141;
-    temp_f10_146 = sp44 * temp_f2_141;
-    arg0 = temp_f18_142;
-    arg1 = temp_f4_144;
-    temp_f16_150 = temp_f18_142 / temp_f10_146;
-    sp44 = temp_f10_146;
-    temp_f6_152 = temp_f4_144 / temp_f10_146;
-    arg0 = temp_f16_150;
-    arg1 = temp_f6_152;
-    temp_f18_163 = (f32) ((f64) temp_v0_119->unk278_arr[0] * 0.5 * (f64) temp_f16_150);
-    arg0 = temp_f18_163;
-    temp_f10_172 = (f32) ((f64) temp_v0_119->unk278_arr[1] * 0.5 * (f64) temp_f6_152);
-    arg1 = temp_f10_172;
-    temp_f8_184 = (f32) (((f64) temp_v0_119->unk278_arr[0] * 0.5) + (f64) temp_v0_119->unk270[0] + (f64) temp_f18_163);
-    arg0 = temp_f8_184;
-    temp_f18_197 = (f32) (((f64) temp_v0_119->unk278_arr[1] * 0.5) + (f64) temp_v0_119->unk270[1] + (f64) temp_f10_172);
-    arg1 = temp_f18_197;
-    temp_f0_203 = (f32) temp_v0_119->unk270[1];
-    arg1 = temp_f0_203 + ((f32) temp_v0_119->unk278_arr[1] - (temp_f18_197 - temp_f0_203));
-    if (temp_f8_184 > 0.0f) {
-        var_f0_213 = temp_f8_184;
-    } else {
-        var_f0_213 = -arg0;
-    }
-    if (var_f0_213 >= 16384.0f) {
-        var_v0_222 = -1;
-        if (arg0 >= 0.0f) {
-            var_v0_222 = 1;
-        }
-        arg0 = (f32) (var_v0_222 << 0xE);
-    }
-    if (arg1 > 0.0f) {
-        var_f0_240 = arg1;
-    } else {
-        var_f0_240 = -arg1;
-    }
-    if (var_f0_240 >= 16384.0f) {
-        var_v0_248 = -1;
-        if (arg1 >= 0.0f) {
-            var_v0_248 = 1;
-        }
-        arg1 = (f32) (var_v0_248 << 0xE);
-    }
-    temp_f8_264 = arg0 * arg6;
-    temp_f6_266 = arg1 * arg6;
-    arg0 = temp_f8_264;
-    arg1 = temp_f6_266;
-    *arg3 = temp_f8_264;
-    *arg4 = temp_f6_266;
-    return 0;
-}
+// C: imported/global_asm/func_global_asm_80626F8C.c (tools/import_fn.py)
 #endif
 
 // TODO: Is the unused argument correct?
