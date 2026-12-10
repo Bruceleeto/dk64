@@ -1,0 +1,13 @@
+# host src/global_asm/code_11BE00.c
+# their effectInterpolationUpdate src/global/11BC10_effect_update.c
+gGfxBufferIndex D_global_asm_807444FC
+guMtxCatF guMtxCatF
+guMtxF2L guMtxF2L
+guRotateF guRotateF
+guScaleF guScaleF
+heapAlloc malloc
+randomLcgNext func_global_asm_806119A0
+sEffectInterpStartX D_global_asm_807FDB50
+sEffectInterpStartY D_global_asm_807FDB54
+sEffectInterpStartZ D_global_asm_807FDB58
+effectInterpolationUpdate func_global_asm_807186C8
