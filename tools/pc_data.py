@@ -273,10 +273,12 @@ def _items(d, arg):
     return out
 
 
-def emit_struct(data, fields, size, is_array):
+def emit_struct(data, fields, size, is_array, inner=None):
     """Bytes of a struct-typed label, each field at its width (native order).
     An array repeats the struct; a single struct's bytes past its last field
-    continue that field (a variable-length tail like `s16 images[1]`)."""
+    continue that field (a variable-length tail like `s16 images[1]`). inner
+    maps byte offsets to labels inside the data (see convert())."""
+    inner = dict(inner or {})
     widths = {}
     for o, w in fields:
         widths[o] = w
@@ -284,6 +286,9 @@ def emit_struct(data, fields, size, is_array):
     out = []
     i = 0
     while i < len(data):
+        if i in inner:
+            name = inner.pop(i)
+            out.append(".globl %s\n.type %s, @object\n%s:" % (name, name, name))
         if is_array:
             w = widths.get(i % size, 1)
         elif i >= last_o:
@@ -292,6 +297,8 @@ def emit_struct(data, fields, size, is_array):
             w = widths.get(i, 1)
         if i + w > len(data):
             w = 1
+        if any(i < o < i + w for o in inner):
+            return None  # a label inside a field
         chunk = data[i:i + w]
         if isinstance(chunk[0], tuple):
             if w != 4:
@@ -320,7 +327,7 @@ def split_word(arg, width):
     return "%s %s" % (".byte" if width == 1 else ".short", ", ".join("0x%X" % x for x in vals))
 
 
-def convert(src, dst, widths, addrs, structs):
+def convert(src, dst, widths, addrs, structs, c_names=frozenset()):
     """addrs collects each label's N64 address, from splat's comments; the
     returned value is where the file's last .space ends."""
     end = 0
@@ -328,17 +335,26 @@ def convert(src, dst, widths, addrs, structs):
     width = 4
     pending = None
     cur = None  # (label, fields, size, items, raw lines) while in a struct-typed label
+    # A struct array runs on through the labels after it that no C names: splat
+    # starts a label wherever the original asm addressed a field (MapSongData's
+    # song and sfx bytes), and those labels are only used by asm the PC build
+    # doesn't have. inner: their offsets; sizes: .size lines held until the end.
+    inner = {}
+    sizes = []
 
     def flush():
-        nonlocal cur
+        nonlocal cur, inner, sizes
         if cur:
             name, fields, size, is_array, data, raw = cur
-            lines = emit_struct(data, fields, size, is_array) if data is not None else None
+            lines = emit_struct(data, fields, size, is_array, inner) if data is not None else None
             if lines is None:
                 print("pc_data: %s: struct layout doesn't fit, kept as is" % name, file=sys.stderr)
                 lines = raw
             out.extend(lines)
+        out.extend(sizes)
         cur = None
+        inner = {}
+        sizes = []
 
     for line in open(src):
         c = re.search(r"/\*\s*(?:[0-9A-F]+\s+)?(80[0-9A-F]{6})\b", line)
@@ -353,6 +369,13 @@ def convert(src, dst, widths, addrs, structs):
             continue
         m = re.match(r"(dlabel|glabel|jlabel)\s+(\S+)", line)
         if m:
+            if (cur and cur[3] and cur[4] is not None and m.group(2) not in c_names
+                    and m.group(2) not in structs and m.group(2) not in widths
+                    and len(cur[4]) % cur[2] in [o for o, _ in cur[1]]):
+                inner[len(cur[4])] = m.group(2)
+                cur[5].append(".globl %s\n.type %s, @object\n%s:" % (m.group(2), m.group(2), m.group(2)))
+                pending = m.group(2)
+                continue
             flush()
             if m.group(2) in structs and m.group(2) not in widths:
                 fields, size, is_array = structs[m.group(2)]
@@ -360,6 +383,9 @@ def convert(src, dst, widths, addrs, structs):
             out.append(".globl %s\n.type %s, @object\n%s:" % (m.group(2), m.group(2), m.group(2)))
             width = widths.get(m.group(2), 4)
             pending = m.group(2)
+            continue
+        if cur and line.startswith(".size"):
+            sizes.append(line)
             continue
         if not re.match(r"\.(word|short|half|byte|float|double|space)\b", line):
             flush()
@@ -475,10 +501,14 @@ def main():
             if fn.endswith(".s"):
                 srcs.append(os.path.join(dirpath, fn))
     pointee_widths(srcs, widths, pointees, structs, tables)
+    c_names = set()
+    for _, text, rename in c_sources():
+        for w in re.findall(r"\b[A-Za-z_]\w*\b", text):
+            c_names.add(rename.get(w, w))
     for src in sorted(srcs):
         rel = os.path.relpath(src, os.path.join(ROOT, "asm", "data"))
         seg = rel.split(os.sep)[0]
-        end = convert(src, os.path.join(out_dir, rel), widths, seg_addrs.setdefault(seg, {}), structs)
+        end = convert(src, os.path.join(out_dir, rel), widths, seg_addrs.setdefault(seg, {}), structs, c_names)
         if seg == "global_asm":
             top_start = max(top_start, end)
         defined |= set(re.findall(r"^\s*[dgj]label\s+(\S+)", open(src).read(), re.M))

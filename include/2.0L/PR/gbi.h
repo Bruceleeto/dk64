@@ -1136,7 +1136,11 @@ typedef long	Mtx_t[4][4];
 
 typedef union {
     Mtx_t		m;
+#ifdef TARGET_PC
+    long long int	force_structure_alignment __attribute__((aligned(8))); // 8 as on the N64 (x86-32 gives 4), so structs holding an Mtx keep their N64 layout
+#else
     long long int	force_structure_alignment;
+#endif
 } Mtx;
 
 /*

@@ -140,43 +140,93 @@ new bindings are needed.
   before it. This found the anti-tamper hang.
 - Interactive: `ares build/us/donkeykong64.us.z64` (the user looks; no screenshots).
 
-## What's left (as of 2026-12-09, 73.83% with C)
+## Status (2026-12-10)
 
-- **Functions with no C:** 323 functions, ~450 KB (`tools/port_progress.py -v`).
-  - global_asm has most of them; boss 5 / 29 KB, race 17 / 18 KB, menu 15 / 17 KB,
-    bonus 6 / 10 KB, minecart 2 / 6 KB, the rest about 6 KB.
-- 21 of the 24 recomp-patch functions are imported and boot-verified. Left:
-  `80636FFC`, `80637B6C` (code_36880.c) and `806A370C` (code_A8400.c).
-- **Handwritten asm (hasm):** gcc builds use C for all game hasm (`X.hasm.c` next
-  to `X.s`, or C under `#ifndef __GNUC__` pragmas). libultra and boot asm
-  (`entry.s`, `interrupt`, `exceptasm`, `bcopy`, cache/TLB/COP0 helpers) stays asm,
-  as in DKR; the native ports replace that layer.
-- **Data:** 38 `data`/`rodata` segments still emitted as asm or bin.
+- **Phase 1 is done:** every function has C (`tools/port_progress.py`: 0 left).
+  The matching build still byte-matches baserom.
+- **Handwritten asm still to rewrite:** 38 files, ~34 KB (`port_progress.py -v`).
+  Most is libultra/boot asm (`entry.s`, `exceptasm`, `bcopy`, cache/TLB/COP0
+  helpers), which the native ports replace. The game files are
+  `code_124780.s`, `code_1E2D0.s`, `code_77B90.s`, `code_16B60.s`, `code_61690.s`,
+  `code_17490/17A10/15010.s` and the hasm `8060EE60`/`8065C990`. gcc builds use C
+  for game hasm (`X.hasm.c`, or C under `#ifndef __GNUC__`).
+- **Linux port (phase 3) boots and plays:** rendering, textures, audio and input
+  all work. It hasn't been tested much beyond the first few areas; see below.
+
+## Linux port (`Makefile.pc`, `linux/`, `port/`)
+
+```sh
+make -f Makefile.pc -j$(nproc)          # ./dk64: 32-bit, no-PIE, text at 0x40000000
+./dk64 [--headless] [--seconds N]        # reads baserom.us.z64
+SDL_VIDEODRIVER=offscreen ./dk64 ...     # GL without a window
+gdb -q -batch -ex run -ex bt --args ./dk64   # core dumps are off; catch crashes this way
+make -f Makefile.pc clean
+```
+
+Guard game-code changes with `#ifdef TARGET_PC`, and re-verify the matching ROM before
+committing. ROM-derived data goes in `build/` only. The user play-tests: launch it
+windowed under gdb and let them look rather than running long tests.
+
+- **Pieces:** `linux/reimpl.c` (OS: threads as ucontexts, timers, SP/AI, PI),
+  `linux/main.c` (VI loop), `linux/gfx/` (webby-kong's F3DEX2 HLE renderer,
+  `../webby-kong`, CC0), `linux/audio/` (webby's naudio HLE + SDL output),
+  `linux/input.c`, `port/endian/` (asset swappers from webby). SDL headers clash
+  with `os_libc.h`: keep SDL code in files that include no N64 headers.
+- **Memory:** host pointers (>= 0x10000000); segmented addresses are below that.
+  Game memory is one 16 MB block from 0x40000000 to `_end`. The game adds
+  0x80000000 (KSEG0) to some addresses, and the N64 masks RDRAM addresses to 24 bits
+  (audio commands): `gfxHost` and naudio's `ramAddr` undo both.
+- **Endianness found so far:** libultra's `du` hi/lo words (`sinf`/`cosf`
+  tables); struct-typed data with nested unions (`tools/pc_data.py`); big-endian
+  data read from ROM: segment 1 (`code_450.c`), sound banks and sequence headers,
+  the sequence offset table, collision cells streamed per area (`code_6AF80.c`).
+  The renderer keeps framebuffers big-endian like RDRAM, so CPU writes to a
+  framebuffer must store BE values and call `portGfxCpuWrote` (the clears in
+  `code_450.c` and `heap.c`; a wrong clear shows as a dark green border).
+  Probably still missing: the CPU framebuffer effects webby hooks in its patch
+  0008 (transitions, blur, sepia photo, depth read).
+- **Layout (x86-32 vs N64):** `long long`/`double` are 4-aligned in x86-32 structs, 8 on
+  the N64. `Mtx` is made 8-aligned under `TARGET_PC` (both `gbi.h` copies). Without that,
+  the text glyph struct lost 4 bytes, the imported code read its `next` as NULL, and
+  speech bubbles showed one letter per row. Other structs with 64-bit fields may
+  still differ. `pc_data.py` types a struct array across the labels splat put inside
+  it that no C names (`MapSongData`: the Aztec sound crash).
+- **Bad display-list addresses:** a texture address like `0xb44` (seen once while
+  warping Japes→Aztec) reads zeros from a stand-in for N64 low RDRAM (`gfx.c`).
+- **Timing (fragile):**
+  - `frame()` is the interrupt. Threads it wakes run only after it returns
+    (`pc_interrupt_begin/end`). Switching mid-handler let a woken thread reuse
+    the stack an `OSTimer` was on while `__osTimerInterrupt` still read it.
+  - VIs are paced against an absolute 60 Hz deadline (`main.c`).
+  - `osGetCount` runs on VI time: one VI per VI, plus wall time within one,
+    capped at half a VI. Timers fire only at VIs. The scheduler re-arms a
+    ~6 ms audio timer every other VI, and it must fire at the next VI. Re-armed
+    while pending, it corrupts the timer list. Fired a VI late, the audio thread
+    finds no task queued and waits forever (silence after the first sound).
+
+- **Known bugs:**
+  - Intro, turntable shot (map 0x4C): a watermelon shows between the decks that
+    ares doesn't draw. The loaded actor types match ares exactly (28, same
+    order), so a model piece of one of them should be hidden (scaled to zero,
+    or a display-list branch skipped) or something is read with the wrong
+    byte order. Next: skip drawing one actor type at a time to find which.
+  - Aztec entrance (map 0x26), compared with ares: a green spinning object near
+    the ceiling is missing, and the torch light on the near walls (warm in ares)
+    is dark.
+  - Factory (0x1A): 12 s after the warp, ares has moved on to map 0x1C, while
+    the PC is still in the intro cutscene.
+- **Comparing with ares:** to warp, patch the first 8 words of
+  `func_global_asm_80600B10` (called every frame) for 2 frames with a stub
+  that calls `func_global_asm_805FF4D8(map, 0)` (`writev32`,
+  `setRecompiler(false)`), then restore them. `ares-test` drops the last part of
+  a directory argument when saving (it writes to the parent directory).
 
 ## Using Donkey-Kong-64-Recompiled (`../Donkey-Kong-64-Recompiled`)
 
-N64Recomp output is machine-translated MIPS (`ctx->rN`, emulated RDRAM). It can't
-be spliced into a native build; use it as a reference instead.
-
-- `patches/*.c` contain hand-written C for 168 game functions, built with MIPS gcc
-  and shipped in the recomp. **24 of them are still unmatched here** (~55 KB), e.g.
-  `func_global_asm_80637B6C`, `806BFBF4`, `8065A884`, `806AA304`, `8061DBD4`,
-  `80630DCC`, `playCutscene`. Import them, stripping `recomp_*` enhancements
-  (interpolation, draw-distance filters).
-- The patch files are a map of N64-hardware-dependent areas the port must handle:
-  heap/expansion, framebuffer reads, lightning, timing, matrices.
-- `DK64Syms/dump.toml`: authoritative function boundaries and sizes, overlays included.
-- The recomp can serve as a behavioural reference for comparing runs.
-
-## Plan for phase 1 (the rest)
-
-1. Finish the 3 recomp-patch functions.
-2. m2c the rest in batches using the workflow above; boottest after each batch,
-   and nmbisect when something breaks.
-3. Deeper verification than "boots to the menu": recorded-input runs that
-   compare RAM or traces against the matching ROM, and/or a Unicorn harness
-   running the original asm and the new C on captured inputs.
-4. Turn the extracted data segments and the hasm into C.
+A behavioural reference. Its `patches/*.c` (hand-written C for 168 functions)
+map the N64-hardware-dependent areas a port must handle: heap/expansion,
+framebuffer reads, lightning, timing, matrices. `DK64Syms/dump.toml` has
+authoritative function boundaries and sizes.
 
 ## Port notes (phases 3–4)
 
@@ -195,8 +245,8 @@ be spliced into a native build; use it as a reference instead.
 - **Assets:** the biggest job is byte-swapping in the asset loaders. DK64 has far
   more asset types than DKR (maps, models, actor setups, cutscenes, paths,
   collision, text).
-- **Reuse from DKR:** `linux/` (reimpl.c, gfx, audio_hle, input) and `dreamcast/`
-  (asset pipeline, native renderer, AICAflow audio).
+- **Reuse from DKR:** `dreamcast/` (asset pipeline, native renderer, AICAflow
+  audio). The Linux layer is DKR's structure with webby-kong's renderer and audio.
 - **Dreamcast:** DK64 needs the 8 MB Expansion Pak, which fits in the Dreamcast's
   16 MB RAM, but the 32 MB ROM doesn't, so assets must stream from disc. Expect to
   need a native render path from the start.
