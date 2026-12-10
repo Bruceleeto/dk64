@@ -813,8 +813,10 @@ def cmd_obj(src_syms, obj):
         die(r.stderr)
 
 
-def cmd_ld(src_ld, out_ld, syms_ld):
-    """Link the imported objects right after their host files (NON_MATCHING only)."""
+def cmd_ld(src_ld, out_ld, syms_ld, gcc=False):
+    """Link the imported objects right after their host files (NON_MATCHING only).
+    With gcc (no asm-processor): also the handwritten asm in hasm/ after its host
+    file, and libgcc (64-bit arithmetic helpers) in the always-resident boot segment."""
     hosts = {}
     defs = {}
     overlays = []  # (obj, section, address expression)
@@ -838,10 +840,29 @@ def cmd_ld(src_ld, out_ld, syms_ld):
             elif not line.startswith('#') and '+' in line:
                 their, our = line.split()[:2]
                 defs[f'__imp_{their}'] = our
+    allimp = [o for objs in hosts.values() for o in objs]
+    if gcc:
+        for c in glob.glob(os.path.join(ROOT, 'src/**/*.c'), recursive=True):
+            for h in re.findall(r'^#pragma GLOBAL_ASM\("(hasm/[^"]+)\.s"\)', open(c, errors='replace').read(), re.M):
+                hosts.setdefault(os.path.relpath(c, ROOT), []).append(f'build/us/{h}.s.o')
     text = open(src_ld).read()
+    if gcc:
+        seg = os.environ.get('LIBGCC_SEG', 'dk64_boot')  # gccbisect: global_asm
+        if text.count(f'{seg}_TEXT_END = .;') != 1:
+            die(f'{src_ld}: expected one {seg}_TEXT_END')
+        text = text.replace(f'{seg}_TEXT_END = .;',
+                            f'*libgcc.a:*(.text .text.*);\n        {seg}_TEXT_END = .;', 1)
+        if text.count(f'{seg}_DATA_END = .;') != 1:
+            die(f'{src_ld}: expected one {seg}_DATA_END')
+        text = text.replace(f'{seg}_DATA_END = .;',
+                            f'*libgcc.a:*(.rodata .rodata.* .data .data.*);\n        {seg}_DATA_END = .;', 1)
+    if gcc:
+        # gcc -fcommon (IDO's tentative definitions): commons without a real
+        # definition elsewhere are allocated right after their object's .bss.
+        text = re.sub(r'(build/us/\S+\.o)\(\.bss\);', r'\1(.bss);\n        \1(COMMON);\n        \1(.scommon);', text)
     # .data/.bss of an imported object only hold the weak copies of data its
     # function uses (our own definitions win), so keep them out of game RAM.
-    allobjs = [o for objs in hosts.values() for o in objs]
+    allobjs = allimp
     laid = {(o, sec) for o, sec, w in overlays}
     unused = ('    .imported_unused 0x90000000 (NOLOAD) :\n    {\n' +
               ''.join(f'        {o}(.data);\n' * ((o, '.data') not in laid) +
@@ -891,7 +912,7 @@ def main():
     elif a[0] == 'obj':
         cmd_obj(a[1], a[2])
     elif a[0] == 'ld':
-        cmd_ld(a[1], a[2], a[3])
+        cmd_ld(a[1], a[2], a[3], gcc='--gcc' in a[4:])
     else:
         print(__doc__)
 

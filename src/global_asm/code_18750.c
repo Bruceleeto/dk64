@@ -349,24 +349,45 @@ void getAnimationArg8(u8 *arg0) {
 }
 
 void getAnimationArg16(s16 *arg0) {
+#ifdef __GNUC__ // a cast is not an lvalue in gcc
+    u8 *p = (u8 *)arg0 + 1;
+    p[-1] = *D_global_asm_807F5AF0++;
+    p[0] = *D_global_asm_807F5AF0++;
+#else
     ((u8*)arg0)++;
     ((u8*)arg0)[-1] = *D_global_asm_807F5AF0++;
     ((u8*)arg0)[0] = *D_global_asm_807F5AF0++;
+#endif
 }
 
 void getAnimationArg24(s32 *arg0) {
+#ifdef __GNUC__ // a cast is not an lvalue in gcc
+    u8 *p = (u8 *)arg0 + 2;
+    p[-2] = *D_global_asm_807F5AF0++;
+    p[-1] = *D_global_asm_807F5AF0++;
+    p[0] = *D_global_asm_807F5AF0++;
+#else
     ((u8*)arg0) += 2;
     ((u8*)arg0)[-2] = *D_global_asm_807F5AF0++;
     ((u8*)arg0)[-1] = *D_global_asm_807F5AF0++;
     ((u8*)arg0)[0] = *D_global_asm_807F5AF0++;
+#endif
 }
 
 void getAnimationArg32(s32 *arg0) {
+#ifdef __GNUC__ // a cast is not an lvalue in gcc
+    u8 *p = (u8 *)arg0 + 3;
+    p[-3] = *D_global_asm_807F5AF0++;
+    p[-2] = *D_global_asm_807F5AF0++;
+    p[-1] = *D_global_asm_807F5AF0++;
+    p[0] = *D_global_asm_807F5AF0++;
+#else
     ((u8*)arg0) += 3;
     ((u8*)arg0)[-3] = *D_global_asm_807F5AF0++;
     ((u8*)arg0)[-2] = *D_global_asm_807F5AF0++;
     ((u8*)arg0)[-1] = *D_global_asm_807F5AF0++;
     ((u8*)arg0)[0] = *D_global_asm_807F5AF0++;
+#endif
 }
 
 s32 func_global_asm_8061503C(Actor *arg0) {

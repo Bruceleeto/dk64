@@ -89,7 +89,11 @@ void func_dk64_boot_800005A8(void *arg0) {
     u32 sp34;
     u32 sp30;
     s32 i;
+#ifdef __GNUC__ // IDO copies an array initialiser; gcc needs it spelled out
+    s32 sp20[3]; __builtin_memcpy(sp20, D_dk64_boot_8000DE74, sizeof(sp20));
+#else
     s32 sp20[3] = D_dk64_boot_8000DE74;
+#endif
 
     osCreateMesgQueue(&D_dk64_boot_80011548, &D_dk64_boot_80011520, OS_MESG_TYPE_LOOPBACK);
     osSetEventMesg(OS_EVENT_PRENMI, &D_dk64_boot_80011548, (OSMesg)0x29D);
