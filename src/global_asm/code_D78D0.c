@@ -3399,68 +3399,7 @@ void func_global_asm_806DCA7C(Actor **arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806DCF60)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/func_global_asm_806DCF60.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806DCF60(void) {
-    Actor *temp_s0_82;
-    Actor *temp_v0_50;
-    GlobalASMStruct53 *var_s3_67;
-    f32 temp_f0_124;
-    f32 temp_f0_131;
-    f32 temp_f12_141;
-    f32 temp_f2_127;
-    f32 temp_f2_142;
-    f32 var_f14_148;
-    f32 var_f26_52;
-    s16 temp_s1_126;
-    s32 temp_f16_108;
-    s32 temp_f16_193;
-    s32 var_s2_69;
-    u32 temp_v0_84;
-
-    temp_v0_50 = extra_player_info_pointer->unk158;
-    var_f26_52 = 100.0f;
-    if ((temp_v0_50 != NULL) || (gCurrentActorPointer->control_state_progress == 1)) {
-        if (temp_v0_50 == NULL) {
-            var_s3_67 = D_global_asm_807FB930;
-            var_s2_69 = 0;
-            if ((s32) D_global_asm_807FBB34 > 0) {
-                do {
-                    temp_s0_82 = var_s3_67->unk0;
-                    temp_v0_84 = temp_s0_82->object_properties_bitfield;
-                    if (!(temp_v0_84 & 0x2000) && (temp_v0_84 & 0x04000000) && (temp_s0_82 != extra_player_info_pointer->unk130) && (temp_s0_82 != gCurrentPlayer)) {
-                        temp_f16_108 = (s32) (((f64) (func_global_asm_80665E48(temp_s0_82->position.f[0], temp_s0_82->position.f[2], gCurrentPlayer->position.f[0], gCurrentPlayer->position.f[2]) * 57.295776f) / 360.0) * 4095.0);
-                        temp_f0_124 = temp_s0_82->position.f[0] - gCurrentPlayer->position.f[0];
-                        temp_s1_126 = func_global_asm_806CC14C((s16) temp_f16_108, extra_player_info_pointer->unk154);
-                        temp_f2_127 = temp_s0_82->position.f[2] - gCurrentPlayer->position.f[2];
-                        temp_f0_131 = sqrtf((temp_f0_124 * temp_f0_124) + (temp_f2_127 * temp_f2_127));
-                        if ((temp_s1_126 < 0x258) && (temp_f0_131 < var_f26_52)) {
-                            temp_f12_141 = temp_s0_82->position.f[1];
-                            temp_f2_142 = gCurrentPlayer->position.f[1];
-                            if (temp_f2_142 < temp_f12_141) {
-                                var_f14_148 = temp_f12_141 - temp_f2_142;
-                            } else {
-                                var_f14_148 = -(temp_f12_141 - temp_f2_142);
-                            }
-                            if ((f64) var_f14_148 < 100.0) {
-                                var_f26_52 = temp_f0_131;
-                                extra_player_info_pointer->unk154 = (s16) temp_f16_108;
-                                extra_player_info_pointer->unk158 = temp_s0_82;
-                            }
-                        }
-                    }
-                    var_s2_69 += 1;
-                    var_s3_67 += 8;
-                } while (var_s2_69 < (s32) D_global_asm_807FBB34);
-            }
-        } else {
-            temp_f16_193 = (s32) (((f64) (func_global_asm_80665E48(temp_v0_50->position.f[0], temp_v0_50->position.f[2], gCurrentPlayer->position.f[0], gCurrentPlayer->position.f[2]) * 57.295776f) / 360.0) * 4095.0);
-            if (func_global_asm_806CC14C((s16) temp_f16_193, extra_player_info_pointer->unk154) < 0x258) {
-                extra_player_info_pointer->unk154 = (s16) temp_f16_193;
-            }
-        }
-    }
-}
+// C: imported/global_asm/func_global_asm_806DCF60.c (tools/import_fn.py)
 #endif
 
 /*
