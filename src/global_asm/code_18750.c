@@ -1736,65 +1736,10 @@ s32 func_global_asm_806175C4(Actor *arg0) {
 */
 
 // Doable
-#if 1 // NMDRAFT func_global_asm_80617770
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80617770)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_18750/func_global_asm_80617770.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s32 D_global_asm_807FBB5C;
-
-void func_global_asm_80617770(void *arg0, s16 arg1, u8 arg2) {
-    u8 sp3C;
-    f64 temp_f10_73;
-    s16 var_a1_27;
-    s32 temp_a0_33;
-    s32 temp_f16_77;
-    s32 temp_v0_118;
-    s32 var_v0_61;
-    s32 var_v1_29;
-    u8 temp_v0_55;
-
-    var_a1_27 = *(D_global_asm_807FBB5C + (((((arg1 * 7) + M2C_FIELD(arg0, s32 *, 0x58)) - 2) & 0xFFFF) * 2));
-    var_v1_29 = 0xFF;
-    if (var_a1_27 == 0) {
-        temp_a0_33 = extra_player_info_pointer->unkC4;
-        if (temp_a0_33 != 0) {
-            sp3C = 0xFF;
-            arg1 = var_a1_27;
-            func_global_asm_80737924(temp_a0_33);
-            var_v1_29 = 0xFF;
-            var_a1_27 = arg1;
-        }
-    }
-    temp_v0_55 = character_change_array[extra_player_info_pointer->unk1A4].unk2C0;
-    if (temp_v0_55 == 2) {
-        var_v0_61 = 0xA;
-    } else if (temp_v0_55 == 0) {
-        var_v0_61 = 0x50;
-        temp_f10_73 = (f64) 0xFF * 0.5;
-        temp_f16_77 = (s32) temp_f10_73;
-        if (M2C_ERROR(/* cfc1 */) & 0x78) {
-            if (!(M2C_ERROR(/* cfc1 */) & 0x78)) {
-                var_v1_29 = ((s32) (temp_f10_73 - 2147483648.0) | 0x80000000) & 0xFF;
-            } else {
-                goto block_9;
-            }
-        } else if (temp_f16_77 >= 0) {
-            var_v1_29 = temp_f16_77 & 0xFF;
-        } else {
-block_9:
-            var_v1_29 = -1 & 0xFF;
-        }
-    } else {
-        temp_v0_118 = M2C_FIELD(arg0, s32 *, 0x58);
-        if ((temp_v0_118 == 2) || (temp_v0_118 == 4)) {
-            var_v0_61 = 0x32;
-        } else {
-            var_v0_61 = 0x3C;
-        }
-    }
-    func_global_asm_80609B80(M2C_FIELD(arg0, f32 *, 0x7C), M2C_FIELD(arg0, f32 *, 0x80), (s16) M2C_FIELD(arg0, s32 *, 0x84), (s32) var_a1_27, (s16) var_v1_29, 0x7F, (s32) arg2, var_v0_61, 0x3E99999A, M2C_ERROR(/* Unable to find stack arg 0x24 in block */));
-}
+// C: imported/global_asm/func_global_asm_80617770.c (tools/import_fn.py)
 #endif
 
 void func_global_asm_80609B80(f32, f32, s16, s32, s16, s32, s32, s32, s32, f32); /* extern */
