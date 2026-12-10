@@ -1,0 +1,3 @@
+# host src/global_asm/code_100180.c
+# their textBlitGlyph src/global/100180_text_font.c
+textBlitGlyph func_global_asm_806FB490
