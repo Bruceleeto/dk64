@@ -97,6 +97,12 @@ GLOBAL_ASM_C_OBJS    := $(addprefix $(BUILD_DIR)/,$(GLOBAL_ASM_C_SRCS:.c=.c.o))
 C_DEPS               := $(C_OBJS:.o=.d)
 ASM_OBJS             := $(addprefix $(BUILD_DIR)/,$(ALL_ASM_SRCS:.s=.s.o) $(NEW_ASM_SRCS:.s=.s.o))
 BOOT_ASM_OBJS        := $(addprefix $(BUILD_DIR)/,$(BOOT_ASM_SRCS:.s=.s.o))
+# X.hasm.c: C that gcc builds compile in place of X.s (into X.s.o).
+HASM_C_SRCS := $(shell find $(SRC_ROOT) -name '*.hasm.c')
+HASM_C_OBJS := $(HASM_C_SRCS:%.hasm.c=$(BUILD_DIR)/%.s.o)
+ifeq ($(COMPILER),gcc)
+BOOT_ASM_OBJS := $(filter-out $(HASM_C_OBJS),$(BOOT_ASM_OBJS))
+endif
 BIN_OBJS             := $(addprefix $(BUILD_DIR)/,$(ALL_BINS:.bin=.bin.o) $(NEW_BINS:.bin=.bin.o))
 PRELIM_Z64           := $(addprefix $(BUILD_DIR)/,$(BASENAME).$(VERSION).prelim.z64)
 PRELIM_ELF           := $(PRELIM_Z64:.z64=.elf)
@@ -231,6 +237,7 @@ $(NM_FLAG): | $(BUILD_DIR)
 	@$(RM) -f $(BUILD_DIR)/nonmatching.*
 	@touch $@
 $(C_OBJS) $(addprefix $(BUILD_DIR)/,$(NEW_C_SRCS:.c=.c.o)): $(NM_FLAG)
+$(HASM_C_OBJS): $(NM_FLAG)
 
 # mkdir
 $(ALL_DIRS) :
@@ -370,16 +377,22 @@ endif
 ifeq ($(COMPILER),gcc)
 # Handwritten asm that IDO builds pull in with GLOBAL_ASM: assembled on its own,
 # linked right after its host file (tools/import_fn.py ld --gcc).
-HASM_SRCS := $(shell grep -rhoE '^\#pragma GLOBAL_ASM\("hasm/[^"]+\.s"\)' $(SRC_ROOT) | sed -E 's/.*"(.*)".*/\1/')
+# A pragma right under #ifndef __GNUC__ has C for gcc instead.
+HASM_SRCS := $(shell awk '/^\#pragma GLOBAL_ASM\("hasm\// && prev !~ /^\#ifndef __GNUC__/ { split($$0, q, "\""); print q[2] } { prev = $$0 }' $(shell find $(SRC_ROOT) -name '*.c'))
 HASM_OBJS := $(HASM_SRCS:%.s=$(BUILD_DIR)/%.s.o)
 $(BUILD_DIR)/hasm/%.s.o: hasm/%.s include/prelude.s
 	$(call print2,Assembling (hasm):,$<,$@)
 	@mkdir -p $(dir $@)
 	@(cat include/prelude.s; echo '.text'; sed 's/\.late_rodata/.rodata/' $<) | $(AS) $(ASFLAGS) -o $@ -
+# C replacements for handwritten .s (see HASM_C_SRCS): the linker script is
+# unchanged. IDO builds keep the .s (the .hasm.c is #ifdef __GNUC__).
+$(HASM_C_OBJS) : $(BUILD_DIR)/%.s.o : %.hasm.c | $(C_BUILD_DIRS)
+	$(call print2,Compiling (gcc, replaces .s):,$<,$@)
+	@$(GCC) $(GCC_CFLAGS) $(CPPFLAGS) $(INCLUDE_CFLAGS) -o $@ $<
 # No libgcc: the system one is PIC; src/dk64_boot/ll.c defines the helpers gcc calls.
 $(ELF): $(HASM_OBJS)
 LD_EXTRA := $(HASM_OBJS)
-$(IMPORTED_LD) $(IMPORTED_SYMSLD): $(HASM_SRCS)
+$(IMPORTED_LD) $(IMPORTED_SYMSLD): $(HASM_SRCS) $(shell grep -rl '"hasm/' $(SRC_ROOT))
 endif
 
 # .elf -> .z64 (uncompressed)

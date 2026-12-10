@@ -843,7 +843,7 @@ def cmd_ld(src_ld, out_ld, syms_ld, gcc=False):
     allimp = [o for objs in hosts.values() for o in objs]
     if gcc:
         for c in glob.glob(os.path.join(ROOT, 'src/**/*.c'), recursive=True):
-            for h in re.findall(r'^#pragma GLOBAL_ASM\("(hasm/[^"]+)\.s"\)', open(c, errors='replace').read(), re.M):
+            for h in re.findall(r'(?<!#ifndef __GNUC__\n)^#pragma GLOBAL_ASM\("(hasm/[^"]+)\.s"\)', open(c, errors='replace').read(), re.M):
                 hosts.setdefault(os.path.relpath(c, ROOT), []).append(f'build/us/{h}.s.o')
     text = open(src_ld).read()
     if gcc:

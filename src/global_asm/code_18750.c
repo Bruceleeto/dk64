@@ -206,14 +206,24 @@ f32 func_global_asm_80614A54(Actor *arg0) {
     return arg0->animation_state->unk0->unk4;
 }
 
+#if defined(NONMATCHING) || defined(__GNUC__)
+// Handwritten asm: the actor is in $a0. The matching declaration below only
+// works because IDO leaves arg0 in $a0 at the call.
+void func_global_asm_806195D0(Actor *);
+#else
 s32 func_global_asm_806195D0(f32, f32);
+#endif
 
 void func_global_asm_80614A64(Actor *arg0) {
     if (arg0->x_position >= -8192.0f) {
         if (arg0->y_position >= -8192.0f) {
             if ((arg0->z_position >= -8192.0f) && (arg0->x_position <= 8192.0f) && (arg0->y_position <= 8192.0f) && (arg0->z_position <= 8192.0f)) {
                 arg0->unk8 = arg0->animation_state->bone_arrays[D_global_asm_807444FC];
+#if defined(NONMATCHING) || defined(__GNUC__)
+                func_global_asm_806195D0(arg0);
+#else
                 func_global_asm_806195D0(arg0->z_position, 8192.0f);
+#endif
                 func_global_asm_80672AFC(arg0);
                 arg0->object_properties_bitfield |= 0x200;
             }
