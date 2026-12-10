@@ -749,97 +749,10 @@ void func_global_asm_80602DC4(s32 arg0, f32 arg1) {
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_80602E6C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80602E6C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80602E6C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-f32 func_global_asm_80602E6C(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32 arg5) {
-    f32 sp2C;
-    f32 sp24;
-    f32 sp20;
-    f32 sp18;
-    f32 temp_f16_138;
-    f32 temp_f16_157;
-    f32 temp_f16_338;
-    f32 temp_f2_135;
-    f32 temp_f2_154;
-    f32 temp_f2_315;
-    f32 var_f16_361;
-    f32 var_f16_89;
-    f64 temp_f0_191;
-    f64 temp_f0_257;
-    f64 temp_f2_92;
-    f64 temp_f8_324;
-    f64 var_f0_99;
-    f64 var_f6_326;
-
-    sp18 = 0.0f;
-    sp2C = character_change_array->look_at_eye[0] - arg0;
-    var_f16_89 = character_change_array->look_at_eye[1] - arg1;
-    temp_f2_92 = (f64) arg5;
-    sp24 = character_change_array->look_at_eye[2] - arg2;
-    if (temp_f2_92 > 0.8) {
-        var_f0_99 = temp_f2_92 - 0.8;
-    } else {
-        var_f0_99 = -(temp_f2_92 - 0.8);
-    }
-    if ((var_f0_99 < 0.1) && (var_f16_89 < 0.0f)) {
-        var_f16_89 *= 20.0f;
-    }
-    D_global_asm_80770DE4 = sqrtf((sp2C * sp2C) + (var_f16_89 * var_f16_89) + (sp24 * sp24));
-    if (temp_f2_92 >= 0.8) {
-        temp_f2_135 = character_change_array->look_at_at_z - character_change_array->look_at_eye[2];
-        temp_f16_138 = character_change_array->look_at_at_x - character_change_array->look_at_eye[0];
-        sp18 = func_global_asm_80665E48(character_change_array->look_at_eye[1], 0.0f, character_change_array->look_at_at_y, sqrtf((temp_f2_135 * temp_f2_135) + (temp_f16_138 * temp_f16_138)));
-        temp_f2_154 = arg2 - character_change_array->look_at_eye[2];
-        temp_f16_157 = arg0 - character_change_array->look_at_eye[0];
-        D_global_asm_80770DDC = func_global_asm_80665E48(character_change_array->look_at_eye[1], 0.0f, arg1, sqrtf((temp_f2_154 * temp_f2_154) + (temp_f16_157 * temp_f16_157))) - sp18;
-        if (D_global_asm_80770DDC < 0.0f) {
-            D_global_asm_80770DDC += 6.2831855f;
-        }
-        if (D_global_asm_80770DDC > 0.3926991f) {
-            temp_f0_191 = (f64) D_global_asm_80770DDC;
-            if (temp_f0_191 < 5.890486389398575) {
-                D_global_asm_80770DE4 *= 1.0f - (func_global_asm_80612D1C((f32) (((temp_f0_191 * 4.0) / 7.0) + 2.942101601958275)) * 4.0f);
-            }
-        }
-    }
-    D_global_asm_80770DDC = func_global_asm_80665E48(character_change_array->look_at_eye[0], character_change_array->look_at_eye[2], arg0, arg2) - character_change_array->unk2C4;
-    if (D_global_asm_80770DDC < 0.0f) {
-        D_global_asm_80770DDC += 6.2831855f;
-    }
-    if (D_global_asm_80770DDC > 0.7853982f) {
-        temp_f0_257 = (f64) D_global_asm_80770DDC;
-        if ((temp_f0_257 < 5.497787296772003) && ((f64) sp18 < 4.0)) {
-            D_global_asm_80770DE4 *= 1.0f - (func_global_asm_80612D1C((f32) (((2.0 * temp_f0_257) / 3.0) + 2.617993950843811)) * arg5);
-        }
-    }
-    if (D_global_asm_80770DE4 < 1.0f) {
-        D_global_asm_80770DE4 = 1.0f;
-    }
-    temp_f2_315 = (f32) (arg4 * 0xFA0);
-    temp_f8_324 = (f64) (temp_f2_315 / sqrtf(D_global_asm_80770DE4)) - (((f64) temp_f2_315 * 0.12909946) - 32767.0);
-    var_f6_326 = (f64) arg3;
-    if ((s32) arg3 < 0) {
-        var_f6_326 += 4294967296.0;
-    }
-    temp_f16_338 = (f32) (temp_f8_324 * var_f6_326 * 0.00392156862745098);
-    if (temp_f16_338 < 10.0f) {
-        return 0.0f;
-    }
-    sp20 = temp_f16_338;
-    D_global_asm_80770DE0 = func_global_asm_80612D10(D_global_asm_80770DDC);
-    var_f16_361 = temp_f16_338;
-    D_global_asm_80770DDC = (f32) ((f64) (1.0f - func_global_asm_80612D1C(D_global_asm_80770DDC)) * 63.5);
-    if (var_f16_361 < 10.0f) {
-        return 0.0f;
-    }
-    if (var_f16_361 > 32767.0f) {
-        var_f16_361 = 32767.0f;
-    }
-    return var_f16_361;
-}
+// C: imported/global_asm/func_global_asm_80602E6C.c (tools/import_fn.py)
 #endif
 
 extern f32 D_global_asm_80770DDC;
