@@ -1,0 +1,31 @@
+# host src/bonus/code_2690.c
+# their bonusPerilPathPanicGameUpdate src/bonus/2690_minigames.c
+actorSpawn spawnActor
+actorUpdateModelMatrix renderActor
+bonusAimAndFire func_bonus_80027548
+bonusEndLose func_bonus_800265C0
+bonusEndWin func_bonus_800264E0
+bonusRenderMiniGameHud func_bonus_80029B9C
+bonusResetAmmo func_bonus_8002733C
+camSetTarget func_global_asm_8061C464
+camStartPath playCutscene
+gActivePlayerState extra_player_info_pointer
+gCurrentActor gCurrentActorPointer
+gCurrentMap current_map
+gGameMode is_cutscene_active
+gMinecartTrackPoints D_global_asm_807F5FD4
+gPlayerPadState D_global_asm_807FD610
+gSpawnedActor gLastSpawnedActor
+gfxResourceCreate func_global_asm_806FDB8C
+gfxResourceSetTimer func_global_asm_806FDAB8
+hudCountdownTimerStart func_global_asm_806A2B08
+hudSpawnCountdownTimer func_global_asm_806A2A10
+playerStateQueueCallback setAction
+renderCallbacksRegister addActorToTextOverlayRenderArray
+resQueueAttachActor loadText
+sPathPanicSnapDelay D_bonus_8002D8CA+0x36 weak
+sfxAllocateChannel playSong
+sfxPlayOnFreeSlot playSound
+textTableGetString getTextString
+bonusPerilPathPanicGameUpdate func_bonus_8002A398
+@section .data D_bonus_8002D8CA+0x36
