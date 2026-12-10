@@ -3112,81 +3112,10 @@ void func_global_asm_8063BEC0(Struct8063BEC0_arg0 *arg0, s32 arg1, s16 arg2, s16
 }
 
 // Prop -> 0x48, 0x49, 0x4E, 0x7C -> 0x10, 0x12, 0x38, 0x94, 0x9A
-#if 1 // NMDRAFT func_global_asm_8063BF34
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063BF34)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063BF34.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_8063BF34(void *arg0, s32 arg1) {
-    s32 sp10C;
-    s16 sp100;
-    s32 spEC;
-    void *sp50;
-    Prop_ScriptData *temp_v1_76;
-    Prop_ScriptData *temp_v1_82;
-    Prop_ScriptData *temp_v1_87;
-    s16 temp_s4_27;
-    s16 temp_v0_28;
-    s16 var_s1_132;
-    s32 temp_v0_164;
-    s32 var_s0_54;
-    void *temp_t3_125;
-    void *var_s0_134;
-    void *var_s1_57;
-    void *var_s5_4;
-
-    var_s5_4 = arg0;
-    sp10C = 0;
-    if (arg1 > 0) {
-        do {
-            temp_s4_27 = D_global_asm_807F6240[M2C_FIELD(var_s5_4, s16 *, 0)];
-            temp_v0_28 = func_global_asm_80659470((s32) temp_s4_27);
-            sp100 = temp_v0_28;
-            memcpy(&sp50, D_global_asm_807F6000[temp_v0_28].unk7C, 0x9CU);
-            memcpy(D_global_asm_807F6000[sp100].unk7C, var_s5_4 + 0xCC, 0x9CU);
-            var_s0_54 = 0;
-            var_s1_57 = var_s5_4 + 4;
-            D_global_asm_807F6000[sp100].unk7C->unk0 = sp50;
-            D_global_asm_807F6000[sp100].unk7C->unk10[0] = sp60;
-            D_global_asm_807F6000[sp100].unk7C->unk10[1] = sp62;
-            D_global_asm_807F6000[sp100].unk7C->unk94 = spE4;
-            temp_v1_76 = D_global_asm_807F6000[sp100].unk7C;
-            temp_v1_76->unk48[0] = temp_v1_76->next_state[0];
-            temp_v1_82 = D_global_asm_807F6000[sp100].unk7C;
-            temp_v1_82->unk48[1] = temp_v1_82->next_state[1];
-            temp_v1_87 = D_global_asm_807F6000[sp100].unk7C;
-            temp_v1_87->unk48[2] = temp_v1_87->next_state[2];
-            D_global_asm_807F6000[sp100].unk7C->unk9A = 0;
-            D_global_asm_807F6000[sp100].unk7C->unk38 = -1;
-            if (D_global_asm_807F6000[sp100].unk78 != NULL) {
-                do {
-                    memcpy(&spEC, D_global_asm_807F6000[sp100].unk78 + var_s0_54 + 8, 0x14U);
-                    memcpy(D_global_asm_807F6000[sp100].unk78 + var_s0_54 + 8, var_s1_57, 0x14U);
-                    var_s1_57 += 0x14;
-                    temp_t3_125 = D_global_asm_807F6000[sp100].unk78 + var_s0_54;
-                    var_s0_54 += 0x14;
-                    M2C_FIELD(temp_t3_125, s32 *, 8) = spEC;
-                } while (var_s0_54 != 0xC8);
-                func_global_asm_8064F6F8(var_s5_4 + 0x254, sp100);
-            }
-            var_s1_132 = 1;
-            var_s0_134 = var_s5_4 + 6;
-loop_6:
-            func_global_asm_80634CC8((s32) temp_s4_27, var_s1_132, M2C_FIELD(var_s0_134, s16 *, 0x232), M2C_FIELD(var_s0_134, s16 *, 0x234));
-            func_global_asm_80634EA4((s32) temp_s4_27, var_s1_132, M2C_FIELD(var_s0_134, u8 *, 0x236));
-            var_s1_132 += 1;
-            var_s0_134 += 6;
-            if (var_s1_132 != 5) {
-                goto loop_6;
-            }
-            func_global_asm_8062BA0C(var_s5_4 + 0x168);
-            func_global_asm_80661484(var_s5_4 + 0x1B8);
-            temp_v0_164 = sp10C + 1;
-            sp10C = temp_v0_164;
-            var_s5_4 = var_s5_4 + (M2C_FIELD(var_s5_4, u8 *, 0x250) << 6) + 0x254;
-        } while (temp_v0_164 != arg1);
-    }
-}
+// C: imported/global_asm/func_global_asm_8063BF34.c (tools/import_fn.py)
 #endif
 
 void func_global_asm_8063C1EC(s32 arg0, u8 arg1) {

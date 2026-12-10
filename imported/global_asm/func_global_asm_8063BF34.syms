@@ -1,0 +1,12 @@
+# host src/global_asm/code_36880.c
+# their modelSlotsApplyRecords src/global/36880_model_slot.c
+effectNodeSetValues func_global_asm_80661484
+gCsModelIds D_global_asm_807F6240
+gModelSlots D_global_asm_807F6000
+hashTableLookup func_global_asm_80659470
+mapOffsetSlotsSetValues func_global_asm_8062BA0C
+memcpy memcpy
+modelSlotCopyData func_global_asm_8064F6F8
+modelSlotSetNodeAnimMode func_global_asm_80634EA4
+modelSlotSetNodeScrollSpeed func_global_asm_80634CC8
+modelSlotsApplyRecords func_global_asm_8063BF34
