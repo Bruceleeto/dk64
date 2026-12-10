@@ -347,84 +347,10 @@ void func_race_8002AE9C(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-#if 1 // NMDRAFT func_race_8002B180
+#if !defined(NONMATCHING) || defined(NMOFF_func_race_8002B180)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_6650/func_race_8002B180.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_race_8002B180(void *arg0, void *arg1) {
-    f32 sp58;
-    f32 sp54;
-    void *sp40;
-    u16 *sp3C;
-    f32 sp38;
-    s32 sp28;
-    Struct807FDCA0_unk14 *temp_v1_52;
-    Struct807FDCA0_unk14 *var_v1_77;
-    f32 temp_f0_196;
-    f32 temp_f0_236;
-    f32 temp_f0_68;
-    f32 temp_f14_64;
-    f32 temp_f16_150;
-    f32 temp_f2_242;
-    f32 temp_f2_61;
-    f32 var_f18_154;
-    f32 var_f2_156;
-    s32 temp_t0_51;
-    u16 *temp_v0_27;
-    u8 temp_a0_45;
-    u8 temp_t8_152;
-    u8 temp_v0_200;
-    void *temp_v1_25;
-
-    temp_v1_25 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x30), void **, 0x174);
-    sp40 = temp_v1_25;
-    temp_v0_27 = func_race_8002E960(M2C_FIELD(temp_v1_25, u8 *, 0x26));
-    sp3C = temp_v0_27;
-    sp38 = func_race_8002F784((s32) temp_v0_27, arg0, M2C_FIELD(arg1, s32 *, 4));
-    temp_a0_45 = D_global_asm_807FDC98->unk20[D_global_asm_807FDC90->unk25].unk0;
-    temp_t0_51 = temp_a0_45 * 0xA;
-    temp_v1_52 = &D_global_asm_807FDCA0->unk14[temp_a0_45];
-    temp_f2_61 = (f32) temp_v1_52->unk0 - gCurrentActorPointer->position.f[0];
-    sp28 = temp_t0_51;
-    temp_f14_64 = (f32) temp_v1_52->unk4 - gCurrentActorPointer->position.f[2];
-    temp_f0_68 = sqrtf((temp_f2_61 * temp_f2_61) + (temp_f14_64 * temp_f14_64));
-    var_v1_77 = &D_global_asm_807FDCA0->unk14[temp_a0_45];
-    if (temp_f0_68 < (f32) var_v1_77->unk7) {
-        D_global_asm_807FDC90->unk25 += 1;
-        D_global_asm_807FDC90->unk25 = (u8) ((s32) D_global_asm_807FDC90->unk25 % (s32) D_global_asm_807FDC9C->unk11);
-        var_v1_77 = &D_global_asm_807FDCA0->unk14[temp_a0_45];
-    }
-    sp58 = temp_f0_68;
-    sp28 = temp_t0_51;
-    temp_f16_150 = (f32) func_global_asm_806CC10C((s16) (s32) (f32) func_global_asm_80665C18((f32) var_v1_77->unk0, (f32) var_v1_77->unk4, gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[2], temp_f0_68), gCurrentActorPointer->y_rotation);
-    temp_t8_152 = D_global_asm_807FDCA0->unk14[temp_a0_45].unk7;
-    var_f18_154 = temp_f16_150;
-    var_f2_156 = (f32) temp_t8_152;
-    if ((s32) temp_t8_152 < 0) {
-        var_f2_156 += 4294967296.0f;
-    }
-    sp54 = var_f2_156 * 1.2f;
-    if (sp58 < sp54) {
-        var_f18_154 = (f32) ((f64) temp_f16_150 * (1.0 + ((f64) (1.0f - ((sp58 - var_f2_156) / (sp54 - var_f2_156))) * 1.5 * (f64) (2.0f * M2C_FIELD(arg0, f32 *, 4)))));
-    }
-    temp_f0_196 = M2C_FIELD(arg0, f32 *, 0xC);
-    temp_v0_200 = M2C_FIELD(arg0, u8 *, 0x34);
-    M2C_FIELD(arg0, f32 *, 0xC) = (f32) (temp_f0_196 + (((var_f18_154 * 0.0033333334f) - temp_f0_196) * 0.5f));
-    if (((s32) temp_v0_200 >= 2) && ((s32) temp_v0_200 < 5)) {
-        if ((M2C_FIELD(arg1, u8 *, 0xF) != 0) && ((f64) func_race_8002F90C((s32) sp3C, arg0, sp40) > 0.75)) {
-            func_race_8002DE78(arg1, 0, D_race_8002FC70, (s32) D_race_8002FCA0);
-        }
-        temp_f0_236 = func_race_8002E1C8(arg1, sp38, D_race_8002FC70, D_race_8002FCA0);
-        temp_f2_242 = gCurrentActorPointer->unkB8;
-        if (temp_f2_242 < 650.0f) {
-            gCurrentActorPointer->unkB8 = temp_f2_242;
-        } else {
-            gCurrentActorPointer->unkB8 = 650.0f;
-        }
-        M2C_FIELD(arg0, f32 *, 4) = temp_f0_236;
-    }
-}
+// C: imported/race/func_race_8002B180.c (tools/import_fn.py)
 #endif
 
 f32 func_race_8002E1C8(void *, f32, void *, void *);
