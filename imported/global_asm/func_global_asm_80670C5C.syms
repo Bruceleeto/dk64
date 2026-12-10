@@ -1,0 +1,11 @@
+# host src/global_asm/code_70FD0.c
+# their actorCalcPlaneContactPoint src/global/70FD0_collision_geometry.c
+gCurrentCharacterIndex D_global_asm_807FD584
+gCurrentPlayerIndex cc_player_index
+gKongNormalWallContactOffsets D_global_asm_80753D50
+gKongWallContactOffsets D_global_asm_80753D60
+gPlayerSlots character_change_array
+guMtxXFMF guMtxXFMF
+modelSlotBuildTransformMatrix func_global_asm_8066C610
+sqrtf sqrtf
+actorCalcPlaneContactPoint func_global_asm_80670C5C

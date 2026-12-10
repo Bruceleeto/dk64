@@ -1718,102 +1718,10 @@ block_55:
 #endif
 
 // Another matrix on the stack
-#if 1 // NMDRAFT func_global_asm_80670C5C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80670C5C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_80670C5C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80670C5C(void *arg0, s16 arg1, void *arg2) {
-    f32 spCC;
-    f32 spC8;
-    f32 spC4;
-    f32 spB4;
-    f32 spA8;
-    f32 sp9C;
-    f32 sp98;
-    f32 sp94;
-    f32 sp90;
-    f32 sp8C;
-    f32 sp88;
-    f32 sp84;
-    f32 sp80;
-    f32 sp7C;
-    f32 sp78;
-    f32 sp70;
-    f32 sp6C;
-    f32 sp68;
-    f32 sp64;
-    f32 sp5C;
-    void *sp58;
-    f32 sp54;
-    f32 *var_s1_75;
-    f32 *var_s2_73;
-    f32 *var_s3_74;
-    f32 temp_f0_94;
-    f32 temp_f10_148;
-    f32 temp_f12_152;
-    f32 temp_f14_99;
-    f32 temp_f16_102;
-    f32 temp_f18_106;
-    f32 temp_f2_140;
-    f32 temp_f2_96;
-    f32 temp_f4_108;
-    f32 temp_f4_144;
-    f32 temp_f8_113;
-    f32 temp_f8_119;
-    f32 temp_f8_154;
-    void *var_s0_71;
-
-    sp58 = M2C_FIELD(arg0, void **, 0x174);
-    if (character_change_array[cc_player_index].unk2C0 == 1) {
-        sp54 = (f32) D_global_asm_80753D50[D_global_asm_807FD584];
-    } else {
-        sp54 = (f32) D_global_asm_80753D60[D_global_asm_807FD584];
-    }
-    func_global_asm_8066C610(arg1, M2C_FIELD(arg2, s8 *, 0x5A), (f32 (*)[4]) &spD0[0]);
-    guMtxXFMF((f32 (*)[4]) &spD0[0], M2C_FIELD(arg2, f32 *, 0x4C), M2C_FIELD(arg2, f32 *, 0x50), M2C_FIELD(arg2, f32 *, 0x54), &spCC, &spC8, &spC4);
-    var_s0_71 = arg2;
-    var_s2_73 = &spB4;
-    var_s3_74 = &spA8;
-    var_s1_75 = &sp9C;
-    do {
-        guMtxXFMF((f32 (*)[4]) &spD0[0], M2C_FIELD(var_s0_71, f32 *, 0x28), M2C_FIELD(var_s0_71, f32 *, 0x34), M2C_FIELD(var_s0_71, f32 *, 0x40), var_s2_73, var_s3_74, var_s1_75);
-        var_s1_75 += 4;
-        var_s0_71 += 4;
-        var_s2_73 += 4;
-        var_s3_74 += 4;
-    } while (var_s1_75 != &spA8);
-    temp_f0_94 = spBC - spB4;
-    temp_f2_96 = spB0 - spA8;
-    sp84 = temp_f0_94;
-    temp_f14_99 = spA4 - sp9C;
-    sp88 = temp_f2_96;
-    temp_f16_102 = spB8 - spB4;
-    sp8C = temp_f14_99;
-    temp_f18_106 = spAC - spA8;
-    sp78 = temp_f16_102;
-    temp_f4_108 = spA0 - sp9C;
-    sp7C = temp_f18_106;
-    sp80 = temp_f4_108;
-    temp_f8_113 = (temp_f2_96 * temp_f4_108) - (temp_f18_106 * temp_f14_99);
-    sp90 = temp_f8_113;
-    temp_f8_119 = (temp_f14_99 * temp_f16_102) - (temp_f4_108 * temp_f0_94);
-    sp94 = temp_f8_119;
-    sp98 = (temp_f0_94 * temp_f18_106) - (temp_f16_102 * temp_f2_96);
-    temp_f2_140 = 1.0f / sqrtf((sp98 * sp98) + ((temp_f8_113 * sp90) + (sp94 * temp_f8_119)));
-    temp_f4_144 = sp90 * temp_f2_140;
-    sp68 = temp_f4_144;
-    temp_f10_148 = sp98 * temp_f2_140;
-    sp6C = sp94 * temp_f2_140;
-    temp_f12_152 = sp54 / 8.0f;
-    sp70 = temp_f10_148;
-    temp_f8_154 = temp_f4_144 * temp_f12_152;
-    sp5C = temp_f8_154;
-    sp64 = temp_f10_148 * temp_f12_152;
-    M2C_FIELD(sp58, f32 *, 0xE0) = (f32) (spCC - temp_f8_154);
-    M2C_FIELD(sp58, s8 *, 0xE8) = 1;
-    M2C_FIELD(sp58, f32 *, 0xE4) = (f32) (spC4 - sp64);
-}
+// C: imported/global_asm/func_global_asm_80670C5C.c (tools/import_fn.py)
 #endif
 
 void func_global_asm_80670F04(LedgeInfo *arg0) {
