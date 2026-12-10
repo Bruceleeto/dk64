@@ -1,0 +1,19 @@
+# host src/menu/code_3E10.c
+# their menuHandleHighScoreNameEntryInput src/menu/3E10_screens.c
+gAButtonSprite D_global_asm_80720CF0
+gBButtonSprite D_global_asm_80720D14
+gEnguardeHighScores D_global_asm_80744568
+gFrameCounter object_timer
+gMenuHighScoreGame D_menu_800339A8 weak
+gMenuHighScoreGames D_menu_800339B8 weak
+gMenuReturnContext D_global_asm_80744514
+gRambiHighScores D_global_asm_80744548
+menuSaveHighScores func_menu_8002EE18
+menuSetupPlayerInventory func_global_asm_807126B0
+menuSpawnUiElementEffect func_menu_80030894
+menuUpdateItemTransition func_menu_8002FC1C
+sMenuHighScoreEditChar D_menu_80033F61
+sMenuHighScoreEditRow D_menu_80033F60
+sMenuHighScoreHoldFrames D_menu_800339C0 weak
+sfxPlayOnFreeSlot playSound
+menuHandleHighScoreNameEntryInput func_menu_8002EF68
