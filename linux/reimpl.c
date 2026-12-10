@@ -322,7 +322,13 @@ s32 osAiSetNextBuffer(void *buf, u32 size) {
     return 0;
 }
 u32 osAiGetLength(void) {
+    // The game sizes each audio frame to keep 92-277 samples left in the AI. Counted against the
+    // whole SDL queue, that is less than SDL takes at once: the queue ran dry several times a
+    // second, SDL played silence, and the music fell ~3% behind the game (the DK Rap words).
+    // So the queue's cushion of device buffers isn't counted.
     u32 queued = pc_audio_queued();
+    u32 cushion = pc_audio_cushion();
+    queued = queued > cushion ? queued - cushion : 0;
     return queued < sAiLastSize ? queued : sAiLastSize;
 }
 // AI_LEN_REG: the audio thread reads it directly (code_6710.c); main.c refreshes it every VI.
