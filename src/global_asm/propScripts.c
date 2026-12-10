@@ -2126,79 +2126,10 @@ void func_global_asm_806496B0(s32 arg0, M2C_UNK arg1, M2C_UNK arg2, s16 arg3) {
 }
 #endif
 
-#if 1 // NMDRAFT func_global_asm_80649BF0
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80649BF0)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/func_global_asm_80649BF0.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80649BF0(void *arg0, M2C_UNK arg1, M2C_UNK arg2, M2C_UNK arg3) {
-    void *sp1C;
-    u8 sp1B;
-    Struct80748180 *var_v1_61;
-    Struct80748180 *var_v1_85;
-    s32 temp_a0_19;
-    s32 temp_t9_51;
-    s32 var_a3_48;
-    s32 var_v1_31;
-    u8 var_a3_83;
-    void *temp_v0_11;
-    void *var_v1_8;
-
-    var_v1_8 = M2C_FIELD(arg0, void **, 0);
-    if (var_v1_8 == NULL) {
-        temp_v0_11 = malloc(8U);
-        M2C_FIELD(arg0, void **, 0) = temp_v0_11;
-        M2C_FIELD(temp_v0_11, s32 *, 0) = 0;
-        M2C_FIELD(temp_v0_11, s32 *, 4) = -1;
-        var_v1_8 = M2C_FIELD(arg0, void **, 0);
-    }
-    temp_a0_19 = M2C_FIELD(var_v1_8, s32 *, 4);
-    if (temp_a0_19 == -1) {
-        M2C_FIELD(var_v1_8, s32 *, 4) = (s32) M2C_FIELD(arg0, u8 *, 0x48);
-        return;
-    }
-    var_v1_31 = 0;
-    if (temp_a0_19 & 1) {
-        if ((M2C_FIELD(arg0, u8 *, 0x48) + 1) == temp_a0_19) {
-            goto block_8;
-        }
-    } else if (M2C_FIELD(arg0, u8 *, 0x48) == (temp_a0_19 + 1)) {
-block_8:
-        var_v1_31 = 1;
-    }
-    var_a3_48 = 0;
-    if (var_v1_31 != 0) {
-        temp_t9_51 = M2C_FIELD(var_v1_8, s32 *, 0) + 1;
-        M2C_FIELD(var_v1_8, s32 *, 0) = temp_t9_51;
-        if (temp_t9_51 == 8) {
-            M2C_FIELD(arg0, s8 *, 0x4B) = 0x64;
-        }
-    } else {
-        var_v1_61 = D_global_asm_80748180;
-        do {
-            if (var_v1_61->unk0 == temp_a0_19) {
-                var_a3_48 = 1;
-            } else {
-                var_v1_61 += 4;
-            }
-        } while (var_a3_48 == 0);
-        sp1B = 0;
-        sp1C = var_v1_8;
-        func_global_asm_806418E8(var_v1_61->unk2, 0x28, 0);
-        var_a3_83 = sp1B;
-        var_v1_85 = D_global_asm_80748180;
-        do {
-            if (var_v1_85->unk0 == M2C_FIELD(arg0, u8 *, 0x48)) {
-                var_a3_83 = 1;
-            } else {
-                var_v1_85 += 4;
-            }
-        } while (var_a3_83 == 0);
-        sp1C = var_v1_8;
-        func_global_asm_806418E8(var_v1_85->unk2, 0x28, 0);
-    }
-    M2C_FIELD(var_v1_8, s32 *, 4) = -1;
-}
+// C: imported/global_asm/func_global_asm_80649BF0.c (tools/import_fn.py)
 #endif
 
 typedef struct Struct80748180 {
