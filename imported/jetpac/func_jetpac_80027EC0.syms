@@ -1,0 +1,10 @@
+# host src/jetpac/code_3480.c
+# their jetpacBonusItemUpdate src/jetpac/3480_rocket_items.c
+# loose: 263 of 288 words differ from the original (register allocation); their full build matches it, so the C and symbols are verified
+flagSet setFlag
+jetpacCheckAabbOverlapWrapped func_jetpac_80027250
+jetpacCheckLedgeCollision func_jetpac_80028CF8
+jetpacGame D_jetpac_8002EC30
+jetpacPlaySound func_jetpac_80024E70
+jetpacSpawnBonusItem func_jetpac_80027D64
+jetpacBonusItemUpdate func_jetpac_80027EC0
