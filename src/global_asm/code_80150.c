@@ -165,76 +165,10 @@ void func_global_asm_8067BA3C(void) {
 
 // Jumptable, close
 // https://decomp.me/scratch/xIcYq
-#if 1 // NMDRAFT func_global_asm_8067BA7C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8067BA7C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/func_global_asm_8067BA7C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_8067BA7C(s16 arg0) {
-    Actor *temp_s0_42;
-    s16 temp_v0_147;
-    u8 temp_t9_69;
-
-    temp_s0_42 = gCurrentActorPointer;
-    if (!(temp_s0_42->object_properties_bitfield & 0x10) && (arg0 == 0x13)) {
-        func_global_asm_80688370(temp_s0_42, 0, 0.5f);
-        func_global_asm_806883C8(gCurrentActorPointer, 0, 0U);
-        func_global_asm_8068839C(gCurrentActorPointer, 0, 0U);
-        func_global_asm_8068842C(gCurrentActorPointer, 0, -1);
-    }
-    temp_t9_69 = temp_s0_42->control_state;
-    switch (temp_t9_69) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-        break;
-    case 10:
-        playSoundAtActorPosition(temp_s0_42, 0x31, 0xFFU, 0x7F, 1U);
-        func_global_asm_807149B8(0U);
-        func_global_asm_807149FC(1);
-        drawSpriteAtPosition(&D_global_asm_8071FE08, 0.5f, gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1] + 7.0f, gCurrentActorPointer->position.f[2]);
-        func_global_asm_80689114(arg0, gCurrentActorPointer->position.f[0], (f32) ((f64) gCurrentActorPointer->position.f[1] + 8.3), gCurrentActorPointer->position.f[2], 0, 1.0f, gCurrentActorPointer);
-        gCurrentActorPointer->control_state += 1;
-        break;
-    case 11:
-        if (D_global_asm_807FBBA8 != 0) {
-            temp_s0_42->control_state = 0x14;
-        }
-        break;
-    case 20:
-        if ((s32) arg0 == 0x95) {
-            temp_s0_42->unk168 = 0x1E;
-            gCurrentActorPointer->control_state = 0x15;
-        }
-        break;
-    case 21:
-        temp_v0_147 = temp_s0_42->unk168;
-        if (temp_v0_147 != 0) {
-            temp_s0_42->unk168 = temp_v0_147 - 1;
-        } else {
-            temp_s0_42->control_state = 0xA;
-        }
-        break;
-    }
-    if ((s32) arg0 == 0x13) {
-        renderActor(gCurrentActorPointer, 0U);
-    }
-}
+// C: imported/global_asm/func_global_asm_8067BA7C.c (tools/import_fn.py)
 #endif
 
 extern u8 D_global_asm_807FBBA8;
