@@ -4,105 +4,10 @@
 OSTime D_global_asm_807445B0 = 0;
 OSTime D_global_asm_807445B8 = 0;
 
-#if 1 // NMDRAFT func_global_asm_805FC2B0
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_805FC2B0)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_FB0/func_global_asm_805FC2B0.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-M2C_UNK func_global_asm_806025D4();                 /* extern */
-M2C_UNK func_global_asm_80603450();                 /* extern */
-M2C_UNK func_global_asm_806057F8();                 /* extern */
-M2C_UNK func_global_asm_8060A9BC();                 /* extern */
-M2C_UNK func_global_asm_8060AC7C();                 /* extern */
-M2C_UNK func_global_asm_80661054();                 /* extern */
-M2C_UNK func_global_asm_8066CCD8();                 /* extern */
-M2C_UNK func_global_asm_80678824();                 /* extern */
-M2C_UNK func_global_asm_806789E4();                 /* extern */
-M2C_UNK func_global_asm_8068A508();                 /* extern */
-Gfx *func_global_asm_80704484(Gfx *, u8);           /* extern */
-M2C_UNK func_global_asm_8070DD44();                 /* extern */
-M2C_UNK func_global_asm_80715270(M2C_UNK);          /* extern */
-extern s8 D_global_asm_80744504;
-extern M2C_UNK D_global_asm_80767CE8;
-extern Gfx *D_global_asm_8076A150;
-
-void func_global_asm_805FC2B0(void) {
-    Gfx *sp2C;
-    s32 *sp28;
-    Gfx *temp_v0_152;
-    s32 var_v0_13;
-
-    func_global_asm_8060A9BC();
-    if (D_global_asm_8076A0A4 != 0) {
-        var_v0_13 = 0;
-    } else {
-        var_v0_13 = 1;
-    }
-    func_global_asm_80610044(D_global_asm_8076A050[D_global_asm_807444FC], D_global_asm_8076A088, 3U, var_v0_13 & 0xFF, 0x4D2, 1U);
-    if (D_global_asm_8076A0A4 != 0) {
-        func_global_asm_80610044((D_global_asm_807444FC * 0x11B0) + 0xDB0 + &D_global_asm_80767CE8, D_global_asm_8076A08C, 0U, 1U, 0x929, 1U);
-    }
-    D_global_asm_807444FC ^= 1;
-    object_timer += 1;
-    if (!(global_properties_bitfield & 2)) {
-        D_global_asm_8076A068 += 1;
-    }
-    D_global_asm_8076A048 = (D_global_asm_807444FC * 0x11B0) + &D_global_asm_80767CE8;
-    func_global_asm_8060AC7C();
-    if (func_global_asm_805FC668() != 0) {
-        func_global_asm_8065D1AC();
-        func_global_asm_806789E4();
-        func_global_asm_80715270(1);
-        func_global_asm_80603450();
-        func_global_asm_806057F8();
-        func_global_asm_806025D4();
-        func_global_asm_805FCA94((Struct805FD088 *) D_global_asm_8076A048);
-    } else {
-        func_global_asm_8065A648();
-        func_global_asm_806787CC();
-        func_global_asm_805FCA94((Struct805FD088 *) D_global_asm_8076A048);
-        func_global_asm_8065D1AC();
-        func_global_asm_8068A508();
-        func_global_asm_8066CDD0();
-        func_global_asm_8066CCD8();
-        func_global_asm_80661054();
-        func_global_asm_80678824();
-        func_global_asm_80663A80();
-        func_global_asm_80715270(0);
-        func_global_asm_80603450();
-        func_global_asm_806025D4();
-        func_global_asm_806057F8();
-        func_global_asm_806F6F28();
-    }
-    func_global_asm_8070DD44();
-    temp_v0_152 = D_global_asm_8076A050[D_global_asm_807444FC];
-    D_global_asm_8076A150 = temp_v0_152;
-    if ((D_global_asm_8076A0B1 & 1) && (D_global_asm_807FD888 == 31.0f)) {
-        sp2C = temp_v0_152;
-        sp28 = D_global_asm_8076A048 + 0xDB0;
-        func_global_asm_8068C2EC();
-    } else {
-        func_global_asm_805FD088((Struct805FD088 *) D_global_asm_8076A048, &sp2C, (Gfx **) &sp28);
-    }
-    if (global_properties_bitfield & 0x100) {
-        global_properties_bitfield &= ~0x100;
-        func_global_asm_807094D0(2U);
-    } else if (global_properties_bitfield & 0x200) {
-        D_global_asm_80744504 -= 1;
-        if (D_global_asm_80744504 == 0) {
-            global_properties_bitfield &= ~0x200;
-            func_global_asm_807094D0(3U);
-        }
-    } else {
-        sp2C = func_global_asm_80704484(sp2C, loading_zone_transition_type);
-    }
-    if ((D_global_asm_8076A0A4 != 0) && (is_cutscene_active != 6)) {
-        func_global_asm_805FE71C(sp2C, D_global_asm_807444FC, &D_global_asm_8076A088, 0U);
-        func_global_asm_805FE7B4((Gfx *) sp28, (Gfx *) D_global_asm_8076A048, &D_global_asm_8076A08C, 1U);
-        return;
-    }
-    func_global_asm_805FE71C(sp2C, D_global_asm_807444FC, &D_global_asm_8076A088, 1U);
-}
+// C: imported/global_asm/func_global_asm_805FC2B0.c (tools/import_fn.py)
 #endif
 
 extern s32 *D_global_asm_8076A048;
