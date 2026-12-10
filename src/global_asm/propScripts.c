@@ -1305,36 +1305,7 @@ void func_global_asm_80647D7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80648000)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/func_global_asm_80648000.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80648000(void *arg0, s16 arg1, M2C_UNK arg2, M2C_UNK arg3) {
-    f32 sp48;
-    f32 sp40;
-    f32 sp3C;
-    f32 sp38;
-    f32 (*temp_s0_77)[4];
-    f32 (*temp_v0_29)[4];
-
-    if ((M2C_FIELD(arg0, f32 (**)[4], 0) == NULL) && (M2C_FIELD(arg0, u8 *, 0x9A) & 1)) {
-        temp_v0_29 = malloc(0x44U);
-        M2C_FIELD(arg0, f32 (**)[4], 0) = temp_v0_29;
-        func_global_asm_806335B0((s32) arg1, 1U, 1, &sp40, temp_v0_29 + 0x40, &sp38);
-        M2C_FIELD(temp_v0_29, f32 *, 0x40) = (f32) ((f64) M2C_FIELD(temp_v0_29, f32 *, 0x40) - 10.0);
-        guRotateF(temp_v0_29, D_global_asm_807F622C, 0.0f, 1.0f, 0.0f);
-    }
-    if ((M2C_FIELD(arg0, u8 *, 0x9A) & 1) && (((u32) (func_global_asm_806119A0() / 10000U) % 20U) == 0)) {
-        temp_s0_77 = M2C_FIELD(arg0, f32 (**)[4], 0);
-        sp48 = (f32) ((f64) (f32) ((s32) (rand() >> 0xF) % 100) / 100.0);
-        guMtxXFMF(temp_s0_77, (f32) (((f64) sp48 * 100.0) + -50.0), 0.0f, (f32) (((f64) (f32) ((f64) (f32) ((s32) (rand() >> 0xF) % 100) / 100.0) * 150.0) + -75.0), &sp40, &sp3C, &sp38);
-        sp40 = (sp40 * D_global_asm_807F6234) + D_global_asm_807F621C;
-        sp38 = (sp38 * D_global_asm_807F6234) + D_global_asm_807F6224;
-        func_global_asm_807149B8(1U);
-        func_global_asm_80714950(2);
-        func_global_asm_807149FC(-1);
-        func_global_asm_8071498C(func_global_asm_80718BF4);
-        drawSpriteAtPosition(&D_global_asm_8071FC40, 0.0f, sp40, M2C_FIELD(temp_s0_77, f32 *, 0x40), sp38);
-    }
-}
+// C: imported/global_asm/func_global_asm_80648000.c (tools/import_fn.py)
 #endif
 
 /*
