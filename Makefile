@@ -259,7 +259,7 @@ ifeq ($(COMPILER),gcc)
 GCC_CFLAGS := -c -std=gnu89 -EB -march=vr4300 -mabi=32 -mgp32 -mfp32 -mhard-float -mfix4300 \
               -mno-check-zero-division -mno-abicalls -mno-shared -fno-PIC -mno-long-calls -G 0 \
               -ffreestanding -fno-builtin -fno-common -fno-toplevel-reorder -fno-merge-constants \
-              -fno-strict-aliasing -fno-zero-initialized-in-bss -funsigned-char -Os \
+              -fno-strict-aliasing -fno-aggressive-loop-optimizations -fno-zero-initialized-in-bss -funsigned-char -Os \
               -D_LANGUAGE_C -D_MIPS_SZLONG=32 -D_MIPS_SZINT=32 -DAVOID_UB -nostdinc -w \
               -D_FINALROM -DF3DEX_GBI_2 -DTARGET_N64 -DVERSION='$(C_VERSION)' \
               -Werror=return-type -Wno-error=implicit-function-declaration -Wno-error=implicit-int \
