@@ -1804,48 +1804,10 @@ s32 func_global_asm_806717FC(Actor *arg0) {
 #endif
 
 // close, doable
-#if 1 // NMDRAFT func_global_asm_80671A6C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80671A6C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_80671A6C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80671A6C(void *arg0, s32 arg1) {
-    f32 spA4;
-    f32 spA0;
-    f32 sp9C;
-    s32 temp_s6_41;
-    u32 temp_v0_47;
-    u32 temp_v1_23;
-    u8 var_v0_31;
-    void *var_s0_37;
-
-    if ((arg1 & 0xFF) || (object_timer != M2C_FIELD(arg0, u32 *, 0x84))) {
-        temp_v1_23 = object_timer;
-        if (temp_v1_23 == M2C_FIELD(arg0, s32 *, 0x88)) {
-            var_v0_31 = D_global_asm_807444FC;
-        } else {
-            var_v0_31 = (D_global_asm_807444FC ^ 1) & 0xFF;
-        }
-        var_s0_37 = M2C_FIELD(arg0, void **, 0x90);
-        temp_s6_41 = M2C_FIELD((arg0 + (var_v0_31 * 4)), s32 *, 0x74);
-        if (var_s0_37 != NULL) {
-            do {
-                temp_v0_47 = M2C_FIELD(var_s0_37, u32 *, 0x18);
-                if (temp_v0_47 == -1U) {
-                    memcpy(&sp5C[0], M2C_FIELD(arg0, void **, 0x70), 0x40U);
-                    guMtxXFMF((f32 (*)[4]) &sp5C[0], M2C_FIELD(var_s0_37, f32 *, 0), M2C_FIELD(var_s0_37, f32 *, 4), M2C_FIELD(var_s0_37, f32 *, 8), &spA4, &spA0, &sp9C);
-                } else {
-                    guMtxXFML(((temp_v0_47 >> 6) << 6) + temp_s6_41, M2C_FIELD(var_s0_37, f32 *, 0), M2C_FIELD(var_s0_37, f32 *, 4), M2C_FIELD(var_s0_37, f32 *, 8), &spA4, &spA0, &sp9C);
-                }
-                M2C_FIELD(var_s0_37, s32 *, 0xC) = (s32) (spA4 * 8.0f);
-                M2C_FIELD(var_s0_37, s32 *, 0x10) = (s32) (spA0 * 8.0f);
-                M2C_FIELD(var_s0_37, s32 *, 0x14) = (s32) (sp9C * 8.0f);
-                var_s0_37 = M2C_FIELD(var_s0_37, void **, 0x1C);
-            } while (var_s0_37 != NULL);
-        }
-        M2C_FIELD(arg0, u32 *, 0x84) = temp_v1_23;
-    }
-}
+// C: imported/global_asm/func_global_asm_80671A6C.c (tools/import_fn.py)
 #endif
 
 typedef struct  {
