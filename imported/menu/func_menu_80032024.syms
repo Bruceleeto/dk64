@@ -1,0 +1,15 @@
+# host src/menu/code_3E10.c
+# their menuUpdateKioskPodActor src/menu/3E10_screens.c
+actorDespawn deleteActor
+actorGetNodePos getBonePosition
+actorSpawn spawnActor
+actorUpdateModelMatrix renderActor
+camProjectToScreen func_global_asm_80626F8C
+gCurrentActor gCurrentActorPointer
+gPrimaryPlayerActor gPlayerPointer
+gSelectorSplineY D_menu_80033542+0x24A weak
+gSpawnedActor gLastSpawnedActor
+sMenuKioskPodHideFrames D_menu_80033542+0x156 weak
+sMenuKioskPodPhase D_menu_80033542+0x1F6 weak
+sMenuMainEnterProgress menu_icon_transition_scale
+menuUpdateKioskPodActor func_menu_80032024

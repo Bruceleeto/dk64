@@ -3291,68 +3291,7 @@ void func_menu_80031B08(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_80032024)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_80032024.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_menu_80032024(void) {
-    void *sp74;
-    f32 sp70;
-    f32 sp6C;
-    f32 sp68;
-    f32 sp64;
-    f32 sp60;
-    f32 sp5C;
-    f32 sp54;
-    f32 sp50;
-    Actor *sp34;
-    f32 temp_f0_125;
-    void *temp_v0_19;
-
-    temp_v0_19 = gCurrentActorPointer->AAD_as_array[0];
-    sp34 = gPlayerPointer;
-    if ((s32) gPlayerPointer->control_state_progress < 6) {
-        if (D_menu_80033738 == 0x14) {
-            deleteActor(gCurrentActorPointer);
-            D_menu_80033738 += 1;
-            spawnActor(ACTOR_BARREL_MAIN_MENU, 0xD7);
-            gLastSpawnedActor->animation_state->scale[0] = 0.14f;
-            gLastSpawnedActor->animation_state->scale[1] = 0.14f;
-            gLastSpawnedActor->animation_state->scale[2] = 0.14f;
-        } else if (D_menu_80033738 == 0x15) {
-            sp74 = temp_v0_19;
-            getBonePosition(sp34, 2, &sp6C, &sp64, &sp5C);
-            getBonePosition(gPlayerPointer, 3, &sp70, &sp68, &sp60);
-            gCurrentActorPointer->position.f[0] = (sp70 + sp6C) * 0.5f;
-            gCurrentActorPointer->position.f[1] = sp64;
-            gCurrentActorPointer->position.f[2] = (sp60 + sp5C) * 0.5f;
-            M2C_FIELD(sp74, f32 *, 0) = (f32) gCurrentActorPointer->position.f[0];
-            M2C_FIELD(sp74, f32 *, 4) = (f32) gCurrentActorPointer->position.f[1];
-            M2C_FIELD(sp74, f32 *, 8) = (f32) gCurrentActorPointer->position.f[2];
-            gCurrentActorPointer->y_rotation = 0;
-            gCurrentActorPointer->z_rotation = 0x400;
-            func_global_asm_80626F8C(gCurrentActorPointer->position.f[0], gCurrentActorPointer->position.f[1], gCurrentActorPointer->position.f[2], &sp54, &sp50, 0, 1.0f, 0);
-            temp_f0_125 = sp50 - 120.0f;
-            sp50 = temp_f0_125;
-            if (temp_f0_125 < -35.0f) {
-                sp50 = temp_f0_125;
-                if (temp_f0_125 > -75.0f) {
-                    M2C_FIELD(D_menu_8003378C, f32 *, 0) = temp_f0_125;
-                    D_menu_8003378C[0x11] = temp_f0_125;
-                    sp50 = temp_f0_125;
-                }
-            }
-        }
-    } else {
-        gCurrentActorPointer->position.f[0] = M2C_FIELD(temp_v0_19, f32 *, 0);
-        gCurrentActorPointer->position.f[1] = M2C_FIELD(temp_v0_19, f32 *, 4) - (menu_icon_transition_scale * 19.0f);
-        gCurrentActorPointer->position.f[2] = M2C_FIELD(temp_v0_19, f32 *, 8) - (menu_icon_transition_scale * 50.0f);
-    }
-    renderActor(gCurrentActorPointer, 0U);
-    if (barrel_visibility_timer != 0) {
-        gCurrentActorPointer->object_properties_bitfield &= ~4;
-        return;
-    }
-    gCurrentActorPointer->object_properties_bitfield |= 4;
-}
+// C: imported/menu/func_menu_80032024.c (tools/import_fn.py)
 #endif
 
 /*
