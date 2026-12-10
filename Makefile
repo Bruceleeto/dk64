@@ -378,7 +378,8 @@ ifeq ($(COMPILER),gcc)
 # Handwritten asm that IDO builds pull in with GLOBAL_ASM: assembled on its own,
 # linked right after its host file (tools/import_fn.py ld --gcc).
 # A pragma right under #ifndef __GNUC__ has C for gcc instead.
-HASM_SRCS := $(shell awk '/^\#pragma GLOBAL_ASM\("hasm\// && prev !~ /^\#ifndef __GNUC__/ { split($$0, q, "\""); print q[2] } { prev = $$0 }' $(shell find $(SRC_ROOT) -name '*.c'))
+HASM_AWK := /^\#pragma GLOBAL_ASM\("hasm\// && prev !~ /^\#ifndef __GNUC__/ { split($$0, q, "\""); print q[2] } { prev = $$0 }
+HASM_SRCS := $(shell awk '$(HASM_AWK)' $(shell find $(SRC_ROOT) -name '*.c'))
 HASM_OBJS := $(HASM_SRCS:%.s=$(BUILD_DIR)/%.s.o)
 $(BUILD_DIR)/hasm/%.s.o: hasm/%.s include/prelude.s
 	$(call print2,Assembling (hasm):,$<,$@)
