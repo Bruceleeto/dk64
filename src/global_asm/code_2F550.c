@@ -237,51 +237,7 @@ void func_global_asm_8062B194(GlobalASMStruct64 *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062B220)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062B220.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_8062B220(GlobalASMStruct64 *arg0) {
-    f64 temp_f0_21;
-    f64 temp_f12_17;
-    f64 temp_f14_43;
-    f64 temp_f16_51;
-    f64 temp_f18_49;
-    f64 temp_f20_63;
-    f64 temp_f22_71;
-    f64 temp_f24_69;
-    f64 temp_f2_29;
-    s16 temp_a1_8;
-    s16 temp_a2_10;
-    s16 temp_a3_7;
-    s16 temp_t0_6;
-    s16 temp_t1_24;
-    s16 temp_t2_23;
-    s16 temp_t3_22;
-    s16 temp_v0_11;
-    s16 temp_v1_9;
-
-    temp_t0_6 = arg0->unk8;
-    temp_a3_7 = arg0->unk10;
-    temp_a1_8 = arg0->unkE;
-    temp_v1_9 = arg0->unkA;
-    temp_a2_10 = arg0->unk2;
-    temp_v0_11 = arg0->unk4;
-    temp_f12_17 = (f64) temp_t0_6;
-    temp_f0_21 = (f64) temp_a1_8;
-    temp_t3_22 = arg0->unkC;
-    temp_t2_23 = arg0->unk6;
-    temp_t1_24 = arg0->unk0;
-    temp_f2_29 = (f64) temp_a2_10;
-    temp_f14_43 = (f64) temp_a3_7;
-    arg0->unk20 = ((f64) (temp_v0_11 - temp_v1_9) * temp_f0_21) + ((temp_f2_29 * (f64) (temp_v1_9 - temp_a3_7)) + (temp_f12_17 * (f64) (temp_a3_7 - temp_v0_11)));
-    temp_f18_49 = (f64) temp_v1_9;
-    temp_f16_51 = (f64) temp_v0_11;
-    temp_f20_63 = (f64) temp_t3_22;
-    arg0->unk28 = ((f64) (temp_t1_24 - temp_t2_23) * temp_f14_43) + ((temp_f16_51 * (f64) (temp_t2_23 - temp_t3_22)) + (temp_f18_49 * (f64) (temp_t3_22 - temp_t1_24)));
-    temp_f24_69 = (f64) temp_t2_23;
-    temp_f22_71 = (f64) temp_t1_24;
-    arg0->unk30 = ((f64) (temp_a2_10 - temp_t0_6) * temp_f20_63) + ((temp_f22_71 * (f64) (temp_t0_6 - temp_a1_8)) + (temp_f24_69 * (f64) (temp_a1_8 - temp_a2_10)));
-    arg0->unk38 = -((((temp_f2_29 * temp_f18_49) - (temp_f16_51 * temp_f12_17)) * temp_f20_63) + ((temp_f22_71 * ((temp_f12_17 * temp_f14_43) - (temp_f0_21 * temp_f18_49))) + (temp_f24_69 * ((temp_f0_21 * temp_f16_51) - (temp_f2_29 * temp_f14_43)))));
-}
+// C: imported/global_asm/func_global_asm_8062B220.c (tools/import_fn.py)
 #endif
 
 /*
