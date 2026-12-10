@@ -7,11 +7,11 @@ mathSinF func_global_asm_80612794
 menuComputeElementPosition func_menu_800317E8
 menuSetElementCoordinates func_menu_8002FB88
 renderRotatedSprite displayImage
-sMenuFileGoldenBananas D_menu_8003380C weak
+sMenuFileGoldenBananas D_menu_80033809+0x3 weak
 sMenuFilePercent D_menu_80033F51
-sMenuFilePlayHours D_menu_80033810 weak
-sMenuFilePlayMinutes D_menu_80033814 weak
-sMenuKongUnlocked D_menu_80033804 weak
+sMenuFilePlayHours D_menu_80033809+0x7 weak
+sMenuFilePlayMinutes D_menu_80033809+0xB weak
+sMenuKongUnlocked D_menu_80033542+0x2C2 weak
 sMenuSelectedFile D_menu_80033F48
 sMenuSummaryTextY D_menu_80033F4C
 sMenuTextTable label_string_pointer_array

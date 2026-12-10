@@ -13,9 +13,9 @@ sMenuElementX D_menu_80033F68
 sMenuElementY D_menu_80033F80
 sMenuEraseSliderAtEdge D_menu_80033FAC
 sMenuJoinedPlayerCount D_menu_80033FAD
-sMenuKongColors D_menu_800337DC weak
-sMenuKongUnlocked D_menu_80033804 weak
+sMenuKongColors D_menu_80033542+0x29A weak
+sMenuKongUnlocked D_menu_80033542+0x2C2 weak
 sMenuMainEnterProgress menu_icon_transition_scale
 sMenuSummaryTextY D_menu_80033F4C
-sMenuZPromptOffsetY D_menu_80033674 weak
+sMenuZPromptOffsetY D_menu_80033542+0x132 weak
 menuUpdateElementTargetAndColor func_menu_80030C14

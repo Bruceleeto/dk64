@@ -5,8 +5,8 @@ effectSetCallback func_global_asm_8071498C
 effectSetSpeed func_global_asm_80714950
 gCurrentActor gCurrentActorPointer
 gMinecartTrackPoints D_global_asm_807F5FD4
-gRaceSparkEffectNext D_race_8002FBC0 weak
-gRaceSparkEffects D_race_8002FBB0 weak
+gRaceSparkEffectNext race_TEXT_END+0xB0 weak
+gRaceSparkEffects race_TEXT_END+0xA0 weak
 gSparkEffectSprite D_global_asm_8072006C
 mathAngleBetweenPointsRad func_global_asm_80665E48
 mathAngleEaseToward func_global_asm_806CC190

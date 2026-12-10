@@ -11,7 +11,7 @@ gPlayerInventoryTable D_global_asm_807FC950
 gPlayerSlots character_change_array
 gShopCrankyMoveTextIds D_menu_80033A50 weak
 gShopCrankySlamTextIds D_menu_80033A50+0x28 weak
-gShopFunkyWeaponTextIds D_menu_800334E4 weak
+gShopFunkyWeaponTextIds D_menu_800334DD+0x7 weak
 gTextNumberArg D_global_asm_80750AC8
 menuOtherKongHasUpgrade func_menu_80025AF0
 menuTransitionToSubmenu func_menu_80026804

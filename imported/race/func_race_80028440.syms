@@ -20,9 +20,9 @@ mathSinF func_global_asm_80612794
 menuIsTransitionType3Or4 gameIsInDKTVMode
 playerStateQueueCallback setAction
 raceAiUpdateSpeedAndLane func_race_80027CE8
-raceCarResultCamPathIds D_race_8002FC0C weak
-raceCarSpeedCurve D_race_8002FBD0 weak
-raceCarSpeedLevels D_race_8002FC00 weak
+raceCarResultCamPathIds race_TEXT_END+0xFC weak
+raceCarSpeedCurve race_TEXT_END+0xC0 weak
+raceCarSpeedLevels race_TEXT_END+0xF0 weak
 raceCheckLapCompletionThreshold func_race_8002E8EC
 raceClearIntroCutscenePhase func_race_8002D754
 raceGetPrevWaypointIndex func_race_8002578C

@@ -89,7 +89,9 @@ def our_symbols():
         if seg not in SEGS:
             continue
         by_name.setdefault(name, (addr, seg))
-        by_addr.setdefault((seg, addr), []).append(name)
+        # File-local (static) symbols can't be linked to from another object.
+        if bind != 'LOCAL':
+            by_addr.setdefault((seg, addr), []).append(name)
     return by_name, by_addr
 
 
@@ -291,6 +293,15 @@ def top_level_items(text):
 
 
 KNR = re.compile(r'\s*(?:[\w\*]+\s+)*\**\s*(\w+)\s*\(\s*(\w+(?:\s*,\s*\w+)*)\s*\)\s*\S', re.S)
+
+
+TAMPER = re.compile(r'\bif\s*\(\s*(\w+)\s*!=\s*(0x624C9A6C|0x3D6E227F|0xA1C0EB24)\s*\)')
+
+
+def defuse_tamper(text):
+    """The game sums its own code and misbehaves on a mismatch; any moved code trips
+    it. Imported objects are only linked into NON_MATCHING builds, so always off."""
+    return TAMPER.sub(r'if (0 /* anti-tamper off: code moves */ && \1 != \2)', text)
 
 
 def strip_comments(s):
@@ -499,8 +510,12 @@ def import_one(name, write=True):
     sec = int(re.search(r'\.text\s+PROGBITS\s+([0-9a-f]+)', run([CROSS + 'readelf', '-SW', vobj]).stdout).group(1), 16)
     fn = next(a for a, t, n in nm(vobj) if n == their_name)
     got = got[fn - sec:]
-    masked = {off - tsym for off, typ, sym in text_relocs(obj)
-              if sym in ('.rodata', '.data', '.bss', '.sdata', '.rdata') or sym.startswith('.')}
+    rels = text_relocs(obj)
+    own_state = sorted({sym for off, typ, sym in rels if sym in ('.data', '.bss', '.sdata', '.sbss')})
+    if own_state:
+        # Function-level statics: a private copy would not be the game's real state.
+        die(f'{name}: refers to its own {"/".join(own_state)} (function-level static data)')
+    masked = {off - tsym for off, typ, sym in rels if sym in ('.rodata', '.rdata')}
     diffs = []
     for k, w in enumerate(words):
         g = int.from_bytes(got[k * 4:k * 4 + 4], 'big') if k * 4 + 4 <= len(got) else None
@@ -512,6 +527,9 @@ def import_one(name, write=True):
     if diffs:
         die(f'{name}: {len(diffs)} words differ from the original, e.g. ' +
             ', '.join(f'{a:08X}: {w:08X} vs {g if g is None else format(g, "08X")}' for a, w, g in diffs[:4]))
+    src_text = open(path).read()
+    if TAMPER.search(src_text):  # after verification: it compares the original code
+        open(path, 'w').write(defuse_tamper(src_text))
     lines = [f'# host {os.path.relpath(host, ROOT)}', f'# their {their_name} {rel_src}']
     for n, (our, off, a) in sorted(mapping.items()):
         lines.append(f'{n} {our}' + (f'+0x{off:X}' if off else '') + (' weak' if n in weak else ''))
@@ -606,11 +624,25 @@ def cmd_ld(src_ld, out_ld, syms_ld):
                 their, our = line.split()[:2]
                 defs[f'__imp_{their}'] = our
     text = open(src_ld).read()
+    # .data/.bss of an imported object only hold the weak copies of data its
+    # function uses (our own definitions win), so keep them out of game RAM.
+    allobjs = [o for objs in hosts.values() for o in objs]
+    unused = ('    .imported_unused 0x90000000 (NOLOAD) :\n    {\n' +
+              ''.join(f'        {o}(.data);\n        {o}(.bss);\n        {o}(COMMON);\n' for o in allobjs) +
+              '    }\n\n    /DISCARD/ :')
+    if text.count('/DISCARD/ :') != 1:
+        die(f'{src_ld}: expected one /DISCARD/ section')
+    text = text.replace('/DISCARD/ :', unused.lstrip(), 1)
     for host, objs in hosts.items():
-        for sec in ('.text', '.data', '.rodata', '.bss'):
+        for sec in ('.text', '.rodata'):
             pat = f'build/us/{host}.o({sec});'
             if pat not in text:
-                die(f'{pat} not in {src_ld}')
+                # Host has no such section: after the segment's last object that has one.
+                segdir = os.path.dirname(host).split('/')[1]
+                cands = re.findall(rf'build/us/src/{segdir}/\S+\({re.escape(sec)}\);', text)
+                if not cands:
+                    die(f'{pat} not in {src_ld}, and no {sec} in {segdir}')
+                pat = cands[-1]
             text = text.replace(pat, pat + ''.join(f'\n        {o}({sec});' for o in objs), 1)
     open(out_ld, 'w').write(text)
     open(syms_ld, 'w').write(''.join(f'{k} = {v};\n' for k, v in sorted(defs.items())))
