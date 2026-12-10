@@ -131,6 +131,10 @@ void effectUpdateAndDispatch(void) {
     osRecvMesg(&gPiDmaMesgQueue, NULL, OS_MESG_BLOCK);
     gWaitPointId = 0;
     osInvalDCache(dmaWords, 0x10);
+#ifdef TARGET_PC
+    dmaWords[0] = __builtin_bswap32(dmaWords[0]); // ROM words are big-endian
+    dmaWords[1] = __builtin_bswap32(dmaWords[1]);
+#endif
     dmaWords[0] -= 0x3E0EF0F0;
     dmaWords[1] -= 0x3E0EF0F0;
     if (dmaWords[0] != 0x3050A14A || dmaWords[1] != 0xBCFCF506) {

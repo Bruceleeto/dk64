@@ -744,6 +744,10 @@ void func_global_asm_80611724(s32 arg0, s32 arg1) {
 
 }
 
+#ifdef TARGET_PC
+extern s32 D_A00002E8; // 0xA00002E8, left by the IPL
+#endif
+
 void func_global_asm_80611730(void) {
     s32 var_s2;
     s32 var_s3;
@@ -755,7 +759,11 @@ void func_global_asm_80611730(void) {
     var_s2 = 0;
     var_s3 = FALSE;
     func_global_asm_80611724(temp_s0, temp_s1);
+#ifdef TARGET_PC
+    if (~temp_s0 != D_A00002E8) { // Anti tamper check
+#else
     if (~temp_s0 != *(s32*)(temp_s1 + 0x54002C80)) { // Anti tamper check
+#endif
         var_s3 = TRUE;
     }
     while (var_s2 < D_global_asm_807F5A58) {

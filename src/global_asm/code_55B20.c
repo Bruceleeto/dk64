@@ -914,7 +914,7 @@ void func_global_asm_80653EA8(Gfx *arg0, Gfx *arg1) {
         {
             temp_a0 = arg0->words.w1;
             do {
-                if ((temp_a0 >= 0x80000000) && (temp_a0 < 0xA0000000)) {
+                if (IS_RAM_PTR(temp_a0)) {
                     func_global_asm_8066B7AC(temp_a0, &sp44, &sp40);
                     func_global_asm_8066B434(arg0->words.w1, 0x542, 0x22);
                     arg0->words.w1 = sp40;

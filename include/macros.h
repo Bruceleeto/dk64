@@ -51,6 +51,14 @@ extern unsigned char gPcRam[];
 #else
 #define RAM_OVERLAY_START 0x80024000
 #endif
+// "Is this a RAM pointer rather than an index or a segmented address?" The game
+// tests for KSEG0. The PC binary is linked above 0x10000000 (Makefile.pc), so
+// host pointers are too, and indices and segmented addresses are below.
+#ifdef TARGET_PC
+#define IS_RAM_PTR(x) ((unsigned int)(x) >= 0x10000000 && (unsigned int)(x) < 0xFFFF0000)
+#else
+#define IS_RAM_PTR(x) (((x) >= 0x80000000) && ((x) < 0xA0000000))
+#endif
 #define RAM_DEPTH_END (RAM_OVERLAY_START + (0x805FAE00 - 0x80024000))
 
 #endif

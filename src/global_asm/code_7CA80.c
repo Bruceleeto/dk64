@@ -1447,7 +1447,12 @@ s32 func_global_asm_8067B2C0(s32 arg0) {
 
 // TODO: arg0 is probably not an actor spawner, it just so happened to have a u16 at unk2 for the match
 s32 func_global_asm_8067B2DC(ActorSpawner *arg0) {
+#ifdef TARGET_PC
+    // arg0 points at an s32 model index; unk2 is its low half on big-endian.
+    if (func_global_asm_806134B4(gLastSpawnedActor, (u16)*(s32 *)arg0, arg0)) {
+#else
     if (func_global_asm_806134B4(gLastSpawnedActor, arg0->unk2, arg0)) {
+#endif
         gLastSpawnedActor->ledge_info_pointer = func_global_asm_80665F24(gLastSpawnedActor);
         gLastSpawnedActor->unk15E = gLastSpawnedActor->ledge_info_pointer->unkC * 0.15 * 0.5;
         return TRUE;

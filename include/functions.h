@@ -1510,7 +1510,11 @@ u8 func_global_asm_80667174(void);
 u8 func_global_asm_80667180(f32 arg0, f32 arg1, f32 *arg2, s32 arg3);
 s32 func_global_asm_806672B8(f32 arg0, f32 arg1, f32 *arg2, s32 arg3);
 f32 func_global_asm_8066785C(void *arg0, f32 arg1, f32 arg2);
-u8 func_global_asm_806679BC(f32 arg0, f32 arg1, f32 *arg2);
+#ifdef TARGET_PC
+u8 func_global_asm_806679BC(f32 arg0, f32 arg1, f32 *arg2, s32 actor);
+#else
+u8 func_global_asm_806679BC(f32 arg0, f32 arg1, f32 *arg2); // 4th arg (actor) left in a3 by the caller
+#endif
 s32 func_global_asm_80668520(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3);
 // TODO: func_global_asm_806685E0 has no documented signature but has been matched
 void func_global_asm_806686F4(s32 arg0);

@@ -3,7 +3,12 @@
 #ifdef __GNUC__
 #include <PR/ultratypes.h> // not common.h: it declares these as SpriteData
 
+#ifdef TARGET_PC
+// Writable, and fixed up to native order at boot (pc_fix_sprites below).
+#define SPRITE_DATA __attribute__((section("pc_sprites"), aligned(4), used, no_reorder))
+#else
 #define SPRITE_DATA __attribute__((section(".text"), aligned(4), used))
+#endif
 
 SPRITE_DATA u32 D_global_asm_8071FA80[34] = {
     0x00000001, 0x01010301, 0xFFFFFFFF, 0x01000040, 0x0040000B, 0x00770078,
@@ -601,4 +606,41 @@ SPRITE_DATA u32 D_global_asm_80721530[12] = {
     0x000000C3, 0x01010301, 0xFFFFFFFF, 0x00010040, 0x0040000A, 0x17731774,
     0x17751776, 0x17771778, 0x1779177A, 0x177B177C, 0x00000000, 0x00000000,
 };
+#ifdef TARGET_PC
+// The words above hold big-endian SpriteData records: s32 id, 10 bytes, s16
+// width, height, frame count, then s16 images[frames * [4] * [5]], padded to 4. A record
+// can span two labels, so the arrays stay in source (= N64 address) order, and
+// the walk must end at the end of the section (or in its zero padding).
+extern u32 __start_pc_sprites[], __stop_pc_sprites[];
+void pc_fatal(const char *fmt, ...);
+
+void pc_fix_sprites(void) {
+    u8 *p = (u8 *)__start_pc_sprites;
+    u8 *end = (u8 *)__stop_pc_sprites;
+    u32 *w;
+    s32 i, count;
+
+    for (w = __start_pc_sprites; w < __stop_pc_sprites; w++) {
+        *w = __builtin_bswap32(*w); // memory now in ROM byte order
+    }
+    while (p < end) {
+        if (p[0] == 0 && p[1] == 0 && p[2] == 0 && p[3] == 0) { // trailing padding
+            p += 4;
+            continue;
+        }
+        *(u32 *)p = __builtin_bswap32(*(u32 *)p);
+        for (i = 0xE; i < 0x14; i += 2) {
+            *(u16 *)(p + i) = __builtin_bswap16(*(u16 *)(p + i));
+        }
+        count = *(s16 *)(p + 0x12) * p[4] * p[5]; // frames x images per frame
+        if (count < 0 || p + 0x14 + count * 2 > end) {
+            pc_fatal("sprite data walk off at +0x%X", (u32)(p - (u8 *)__start_pc_sprites));
+        }
+        for (i = 0; i < count; i++) {
+            *(u16 *)(p + 0x14 + i * 2) = __builtin_bswap16(*(u16 *)(p + 0x14 + i * 2));
+        }
+        p += (0x14 + count * 2 + 3) & ~3;
+    }
+}
+#endif
 #endif
