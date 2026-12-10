@@ -338,7 +338,94 @@ s32 func_global_asm_8060EE58(s32 arg0) {
 // const char D_global_asm_8075716C[] = "SPSTAT=%x\n";
 // const char D_global_asm_80757178[] = "MAIN-PC=%x\n";
 // handwritten asm, to rewrite in C
+#ifndef __GNUC__
 #pragma GLOBAL_ASM("hasm/global_asm/func_global_asm_8060EE60.s")
+#else
+extern s8 gCrashDebuggerEnabled;
+extern s32 D_global_asm_8076154C;
+void func_global_asm_8060FAE4(s8, s32);
+void func_global_asm_8060F208(Struct131B0_2 *arg0);
+void func_global_asm_8060F254(Struct131B0_2 *arg0);
+void func_global_asm_8060F54C(Struct131B0_2 *arg0);
+void func_global_asm_8060F730(Struct131B0_2 *arg0);
+
+// Scheduler thread loop. With the crash debugger on, a countdown runs once the
+// game stalls: it flips to a framebuffer and prints RDP/RSP state.
+void func_global_asm_8060EE60(void *arg) {
+    Struct131B0_2 *arg0 = arg;
+    OSMesg msg;
+    s32 i;
+    s32 flag;
+    u16 frame;
+
+    for (;;) {
+        osRecvMesg((OSMesgQueue *)arg0, &msg, OS_MESG_BLOCK);
+        if (gCrashDebuggerEnabled) {
+            if (D_global_asm_80746830 == 0) {
+                D_global_asm_8074682C--;
+            }
+            if (D_global_asm_8074682C <= 0) {
+                frame = D_global_asm_807F0518.unk_00 + 1;
+                D_global_asm_807F0518.unk_00 = frame;
+                osViSwapBuffer(D_global_asm_80744470[(frame >> 5) & 1]);
+                osViBlack(0);
+                D_global_asm_807F0518.unk_00++;
+                if (D_global_asm_8074682C < -0x9F && D_global_asm_8074682C >= -0x100) {
+                    for (i = 0; i < 2; i++) {
+                        func_global_asm_80731B20((s32)D_global_asm_80744470[i & 1], 2, 2);
+                        func_global_asm_80731D20("CURRENT=%x\n", IO_READ(DPC_CURRENT_REG));
+                        func_global_asm_80731D20("START=%x\n", IO_READ(DPC_START_REG));
+                        func_global_asm_80731D20("END=%x\n", IO_READ(DPC_END_REG));
+                        func_global_asm_80731D20("DPSTAT=%x\n", IO_READ(DPC_STATUS_REG));
+                        func_global_asm_80731D20("SPSTAT=%x\n", IO_READ(SP_STATUS_REG));
+                        func_global_asm_80731D20("MAIN-PC=%x\n", D_global_asm_8076154C);
+                    }
+                }
+                if (D_global_asm_8074682C < -0x12B) {
+                    flag = (D_global_asm_807F0518.unk_00 & 0x1F) == 0;
+                    if (flag && D_global_asm_80746848 == 0) {
+                        flag = 0;
+                        D_global_asm_80746848 = 1;
+                    }
+                    func_global_asm_8060FAE4(D_global_asm_80746844, flag);
+                    D_global_asm_80746844 = 0;
+                    D_global_asm_8074682C = -0x12C;
+                }
+                osWritebackDCacheAll();
+            }
+        }
+        switch ((u32)msg) {
+            case 0x29A:
+                D_global_asm_807F0560++;
+                if ((u32)D_global_asm_807F0560 % 480 == 0) {
+                    D_global_asm_807F04C8 = D_global_asm_807F04D0;
+                    D_global_asm_807F04D8 = D_global_asm_807F04DC;
+                }
+                func_global_asm_8060F254(arg0);
+                break;
+            case 0x29B:
+                func_global_asm_8060F54C(arg0);
+                break;
+            case 0x29C:
+                func_global_asm_8060F730(arg0);
+                break;
+            case 0x29E:
+                func_global_asm_8060F208(arg0);
+                break;
+            case 0x29F:
+                osSendMesg(D_global_asm_807F0540.queue, D_global_asm_807F0540.mesg, OS_MESG_BLOCK);
+                break;
+            case 0x2A0:
+            case 0x3F2:
+                break;
+            default:
+                // a1 still holds the message
+                func_global_asm_8060F1D0(arg0, (Struct131B0_1 *)msg);
+                break;
+        }
+    }
+}
+#endif
 
 const u8 D_global_asm_80757184[] = {0,0,0,0};
 const char D_global_asm_80757188[] = "WARNING!!";
