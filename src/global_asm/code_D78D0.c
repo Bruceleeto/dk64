@@ -2407,61 +2407,10 @@ void func_global_asm_806D9940(void) {
 
 // close, doable, regalloc, this function matches if playSoundAtActorPosition is changed to return u8, but that probably isn't correct.
 // https://decomp.me/scratch/YQGZn
-#if 1 // NMDRAFT func_global_asm_806D9AD4
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806D9AD4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/func_global_asm_806D9AD4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806D9AD4(void) {
-    f32 sp28;
-    u16 var_a0_118;
-    u8 var_v1_21;
-
-    handleInputsForControlState(1);
-    var_v1_21 = gCurrentActorPointer->control_state_progress;
-    if ((var_v1_21 == 1) || (var_v1_21 == 2)) {
-        rand();
-        sp28 = (f32) ((s32) (rand() >> 0xF) % 30) + gCurrentActorPointer->position.f[1];
-        rand();
-        func_global_asm_807149B8(1U);
-        func_global_asm_80714950((extra_player_info_pointer->unk23C << 0x10) + (s32) (15.0 * ((f64) gCurrentActorPointer->shadow_opacity / 255.0)));
-        func_global_asm_8071498C(func_global_asm_80717100);
-        drawSpriteAtPosition(&D_global_asm_8071FC8C, 0.5f, gCurrentActorPointer->position.f[0], sp28, gCurrentActorPointer->position.f[2]);
-        var_v1_21 = gCurrentActorPointer->control_state_progress;
-    }
-    switch (var_v1_21) {                            /* irregular */
-    case 0:
-        extra_player_info_pointer->unk23C = 0;
-        gCurrentActorPointer->control_state_progress += 1;
-        gCurrentActorPointer->object_properties_bitfield &= 0xFFFF7FFF;
-        gCurrentActorPointer->shadow_opacity = 0xFF;
-        break;
-    case 1:
-        extra_player_info_pointer->unk23C += 0x1E;
-        var_a0_118 = extra_player_info_pointer->unk23C;
-        if ((s32) var_a0_118 >= 0x191) {
-            extra_player_info_pointer->unk23C = 0x190;
-            var_a0_118 = extra_player_info_pointer->unk23C;
-        }
-        if (var_a0_118 == 0xD2) {
-            playSoundAtActorPosition(gCurrentActorPointer, 0x264, 0xFFU, 0x64, 0x19U);
-            var_a0_118 = extra_player_info_pointer->unk23C;
-        }
-        if ((s32) var_a0_118 >= 0x12D) {
-            extra_player_info_pointer->unk1F0 &= ~0x40;
-            gCurrentActorPointer->shadow_opacity -= 5;
-            if (gCurrentActorPointer->shadow_opacity < 0xA) {
-                gCurrentActorPointer->control_state_progress += 1;
-            }
-        }
-        break;
-    case 2:
-        func_global_asm_805FF9AC((enum map_e) extra_player_info_pointer->unk242, 0, 0, 3);
-        gCurrentActorPointer->control_state_progress += 1;
-        break;
-    }
-    renderActor(gCurrentActorPointer, 0U);
-}
+// C: imported/global_asm/func_global_asm_806D9AD4.c (tools/import_fn.py)
 #endif
 
 int func_global_asm_80717100();
