@@ -1382,87 +1382,10 @@ s32 func_global_asm_80635214(Gfx *dl) {
     return offset;
 }
 
-#if 1 // NMDRAFT func_global_asm_8063524C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063524C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063524C.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_8063524C(Prop *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
-    PropModel *sp2C;
-    void *sp28;
-    s16 sp1A;
-    PropModel *temp_a1_8;
-    Prop_unk24 *temp_v0_7;
-    s16 temp_t6_69;
-    s16 temp_t9_74;
-    s16 var_t1_33;
-    s32 temp_t0_44;
-    s32 temp_t5_59;
-    s32 temp_t9_23;
-    s32 var_a2_43;
-    s32 var_a3_51;
-    s32 var_t4_36;
-    void *temp_t3_15;
-    void *var_a0_48;
-    void *var_t3_34;
-    void *var_v1_47;
-
-    temp_v0_7 = arg0->unk24;
-    temp_a1_8 = arg0->model_pointer;
-    temp_a1_8->unk0[0] = arg1;
-    temp_a1_8->unk0[1] = arg2;
-    temp_t3_15 = temp_v0_7->unk70 + temp_v0_7 + 4;
-    temp_a1_8->unk0[2] = arg3;
-    temp_a1_8->unk0[3] = arg7;
-    temp_a1_8->unk10[0] = arg8;
-    temp_t9_23 = *(temp_v0_7->unk70 + temp_v0_7);
-    temp_a1_8->unk20 = (u8) temp_t9_23;
-    sp28 = temp_t3_15;
-    sp1A = 0;
-    sp2C = temp_a1_8;
-    var_t1_33 = sp1A;
-    var_t3_34 = temp_t3_15;
-    var_t4_36 = 0;
-    temp_a1_8->unk10[3] = m2c_bits_to_f32(malloc((temp_t9_23 & 0xFF) << 6));
-    if ((s32) temp_a1_8->unk20 > 0) {
-        do {
-            var_a2_43 = 0;
-            temp_t0_44 = var_t4_36 * 4;
-            M2C_FIELD(temp_a1_8, u8 *, 0x44) = (u8) M2C_FIELD(var_t3_34, u8 *, 0x2C);
-            var_v1_47 = var_t3_34;
-            var_a0_48 = var_t3_34;
-            M2C_FIELD(temp_a1_8, u8 *, 0x45) = (u8) M2C_FIELD(var_t3_34, u8 *, 0x2D);
-            var_a3_51 = 0;
-            M2C_FIELD(temp_a1_8, u8 *, 0x46) = (u8) M2C_FIELD(var_t3_34, u8 *, 0x2E);
-            M2C_FIELD(temp_a1_8, u8 *, 0x47) = (u8) M2C_FIELD(var_t3_34, u8 *, 0x2F);
-loop_3:
-            temp_t5_59 = (temp_t0_44 + var_a2_43) * 0x10;
-            *(M2C_BITWISE(s32, temp_a1_8->unk10[3]) + temp_t5_59) = M2C_FIELD(var_v1_47, s16 *, 4);
-            var_a2_43 += 2;
-            M2C_FIELD((M2C_BITWISE(s32, temp_a1_8->unk10[3]) + temp_t5_59), s16 *, 2) = (s16) M2C_FIELD(var_v1_47, s16 *, 0xC);
-            temp_t6_69 = M2C_FIELD(var_v1_47, s16 *, 0x14);
-            var_v1_47 += 4;
-            M2C_FIELD((M2C_BITWISE(s32, temp_a1_8->unk10[3]) + temp_t5_59), s16 *, 4) = temp_t6_69;
-            temp_t9_74 = M2C_FIELD(var_a0_48, s16 *, 0x1C);
-            var_a0_48 += 8;
-            M2C_FIELD((M2C_BITWISE(s32, temp_a1_8->unk10[3]) + temp_t5_59), s16 *, 8) = temp_t9_74;
-            M2C_FIELD((M2C_BITWISE(s32, temp_a1_8->unk10[3]) + (temp_t0_44 * 0x10) + var_a3_51), s16 *, 0xA) = (s16) M2C_FIELD(var_a0_48, s16 *, 0x16);
-            M2C_FIELD((M2C_BITWISE(s32, temp_a1_8->unk10[3]) + temp_t5_59), s16 *, 0x10) = (s16) M2C_FIELD(var_v1_47, s16 *, 2);
-            M2C_FIELD((M2C_BITWISE(s32, temp_a1_8->unk10[3]) + temp_t5_59), s16 *, 0x12) = (s16) M2C_FIELD(var_v1_47, s16 *, 0xA);
-            M2C_FIELD((M2C_BITWISE(s32, temp_a1_8->unk10[3]) + temp_t5_59), s16 *, 0x14) = (s16) M2C_FIELD(var_v1_47, s16 *, 0x12);
-            M2C_FIELD((M2C_BITWISE(s32, temp_a1_8->unk10[3]) + temp_t5_59), s16 *, 0x18) = (s16) M2C_FIELD(var_a0_48, s16 *, 0x18);
-            M2C_FIELD((M2C_BITWISE(s32, temp_a1_8->unk10[3]) + (temp_t0_44 * 0x10) + var_a3_51), s16 *, 0x1A) = (s16) M2C_FIELD(var_a0_48, s16 *, 0x1A);
-            var_a3_51 += 0x20;
-            var_t1_33 = var_t1_33 + M2C_FIELD(var_v1_47, s16 *, 8) + M2C_FIELD(var_v1_47, s16 *, 0xA);
-            if (var_a2_43 != 4) {
-                goto loop_3;
-            }
-            var_t4_36 += 1;
-            var_t3_34 += 0x30;
-        } while (var_t4_36 < (s32) temp_a1_8->unk20);
-    }
-    temp_a1_8->unk48 = (s16) (var_t1_33 / (s32) (temp_a1_8->unk20 * 4));
-}
+// C: imported/global_asm/func_global_asm_8063524C.c (tools/import_fn.py)
 #endif
 
 typedef struct {
