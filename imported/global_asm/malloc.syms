@@ -1,0 +1,11 @@
+# host src/global_asm/heap.c
+# their heapAlloc src/global/15050_heap.c
+gHeapBlockPoolCount D_global_asm_807F0A50
+gHeapPoolIndices D_global_asm_807F0A40
+gHeapPoolSizes D_global_asm_807F0A30
+gHeapPools D_global_asm_807F0988
+heapBestFitAlloc func_global_asm_806111F8
+heapReclaimMatrixCache func_global_asm_8061116C
+sHeapReclaimFlag D_global_asm_80746A30 weak
+sHeapReclaimMatrixFlag D_global_asm_80746A34 weak
+heapAlloc malloc
