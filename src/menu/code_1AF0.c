@@ -850,103 +850,10 @@ void func_menu_80026874(MenuStruct1 *arg0, CharacterProgress *arg1) {
 
 // Jumptable, very close. stack
 // https://decomp.me/scratch/dnwD4
-#if 1 // NMDRAFT func_menu_80026B28
+#if !defined(NONMATCHING) || defined(NMOFF_func_menu_80026B28)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80026B28.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern u8 D_global_asm_807FCC4C;
-
-void func_menu_80026B28(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
-    s32 unksp27; /* m2c: undeclared stack slot */
-    s32 sp2C;
-    s32 sp28;
-    s32 sp24;
-    s32 sp1C;
-    Actor *temp_v0_46;
-    s32 temp_a1_143;
-    s32 var_a3_58;
-    s8 temp_v0_59;
-    u16 var_v1_57;
-    u8 temp_v0_19;
-
-    temp_v0_19 = arg0->unkE;
-    switch (temp_v0_19) {                           /* switch 1; irregular */
-    case 0:                                         /* switch 1 */
-        if (func_global_asm_80629148() != 0) {
-            global_properties_bitfield |= 0x10030;
-            sp24 = -1;
-            temp_v0_46 = character_change_array->playerPointer;
-            temp_v0_46->object_properties_bitfield &= 0xBFFFFFFF;
-            sp28 = 0;
-            sp2C = -1;
-            func_global_asm_80629174();
-            var_v1_57 = -1U;
-            var_a3_58 = sp28;
-            temp_v0_59 = arg0->unkB;
-            switch (temp_v0_59) {                   /* switch 2 */
-            case 0:                                 /* switch 2 */
-                var_v1_57 = *(D_menu_80033A50 + ((*current_character_index * 8) + (*(arg1 + temp_v0_59) * 2)));
-                /* fallthrough */
-            case 1:                                 /* switch 2 */
-                if (var_v1_57 == -1U) {
-                    var_v1_57 = D_menu_80033A50[5][*(arg1 + temp_v0_59)];
-                }
-                var_a3_58 = 8;
-                break;
-            case 4:                                 /* switch 2 */
-                if (arg0->unk11 == 1) {
-                    var_v1_57 = 0x12;
-                    if (func_menu_80025AF0(arg0, 1) == 0) {
-                        sp24 = 0x15;
-                    }
-                    var_a3_58 = 9;
-                } else {
-                    var_v1_57 = 0x13;
-                    var_a3_58 = 9;
-                    if ((arg0->unk10 + 1) == D_global_asm_807FCC4C) {
-                        var_v1_57 = 0x14;
-                    } else {
-                        var_a3_58 = 9;
-                    }
-                }
-                break;
-            case 2:                                 /* switch 2 */
-                var_v1_57 = D_menu_800334E4[arg0->unk11];
-                /* fallthrough */
-            case 3:                                 /* switch 2 */
-                if (var_v1_57 == -1U) {
-                    D_global_asm_80750AC8 = func_global_asm_806F8EDC(2, 0);
-                    var_v1_57 = 0x15;
-                }
-                var_a3_58 = 7;
-                break;
-            }
-            temp_a1_143 = var_a3_58 & 0xFFFF;
-            sp1C = temp_a1_143;
-            loadText(gCurrentActorPointer, (u16) temp_a1_143, var_v1_57 & 0xFF);
-            if (sp24 >= 0) {
-                loadText(gCurrentActorPointer, (u16) temp_a1_143, unksp27);
-            }
-            arg0->unkE += 1;
-            return;
-        }
-        return;
-    case 1:                                         /* switch 1 */
-        if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-            setFlag((s16) arg2, 1U, 0U);
-            func_global_asm_8061CB08();
-            arg0->unkE += 1;
-            return;
-        }
-        break;
-    case 2:                                         /* switch 1 */
-        if (func_global_asm_80629148() != 0) {
-            func_menu_80026804(arg0, arg1);
-        }
-        break;
-    }
-}
+// C: imported/menu/func_menu_80026B28.c (tools/import_fn.py)
 #endif
 
 
