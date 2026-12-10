@@ -480,67 +480,10 @@ void func_global_asm_80610DCC(void) {
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_80610E84
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80610E84)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610E84.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s32 func_global_asm_80610E84(s32 arg0) {
-    HeapArenaMeta *temp_a1_13;
-    HeapArenaMeta *temp_v0_76;
-    s32 var_a2_10;
-    u16 temp_t0_20;
-    void *temp_a3_15;
-    void *var_v0_24;
-    void *var_v1_23;
-
-    var_a2_10 = 1;
-    temp_a1_13 = &D_global_asm_807F0988[arg0];
-    temp_a3_15 = temp_a1_13->start;
-    if ((arg0 != 0) && (D_global_asm_807F0A28 >= 2)) {
-        temp_t0_20 = temp_a1_13->chunk_size;
-        if (temp_t0_20 != 0) {
-            var_v1_23 = temp_a1_13->tail;
-            var_v0_24 = M2C_FIELD(var_v1_23, void **, 8);
-            if (var_v0_24 != NULL) {
-loop_4:
-                var_v1_23 = var_v0_24;
-                if (M2C_FIELD(var_v0_24, s32 *, 0) != M2C_FIELD(var_v0_24, s32 *, 0xC)) {
-                    var_a2_10 = 0;
-                } else {
-                    var_v0_24 = M2C_FIELD(var_v1_23, void **, 8);
-                    if (var_v0_24 != NULL) {
-                        goto loop_4;
-                    }
-                }
-            }
-            if ((temp_t0_20 + var_v1_23 + 0x20) != (temp_a1_13->bin_size + temp_a3_15)) {
-                goto block_9;
-            }
-        } else {
-block_9:
-            var_a2_10 = 0;
-        }
-        if ((var_a2_10 != 0) && (temp_a3_15 == temp_a1_13->tail)) {
-            D_global_asm_807F0A28 -= 1;
-            if (temp_t0_20 != 0) {
-                D_global_asm_807F0A50 -= 1;
-            }
-            *D_global_asm_807F0988[D_global_asm_807F0A28].index = (s32) *temp_a1_13->index;
-            temp_v0_76 = &D_global_asm_807F0988[D_global_asm_807F0A28];
-            temp_a1_13->index = temp_v0_76->index;
-            temp_a1_13->start = temp_v0_76->start;
-            temp_a1_13->tail = temp_v0_76->tail;
-            temp_a1_13->bin_size = temp_v0_76->bin_size;
-            temp_a1_13->chunk_size = temp_v0_76->chunk_size;
-            func_global_asm_80610DCC();
-            goto block_16;
-        }
-        return arg0;
-    }
-block_16:
-    return 0;
-}
+// C: imported/global_asm/func_global_asm_80610E84.c (tools/import_fn.py)
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_malloc)
