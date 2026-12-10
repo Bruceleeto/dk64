@@ -1,0 +1,7 @@
+# host src/global_asm/code_36880.c
+# their modelCalcFacingAngles src/global/36880_model_slot.c
+distance3D func_global_asm_80715E38
+mathAngleBetweenPointsRad func_global_asm_80665E48
+mathAsinFixed func_global_asm_80611E60
+sqrtf sqrtf
+modelCalcFacingAngles func_global_asm_80639FC0
