@@ -567,9 +567,44 @@ def text_relocs(obj):
     return rel
 
 
+def their_full_check(rel_src, their_name, addr, words):
+    """Their own object for the whole file (THEIR_BUILD): every word of the function
+    must equal the original, relocated fields aside; returns the addresses its
+    relocations read off the original code. This proves their C and the symbol
+    mapping when our cut-down copy compiles with different register allocation."""
+    if not THEIR_BUILD:
+        die('loose import needs DK64_THEIR_BUILD')
+    tobj = os.path.join(THEIR_BUILD, 'build', rel_src[:-2] + '.o')
+    if not os.path.exists(tobj):
+        die(f'no {tobj}')
+    tsym = next((a for a, t, n in nm(tobj) if n == their_name and t in 'Tt'), None)
+    if tsym is None:
+        die(f'{their_name} not in {tobj}')
+    text = obj_text(tobj)
+    rels = {off - tsym: typ for off, typ, sym in text_relocs(tobj) if tsym <= off < tsym + 4 * len(words)}
+    bad = []
+    for k, w in enumerate(words):
+        t = int.from_bytes(text[tsym + 4 * k:tsym + 4 * k + 4], 'big') if tsym + 4 * k + 4 <= len(text) else None
+        typ = rels.get(4 * k)
+        if t is None:
+            ok = w == 0
+        elif typ == 'R_MIPS_26':
+            ok = t >> 26 == w >> 26
+        elif typ in ('R_MIPS_HI16', 'R_MIPS_LO16'):
+            ok = t >> 16 == w >> 16
+        else:
+            ok = t == w
+        if not ok:
+            bad.append((addr + 4 * k, w, t))
+    if bad:
+        die(f'their own build differs from the original in {len(bad)} words, e.g. ' +
+            ', '.join(f'{a:08X}: {w:08X} vs {t if t is None else format(t, "08X")}' for a, w, t in bad[:4]))
+    return derive_addrs(tobj, tsym, addr, words)
+
+
 # ---------------------------------------------------------------- commands
 
-def import_one(name, write=True):
+def import_one(name, write=True, loose=False):
     by_name, by_addr = our_symbols()
     if name not in by_name:
         die(f'{name}: not in {ELF} (build matching first)')
@@ -605,6 +640,14 @@ def import_one(name, write=True):
     undef = [n for a, t, n in syms if t == 'U'] + weak
     tsym = next(a for a, t, n in defined if n == their_name)  # offset in the object
     derived = derive_addrs(obj, tsym, addr, words)
+    if loose:
+        # Our copy may not line up with the original: take every address from their
+        # own full build, which does (checked word by word).
+        derived = their_full_check(rel_src, their_name, addr, words)
+        unknown = [n for n in undef if n not in derived and not re.fullmatch(
+            r'\w+?_(VRAM|VRAM_END|BSS_START|BSS_END|ROM_START|ROM_END|TEXT_START|TEXT_END|DATA_START|DATA_END)', n)]
+        if unknown:
+            die(f'{name}: their build does not show the original address of {unknown}')
     mapping, missing = {}, []
     tseg = getattr(their_symbols, 'seg', {})
     for n in undef:
@@ -675,13 +718,19 @@ def import_one(name, write=True):
         if g != w:
             diffs.append((addr + k * 4, w, g))
     shutil.rmtree(tmpdir)
-    if diffs:
+    if diffs and loose:
+        print(f'{name}: loose: {len(diffs)} words differ (register allocation); their full build verified',
+              flush=True)
+    elif diffs:
         die(f'{name}: {len(diffs)} words differ from the original, e.g. ' +
             ', '.join(f'{a:08X}: {w:08X} vs {g if g is None else format(g, "08X")}' for a, w, g in diffs[:4]))
     src_text = open(path).read()
     if TAMPER.search(src_text):  # after verification: it compares the original code
         open(path, 'w').write(defuse_tamper(src_text))
     lines = [f'# host {os.path.relpath(host, ROOT)}', f'# their {their_name} {rel_src}']
+    if diffs:
+        lines.append(f'# loose: {len(diffs)} of {len(words)} words differ from the original (register '
+                     'allocation); their full build matches it, so the C and symbols are verified')
     for n, (our, off, a) in sorted(mapping.items()):
         lines.append(f'{n} {our}' + (f'+0x{off:X}' if off else '') + (' weak' if n in weak else ''))
     lines.append(f'{their_name} {name}')
@@ -731,9 +780,10 @@ def switch_host(host, name, seg):
 
 def cmd_add(names, write=True):
     ok = 0
-    for n in names:
+    loose = '--loose' in names
+    for n in [n for n in names if n != '--loose']:
         try:
-            nw, nm_ = import_one(n, write)
+            nw, nm_ = import_one(n, write, loose)
             print(f'{n}: imported, {nw} words verified ({nm_} refer to its own rodata)', flush=True)
             ok += 1
         except SystemExit as e:
