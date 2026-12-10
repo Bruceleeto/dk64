@@ -234,6 +234,9 @@ s32 func_global_asm_80601EE4(void *arg0v, void *lastInfov) {
     Acmd *cmdEnd;
     s32 pending;
 
+#ifdef TARGET_PC
+    return 0; // TODO: audio (the banks need byte-swapping first)
+#endif
     audioPtr = (s16 *) osVirtualToPhysical(arg0->data);
     func_global_asm_80602314();
     samplesLeft = D_A4500004 >> 2;
@@ -1506,6 +1509,10 @@ extern u8 D_global_asm_8077058E;
 
 s16 playSound(s16 arg0, s32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
     s16 var_v1;
+
+#ifdef TARGET_PC
+    return 0; // TODO: audio
+#endif
 
     if (arg4) {
         arg1 = (1.0 - ((f64)func_global_asm_806119A0() / 0xFFFFFFFF) * (arg4 / 155.0)) * arg1; // Is 155.0 a typo?

@@ -1,5 +1,9 @@
 #include "common.h"
 
+#ifdef TARGET_PC
+u8 gPcRam[0x805FAE00 - 0x80024000] __attribute__((aligned(64)));
+#endif
+
 typedef struct HeapArenaMeta {
     void *  index;
     void *  start;
@@ -192,11 +196,11 @@ void func_global_asm_80610350(u8 arg0, u8 arg1, s32 arg2) {
         spF0 = (s32)spE4 - (s32)spE8;
     }
 
-    fb_end = (spF0 + spE0 + 0x8002403F);
-    D_global_asm_80744470[0] = (u16*)(fb_end & ~0x3F); // 8002403F start of framebuffers, aligned to 64
+    fb_end = (spF0 + spE0 + RAM_OVERLAY_START + 0x3F);
+    D_global_asm_80744470[0] = (u16*)(fb_end & ~0x3F); // framebuffers start after the overlay, aligned to 64
     fb_end = temp_lo + (fb_end & ~0x3F);
     D_global_asm_80744474 = fb_end;
-    var_v1 = 0x805FAE00 - var_t2;   // 0x805FAE00 is end of depth buffer
+    var_v1 = RAM_DEPTH_END - var_t2;
     D_global_asm_8076A060 = var_v1; // depth buffer pointer
     for (i = 4; i >= 0; i--) {
         switch (i) { /* switch 2 */

@@ -29,4 +29,28 @@
 
 #define ACTOR_UNINITIALIZED(actor) (!(actor->object_properties_bitfield & 0x10))
 
+// Values read straight from ROM data are big-endian.
+#ifdef TARGET_PC
+#define BE32(x) ((int)__builtin_bswap32((unsigned int)(x)))
+#define BE16(x) ((short)__builtin_bswap16((unsigned short)(x)))
+// Swap n bytes of u32s in place, after loading big-endian words from ROM.
+#define BE32_BUF(p, n) do { unsigned int *be32_p = (unsigned int *)(p); int be32_i; \
+    for (be32_i = 0; be32_i < (int)(n) / 4; be32_i++) be32_p[be32_i] = __builtin_bswap32(be32_p[be32_i]); } while (0)
+#else
+#define BE32(x) (x)
+#define BE16(x) (x)
+#define BE32_BUF(p, n) do { } while (0)
+#endif
+
+// The RAM the game lays out by hand: the current overlay from 0x80024000, then
+// framebuffers, heap and pools down to the end of the depth buffer at
+// 0x805FAE00 (global_asm starts just above). On PC it is one array.
+#ifdef TARGET_PC
+extern unsigned char gPcRam[];
+#define RAM_OVERLAY_START ((int)gPcRam)
+#else
+#define RAM_OVERLAY_START 0x80024000
+#endif
+#define RAM_DEPTH_END (RAM_OVERLAY_START + (0x805FAE00 - 0x80024000))
+
 #endif

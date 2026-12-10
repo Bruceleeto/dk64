@@ -14,14 +14,14 @@ DEFINES := -DTARGET_PC -DLINUX -D_LANGUAGE_C -D_FINALROM -DNDEBUG -DNONMATCHING 
 LIBC_CLASH := malloc free memcpy memset rand strlen vsprintf
 DEFINES += $(foreach f,$(LIBC_CLASH),-D$(f)=dk64_$(f))
 INCLUDES := -I . -I include -I include/2.0L -I include/2.0L/PR -I include/libc
-BASE_CFLAGS := -m32 -Os -g -MMD -MP -w -fno-builtin -fno-common -fno-strict-aliasing \
+BASE_CFLAGS := -m32 -fno-pie -Os -g -MMD -MP -w -fno-builtin -fno-common -fno-strict-aliasing \
                -funsigned-char -fwrapv -fno-aggressive-loop-optimizations
 CFLAGS          := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) $(INCLUDES)
 CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) -I imported/include \
                    $(INCLUDES)
 # linux/ uses the host's headers.
 CFLAGS_LINUX    := $(BASE_CFLAGS) -std=gnu11 -DTARGET_PC -DLINUX -D_LANGUAGE_C -I include -I include/2.0L
-LIBS := -m32 -lm -lSDL2 -lGL
+LIBS := -m32 -no-pie -lm -lSDL2 -lGL
 
 # libultra: the thread/message/timer and gu C is kept; whatever touches N64
 # hardware (I/O, interrupts, context switch) is linux/reimpl.c.
