@@ -1296,73 +1296,7 @@ s32 func_global_asm_80616DB4(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80616E08)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_18750/func_global_asm_80616E08.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-s32 func_global_asm_80616E08(Actor *arg0) {
-    s16 sp4E;
-    u8 sp4D;
-    s16 sp4A;
-    u8 sp49;
-    u8 sp48;
-    enum actors_e temp_t8_186;
-    f64 var_f18_138;
-    f64 var_f6_63;
-    s16 temp_v0_212;
-    u8 temp_v1_50;
-    u8 var_v1_128;
-
-    D_global_asm_807F5AF0 += 1;
-    getAnimationArg16(&sp4E);
-    getAnimationArg8(&sp4D);
-    getAnimationArg16(&sp4A);
-    getAnimationArg8(&sp49);
-    temp_v1_50 = character_change_array[extra_player_info_pointer->unk1A4].unk2C0;
-    if (temp_v1_50 == 2) {
-        if (sp4E == 1) {
-            var_f6_63 = (f64) sp4D;
-            if ((s32) sp4D < 0) {
-                var_f6_63 += 4294967296.0;
-            }
-            sp4D = (u8) (u32) (var_f6_63 * 0.5);
-        }
-        sp48 = 0xA;
-        func_global_asm_8061EF4C(extra_player_info_pointer->unk104, 0xAU, 8U, arg0->position.f[0], arg0->position.f[1], arg0->position.f[2], 100.0f, 800.0f);
-        var_v1_128 = 0xA;
-    } else if (temp_v1_50 == 0) {
-        var_v1_128 = 0xFF;
-        var_f18_138 = (f64) sp4D;
-        if ((s32) sp4D < 0) {
-            var_f18_138 += 4294967296.0;
-        }
-        sp4D = (u8) (u32) (var_f18_138 * 0.5);
-    } else {
-        temp_t8_186 = arg0->unk58;
-        switch (temp_t8_186) {
-        case 6:
-        case 7:
-            var_v1_128 = 0x46;
-            break;
-        case 8:
-            var_v1_128 = 0x5A;
-            break;
-        case 2:
-        case 4:
-            var_v1_128 = 0x32;
-            break;
-        default:
-            var_v1_128 = 0x50;
-            break;
-        }
-    }
-    sp48 = var_v1_128;
-    temp_v0_212 = func_global_asm_8060A7C0(sp4E, arg0, arg0->unk78);
-    sp4E = temp_v0_212;
-    if ((temp_v0_212 == 2) || (temp_v0_212 == 8)) {
-        sp49 = 0xA;
-    }
-    playSoundAtPosition(arg0->position.f[0], arg0->position.f[1], arg0->position.f[2], sp4E, (u8) (s32) sp4D, (s16) (s32) sp4A, (u8) (s32) sp49, (u8) (s32) var_v1_128, 0.3f, 0U);
-    return 1;
-}
+// C: imported/global_asm/func_global_asm_80616E08.c (tools/import_fn.py --loose: their build verified, registers differ)
 #endif
 
 /*
