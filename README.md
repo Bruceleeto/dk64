@@ -1,5 +1,17 @@
 # donkey
 
+## Building
+
+Put `baserom.us.z64` in the root and `source .venv/bin/activate`, then for N64:
+
+```sh
+make -j8                    # IDO, matches the original ROM
+make -j8 NON_MATCHING=1     # IDO, all C
+make -j8 COMPILER=gcc       # gcc, all C
+```
+
+Output: `build/us/donkeykong64.us.z64`. Linux port: not yet.
+
 <img src="./progress/progress_total.svg">
 
 ## Port progress (2026-12-10)
