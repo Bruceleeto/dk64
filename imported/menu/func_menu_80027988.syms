@@ -1,0 +1,25 @@
+# host src/menu/code_1AF0.c
+# their menuUpdateTransformedWidgets src/menu/1AF0_shop.c
+actorDespawn deleteActor
+actorUpdateModelMatrix renderActor
+gCurrentActor gCurrentActorPointer
+gPlayerCharacterId current_character_index
+gShopWidgetAmmoBeltTextIds D_menu_80033628 weak
+gShopWidgetInstrumentUpgradeTextIds D_menu_80033648 weak
+gShopWidgetKongInstrumentTextIds D_menu_80033634 weak
+gShopWidgetKongWeaponTextIds D_menu_80033604 weak
+gShopWidgetMoveTextIds D_menu_80033544 weak
+gShopWidgetNoText D_menu_8003365C weak
+gShopWidgetSlamTextIds D_menu_800335E4 weak
+gShopWidgetTextStyles D_menu_8003353C weak
+gShopWidgetWeaponUpgradeTextIds D_menu_80033618 weak
+guMtxCatF guMtxCatF
+guMtxF2L guMtxF2L
+guScaleF guScaleF
+guTranslateF guTranslateF
+menuDrawTransformedWidgets func_menu_80027808
+renderCallbacksRegister addActorToTextOverlayRenderArray
+spawnNodeActivate getSpawnerTiedActor
+textGetFontHeight func_global_asm_806FD894
+textTableGetString getTextString
+menuUpdateTransformedWidgets func_menu_80027988
