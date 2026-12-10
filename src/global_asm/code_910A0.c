@@ -116,31 +116,10 @@ void func_global_asm_8068D8C8(Gfx *dl, s32 arg1) {
 
 // Displaylist stuff, regalloc, close
 // https://decomp.me/scratch/FUjaF
-#if 1 // NMDRAFT func_global_asm_8068D9DC
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8068D9DC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_910A0/func_global_asm_8068D9DC.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_8068D9DC(void *arg0, void *arg1) {
-    s8 sp3C;
-    s8 sp38;
-    Gfx *temp_s0_76;
-    void *temp_s0_29;
-    void *temp_s0_40;
-
-    temp_s0_29 = arg0 + 8;
-    M2C_FIELD(arg0, s32 *, 0) = 0xDE000000;
-    M2C_FIELD(arg0, Gfx ****, 4) = &D_1000118;
-    temp_s0_40 = temp_s0_29 + 8;
-    M2C_FIELD(arg0, s32 *, 8) = 0xFC119623;
-    M2C_FIELD(temp_s0_29, s32 *, 4) = 0xFF2FFFFF;
-    M2C_FIELD(temp_s0_40, s32 *, 4) = -0x6A;
-    M2C_FIELD(temp_s0_29, s32 *, 8) = 0xFA000000;
-    _sprintf(&sp3C, "%d", M2C_FIELD(arg1, s32 *, 0x14), temp_s0_40);
-    temp_s0_76 = printStyledText(printStyledText(temp_s0_40 + 8, 3, 0x424, 0x50, (u8 *) &sp3C, 1U), 1, 0x50, 0x50, "HIT", 1U);
-    _sprintf(&sp38, "%d", M2C_FIELD(arg1, s32 *, 0x1C));
-    printStyledText(temp_s0_76, 3, 0x50, 0xB0, (u8 *) &sp38, 1U);
-}
+// C: imported/global_asm/func_global_asm_8068D9DC.c (tools/import_fn.py)
 #endif
 
 typedef struct {
