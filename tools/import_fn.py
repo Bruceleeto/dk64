@@ -807,7 +807,7 @@ def cmd_obj(src_syms, obj):
             weak.append(new)
     tmp = obj + '.ren'
     open(tmp, 'w').write('\n'.join(ren) + '\n')
-    r = run([CROSS + 'objcopy', f'--redefine-syms={tmp}'] + [f'--weaken-symbol={w}' for w in weak] + [obj])
+    r = run([os.environ.get('IMPORT_OBJCOPY', CROSS + 'objcopy'), f'--redefine-syms={tmp}'] + [f'--weaken-symbol={w}' for w in weak] + [obj])
     os.remove(tmp)
     if r.returncode:
         die(r.stderr)

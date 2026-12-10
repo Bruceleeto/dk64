@@ -143,6 +143,43 @@ void func_dk64_boot_800005A8(void *arg0) {
 }
 #endif
 
+#ifdef TARGET_PC
+// The boot thread above on PC: everything is linked in and the host main() is
+// the idle thread, so there is nothing to load or clear.
+void pc_boot(void) {
+    s32 modes[3];
+    s32 i;
+
+    __builtin_memcpy(modes, &D_dk64_boot_8000DE74, sizeof(modes));
+    osCreateMesgQueue(&D_dk64_boot_80011548, &D_dk64_boot_80011520, OS_MESG_TYPE_LOOPBACK);
+    osSetEventMesg(OS_EVENT_PRENMI, &D_dk64_boot_80011548, (OSMesg)0x29D);
+    osCreateViManager(OS_PRIORITY_VIMGR);
+    osViSetMode(osViModeTable + modes[osTvType]);
+    osViBlack(1);
+    D_dk64_boot_8000DCB4 = osAiSetFrequency(22050);
+    for (i = 0; i <= 10; i++) {
+        gOverlayTable[i].rom_code_start = gOverlayRomTable[i][0];
+        gOverlayTable[i].rom_data_end = gOverlayRomTable[i][1];
+    }
+    gOverlayTable[11].rom_code_start = &romAssetBin;
+    gOverlayTable[11].rom_data_end = &D_188AF20;
+    gOverlayTable[12].rom_code_start = &D_101A40;
+    gOverlayTable[12].rom_data_end = &romAssetBin;
+    gOverlayTable[13].rom_code_start = &romAssetBin;
+    gOverlayTable[13].rom_data_end = &romAssetBin;
+    gOverlayTable[14].rom_code_start = &D_1897860;
+    gOverlayTable[14].rom_data_end = &D_1A97280;
+    gOverlayTable[15].rom_data_end = &D_1897860;
+    gOverlayTable[15].rom_code_start = &D_188AF20;
+    gOverlayTable[16].rom_data_end = &D_1ABCBF0;
+    gOverlayTable[16].rom_code_start = &D_1A97280;
+    gOverlayTable[17].rom_data_end = &D_1FED020;
+    gOverlayTable[17].rom_code_start = &D_1ABCBF0;
+    D_dk64_boot_8000DCB0 = 1;
+    GLOBAL_ASM_ENTRY(&D_dk64_boot_80011548, 0);
+}
+#endif
+
 void func_dk64_boot_80000980(void) {
     osCreateThread(&D_dk64_boot_80012710, 1, func_dk64_boot_800005A8, NULL, &D_dk64_boot_800138C0, 0);
     osStartThread(&D_dk64_boot_80012710);

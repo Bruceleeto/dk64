@@ -6,8 +6,11 @@ width in native (little-endian) order, so u32/u16/float reads see the right
 value. Sub-word fields packed into a .word stay wrong until fixed per asset.
 Jump tables into asm labels (.L*) are dead in the all-C build and become 0.
 
-Also writes pins.s: the linker-script symbol pins (undefined_syms*.txt) as
-.set, with the relative pins (undefined_syms_rel.txt) taking precedence.
+Also writes pins.ld, a linker script of PROVIDE()s: the symbol pins
+(undefined_syms*.txt, the relative ones in undefined_syms_rel.txt winning) and
+the __imp_ aliases of imported functions (tools/import_fn.py cmd_obj). They
+can't be .set in an object: ELF can't define a symbol relative to one that is
+undefined in the same file.
 
 Output goes under build/ only (it is derived from the ROM).
 """
@@ -59,10 +62,25 @@ def pins(dst, defined):
         text = re.sub(r"/\*.*?\*/", "", open(os.path.join(ROOT, name)).read(), flags=re.S)
         for m in re.finditer(r"^\s*(\w+)\s*=\s*([^;]+);", text, re.M):
             vals[m.group(1)] = m.group(2).strip()
+    for k in defined:
+        vals.pop(k, None)
+    # Same rule as import_fn.py cmd_obj: offsets and second names go via __imp_.
+    for dirpath, _, files in os.walk(os.path.join(ROOT, "imported")):
+        for fn in sorted(files):
+            if not fn.endswith(".syms"):
+                continue
+            seen = set()
+            for line in open(os.path.join(dirpath, fn)):
+                f = line.split()
+                if line.startswith(("#", "@")) or len(f) < 2:
+                    continue
+                their, our = f[0], f[1]
+                if "+" in our or our in seen:
+                    vals["__imp_" + their] = our
+                seen.add(our)
     with open(dst, "w") as f:
         for k, v in vals.items():
-            if k not in defined:
-                f.write(".globl %s\n.set %s, %s\n" % (k, k, v))
+            f.write("PROVIDE(%s = %s);\n" % (k, v))
 
 
 def main():
@@ -77,7 +95,7 @@ def main():
         rel = os.path.relpath(src, os.path.join(ROOT, "asm", "data"))
         convert(src, os.path.join(out_dir, rel))
         defined |= set(re.findall(r"^\s*[dgj]label\s+(\S+)", open(src).read(), re.M))
-    pins(os.path.join(out_dir, "pins.s"), defined)
+    pins(os.path.join(out_dir, "pins.ld"), defined)
 
 
 if __name__ == "__main__":
