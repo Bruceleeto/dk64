@@ -2105,78 +2105,10 @@ Gfx *func_global_asm_806ACF10(Gfx* dl, Actor *arg1) {
 }
 
 // close, something up with the last loop
-#if 1 // NMDRAFT func_global_asm_806ACFFC
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806ACFFC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_ACDC0/func_global_asm_806ACFFC.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-extern s8 D_global_asm_807FC80E;
-
-void func_global_asm_806ACFFC(void) {
-    Actor *var_s0_5;
-    CharacterChange *var_v1_60;
-    s32 temp_s2_59;
-    s32 var_s0_117;
-    s32 var_s0_20;
-    s32 var_s1_19;
-    s8 temp_v0_64;
-    u8 *temp_v0_25;
-    u8 temp_v0_106;
-
-    var_s0_5 = gCurrentActorPointer;
-    if (!(var_s0_5->object_properties_bitfield & 0x10)) {
-        D_global_asm_807FC7E0 = malloc(0x10U);
-        var_s1_19 = 0;
-        var_s0_20 = 0;
-        do {
-            temp_v0_25 = getTextString(0x24, var_s1_19, 0);
-            var_s1_19 += 1;
-            *(D_global_asm_807FC7E0 + var_s0_20) = temp_v0_25;
-            var_s0_20 += 4;
-        } while (var_s1_19 != 4);
-        global_properties_bitfield &= 0xFFFEFFCF;
-        func_global_asm_806291B4(7U);
-        D_global_asm_807FC80E = 0;
-        gCurrentActorPointer->control_state_progress = 0;
-        var_s0_5 = gCurrentActorPointer;
-    }
-    temp_s2_59 = D_global_asm_807FC8B9 * 0x2F0;
-    var_v1_60 = &character_change_array[D_global_asm_807FC8B9];
-    temp_v0_64 = var_v1_60->unk294->stick_y;
-    if ((temp_v0_64 >= 0x33) || (temp_v0_64 < -0x32)) {
-        if (!(D_global_asm_807FC80E & 1)) {
-            var_s0_5->control_state_progress = 1 - var_s0_5->control_state_progress;
-            D_global_asm_807FC80E |= 1;
-            playSound(0x2A0, 0x7FFF, 63.0f, 1.0f, 0U, 0U);
-            var_s0_5 = gCurrentActorPointer;
-            var_v1_60 = character_change_array + temp_s2_59;
-        }
-    } else {
-        D_global_asm_807FC80E &= 0xFFFE;
-    }
-    if (var_v1_60->new_controller_inputs->button & 0x8000) {
-        temp_v0_106 = var_s0_5->control_state_progress;
-        if (temp_v0_106 == 0) {
-            global_properties_bitfield |= 0x10070;
-            var_s0_117 = 0;
-            do {
-                func_global_asm_8061134C(*(D_global_asm_807FC7E0 + var_s0_117));
-                var_s0_117 += 4;
-            } while (var_s0_117 != 0x10);
-            func_global_asm_8061134C(D_global_asm_807FC7E0);
-            goto block_16;
-        }
-        if (temp_v0_106 == 1) {
-            D_global_asm_8076A105 = -1;
-            func_global_asm_80714638();
-            gCurrentActorPointer->control_state_progress = 2;
-block_16:
-            var_s0_5 = gCurrentActorPointer;
-        }
-    }
-    addActorToTextOverlayRenderArray(func_global_asm_806AC048, var_s0_5, 1U);
-    addActorToTextOverlayRenderArray(func_global_asm_806ACF10, gCurrentActorPointer, 5U);
-}
+// C: imported/global_asm/func_global_asm_806ACFFC.c (tools/import_fn.py)
 #endif
 
 extern s8 D_global_asm_8076A105;
