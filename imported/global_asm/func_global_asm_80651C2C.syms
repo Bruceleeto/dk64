@@ -1,0 +1,8 @@
+# host src/global_asm/code_55B20.c
+# their mapGridTriangleBuildPlane src/global/55B20_map_chunk.c
+__f_to_ll __f_to_ll
+__ll_mul __ll_mul
+__ll_to_f __ll_to_f
+gMapGridTriangleVerts D_global_asm_807F6C14
+sqrtf sqrtf
+mapGridTriangleBuildPlane func_global_asm_80651C2C
