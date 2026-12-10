@@ -436,7 +436,7 @@ void func_global_asm_8061421C(Actor *arg0) {
             sp38 = temp_a3_9;
             sp20 = temp_f12_83;
             func_global_asm_80613944(temp_f12_83, temp_f14_172, arg0, temp_a1_11, temp_a2_13, temp_a3_9);
-            func_global_asm_80613944(M2C_BITWISE(f32, arg0), sp2C);
+            func_global_asm_80613944(m2c_bits_to_f32(arg0), sp2C);
             temp_v0_6->unk78 &= ~0x10;
         }
         var_f6_210 = sp28 + (((temp_f12_83 * temp_a3_9->unk24) / 2.0f) * (1.0f - temp_v0_6->unk10));
@@ -467,7 +467,7 @@ block_40:
         if ((temp_s0_10->unk24 == 0.0f) && (temp_s0_10->unk1C & 0x10)) {
             temp_v0_6->unk2C = 0;
             if (temp_v0_6->unk28 == 0) {
-                func_global_asm_80613944(M2C_BITWISE(f32, arg0), M2C_BITWISE(f32, temp_s0_10));
+                func_global_asm_80613944(m2c_bits_to_f32(arg0), m2c_bits_to_f32(temp_s0_10));
             }
         }
     }

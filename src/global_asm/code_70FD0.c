@@ -562,7 +562,7 @@ s8 func_global_asm_8066D2F4(Struct8066D250 *arg0) {
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_8066D4DC
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066D4DC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066D4DC.s")
 #else
 // m2c draft, not yet verified
@@ -679,7 +679,7 @@ s16 func_global_asm_8066D4DC(s16 *arg0, u8 *arg1) {
     if (sp8C >= 0.0f) {
         var_f14_181 = sp8C;
     } else {
-        var_f14_181 = (f32) (GLUE_F64(0U, 0U) - (f64) sp8C);
+        var_f14_181 = (f32) (m2c_glue_f64(0U, 0U) - (f64) sp8C);
     }
     temp_f0_188 = (f64) var_f14_181;
     if ((temp_f0_188 < 0.01) && (temp_f0_188 > -0.01)) {
@@ -688,17 +688,17 @@ s16 func_global_asm_8066D4DC(s16 *arg0, u8 *arg1) {
         var_f12_200 = func_global_asm_80611BB4(var_f12_168, var_f14_181);
     }
     temp_f2_211 = (f64) sp84;
-    if ((GLUE_F64(0U, 0U) <= temp_f2_211) && (GLUE_F64(0U, 0U) <= (f64) sp8C)) {
+    if ((m2c_glue_f64(0U, 0U) <= temp_f2_211) && (m2c_glue_f64(0U, 0U) <= (f64) sp8C)) {
         sp42 = (s16) (s32) ((f64) (f32) ((f64) var_f12_200 * 57.29577791868205) * 11.375);
     }
     var_v1_242 = sp42;
-    if ((GLUE_F64(0U, 0U) <= temp_f2_211) && ((f64) sp8C < GLUE_F64(0U, 0U))) {
+    if ((m2c_glue_f64(0U, 0U) <= temp_f2_211) && ((f64) sp8C < m2c_glue_f64(0U, 0U))) {
         var_v1_242 = (s16) (s32) ((180.0 - (f64) (f32) ((f64) var_f12_200 * 57.29577791868205)) * 11.375);
     }
-    if ((temp_f2_211 < GLUE_F64(0U, 0U)) && ((f64) sp8C < GLUE_F64(0U, 0U))) {
+    if ((temp_f2_211 < m2c_glue_f64(0U, 0U)) && ((f64) sp8C < m2c_glue_f64(0U, 0U))) {
         var_v1_242 = (s16) (s32) (((f64) (f32) ((f64) var_f12_200 * 57.29577791868205) + 180.0) * 11.375);
     }
-    if ((temp_f2_211 < GLUE_F64(0U, 0U)) && (GLUE_F64(0U, 0U) <= (f64) sp8C)) {
+    if ((temp_f2_211 < m2c_glue_f64(0U, 0U)) && (m2c_glue_f64(0U, 0U) <= (f64) sp8C)) {
         var_v1_242 = (s16) (s32) ((360.0 - (f64) (f32) ((f64) var_f12_200 * 57.29577791868205)) * 11.375);
     }
     temp_f6_314 = sp78 * 20.0f;
@@ -739,7 +739,7 @@ s16 func_global_asm_8066D4DC(s16 *arg0, u8 *arg1) {
     temp_f10_425 = -(((f32) M2C_FIELD(arg0, s16 *, 6) * temp_f18_392) + (sp38 * (f32) M2C_FIELD(arg0, s16 *, 8)) + (sp34 * (f32) M2C_FIELD(arg0, s16 *, 0xA)));
     sp54 = temp_f10_425;
     temp_f2_438 = (sp1C * sp34) + ((temp_f18_392 * sp24) + (temp_f10_399 * sp20)) + sp54;
-    if ((!(GLUE_F64(0U, 0U) < (f64) temp_f2_438) || !(GLUE_F64(0U, 0U) < (f64) temp_f10_425)) && (!((f64) temp_f2_438 < GLUE_F64(0U, 0U)) || !((f64) sp54 < GLUE_F64(0U, 0U)))) {
+    if ((!(m2c_glue_f64(0U, 0U) < (f64) temp_f2_438) || !(m2c_glue_f64(0U, 0U) < (f64) temp_f10_425)) && (!((f64) temp_f2_438 < m2c_glue_f64(0U, 0U)) || !((f64) sp54 < m2c_glue_f64(0U, 0U)))) {
         temp_v1_461 = var_v1_242 - 0x800;
         temp_t2_464 = temp_v1_461;
         var_v1_242 = temp_t2_464;
@@ -1543,9 +1543,9 @@ loop_6:
                 temp_v0_49 = var_s5_40->unk24;
                 if (temp_v0_49 == -1) {
                     memcpy(&spCC[0], arg0->unk70, 0x40U);
-                    guMtxXFMF((f32 (*)[4]) &spCC[0], M2C_BITWISE(f32, var_s0_43->unk0), M2C_BITWISE(f32, var_s0_43->unkC), M2C_BITWISE(f32, var_s0_43->unk18), &var_s2_45->unk0, var_s3_46, var_s1_47);
+                    guMtxXFMF((f32 (*)[4]) &spCC[0], m2c_bits_to_f32(var_s0_43->unk0), m2c_bits_to_f32(var_s0_43->unkC), m2c_bits_to_f32(var_s0_43->unk18), &var_s2_45->unk0, var_s3_46, var_s1_47);
                 } else {
-                    guMtxXFML(&temp_s7_36[(u32) temp_v0_49 >> 6], M2C_BITWISE(f32, var_s0_43->unk0), M2C_BITWISE(f32, var_s0_43->unkC), M2C_BITWISE(f32, var_s0_43->unk18), &var_s2_45->unk0, var_s3_46, var_s1_47);
+                    guMtxXFML(&temp_s7_36[(u32) temp_v0_49 >> 6], m2c_bits_to_f32(var_s0_43->unk0), m2c_bits_to_f32(var_s0_43->unkC), m2c_bits_to_f32(var_s0_43->unk18), &var_s2_45->unk0, var_s3_46, var_s1_47);
                 }
                 var_s1_47 += 4;
                 var_s0_43 += 4;
@@ -2380,7 +2380,7 @@ block_20:
         }
         if (var_s3_24 != 0) {
             func_global_asm_8066C610(sp170, M2C_FIELD(temp_s1_22, s8 *, 0x5A), (f32 (*)[4]) &spDC[0]);
-            guMtxXFMF((f32 (*)[4]) &spDC[0], M2C_BITWISE(f32, temp_s1_22->unk4C), M2C_BITWISE(f32, temp_s1_22->unk50), M2C_BITWISE(f32, temp_s1_22->unk54), &sp144, &sp140, &sp13C);
+            guMtxXFMF((f32 (*)[4]) &spDC[0], m2c_bits_to_f32(temp_s1_22->unk4C), m2c_bits_to_f32(temp_s1_22->unk50), m2c_bits_to_f32(temp_s1_22->unk54), &sp144, &sp140, &sp13C);
             if ((sp53 == 1) || (var_v0_290 = temp_s1_22, (sp53 == 4))) {
                 arg0->position.f[0] = sp144;
                 arg0->position.f[2] = sp13C;
@@ -2393,7 +2393,7 @@ block_20:
                     sp44 = var_t0_297;
                     sp3C = var_v1_299;
                     sp48 = var_v0_290;
-                    guMtxXFMF((f32 (*)[4]) &spDC[0], M2C_BITWISE(f32, var_v0_290->unk28), M2C_BITWISE(f32, var_v0_290->unk34), M2C_BITWISE(f32, var_v0_290->unk40), var_t0_297, var_t1_298, var_v1_299);
+                    guMtxXFMF((f32 (*)[4]) &spDC[0], m2c_bits_to_f32(var_v0_290->unk28), m2c_bits_to_f32(var_v0_290->unk34), m2c_bits_to_f32(var_v0_290->unk40), var_t0_297, var_t1_298, var_v1_299);
                     var_v1_299 = sp3C + 4;
                     var_v0_290 = (LedgeInfo *) &sp48->unk4;
                     var_t0_297 = sp44 + 4;

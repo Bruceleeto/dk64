@@ -288,7 +288,7 @@ void func_global_asm_8068EF54(void) {
     renderActor(gCurrentActorPointer, 1);
 }
 
-#if 1 // NMDRAFT func_global_asm_8068F72C
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8068F72C)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_8068F72C.s")
 #else
 // m2c draft, not yet verified

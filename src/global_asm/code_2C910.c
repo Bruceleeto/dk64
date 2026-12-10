@@ -106,6 +106,12 @@ extern M2C_UNK D_global_asm_807F5D70;
 extern s16 D_global_asm_807F5D7C;
 
 void func_global_asm_80627F04(s32 arg0, u32 arg1, u32 arg2) {
+    s32 unksp3A; /* m2c: undeclared stack slot */
+    s32 unksp3E; /* m2c: undeclared stack slot */
+    s32 unksp3F; /* m2c: undeclared stack slot */
+    s32 unksp46; /* m2c: undeclared stack slot */
+    s32 unksp47; /* m2c: undeclared stack slot */
+    s32 unksp4B; /* m2c: undeclared stack slot */
     s16 spA6;
     s16 spA4;
     s16 spA2;

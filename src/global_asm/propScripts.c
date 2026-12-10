@@ -1601,7 +1601,7 @@ void func_global_asm_80647D7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 // doable
-#if 1 // NMDRAFT func_global_asm_80648000
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80648000)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/func_global_asm_80648000.s")
 #else
 // m2c draft, not yet verified
@@ -1775,7 +1775,7 @@ void func_global_asm_806485A0(s32 arg0, s32 arg1, s16 arg2, s16 arg3) {
     }
 }
 
-#if 1 // NMDRAFT func_global_asm_806487C4
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806487C4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/func_global_asm_806487C4.s")
 #else
 // m2c draft, not yet verified

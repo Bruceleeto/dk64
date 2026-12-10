@@ -577,6 +577,7 @@ extern s32 func_global_asm_80627F04;
 extern s32 func_global_asm_80661054;
 
 void func_boss_800254D0(void) {
+    s32 unksp42; /* m2c: undeclared stack slot */
     void *sp78;
     s32 sp74;
     u8 sp6F;

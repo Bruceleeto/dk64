@@ -2064,7 +2064,7 @@ s32 func_global_asm_8062E898(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg
 }
 #endif
 
-#if 1 // NMDRAFT func_global_asm_8062EBB8
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062EBB8)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062EBB8.s")
 #else
 // m2c draft, not yet verified

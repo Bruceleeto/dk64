@@ -2298,6 +2298,8 @@ extern M2C_UNK D_global_asm_80770D70;
 extern f32 D_global_asm_80770F38;
 
 void func_global_asm_806057F8(void) {
+    s32 unkspB2; /* m2c: undeclared stack slot */
+    s32 unkspD2; /* m2c: undeclared stack slot */
     f32 sp158;
     f32 sp154;
     f32 sp150;

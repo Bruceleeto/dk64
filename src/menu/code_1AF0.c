@@ -858,6 +858,7 @@ void func_menu_80026874(MenuStruct1 *arg0, CharacterProgress *arg1) {
 extern u8 D_global_asm_807FCC4C;
 
 void func_menu_80026B28(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
+    s32 unksp27; /* m2c: undeclared stack slot */
     s32 sp2C;
     s32 sp28;
     s32 sp24;
@@ -1055,12 +1056,13 @@ void func_menu_80027028(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
 
 // Jumptable, very close, stack, regalloc
 // https://decomp.me/scratch/BWUlC
-#if 1 // NMDRAFT func_menu_800270E0
+#if !defined(NONMATCHING) || defined(NMOFF_func_menu_800270E0)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_800270E0.s")
 #else
 // m2c draft, not yet verified
 #include "m2c_macros.h"
 void func_menu_800270E0(void) {
+    s32 unksp2E; /* m2c: undeclared stack slot */
     s32 sp34;
     s32 sp30;
     s32 sp2C;

@@ -126,7 +126,7 @@ void func_race_800257A4(void *arg0, f32 *arg1, void *arg2, s32 arg3, s32 arg4) {
 }
 #endif
 
-#if 1 // NMDRAFT func_race_8002597C
+#if !defined(NONMATCHING) || defined(NMOFF_func_race_8002597C)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_1770/func_race_8002597C.s")
 #else
 // m2c draft, not yet verified
@@ -573,10 +573,10 @@ void func_race_80026354(RaceStruct6 *arg0, RaceStruct6 *arg1, u8 arg2) {
     }
     func_race_80026098(&sp6C, (Struct80026098 *) &sp78);
     sp54 = func_global_asm_806CC10C(gCurrentActorPointer->unkEE, (s16) (s32) sp60);
-    arg0->unk28 = M2C_BITWISE(s32, (M2C_BITWISE(f32, arg0->unk28) + (-0.04f * gCurrentActorPointer->unkB8 * (f32) sp54 * func_global_asm_80612790((s16) (s32) arg0->unk10[2]))));
-    arg0->unk28 = M2C_BITWISE(s32, (M2C_BITWISE(f32, arg0->unk28) - (10.0f * gCurrentActorPointer->unkB8 * func_global_asm_80612794((s16) (s32) arg0->unk10[2]))));
-    arg0->unk28 = M2C_BITWISE(s32, (M2C_BITWISE(f32, arg0->unk28) * 0.7f));
-    arg0->unk10[2] = M2C_BITWISE(s32, (M2C_BITWISE(f32, arg0->unk10[2]) + M2C_BITWISE(f32, arg0->unk28)));
+    arg0->unk28 = M2C_BITWISE(s32, (m2c_bits_to_f32(arg0->unk28) + (-0.04f * gCurrentActorPointer->unkB8 * (f32) sp54 * func_global_asm_80612790((s16) (s32) arg0->unk10[2]))));
+    arg0->unk28 = M2C_BITWISE(s32, (m2c_bits_to_f32(arg0->unk28) - (10.0f * gCurrentActorPointer->unkB8 * func_global_asm_80612794((s16) (s32) arg0->unk10[2]))));
+    arg0->unk28 = M2C_BITWISE(s32, (m2c_bits_to_f32(arg0->unk28) * 0.7f));
+    arg0->unk10[2] = M2C_BITWISE(s32, (m2c_bits_to_f32(arg0->unk10[2]) + m2c_bits_to_f32(arg0->unk28)));
     func_race_800261E0((Struct800261E0_arg0 *) arg0);
     if (arg2 != 0) {
         temp_t9_444 = func_global_asm_806119A0() & 0xFF;

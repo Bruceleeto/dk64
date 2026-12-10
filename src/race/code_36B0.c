@@ -169,7 +169,7 @@ f32 func_race_80027710(s32 arg0, s32 arg1, RaceStruct15 *arg2) {
     temp_f18_77 = temp_f0_52 - sp54;
     sp3C = temp_f2_56 - sp58;
     sp4C = (temp_f16_71 * temp_f16_71) + ((temp_f18_77 * temp_f18_77) + (sp3C * sp3C));
-    return M2C_BITWISE(f32, M2C_BITWISE(s32, sqrtf(sp4C / temp_f6_72)));
+    return m2c_bits_to_f32(M2C_BITWISE(s32, sqrtf(sp4C / temp_f6_72)));
 }
 #endif
 

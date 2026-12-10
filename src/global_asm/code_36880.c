@@ -1604,7 +1604,7 @@ void func_global_asm_8063524C(Prop *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4
     var_t1_33 = sp1A;
     var_t3_34 = temp_t3_15;
     var_t4_36 = 0;
-    temp_a1_8->unk10[3] = M2C_BITWISE(f32, malloc((temp_t9_23 & 0xFF) << 6));
+    temp_a1_8->unk10[3] = m2c_bits_to_f32(malloc((temp_t9_23 & 0xFF) << 6));
     if ((s32) temp_a1_8->unk20 > 0) {
         do {
             var_a2_43 = 0;
@@ -3585,7 +3585,7 @@ block_51:
 #endif
 
 // Jumptable
-#if 1 // NMDRAFT func_global_asm_806392BC
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806392BC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_806392BC.s")
 #else
 // m2c draft, not yet verified
@@ -3961,7 +3961,7 @@ s32 func_global_asm_80639F1C(PropModel50_B8 *arg0, s32 *arg1, s32 *arg2) {
     return var_v1;
 }
 
-#if 1 // NMDRAFT func_global_asm_80639FC0
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80639FC0)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80639FC0.s")
 #else
 // m2c draft, not yet verified
@@ -4850,6 +4850,7 @@ void func_global_asm_8063B8D8(s32 **arg0, s32 *arg1) {
 u32 func_global_asm_8064F6C0(s16);                  /* extern */
 
 void func_global_asm_8063BBB0(void **arg0, s32 *arg1) {
+    s32 unksp52; /* m2c: undeclared stack slot */
     s32 sp54;
     s32 sp50;
     void *sp48;

@@ -837,6 +837,7 @@ extern M2C_UNK D_global_asm_80754A35;
 extern M2C_UNK D_global_asm_80754A36;
 
 Gfx *func_global_asm_806FCC88(void *arg0, void *arg1) {
+    s32 unkspC6; /* m2c: undeclared stack slot */
     s32 spC4;
     u8 spC3;
     u8 spC2;
@@ -995,6 +996,7 @@ extern M2C_UNK D_global_asm_80754A35;
 extern M2C_UNK D_global_asm_80754A36;
 
 Gfx *func_global_asm_806FD094(void *arg0, void *arg1) {
+    s32 unkspC6; /* m2c: undeclared stack slot */
     s32 spC4;
     u8 spC3;
     u8 spC2;

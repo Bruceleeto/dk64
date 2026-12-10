@@ -10,6 +10,8 @@
 M2C_UNK func_dk64_boot_800028E0(s32, s32);          /* extern */
 
 void func_dk64_boot_80002790(s64 arg0, s64 arg1) {
+    s32 unksp10; /* m2c: undeclared stack slot */
+    s32 unksp8; /* m2c: undeclared stack slot */
     unksp8 = arg0;
     unksp10 = arg1;
     func_dk64_boot_800028E0(*arg0, *arg1);
@@ -21,7 +23,7 @@ void func_dk64_boot_80002790(s64 arg0, s64 arg1) {
 // Handwritten.
 // Wrapper for saving/restoring context to the decompression function it calls. Also sets
 // the decompression src/dest for the decompression function?
-#if 1 // NMDRAFT func_dk64_boot_80002828
+#if !defined(NONMATCHING) || defined(NMOFF_func_dk64_boot_80002828)
 #pragma GLOBAL_ASM("asm/nonmatchings/dk64_boot/dk64_boot_3390/func_dk64_boot_80002828.s")
 #else
 // m2c draft, not yet verified
@@ -31,6 +33,7 @@ extern s32 D_dk64_boot_80013B00;
 extern s32 D_dk64_boot_80013B04;
 
 void func_dk64_boot_80002828(s32 arg0, s32 arg1, s64 arg2) {
+    s32 unksp8; /* m2c: undeclared stack slot */
     D_dk64_boot_80013B00 = arg0;
     D_dk64_boot_80013B04 = arg1;
     unksp8 = arg2;

@@ -243,7 +243,7 @@ void func_global_asm_806307CC(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 arg3, 
 }
 
 // close
-#if 1 // NMDRAFT func_global_asm_80630890
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80630890)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_35000/func_global_asm_80630890.s")
 #else
 // m2c draft, not yet verified
@@ -280,7 +280,7 @@ void *func_global_asm_80630890(void *arg0, f32 arg1, f32 arg2, f32 arg3, void **
             temp_f2_39 = M2C_FIELD(var_v0_26, f32 *, 8) - arg2;
             temp_f0_41 = M2C_FIELD(var_v0_26, f32 *, 4) - arg1;
             temp_f14_46 = M2C_FIELD(var_v0_26, f32 *, 0xC) - arg3;
-            if (GLUE_F64(0xBFF00000U, 0U) != (f64) M2C_FIELD(var_v0_26, f32 *, 0x10)) {
+            if (m2c_glue_f64(0xBFF00000U, 0U) != (f64) M2C_FIELD(var_v0_26, f32 *, 0x10)) {
                 sp3C = var_v0_26;
                 sp2C = var_t0_27;
                 sp18 = var_f18_25;

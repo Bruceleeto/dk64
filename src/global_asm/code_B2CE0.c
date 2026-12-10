@@ -504,7 +504,7 @@ void func_global_asm_806AEE08(void) {
 }
 
 // Jumptable
-#if 1 // NMDRAFT func_global_asm_806AEE84
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806AEE84)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_B2CE0/func_global_asm_806AEE84.s")
 #else
 // m2c draft, not yet verified
@@ -826,7 +826,7 @@ void func_global_asm_806AFA60(u8 arg0) {
 
 // Jumptable, close, regalloc
 // https://decomp.me/scratch/Z6JAV
-#if 1 // NMDRAFT func_global_asm_806AFB58
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806AFB58)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_B2CE0/func_global_asm_806AFB58.s")
 #else
 // m2c draft, not yet verified
@@ -1296,7 +1296,7 @@ s32 func_global_asm_806B0770(void) {
 }
 
 // Jumptable, very close, needs actor->unk0 shape
-#if 1 // NMDRAFT func_global_asm_806B0848
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806B0848)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_B2CE0/func_global_asm_806B0848.s")
 #else
 // m2c draft, not yet verified

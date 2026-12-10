@@ -89,6 +89,7 @@ static const u8 D_boss_80036B80[4] = {0x3D, 0xCC, 0xCC, 0xCD}; // TODO: Unused?
 // m2c draft, not yet verified
 #include "m2c_macros.h"
 void func_boss_80031AA0(void) {
+    s32 unksp5E; /* m2c: undeclared stack slot */
     s32 sp70;
     s8 sp6B;
     s8 sp6A;
