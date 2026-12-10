@@ -147,11 +147,10 @@ new bindings are needed.
     bonus 6 / 10 KB, minecart 2 / 6 KB, the rest about 6 KB.
 - 21 of the 24 recomp-patch functions are imported and boot-verified. Left:
   `80636FFC`, `80637B6C` (code_36880.c) and `806A370C` (code_A8400.c).
-- **Handwritten asm (hasm)** that needs C rewrites for phase 2:
-  - `src/global_asm/code_{15010,16B60,17490,17A10,1E2D0,61690,77B90,124780}.s`
-    (`124780` is mostly sprite data embedded in `.text`)
-  - `src/entry.s`, `src/dk64_boot/{bcopy,interrupt,probetlb}.s`
-  - libultra hasm segments in `decompressed.us.yaml`
+- **Handwritten asm (hasm):** gcc builds use C for all game hasm (`X.hasm.c` next
+  to `X.s`, or C under `#ifndef __GNUC__` pragmas). libultra and boot asm
+  (`entry.s`, `interrupt`, `exceptasm`, `bcopy`, cache/TLB/COP0 helpers) stays asm,
+  as in DKR; the native ports replace that layer.
 - **Data:** 38 `data`/`rodata` segments still emitted as asm or bin.
 
 ## Using Donkey-Kong-64-Recompiled (`../Donkey-Kong-64-Recompiled`)
