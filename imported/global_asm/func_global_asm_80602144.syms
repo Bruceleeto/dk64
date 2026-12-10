@@ -1,0 +1,12 @@
+# host src/global_asm/code_6710.c
+# their audioDmaCallback src/global/6710_audio_thread.c
+alLink alLink
+alUnlink alUnlink
+osPiStartDma osPiStartDma
+osVirtualToPhysical osVirtualToPhysical
+sAudioDmaCount D_global_asm_807452C4 weak
+sAudioDmaIoMsgs D_global_asm_807701A8 weak
+sAudioDmaMsgQ D_global_asm_807704A8 weak
+sAudioDmaState D_global_asm_80770188 weak
+sAudioFrameCount D_global_asm_807452C0 weak
+audioDmaCallback func_global_asm_80602144
