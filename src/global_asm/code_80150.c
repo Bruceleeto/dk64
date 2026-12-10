@@ -2871,69 +2871,10 @@ void func_global_asm_806822FC(void) {
 }
 #endif
 
-#if 1 // NMDRAFT func_global_asm_80682AB4
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80682AB4)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/func_global_asm_80682AB4.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80682AB4(void *arg0) {
-    f32 sp70;
-    f32 sp6C;
-    f32 sp68;
-    f32 temp_f0_157;
-    f32 temp_f22_57;
-    f32 var_f0_134;
-    f32 var_f0_162;
-    f32 var_f2_171;
-    f32 var_f4_48;
-    s16 temp_s5_97;
-    s16 temp_t0_108;
-    s32 var_s1_72;
-    u16 temp_t6_45;
-    void *temp_s2_100;
-    void *var_s3_73;
-
-    sp70 = gCurrentActorPointer->position.f[0];
-    sp6C = gCurrentActorPointer->position.f[1] - 10.0f;
-    sp68 = gCurrentActorPointer->position.f[2];
-    temp_t6_45 = M2C_FIELD(arg0, u16 *, 4);
-    var_f4_48 = (f32) temp_t6_45;
-    if ((s32) temp_t6_45 < 0) {
-        var_f4_48 += 4294967296.0f;
-    }
-    temp_f22_57 = var_f4_48 / 20.0f;
-    var_s1_72 = 0;
-    var_s3_73 = arg0;
-    temp_s5_97 = (s32) ((f64) (s16) ((s32) ((f64) gCurrentActorPointer->y_rotation + (819.2 * (f64) M2C_FIELD(arg0, s8 *, 6))) & 0xFFF) - (819.2 * (f64) temp_f22_57 * (f64) M2C_FIELD(arg0, s8 *, 0x20))) & 0xFFF;
-    do {
-        temp_s2_100 = M2C_FIELD(var_s3_73, void **, 8);
-        temp_t0_108 = ((s32) (4096.0 - ((f64) var_s1_72 * 819.2)) + temp_s5_97) & 0xFFF;
-        M2C_FIELD(temp_s2_100, f32 *, 0x7C) = (f32) ((func_global_asm_80612794(temp_t0_108) * 45.0f) + sp70);
-        var_s3_73 += 4;
-        M2C_FIELD(temp_s2_100, f32 *, 0x84) = (f32) ((func_global_asm_80612790(temp_t0_108) * 45.0f) + sp68);
-        M2C_FIELD(temp_s2_100, f32 *, 0x80) = sp6C;
-        if (var_s1_72 == M2C_FIELD(arg0, s8 *, 6)) {
-            var_f0_134 = 1.0f - temp_f22_57;
-        } else if (var_s1_72 == M2C_FIELD(arg0, s8 *, 7)) {
-            var_f0_134 = temp_f22_57;
-        } else {
-            var_f0_134 = 0.0f;
-        }
-        var_s1_72 += 1;
-        temp_f0_157 = (f32) ((f64) (f32) ((f64) var_f0_134 - 0.6) * 2.5);
-        if (temp_f0_157 < 0.0f) {
-            var_f0_162 = 0.0f;
-        } else {
-            if (temp_f0_157 > 1.0f) {
-                var_f2_171 = 1.0f;
-            } else {
-                var_f2_171 = temp_f0_157;
-            }
-            var_f0_162 = var_f2_171;
-        }
-        M2C_FIELD(temp_s2_100, s8 *, 0x15F) = (s8) (u32) ((12.0f * var_f0_162) + 3.0f);
-    } while (var_s1_72 != 5);
-}
+// C: imported/global_asm/func_global_asm_80682AB4.c (tools/import_fn.py)
 #endif
 
 typedef struct {

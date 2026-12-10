@@ -1,0 +1,6 @@
+# host src/global_asm/code_80150.c
+# their tagBarrelOrbitKongs src/global/80150_barrels.c
+gCurrentActor gCurrentActorPointer
+mathCosF func_global_asm_80612790
+mathSinF func_global_asm_80612794
+tagBarrelOrbitKongs func_global_asm_80682AB4
