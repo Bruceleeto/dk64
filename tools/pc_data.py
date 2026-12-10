@@ -190,25 +190,47 @@ def _layout(body, structs, union=False):
     return fields, (off + align - 1) // align * align, align
 
 
-STRUCT_RE = re.compile(r"typedef\s+struct\s*\w*\s*\{")
+STRUCT_RE = re.compile(r"(typedef\s+)?\b(struct|union)\s*(\w*)\s*\{")
+ENUM_RE = re.compile(r"typedef\s+enum\s*\w*\s*\{[^}]*\}\s*(\w+)\s*;")
+SCALAR_RE = re.compile(r"^\s*typedef\s+(\w+)\s+(\w+)\s*;", re.M)
+TAG_RE = re.compile(r"typedef\s+(?:struct|union)\s+(\w+)\s+(\w+)\s*;")
 
 
 def _struct_defs(text):
-    """(body, name) of each `typedef struct ... { body } name;`, nesting allowed."""
+    """(body, name, is_union) of each `typedef struct/union ... { body } name;`
+    and each `struct/union tag { body };` (named by its tag and by the names a
+    `typedef struct tag name;` gives it), nesting allowed."""
+    tags = {}
+    for m in TAG_RE.finditer(text):
+        tags.setdefault(m.group(1), []).append(m.group(2))
     for m in STRUCT_RE.finditer(text):
         depth, j = 1, m.end()
         while depth and j < len(text):
             depth += {"{": 1, "}": -1}.get(text[j], 0)
             j += 1
-        n = re.match(r"\s*(\w+)\s*;", text[j:])
-        if n:
-            yield text[m.end():j - 1], n.group(1)
+        body, union = text[m.end():j - 1], m.group(2) == "union"
+        if m.group(1):
+            n = re.match(r"\s*(\w+)\s*;", text[j:])
+            if n:
+                yield body, n.group(1), union
+        elif m.group(3) and re.match(r"\s*;", text[j:]):
+            for name in [m.group(3)] + tags.get(m.group(3), []):
+                yield body, name, union
 
 
 def _parse_structs(text, structs):
+    # enums are ints on the N64; scalar typedefs take their base type's width
+    for m in ENUM_RE.finditer(text):
+        structs.setdefault(m.group(1), ([(0, 4)], 4, 4))
+    for m in SCALAR_RE.finditer(text):
+        if m.group(1) in BASE_SIZES and m.group(2) not in BASE_SIZES:
+            w = BASE_SIZES[m.group(1)]
+            structs.setdefault(m.group(2), ([(0, w)], w, w))
     for _ in range(3):  # a few passes, for structs defined after their users
-        for body, name in _struct_defs(text):
-            lay = _layout(re.sub(r"//[^\n]*|/\*.*?\*/", "", body, flags=re.S), structs)
+        for body, name, union in _struct_defs(text):
+            body = re.sub(r"//[^\n]*|/\*.*?\*/", "", body, flags=re.S)
+            body = re.sub(r"\b(?:unsigned\s+|signed\s+)?long\s+long(?:\s+int)?\b", "s64", body)
+            lay = _layout(body, structs, union)
             if lay:
                 structs[name] = lay
 
@@ -263,6 +285,10 @@ def _items(d, arg):
     w = {".word": 4, ".short": 2, ".half": 2, ".byte": 1}[d]
     for a in arg.split(","):
         a = a.strip()
+        if a == "D_2000000":
+            # relocdata.py's scan took the value 0x02000000 for a pointer; it is
+            # data (bytes 02 00 00 00 of a struct) and must get the field's layout
+            a = "0x02000000"
         if re.fullmatch(r"-?(0x[0-9A-Fa-f]+|\d+)", a):
             v = int(a, 0) & ((1 << (8 * w)) - 1)
             out += [(v >> (8 * (w - 1 - i))) & 0xFF for i in range(w)]
@@ -273,12 +299,42 @@ def _items(d, arg):
     return out
 
 
+def _rest_as_words(data, out, elem_start, labels):
+    """emit_struct's fallback: bytes from elem_start on as N64 words, as an
+    untyped label gets them; None if that can't be done either."""
+    i, n = elem_start
+    out = out[:n]
+    if i % 4:
+        return None
+    while i < len(data):
+        if i in labels:
+            out.append(".globl %s\n.type %s, @object\n%s:" % (labels[i], labels[i], labels[i]))
+        if any(i < o < i + 4 for o in labels):
+            return None
+        chunk = data[i:i + 4]
+        if isinstance(chunk[0], tuple):
+            out.append(".long %s" % chunk[0][1])
+        elif len(chunk) == 4 and all(isinstance(b, int) for b in chunk):
+            out.append(".long 0x%X" % ((chunk[0] << 24) | (chunk[1] << 16) | (chunk[2] << 8) | chunk[3]))
+        elif all(isinstance(b, int) for b in chunk):
+            out.extend(".byte 0x%X" % b for b in chunk)
+        else:
+            return None
+        i += len(chunk)
+    return out
+
+
 def emit_struct(data, fields, size, is_array, inner=None):
     """Bytes of a struct-typed label, each field at its width (native order).
     An array repeats the struct; a single struct's bytes past its last field
     continue that field (a variable-length tail like `s16 images[1]`). inner
-    maps byte offsets to labels inside the data (see convert())."""
+    maps byte offsets to labels inside the data (see convert()).
+    An array label can run on into unrelated data that splat left unlabelled
+    (D_80748FE8: a pointer lands on a 16-bit field): from the first element that
+    doesn't fit, the rest keeps the plain word layout."""
     inner = dict(inner or {})
+    labels = dict(inner)
+    elem_start = (0, 0)  # (byte offset, len(out)) of the current array element
     widths = {}
     for o, w in fields:
         widths[o] = w
@@ -286,6 +342,8 @@ def emit_struct(data, fields, size, is_array, inner=None):
     out = []
     i = 0
     while i < len(data):
+        if is_array and i % size == 0:
+            elem_start = (i, len(out))
         if i in inner:
             name = inner.pop(i)
             out.append(".globl %s\n.type %s, @object\n%s:" % (name, name, name))
@@ -298,14 +356,14 @@ def emit_struct(data, fields, size, is_array, inner=None):
         if i + w > len(data):
             w = 1
         if any(i < o < i + w for o in inner):
-            return None  # a label inside a field
+            return _rest_as_words(data, out, elem_start, labels) if is_array else None  # a label inside a field
         chunk = data[i:i + w]
         if isinstance(chunk[0], tuple):
             if w != 4:
-                return None
+                return _rest_as_words(data, out, elem_start, labels) if is_array else None
             out.append(".long %s" % chunk[0][1])
         elif any(not isinstance(b, int) for b in chunk):
-            return None
+            return _rest_as_words(data, out, elem_start, labels) if is_array else None
         else:
             v = 0
             for b in chunk:

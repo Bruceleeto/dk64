@@ -3,6 +3,8 @@
 void func_arcade_80024000(void);
 void func_jetpac_80024000(void);
 #include "port/port.h"
+extern int pcBootMap; // linux/main.c
+void func_global_asm_8060AA58(u8);
 #endif
 
 extern s32 D_dk64_boot_8000DDE4;
@@ -330,6 +332,19 @@ void func_global_asm_805FBFF4(s32 arg0) {
             }
         }
 
+#ifdef TARGET_PC
+        // --map: once the save data is read and no transition is pending, start save slot 0
+        // as the file menu does (807144B8), then send the warp to the requested map instead
+        if (pcBootMap >= 0 && D_global_asm_807467CC == 1 && (is_cutscene_active == 0 || is_cutscene_active == 1)
+            && !(D_global_asm_8076A0B1 & 1) && !(global_properties_bitfield & 0x100)) {
+            s32 map = pcBootMap;
+
+            pcBootMap = -1;
+            func_global_asm_807144B8(0);
+            func_global_asm_8060AA58(1);
+            func_global_asm_805FF4D8(map, 0);
+        }
+#endif
         switch (is_cutscene_active) {
             case 6:
                 func_global_asm_8070A934(next_map, next_exit);

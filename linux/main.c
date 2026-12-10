@@ -113,6 +113,8 @@ static void frame(void) {
     }
 }
 
+int pcBootMap = -1; // --map (code_450.c)
+
 int main(int argc, char **argv) {
     static OSThread idle;
     struct timespec next;
@@ -123,6 +125,8 @@ int main(int argc, char **argv) {
     for (i = 1; i < argc; i++) {
         if (!__builtin_strcmp(argv[i], "--seconds") && i + 1 < argc) {
             seconds = atoi(argv[++i]);
+        } else if (!__builtin_strcmp(argv[i], "--map") && i + 1 < argc) {
+            pcBootMap = strtol(argv[++i], NULL, 0); // e.g. 0x07: start save slot 0 straight in that map
         } else if (!__builtin_strcmp(argv[i], "--headless")) {
             sHeadless = 1;
             gPcHeadless = 1;
