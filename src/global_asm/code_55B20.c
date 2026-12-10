@@ -1040,57 +1040,7 @@ void func_global_asm_80654BC0(s32 arg0, u8 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80654CCC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/func_global_asm_80654CCC.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-f32 func_global_asm_80654CCC(void *arg0, f32 arg1, f32 arg2) {
-    f64 sp20;
-    f32 var_f12_131;
-    f64 temp_f0_73;
-    f64 temp_f12_119;
-    f64 temp_f12_42;
-    f64 temp_f14_62;
-    f64 temp_f16_61;
-    f64 temp_f18_64;
-    f64 temp_f22_56;
-    f64 temp_f22_77;
-    f64 temp_f24_52;
-    f64 temp_f2_48;
-    f64 var_f2_121;
-    s16 temp_a1_34;
-    s16 temp_a2_33;
-    s16 temp_a3_39;
-    s16 temp_t0_44;
-    s16 temp_v0_36;
-    s16 temp_v1_35;
-
-    temp_a2_33 = M2C_FIELD(arg0, s16 *, 8);
-    temp_a1_34 = M2C_FIELD(arg0, s16 *, 6);
-    temp_v1_35 = M2C_FIELD(arg0, s16 *, 2);
-    temp_v0_36 = M2C_FIELD(arg0, s16 *, 0);
-    temp_a3_39 = M2C_FIELD(arg0, s16 *, 0xC);
-    temp_f12_42 = (f64) (temp_a1_34 - temp_a2_33);
-    temp_t0_44 = M2C_FIELD(arg0, s16 *, 0xE);
-    temp_f2_48 = (f64) (temp_v0_36 - temp_v1_35);
-    temp_f24_52 = (f64) (temp_a3_39 - M2C_FIELD(arg0, s16 *, 0x10));
-    temp_f22_56 = (f64) (temp_a3_39 - temp_t0_44);
-    temp_f16_61 = (f64) (temp_a1_34 - M2C_FIELD(arg0, s16 *, 0xA));
-    temp_f14_62 = (f64) (temp_v0_36 - M2C_FIELD(arg0, s16 *, 4));
-    temp_f18_64 = (temp_f12_42 * temp_f24_52) - (temp_f22_56 * temp_f16_61);
-    temp_f0_73 = (temp_f22_56 * temp_f14_62) - (temp_f2_48 * temp_f24_52);
-    temp_f22_77 = (temp_f2_48 * temp_f16_61) - (temp_f12_42 * temp_f14_62);
-    sp20 = -(((f64) temp_t0_44 * temp_f22_77) + ((temp_f18_64 * (f64) temp_v1_35) + (temp_f0_73 * (f64) temp_a2_33)));
-    if (((temp_f0_73 * 2000.0) > 0.01) || ((temp_f0_73 * 2000.0) < -0.01)) {
-        temp_f12_119 = (((f64) arg1 * temp_f18_64) + (temp_f0_73 * -1000.0) + (temp_f22_77 * (f64) arg2) + sp20) / (temp_f0_73 * 2000.0);
-        var_f2_121 = temp_f12_119;
-        if (temp_f12_119 < 0.0) {
-            var_f2_121 = 0.0 - temp_f12_119;
-        }
-        var_f12_131 = (f32) ((2000.0 * var_f2_121) - 1000.0);
-    } else {
-        var_f12_131 = -32768.0f;
-    }
-    return var_f12_131;
-}
+// C: imported/global_asm/func_global_asm_80654CCC.c (tools/import_fn.py)
 #endif
 
 s32 func_global_asm_80654E84(Struct80654E84 *arg0, f32 arg1, f32 arg2) {
