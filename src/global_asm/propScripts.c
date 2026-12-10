@@ -573,65 +573,10 @@ void func_global_asm_806449C0(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg
 }
 
 // https://decomp.me/scratch/do312
-#if 1 // NMDRAFT func_global_asm_80644A18
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80644A18)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/func_global_asm_80644A18.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_80644A18(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
-    f32 sp6C;
-    s8 sp67;
-    s8 sp66;
-    u8 sp65;
-    s8 sp64;
-    f32 sp60;
-    f32 sp5C;
-    s32 sp44;
-    f64 sp38;
-    Struct807F5FD4_unk0 *temp_v0_68;
-    f64 temp_f12_75;
-    s32 temp_f6_23;
-    s32 temp_v0_104;
-    s32 temp_v0_136;
-    s8 temp_v0_29;
-    s8 temp_v0_39;
-    s8 temp_v0_48;
-
-    *arg0 = (f32) (*arg0 - arg3);
-    if (*arg0 < 0.0f) {
-        *arg0 = (f32) (s16) arg2;
-    }
-    temp_f6_23 = (s32) *arg0;
-    temp_v0_29 = temp_f6_23 - 1;
-    sp6C = *arg0 - (f32) temp_f6_23;
-    if (temp_v0_29 < 0) {
-        sp64 = 0;
-    } else {
-        sp64 = temp_v0_29;
-    }
-    temp_v0_39 = temp_f6_23 + 1;
-    sp65 = (u8) temp_f6_23;
-    if (temp_v0_39 >= (s16) arg2) {
-        sp66 = (s16) arg2 - 1;
-    } else {
-        sp66 = temp_v0_39;
-    }
-    temp_v0_48 = temp_f6_23 + 2;
-    if (temp_v0_48 >= (s16) arg2) {
-        sp67 = (s16) arg2 - 1;
-    } else {
-        sp67 = temp_v0_48;
-    }
-    temp_v0_68 = D_global_asm_807F5FD4->unk0[(s16) arg1];
-    temp_f12_75 = (f64) sp6C;
-    sp38 = temp_f12_75;
-    sp44 = (s16) arg1 * 4;
-    sp60 = func_global_asm_80627A00(temp_f12_75, temp_v0_68[(u8) sp64].unk0, M2C_BITWISE(s32, temp_v0_68[temp_f6_23 & 0xFF].unk0), M2C_BITWISE(s32, temp_v0_68[(u8) sp66].unk0), M2C_BITWISE(s16, temp_v0_68[(u8) sp67].unk0), M2C_ERROR(/* Unable to find stack arg 0x18 in block */), M2C_ERROR(/* Unable to find stack arg 0x1c in block */), M2C_ERROR(/* Unable to find stack arg 0x20 in block */));
-    temp_v0_104 = *(D_global_asm_807F5FD4 + sp44);
-    sp5C = func_global_asm_80627A00(temp_f12_75, M2C_FIELD((temp_v0_104 + ((u8) sp64 * 0xC)), f32 *, 4), M2C_FIELD((temp_v0_104 + (sp65 * 0xC)), s32 *, 4), M2C_FIELD((temp_v0_104 + ((u8) sp66 * 0xC)), s32 *, 4), (s16) M2C_FIELD((temp_v0_104 + ((u8) sp67 * 0xC)), f32 *, 4), M2C_ERROR(/* Unable to find stack arg 0x18 in block */), M2C_ERROR(/* Unable to find stack arg 0x1c in block */), M2C_ERROR(/* Unable to find stack arg 0x20 in block */));
-    temp_v0_136 = *(D_global_asm_807F5FD4 + sp44);
-    createLight(sp60, sp5C, func_global_asm_80627A00(temp_f12_75, M2C_FIELD((temp_v0_136 + ((u8) sp64 * 0xC)), f32 *, 8), M2C_FIELD((temp_v0_136 + (sp65 * 0xC)), s32 *, 8), M2C_FIELD((temp_v0_136 + ((u8) sp66 * 0xC)), s32 *, 8), (s16) M2C_FIELD((temp_v0_136 + ((u8) sp67 * 0xC)), f32 *, 8), M2C_ERROR(/* Unable to find stack arg 0x18 in block */), M2C_ERROR(/* Unable to find stack arg 0x1c in block */), M2C_ERROR(/* Unable to find stack arg 0x20 in block */)), 0.0f, 0.0f, 0.0f, 250.0f, 0U, 0xFFU, 0xFFU, 0xFFU);
-}
+// C: imported/global_asm/func_global_asm_80644A18.c (tools/import_fn.py)
 #endif
 
 typedef struct InstanceData80644CC0 {
