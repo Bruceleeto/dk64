@@ -426,66 +426,10 @@ void func_global_asm_806EC3BC(void) {
 }
 
 // doable, stack
-#if 1 // NMDRAFT func_global_asm_806EC4AC
+#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806EC4AC)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/func_global_asm_806EC4AC.s")
 #else
-// m2c draft, not yet verified
-#include "m2c_macros.h"
-void func_global_asm_806EC4AC(void) {
-    f32 temp_f0_125;
-    f32 temp_f0_16;
-    f32 temp_f0_34;
-    f32 temp_f12_71;
-    f32 temp_f16_32;
-    f32 temp_f2_124;
-    f32 var_f14_90;
-    f32 var_f18_94;
-    f32 var_f20_26;
-    f32 var_f2_35;
-    s16 temp_v0_47;
-
-    func_global_asm_806CF398(gCurrentPlayer);
-    temp_f0_16 = D_global_asm_80753A5C[D_global_asm_807FD584];
-    if (temp_f0_16 > 0.0f) {
-        var_f20_26 = temp_f0_16;
-    } else {
-        var_f20_26 = -temp_f0_16;
-    }
-    temp_f16_32 = gCurrentPlayer->unkAC;
-    temp_f0_34 = (f32) D_global_asm_807538D8[D_global_asm_807FD584];
-    var_f2_35 = gCurrentPlayer->unkA0 - temp_f16_32;
-    if (temp_f0_34 < var_f2_35) {
-        var_f2_35 = temp_f0_34;
-    }
-    temp_v0_47 = D_global_asm_807538E8[D_global_asm_807FD584];
-    temp_f12_71 = ((((f32) (D_global_asm_807538F8[D_global_asm_807FD584] - temp_v0_47) * (var_f2_35 / temp_f0_34)) + (f32) temp_v0_47) - ((temp_f16_32 - (f32) D_global_asm_8075388C[D_global_asm_807FD584]) - gCurrentPlayer->position.f[1])) * 40.0f;
-    if (temp_f12_71 > 0.0f) {
-        var_f14_90 = (f32) ((f64) gCurrentPlayer->y_velocity * (0.5 + (f64) ((var_f2_35 * 40.0f) / (2.0f * (temp_f0_34 * 40.0f)))));
-        var_f18_94 = (var_f14_90 * var_f14_90) / (2.0f * temp_f12_71);
-        if (var_f18_94 < var_f20_26) {
-            goto block_9;
-        }
-    } else {
-        var_f14_90 = 0.0f;
-block_9:
-        var_f18_94 = var_f20_26;
-    }
-    gCurrentPlayer->y_velocity = var_f14_90;
-    extra_player_info_pointer->unk1C = var_f18_94;
-    extra_player_info_pointer->unk10 = 0;
-    extra_player_info_pointer->unk30 = D_global_asm_80753250[D_global_asm_807FD584];
-    temp_f2_124 = D_global_asm_80753988[D_global_asm_807FD584];
-    temp_f0_125 = gCurrentActorPointer->unkB8;
-    if (temp_f0_125 < temp_f2_124) {
-        gCurrentActorPointer->unkB8 = temp_f0_125;
-    } else {
-        gCurrentActorPointer->unkB8 = temp_f2_124;
-    }
-    gCurrentPlayer->control_state = 0x4E;
-    gCurrentPlayer->control_state_progress = 0;
-    playAnimation(gCurrentActorPointer, 0x35);
-    extra_player_info_pointer->unk48 = D_global_asm_807539FC[D_global_asm_807FD584];
-}
+// C: imported/global_asm/func_global_asm_806EC4AC.c (tools/import_fn.py)
 #endif
 
 extern s16 D_global_asm_807538D8[];
