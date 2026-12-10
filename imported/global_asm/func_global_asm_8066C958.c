@@ -24,6 +24,9 @@
 #include "proto/global/7CA80_actor_manager.h"
 #include "proto/global/CEAE0_player_update.h"
 #include "proto/global/FE40_asset_dma.h"
+#ifdef TARGET_PC
+#include "port/port.h"
+#endif
 
 enum CamBoundaryCondition {
     CAM_BOUND_CAMERA = 0,
@@ -147,6 +150,9 @@ void collisionInitStaticCache(MapFileHeader *header) {
         gzOut = data;
         gzIn = compressed;
         gunzip(&gzIn, &gzOut, gzWork);
+#ifdef TARGET_PC
+        portAssetSwap(2, gCurrentMap, data, (u8 *)gzOut - (u8 *)data);
+#endif
         heapFree(gzWork);
         assetSetImmediateFree();
         assetFreeBuffer(compressed, 0x14C, 0xA);

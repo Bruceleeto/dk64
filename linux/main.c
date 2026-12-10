@@ -24,7 +24,9 @@ void *osRomBase = (void *)0xB0000000;
 s32 osResetType = 0;
 u32 osMemSize = 0x800000;
 s32 osAppNMIBuffer[16];
-s32 D_80000310 = 0x17D9; // left by the IPL; the game checks it (code_119370.c)
+// Left in low RDRAM by the IPL; anti-tamper checks read them.
+s32 D_80000310 = 0x17D9; // code_119370.c
+s32 D_A00002E8 = 0xC86E2000; // heap.c
 
 void pc_fatal(const char *fmt, ...) {
     va_list ap;
@@ -35,6 +37,15 @@ void pc_fatal(const char *fmt, ...) {
     fputc('\n', stderr);
     va_end(ap);
     exit(1);
+}
+
+void pc_log(const char *fmt, ...) {
+    va_list ap;
+
+    va_start(ap, fmt);
+    vfprintf(stderr, fmt, ap);
+    fputc('\n', stderr);
+    va_end(ap);
 }
 
 static void load_rom(const char *path) {

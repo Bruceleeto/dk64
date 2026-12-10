@@ -512,6 +512,9 @@ void func_global_asm_806025D4(void) {
     s32 *cmd;
     u8 vol;
 
+#ifdef TARGET_PC
+    return; // TODO: audio (music streams sequences through big-endian tables)
+#endif
     channelSlot = D_global_asm_80745B20;
     channelState = D_global_asm_80745B24;
     if (D_global_asm_80745650) {

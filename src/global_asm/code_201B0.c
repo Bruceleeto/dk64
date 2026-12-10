@@ -1849,7 +1849,12 @@ typedef struct {
 } Struct8062210C;
 
 void func_global_asm_8062210C(Struct8062210C *arg0, f32 *arg1, s32 arg2, f32 *arg3, f32 arg4) {
+#ifdef TARGET_PC
+    // It takes (st, x, y, z); on MIPS z is still in a3.
+    func_global_asm_80621E9C(arg0, arg1, arg2, arg3);
+#else
     func_global_asm_80621E9C(arg0, arg1, arg2);
+#endif
     *arg1 += arg4 * func_global_asm_80612794(arg0->unk9E);
     *arg3 += arg4 * func_global_asm_80612790(arg0->unk9E);
 }

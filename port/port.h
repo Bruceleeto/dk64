@@ -1,0 +1,11 @@
+// Port hooks the game C calls under TARGET_PC.
+#ifndef PORT_H
+#define PORT_H
+
+// Called by the asset loader (code_6AF80.c) once per freshly loaded file.
+void portAssetSwap(s32 table, s32 index, void *buffer, u32 size);
+void portAssetQueued(s32 slot, s32 table, s32 index, void *buffer, u32 size);
+void portAssetDrained(s32 slot);
+void portSwapCollisionTris(void *tris, u32 size);
+
+#endif

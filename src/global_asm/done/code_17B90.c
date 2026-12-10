@@ -356,7 +356,7 @@ void func_global_asm_80613794(Actor *arg0, u8 arg1) {
                 for (dl = *(Gfx **)end; dl != end; dl++) {
                     cmd = dl->words.w0 >> 24;
                     if (cmd == 0xFD) {
-                        if ((dl->words.w1 >= 0x80000000) && (dl->words.w1 < 0xA0000000)) {
+                        if (IS_RAM_PTR(dl->words.w1)) {
                             func_global_asm_8066B434(dl->words.w1, 0x270, 0x15);
                         }
                     }

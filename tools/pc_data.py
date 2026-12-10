@@ -4,8 +4,8 @@
 Layout and labels are kept exactly; each value is emitted at its directive's
 width in native (little-endian) order, so u32/u16/float reads see the right
 value. Where the C declares a label as an array of bytes or halfwords
-(c_widths()), its .words are split big-endian into those first. Sub-word
-fields inside structs stay wrong until fixed per struct.
+(c_widths()), its .words are split big-endian into those first. Where it
+declares a struct (c_structs()), the label is re-emitted field by field.
 Jump tables into asm labels (.L*) are dead in the all-C build and become 0.
 
 Also writes pins.ld, a linker script of PROVIDE()s: the symbol pins
@@ -18,6 +18,7 @@ Output goes under build/ only (it is derived from the ROM).
 """
 import os
 import re
+import struct
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -29,20 +30,222 @@ DIRECTIVES = {".word": ".long", ".short": ".short", ".half": ".short", ".byte": 
 WIDTH_TYPES = {1: r"u8|s8|char|unsigned char|signed char|uchar", 2: r"u16|s16|short|unsigned short|ush"}
 
 
-def c_widths():
-    """Labels whose C declaration is a byte or halfword array/scalar."""
-    widths = {}
+def c_sources():
+    """(is_header, text, rename) for the C the game is built from. Imported
+    functions use another repo's names; rename maps them to ours (.syms)."""
     for base in ("include", "src", "imported"):
         for dirpath, _, files in os.walk(os.path.join(ROOT, base)):
-            for fn in files:
+            for fn in sorted(files):
                 if not fn.endswith((".h", ".c")):
                     continue
-                text = open(os.path.join(dirpath, fn), errors="replace").read()
-                for w, types in WIDTH_TYPES.items():
-                    pat = r"^\s*(?:extern\s+)?(?:const\s+)?(?:volatile\s+)?(?:%s)\s+(\w+)\s*(?:\[[^\]]*\]\s*)*;" % types
-                    for m in re.finditer(pat, text, re.M):
-                        widths.setdefault(m.group(1), w)
-    return widths
+                path = os.path.join(dirpath, fn)
+                rename = {}
+                syms = path[:-2] + ".syms"
+                if base == "imported" and os.path.exists(syms):
+                    for line in open(syms):
+                        f = line.split()
+                        if len(f) >= 2 and not f[0].startswith("#"):
+                            rename[f[0]] = f[1]
+                yield fn.endswith(".h"), open(path, errors="replace").read(), rename
+
+
+def c_widths():
+    """Labels whose C declaration is a byte or halfword array/scalar, and
+    pointer tables (`u16 *X[]`) whose targets are."""
+    widths = {}
+    pointees = {}
+    for _, text, rename in c_sources():
+        for w, types in WIDTH_TYPES.items():
+            pat = r"^\s*(?:extern\s+)?(?:const\s+)?(?:volatile\s+)?(?:%s)\s+(\w+)\s*(?:\[[^\]]*\]\s*)*;" % types
+            for m in re.finditer(pat, text, re.M):
+                widths.setdefault(rename.get(m.group(1), m.group(1)), w)
+            pat = r"^\s*(?:extern\s+)?(?:const\s+)?(?:%s)\s*\*\s*(\w+)\s*\[[^\]]*\]\s*;" % types
+            for m in re.finditer(pat, text, re.M):
+                pointees.setdefault(rename.get(m.group(1), m.group(1)), w)
+    return widths, pointees
+
+
+def pointee_widths(srcs, widths, pointees, structs=None, tables=None):
+    """Give the labels a typed pointer table lists the table's element type."""
+    for src in srcs:
+        label = None
+        for line in open(src):
+            m = re.match(r"\s*[dg]label\s+(\S+)", line)
+            if m:
+                label = m.group(1)
+                continue
+            if label in pointees or (tables and label in tables):
+                m = re.search(r"\.word\s+(\w+)", line)
+                if m and not m.group(1).startswith("0x"):
+                    if label in pointees:
+                        widths.setdefault(m.group(1), pointees[label])
+                    else:
+                        structs.setdefault(m.group(1), tables[label])
+
+
+BASE_SIZES = {}
+for _t in ("u8", "s8", "char", "uchar", "UNK_TYPE1", "bool8"):
+    BASE_SIZES[_t] = 1
+for _t in ("u16", "s16", "short", "ush", "UNK_TYPE2"):
+    BASE_SIZES[_t] = 2
+for _t in ("u32", "s32", "int", "long", "f32", "float", "UNK_TYPE4", "UNK_PTR", "OSMesg", "uint", "Gfx*"):
+    BASE_SIZES[_t] = 4
+for _t in ("u64", "s64", "f64", "double"):
+    BASE_SIZES[_t] = 8
+
+FIELD_RE = re.compile(r"^(?:(?:const|volatile|unsigned|signed|struct)\s+)*(\w+)\s*(\*+)?\s*\(?\s*(\*+)?\s*(\w+)\s*\)?\s*((?:\[[^\]]*\])*)\s*(\([^)]*\))?$")
+
+
+def _dims(text):
+    n = 1
+    for d in re.findall(r"\[([^\]]*)\]", text):
+        if not re.fullmatch(r"[\s0-9A-Fa-fx+\-*/()]+", d):
+            return None
+        n *= int(eval(d))
+    return n
+
+
+def _layout(body, structs):
+    """[(offset, width)] and (size, align) of a struct body, or None."""
+    fields = []
+    off = 0
+    align = 1
+    for f in body.split(";"):
+        f = " ".join(f.split())
+        if not f:
+            continue
+        if "{" in f or "}" in f or ":" in f:
+            return None
+        m = FIELD_RE.match(f)
+        if not m:
+            return None
+        typ, ptr, fptr, _, dims, fargs = m.groups()
+        n = _dims(dims)
+        if n is None:
+            return None
+        if ptr or fptr or fargs:
+            sub, size, al = [(0, 4)], 4, 4
+        elif typ in BASE_SIZES:
+            w = BASE_SIZES[typ]
+            sub, size, al = [(0, w)], w, w
+        elif typ in structs:
+            sub, size, al = structs[typ]
+        else:
+            return None
+        off = (off + al - 1) // al * al
+        for i in range(n):
+            fields += [(off + i * size + o, w) for o, w in sub]
+        off += n * size
+        align = max(align, al)
+    if not fields:
+        return None
+    return fields, (off + align - 1) // align * align, align
+
+
+STRUCT_RE = re.compile(r"typedef\s+struct\s*\w*\s*\{([^{}]*)\}\s*(\w+)\s*;")
+
+
+def _parse_structs(text, structs):
+    for _ in range(3):  # a few passes, for structs defined after their users
+        for m in STRUCT_RE.finditer(text):
+            lay = _layout(re.sub(r"//[^\n]*|/\*.*?\*/", "", m.group(1), flags=re.S), structs)
+            if lay:
+                structs[m.group(2)] = lay
+
+
+def c_structs():
+    """Labels whose C declaration is a struct (or an array of one), and the
+    targets of struct pointer tables: label -> (fields, size, is_array).
+    Header structs are global; a .c file's own win there."""
+    srcs = list(c_sources())
+    glob = {}
+    for is_h, text, _ in srcs:
+        if is_h:
+            _parse_structs(text, glob)
+    labels = {}
+    tables = {}
+    bad = set()
+    decl = re.compile(r"^\s*(?:extern\s+)?(?:const\s+)?(\w+)\s+(\w+)\s*((?:\[[^\]]*\]\s*)*);", re.M)
+    ptrs = re.compile(r"^\s*(?:extern\s+)?(?:const\s+)?(\w+)\s*\*\s*(\w+)\s*\[[^\]]*\]\s*;", re.M)
+    for is_h, text, rename in srcs:
+        structs = glob
+        if not is_h:
+            structs = dict(glob)
+            _parse_structs(text, structs)
+        for m in decl.finditer(text):
+            lay = structs.get(m.group(1))
+            if not lay:
+                continue
+            name = rename.get(m.group(2), m.group(2))
+            val = (tuple(lay[0]), lay[1], bool(m.group(3).strip()))
+            if labels.setdefault(name, val) != val:
+                bad.add(name)
+        for m in ptrs.finditer(text):
+            lay = structs.get(m.group(1))
+            if lay:
+                tables.setdefault(rename.get(m.group(2), m.group(2)), (tuple(lay[0]), lay[1], True))
+    for b in bad:
+        del labels[b]
+    return labels, tables
+
+
+def _items(d, arg):
+    """A data directive as a big-endian byte list; symbol words become
+    ('sym', name) followed by three None."""
+    out = []
+    if d == ".space":
+        return [0] * int(arg, 0)
+    if d in (".float", ".double"):
+        fmt = ">f" if d == ".float" else ">d"
+        for a in arg.split(","):
+            out += list(struct.pack(fmt, float(a)))
+        return out
+    w = {".word": 4, ".short": 2, ".half": 2, ".byte": 1}[d]
+    for a in arg.split(","):
+        a = a.strip()
+        if re.fullmatch(r"-?(0x[0-9A-Fa-f]+|\d+)", a):
+            v = int(a, 0) & ((1 << (8 * w)) - 1)
+            out += [(v >> (8 * (w - 1 - i))) & 0xFF for i in range(w)]
+        elif w == 4:
+            out += [("sym", "0" if a.startswith(".L") else a), None, None, None]
+        else:
+            raise ValueError(a)
+    return out
+
+
+def emit_struct(data, fields, size, is_array):
+    """Bytes of a struct-typed label, each field at its width (native order).
+    An array repeats the struct; a single struct's bytes past its last field
+    continue that field (a variable-length tail like `s16 images[1]`)."""
+    widths = {}
+    for o, w in fields:
+        widths[o] = w
+    last_o, last_w = fields[-1]
+    out = []
+    i = 0
+    while i < len(data):
+        if is_array:
+            w = widths.get(i % size, 1)
+        elif i >= last_o:
+            w = last_w if (i - last_o) % last_w == 0 else 1
+        else:
+            w = widths.get(i, 1)
+        if i + w > len(data):
+            w = 1
+        chunk = data[i:i + w]
+        if isinstance(chunk[0], tuple):
+            if w != 4:
+                return None
+            out.append(".long %s" % chunk[0][1])
+        elif any(not isinstance(b, int) for b in chunk):
+            return None
+        else:
+            v = 0
+            for b in chunk:
+                v = (v << 8) | b
+            out.append("%s 0x%X" % ({1: ".byte", 2: ".short", 4: ".long", 8: ".quad"}[w], v))
+        i += w
+    return out
 
 
 def split_word(arg, width):
@@ -57,13 +260,26 @@ def split_word(arg, width):
     return "%s %s" % (".byte" if width == 1 else ".short", ", ".join("0x%X" % x for x in vals))
 
 
-def convert(src, dst, widths, addrs):
+def convert(src, dst, widths, addrs, structs):
     """addrs collects each label's N64 address, from splat's comments; the
     returned value is where the file's last .space ends."""
     end = 0
     out = []
     width = 4
     pending = None
+    cur = None  # (label, fields, size, items, raw lines) while in a struct-typed label
+
+    def flush():
+        nonlocal cur
+        if cur:
+            name, fields, size, is_array, data, raw = cur
+            lines = emit_struct(data, fields, size, is_array) if data is not None else None
+            if lines is None:
+                print("pc_data: %s: struct layout doesn't fit, kept as is" % name, file=sys.stderr)
+                lines = raw
+            out.extend(lines)
+        cur = None
+
     for line in open(src):
         c = re.search(r"/\*\s*(?:[0-9A-F]+\s+)?(80[0-9A-F]{6})\b", line)
         if c and pending is not None:
@@ -77,10 +293,16 @@ def convert(src, dst, widths, addrs):
             continue
         m = re.match(r"(dlabel|glabel|jlabel)\s+(\S+)", line)
         if m:
+            flush()
+            if m.group(2) in structs and m.group(2) not in widths:
+                fields, size, is_array = structs[m.group(2)]
+                cur = (m.group(2), fields, size, is_array, [], [])
             out.append(".globl %s\n.type %s, @object\n%s:" % (m.group(2), m.group(2), m.group(2)))
             width = widths.get(m.group(2), 4)
             pending = m.group(2)
             continue
+        if not re.match(r"\.(word|short|half|byte|float|double|space)\b", line):
+            flush()
         if line.startswith(".section"):
             sec = line.split()[1].rstrip(",")
             out.append(".section %s" % sec + (', "aw", @nobits' if sec == ".bss" else ""))
@@ -96,6 +318,15 @@ def convert(src, dst, widths, addrs):
         if not m or m.group(1) not in DIRECTIVES:
             sys.exit("%s: unhandled: %s" % (src, line))
         d, arg = m.groups()
+        if cur:
+            raw = cur[5]
+            raw.append("%s %s" % (DIRECTIVES[d], ", ".join("0" if a.strip().startswith(".L") else a.strip() for a in arg.split(","))) if d == ".word" else "%s %s" % (DIRECTIVES[d], arg))
+            if cur[4] is not None:
+                try:
+                    cur[4].extend(_items(d, arg))
+                except ValueError:
+                    cur = cur[:4] + (None, raw)
+            continue
         if d == ".word" and width < 4 and re.fullmatch(r"[\s,0-9A-Fa-fx-]+", arg):
             out.append(split_word(arg, width))
             continue
@@ -106,6 +337,7 @@ def convert(src, dst, widths, addrs):
         if d == ".word":
             arg = ", ".join("0" if a.strip().startswith(".L") else a.strip() for a in arg.split(","))
         out.append("%s %s" % (DIRECTIVES[d], arg))
+    flush()
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     open(dst, "w").write("\n".join(out) + "\n")
     return end
@@ -173,7 +405,8 @@ def pins(dst, defined, seg_addrs, top_name, top_start):
 def main():
     out_dir = sys.argv[1]
     defined = set()
-    widths = c_widths()
+    widths, pointees = c_widths()
+    structs, tables = c_structs()
     seg_addrs = {}
     top_start = 0
     srcs = []
@@ -181,10 +414,11 @@ def main():
         for fn in sorted(files):
             if fn.endswith(".s"):
                 srcs.append(os.path.join(dirpath, fn))
+    pointee_widths(srcs, widths, pointees, structs, tables)
     for src in sorted(srcs):
         rel = os.path.relpath(src, os.path.join(ROOT, "asm", "data"))
         seg = rel.split(os.sep)[0]
-        end = convert(src, os.path.join(out_dir, rel), widths, seg_addrs.setdefault(seg, {}))
+        end = convert(src, os.path.join(out_dir, rel), widths, seg_addrs.setdefault(seg, {}), structs)
         if seg == "global_asm":
             top_start = max(top_start, end)
         defined |= set(re.findall(r"^\s*[dgj]label\s+(\S+)", open(src).read(), re.M))

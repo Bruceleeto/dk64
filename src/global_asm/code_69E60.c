@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef TARGET_PC
+#include "port/port.h"
+#endif
 
 extern u8 D_global_asm_80748E00;
 extern u8 D_global_asm_80748E04;
@@ -400,6 +403,9 @@ void func_global_asm_80666090(MapGeometryHeader *arg0) {
         compressed_floor_file_start = decompress_scratch;
         decompressed_src = compressed_src;
         func_dk64_boot_800024E0(&decompressed_src, (s32 *) &decompressed_dest, compressed_floor_file_start);
+#ifdef TARGET_PC
+        portAssetSwap(3, current_map, floor_data, (u8 *)decompressed_dest - (u8 *)floor_data);
+#endif
         free(decompress_scratch);
         func_global_asm_8066B424();
         func_global_asm_8066B434(compressed_src, 0x9D, 0x3A);

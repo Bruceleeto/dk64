@@ -661,6 +661,9 @@ struct sndstate *func_global_asm_80737638(ALBank *arg0, s16 soundnum, u16 vol, A
 	N_ALEvent evt;
 	N_ALEvent evt2;
 
+#ifdef TARGET_PC
+	return NULL; // TODO: audio (the banks need byte-swapping first)
+#endif
 	if (soundnum != 0) {
 		do {
 			sound = arg0->instArray[0]->soundArray[soundnum - 1];

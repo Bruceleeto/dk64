@@ -21,7 +21,7 @@ CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES)
                    $(INCLUDES)
 # linux/ uses the host's headers.
 CFLAGS_LINUX    := $(BASE_CFLAGS) -std=gnu11 -DTARGET_PC -DLINUX -D_LANGUAGE_C -I include -I include/2.0L
-LIBS := -m32 -no-pie -lm -lSDL2 -lGL
+LIBS := -m32 -no-pie -Wl,-Ttext-segment=0x40000000 -lm -lSDL2 -lGL
 
 # libultra: the thread/message/timer and gu C is kept; whatever touches N64
 # hardware (I/O, interrupts, context switch) is linux/reimpl.c.
@@ -29,7 +29,7 @@ LIBULTRA_KEEP := createmesgqueue createthread destroythread getthreadid getthrea
                  recvmesg sendmesg seteventmesg setthreadpri startthread stopthread thread \
                  yieldthread getcurrfaultthread gettime settime settimer timerintr \
                  resetglobalintmask setglobalintmask virtualtophysical
-SRC_FILES := $(wildcard linux/*.c) \
+SRC_FILES := $(wildcard linux/*.c) $(wildcard port/*/*.c) \
              $(filter-out src/dk64_boot/ll.c src/global_asm/code_15010.hasm.c \
                           src/dk64_boot/os/% src/dk64_boot/io/%, \
                           $(shell find src -name '*.c')) \
@@ -56,9 +56,14 @@ $(DATA_DIR)/data.o: $(DATA_DIR)/.stamp
 $(TARGET): $(O_FILES) $(DATA_DIR)/data.o
 	$(CC) -o $@ $^ $(DATA_DIR)/pins.ld $(LIBS)
 
+$(BUILD)/port/%.o: port/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_LINUX) -I port -c -o $@ $<
+
 $(BUILD)/linux/%.o: linux/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS_LINUX) -c -o $@ $<
+
 # Imported functions come with another repo's names: rename them to ours.
 $(BUILD)/imported/%.o: imported/%.c imported/%.syms
 	@mkdir -p $(dir $@)

@@ -146,6 +146,7 @@ void func_dk64_boot_800005A8(void *arg0) {
 #ifdef TARGET_PC
 // The boot thread above on PC: everything is linked in and the host main() is
 // the idle thread, so there is nothing to load or clear.
+void pc_fix_sprites(void);
 void pc_boot(void) {
     s32 modes[3];
     s32 i;
@@ -176,6 +177,7 @@ void pc_boot(void) {
     gOverlayTable[17].rom_data_end = &D_1FED020;
     gOverlayTable[17].rom_code_start = &D_1ABCBF0;
     D_dk64_boot_8000DCB0 = 1;
+    pc_fix_sprites();
     GLOBAL_ASM_ENTRY(&D_dk64_boot_80011548, 0);
 }
 #endif

@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef TARGET_PC
+#include "port/port.h"
+#endif
 
 extern void *D_global_asm_80748E14; // TODO: Datatype
 extern u8 D_global_asm_80748E18[];
@@ -340,7 +343,11 @@ u8 func_global_asm_80667180(f32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
 
     sp38 = *arg2;
     // TODO: These typecasts fix a regalloc, is there a better method?
+#ifdef TARGET_PC
+    sp3F = func_global_asm_806679BC(arg0, arg1, &sp38, arg3); // 4th arg: a3 on MIPS
+#else
     sp3F = (s8)(u8)(s8)func_global_asm_806679BC(arg0, arg1, &sp38);
+#endif
     sp34 = *arg2;
     temp_v1 = (func_global_asm_806672B8(arg0, arg1, &sp34, arg3) * 2) + sp3F;
     pad = 1;
@@ -1325,6 +1332,9 @@ void func_global_asm_8066AF40(void) {
         if (D_global_asm_807FA8A0[i].unk8 != 0) {
             func_global_asm_8066AEE4(D_global_asm_807FA8A0[i].unk0, D_global_asm_807FA8A0[i].unk4);
         }
+#ifdef TARGET_PC
+        portAssetDrained(i);
+#endif
     }
     if (D_global_asm_80748E14 != NULL) {
         free(D_global_asm_80748E14);
@@ -1351,7 +1361,7 @@ s32 func_global_asm_8066B06C(s32 pointerTableIndex, s32 fileIndex) {
     s32 uncompressedSize;
 
     if (D_global_asm_80748E18[pointerTableIndex] != 0) {
-        uncompressedSize = BE32(D_global_asm_807FB1A0[pointerTableIndex][fileIndex]); // table 26 is ROM data
+        uncompressedSize = D_global_asm_807FB1A0[pointerTableIndex][fileIndex];
     } else {
         func_global_asm_8066B5F4(pointerTableIndex);
         func_global_asm_8066B4D4(pointerTableIndex, fileIndex, &sp1C, &uncompressedSize);
@@ -1377,7 +1387,7 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
 
     func_global_asm_8066B5F4(pointerTableIndex);
     if (!arg3) {
-        if ((fileIndex >= 0x80000000) && (fileIndex < 0xA0000000)) {
+        if (IS_RAM_PTR(fileIndex)) {
             func_global_asm_8066B8C8(fileIndex, pointerTableIndex, 0);
             D_global_asm_807F967C = 0;
             D_global_asm_807F9678 = 0;
@@ -1398,7 +1408,7 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
         return NULL;
     }
     if (D_global_asm_80748E18[pointerTableIndex] != 0) {
-        var_a1 = BE32(D_global_asm_807FB1A0[pointerTableIndex][fileIndex]); // table 26 is ROM data
+        var_a1 = D_global_asm_807FB1A0[pointerTableIndex][fileIndex];
     } else {
         var_a1 = sp4C;
     }
@@ -1415,6 +1425,9 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
         } else {
             func_global_asm_8060B140(sp50, var_v0, &sp4C, 0, 0, 0, 0);
         }
+#ifdef TARGET_PC
+        portAssetSwap(pointerTableIndex, fileIndex, var_v0, var_a1);
+#endif
     } else {
         if (D_global_asm_807F9680 == 0xC0) {
             raiseException(6, 0, 0, 0);
@@ -1429,6 +1442,9 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
         }
         osInvalDCache(D_global_asm_807FA8A0[D_global_asm_807F9680].unk0, sp4C);
         osPiStartDma(&D_global_asm_807F9688[D_global_asm_807F9680].unk0, 0, 0, sp50, D_global_asm_807FA8A0[D_global_asm_807F9680].unk0, sp4C, &D_global_asm_807656D0);
+#ifdef TARGET_PC
+        portAssetQueued(D_global_asm_807F9680, pointerTableIndex, fileIndex, var_v0, var_a1);
+#endif
         D_global_asm_807F9680++;
     }
     func_global_asm_8066B4AC(pointerTableIndex, fileIndex, var_v0);
@@ -1482,7 +1498,11 @@ s32 func_global_asm_8066B4D4(s32 pointerTableIndex, s32 fileIndex, s32 *romAddre
         headerSize = 8;
         offset &= 0x7FFFFFFF;
         func_global_asm_8060B140(gOverlayTable[11].rom_code_start + offset, &header, &headerSize, 0, 0, 0, 0);
+#ifdef TARGET_PC
+        redirect = BE16(*(s16 *)&header); // first big-endian halfword
+#else
         redirect = header >> 48;
+#endif
         index = redirect;
         func_global_asm_8066B4D4(pointerTableIndex, index, romAddress, size);
     } else {

@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef TARGET_PC
+#include "port/port.h"
+#endif
 
 typedef struct PropFileStruct {
     u8 pad0[0x20];
@@ -286,6 +289,9 @@ void func_global_asm_8066CB88(s32 arg0) {
             if (D_global_asm_807FB549 == 0) {
                 D_global_asm_807FB534[arg0].unk4 = malloc(sp54);
                 func_global_asm_8060B140((u32) D_global_asm_807FB534[arg0].unkC, D_global_asm_807FB534[arg0].unk4->pad0, &sp54, 0U, 0U, 0U, sp54 * 0);
+#ifdef TARGET_PC
+                portSwapCollisionTris(D_global_asm_807FB534[arg0].unk4, sp54); // streamed straight from ROM
+#endif
             }
             var_s0 = D_global_asm_807FB534[arg0].unk14 * 0x28;
 
