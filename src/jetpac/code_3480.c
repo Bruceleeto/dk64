@@ -523,7 +523,7 @@ void func_jetpac_800289EC(void) {
     }
 }
 
-extern void* D_jetpac_8002D190[];
+extern u8 *D_jetpac_8002D190[]; // 8-bit sprite images (pc_data.py lays them out as bytes)
 
 void func_jetpac_80028B54(Competitor *arg0) {
     s32 i;

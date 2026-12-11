@@ -83,7 +83,7 @@ typedef struct {
 } Struct8002FC70;
 
 // .data
-static Struct8002FC70 D_race_8002FC70[] = {
+IMPORTED_DATA Struct8002FC70 D_race_8002FC70[] = {
     { -1000.0f, 0.7f },
     { -100.0f,  1.1f },
     { -70.0f,   1.1f },
@@ -92,7 +92,7 @@ static Struct8002FC70 D_race_8002FC70[] = {
     { 150.0f,   2.0f },
 };
 
-static f32 D_race_8002FCA0[] = {
+IMPORTED_DATA f32 D_race_8002FCA0[] = {
     0.7f,
     1.1f,
     2.0f,

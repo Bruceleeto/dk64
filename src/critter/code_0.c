@@ -322,7 +322,7 @@ static Gfx D_critter_80029B88[] = {
 
 static CritterController *D_critter_80029BA0 = NULL;
 
-static CritterStruct5 *D_critter_80029BA4 = NULL;
+IMPORTED_DATA CritterStruct5 *D_critter_80029BA4 = NULL;
 
 static s32 D_critter_80029BA8 = 0;
 
@@ -407,7 +407,7 @@ typedef struct {
 
 static D_80029F74 D_critter_80029F74 = {{0x007C, 0x007D, 0x007E, 0x007F}};
 
-static f32 D_critter_80029F7C = 2.0f;
+IMPORTED_DATA f32 D_critter_80029F7C = 2.0f;
 
 extern u8 D_global_asm_80770DC9;
 extern s32 D_global_asm_807F6C28;

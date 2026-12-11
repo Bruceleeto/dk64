@@ -70,7 +70,7 @@ typedef struct {
     f32 unk4;
 } Struct8002FBD0;
 
-static Struct8002FBD0 D_race_8002FBD0[] = {
+IMPORTED_DATA Struct8002FBD0 D_race_8002FBD0[] = {
     { -1000.0f, 0.6999999881f },
     { -200.0f, 1.200000048f },
     { -70.0f, 1.200000048f },
@@ -79,13 +79,13 @@ static Struct8002FBD0 D_race_8002FBD0[] = {
     { 1000.0f, 2.400000095f },
 };
 
-static f32 D_race_8002FC00[] = {
+IMPORTED_DATA f32 D_race_8002FC00[] = {
     0.7f,
     1.2f,
     2.4f,
 };
 
-static s32 D_race_8002FC0C[] = {
+IMPORTED_DATA s32 D_race_8002FC0C[] = {
     0x00000002,
     0x00000001,
     0x00000004,

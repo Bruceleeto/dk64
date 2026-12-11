@@ -407,6 +407,9 @@ s16 func_global_asm_807009F4(s16 arg0) {
 
 
 extern u16 *D_global_asm_8076A060;
+#ifdef TARGET_PC
+void portGfxSyncRdram(const void *p, u32 len);
+#endif
 
 u16 func_global_asm_80700AE4(s16 arg0, s16 arg1) {
     Struct80754BC4 sp18;
@@ -424,6 +427,10 @@ u16 func_global_asm_80700AE4(s16 arg0, s16 arg1) {
         return 0xFFFF;
     }
     new_var += (D_global_asm_80744490 * arg1) + arg0;
+#ifdef TARGET_PC
+    // The z-buffer is drawn on the GPU: copy this pixel back before reading it.
+    portGfxSyncRdram(new_var, sizeof *new_var);
+#endif
     temp_a2 = new_var[0];
     new_var2 = (temp_a2 >> 0xD) & new_var3;
     temp_t1 = &sp18.unk0[new_var2];

@@ -58,7 +58,7 @@ void func_race_8002D338(Actor *arg0, RaceStruct0 *arg1);
 
 // .data
 s32 D_race_8002FBB0[] = {0, 0, 0, 0}; // also read by global_asm (code_11BE00.c)
-static s32 D_race_8002FBC0[] = {0, 0, 0, 0}; // TODO: Hmm....
+IMPORTED_DATA s32 D_race_8002FBC0[] = {0, 0, 0, 0}; // TODO: Hmm....
 
 s32 func_race_80025770(s32 arg0, s32 arg1) {
     s32 temp_v1 = arg1 + 1;
