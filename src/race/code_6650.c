@@ -265,8 +265,16 @@ void func_race_8002A7F8(A178_race_8002B964 *arg0) {
     }
 }
 
+// A draw callback: its caller uses the Gfx* it returns (MIPS left it in v0).
+#ifdef TARGET_PC
+Gfx *func_race_8002AE6C(Gfx *dl, Actor *arg1) {
+#else
 void func_race_8002AE6C(Gfx *dl, Actor *arg1) {
+#endif
     // TODO: Which aaD type are they actually expecting here?
+#ifdef TARGET_PC
+    return
+#endif
     func_global_asm_8068E474(func_race_8002CAC8(dl, arg1, arg1->PaaD), arg1);
 }
 

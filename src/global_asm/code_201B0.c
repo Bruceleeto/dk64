@@ -2408,8 +2408,14 @@ s32 func_global_asm_80626BC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s
 // C: imported/global_asm/func_global_asm_80626F8C.c (tools/import_fn.py)
 #endif
 
-// TODO: Is the unused argument correct?
+// The unused argument is w, a float: callers pass one. Typed s32 it took the same slot on MIPS and x86,
+// but on SH4 floats and ints go in separate registers, so every pointer after it shifted and the last
+// result was stored through junk (it zeroed gGfxBufferIndex each frame: the camera matrix was never read).
+#ifdef TARGET_PC
+void func_global_asm_80627388(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3, f32 unused, f32 *arg5, f32 *arg6, f32 *arg7, f32 *arg8) {
+#else
 void func_global_asm_80627388(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3, s32 unused, f32 *arg5, f32 *arg6, f32 *arg7, f32 *arg8) {
+#endif
     f32 sp18[4][4];
     guMtxL2F(sp18, arg0);
     *arg5 = ((sp18[0][0] * arg1) + (sp18[1][0] * arg2) + (sp18[2][0] * arg3)) + sp18[3][0];

@@ -384,7 +384,13 @@ Gfx* func_global_asm_80630B70(Gfx* dl, Struct80630B70* arg1, f32 arg2, f32 arg3,
                 D_global_asm_807F6009 = 0;
                 break;
             case 1:
+#ifdef TARGET_PC
+                // unk4/unk8 hold float bits; the callee takes three floats (separate registers on SH4).
+                dl = ((Gfx *(*)(Actor *, Gfx *, f32, f32, f32, u8, s16, s32))func_global_asm_80636FFC)(
+                    temp_s3, dl, *(f32 *)&arg1->unk4, *(f32 *)&arg1->unk8, arg1->unkC, 1, arg6, (s32) arg7);
+#else
                 dl = func_global_asm_80636FFC(temp_s3, dl, arg1->unk4, arg1->unk8, arg1->unkC, 1, arg6, (s32) arg7);
+#endif
                 D_global_asm_807F6009 = 1;
                 break;
             case 2:

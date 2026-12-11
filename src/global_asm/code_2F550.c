@@ -1260,8 +1260,10 @@ typedef struct {
 } Struct8062DAF4;
 
 
-void func_global_asm_8062DAF4(Struct8062DAF4 *arg0, f32 arg1, f32 arg2, f32 arg3) {
-    func_global_asm_8062DBDC(arg0->unkA0, arg0->unkA2, arg0->unkA4, arg0->unkA6, arg0->unkA8, arg0->unkAA, arg1, arg2, arg3, D_global_asm_807F5FA8, &D_global_asm_807F5E68);
+// The node's box against the view (mapNodeBoxInFrustum). It was void, and its callers read the answer
+// the call left in the return register: x86 gcc kept it there, SH4 gcc didn't (the Rareware logo never spawned).
+s32 func_global_asm_8062DAF4(Struct8062DAF4 *arg0, f32 arg1, f32 arg2, f32 arg3) {
+    return func_global_asm_8062DBDC(arg0->unkA0, arg0->unkA2, arg0->unkA4, arg0->unkA6, arg0->unkA8, arg0->unkAA, arg1, arg2, arg3, D_global_asm_807F5FA8, &D_global_asm_807F5E68);
 }
 
 extern f32 D_global_asm_807F5E50[4];

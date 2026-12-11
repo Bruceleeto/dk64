@@ -128,7 +128,12 @@ void func_global_asm_8064F97C(Struct807FDB00 *arg0) {
     temp_s5 = D_global_asm_807F6BE0;
     temp_s6 = D_global_asm_807F6BE4;
     for (i = 0, var_s0 = &temp_s3->unk3C; i < temp_s3->unk39; i++, var_s0 = ((s8 *) var_s0) + temp_s4) {
+#ifdef TARGET_PC
+        // unk4 holds float bits and the callee takes a float (t): separate registers on SH4.
+        ((void (*)(u8, f32, s32 *, void *, s32))func_global_asm_8064FB64)(arg0->unk11, *(f32 *)&arg0->unk4, (s32 *)&var_s0->unk0, &var_s0->unk8, arg0->unk13);
+#else
         func_global_asm_8064FB64(arg0->unk11, arg0->unk4, &var_s0->unk0, &var_s0->unk8, arg0->unk13);
+#endif
         new_var3 = &var_s0->unk0[temp_s6];
         if (arg0->unkE == 0) {
             new_var = &var_s0->unk0[temp_s5];

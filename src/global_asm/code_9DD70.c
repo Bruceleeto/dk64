@@ -17,13 +17,21 @@ typedef struct {
     s16 unk128;
 } Struct80699128_arg1;
 
+// A draw callback: its caller uses the Gfx* it returns (MIPS left it in v0).
+#ifdef TARGET_PC
+Gfx *func_global_asm_80699128(Gfx *dl, Struct80699128_arg1 *arg1) {
+#else
 void func_global_asm_80699128(Gfx *dl, Struct80699128_arg1 *arg1) {
+#endif
     gSPMatrix(dl++, osVirtualToPhysical(&character_change_array[cc_player_index].unk88[D_global_asm_807444FC]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gSPMatrix(dl++, osVirtualToPhysical(&character_change_array[cc_player_index].unk8[D_global_asm_807444FC]), G_MTX_NOPUSH | G_MTX_MUL | G_MTX_PROJECTION);
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gDPPipeSync(dl++);
     gSPClearGeometryMode(dl++, G_LIGHTING);
     gDPSetPrimColor(dl++, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
+#ifdef TARGET_PC
+    return
+#endif
     func_global_asm_80614B34(func_global_asm_8065D008(dl, arg1->unk128, 1), arg1);
 }
 

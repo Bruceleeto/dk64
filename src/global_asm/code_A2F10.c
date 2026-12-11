@@ -457,7 +457,13 @@ void func_global_asm_8069F020(void) {
 }
 */
 
+// A draw callback (addActorToTextOverlayRenderArray): its caller uses the Gfx* it returns. It was void,
+// and on MIPS displayImage's result was left in v0; on the ports it returned junk (crash on the menu).
+#ifdef TARGET_PC
+Gfx *func_global_asm_8069F904(Gfx *dl, Actor *arg1) {
+#else
 void func_global_asm_8069F904(Gfx *dl, Actor *arg1) {
+#endif
     f32 temp_f0;
 
     temp_f0 = arg1->unkE0;
@@ -467,6 +473,9 @@ void func_global_asm_8069F904(Gfx *dl, Actor *arg1) {
     gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gDPPipeSync(dl++);
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, arg1->y_rotation);
+#ifdef TARGET_PC
+    return
+#endif
     displayImage(dl, (arg1->unk15F + 0x61), 0, 2, 0x28, 0x33, arg1->x_position, arg1->y_position, temp_f0, temp_f0, 0, 0.0f);
 }
 

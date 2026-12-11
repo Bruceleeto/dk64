@@ -36,6 +36,7 @@ void pc_audio_push(const void *buf, unsigned int size);
 unsigned int pc_audio_queued(void);
 unsigned int pc_audio_cushion(void);
 extern int gPcHeadless;
+extern int gPcAudioOff; // linux/reimpl.c: no output, so audio tasks are skipped
 void pc_vi_tick(void); // advances the CPU counter one VI
 void pc_interrupt_begin(void);
 void pc_interrupt_end(void);

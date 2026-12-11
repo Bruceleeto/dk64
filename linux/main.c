@@ -93,7 +93,8 @@ static void frame(void) {
         post(OS_EVENT_SP);
         if (task->t.type == M_GFXTASK) {
             post(OS_EVENT_DP); // drawn already, in pcGfxTaskStarted
-        } else if (task->t.type == M_AUDTASK) {
+        } else if (task->t.type == M_AUDTASK && !gPcAudioOff) {
+            // with nowhere to play it, the mix isn't made: the HLE mixer is most of the Dreamcast's CPU time
             portAudioRunTask(task);
         }
     }

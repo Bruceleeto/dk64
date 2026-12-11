@@ -401,10 +401,11 @@ void osDpSetStatus(u32 v) {
 // Buffers go to SDL (linux/audio/output.c). The AI plays one buffer while the next waits; its
 // length register counts what is left of the playing one, which the game uses to size the next.
 static u32 sAiLastSize;
+int gPcAudioOff; // the output didn't open (no sound device; the Dreamcast's output isn't written yet)
 
 s32 osAiSetFrequency(u32 freq) {
     if (!gPcHeadless) {
-        pc_audio_open(freq);
+        gPcAudioOff = !pc_audio_open(freq);
     }
     return freq;
 }
