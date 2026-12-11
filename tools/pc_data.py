@@ -30,6 +30,40 @@ DIRECTIVES = {".word": ".long", ".short": ".short", ".half": ".short", ".byte": 
 WIDTH_TYPES = {1: r"u8|s8|char|unsigned char|signed char|uchar", 2: r"u16|s16|short|unsigned short|ush"}
 
 
+SYM_FILES = ["undefined_syms.txt", "undefined_syms_auto.us.txt", "undefined_funcs_auto.us.txt",
+             "undefined_syms_ptr.txt", "undefined_syms_rel.txt"]
+
+
+def sym_pins():
+    """name -> right-hand side of every pin in the undefined_syms files."""
+    vals = {}
+    for name in SYM_FILES:
+        text = re.sub(r"/\*.*?\*/", "", open(os.path.join(ROOT, name)).read(), flags=re.S)
+        for m in re.finditer(r"^\s*(\w+)\s*=\s*([^;]+);", text, re.M):
+            vals[m.group(1)] = m.group(2).strip()
+    return vals
+
+
+NUMERIC_PINS = {}
+PIN_NUMBERS = {}  # every name pinned to a plain number: name -> value
+
+
+def c_word_widths():
+    """Names declared with a 4- or 8-byte scalar type or as a pointer (what
+    c_widths and c_structs leave out): their layout matters for aliases."""
+    out = {}
+    base4 = r"u32|s32|f32|int|long|float|uint|unsigned int|unsigned long|UNK_TYPE4"
+    base8 = r"u64|s64|f64|double|OSTime|long long|unsigned long long"
+    for _, text, rename in c_sources():
+        for w, types in ((4, base4), (8, base8)):
+            pat = r"^\s*(?:extern\s+)?(?:static\s+)?(?:const\s+)?(?:volatile\s+)?(?:%s)\s+(\w+)\s*(?:\[[^\]]*\]\s*)*;" % types
+            for m in re.finditer(pat, text, re.M):
+                out.setdefault(rename.get(m.group(1), m.group(1)), w)
+        for m in re.finditer(r"^\s*(?:extern\s+)?(?:static\s+)?(?:const\s+)?[\w ]+\*+\s*(?:const\s+)?(\w+)\s*(?:\[[^\]]*\]\s*)*;", text, re.M):
+            out.setdefault(rename.get(m.group(1), m.group(1)), 4)
+    return out
+
+
 def c_sources():
     """(is_header, text, rename) for the C the game is built from. Imported
     functions use another repo's names; rename maps them to ours (.syms)."""
@@ -133,9 +167,10 @@ def _members(body):
     return out
 
 
-def _layout(body, structs, union=False):
+def _layout(body, structs, union=False, ptrs=None):
     """[(offset, width)] and (size, align) of a struct body, or None. A
-    union lays out as its first member that has a layout."""
+    union lays out as its first member that has a layout. ptrs, if given,
+    collects (offset, struct type) of each `T *field` whose T is a struct."""
     fields = []
     off = 0
     align = 1
@@ -166,11 +201,16 @@ def _layout(body, structs, union=False):
                 return None
             if ptr or fptr or fargs:
                 sub, size, al = [(0, 4)], 4, 4
+                if ptrs is not None and ptr == "*" and not fptr and not fargs and typ in structs \
+                        and typ not in BASE_SIZES and len(structs[typ][0]) > 1:
+                    ptrs.append(("here", typ, n))
             elif typ in BASE_SIZES:
                 w = BASE_SIZES[typ]
                 sub, size, al = [(0, w)], w, w
             elif typ in structs:
                 sub, size, al = structs[typ]
+                if ptrs is not None and ("ptr", typ) in structs:
+                    ptrs.append(("sub", structs[("ptr", typ)], n, size))
             else:
                 return None
         if union:
@@ -181,6 +221,12 @@ def _layout(body, structs, union=False):
             align = max(align, al)
             continue
         off = (off + al - 1) // al * al
+        if ptrs is not None and ptrs and isinstance(ptrs[-1][0], str):
+            e = ptrs.pop()
+            if e[0] == "here":
+                ptrs += [(off + i * 4, e[1]) for i in range(e[2])]
+            else:
+                ptrs += [(off + i * e[3] + o, t) for i in range(e[2]) for o, t in e[1]]
         for i in range(n):
             fields += [(off + i * size + o, w) for o, w in sub]
         off += n * size
@@ -230,9 +276,12 @@ def _parse_structs(text, structs):
         for body, name, union in _struct_defs(text):
             body = re.sub(r"//[^\n]*|/\*.*?\*/", "", body, flags=re.S)
             body = re.sub(r"\b(?:unsigned\s+|signed\s+)?long\s+long(?:\s+int)?\b", "s64", body)
-            lay = _layout(body, structs, union)
+            ptrs = []
+            lay = _layout(body, structs, union, None if union else ptrs)
             if lay:
                 structs[name] = lay
+                if ptrs:
+                    structs[("ptr", name)] = ptrs
 
 
 def c_structs():
@@ -247,6 +296,7 @@ def c_structs():
     labels = {}
     tables = {}
     bad = set()
+    global LABEL_PTRS
     decl = re.compile(r"^\s*(?:extern\s+)?(?:const\s+)?(\w+)\s+(\w+)\s*((?:\[[^\]]*\]\s*)*);", re.M)
     ptrs = re.compile(r"^\s*(?:extern\s+)?(?:const\s+)?(\w+)\s*\*\s*(\w+)\s*\[[^\]]*\]\s*;", re.M)
     for is_h, text, rename in srcs:
@@ -262,13 +312,114 @@ def c_structs():
             val = (tuple(lay[0]), lay[1], bool(m.group(3).strip()))
             if labels.setdefault(name, val) != val:
                 bad.add(name)
+            if m.group(1) in ("uSprite", "uSprite_t"):
+                SPRITE_LABELS.add(name)
+            if ("ptr", m.group(1)) in structs:
+                LABEL_PTRS.setdefault(name, (lay[1], _ptr_tree(m.group(1), structs, 4)))
         for m in ptrs.finditer(text):
             lay = structs.get(m.group(1))
             if lay:
                 tables.setdefault(rename.get(m.group(2), m.group(2)), (tuple(lay[0]), lay[1], True))
     for b in bad:
         del labels[b]
+        LABEL_PTRS.pop(b, None)
     return labels, tables
+
+
+# label -> (element size, [(offset, pointee layout, pointee's own pointer fields)])
+LABEL_PTRS = {}
+SPRITE_LABELS = set()  # labels declared uSprite: their images are typed by SourceImageBitSize
+
+
+def sprite_images(srcs, widths):
+    """uSprite's SourceImagePointer is void *: give each image the width of its
+    pixels (SourceImageBitSize at +0xF: 4/8-bit bytes, 16-bit shorts), or the
+    images come out as words and every 4 pixels are reversed."""
+    for src in srcs:
+        label, data = None, []
+        rows = []
+        for line in open(src):
+            m = re.match(r"\s*[dg]label\s+(\S+)", line)
+            if m:
+                if label in SPRITE_LABELS:
+                    rows.append((label, data))
+                label, data = m.group(1), []
+                continue
+            m = re.match(r"\s*/\*.*\*/\s*\.(word|short|half|byte)\s+(\S+)", line)
+            if m and label in SPRITE_LABELS:
+                n = {"word": 4, "short": 2, "half": 2, "byte": 1}[m.group(1)]
+                try:
+                    v = int(m.group(2), 0)
+                    data += [("b", b) for b in (v & ((1 << 8 * n) - 1)).to_bytes(n, "big")]
+                except ValueError:
+                    data += [("s", m.group(2))] + [("s", None)] * (n - 1)
+        if label in SPRITE_LABELS:
+            rows.append((label, data))
+        for label, data in rows:
+            for i in range(0, len(data) - 0x17, 0x18):
+                img, size = data[i], data[i + 0xF]
+                if img[0] == "s" and img[1] and size[0] == "b" and size[1] <= 2:
+                    widths.setdefault(img[1], 2 if size[1] == 2 else 1)
+
+
+def _ptr_tree(typ, structs, depth):
+    """[(offset, layout of T, T's own tree)] for each `T *field` of struct typ."""
+    if depth == 0:
+        return []
+    return [(o, structs[t], _ptr_tree(t, structs, depth - 1)) for o, t in structs.get(("ptr", typ), [])]
+
+
+def follow_ptrs(srcs, structs):
+    """Type the tables that typed structs point to (`T *field`), and the tables
+    those point to in turn: they are often unnamed in the C. A pointer into
+    the middle of a label (splat merged two tables) becomes an alias there.
+    Returns label -> {offset: layout} for those."""
+    at, words, ends = {}, {}, {}
+    for src in srcs:
+        label, off = None, 0
+        for line in open(src):
+            m = re.match(r"\s*[dg]label\s+(\S+)", line)
+            if m:
+                label, off = m.group(1), 0
+                words[label] = {}
+                continue
+            m = re.match(r"\s*/\*\s*[0-9A-F]+\s+([0-9A-F]{8})\b.*\*/\s*\.(word|short|half|byte)\s+(\S+)", line)
+            if not m or label is None:
+                continue
+            at.setdefault(int(m.group(1), 16), (label, off))
+            if m.group(2) == "word":
+                words[label][off] = m.group(3)
+            off += {"word": 4, "short": 2, "half": 2, "byte": 1}[m.group(2)]
+            ends[label] = off
+    by_name = {lab: a for a, (lab, o) in at.items() if o == 0}
+    inner = {}
+    todo = [(label, 0, size, ptrs) for label, (size, ptrs) in LABEL_PTRS.items()]
+    seen = set()
+    while todo:
+        label, base, size, ptrs = todo.pop()
+        w = words.get(label, {})
+        n = (ends.get(label, 0) - base) // size
+        for i in range(n):
+            for off, lay, sub in ptrs:
+                sym = w.get(base + i * size + off)
+                if not sym or sym.startswith("0x"):
+                    continue
+                a = int(sym[4:], 16) if sym.startswith("ptr_") else by_name.get(sym)
+                if a is None or a not in at:
+                    continue
+                tl, to = at[a]
+                if (tl, to) in seen:
+                    continue
+                seen.add((tl, to))
+                if to == 0:
+                    if tl in structs:
+                        continue
+                    structs[tl] = (tuple(lay[0]), lay[1], True)
+                else:
+                    inner.setdefault(tl, {})[to] = (tuple(lay[0]), lay[1], True)
+                if sub:
+                    todo.append((tl, to, lay[1], sub))
+    return inner
 
 
 def _items(d, arg):
@@ -285,10 +436,10 @@ def _items(d, arg):
     w = {".word": 4, ".short": 2, ".half": 2, ".byte": 1}[d]
     for a in arg.split(","):
         a = a.strip()
-        if a == "D_2000000":
-            # relocdata.py's scan took the value 0x02000000 for a pointer; it is
-            # data (bytes 02 00 00 00 of a struct) and must get the field's layout
-            a = "0x02000000"
+        if a in NUMERIC_PINS:
+            # relocdata.py's scan took a value like 0x02000000 for a pointer; a
+            # name pinned below KSEG0 is a number, and gets the field's layout
+            a = NUMERIC_PINS[a]
         if re.fullmatch(r"-?(0x[0-9A-Fa-f]+|\d+)", a):
             v = int(a, 0) & ((1 << (8 * w)) - 1)
             out += [(v >> (8 * (w - 1 - i))) & 0xFF for i in range(w)]
@@ -335,6 +486,19 @@ def emit_struct(data, fields, size, is_array, inner=None):
     inner = dict(inner or {})
     labels = dict(inner)
     elem_start = (0, 0)  # (byte offset, len(out)) of the current array element
+    # A symbol word where the type has no 4-byte field is data that relocdata.py
+    # took for a pointer (D_80000000: the bytes 80 00 00 00 of an s8 table): its
+    # pinned number goes in byte by byte.
+    starts4 = set()
+    for o, w in fields:
+        if w == 4:
+            starts4.add(o)
+    data = list(data)
+    for t, item in enumerate(data):
+        if isinstance(item, tuple) and item[1] in PIN_NUMBERS:
+            if ((t % size) if is_array else t) not in starts4:
+                v = PIN_NUMBERS[item[1]]
+                data[t:t + 4] = [(v >> 24) & 0xFF, (v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF]
     widths = {}
     for o, w in fields:
         widths[o] = w
@@ -385,9 +549,77 @@ def split_word(arg, width):
     return "%s %s" % (".byte" if width == 1 else ".short", ", ".join("0x%X" % x for x in vals))
 
 
-def convert(src, dst, widths, addrs, structs, c_names=frozenset()):
+def _alias_fields(n, base, aliases):
+    """Per-field layout of an n-byte label: base (fields, size, is_array)
+    repeated, overridden from each alias's offset to the next alias by the
+    alias's own layout. Bytes left without a field are single bytes."""
+    fw = [0] * n
+    fields, size, is_array = base
+    reps = (n + size - 1) // size if is_array else 1
+    for r in range(reps):
+        for o, w in fields:
+            if r * size + o < n:
+                fw[r * size + o] = w
+    aliases = sorted(aliases)
+    for k, (ao, lay) in enumerate(aliases):
+        aend = aliases[k + 1][0] if k + 1 < len(aliases) else n
+        if not 0 <= ao < n:
+            continue
+        for i in range(max(0, ao - 8), ao):  # a base field running into the alias
+            if fw[i] and i + fw[i] > ao:
+                for j in range(i, ao):
+                    fw[j] = 1
+        for i in range(ao, aend):
+            fw[i] = 0
+        afields, asize, aarray = lay
+        areps = (aend - ao + asize - 1) // asize if aarray else 1
+        for r in range(areps):
+            for o, w in afields:
+                i = ao + r * asize + o
+                if i + w <= aend:
+                    fw[i] = w
+    i = 0
+    while i < n:  # fill holes left by the overrides
+        if fw[i] == 0:
+            fw[i] = 1
+        if i + fw[i] > n:
+            fw[i] = 1
+        nxt = i + fw[i]
+        for j in range(i + 1, min(nxt, n)):
+            if fw[j]:  # a later field starts inside this one: split into bytes
+                fw[i] = 1
+                nxt = i + 1
+                break
+        i = nxt
+    out = []
+    i = 0
+    while i < n:
+        out.append((i, fw[i]))
+        i += fw[i]
+    return out
+
+
+def convert(src, dst, widths, addrs, structs, c_names=frozenset(), aliases=None):
     """addrs collects each label's N64 address, from splat's comments; the
-    returned value is where the file's last .space ends."""
+    returned value is where the file's last .space ends. aliases: label ->
+    [(offset, layout)] for C names that point inside a label (see main())."""
+    aliases = aliases or {}
+    forced = None  # the aliases of the label in cur, when they forced it into struct mode
+    # A label named for an address below where splat put it (D_80752D4E before the
+    # word at 80752D50): the N64 pins it to its name, so on the PC it goes there too.
+    early = {}
+    pend = None
+    for line in open(src):
+        m = re.match(r"\s*[dg]label\s+(\S+)", line)
+        if m:
+            pend = m.group(1)
+            continue
+        c = re.search(r"/\*\s*(?:[0-9A-F]+\s+)?(80[0-9A-F]{6})\b", line)
+        if c and pend:
+            n = re.search(r"_([0-9A-F]{8})$", pend)
+            if n and 0 < int(c.group(1), 16) - int(n.group(1), 16) < 4:
+                early[pend] = int(c.group(1), 16) - int(n.group(1), 16)
+            pend = None
     end = 0
     out = []
     width = 4
@@ -401,9 +633,13 @@ def convert(src, dst, widths, addrs, structs, c_names=frozenset()):
     sizes = []
 
     def flush():
-        nonlocal cur, inner, sizes
+        nonlocal cur, inner, sizes, forced
         if cur:
             name, fields, size, is_array, data, raw = cur
+            if forced is not None and data is not None and data:
+                sh = early.get(name, 0)  # alias offsets count from the label's name, the data from its first word
+                fields = _alias_fields(len(data), (fields, size, is_array), [(o - sh, l) for o, l in forced])
+                size, is_array = len(data), True
             lines = emit_struct(data, fields, size, is_array, inner) if data is not None else None
             if lines is None:
                 print("pc_data: %s: struct layout doesn't fit, kept as is" % name, file=sys.stderr)
@@ -411,6 +647,7 @@ def convert(src, dst, widths, addrs, structs, c_names=frozenset()):
             out.extend(lines)
         out.extend(sizes)
         cur = None
+        forced = None
         inner = {}
         sizes = []
 
@@ -427,7 +664,8 @@ def convert(src, dst, widths, addrs, structs, c_names=frozenset()):
             continue
         m = re.match(r"(dlabel|glabel|jlabel)\s+(\S+)", line)
         if m:
-            if (cur and cur[3] and cur[4] is not None and m.group(2) not in c_names
+            if (cur and forced is None and cur[3] and cur[4] is not None and m.group(2) not in c_names
+                    and m.group(2) not in aliases and m.group(2) not in early
                     and m.group(2) not in structs and m.group(2) not in widths
                     and len(cur[4]) % cur[2] in [o for o, _ in cur[1]]):
                 inner[len(cur[4])] = m.group(2)
@@ -435,10 +673,23 @@ def convert(src, dst, widths, addrs, structs, c_names=frozenset()):
                 pending = m.group(2)
                 continue
             flush()
-            if m.group(2) in structs and m.group(2) not in widths:
+            if m.group(2) in aliases:
+                lab = m.group(2)
+                if lab in structs and lab not in widths:
+                    base = structs[lab]
+                else:
+                    w = widths.get(lab, 4)
+                    base = ([(0, w)], w, True)
+                cur = (lab, base[0], base[1], base[2], [], [])
+                forced = aliases[lab]
+            elif m.group(2) in structs and m.group(2) not in widths:
                 fields, size, is_array = structs[m.group(2)]
                 cur = (m.group(2), fields, size, is_array, [], [])
-            out.append(".globl %s\n.type %s, @object\n%s:" % (m.group(2), m.group(2), m.group(2)))
+            if m.group(2) in early:
+                out.append(".globl %s\n.type %s, @object\n.set %s, . - %d" % (m.group(2), m.group(2), m.group(2),
+                                                                          early[m.group(2)]))
+            else:
+                out.append(".globl %s\n.type %s, @object\n%s:" % (m.group(2), m.group(2), m.group(2)))
             width = widths.get(m.group(2), 4)
             pending = m.group(2)
             continue
@@ -510,12 +761,7 @@ def resolve_ram(name, v, seg_addrs):
 
 
 def pins(dst, defined, seg_addrs, top_name, top_start):
-    vals = {}
-    for name in ["undefined_syms.txt", "undefined_syms_auto.us.txt", "undefined_funcs_auto.us.txt",
-                 "undefined_syms_ptr.txt", "undefined_syms_rel.txt"]:
-        text = re.sub(r"/\*.*?\*/", "", open(os.path.join(ROOT, name)).read(), flags=re.S)
-        for m in re.finditer(r"^\s*(\w+)\s*=\s*([^;]+);", text, re.M):
-            vals[m.group(1)] = m.group(2).strip()
+    vals = sym_pins()
     for k in defined:
         vals.pop(k, None)
     for k, v in list(vals.items()):
@@ -543,7 +789,77 @@ def pins(dst, defined, seg_addrs, top_name, top_start):
                 seen.add(our)
     with open(dst, "w") as f:
         for k, v in vals.items():
-            f.write("PROVIDE(%s = %s);\n" % (k, v))
+            if k.startswith("__imp_"):
+                # an imported object defines these itself (weak, zero copies of
+                # the data its function uses); PROVIDE would leave that copy in
+                # place, an assignment overrides it with the real data
+                f.write("%s = %s;\n" % (k, v))
+            else:
+                f.write("PROVIDE(%s = %s);\n" % (k, v))
+
+
+def find_aliases(srcs, pinned, widths, structs):
+    """label -> [(offset, layout)] for the C names that point inside a data
+    label: pins `X = LABEL + 0xN` (undefined_syms_rel.txt), absolute pins
+    into a label, and imported names renamed to `LABEL+0xN`. A label's bytes
+    are laid out by its own type except where such a name's type says
+    otherwise (D_80744520: an s8 inside the s16 D_80744518)."""
+    words = c_word_widths()
+
+    def layout(name):
+        if name in structs and name not in widths:
+            return structs[name]
+        w = widths.get(name) or words.get(name)
+        return ([(0, w)], w, True) if w else None
+
+    label_addr = {}  # (segment, label) -> address
+    for src in srcs:
+        if src.endswith(".bss.s"):
+            continue
+        seg = os.path.relpath(src, os.path.join(ROOT, "asm", "data")).split(os.sep)[0]
+        pend = None
+        for line in open(src):
+            m = re.match(r"\s*[dg]label\s+(\S+)", line)
+            if m:
+                pend = m.group(1)
+                continue
+            c = re.search(r"/\*\s*[0-9A-F]+\s+(80[0-9A-F]{6})\b", line)
+            if c and pend:
+                label_addr[(seg, pend)] = int(c.group(1), 16)
+                pend = None
+    by_seg = {}
+    for (seg, lab), a in label_addr.items():
+        by_seg.setdefault(seg, []).append((a, lab))
+    for v in by_seg.values():
+        v.sort()
+    labels = {lab for _, lab in label_addr}
+
+    found = {}
+
+    def add(lab, off, name):
+        lay = layout(name)
+        if lay and lab in labels and off > 0:
+            found.setdefault(lab, {})[off] = lay
+
+    for name, v in pinned.items():
+        m = re.fullmatch(r"(\w+)\s*\+\s*(0x[0-9A-Fa-f]+|\d+)", v)
+        if m:
+            add(m.group(1), int(m.group(2), 0), name)
+            continue
+        if re.fullmatch(r"0x80[0-7][0-9A-Fa-f]{5}", v):
+            a = int(v, 16)
+            sm = re.match(r"(?:D|func)_(%s)_" % "|".join(SEGMENTS), name)
+            seg = sm.group(1) if sm else ("global_asm" if a >= 0x805FB300 else "dk64_boot" if a < 0x80024000 else None)
+            lst = by_seg.get(seg, [])
+            import bisect
+            i = bisect.bisect_right(lst, (a, "\uffff")) - 1
+            if i >= 0 and i + 1 < len(lst) and lst[i][0] < a < lst[i + 1][0]:
+                add(lst[i][1], a - lst[i][0], name)
+    for name in list(widths) + list(structs):  # imported names renamed to LABEL+0xN
+        m = re.fullmatch(r"(\w+)\s*\+\s*(0x[0-9A-Fa-f]+|\d+)", name)
+        if m:
+            add(m.group(1), int(m.group(2), 0), name)
+    return {lab: sorted(v.items()) for lab, v in found.items()}
 
 
 def main():
@@ -559,6 +875,20 @@ def main():
             if fn.endswith(".s"):
                 srcs.append(os.path.join(dirpath, fn))
     pointee_widths(srcs, widths, pointees, structs, tables)
+    inner = follow_ptrs(srcs, structs)
+    sprite_images(srcs, widths)
+    pinned = sym_pins()
+    for k, v in pinned.items():
+        if re.fullmatch(r"0x[0-9A-Fa-f]+", v):
+            PIN_NUMBERS[k] = int(v, 16)
+            if int(v, 16) < 0x80000000:
+                NUMERIC_PINS[k] = v
+    aliases = find_aliases(srcs, pinned, widths, structs)
+    for lab, offs in inner.items():
+        have = dict(aliases.get(lab, []))
+        for off, lay in offs.items():
+            have.setdefault(off, lay)
+        aliases[lab] = sorted(have.items())
     c_names = set()
     for _, text, rename in c_sources():
         for w in re.findall(r"\b[A-Za-z_]\w*\b", text):
@@ -566,7 +896,8 @@ def main():
     for src in sorted(srcs):
         rel = os.path.relpath(src, os.path.join(ROOT, "asm", "data"))
         seg = rel.split(os.sep)[0]
-        end = convert(src, os.path.join(out_dir, rel), widths, seg_addrs.setdefault(seg, {}), structs, c_names)
+        end = convert(src, os.path.join(out_dir, rel), widths, seg_addrs.setdefault(seg, {}), structs, c_names,
+                      aliases)
         if seg == "global_asm":
             top_start = max(top_start, end)
         defined |= set(re.findall(r"^\s*[dgj]label\s+(\S+)", open(src).read(), re.M))

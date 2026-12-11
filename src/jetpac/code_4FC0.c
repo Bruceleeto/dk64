@@ -1,17 +1,13 @@
 #include "common.h"
 
-typedef struct JetpacStruct9 {
-    u8 pad0[0x18];
-} JetpacStruct9;
-
 extern s32 D_jetpac_8002BA6C;
-extern JetpacStruct9 D_jetpac_8002E800[];
-extern s32 D_jetpac_8002E830;
-extern void* D_jetpac_8002E878;
-extern s32 D_jetpac_8002E890;
-extern s32 D_jetpac_8002E8A8;
-extern s32 D_jetpac_8002E8C0;
-extern s32 D_jetpac_8002E8D8;
+extern uSprite D_jetpac_8002E800[]; // sprites: 16-bit fields (pc_data.py lays the data out by this type)
+extern uSprite D_jetpac_8002E830;
+extern uSprite D_jetpac_8002E878;
+extern uSprite D_jetpac_8002E890;
+extern uSprite D_jetpac_8002E8A8;
+extern uSprite D_jetpac_8002E8C0;
+extern uSprite D_jetpac_8002E8D8;
 extern u8 D_jetpac_8002E9C0;
 extern u8 D_jetpac_8002E9C4;
 extern u8 D_jetpac_8002E9C8;
@@ -364,7 +360,7 @@ typedef struct {
     s32 unk14;
 } Struct8002E848;
 
-extern Struct8002E848 D_jetpac_8002E848[];
+extern uSprite D_jetpac_8002E848[];
 
 void func_jetpac_80029C1C(JetpacStruct *arg0) {
     s32 temp_v0_2;

@@ -15,7 +15,7 @@ LIBC_CLASH := malloc free memcpy memset rand strlen vsprintf
 DEFINES += $(foreach f,$(LIBC_CLASH),-D$(f)=dk64_$(f))
 INCLUDES := -I . -I include -I include/2.0L -I include/2.0L/PR -I include/libc
 BASE_CFLAGS := -m32 -fno-pie -Os -g -MMD -MP -w -fno-builtin -fno-common -fno-strict-aliasing \
-               -funsigned-char -fwrapv -fno-aggressive-loop-optimizations
+               -fsigned-char -msse2 -mfpmath=sse -ffp-contract=off -malign-data=abi -fwrapv -fno-aggressive-loop-optimizations
 CFLAGS          := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) $(INCLUDES)
 CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) -I imported/include \
                    $(INCLUDES)
@@ -43,8 +43,9 @@ O_FILES := $(addprefix $(BUILD)/,$(SRC_FILES:.c=.o) $(IMPORTED:.c=.o))
 .PHONY: all clean
 all: $(TARGET)
 
-# Data and symbol pins, generated from splat's asm/data/.
-$(DATA_DIR)/.stamp: tools/pc_data.py $(shell find asm/data -name '*.s') $(wildcard undefined_syms*.txt)
+# Data and symbol pins, generated from splat's asm/data/, laid out by the C's types.
+$(DATA_DIR)/.stamp: tools/pc_data.py $(shell find asm/data -name '*.s') $(wildcard undefined_syms*.txt) \
+		$(shell find include src imported -name '*.[ch]' -o -name '*.syms')
 	@rm -rf $(DATA_DIR)
 	python3 tools/pc_data.py $(DATA_DIR)
 	@touch $@

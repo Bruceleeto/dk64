@@ -749,8 +749,6 @@ static void depthToReadTarget(void) {
     glBindFramebuffer(GL_READ_FRAMEBUFFER, sDepthReadFbo);
 }
 
-/* not in GLES3's header; emscripten's WebGL2 library has it */
-void glGetBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, void *data);
 
 void gfxFbDepthPrefetch(void) {
     u32 w = gGfxDepthW, h = gGfxDepthH;
@@ -795,8 +793,16 @@ void gfxFbDepthCollect(void) {
     if (!depthPrefetchCurrent() || sDepthPrefetch.collected) {
         return;
     }
+    u32 size = depthPackedW() * sDepthPrefetch.h * 4;
+    const void *src;
     glBindBuffer(GL_PIXEL_PACK_BUFFER, sDepthPrefetch.pbo);
-    glGetBufferSubData(GL_PIXEL_PACK_BUFFER, 0, depthPackedW() * sDepthPrefetch.h * 4, depthHostBuffer());
+    /* GLES3 has no glGetBufferSubData (WebGL2 only): declared by hand it linked to a call that did nothing on an
+     * ES context, every depth read came back 0 and the camera thought the player was always hidden */
+    src = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, size, GL_MAP_READ_BIT);
+    if (src != NULL) {
+        memcpy(depthHostBuffer(), src, size);
+        glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
+    }
     glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
     sDepthPrefetch.collected = 1;
 }

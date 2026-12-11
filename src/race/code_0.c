@@ -24,7 +24,7 @@ typedef struct {
     // u8 unkB; // PADDING
 } Struct8002FB10_race_8002FB70;
 
-static Struct8002FB10_race_8002FB70 D_race_8002FB10[] = {
+IMPORTED_DATA Struct8002FB10_race_8002FB70 D_race_8002FB10[] = {
     { 0x0010, -360.0f, 0x00 },
     { 0x0011, -19.0f,  0x00 },
     { 0x0017, -20.0f,  0x01 },
@@ -34,7 +34,12 @@ static Struct8002FB10_race_8002FB70 D_race_8002FB10[] = {
     { 0x0038, -20.0f,  0x02 },
     { 0x003C, -20.0f,  0x02 },
 };
-static Struct8002FB10_race_8002FB70 D_race_8002FB70[] = {
+#ifdef TARGET_PC
+// imported/race/func_race_80024000 names this table race_TEXT_END (the same address on the N64)
+__asm__(".globl race_TEXT_END\n.set race_TEXT_END, D_race_8002FB10");
+#endif
+
+IMPORTED_DATA Struct8002FB10_race_8002FB70 D_race_8002FB70[] = {
     { 0x0026, -20.0f, 0x01 },
     { 0x0028, -20.0f, 0x02 },
     { 0x0032, -20.0f, 0x02 },

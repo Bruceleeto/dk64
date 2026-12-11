@@ -3,13 +3,23 @@
 typedef struct {
     s16 unk0;
     s16 unk2;
-    void *unk4; // Pointer to struct, see func_global_asm_80675810
+    u8 (*unk4)(Actor *, Actor *, void *);
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+    u8 unkB;
+} Struct80675810;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    Struct80675810 *unk4;
 } GlobalASMStruct57;
 
 void *func_global_asm_80675E3C(GlobalASMStruct57 *arg0, s16 arg1, s16 arg2);
 
 typedef struct {
-    void *unk0;
+    GlobalASMStruct57 *unk0;
     s32 unk4;
 } Struct8074C604;
 
@@ -20,20 +30,11 @@ typedef struct {
     u8 unk1;
     u8 unk2;
     u8 unk3;
-    void* unk4;
+    GlobalASMStruct57 *unk4;
 } GlobalASMStruct56;
 
 extern GlobalASMStruct56 D_global_asm_8074C608[];
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    u8 (*unk4)(Actor *, Actor *, void *);
-    u8 unk8;
-    u8 unk9;
-    u8 unkA;
-    u8 unkB;
-} Struct80675810;
 
 typedef struct {
     s32 unk0;

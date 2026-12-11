@@ -61,4 +61,13 @@ extern unsigned char gPcRam[];
 #endif
 #define RAM_DEPTH_END (RAM_OVERLAY_START + (0x805FAE00 - 0x80024000))
 
+// File-scope data that an imported function (imported/) also uses. The imported
+// object holds a weak, zero-filled copy under the same name, which only a global
+// definition replaces: on PC these must not be static.
+#ifdef TARGET_PC
+#define IMPORTED_DATA
+#else
+#define IMPORTED_DATA static
+#endif
+
 #endif
