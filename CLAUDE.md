@@ -183,8 +183,21 @@ windowed under gdb and let them look rather than running long tests.
   The renderer keeps framebuffers big-endian like RDRAM, so CPU writes to a
   framebuffer must store BE values and call `portGfxCpuWrote` (the clears in
   `code_450.c` and `heap.c`; a wrong clear shows as a dark green border).
-  Probably still missing: the CPU framebuffer effects webby hooks in its patch
-  0008 (transitions, blur, sepia photo, depth read).
+  The CPU framebuffer effects webby hooks in its patch 0008 are all ported (copy the
+  frame back with `portGfxSyncRdram`, byte-swap pixels, report writes with
+  `portGfxCpuWrote`). Depth read and clears are confirmed. These three have not been
+  seen in game yet; check them when you get there:
+  - **Sepia photo:** `ACTOR_PICTURE` (202) captures the view (`806FFF88` in
+    `code_103AB0.c`, spawned via `func_global_asm_80699284`) and fades it to white
+    (`807002AC`).
+  - **Screen blur:** the pause menu's Mystery menu (`ACTOR_PAUSE_MENU_MYSTERY_MENU`,
+    `806ACFFC` starts wipe type 7); the blur is imported `8062A3F0`.
+  - **Screen wipes/transitions:** `func_global_asm_806291B4(type)` copies the frame
+    (`8070A848` in `code_10E1D0.c`). Started by script command 0x11 (`code_2C910.c`)
+    and a player state, `806DB3AC` in `code_D78D0.c` (types 6 and 2). The transition
+    mask is `8070B05C`.
+  Wrong byte order shows as noise or colour garbage. A missing copy-back shows a stale
+  or blank image.
 - **Layout (x86-32 vs N64):** `long long`/`double` are 4-aligned in x86-32 structs, 8 on
   the N64. `Mtx` is made 8-aligned under `TARGET_PC` (both `gbi.h` copies). Without that,
   the text glyph struct lost 4 bytes, the imported code read its `next` as NULL, and
@@ -220,6 +233,21 @@ windowed under gdb and let them look rather than running long tests.
   that calls `func_global_asm_805FF4D8(map, 0)` (`writev32`,
   `setRecompiler(false)`), then restore them. `ares-test` drops the last part of
   a directory argument when saving (it writes to the parent directory).
+
+## Dreamcast build (`Makefile.dc`, `dreamcast/`)
+
+```sh
+source /opt/toolchains/dc/kos/environ.sh
+make -f Makefile.dc -j$(nproc)           # ./dk64.elf; DC_ROM_MOUNT=/cd reads from disc
+./testcast dk64.elf                      # run it (flycast that acts like a Dreamcast)
+SDL_AUDIODRIVER=dummy ./testcast dk64.elf   # silent, for test runs
+```
+
+Same code as the Linux port: only the renderer, audio output and input differ
+(`dreamcast/null.c` for now). A bug on the Dreamcast should reproduce on Linux.
+`testcast` serves the `pc/` folder beside the ELF as `/pc` (dcload), so the game
+reads `/pc/baserom.us.z64`: put a copy of the ROM in `pc/` (git-ignored). Look for
+`dcload: /pc/ is ./pc` in its log. `-headless-seconds N` runs without a window.
 
 ## Using Donkey-Kong-64-Recompiled (`../Donkey-Kong-64-Recompiled`)
 
