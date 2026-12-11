@@ -77,6 +77,15 @@ void blurBuildDivTable(void);
 
 
 
+// The image's pixels are big-endian (RDRAM order) on the PC too, as in webby-kong's port.
+#ifdef TARGET_PC
+#define PIX_IN(v) ((u16)__builtin_bswap16(v))
+#define PIX_OUT(v) ((u16)__builtin_bswap16(v))
+#else
+#define PIX_IN(v) (v)
+#define PIX_OUT(v) (v)
+#endif
+
 void screenBlurApply(void) {
     u16 *src;
     s32 row;
@@ -115,7 +124,7 @@ void screenBlurApply(void) {
             }
             idx = sBlurKernelWidth / 2;
             for (i = 0; i < sBlurKernelWidth / 2; i++, idx++) {
-                pix = *src++;
+                pix = PIX_IN(*src++);
                 vr = (pix >> 11) & 0x1F;
                 r[idx] = vr;
                 sumR += vr;
@@ -128,7 +137,7 @@ void screenBlurApply(void) {
             }
             idx = 0;
             for (i = 0; i < sBlurImageWidth - sBlurKernelWidth / 2; i++, idx++) {
-                pix = *src++;
+                pix = PIX_IN(*src++);
                 if (idx >= sBlurKernelWidth) {
                     idx = 0;
                 }
@@ -144,7 +153,7 @@ void screenBlurApply(void) {
                 sumB -= b[idx];
                 b[idx] = vb;
                 sumB += vb;
-                *dst++ = 1 | (lut[sumB] << 1) | (lut[sumG] << 6) | (lut[sumR] << 11);
+                *dst++ = PIX_OUT(1 | (lut[sumB] << 1) | (lut[sumG] << 6) | (lut[sumR] << 11));
             }
             for (i = sBlurImageWidth - sBlurKernelWidth / 2; i < sBlurImageWidth; i++, idx++) {
                 if (idx >= sBlurKernelWidth) {
@@ -156,7 +165,7 @@ void screenBlurApply(void) {
                 r[idx] = 0;
                 g[idx] = 0;
                 b[idx] = 0;
-                *dst++ = 1 | (lut[sumB] << 1) | (lut[sumG] << 6) | (lut[sumR] << 11);
+                *dst++ = PIX_OUT(1 | (lut[sumB] << 1) | (lut[sumG] << 6) | (lut[sumR] << 11));
             }
         }
         sBlurPassCount++;

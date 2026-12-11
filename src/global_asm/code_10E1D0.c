@@ -1,5 +1,10 @@
 #include "common.h"
 
+#ifdef TARGET_PC
+void portGfxSyncRdram(const void *p, u32 len); // linux/gfx: copies GPU-drawn RDRAM back
+void portGfxCpuWrote(const void *p, u32 len);  // and is told about CPU writes to it
+#endif
+
 typedef struct {
     s32 offset;
     s32 width;
@@ -312,18 +317,30 @@ void func_global_asm_8070A848(Struct8070A848 *arg0, Struct8070A848 *arg1) {
     Struct8070A848 *src = arg1;
     Struct8070A848 *dst = arg0;
 
+#ifdef TARGET_PC
+    // Pixels are big-endian (RDRAM order), and the frame is drawn on the GPU: copy it back first, and
+    // tell the renderer about the copy after.
+#define ALPHA_BITS BE32(0x10001)
+    portGfxSyncRdram(arg1, D_global_asm_80744490 * D_global_asm_80744494 * 2);
+#else
+#define ALPHA_BITS 0x10001
+#endif
     for (i = 0; i < ((D_global_asm_80744490 * D_global_asm_80744494) / 16); i++) {
-        dst->unk0 = src->unk0 | 0x10001;
-        dst->unk4 = src->unk4 | 0x10001;
-        dst->unk8 = src->unk8 | 0x10001;
-        dst->unkC = src->unkC | 0x10001;
-        dst->unk10 = src->unk10 | 0x10001;
-        dst->unk14 = src->unk14 | 0x10001;
-        dst->unk18 = src->unk18 | 0x10001;
-        dst->unk1C = src->unk1C | 0x10001;
+        dst->unk0 = src->unk0 | ALPHA_BITS;
+        dst->unk4 = src->unk4 | ALPHA_BITS;
+        dst->unk8 = src->unk8 | ALPHA_BITS;
+        dst->unkC = src->unkC | ALPHA_BITS;
+        dst->unk10 = src->unk10 | ALPHA_BITS;
+        dst->unk14 = src->unk14 | ALPHA_BITS;
+        dst->unk18 = src->unk18 | ALPHA_BITS;
+        dst->unk1C = src->unk1C | ALPHA_BITS;
         dst++;
         src++;
     }
+#ifdef TARGET_PC
+    portGfxCpuWrote(arg0, D_global_asm_80744490 * D_global_asm_80744494 * 2);
+#endif
+#undef ALPHA_BITS
 }
 
 u8 func_global_asm_8070B7EC(Gfx **arg0, s32 arg1, s32 arg2);
@@ -504,28 +521,39 @@ void func_global_asm_8070B05C(u16 *arg0) {
     s32 j;
     s32 var_v1;
 
+#ifdef TARGET_PC
+    // big-endian pixels drawn on the GPU (see func_global_asm_8070A848)
+#define PIX(v) ((u16)BE16(v))
+    portGfxSyncRdram(arg0, 0x140 * 0xF0 * 2);
+#else
+#define PIX(v) (v)
+#endif
     var_v0 = &arg0[0x9D];
     var_v1 = D_global_asm_80755068 - 5;
     temp_lo = (s32) (var_v1 * 240) / 80;
     for (i = 0; i < temp_lo; i++) {
-        var_v0[0] = var_v0[0] & sp20[((i & 3) * 6) + 0];
-        var_v0[1] = var_v0[1] & sp20[((i & 3) * 6) + 1];
-        var_v0[2] = var_v0[2] & sp20[((i & 3) * 6) + 2];
-        var_v0[3] = var_v0[3] & sp20[((i & 3) * 6) + 3];
-        var_v0[4] = var_v0[4] & sp20[((i & 3) * 6) + 4];
-        var_v0[5] = var_v0[5] & sp20[((i & 3) * 6) + 5];
+        var_v0[0] = var_v0[0] & PIX(sp20[((i & 3) * 6) + 0]);
+        var_v0[1] = var_v0[1] & PIX(sp20[((i & 3) * 6) + 1]);
+        var_v0[2] = var_v0[2] & PIX(sp20[((i & 3) * 6) + 2]);
+        var_v0[3] = var_v0[3] & PIX(sp20[((i & 3) * 6) + 3]);
+        var_v0[4] = var_v0[4] & PIX(sp20[((i & 3) * 6) + 4]);
+        var_v0[5] = var_v0[5] & PIX(sp20[((i & 3) * 6) + 5]);
         var_v0 += 320;
     }
 
     for (i = temp_lo; i < 240; i++) {
-        var_v0[0] |= 1;
-        var_v0[1] |= 1;
-        var_v0[2] |= 1;
-        var_v0[3] |= 1;
-        var_v0[4] |= 1;
-        var_v0[5] |= 1;
+        var_v0[0] |= PIX(1);
+        var_v0[1] |= PIX(1);
+        var_v0[2] |= PIX(1);
+        var_v0[3] |= PIX(1);
+        var_v0[4] |= PIX(1);
+        var_v0[5] |= PIX(1);
         var_v0 += 320;
     }
+#ifdef TARGET_PC
+    portGfxCpuWrote(arg0, 0x140 * 0xF0 * 2);
+#endif
+#undef PIX
 }
 
 void setIntroStoryPlaying(u8 arg0) {
