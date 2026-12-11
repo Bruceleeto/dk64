@@ -113,7 +113,13 @@ Gfx *func_critter_80028DE8(Gfx *dl, Actor *arg1) {
     void *var_a2;
     u8 i;
     AAD_critter_8002904C *aaD;
+#ifdef TARGET_PC
+    // One intro caption is 28 characters: with its terminator it overran 28 bytes by one. The N64 stack had
+    // padding there; on SH4 the zero landed on the caller's loop counter (crash on the menu).
+    char sp38[64];
+#else
     char sp38[7 * 4];
+#endif
 
     aaD = arg1->additional_actor_data;
     gSPDisplayList(dl++, &D_1000118);

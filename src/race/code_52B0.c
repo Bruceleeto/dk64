@@ -215,7 +215,12 @@ void func_race_800294A8(void) {
 // C: imported/race/func_race_8002978C.c (tools/import_fn.py)
 #endif
 
+#ifdef TARGET_PC
+// arg1 is a pointer (the participant), unused: as an f32 it moved the other floats down a register on SH4.
+void func_race_80029F88(Actor *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
+#else
 void func_race_80029F88(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+#endif
     s32 temp_f2;
     f32 var_f12;
     f64 var_f2;

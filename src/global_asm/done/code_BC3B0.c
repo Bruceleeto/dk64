@@ -22,7 +22,12 @@ extern s16 D_global_asm_80744494;
 
 void func_global_asm_806B88B8(void);
 
+// A draw callback: its caller uses the Gfx* it returns (MIPS left it in v0).
+#ifdef TARGET_PC
+Gfx *func_global_asm_806B76B0(Gfx *dl, Actor *arg1) {
+#else
 void func_global_asm_806B76B0(Gfx *dl, Actor *arg1) {
+#endif
     A178_806B76B0 *a178;
     AAD_global_asm_806B76B0 *aaD;
 
@@ -41,6 +46,9 @@ void func_global_asm_806B76B0(Gfx *dl, Actor *arg1) {
     gSPDisplayList(dl++, &D_1000118);
     gSPMatrix(dl++, &D_2000080, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
 
+#ifdef TARGET_PC
+    return
+#endif
     displayImage(dl, 0x38, 3, 1, 0x40, 0x40, a178->unk0, a178->unk4, 0.5f, 0.5f, 0x2D, 0.0f);
 }
 

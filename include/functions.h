@@ -1605,7 +1605,7 @@ void func_global_asm_8066E5F8(Actor *arg0, s32 arg1, u8 arg2);
 void func_global_asm_8066E62C(Actor *arg0, s32 arg1, u8 arg2);
 void func_global_asm_8066E664(Actor *arg0, s32 arg1, u8 arg2);
 void func_global_asm_8066E6C8(Actor *arg0, s32 arg1, u8 arg2);
-void func_global_asm_8066E72C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6, void *arg7, s32 arg8);
+LedgeInfo *func_global_asm_8066E72C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6, void *arg7, s32 arg8);
 void func_global_asm_8066E854(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4);
 void func_global_asm_8066E8E4(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5);
 void func_global_asm_8066E990(Actor *arg0);
@@ -2194,7 +2194,11 @@ s32 func_global_asm_8069E724(Actors actorBehaviourIndex);
 void func_global_asm_8069E774(void);
 s32 func_global_asm_8069EF50(s16 arg0, s16 arg1, s16 arg2, s16 arg3, f32 arg4);
 void func_global_asm_8069F020(void);
+#ifdef TARGET_PC
+Gfx *func_global_asm_8069F904(Gfx *dl, Actor *arg1);
+#else
 void func_global_asm_8069F904(Gfx *dl, Actor *arg1);
+#endif
 Gfx *func_global_asm_8069FA40(Gfx *dl, Actor *arg1);
 // TODO: func_global_asm_8069FDA0 has no documented signature
 void func_global_asm_806A018C(void);
@@ -2392,7 +2396,11 @@ void func_global_asm_806B761C(void);
 void func_global_asm_806B7660(void);
 
 // global_asm/code_BC3B0.c
+#ifdef TARGET_PC
+Gfx *func_global_asm_806B76B0(Gfx *dl, Actor *arg1);
+#else
 void func_global_asm_806B76B0(Gfx *dl, Actor *arg1);
+#endif
 Gfx *func_global_asm_806B7830(Gfx *dl, Actor *arg1);
 void func_global_asm_806B7BB8(s32 arg0);
 // TODO: func_global_asm_806B7C74 has no documented signature but has been matched
@@ -3741,7 +3749,11 @@ u8 func_global_asm_8072C670(u8 arg0, s8 *arg1);
 void func_global_asm_8072C870(u8 arg0, u8 arg1, s32 arg2);
 // TODO: func_global_asm_8072C918 has no documented signature
 void func_global_asm_8072CFE8(s16 *arg0, s16 *arg1, s16 *arg2);
+#ifdef TARGET_PC
+s16 func_global_asm_8072D08C(void);
+#else
 void func_global_asm_8072D08C(void);
+#endif
 u8 func_global_asm_8072D13C(u8 arg0, s32 arg1);
 void func_global_asm_8072D714(Actor *arg0, s32 arg1);
 void func_global_asm_8072D99C(void);
@@ -4365,14 +4377,22 @@ void func_race_800292D0(Actor *arg0);
 void sealRaceSetup(void);
 void func_race_800294A8(void);
 f32 func_race_8002978C(void);
+#ifdef TARGET_PC
+void func_race_80029F88(Actor *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4);
+#else
 void func_race_80029F88(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+#endif
 // TODO: func_race_8002A080 has no documented signature but has been matched
 // TODO: func_race_8002A0AC has no documented signature
 
 // race/code_6650.c
 void initializeCastleCarRace(Actor *arg0);
 // TODO: func_race_8002A7F8 has no documented signature but has been matched
+#ifdef TARGET_PC
+Gfx *func_race_8002AE6C(Gfx *dl, Actor *arg1);
+#else
 void func_race_8002AE6C(Gfx *dl, Actor *arg1);
+#endif
 void func_race_8002AE9C(void);
 // TODO: func_race_8002B180 has no documented signature
 // TODO: func_race_8002B518 has no documented signature but has been matched

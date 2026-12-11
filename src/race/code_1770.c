@@ -489,7 +489,12 @@ void func_race_80026F04(void) {
         y = gCurrentActorPointer->y_position + var_f12;
         z = gCurrentActorPointer->z_position;
         func_global_asm_806F4D70(aaD->unk28, x, y, z, 12.0f);
+#ifdef TARGET_PC
+        // The asm passes (unk28, midX, y, midZ, 12.0f), what the callee takes.
+        ((void (*)(u8, f32, f32, f32, f32))func_global_asm_806F4DC0)(aaD->unk28, (x + gCurrentActorPointer->unk88) * 0.5, y, (z + gCurrentActorPointer->unk90) * 0.5, 12.0f);
+#else
         func_global_asm_806F4DC0(0, y, aaD->unk28, (x + gCurrentActorPointer->unk88) * 0.5, y, (z + gCurrentActorPointer->unk90) * 0.5, 12.0f);
+#endif
     }
     if (gCurrentActorPointer->object_properties_bitfield & 4) {
         func_global_asm_8068ECF4(1, 0xC8);

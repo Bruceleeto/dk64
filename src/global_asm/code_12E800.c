@@ -600,7 +600,13 @@ void func_global_asm_8072CFE8(s16 *arg0, s16 *arg1, s16 *arg2) {
     *arg2 = D_global_asm_807FDCA0->unk14[temp_v1].unk4;
 }
 
+// Returns the angle to the next waypoint (patrolGetTargetAngle): it was void, and its caller read the
+// angle the last call left in the return register (works on MIPS, not on SH4).
+#ifdef TARGET_PC
+s16 func_global_asm_8072D08C(void) {
+#else
 void func_global_asm_8072D08C(void) {
+#endif
     u8 sp1F;
     u8 sp1E;
     s16 sp1C;
@@ -610,6 +616,9 @@ void func_global_asm_8072D08C(void) {
     sp1F = D_global_asm_807FDC90->unk25 & 0x7F;
     sp1E = D_global_asm_807FDC98->unk20[sp1F].unk0;
     func_global_asm_8072CFE8(&sp1C, &sp1A, &sp18);
+#ifdef TARGET_PC
+    return
+#endif
     func_global_asm_80665DE0(sp1C, sp18, D_global_asm_807FDCA0->unk14[sp1E].unk0, D_global_asm_807FDCA0->unk14[sp1E].unk4);
 }
 

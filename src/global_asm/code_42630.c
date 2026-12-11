@@ -969,8 +969,9 @@ u8 func_global_asm_8063EA14(PropScriptInstruction *arg0, Prop_ScriptData *arg1, 
 
 void func_global_asm_805FF9AC(s16, s16, s16, s16);
 #ifdef TARGET_PC
-// real return type: x86 sets only the low bytes, so the wider type read junk
-u8 func_global_asm_80605044(s16, s16, s32, s32, f32, s32);
+// real return type: x86 sets only the low bytes, so the wider type read junk.
+// Seven arguments, as in the asm: the C left out the volume (stack 0x10), so pitch and node took its slots.
+u8 func_global_asm_80605044(s16, s16, u8, u8, u8, f32, s8);
 #else
 s16 func_global_asm_80605044(s16, s16, s32, s32, f32, s32);
 #endif
@@ -1500,7 +1501,12 @@ void func_global_asm_8063FA48(PropScriptInstruction *arg0, Prop_ScriptData *arg1
                 var_f8 += 4294967296.0;
             }
             sp38 = temp_t1;
+#ifdef TARGET_PC
+            arg1->unk10[temp_v1_3 & 1] = func_global_asm_80605044(arg2, arg0->args[0], temp_v0_10 & 0x7F, temp_v1_3 & 2,
+                ((temp_v0_10 / 128) & 0xFF) ? ((temp_v0_10 / 128) & 0xFF) : 0xFF, (f32) (var_f8 / 127.0), 0);
+#else
             arg1->unk10[temp_v1_3 & 1] = func_global_asm_80605044(arg2, arg0->args[0], temp_v0_10 & 0x7F, temp_v1_3 & 2, (f32) (var_f8 / 127.0), 0);
+#endif
             return;
         }
         break;
@@ -1515,7 +1521,12 @@ void func_global_asm_8063FA48(PropScriptInstruction *arg0, Prop_ScriptData *arg1
 
         }
         if (arg1->unk10[temp_v1_4 & 1] < 0) {
+#ifdef TARGET_PC
+            arg1->unk10[temp_v1_4 & 1] = func_global_asm_80605044(arg2, arg0->args[0], temp_v0_11 & 0x7F, temp_v1_4 & 2,
+                ((temp_v0_11 / 128) & 0xFF) ? ((temp_v0_11 / 128) & 0xFF) : 0xFF, (f32) (var_t2_2 / 127.0), (s8) D_global_asm_80748094);
+#else
             arg1->unk10[temp_v1_4 & 1] = func_global_asm_80605044(arg2, arg0->args[0], temp_v0_11 & 0x7F, temp_v1_4 & 2, (f32) (var_t2_2 / 127.0), (s32) D_global_asm_80748094);
+#endif
             return;
         }
         break;

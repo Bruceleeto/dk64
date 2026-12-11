@@ -885,7 +885,12 @@ block_134:
             }
             break;
         default:
+#ifdef TARGET_PC
+            // The real call is (seq, 0, 0.0f): the declaration's extra args put 0.0f in the wrong register on SH4.
+            ((u8 (*)(u8 *, u16, f32))func_boss_80027BA8)(phase_sequence, 0, 0.0f);
+#else
             func_boss_80027BA8(phase_sequence, 0, 0, &gPlayerPointer);
+#endif
             break;
     }
     if (sp7F != 0) {
