@@ -31,9 +31,17 @@ BASE_CFLAGS := -ml -m4-single -O2 -g -MMD -MP -w -fno-builtin -fno-common -fno-s
 CFLAGS          := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) $(INCLUDES)
 CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) -I imported/include \
                    $(INCLUDES)
+# Where linux/main.c opens the ROM: /pc (dcload's host folder) or /cd (the disc).
+DC_ROM_MOUNT ?= /pc
+ifneq ($(DC_ROM_MOUNT),/pc)
+ifneq ($(DC_ROM_MOUNT),/cd)
+$(error DC_ROM_MOUNT must be /pc or /cd)
+endif
+endif
 # linux/ and dreamcast/ use KallistiOS's headers.
 CFLAGS_HOST     := $(BASE_CFLAGS) -std=gnu11 -D__DREAMCAST__ -D_arch_dreamcast -D_arch_sub_pristine \
                    -DTARGET_PC -DLINUX -DDREAMCAST -D_LANGUAGE_C -DF3DEX_GBI_2 $(KOS_INC_PATHS) \
+                   -DPC_ROM_PATH='"$(DC_ROM_MOUNT)/baserom.us.z64"' \
                    -I include -I include/2.0L
 # The link goes through kos-cc, which adds KallistiOS's startup, linker script and libraries.
 KOS_LINK := $(KOS_BASE)/utils/build_wrappers/kos-cc

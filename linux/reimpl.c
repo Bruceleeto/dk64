@@ -274,17 +274,45 @@ void osWritebackDCacheAll(void) {
 
 // ---------------------------------------------------------------- PI (ROM)
 
-u8 *gPcRom;
-u32 gPcRomSize;
+// The ROM stays in its file and each "DMA" reads the piece it asks for, as DKR's Dreamcast port does
+// (the 32 MB ROM doesn't fit in a Dreamcast's RAM). Linux reads it the same way. Only one game thread
+// runs at a time, so the file position needs no lock.
+static FILE *sRomFile;
+static u32 sRomSize;
 OSPiHandle *__osCurrentHandle[2];
+
+void pc_rom_open(const char *path) {
+    long size;
+
+    sRomFile = fopen(path, "rb");
+    if (sRomFile == NULL) {
+        pc_fatal("can't open %s", path);
+    }
+    if (fseek(sRomFile, 0, SEEK_END) != 0 || (size = ftell(sRomFile)) <= 0) {
+        pc_fatal("can't read %s", path);
+    }
+    sRomSize = (u32)size;
+}
 
 void pc_rom_read(void *dst, u32 devAddr, u32 size) {
     u32 off = devAddr & 0x0FFFFFFF;
+    u32 done = 0;
 
-    if (off + size > gPcRomSize) {
+    if (off + size > sRomSize) {
         pc_fatal("ROM read 0x%X+0x%X past the end", off, size);
     }
-    __builtin_memcpy(dst, gPcRom + off, size);
+    if (fseek(sRomFile, off, SEEK_SET) != 0) {
+        pc_fatal("ROM seek to 0x%X failed", off);
+    }
+    // Bounded reads, as KallistiOS's /pc (dcload) wants them.
+    while (done < size) {
+        u32 count = size - done > 0x8000 ? 0x8000 : size - done;
+
+        if (fread((u8 *)dst + done, 1, count, sRomFile) != count) {
+            pc_fatal("ROM read at 0x%X failed", off + done);
+        }
+        done += count;
+    }
 }
 s32 osPiRawStartDma(s32 direction, u32 devAddr, void *dramAddr, u32 size) {
     pc_rom_read(dramAddr, devAddr, size);

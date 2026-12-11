@@ -6,6 +6,11 @@
 #include <time.h>
 #include "pc.h"
 
+// Where the ROM is: Makefile.dc sets it to /pc/ or /cd/ (DC_ROM_MOUNT).
+#ifndef PC_ROM_PATH
+#define PC_ROM_PATH "baserom.us.z64"
+#endif
+
 static int sHeadless;
 int gPcHeadless;
 u32 gPortViWidth = 320;
@@ -50,22 +55,6 @@ void pc_log(const char *fmt, ...) {
     vfprintf(stderr, fmt, ap);
     fputc('\n', stderr);
     va_end(ap);
-}
-
-static void load_rom(const char *path) {
-    FILE *f = fopen(path, "rb");
-
-    if (f == NULL) {
-        pc_fatal("can't open %s", path);
-    }
-    fseek(f, 0, SEEK_END);
-    gPcRomSize = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    gPcRom = malloc(gPcRomSize);
-    if (fread(gPcRom, 1, gPcRomSize, f) != gPcRomSize) {
-        pc_fatal("can't read %s", path);
-    }
-    fclose(f);
 }
 
 static void post(s32 event) {
@@ -128,7 +117,7 @@ int pcBootMap = -1; // --map (code_450.c)
 int main(int argc, char **argv) {
     static OSThread idle;
     struct timespec next;
-    const char *rom = "baserom.us.z64";
+    const char *rom = PC_ROM_PATH;
     s32 seconds = 0;
     s32 fast = 0;
     s32 i;
@@ -149,7 +138,7 @@ int main(int argc, char **argv) {
             rom = argv[i];
         }
     }
-    load_rom(rom);
+    pc_rom_open(rom);
     if (!sHeadless) {
         portGfxInit();
     }
