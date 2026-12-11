@@ -106,11 +106,9 @@ static int inLowRdram(const u8 *p) {
 }
 
 u8 *gfxHost(u32 a) {
-    // PC: full host pointers pass through; anything below is segmented.
-    // The game adds 0x80000000 (KSEG0) to some addresses; host pointers are all below it.
-    if (a >= 0x80000000u) {
-        a -= 0x80000000u;
-    }
+    // PC: full host pointers pass through; anything below is segmented. (The game's own KSEG0 additions
+    // go through OS_PHYSICAL_TO_K0, which is the identity on the PC: an address with 0x80000000 added
+    // aborts below.)
     u32 host = a >= 0x10000000 ? a : R.seg[(a >> 24) & 0xF] + (a & 0x00FFFFFF);
     host = portHostAddr(host);
     if (host < LOW_RDRAM_SIZE && host < (u32)__executable_start) {
@@ -1236,7 +1234,7 @@ static void runDl(u32 addr, int depth) {
     }
 }
 
-void portGfxInit(void) {
+static void portGfxInitGl(void) {
     gfxBackendInit();
 }
 
@@ -1281,7 +1279,7 @@ static void interpRender(int m) {
 
 /* game code is about to run (a VI, the next task) and may change the display list's inputs: draw every in-between
  * image still to come now */
-void portGfxRunDeferred(void) {
+static void portGfxRunDeferredGl(void) {
     int m;
     for (m = sInterp.shown + 1; m < sInterp.images; m++) {
         if (!(sInterp.rendered & (1u << m))) {
@@ -1302,9 +1300,9 @@ static int interpImagesFor(int level) {
     return 2;
 }
 
-void portGfxRunTask(OSTask *task) {
+static void portGfxRunTaskGl(OSTask *task) {
     int interp = gfxBackendInterpLevel();
-    portGfxRunDeferred(); /* draws before this task's recording replaces its inputs */
+    portGfxRunDeferredGl(); /* draws before this task's recording replaces its inputs */
     if (interp) {
         sInterp.start = gGfx;
         memcpy(sInterp.tmemStart, gGfxTmem, sizeof sInterp.tmemStart);
@@ -1349,7 +1347,7 @@ void portGfxRunTask(OSTask *task) {
 }
 
 /* the game frame the pending in-between images lead up to is on screen (or the screen is blanked): they are done */
-void portGfxPresent(void *fb, int black) {
+static void portGfxPresentGl(void *fb, int black) {
     if (black || (u32)fb == sInterp.viImage) {
         sInterp.images = 0;
     }
@@ -1362,7 +1360,7 @@ void portGfxInterpTick(int ticks) {
 }
 
 /* the in-between image due on this refresh, if it is a new one; 1 when presented */
-int portGfxPresentInterp(void) {
+static int portGfxPresentInterpGl(void) {
     int m;
     if (sInterp.images == 0) {
         return 0;
@@ -1383,15 +1381,72 @@ int portGfxPresentInterp(void) {
 
 /* 0 = 30 fps; 1, 2, 3 = up to 60, 120, 240 by interpolation; the next in-between images pair this frame with the
  * next one */
-int portGfxSetInterp(int level) {
+static int portGfxSetInterpGl(int level) {
     gfxInterpReset();
     return gfxBackendSetInterp(level);
 }
 
-void portGfxCpuWrote(const void *p, u32 len) {
+static void portGfxCpuWroteGl(const void *p, u32 len) {
     gfxBackendCpuWrote(portHostAddr((u32)p), len);
 }
 
-void portGfxSyncRdram(const void *p, u32 len) {
+static void portGfxSyncRdramGl(const void *p, u32 len) {
     gfxBackendSyncRdram(portHostAddr((u32)p), len);
+}
+
+/* The GL context goes with whichever thread draws: game threads are host pthreads (linux/reimpl.c), one
+ * running at a time. Graphics tasks are drawn on the scheduler's, presents on main()'s. */
+
+void portGfxInit(void) {
+    gfxGlEnter();
+    portGfxInitGl();
+    gfxGlLeave();
+}
+
+void portGfxRunDeferred(void) {
+    gfxGlEnter();
+    portGfxRunDeferredGl();
+    gfxGlLeave();
+}
+
+void portGfxRunTask(OSTask *task) {
+    gfxGlEnter();
+    portGfxRunTaskGl(task);
+    gfxGlLeave();
+}
+
+void portGfxPresent(void *fb, int black) {
+    gfxGlEnter();
+    portGfxPresentGl(fb, black);
+    gfxGlLeave();
+}
+
+int portGfxPresentInterp(void) {
+    int r;
+
+    gfxGlEnter();
+    r = portGfxPresentInterpGl();
+    gfxGlLeave();
+    return r;
+}
+
+int portGfxSetInterp(int level) {
+    int r;
+
+    gfxGlEnter();
+    r = portGfxSetInterpGl(level);
+    gfxGlLeave();
+    return r;
+}
+
+void portGfxCpuWrote(const void *p, u32 len) {
+    gfxGlEnter();
+    portGfxCpuWroteGl(p, len);
+    gfxGlLeave();
+}
+
+void portGfxSyncRdram(const void *p, u32 len) {
+    gfxGlEnter();
+    portGfxSyncRdramGl(p, len);
+    gfxGlLeave();
 }

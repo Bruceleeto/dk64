@@ -1,4 +1,4 @@
-// Controller 1 from the keyboard and the first SDL game controller.
+// Controller 1 from the keyboard and the first SDL game controller, polled on the main thread.
 // No N64 headers here: libultra's os_libc.h clashes with SDL's libc ones.
 #include <SDL2/SDL.h>
 
@@ -104,7 +104,16 @@ static int pad_axis(int v) {
 
 int pc_warp_is_open(void); // linux/warp.c
 
-void pc_input_host(unsigned short *button, signed char *stickX, signed char *stickY) {
+// What the controls were at the last poll: game threads read it (pc_input_host), main() writes it.
+static unsigned short sButton;
+static signed char sStickX, sStickY;
+
+// Main thread, once per VI after the event pump: SDL wants its controller calls there, and the game's
+// threads are pthreads (linux/reimpl.c). They never run alongside main(), so no lock is needed.
+void pc_input_poll(void) {
+    unsigned short *button = &sButton;
+    signed char *stickX = &sStickX, *stickY = &sStickY;
+
     if (pc_warp_is_open()) { // the menu has the keyboard; the game sees nothing held
         *button = 0;
         *stickX = 0;
@@ -118,10 +127,7 @@ void pc_input_host(unsigned short *button, signed char *stickX, signed char *sti
     *button = 0;
     *stickX = 0;
     *stickY = 0;
-    // The game polls before the window opens (and never opens one headless).
-    if (!SDL_WasInit(SDL_INIT_VIDEO)) {
-        return;
-    }
+    // Never headless: main() polls only with a window.
     if (!SDL_WasInit(SDL_INIT_GAMECONTROLLER)) {
         SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER);
     }
@@ -179,4 +185,11 @@ void pc_input_host(unsigned short *button, signed char *stickX, signed char *sti
     *button = buttons;
     *stickX = (signed char) x;
     *stickY = (signed char) y;
+}
+
+// The game's controller read (osContGetReadData), on a game thread.
+void pc_input_host(unsigned short *button, signed char *stickX, signed char *stickY) {
+    *button = sButton;
+    *stickX = sStickX;
+    *stickY = sStickY;
 }

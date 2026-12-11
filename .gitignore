@@ -79,3 +79,4 @@ matches.txt
 unmatched.txt
 *.m2c
 /dk64
+/dk64.elf
