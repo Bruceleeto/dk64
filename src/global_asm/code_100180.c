@@ -210,14 +210,14 @@ Gfx *func_global_asm_806FBEF0(Gfx *dl, u8 arg1, s16 arg2) {
     func_global_asm_806FBB9C(textureIndex);
     switch (arg1) {
         case 6:
-            gDPLoadTextureBlock(dl++, (s32)D_global_asm_807FD7F0[textureIndex] + 0x80000000,
+            gDPLoadTextureBlock(dl++, OS_PHYSICAL_TO_K0(D_global_asm_807FD7F0[textureIndex]),
                      G_IM_FMT_IA, G_IM_SIZ_8b, 176, 13, 0,
                      G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                      G_TX_NOMASK, G_TX_NOMASK,
                      G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 0:
-            gDPSetTextureImage(dl++, G_IM_FMT_IA, G_IM_SIZ_16b, 1, (s32)D_global_asm_807FD7F0[textureIndex] + 0x80000000);\
+            gDPSetTextureImage(dl++, G_IM_FMT_IA, G_IM_SIZ_16b, 1, OS_PHYSICAL_TO_K0(D_global_asm_807FD7F0[textureIndex]));\
             gDPSetTile(dl++, G_IM_FMT_IA, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);\
             gDPLoadSync(dl++);\
             gDPLoadBlock(dl++, G_TX_LOADTILE, 0, 0, 2047, 64);\
@@ -226,14 +226,14 @@ Gfx *func_global_asm_806FBEF0(Gfx *dl, u8 arg1, s16 arg2) {
             gDPSetTileSize(dl++, G_TX_RENDERTILE, 0, 0, 0x07FC, 0x003C);\
             break;
         case 1:
-            gDPLoadTextureBlock(dl++, (s32)D_global_asm_807FD7F0[textureIndex] + 0x80000000,
+            gDPLoadTextureBlock(dl++, OS_PHYSICAL_TO_K0(D_global_asm_807FD7F0[textureIndex]),
                      G_IM_FMT_RGBA, G_IM_SIZ_16b, 76, 24, 0,
                      G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                      G_TX_NOMASK, G_TX_NOMASK,
                      G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 2:
-            gDPSetTextureImage(dl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, (s32)D_global_asm_807FD7F0[textureIndex] + 0x80000000);\
+            gDPSetTextureImage(dl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, OS_PHYSICAL_TO_K0(D_global_asm_807FD7F0[textureIndex]));\
             gDPSetTile(dl++, G_IM_FMT_I, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);\
             gDPLoadSync(dl++);\
             gDPLoadBlock(dl++, G_TX_LOADTILE, 0, 0, 1023, 64);\
@@ -243,7 +243,7 @@ Gfx *func_global_asm_806FBEF0(Gfx *dl, u8 arg1, s16 arg2) {
             break;
         case 3:
         case 7:
-            gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, (s32)D_global_asm_807FD7F0[textureIndex] + 0x80000000);\
+            gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, OS_PHYSICAL_TO_K0(D_global_asm_807FD7F0[textureIndex]));\
             gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);\
             gDPLoadSync(dl++);\
             gDPLoadBlock(dl++, G_TX_LOADTILE, 0, 0, 1023, 256);\
@@ -252,7 +252,7 @@ Gfx *func_global_asm_806FBEF0(Gfx *dl, u8 arg1, s16 arg2) {
             gDPSetTileSize(dl++, G_TX_RENDERTILE, 0, 0, 0x007C, 0x007C);\
             break;
         case 4:
-            gDPSetTextureImage(dl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, (s32)D_global_asm_807FD7F0[textureIndex] + 0x80000000);\
+            gDPSetTextureImage(dl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, OS_PHYSICAL_TO_K0(D_global_asm_807FD7F0[textureIndex]));\
             gDPSetTile(dl++, G_IM_FMT_I, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);\
             gDPLoadSync(dl++);\
             gDPLoadBlock(dl++, G_TX_LOADTILE, 0, 0, 2047, 32);\
@@ -261,7 +261,7 @@ Gfx *func_global_asm_806FBEF0(Gfx *dl, u8 arg1, s16 arg2) {
             gDPSetTileSize(dl++, G_TX_RENDERTILE, 0, 0, 0x0FFC, 0x001C);\
             break;
         case 5:
-            gDPSetTextureImage(dl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, (s32)D_global_asm_807FD7F0[textureIndex] + 0x80000000);\
+            gDPSetTextureImage(dl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, OS_PHYSICAL_TO_K0(D_global_asm_807FD7F0[textureIndex]));\
             gDPSetTile(dl++, G_IM_FMT_I, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);\
             gDPLoadSync(dl++);\
             gDPLoadBlock(dl++, G_TX_LOADTILE, 0, 0, 2047, 32);\

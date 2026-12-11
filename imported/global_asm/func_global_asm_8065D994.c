@@ -125,7 +125,7 @@ Gfx *billboardRenderQueued(Gfx *gdl, s16 layer) {
                 case G_IM_SIZ_4b:
                     gDPLoadTextureBlock_4b(
                         gdl++,
-                        curTex + 0x80000000,
+                        OS_PHYSICAL_TO_K0(curTex),
                         G_IM_FMT_IA,
                         gBillboardQueue[i].texWidth,
                         gBillboardQueue[i].texHeight,
@@ -141,7 +141,7 @@ Gfx *billboardRenderQueued(Gfx *gdl, s16 layer) {
                 case G_IM_SIZ_8b:
                     gDPLoadTextureBlock(
                         gdl++,
-                        (u8 *)gBillboardCache[gBillboardQueue[i].cacheIndex].texture + 0x80000000,
+                        OS_PHYSICAL_TO_K0(gBillboardCache[gBillboardQueue[i].cacheIndex].texture),
                         G_IM_FMT_IA,
                         G_IM_SIZ_8b,
                         gBillboardQueue[i].texWidth,

@@ -42,6 +42,7 @@ void pc_interrupt_begin(void);
 void pc_interrupt_end(void);
 extern u32 D_A4500004; // AI_LEN_REG (reimpl.c)
 void pc_input_host(unsigned short *button, signed char *stickX, signed char *stickY);
+void pc_input_poll(void); // main thread, each VI: reads SDL into what pc_input_host returns
 // The renderer (linux/gfx, from webby-kong).
 extern u32 gPortViWidth;
 void portGfxInit(void);

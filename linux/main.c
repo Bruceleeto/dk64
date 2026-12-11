@@ -96,6 +96,7 @@ static void frame(void) {
 
     if (!sHeadless) {
         portGfxPumpEvents();
+        pc_input_poll();
     }
 
     if (task != NULL) {
@@ -173,7 +174,16 @@ int main(int argc, char **argv) {
             next = now;
         }
         if (!fast) {
-            clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+            // Sleep until the deadline (nanosleep, not clock_nanosleep: KallistiOS has only that one).
+            long long wait = (next.tv_sec - now.tv_sec) * 1000000000LL + (next.tv_nsec - now.tv_nsec);
+
+            if (wait > 0) {
+                struct timespec ts;
+
+                ts.tv_sec = wait / 1000000000LL;
+                ts.tv_nsec = wait % 1000000000LL;
+                nanosleep(&ts, NULL);
+            }
         }
         pc_vi_tick();
         pc_interrupt_begin();

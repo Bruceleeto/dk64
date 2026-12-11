@@ -616,13 +616,13 @@ Gfx *spriteListRender(Gfx *gfx, SpriteDisplayNode *list) {
             if (list->key != lastTex) {
                 switch (list->texSize) {
                 case G_IM_SIZ_4b:
-                    gDPLoadTextureBlock_4b(gfx++, list->key + 0x80000000, list->texFormat, list->texWidth, list->texHeight, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+                    gDPLoadTextureBlock_4b(gfx++, OS_PHYSICAL_TO_K0(list->key), list->texFormat, list->texWidth, list->texHeight, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                     break;
                 case G_IM_SIZ_8b:
-                    gDPLoadTextureBlock(gfx++, list->key + 0x80000000, list->texFormat, G_IM_SIZ_8b, list->texWidth, list->texHeight, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+                    gDPLoadTextureBlock(gfx++, OS_PHYSICAL_TO_K0(list->key), list->texFormat, G_IM_SIZ_8b, list->texWidth, list->texHeight, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                     break;
                 case G_IM_SIZ_16b:
-                    gDPLoadTextureBlock(gfx++, list->key + 0x80000000, list->texFormat, G_IM_SIZ_16b, list->texWidth, list->texHeight, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+                    gDPLoadTextureBlock(gfx++, OS_PHYSICAL_TO_K0(list->key), list->texFormat, G_IM_SIZ_16b, list->texWidth, list->texHeight, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                     break;
                 }
                 lastTex = list->key;

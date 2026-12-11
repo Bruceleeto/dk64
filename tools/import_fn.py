@@ -805,6 +805,11 @@ def cmd_obj(src_syms, obj):
         ren.append(f'{their} {new}')
         if 'weak' in f[2:]:
             weak.append(new)
+    # Targets whose C symbols carry a leading underscore (sh-elf: the Dreamcast build) set IMPORT_SYM_PREFIX.
+    pre = os.environ.get('IMPORT_SYM_PREFIX', '')
+    if pre:
+        ren = [' '.join(pre + n for n in r.split()) for r in ren]
+        weak = [pre + w for w in weak]
     tmp = obj + '.ren'
     open(tmp, 'w').write('\n'.join(ren) + '\n')
     r = run([os.environ.get('IMPORT_OBJCOPY', CROSS + 'objcopy'), f'--redefine-syms={tmp}'] + [f'--weaken-symbol={w}' for w in weak] + [obj])

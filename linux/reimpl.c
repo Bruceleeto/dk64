@@ -1,13 +1,13 @@
-// libultra / N64 hardware layer for the Linux port (DKR's linux/reimpl.c, plus
-// real threads). libultra's own thread/message C runs unchanged; underneath
-// it, each OSThread gets a host ucontext. The host main() is the idle thread
-// (priority 0): it runs only when every game thread is blocked, and then plays
-// the part of the interrupts (linux/main.c).
+// libultra / N64 hardware layer for the Linux and Dreamcast ports (DKR's linux/reimpl.c, plus
+// real threads). libultra's own thread/message C runs unchanged; underneath it, each OSThread gets a
+// host pthread, and a baton passed between them lets only one run at a time, the one libultra
+// schedules. The host main() is the idle thread (priority 0): it runs only when every game thread is
+// blocked, and then plays the part of the interrupts (linux/main.c).
+#include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <ucontext.h>
 #include "pc.h"
 
 // ---------------------------------------------------------------- threads
@@ -16,26 +16,47 @@
 
 typedef struct {
     OSThread *t;
-    ucontext_t ctx;
+    pthread_cond_t go;
+    s32 baton; // set when it may run
 } HostThread;
 
 static HostThread sHost[32];
 static s32 sHostCount;
-static ucontext_t sDeadCtx; // where a destroyed thread's context goes
+static pthread_mutex_t sBatonLock = PTHREAD_MUTEX_INITIALIZER;
 
 extern OSThread *__osRunQueue;
 extern OSThread *__osRunningThread;
 extern struct __osThreadTail { OSThread *next; OSPri priority; } __osThreadTail;
 void osDestroyThread(OSThread *t);
 
-static void thread_entry(void) {
-    OSThread *t = __osRunningThread;
-
-    ((void (*)(void *))(uintptr_t)t->context.pc)((void *)(uintptr_t)t->context.a0);
-    osDestroyThread(NULL); // what __osCleanupThread does on the N64
+static void baton_give(HostThread *h) {
+    pthread_mutex_lock(&sBatonLock);
+    h->baton = 1;
+    pthread_cond_signal(&h->go);
+    pthread_mutex_unlock(&sBatonLock);
 }
 
-static HostThread *host_of(OSThread *t) {
+static void baton_wait(HostThread *h) {
+    pthread_mutex_lock(&sBatonLock);
+    while (!h->baton) {
+        pthread_cond_wait(&h->go, &sBatonLock);
+    }
+    h->baton = 0;
+    pthread_mutex_unlock(&sBatonLock);
+}
+
+static void *thread_entry(void *arg) {
+    HostThread *h = arg;
+    OSThread *t;
+
+    baton_wait(h);
+    t = __osRunningThread;
+    ((void (*)(void *))(uintptr_t)t->context.pc)((void *)(uintptr_t)t->context.a0);
+    osDestroyThread(NULL); // what __osCleanupThread does on the N64
+    return NULL;
+}
+
+static HostThread *host_slot(OSThread *t) {
     s32 i;
 
     for (i = 0; i < sHostCount; i++) {
@@ -43,24 +64,48 @@ static HostThread *host_of(OSThread *t) {
             return &sHost[i];
         }
     }
-    if (sHostCount == 32) {
-        pc_fatal("too many threads");
+    for (i = 0; i < sHostCount; i++) {
+        if (sHost[i].t == NULL) { // a destroyed thread's
+            break;
+        }
     }
-    sHost[sHostCount].t = t;
-    getcontext(&sHost[sHostCount].ctx);
-    sHost[sHostCount].ctx.uc_stack.ss_sp = malloc(HOST_STACK_SIZE);
-    sHost[sHostCount].ctx.uc_stack.ss_size = HOST_STACK_SIZE;
-    sHost[sHostCount].ctx.uc_link = NULL;
-    makecontext(&sHost[sHostCount].ctx, thread_entry, 0);
-    return &sHost[sHostCount++];
+    if (i == sHostCount) {
+        if (sHostCount == 32) {
+            pc_fatal("too many threads");
+        }
+        sHostCount++;
+        pthread_cond_init(&sHost[i].go, NULL);
+    }
+    sHost[i].t = t;
+    sHost[i].baton = 0;
+    return &sHost[i];
 }
 
-// The host main() becomes the idle thread, running on its own stack.
-void pc_thread_adopt(OSThread *t) {
-    HostThread *h = &sHost[sHostCount++];
+static HostThread *host_of(OSThread *t) {
+    HostThread *h;
+    pthread_t thread;
+    pthread_attr_t attr;
+    s32 i;
 
-    h->t = t;
-    getcontext(&h->ctx);
+    for (i = 0; i < sHostCount; i++) {
+        if (sHost[i].t == t) {
+            return &sHost[i];
+        }
+    }
+    h = host_slot(t);
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, HOST_STACK_SIZE);
+    pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+    if (pthread_create(&thread, &attr, thread_entry, h) != 0) {
+        pc_fatal("can't create a thread");
+    }
+    pthread_attr_destroy(&attr);
+    return h;
+}
+
+// The host main() becomes the idle thread.
+void pc_thread_adopt(OSThread *t) {
+    host_slot(t);
     t->state = OS_STATE_RUNNING;
     __osRunningThread = t;
 }
@@ -85,21 +130,37 @@ OSThread *__osPopThread(OSThread **queue) {
     return t;
 }
 
-static void switch_to(ucontext_t *from) {
+// Hands the baton to the next runnable thread. `from` waits for it to come back, or, when its
+// thread has been destroyed (NULL), gives up its slot and ends.
+static void switch_to(HostThread *from) {
     OSThread *next = __osPopThread(&__osRunQueue);
     HostThread *h = host_of(next);
 
     __osRunningThread = next;
     next->state = OS_STATE_RUNNING;
-    if (from == NULL) {
-        setcontext(&h->ctx);
-    } else if (from != &h->ctx) {
-        swapcontext(from, &h->ctx);
+    if (h == from) {
+        return;
+    }
+    baton_give(h);
+    if (from != NULL) {
+        baton_wait(from);
+    } else {
+        pthread_exit(NULL);
     }
 }
 
+// osDestroyThread on the running thread (osStartThread's other call needs no running thread, which
+// never happens: the idle thread always runs). Its slot is freed for a thread created later in the
+// same OSThread, and its host thread ends.
 void __osDispatchThread(void) {
-    switch_to(&sDeadCtx);
+    s32 i;
+
+    for (i = 0; i < sHostCount; i++) {
+        if (sHost[i].t == __osRunningThread) {
+            sHost[i].t = NULL;
+        }
+    }
+    switch_to(NULL);
 }
 
 // Inside an "interrupt" (main.c's frame()) nothing switches threads: as on the N64, threads woken
@@ -134,7 +195,7 @@ void __osEnqueueAndYield(OSThread **queue) {
     if (queue != NULL) {
         __osEnqueueThread(queue, cur);
     }
-    switch_to(&host_of(cur)->ctx);
+    switch_to(host_of(cur));
 }
 
 void __osCleanupThread(void) {
@@ -391,10 +452,14 @@ void osInitialize(void) {
 
 // Overlay bounds: everything is linked at once and overlay loading is a no-op,
 // so each range is empty.
-#define SEGMENT(name)                                                     \
-    __asm__(".globl " #name "_VRAM, " #name "_VRAM_END, " #name "_BSS_START, " #name "_BSS_END\n" \
-            ".data\n" #name "_VRAM:\n" #name "_VRAM_END:\n" #name "_BSS_START:\n" #name "_BSS_END:\n" \
-            ".long 0\n.text");
+// (ASM_NAME: C names get a leading underscore on some targets, such as the Dreamcast's sh-elf.)
+#define ASM_STR2(x) #x
+#define ASM_STR(x) ASM_STR2(x)
+#define ASM_NAME(name) ASM_STR(__USER_LABEL_PREFIX__) #name
+#define SEGMENT(name)                                                                                    \
+    __asm__(".globl " ASM_NAME(name##_VRAM) ", " ASM_NAME(name##_VRAM_END) ", " ASM_NAME(name##_BSS_START) \
+            ", " ASM_NAME(name##_BSS_END) "\n.data\n" ASM_NAME(name##_VRAM) ":\n" ASM_NAME(name##_VRAM_END) \
+            ":\n" ASM_NAME(name##_BSS_START) ":\n" ASM_NAME(name##_BSS_END) ":\n.long 0\n.text");
 SEGMENT(dk64_boot)
 SEGMENT(global_asm)
 SEGMENT(multiplayer)
@@ -406,7 +471,8 @@ SEGMENT(boss)
 SEGMENT(jetpac)
 SEGMENT(menu)
 SEGMENT(arcade)
-__asm__(".globl rspText_VRAM, rspText_VRAM_END\n.data\nrspText_VRAM:\nrspText_VRAM_END:\n.long 0\n.text");
+__asm__(".globl " ASM_NAME(rspText_VRAM) ", " ASM_NAME(rspText_VRAM_END) "\n.data\n" ASM_NAME(rspText_VRAM) ":\n"
+        ASM_NAME(rspText_VRAM_END) ":\n.long 0\n.text");
 
 // RSP microcode: never run (rendering and audio are HLE).
 u8 _binary_bin_global_asm_n_aspMainText_bin_start[8], _binary_bin_global_asm_n_aspMainText_bin_end[1];

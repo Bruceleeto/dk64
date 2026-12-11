@@ -979,6 +979,20 @@ void portGfxWideClipX(s16 *left, s16 *right) {
     }
 }
 
+/* Only one thread runs at a time, but a GL context may be current on only one thread: it is taken
+ * and given back around each use. The depth counts nested entry points on the same thread. */
+static int sGlDepth;
+void gfxGlEnter(void) {
+    if (sGlDepth++ == 0 && sContext != NULL && SDL_GL_GetCurrentContext() != sContext) {
+        SDL_GL_MakeCurrent(sWindow, sContext);
+    }
+}
+void gfxGlLeave(void) {
+    if (--sGlDepth == 0 && sContext != NULL) {
+        SDL_GL_MakeCurrent(sWindow, NULL);
+    }
+}
+
 #ifndef __EMSCRIPTEN__
 void portGfxPumpEvents(void) {
     SDL_Event e;

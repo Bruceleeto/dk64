@@ -57,6 +57,8 @@ u32 gfxTileHeight(const GfxTile *t);
 
 /* backend (gfx_gl.c or gfx_null.c) */
 void gfxBackendInit(void);
+void gfxGlEnter(void); /* makes the GL context current on this thread (gfx_gl.c) */
+void gfxGlLeave(void); /* and lets it go, for the next thread that draws */
 void gfxBackendBeginTask(void);
 void gfxBackendEndTask(void);
 void gfxBackendSetColorImage(u32 addr, u32 width, u32 siz);
