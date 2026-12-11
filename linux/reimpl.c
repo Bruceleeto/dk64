@@ -290,6 +290,9 @@ void osSpTaskLoad(OSTask *task) {
 }
 void osSpTaskStartGo(OSTask *task) {
     gPcSp.pending = task;
+    if (task->t.type == M_GFXTASK) {
+        pcGfxTaskStarted(task);
+    }
 }
 void osSpTaskYield(void) {
 }

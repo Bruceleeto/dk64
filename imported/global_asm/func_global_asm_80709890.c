@@ -119,7 +119,13 @@ s32 meshBlobParse(MeshBlob *blob, MeshBlob **outMesh, AnimTable **outAnim, void 
     if (outMesh == NULL) {
         return 0;
     }
+#ifdef TARGET_PC
+    // 150 = 320x240 in 32x16 tiles. A transition started while the screen is still 640x480 (leaving the
+    // Nintendo logo straight for a level: --map / warp menu) fills 600 and overran into the ROM file table.
+    gFbTileTable = heapAlloc(600 * sizeof(TexTile));
+#else
     gFbTileTable = heapAlloc(150 * sizeof(TexTile));
+#endif
     blob->screenVerts[0] = heapAlloc(blob->vertexCount * sizeof(Vtx));
     blob->screenVerts[1] = heapAlloc(blob->vertexCount * sizeof(Vtx));
     blob->vertices = (MeshVertex *)(blob + 1);

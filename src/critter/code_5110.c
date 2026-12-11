@@ -193,6 +193,11 @@ void func_critter_80029118(void) {
                     }
                     D_global_asm_807FCC44 = D_critter_80029FA4;
                     func_global_asm_806F8A8C(4, 0, D_critter_80029FA4);
+#ifdef TARGET_PC
+                    // Entered without a barrel to return to (the warp menu): sp40 stayed uninitialised,
+                    // a garbage map number. Go to the Training Grounds, where these barrels are.
+                    sp40 = MAP_TRAINING_GROUNDS;
+#endif
                     func_global_asm_805FF800(&sp40, &sp3C);
                     func_global_asm_805FF628(sp40, 0);
                 }

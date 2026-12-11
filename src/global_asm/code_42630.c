@@ -968,7 +968,12 @@ u8 func_global_asm_8063EA14(PropScriptInstruction *arg0, Prop_ScriptData *arg1, 
 
 
 void func_global_asm_805FF9AC(s16, s16, s16, s16);
+#ifdef TARGET_PC
+// real return type: x86 sets only the low bytes, so the wider type read junk
+u8 func_global_asm_80605044(s16, s16, s32, s32, f32, s32);
+#else
 s16 func_global_asm_80605044(s16, s16, s32, s32, f32, s32);
+#endif
 void func_global_asm_8061F510(u8, u8);
 // void func_global_asm_80641DA0(GlobalASMStruct44 *, s16, s16, s16);
 // void func_global_asm_80642748(s16, s16, Struct80642844 *, s32, u8);

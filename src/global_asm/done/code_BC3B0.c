@@ -154,9 +154,9 @@ void func_global_asm_806B7EA0(void) {
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         D_global_asm_807FDC98->properties_bitfield |= 0x60;
         D_global_asm_807FBB64 |= 2;
-        func_global_asm_806A2A10(0xDC, 0x2A, D_global_asm_807FDC9C->unkA_s16 != 0 ? D_global_asm_807FDC9C->unkA_s16 : 0xA);
-        D_global_asm_807FDC90->unk2E = D_global_asm_807FDC9C->unkA_s16 != 0 ? 0xF : 0x78;
-        a178->unk18 = D_global_asm_807FDC9C->unkA_s16 != 0 ? D_global_asm_807FDC9C->unkA_s16 : 10.0f;
+        func_global_asm_806A2A10(0xDC, 0x2A, SPAWNER_UNKA_S16(D_global_asm_807FDC9C) != 0 ? SPAWNER_UNKA_S16(D_global_asm_807FDC9C) : 0xA);
+        D_global_asm_807FDC90->unk2E = SPAWNER_UNKA_S16(D_global_asm_807FDC9C) != 0 ? 0xF : 0x78;
+        a178->unk18 = SPAWNER_UNKA_S16(D_global_asm_807FDC9C) != 0 ? SPAWNER_UNKA_S16(D_global_asm_807FDC9C) : 10.0f;
     }
 
     if (D_global_asm_807FDC90->unk2E != 0) {
@@ -212,7 +212,7 @@ void func_global_asm_806B7EA0(void) {
             } else {
                 func_global_asm_806B7BB8(a178);
                 D_global_asm_807FDC90->unk2E = 0x64;
-                a178->unk18 = D_global_asm_807FDC9C->unkA_s16 != 0 ? D_global_asm_807FDC9C->unkA_s16 : 10.0f;
+                a178->unk18 = SPAWNER_UNKA_S16(D_global_asm_807FDC9C) != 0 ? SPAWNER_UNKA_S16(D_global_asm_807FDC9C) : 10.0f;
             }
             func_global_asm_80626F8C(a178->unk10, a178->unk12, a178->unk14, a178, &a178->unk4, 0, 1.0f, 0);
             break;

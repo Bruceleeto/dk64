@@ -502,6 +502,9 @@ void func_global_asm_80613214(Actor *actor);
 // TODO: func_global_asm_80613358 has no documented signature
 // TODO: func_global_asm_806133C8 has no documented signature
 // TODO: func_global_asm_80613448 has no documented signature but has been matched
+#ifdef TARGET_PC
+u16 func_global_asm_80613448(Actor *arg0); // callers used an implicit int, reading junk above the u16
+#endif
 // TODO: func_global_asm_806134B4 has no documented signature
 void func_global_asm_806136B4(Actor *arg0);
 void func_global_asm_80613794(Actor *arg0, u8 arg1);
@@ -2007,7 +2010,11 @@ s32 func_global_asm_80689BAC(s16 arg0);
 // TODO: func_global_asm_80689C20 has no documented signature
 f32 func_global_asm_80689DD4(f32 x, f32 y, f32 z);
 s32 func_global_asm_80689E98(s32 arg0);
+#ifdef TARGET_PC
+u8 func_global_asm_80689EA4(ActorSpawner *spawner);
+#else
 void func_global_asm_80689EA4(ActorSpawner *spawner);
+#endif
 u8 func_global_asm_80689EE4(ActorSpawner *spawner);
 s32 func_global_asm_80689F2C(void);
 u8 func_global_asm_80689F80(ActorSpawner *spawner);
@@ -3749,6 +3756,9 @@ void func_global_asm_8072DE44(s32 arg0);
 void func_global_asm_8072DEA8(s32 arg0, u8 arg1, Actor *arg2);
 void func_global_asm_8072E02C(void);
 // TODO: func_global_asm_8072E0A8 has no documented signature
+#ifdef TARGET_PC
+u8 func_global_asm_8072E0A8(s32 arg0, s16 arg1); // callers used an implicit int, reading junk above the u8
+#endif
 void func_global_asm_8072E1A4(u8 arg0, Actor *arg1);
 u8 func_global_asm_8072E22C(u16 arg0);
 void func_global_asm_8072E2B0(Actor *arg0, f32 *arg1, f32 *arg2, f32 *arg3);

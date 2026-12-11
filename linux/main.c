@@ -78,6 +78,18 @@ static u32 be32(const u8 *p) { // game RAM is native-endian; this reads our ints
     return *(const u32 *)p;
 }
 
+// The RDP starts on a frame as soon as the game hands it over and is done long before the next VI. The game
+// relies on that: the next frame's update frees things the last one drew (a deleted sprite's display lists),
+// so drawing at the next VI read freed memory. Draw now; the done events still come at the VI.
+// The in-between images (frame interpolation) replay the same display list, so draw them now too: by the
+// refresh that shows them the game has moved on and changed or freed what they read (objects popped out).
+void pcGfxTaskStarted(OSTask *task) {
+    if (!sHeadless) {
+        portGfxRunTask(task);
+        portGfxRunDeferred();
+    }
+}
+
 // One VI period: what the N64's interrupts would deliver.
 static void frame(void) {
     OSTask *task = gPcSp.pending;
@@ -90,10 +102,7 @@ static void frame(void) {
         gPcSp.pending = NULL;
         post(OS_EVENT_SP);
         if (task->t.type == M_GFXTASK) {
-            if (!sHeadless) {
-                portGfxRunTask(task);
-            }
-            post(OS_EVENT_DP);
+            post(OS_EVENT_DP); // drawn already, in pcGfxTaskStarted
         } else if (task->t.type == M_AUDTASK) {
             portAudioRunTask(task);
         }
@@ -120,6 +129,7 @@ int main(int argc, char **argv) {
     struct timespec next;
     const char *rom = "baserom.us.z64";
     s32 seconds = 0;
+    s32 fast = 0;
     s32 i;
 
     for (i = 1; i < argc; i++) {
@@ -127,6 +137,10 @@ int main(int argc, char **argv) {
             seconds = atoi(argv[++i]);
         } else if (!__builtin_strcmp(argv[i], "--map") && i + 1 < argc) {
             pcBootMap = strtol(argv[++i], NULL, 0); // e.g. 0x07: start save slot 0 straight in that map
+        } else if (!__builtin_strcmp(argv[i], "--interp") && i + 1 < argc) {
+            portGfxSetInterp(strtol(argv[++i], NULL, 0)); // 0 = 30 fps as on the N64; 1-3 = 60/120/240 by interpolation
+        } else if (!__builtin_strcmp(argv[i], "--fast")) {
+            fast = 1; // no 60 Hz pacing: run VIs back to back (testing)
         } else if (!__builtin_strcmp(argv[i], "--headless")) {
             sHeadless = 1;
             gPcHeadless = 1;
@@ -158,7 +172,9 @@ int main(int argc, char **argv) {
         if ((now.tv_sec - next.tv_sec) * 1000000000LL + (now.tv_nsec - next.tv_nsec) > 100000000LL) {
             next = now;
         }
-        clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+        if (!fast) {
+            clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+        }
         pc_vi_tick();
         pc_interrupt_begin();
         frame();

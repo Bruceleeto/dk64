@@ -1304,7 +1304,12 @@ void func_global_asm_80604C80(u8 arg0, u8 arg1) {
     }
 }
 
+#ifdef TARGET_PC
+// real return type: x86 sets only the low bytes, so the wider type read junk
+u8 func_global_asm_80604D70(Actor *arg0, s16 arg1, u8 arg2, s32 arg3, u8 arg4, f32 arg5, s8 arg6);
+#else
 s16 func_global_asm_80604D70(Actor *arg0, s16 arg1, u8 arg2, s32 arg3, u8 arg4, f32 arg5, s8 arg6);
+#endif
 
 void func_global_asm_80604CBC(Actor *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, f32 arg6, s8 arg7) {
     if (arg0->unk6E[arg4] != -1) {

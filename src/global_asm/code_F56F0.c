@@ -172,7 +172,12 @@ void func_global_asm_806F0B34(Actor *arg0) {
 }
 
 // TODO: Why is s16 required in the signature here? u16 breaks the switch case codegen
+#ifdef TARGET_PC
+// real return type: x86 sets only the low bytes, so the wider type read junk
+u16 func_global_asm_80613448(Actor *arg0);
+#else
 s16 func_global_asm_80613448(Actor *arg0);
+#endif
 
 void func_global_asm_806F0C18(Actor *arg0) {
     s32 temp_v0 = func_global_asm_80613448(arg0);

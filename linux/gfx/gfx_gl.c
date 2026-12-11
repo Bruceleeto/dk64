@@ -587,6 +587,12 @@ static void applyState(const GfxState *st, int forRect, int tile) {
     }
     key.fogBlend = (st->geometry & G_FOG) && fp == G_BL_CLR_FOG && fa == G_BL_A_SHADE && cyc < 2;
     key.primDepth = (om & G_ZS_PRIM) != 0;
+    /* IN*A_FOG + MEM*(1-A_FOG): props fading out near their draw distance put the fade in the fog color's alpha.
+     * In 2-cycle mode a first cycle of IN*A_IN + MEM*(1-A) makes it IN*(A*A_FOG) + MEM*(1-A*A_FOG). */
+    if ((om & FORCE_BL) && bp == G_BL_CLR_IN && ba == G_BL_A_FOG && bm == G_BL_CLR_MEM && bb == G_BL_1MA && cyc < 2) {
+        u32 m1 = (blend1 >> 6) & 3, b1 = (blend1 >> 2) & 3;
+        key.fogAlpha = cyc == 1 && fp == G_BL_CLR_IN && fa == G_BL_A_IN && m1 == G_BL_CLR_MEM && b1 == G_BL_1MA ? 2 : 1;
+    }
     /* texture LOD: the RDP computes it only in 2-cycle mode; a 1-cycle draw samples its render tile even with G_TL_LOD
      * left set by an earlier draw. Triangles only: rects have no per-pixel LOD. */
     maxLevel = 0;
@@ -636,7 +642,7 @@ static void applyState(const GfxState *st, int forRect, int tile) {
     glsU2(p->uSize1, p->cSize1, size1);
 
     /* blending: IN*A_IN + MEM*(1-A) under FORCE_BL */
-    if ((om & FORCE_BL) && bp == G_BL_CLR_IN && ba == G_BL_A_IN && bm == G_BL_CLR_MEM && bb == G_BL_1MA && cyc < 2) {
+    if ((om & FORCE_BL) && bp == G_BL_CLR_IN && (ba == G_BL_A_IN || key.fogAlpha) && bm == G_BL_CLR_MEM && bb == G_BL_1MA && cyc < 2) {
         glsCap(GL_BLEND, &sGls.blend, 1);
         if (sGls.blendFunc != 1) {
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

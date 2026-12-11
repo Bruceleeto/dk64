@@ -335,7 +335,13 @@ void func_global_asm_805FBFF4(s32 arg0) {
 #ifdef TARGET_PC
         // --map: once the save data is read and no transition is pending, start save slot 0
         // as the file menu does (807144B8), then send the warp to the requested map instead
-        if (pcBootMap >= 0 && D_global_asm_807467CC == 1 && (is_cutscene_active == 0 || is_cutscene_active == 1)
+        // (the title and menus run as cutscene 1; in a level, wait for a playing cutscene to end, or its
+        // state carries into a map with no cutscene data: a NULL camera bank read after warping)
+        if (pcBootMap >= 0 && D_global_asm_807467CC == 1
+            && (is_cutscene_active == 0
+                || (is_cutscene_active == 1
+                    && (current_map == MAP_NINTENDO_LOGO || current_map == MAP_DK_RAP || current_map == MAP_MAIN_MENU
+                        || current_map == MAP_TITLE_SCREEN_NOT_FOR_RESALE_VERSION)))
             && !(D_global_asm_8076A0B1 & 1) && !(global_properties_bitfield & 0x100)) {
             s32 map = pcBootMap;
 

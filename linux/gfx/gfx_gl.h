@@ -19,6 +19,7 @@ typedef struct {
     u8 cycle;      /* 0: 1-cycle, 1: 2-cycle, 2: copy, 3: fill */
     u8 alphaMode;  /* 0 none, 1 threshold (blend alpha), 2 dither/coverage (0.5) */
     u8 fogBlend;   /* blender mixes fog by shade alpha in cycle 1 */
+    u8 fogAlpha;   /* blender fades by the fog color's alpha: 1 alpha = fog alpha, 2 alpha *= fog alpha */
     u8 primDepth;  /* z source = primitive depth */
     u8 lod;        /* texture LOD: TEXEL0/TEXEL1 are per-pixel mip levels of uTex0 */
 } GfxProgramKey;

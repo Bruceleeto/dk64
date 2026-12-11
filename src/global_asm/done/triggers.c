@@ -209,7 +209,12 @@ void func_global_asm_8072E868(void) {
             for (k = 0; k < var_s2->raw.unkE; k++) {
                 temp_v0_3 = D_global_asm_807557A0[var_s2->raw.data[k].type].unkC;
                 if (temp_v0_3) {
+#ifdef TARGET_PC
+                    // trigger checks return u8 (func_global_asm_8072E5B0); x86 sets only the low byte
+                    if (!(u8)temp_v0_3()) {
+#else
                     if (!temp_v0_3()) {
+#endif
                         continue;
                     }
                 }

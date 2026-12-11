@@ -236,6 +236,11 @@ static GfxProgram build(const GfxProgramKey *k) {
     } else if (k->alphaMode == 2) {
         strcat(fs, "    if (comb.a < 0.5) discard;\n");
     }
+    if (k->fogAlpha == 1) {
+        strcat(fs, "    comb.a = uFog.a;\n");
+    } else if (k->fogAlpha == 2) {
+        strcat(fs, "    comb.a *= uFog.a;\n");
+    }
     strcat(fs, "    fragColor = comb;\n");
     if (k->primDepth) {
         strcat(fs, "    gl_FragDepth = uPrimDepth;\n");

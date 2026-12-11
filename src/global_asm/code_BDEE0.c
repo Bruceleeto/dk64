@@ -28,7 +28,7 @@ void func_global_asm_806B91E0(void) {
         func_global_asm_8072B79C(0x321, 0x322, 0x323);
         func_global_asm_80724CA4(0x11, 1);
         func_global_asm_8066EA90(gCurrentActorPointer, 4);
-        aaD->unk0 = D_global_asm_807FDC9C->unkA_s16 * 0xA;
+        aaD->unk0 = SPAWNER_UNKA_S16(D_global_asm_807FDC9C) * 0xA;
     }
     if (((D_global_asm_807FBB70.unk200 == 9) || (D_global_asm_807FBB70.unk15 != 0)) && (gCurrentActorPointer->control_state != 0x37)) {
         D_global_asm_807FDC90->unk2C = 5000;
@@ -131,7 +131,7 @@ void func_global_asm_806B91E0(void) {
     case 0x10:
         if ((gCurrentActorPointer->control_state != 0x11) && (gCurrentActorPointer->control_state != 0x27)) {
             if (gCurrentActorPointer->control_state_progress == 0) {
-                aaD->unk0 = D_global_asm_807FDC9C->unkA_s16 * 2;
+                aaD->unk0 = SPAWNER_UNKA_S16(D_global_asm_807FDC9C) * 2;
                 gCurrentActorPointer->control_state_progress = 1;
             }
             if (aaD->unk0 != 0) {

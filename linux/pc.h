@@ -21,6 +21,7 @@ typedef struct {
 
 extern PcVi gPcVi;
 extern PcSp gPcSp;
+void pcGfxTaskStarted(OSTask *task); // main.c: renders a graphics task as soon as it starts
 extern u8 *gPcRom;
 extern u32 gPcRomSize;
 
@@ -45,6 +46,8 @@ void pc_input_host(unsigned short *button, signed char *stickX, signed char *sti
 extern u32 gPortViWidth;
 void portGfxInit(void);
 void portGfxRunTask(OSTask *task);
+int portGfxSetInterp(int level); // gfx.c: frame interpolation level (0 = off)
+void portGfxRunDeferred(void); // gfx.c: draws the in-between images of the last task
 void portGfxPresent(void *fb, int black);
 void portGfxPumpEvents(void); // exits when the window closes
 

@@ -2,7 +2,12 @@
 
 u16 func_global_asm_80673708(s32, s32, s32, s32, s32, s32, s16 *, s16 *);
 s32 func_global_asm_80674ADC(s32, s32, s32, s32, s32, s32, s32, s32);
+#ifdef TARGET_PC
+// real return type: x86 sets only the low bytes, so the wider type read junk
+u8 func_global_asm_80677148(Actor *, Actor *);
+#else
 u16 func_global_asm_80677148(Actor *, Actor *);
+#endif
 
 extern s8 D_global_asm_807FB5FD;
 extern u8 D_807FB5FF;

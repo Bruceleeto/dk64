@@ -7,7 +7,7 @@
 #define COUNT ((int)(sizeof(sWarpMapNames) / sizeof(sWarpMapNames[0])))
 #define LINES 20
 
-void func_global_asm_805FF4D8(int map, int exit); // initMapChange: map, exit
+extern int pcBootMap; // linux/main.c: picked up by the main loop (code_450.c)
 
 enum { WARP_UP, WARP_DOWN, WARP_PAGE_UP, WARP_PAGE_DOWN, WARP_GO, WARP_CLOSE };
 
@@ -37,7 +37,10 @@ void pc_warp_key(int key) {
             sSel = sSel + LINES < COUNT ? sSel + LINES : COUNT - 1;
             break;
         case WARP_GO:
-            func_global_asm_805FF4D8(sSel, 0);
+            // the --map path: once no map change is pending, start save slot 0 as the file menu does,
+            // then warp. Calling the map change directly worked from anywhere, also from the menus with no
+            // file loaded, which the game never does (a lighting-cache crash after warping from the main menu)
+            pcBootMap = sSel;
             sOpen = 0;
             break;
         case WARP_CLOSE:

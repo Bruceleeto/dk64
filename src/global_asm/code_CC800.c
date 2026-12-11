@@ -508,7 +508,14 @@ void func_global_asm_806C8F8C(Struct806C8F8C_arg0 *arg0) {
     D_global_asm_807FD584 = arg0->unk4;
     func_global_asm_806136B4(gCurrentPlayer);
     func_global_asm_8066E21C(gCurrentPlayer->ledge_info_pointer);
+#ifdef TARGET_PC
+    // Every caller passes D_global_asm_8075C410, whose model index is an s32 at +8 (spawnActor reads it so);
+    // the N64 code reads its low half at +0xA, which on a little-endian host is the high half: 0. The kong
+    // then loaded model file -1 into a NULL buffer (crash switching kong at a tag barrel).
+    func_global_asm_806134B4(gCurrentPlayer, ((const Struct8075C410 *)arg0)->unk8);
+#else
     func_global_asm_806134B4(gCurrentPlayer, arg0->unkA);
+#endif
     gCurrentPlayer->ledge_info_pointer = func_global_asm_80665F24(gCurrentPlayer);
     gCurrentPlayer->object_properties_bitfield &= -0x1001;
     gCurrentPlayer->object_properties_bitfield |= arg0->unkC;

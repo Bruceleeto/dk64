@@ -2490,6 +2490,13 @@ typedef struct {
     u8 unk12;
     u8 unk13; // Used
 } CharacterSpawner;
+// Spawn-node bytes 0xA/0xB stay in ROM (big-endian) order on the PC, since most code reads them as two
+// bytes (port/endian/asset_t16.c); the halfword readers go through this.
+#ifdef TARGET_PC
+#define SPAWNER_UNKA_S16(p) ((s16)(((p)->unkA_u8[0] << 8) | (p)->unkA_u8[1]))
+#else
+#define SPAWNER_UNKA_S16(p) ((p)->unkA_s16)
+#endif
 
 typedef struct global_asm_struct_17 {
     u16 unk0;
