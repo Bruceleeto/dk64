@@ -1187,7 +1187,12 @@ void func_global_asm_8062D3E4(void *arg0) {
     func_global_asm_8062D414(D_global_asm_807F5DE4, D_global_asm_807F5E60, arg0);
 }
 
+#ifdef TARGET_PC
+// real return type: x86 sets only the low bytes, so the wider type read junk
+u8 func_global_asm_8062E898(void *, void *, f32, f32, f32);
+#else
 s32 func_global_asm_8062E898(void *, void *, f32, f32, f32);
+#endif
 void func_global_asm_80652374(Chunk14 *);
 
 // Arg0 might be map model

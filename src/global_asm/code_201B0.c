@@ -579,6 +579,14 @@ s32 playCutscene(Actor *arg0, s16 arg1, u8 arg2) {
         D_global_asm_807476FC = &D_global_asm_807F5B10[0];
     }
 
+#ifdef TARGET_PC
+    // The attract demo starts cutscene 0 in every map, also in ones with none (Lanky's Aztec temple, 0x17).
+    // The N64 then reads stale heap memory as a camera path; here that memory is zero: a NULL read. Skip it.
+    // (Boss maps remap the index below, so leave those alone.)
+    if (((arg2 & 4) || !(D_global_asm_807FBB64 & 1)) && arg1 >= D_global_asm_807476FC->cutscene_count) {
+        return 0;
+    }
+#endif
 
     if (spawnActor(ACTOR_CUTSCENE_CONTROLLER, 0)) {
         D_global_asm_807F5D0C = gLastSpawnedActor;
@@ -1644,7 +1652,12 @@ void func_global_asm_8061F510(u8 arg0, u8 arg1) {
 // C: imported/global_asm/func_global_asm_8061F53C.c (tools/import_fn.py)
 #endif
 
+#ifdef TARGET_PC
+// real return type: x86 sets only the low bytes, so the wider type read junk
+u8 func_global_asm_8062133C(Actor*, void*, f32*, f32*, f32*, f32);
+#else
 s32 func_global_asm_8062133C(Actor*, void*, f32*, f32*, f32*, f32);
+#endif
 void func_global_asm_80622334(Actor*, s16);
 void func_global_asm_80627490(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern s32 D_global_asm_807FBB68;

@@ -599,6 +599,54 @@ def _alias_fields(n, base, aliases):
     return out
 
 
+BSS_SUBS = {}  # BSS label -> (containing label, offset): set by bss_sublabels()
+
+
+def bss_sublabels(srcs, widths):
+    """A BSS label inside a wider C scalar (or scalar array) is a piece of it the asm addressed:
+    D_8076A0AA, the s16 low half of `Maps current_map` at 8076A0A8. On a little-endian host that
+    half is at +0, not +2, so the label goes there. (Data labels go through find_aliases.)"""
+    words = c_word_widths()
+    enums = set()
+    for _, text, _ in c_sources():
+        for m in re.finditer(r"typedef\s+enum\s+\w*\s*\{[^}]*\}\s*(\w+)\s*;", text, re.S):
+            enums.add(m.group(1))
+    for _, text, rename in c_sources():
+        for e in enums:
+            for m in re.finditer(r"^\s*(?:extern\s+)?(?:static\s+)?%s\s+(\w+)\s*;" % e, text, re.M):
+                words.setdefault(rename.get(m.group(1), m.group(1)), 4)
+
+    def size(lab):
+        return widths.get(lab) or words.get(lab)
+
+    for src in srcs:
+        if not src.endswith(".bss.s"):
+            continue
+        labs = []
+        pend = None
+        for line in open(src):
+            m = re.match(r"\s*[dg]label\s+(\S+)", line)
+            if m:
+                pend = m.group(1)
+                continue
+            c = re.search(r"/\*\s*(?:[0-9A-F]+\s+)?(80[0-9A-F]{6})\b", line)
+            if c and pend:
+                labs.append((int(c.group(1), 16), pend))
+                pend = None
+        labs.sort()
+        for i, (a, lab) in enumerate(labs):
+            csz = size(lab)
+            if not csz or csz < 2 or lab in BSS_SUBS:
+                continue
+            for b, sub in labs[i + 1:]:
+                if b >= a + csz:
+                    break
+                ssz = size(sub)
+                off = csz - (b - a) - ssz if ssz else -1
+                if off >= 0 and ssz < csz:
+                    BSS_SUBS[sub] = (lab, off)
+
+
 def convert(src, dst, widths, addrs, structs, c_names=frozenset(), aliases=None):
     """addrs collects each label's N64 address, from splat's comments; the
     returned value is where the file's last .space ends. aliases: label ->
@@ -685,7 +733,11 @@ def convert(src, dst, widths, addrs, structs, c_names=frozenset(), aliases=None)
             elif m.group(2) in structs and m.group(2) not in widths:
                 fields, size, is_array = structs[m.group(2)]
                 cur = (m.group(2), fields, size, is_array, [], [])
-            if m.group(2) in early:
+            if m.group(2) in BSS_SUBS:
+                cont, off = BSS_SUBS[m.group(2)]
+                out.append(".globl %s\n.type %s, @object\n.set %s, %s + %d" % (m.group(2), m.group(2), m.group(2),
+                                                                           cont, off))
+            elif m.group(2) in early:
                 out.append(".globl %s\n.type %s, @object\n.set %s, . - %d" % (m.group(2), m.group(2), m.group(2),
                                                                           early[m.group(2)]))
             else:
@@ -884,6 +936,7 @@ def main():
             if int(v, 16) < 0x80000000:
                 NUMERIC_PINS[k] = v
     aliases = find_aliases(srcs, pinned, widths, structs)
+    bss_sublabels(srcs, widths)
     for lab, offs in inner.items():
         have = dict(aliases.get(lab, []))
         for off, lay in offs.items():

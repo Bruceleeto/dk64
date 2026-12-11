@@ -518,7 +518,12 @@ Gfx* func_global_asm_80710CA0(Gfx* dl, Actor* arg1) {
         }
         if (temp_s0_2->unkB0) {
             var_s6++;
+#ifdef TARGET_PC
+            // the table's functions return u8 (Struct80755264.unk10); x86 sets only the low byte
+            if ((u8)D_global_asm_807FDA24(temp_s0_2) || (temp_s0_2->unk10 < 0.01)) {
+#else
             if (D_global_asm_807FDA24(temp_s0_2) || (temp_s0_2->unk10 < 0.01)) {
+#endif
                 temp_s0_2->unkB0 = 0U;
                 D_global_asm_807FDA30[++D_global_asm_807FDA1A] = var_s5;
                 D_global_asm_807550E0->unk0--;
@@ -829,7 +834,15 @@ void func_global_asm_80712830(Actor *arg0, s32 exit) {
     }
     if (D_global_asm_807FBB64 & 0x400) {
         arg0->control_state_progress++;
+#ifdef TARGET_PC
+        // No barrel to return to (warp menu): don't load a garbage map number.
+        if (!func_global_asm_805FF800(&sp20, &sp1C)) {
+            sp20 = MAP_DK_ISLES_OVERWORLD;
+            sp1C = 0;
+        }
+#else
         func_global_asm_805FF800(&sp20, &sp1C);
+#endif
         func_global_asm_805FF378(sp20, sp1C);
         return;
     }

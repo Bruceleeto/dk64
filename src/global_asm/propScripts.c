@@ -389,7 +389,12 @@ void func_global_asm_80643F38(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s32 arg
     }
 }
 
+#ifdef TARGET_PC
+// real return type: x86 sets only the low bytes, so the wider type read junk
+u8 func_global_asm_80605044(s16, s16, s16, s16, s32, f32, s32);
+#else
 s16 func_global_asm_80605044(s16, s16, s16, s16, s32, f32, s32);
+#endif
 
 typedef struct InstanceData8064409C {
     u32 unk0;

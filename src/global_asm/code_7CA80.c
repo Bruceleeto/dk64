@@ -563,7 +563,7 @@ void func_global_asm_80678CC8(Actor *arg0) {
 }
 
 void func_global_asm_80678DD8(Actor *arg0) {
-    func_global_asm_8061421C();
+    func_global_asm_8061421C(arg0);
     if (arg0->object_properties_bitfield & 0x500) {
         func_global_asm_80614A64(arg0);
     }

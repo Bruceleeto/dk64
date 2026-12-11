@@ -283,8 +283,8 @@ void func_global_asm_8072AA80(void) {
     s32 new_var;
     s32 new_var2;
 
-    if (D_global_asm_807FDC9C->unkA_s16) {
-        phi_a0 = (D_global_asm_807FDC9C->unk6 + gCurrentActorPointer->unk15E) + D_global_asm_807FDC9C->unkA_s16;
+    if (SPAWNER_UNKA_S16(D_global_asm_807FDC9C)) {
+        phi_a0 = (D_global_asm_807FDC9C->unk6 + gCurrentActorPointer->unk15E) + SPAWNER_UNKA_S16(D_global_asm_807FDC9C);
     } else {
         phi_a0 = ((s16) gCurrentActorPointer->unkAC) - gCurrentActorPointer->unk15E;
     }

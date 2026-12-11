@@ -253,7 +253,7 @@ void func_global_asm_806B640C(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         func_global_asm_8066EA90(gCurrentActorPointer, 3);
-        temp_s6->unk0 = -D_global_asm_807FDC9C->unkA_s16;
+        temp_s6->unk0 = -SPAWNER_UNKA_S16(D_global_asm_807FDC9C);
     }
     if (is_cutscene_active == 1) {
         for (i = 0; i < D_global_asm_807FBB70.unk254; i++) {

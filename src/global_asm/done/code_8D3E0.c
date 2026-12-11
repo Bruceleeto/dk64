@@ -486,7 +486,14 @@ void func_global_asm_80689418(void) {
     scaleFactor = 0.15;
     while (currentSpawner != NULL) {
         if (currentSpawner->unk48 != 0) {
+#ifdef TARGET_PC
+            // Both checks return a u8 through an s32 function pointer. The N64 callees leave a clean 0/1 in v0; on
+            // x86 only the low byte is set, so the rest of the register made the checks pass every frame and spawned
+            // actors (the Castle lobby's ? barrel, its B. Locker) parked and came back on alternate frames.
+            if ((u8)currentSpawner->drawing_code(currentSpawner) != 0) {
+#else
             if (currentSpawner->drawing_code(currentSpawner) != 0) {
+#endif
                 if (!(currentSpawner->tied_actor->object_properties_bitfield & 0x200000)) {
                     func_global_asm_80678458(currentSpawner->tied_actor);
                     currentSpawner->unk48 = 0;
@@ -499,7 +506,11 @@ void func_global_asm_80689418(void) {
                     func_global_asm_80613794(currentSpawner->tied_actor, 2);
                 }
             }
+#ifdef TARGET_PC
+        } else if ((u8)currentSpawner->unk5C(currentSpawner) != 0) {
+#else
         } else if (currentSpawner->unk5C(currentSpawner) != 0) {
+#endif
             u8 var_a0;
             i = 0;
             var_a0 = FALSE;
@@ -792,6 +803,17 @@ s32 func_global_asm_80689E98(s32 arg0) {
     return 1;
 }
 
+#ifdef TARGET_PC
+// The spawner uses this as "should the parked actor come back": on the N64 the void version leaves the callee's
+// u8 result in v0, which the caller reads. On the PC that value isn't there, so it always said yes, and in the lobbies
+// a spawned actor (the Castle lobby's ? barrel) was parked and brought back on alternate frames (flickering).
+u8 func_global_asm_80689EA4(ActorSpawner *spawner) {
+    if (func_global_asm_80689F2C()) {
+        return func_global_asm_80652E58(spawner->unk4A);
+    }
+    return func_global_asm_80689F80(spawner);
+}
+#else
 void func_global_asm_80689EA4(ActorSpawner *spawner) {
     if (func_global_asm_80689F2C()) {
         func_global_asm_80652E58(spawner->unk4A);
@@ -799,6 +821,7 @@ void func_global_asm_80689EA4(ActorSpawner *spawner) {
     }
     func_global_asm_80689F80(spawner);
 }
+#endif
 
 u8 func_global_asm_80689EE4(ActorSpawner *spawner) {
     if (func_global_asm_80689F2C()) {
