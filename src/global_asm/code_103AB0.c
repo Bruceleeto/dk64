@@ -237,13 +237,21 @@ Gfx *func_global_asm_806FFB2C(Gfx *dl, Actor *arg1) {
 #endif
 
 s16 func_global_asm_806FFC04(u16);
+#ifdef TARGET_PC
+void portGfxSyncRdram(const void *p, u32 len); // linux/gfx: copies GPU-drawn RDRAM back
+#endif
 
 s16 *func_global_asm_806FFEAC(s16 *arg0, s16 *arg1) {
     s16 i, j;
 
     for (i = 0; i < 0x40; i++) {
         for (j = 0; j < 0x20; j++) {
+#ifdef TARGET_PC
+            // framebuffer pixels are big-endian (RDRAM order); so is the photo, a texture
+            *arg0 = BE16(func_global_asm_806FFC04((u16)BE16(arg1[j + (i * D_global_asm_80744490)])));
+#else
             *arg0 = func_global_asm_806FFC04(arg1[j + (i * D_global_asm_80744490)]);
+#endif
             arg0++;
         }
     }
@@ -273,6 +281,11 @@ u16 *func_global_asm_806FFF88(void) {
     temp_v0 = malloc(0xA000);
     sp34 = temp_v0;
     var_s1 = temp_v0;
+#ifdef TARGET_PC
+    // The frame is drawn on the GPU: copy it back before the photo reads it.
+    portGfxSyncRdram((void *)D_global_asm_80744470[D_global_asm_807444FC],
+                     D_global_asm_80744490 * D_global_asm_80744494 * 2);
+#endif
     var_s2 = (D_global_asm_80744470[D_global_asm_807444FC] + (var_s3 * (16 * D_global_asm_80744490))) + 0xA0;
     var_s3 = 0;
     do {
@@ -307,7 +320,12 @@ void func_global_asm_807002AC(u16 *arg0, s16 **arg1, f32 arg2) {
     func_global_asm_8061134C(temp_v0);
     var_s0 = *arg1;
     for (i = 0; i < 0x5000; i++) {
+#ifdef TARGET_PC
+        // the photo's pixels are big-endian (a texture)
+        *var_s0 = BE16(func_global_asm_80700088(arg2, (u16)BE16(*arg0++)));
+#else
         *var_s0 = func_global_asm_80700088(arg2, *arg0++);
+#endif
         var_s0++;
     }
 }
@@ -407,9 +425,6 @@ s16 func_global_asm_807009F4(s16 arg0) {
 
 
 extern u16 *D_global_asm_8076A060;
-#ifdef TARGET_PC
-void portGfxSyncRdram(const void *p, u32 len);
-#endif
 
 u16 func_global_asm_80700AE4(s16 arg0, s16 arg1) {
     Struct80754BC4 sp18;
