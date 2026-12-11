@@ -22,12 +22,11 @@ typedef struct {
 extern PcVi gPcVi;
 extern PcSp gPcSp;
 void pcGfxTaskStarted(OSTask *task); // main.c: renders a graphics task as soon as it starts
-extern u8 *gPcRom;
-extern u32 gPcRomSize;
 
 void pc_fatal(const char *fmt, ...) __attribute__((noreturn));
 void pc_thread_adopt(OSThread *t);
 s32 pc_compare_due(void);
+void pc_rom_open(const char *path); // reimpl.c: the ROM file every pc_rom_read reads from
 void pc_rom_read(void *dst, u32 devAddr, u32 size);
 // linux/input.c: controller 1 from the keyboard and a game controller.
 // linux/audio: the RSP audio HLE and SDL output.
