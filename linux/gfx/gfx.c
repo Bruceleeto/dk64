@@ -332,16 +332,11 @@ static void loadVertices(u32 addr, int n, int dst) {
 }
 
 /* clip coords from the N64 viewport into GL NDC of the current color image */
-static void emitVertex(const RspVtx *v) {
-    GfxVtx *o;
+static void vtxOut(GfxVtx *o, const RspVtx *v) {
     float fbW = (float)(gGfx.cimgWidth ? gGfx.cimgWidth : 320);
     float fbH = fbW * 3.0f / 4.0f;
     float sx = R.vpScale[0] / 4.0f, sy = R.vpScale[1] / 4.0f;
     float tx = R.vpTrans[0] / 4.0f, ty = R.vpTrans[1] / 4.0f;
-    if (sBatchCount >= BATCH_MAX) {
-        flush();
-    }
-    o = &sBatch[sBatchCount++];
     /* screen_x = x/w*sx + tx ; ndc = screen_x/(W/2) - 1, squeezed into the centre of a wide target */
     o->x = (v->x * (sx / (fbW / 2)) + v->w * (tx / (fbW / 2) - 1.0f)) / gGfxTargetWide;
     o->y = v->y * (sy / (fbH / 2)) + v->w * (1.0f - ty / (fbH / 2));
@@ -353,6 +348,22 @@ static void emitVertex(const RspVtx *v) {
     o->a = v->a;
     o->s = v->s;
     o->t = v->t;
+}
+
+static void emitVertex(const RspVtx *v) {
+    if (sBatchCount >= BATCH_MAX) {
+        flush();
+    }
+    vtxOut(&sBatch[sBatchCount++], v);
+}
+
+/* the backends without strips (Linux, the tools) */
+__attribute__((weak)) const int gGfxBackendStrips = 0;
+__attribute__((weak)) int gfxBackendDrawStrip(const GfxState *st, const GfxVtx *v, u32 count) {
+    (void)st;
+    (void)v;
+    (void)count;
+    return 0;
 }
 
 /* ---------------------------------------------------------------- debug pixel probe */
@@ -494,9 +505,15 @@ static void triangle(int a, int b, int c) {
         return;
     } else if (gGfx.geometry & G_CULL_BOTH) {
         /* winding in clip space projected (w-signs handled by the cross product of x/w, y/w) */
-        float dx1 = v1->x / v1->w - v0->x / v0->w, dy1 = v1->y / v1->w - v0->y / v0->w;
-        float dx2 = v2->x / v2->w - v0->x / v0->w, dy2 = v2->y / v2->w - v0->y / v0->w;
-        float cross = dx1 * dy2 - dy1 * dx2;
+        /* twice the signed area, summed edge by edge in a fixed order, so that a converted strip, which may turn
+         * a triangle's corners, culls an edge-on triangle just as the list did */
+        float x0 = v0->x / v0->w, y0 = v0->y / v0->w, x1 = v1->x / v1->w, y1 = v1->y / v1->w;
+        float x2 = v2->x / v2->w, y2 = v2->y / v2->w;
+        float e0 = x0 * y1 - x1 * y0, e1 = x1 * y2 - x2 * y1, e2 = x2 * y0 - x0 * y2, cross;
+        if (e0 > e1) { float q = e0; e0 = e1; e1 = q; }
+        if (e1 > e2) { float q = e1; e1 = e2; e2 = q; }
+        if (e0 > e1) { float q = e0; e0 = e1; e1 = q; }
+        cross = (e0 + e1) + e2;
         if ((v0->w < 0) ^ (v1->w < 0) ^ (v2->w < 0)) {
             cross = -cross;
         }
@@ -1344,6 +1361,35 @@ static void natApply(const NatState *ns) {
     }
 }
 
+/* A converted strip sent whole (gGfxBackendStrips), the PVR culling it: returns 0 to have its triangles drawn one by
+ * one instead (a corner behind the near plane, too long, the scissor) */
+static int stripDraw(const u32 *slots, u32 n) {
+    static GfxVtx v[64];
+    u32 k, clipAll = 0xFFFFFFFF;
+    if (n > 64 || sDrawAll || sCap.on) {
+        return 0;
+    }
+    for (k = 0; k < n; k++) {
+        u32 i = (slots[k / 4] >> (8 * (k % 4))) & 0xFF;
+        const RspVtx *r;
+        if (i >= MAX_VTX) {
+            return 0;
+        }
+        r = &R.vtx[i];
+        if (r->z + r->w < 0.0f) {
+            return 0; /* the near plane: the triangles are clipped one by one */
+        }
+        clipAll &= r->clip;
+        vtxOut(&v[k], r);
+    }
+    if (clipAll != 0 || (gGfx.geometry & G_CULL_BOTH) == G_CULL_BOTH) {
+        return 1; /* all off one side of the view, or culled whichever way it faces */
+    }
+    flush();
+    sStateDirty = 0;
+    return gfxBackendDrawStrip(&gGfx, v, n);
+}
+
 static void natRun(const NatBlock *b, const NatList *l, u32 base) {
     const u32 *op = (const u32 *)((const u8 *)b + b->opOff) + l->op * 2;
     const NatState *states = (const NatState *)((const u8 *)b + b->stateOff);
@@ -1365,6 +1411,24 @@ static void natRun(const NatBlock *b, const NatList *l, u32 base) {
         case NAT_STATE:
             natApply(&states[w1]);
             break;
+        case NAT_STRIP: {
+            /* slot k: byte k % 4 of word k / 4 after the op */
+#define STRIP_SLOT(k) ((op[2 + (k) / 4] >> (8 * ((k) % 4))) & 0xFF)
+            u32 n = w0 & 0xFFFF, k, words = (n + 7) / 8;
+            if (!gGfxBackendStrips || !stripDraw(op + 2, n)) {
+                for (k = 0; k + 2 < n; k++) {
+                    if (k & 1) {
+                        triangle(STRIP_SLOT(k + 1), STRIP_SLOT(k), STRIP_SLOT(k + 2));
+                    } else {
+                        triangle(STRIP_SLOT(k), STRIP_SLOT(k + 1), STRIP_SLOT(k + 2));
+                    }
+                }
+            }
+#undef STRIP_SLOT
+            i += words;
+            op += 2 * words;
+            break;
+        }
         case NAT_MTX:
             matrix(((u32)G_MTX << 24) | (w0 & 0x00FFFFFF), w1);
             break;
@@ -1388,12 +1452,32 @@ static void natRun(const NatBlock *b, const NatList *l, u32 base) {
             u32 seg = (w1 >> 24) & 0xF;
             if ((to[0] >> 24) == 0 && to[1] == seg) {
                 while (i + 1 < l->opCount && !((op[2] >> 24) == NAT_MARK && op[3] == seg)) {
-                    i++, op += 2; /* skipped: on at its marker */
+                    u32 step = (op[2] >> 24) == NAT_STRIP ? 1 + ((op[2] & 0xFFFF) + 7) / 8 : 1; /* a strip's slots */
+                    i += step, op += 2 * step; /* skipped: on at its marker */
                 }
             }
             break;
         }
         }
+    }
+}
+
+/* each triangle turned to its least rotation, compared whole (two corners may be the same): a strip may turn them */
+void gfxCanonTris(GfxVtx *v, u32 count) {
+    u32 i;
+    for (i = 0; i + 2 < count; i += 3) {
+        GfxVtx t[3], best[3];
+        int r, k;
+        memcpy(best, &v[i], sizeof best);
+        for (r = 1; r < 3; r++) {
+            for (k = 0; k < 3; k++) {
+                t[k] = v[i + (r + k) % 3];
+            }
+            if (memcmp(t, best, sizeof t) < 0) {
+                memcpy(best, t, sizeof t);
+            }
+        }
+        memcpy(&v[i], best, sizeof best);
     }
 }
 
@@ -1422,6 +1506,7 @@ static void capture(const GfxState *st, const GfxVtx *v, u32 count) {
     if (sCap.nb > sCap.base && memcmp(&c[-1].st, &c->st, sizeof c->st) == 0 && c[-1].key[0] == c->key[0] &&
         c[-1].key[1] == c->key[1]) {
         memcpy(&sCap.v[sCap.nv], v, count * sizeof *v);
+        gfxCanonTris(&sCap.v[sCap.nv], count);
         sCap.nv += count;
         c[-1].count += count;
         return;
@@ -1430,6 +1515,7 @@ static void capture(const GfxState *st, const GfxVtx *v, u32 count) {
     c->first = sCap.nv;
     c->count = count;
     memcpy(&sCap.v[sCap.nv], v, count * sizeof *v);
+    gfxCanonTris(&sCap.v[sCap.nv], count);
     sCap.nv += count;
 }
 

@@ -17,7 +17,7 @@
 #define PORT_GFX_NATIVE_H
 #include "gfx.h"
 
-#define NAT_VERSION 6
+#define NAT_VERSION 7
 #define NAT_LIVE_MAX 64 /* commands in one NAT_LIVE */
 
 enum {
@@ -36,6 +36,9 @@ enum {
     NAT_LIVE = 10,   /* w0: count, w1: file offset: commands run by the interpreter from the loaded file, the
                         state commands before a draw whose texture comes through a segment outside the file
                         (animated: eyes, water); the state after them leaves that texture to TMEM */
+    NAT_STRIP = 11,  /* w0: vertex count n (3 or more); then (n + 7) / 8 ops of slots, 8 to an op, a byte each,
+                        w0 then w1, low byte first. Triangle k is slots k, k+1, k+2, the first two swapped when k is
+                        odd: the list's triangles in their order (corners maybe rotated), NAT_TRI's in a run joined */
 };
 
 typedef struct {
@@ -70,5 +73,6 @@ void gfxRunListForConvert(u32 dl, const u32 *seg, const GfxState *start, const f
 void gfxNatRunForTool(const NatBlock *b, const NatList *l, u32 base, const u32 *seg, const GfxState *start,
                       const float texScale[2]);
 void gfxToolTexScale(float *texScale);
+void gfxCanonTris(GfxVtx *v, u32 count); /* each triangle turned to start at its least corner: a strip may turn them */
 
 #endif

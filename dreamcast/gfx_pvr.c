@@ -37,6 +37,9 @@ static u8 *sBlk[L_COUNT];          // 32-byte blocks (a header or a vertex), 32-
 static u32 sBlkCount[L_COUNT], sBlkCap[L_COUNT];
 static int sList;           // the list the current header went to
 static int sListFull;       // a block didn't fit: drop the rest of that polygon strip
+static int sCulling = PVR_CULLING_NONE;   // the next header's (strips only)
+static pvr_poly_hdr_t sHdrLast[3];        // the last header sent to each list this scene
+static int sHdrValid[3];
 
 // the next block of the current list; NULL when the list is full
 static void *blkNext(void) {
@@ -441,6 +444,7 @@ static void beginScene(void) {
     }
     pvr_scene_begin();
     sBlkCount[L_OP] = sBlkCount[L_PT] = sBlkCount[L_TR] = 0;
+    sHdrValid[L_OP] = sHdrValid[L_PT] = sHdrValid[L_TR] = 0;
     sInScene = 1;
 }
 
@@ -467,17 +471,27 @@ static void submitHeader(const DrawMode *m, const TexEntry *t, const GfxTile *ti
     } else {
         pvr_poly_cxt_col(&cxt, list);
     }
-    cxt.gen.culling = PVR_CULLING_NONE; // gfx.c culls as the RSP does
+    cxt.gen.culling = sCulling; // gfx.c culls triangles as the RSP does; strips are left to the PVR
     cxt.gen.specular = specular;
     // the blend each list needs is its default
     // the PVR's depth is 1/w: nearer is greater
     cxt.depth.comparison = !m->zcmp ? PVR_DEPTHCMP_ALWAYS : m->decal ? PVR_DEPTHCMP_GEQUAL : PVR_DEPTHCMP_GREATER;
     // KOS copies this into the hardware bit, which means "don't write depth": use the named values (ENABLE is 0)
     cxt.depth.write = m->zupd ? PVR_DEPTHWRITE_ENABLE : PVR_DEPTHWRITE_DISABLE;
-    h = blkNext();
-    sListFull = h == NULL;
-    if (h != NULL) {
-        pvr_poly_compile(h, &cxt);
+    {
+        pvr_poly_hdr_t hdr;
+        pvr_poly_compile(&hdr, &cxt);
+        // the same as the last one this list was sent: it still holds (a strip each would cost a header each)
+        if (sHdrValid[sList] && memcmp(&hdr, &sHdrLast[sList], sizeof hdr) == 0 && !sListFull) {
+            return;
+        }
+        h = blkNext();
+        sListFull = h == NULL;
+        if (h != NULL) {
+            *h = hdr;
+            sHdrLast[sList] = hdr;
+            sHdrValid[sList] = 1;
+        }
     }
 }
 
@@ -731,6 +745,76 @@ void gfxBackendDrawTriangles(const GfxState *st, const GfxVtx *v, u32 count) {
         }
         submitPoly(c, n);
     }
+}
+
+const int gGfxBackendStrips = 1;
+
+// A converted strip (gfx.c's stripDraw: nothing behind the near plane): each corner turned to screen space once and
+// sent once, the PVR culling the back (or front) faces. 0 if it crosses the scissor: gfx.c draws its triangles.
+int gfxBackendDrawStrip(const GfxState *st, const GfxVtx *v, u32 count) {
+    static ScrVtx s[64];
+    DrawMode m;
+    const GfxTile *tile = NULL;
+    TexEntry *t = NULL;
+    float uvScale[4] = { 1, 1, 0, 0 };
+    int tex = 0, spec = 0;
+    u32 k;
+    if (count > 64) {
+        return 0;
+    }
+    if (!sTargetOn || count < 3) {
+        return 1;
+    }
+    beginScene();
+    setClip(st);
+    drawMode(st, 0, &m);
+    if (st->texOn) {
+        t = texForDraw(st, st->texTile, &tile, uvScale);
+    }
+    for (k = 0; k < count; k++) {
+        ClipVtx c;
+        int useTex;
+        c.x = v[k].x;
+        c.y = v[k].y;
+        c.z = v[k].z;
+        c.w = v[k].w;
+        c.s = v[k].s;
+        c.t = v[k].t;
+        c.c[0] = v[k].r;
+        c.c[1] = v[k].g;
+        c.c[2] = v[k].b;
+        c.c[3] = v[k].a;
+        toScreen(st, &c, t, uvScale, &s[k], &useTex);
+        if (sClipOn && (s[k].x < sClip[0] || s[k].x > sClip[2] || s[k].y < sClip[1] || s[k].y > sClip[3])) {
+            return 0;
+        }
+        tex |= useTex;
+        spec |= s[k].offset != 0;
+    }
+    tex = tex && t != NULL;
+    if (!tex) {
+        // no texture to read: the texel is white, base + offset (as gfxBackendDrawTriangles)
+        for (k = 0; k < count; k++) {
+            u32 b = s[k].base, o = s[k].offset, c = b & 0xFF000000u;
+            int sh;
+            for (sh = 0; sh < 24; sh += 8) {
+                u32 x = ((b >> sh) & 0xFF) + ((o >> sh) & 0xFF);
+                c |= (x > 0xFF ? 0xFF : x) << sh;
+            }
+            s[k].base = c;
+            s[k].offset = 0;
+        }
+        spec = 0;
+    }
+    // the N64's front faces turn anticlockwise on screen: G_CULL_BACK takes the clockwise ones
+    sCulling = (st->geometry & G_CULL_BACK) ? PVR_CULLING_CW : (st->geometry & G_CULL_FRONT) ? PVR_CULLING_CCW
+                                                                                            : PVR_CULLING_NONE;
+    submitHeader(&m, tex ? t : NULL, tile, spec);
+    sCulling = PVR_CULLING_NONE;
+    for (k = 0; k < count; k++) {
+        submitVertex(&s[k], k == count - 1);
+    }
+    return 1;
 }
 
 // ---------------------------------------------------------------- rectangles

@@ -313,6 +313,15 @@ time and lives in `build/` or `pc/`:
     run live from the loaded file, matrices and segment-6 calls included. In the tool, segments outside the file point
     at buffers that are all clear in one run and all set in the other, so the state after a live run leaves those
     textures to TMEM (`natKey` 0).
+  - Strips (`NAT_STRIP`): each run of triangles becomes strips, the triangles in their order (corners maybe rotated;
+    reordering for longer ones waits for the Dreamcast speed work: 2.0 vertices a triangle now, 1.9 reordered, as in
+    DKR). The Dreamcast sends a strip whole (`stripDraw` in `gfx.c`, `gfxBackendDrawStrip` in `gfx_pvr.c`): each
+    corner turned to screen space once, the PVR culling back faces (`PVR_CULLING_CW`), and a header identical to the
+    last one sent to its list skipped. A strip with a corner behind the near plane, or crossing the scissor, is drawn
+    as triangles. Linux (no `gGfxBackendStrips`) always replays them as triangles, so `--native-check` doesn't see the
+    Dreamcast's strip path. The checks compare each triangle at its least rotation
+    (`gfxCanonTris`), and the CPU cull sums the signed area in a fixed order, so an edge-on triangle culls the same
+    whichever corner comes first.
   - Not converted (they stay interpreted): `G_MOVEWORD`/`G_MOVEMEM`, rectangles, `G_BRANCH_Z`, `G_MODIFYVTX`, other
     calls outside the file, a live run that crosses a sub-list, and a `G_CULLDL` inside a sub-list. The interpreter calls
     that list's sub-lists, and those are converted on their own.
