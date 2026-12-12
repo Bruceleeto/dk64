@@ -363,6 +363,11 @@ static u32 argb(float r, float g, float b, float a) {
 }
 
 // base (times the texel) and offset colours for one vertex; *usesTex when the result depends on the texel
+// IN*A_FOG + MEM*(1-A_FOG): props fading out near their draw distance (the Training Grounds' climbable trees) put the
+// fade in the fog colour's alpha. 1: alpha = fog alpha; 2 (2-cycle, after IN*A_IN + MEM*(1-A)): alpha *= fog alpha.
+// Set by drawMode for the vertexColors calls of the same draw (gfx_gl.c's fogAlpha).
+static int sFogAlpha;
+
 static void vertexColors(const GfxState *st, const float shade[4], u32 *base, u32 *offset, int *usesTex) {
     CombIn in;
     Lin comb[4];
@@ -387,6 +392,11 @@ static void vertexColors(const GfxState *st, const float shade[4], u32 *base, u3
         *base = argb(comb[0].l, comb[1].l, comb[2].l, comb[3].l);
         *offset = 0;
     }
+    if (sFogAlpha) {
+        // the PVR multiplies the texel's alpha by the base's: with a texture, 1 can only scale it too
+        u32 a = sFogAlpha == 1 ? st->fog[3] : ((*base >> 24) * st->fog[3] + 127) / 255;
+        *base = (*base & 0xFFFFFFu) | (a << 24);
+    }
 }
 
 // ---------------------------------------------------------------- polygon headers
@@ -406,6 +416,11 @@ static void drawMode(const GfxState *st, int forRect, DrawMode *m) {
     m->blend = (om & FORCE_BL) && bp == G_BL_CLR_IN && bm == G_BL_CLR_MEM && bb == G_BL_1MA && cyc < 2 &&
                (ba == G_BL_A_IN || ba == G_BL_A_FOG);
     m->cutout = alphaTest && !m->blend;
+    sFogAlpha = 0;
+    if (m->blend && ba == G_BL_A_FOG) {
+        u32 fp = (blend1 >> 12) & 3, fa = (blend1 >> 8) & 3, m1 = (blend1 >> 6) & 3, b1 = (blend1 >> 2) & 3;
+        sFogAlpha = cyc == 1 && fp == G_BL_CLR_IN && fa == G_BL_A_IN && m1 == G_BL_CLR_MEM && b1 == G_BL_1MA ? 2 : 1;
+    }
     if (cyc >= 2) {
         m->zcmp = m->zupd = 0;
     } else {
@@ -940,9 +955,17 @@ void gfxBackendCpuWrote(u32 addr, u32 len) {
     (void)len;
 }
 
+// The PVR's depth buffer can't be read back. The game reads single depth pixels (func_global_asm_80700AE4: the
+// camera checks that nothing is in front of the player, and pulls in when something is); those read as the far plane
+// (a cleared pixel: G_MAXFBZ << 2, as GPACK_ZDZ packs it), nothing in front. Left as it was, RDRAM held a stale value and the camera snapped in and out.
 void gfxBackendSyncRdram(u32 addr, u32 len) {
-    (void)addr;
-    (void)len;
+    u32 z = gGfx.zimg, i;
+    if (z == 0 || addr < z || addr + len > z + 640 * 480 * 2 || len > 64) {
+        return;
+    }
+    for (i = 0; i + 1 < len; i += 2) {
+        *(u16 *)(addr + i) = GPACK_ZDZ(G_MAXFBZ, 0);
+    }
 }
 
 int gfxBackendInterpLevel(void) {
@@ -969,3 +992,4 @@ int gfxBackendPresentInterp(int slot) {
 
 void portGfxPumpEvents(void) {
 }
+
