@@ -18,7 +18,7 @@ void func_global_asm_8073C820(ALVoice *arg0, u8 arg1) {
 }
 
 extern s32 n_alFxPull(s32, Acmd *, s32);  // Unsure of this sig, used for an & ref, so not important if changed
-s32 func_global_asm_8073C8D0(s16 arg0) {
+s32 n_alSynGetFXDelay(s16 arg0) {
     N_ALMAinBus *sp4;
 
     sp4 = n_syn->mainBus;
@@ -29,7 +29,7 @@ s32 func_global_asm_8073C8D0(s16 arg0) {
     }
 }
 
-s32 func_global_asm_8073C948(s16 arg0) {
+s32 n_alSynGetFXFeedback(s16 arg0) {
     N_ALMAinBus *sp4;
 
     sp4 = n_syn->mainBus;
@@ -54,11 +54,11 @@ typedef struct {
     s16 unk2;
 } Struct8073CA04_arg0;
 
-void func_global_asm_8073CA04(Struct8073CA04_arg0 *arg0, s16 arg1, s32 *arg2) {
+void n_alSynSetFXFilterParam(Struct8073CA04_arg0 *arg0, s16 arg1, s32 *arg2) {
     if (arg1 == 8) {
         arg0->unk2 = *arg2 * 0.1f;
     } else if (arg1 == 9) {
         arg0->unk0 = *arg2;
     }
-    func_global_asm_8073BE54(arg0, n_syn->outputRate);
+    rebuildLowPassCoefficients(arg0, n_syn->outputRate);
 }

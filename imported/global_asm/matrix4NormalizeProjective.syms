@@ -1,0 +1,3 @@
+# host src/global_asm/code_2F550.c
+# their matrix4NormalizeProjective src/global/2F550_map_render.c
+matrix4NormalizeProjective matrix4NormalizeProjective

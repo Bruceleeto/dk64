@@ -5,7 +5,7 @@ actorUpdateModelMatrix renderActor
 gActorGlobalState D_global_asm_807FBB70
 gCurrentActor gCurrentActorPointer
 heapAlloc malloc
-heapClearBlock func_global_asm_80611690
-mathCosF func_global_asm_80612790
-mathSinF func_global_asm_80612794
+heapClearBlock heapClearBlock
+mathCosF mathCosF
+mathSinF mathSinF
 bonusTurtleTroubleSnakeUpdate func_bonus_8002881C

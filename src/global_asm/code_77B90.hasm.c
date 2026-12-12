@@ -60,9 +60,9 @@ typedef struct Cell {
 } Cell;
 
 /* game functions */
-void func_global_asm_8066CB88(s32);
-void func_global_asm_806710E0(void * /* CollisionBox * */, s32, s32, s32);
-s32 func_global_asm_80672CBC(s8);
+void collisionLoadStaticCell(s32);
+void actorUpdateFacingAndOffset(void * /* CollisionBox * */, s32, s32, s32);
+s32 actorCheckCameraBoundaryCondition(s8);
 
 /* bss (asm/global/data/165D50_807F70B0.bss.s) */
 extern Cell *D_global_asm_807FB534;
@@ -121,7 +121,7 @@ static void func_global_asm_80672EBC(s32 x, s32 z) {
         cell = 0;
     }
     D_global_asm_807FB5F4 = (s16)cell;
-    func_global_asm_8066CB88(cell); /* func_global_asm_80672F94: saves every register around the call */
+    collisionLoadStaticCell(cell); /* func_global_asm_80672F94: saves every register around the call */
 }
 
 /* func_global_asm_80673240: static tri Y range [(minY-D5F8)*8, (maxY+D5FA)*8] strictly contains sphere Y. */
@@ -514,12 +514,12 @@ static void func_global_asm_80673D48(void) {
 
     if (D_global_asm_807FB604 != 0) {
         /* func_global_asm_80673C34 */
-        func_global_asm_806710E0(b, D_global_asm_807FB5A8, D_global_asm_807FB5AC, D_global_asm_807FB5B0);
+        actorUpdateFacingAndOffset(b, D_global_asm_807FB5A8, D_global_asm_807FB5AC, D_global_asm_807FB5B0);
         return;
     }
     if ((s8)b->unk50 != -1) {
         /* func_global_asm_80673FDC */
-        if (func_global_asm_80672CBC((s8)b->unk50) == 0) {
+        if (actorCheckCameraBoundaryCondition((s8)b->unk50) == 0) {
             return;
         }
     }
@@ -655,12 +655,12 @@ u8 func_global_asm_806734E4(s32 x, s32 y, s32 z, s32 r, s16 *arcMin, s16 *arcMax
 }
 
 /*
- * func_global_asm_806732A8: rebuild the scratch box for static tri `tri` (index `index`
+ * collisionBuildHitBox: rebuild the scratch box for static tri `tri` (index `index`
  * in cell D_global_asm_807FB5BC) and return it. The asm copies $s0 into $v0 before
  * returning, so $v0 == &D_global_asm_807FB550; the game's declaration
- * `CollisionBox *func_global_asm_806732A8(s32, s16)` (70FD0.c) already matches.
+ * `CollisionBox *collisionBuildHitBox(s32, s16)` (70FD0.c) already matches.
  */
-Box *func_global_asm_806732A8(s32 tri, s16 index) {
+Box *collisionBuildHitBox(s32 tri, s16 index) {
     Box *s0 = sS0;
     s32 fp = sFp;
     Box *ret;
@@ -766,8 +766,8 @@ s32 func_global_asm_806744A8(Box *box, s32 x, s32 y, s32 z, s32 r) {
     return hit;
 }
 
-/* func_global_asm_80674ADC: |c1 - c2| < r1 + r2 with early per-axis X/Z rejects. */
-s32 func_global_asm_80674ADC(s32 x1, s32 y1, s32 z1, s32 r1, s32 x2, s32 y2, s32 z2, s32 r2) {
+/* collisionSpheresOverlap: |c1 - c2| < r1 + r2 with early per-axis X/Z rejects. */
+s32 collisionSpheresOverlap(s32 x1, s32 y1, s32 z1, s32 r1, s32 x2, s32 y2, s32 z2, s32 r2) {
     s32 dx = SUB32(x1, x2);
     s32 rs = (s32)((u32)r1 + (u32)r2);
     s32 dy, dz;

@@ -1,0 +1,6 @@
+# host src/global_asm/code_2F550.c
+# their frustumCalculateCornerRays src/global/2F550_map_render.c
+guMtxXFMF guMtxXFMF
+guRotateF guRotateF
+sFrustumCornerRays D_global_asm_807F5DF0 weak
+frustumCalculateCornerRays frustumCalculateCornerRays

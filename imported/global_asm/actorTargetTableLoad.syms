@@ -1,0 +1,10 @@
+# host src/global_asm/code_67890.c
+# their actorTargetTableLoad src/global/67890_target_table.c
+assetLoad getPointerTableFile
+gActorTargetCount D_global_asm_807F93F8
+gActorTargetQuads D_global_asm_807F93F0
+gActorTargetStates D_global_asm_807F93F4
+gActorTargetTexture D_global_asm_807F9400
+gActorTargetVerts D_global_asm_807F93FC
+heapAlloc malloc
+actorTargetTableLoad actorTargetTableLoad

@@ -1,0 +1,14 @@
+# host src/global_asm/code_D78D0.c
+# their playerStateLedgeClimb src/global/D5E10_player_states.c
+actorCheckBoundsAndMotion actorCheckBoundsAndMotion
+actorCheckWorldBounds actorCheckWorldBounds
+actorGetNodePos getBonePosition
+actorUpdateModelMatrix renderActor
+gActivePlayerState extra_player_info_pointer
+gCurrentActor gCurrentActorPointer
+playerApplyMotion playerApplyMotion
+playerEnterFall playerEnterFall
+playerInputUpdate handleInputsForControlState
+playerProbeLedgeAhead playerProbeLedgeAhead
+playerResumeLocomotion playerResumeLocomotion
+playerStateLedgeClimb playerStateLedgeClimb

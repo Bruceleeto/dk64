@@ -1,0 +1,11 @@
+# host src/global_asm/code_CEAE0.c
+# their playerHeldActorAlignStep src/global/CEAE0_player_update.c
+acosApprox acosApprox
+actorAppendCallbackVec2f actorAppendCallbackVec2f
+actorGetNodePos getBonePosition
+asinApprox asinApprox
+mathCosF mathCosF
+mathSinF mathSinF
+playerGetHoldNodeIndices playerGetHoldNodeIndices
+sqrtf sqrtf
+playerHeldActorAlignStep playerHeldActorAlignStep

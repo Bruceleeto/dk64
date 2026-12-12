@@ -50,10 +50,10 @@ extern s32 D_global_asm_807F5A68;
 extern s32 D_global_asm_807F5A70[]; // TODO: Datatype is sus
 extern HeapHeader *D_global_asm_807F0990;
 
-void *func_global_asm_806111F8(s32 arg0, u32 arg1);
+void *heapBestFitAlloc(s32 arg0, u32 arg1);
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80610350)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610350.s")
+#if !defined(NONMATCHING) || defined(NMOFF_loadOverlay)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/loadOverlay.s")
 #else
 // From Donkey-Kong-64-Recompiled, with its static heap buffer put back to malloc.
 typedef struct HeapStruct {
@@ -82,10 +82,10 @@ extern HeapArenaMeta D_global_asm_807F0988[];
 #define gHeapArenas ((HeapArena *)D_global_asm_807F0988)
 // Object pointer slots; this file declares the array as plain s32.
 #define gHeapObjectSlots ((s32 ***)D_global_asm_807F5A70)
-void func_global_asm_806109EC(void);
-void func_global_asm_80610A88(s32 *src, s32 *dest, u32 count);
-s32 func_global_asm_80610BD8(void *arg0, Struct80610BD8_arg1 *arg1, s32 arg2, HeapArenaMeta *arena);
-s32 func_global_asm_80610C74(void *arg0, void *arg1, u32 arg2, u16 arg3);
+void heapSortSurvivors(void);
+void heapMoveWords(s32 *src, s32 *dest, u32 count);
+s32 heapInitGeneralPool(void *arg0, Struct80610BD8_arg1 *arg1, s32 arg2, HeapArenaMeta *arena);
+s32 heapInitBlockPool(void *arg0, void *arg1, u32 arg2, u16 arg3);
 
 extern u16 *D_global_asm_80744470[];
 extern u32 D_global_asm_80744474;
@@ -99,7 +99,7 @@ extern s32 D_global_asm_807F0980;
 extern s32 D_global_asm_807F0984;
 extern s32 D_global_asm_807F5A60;
 
-void func_global_asm_80610350(u8 arg0, u8 arg1, s32 arg2) {
+void loadOverlay(u8 arg0, u8 arg1, s32 arg2) {
     s32 spFC;
     s32 spF4[2];
     s32 spF0;
@@ -229,7 +229,7 @@ void func_global_asm_80610350(u8 arg0, u8 arg1, s32 arg2) {
         size[i] = spFC;
     }
     if (arg0 != 0 && (D_global_asm_807F5A68 != 0)) {
-        func_global_asm_806109EC();
+        heapSortSurvivors();
         for (i = 1; i < D_global_asm_807F5A68; i++) {
             current_object = *gHeapObjectSlots[i - 1];
             hdr = GET_OBJ_HEADER(current_object);
@@ -238,8 +238,8 @@ void func_global_asm_80610350(u8 arg0, u8 arg1, s32 arg2) {
             *gHeapObjectSlots[i] = (s32 *) (temp_s2 + sizeof(HeapStruct));
             hdr = GET_OBJ_HEADER(current_object);
             var_s3 = hdr->size + sizeof(HeapStruct);
-            func_global_asm_80610A88(hdr, (s32*)temp_s2, var_s3);
-            func_global_asm_80610B84(hdr, (s32*)temp_s2, var_s3);
+            heapMoveWords(hdr, (s32*)temp_s2, var_s3);
+            heapRebaseHandles(hdr, (s32*)temp_s2, var_s3);
         }
         last_header = GET_OBJ_HEADER(*gHeapObjectSlots[0]);
         temp_s2 = (s32)addr[0];
@@ -250,8 +250,8 @@ void func_global_asm_80610350(u8 arg0, u8 arg1, s32 arg2) {
             var_s3 += hdr->size + sizeof(HeapStruct);
             *gHeapObjectSlots[i] = (s32 *) (((s32) current_object + temp_s2) - (s32) last_header);
         }
-        func_global_asm_80610A88(last_header, (s32*)temp_s2, var_s3);
-        func_global_asm_80610B84(last_header, (s32*)temp_s2, var_s3);
+        heapMoveWords(last_header, (s32*)temp_s2, var_s3);
+        heapRebaseHandles(last_header, (s32*)temp_s2, var_s3);
         hdr = GET_OBJ_HEADER(*gHeapObjectSlots[0]);
         sp84 = hdr->size;
         sp80 = hdr->prev_obj;
@@ -262,11 +262,11 @@ void func_global_asm_80610350(u8 arg0, u8 arg1, s32 arg2) {
         gHeapObjectSlots[0] = NULL;
     }
     // The original leaves a3 unset; 80610BD8 overwrites its arena argument anyway.
-    func_global_asm_80610BD8(0, addr[0], size[0], NULL);
-    D_global_asm_807F0974 = func_global_asm_80610C74(&D_global_asm_807F0974, addr[1], size[1], 0x10);
-    D_global_asm_807F0978 = func_global_asm_80610C74(&D_global_asm_807F0978, addr[2], size[2], 0x20);
-    D_global_asm_807F097C = func_global_asm_80610C74(&D_global_asm_807F097C, addr[3], size[3], 0x30);
-    D_global_asm_807F0980 = func_global_asm_80610C74(&D_global_asm_807F0980, addr[4], size[4], 0x1000);
+    heapInitGeneralPool(0, addr[0], size[0], NULL);
+    D_global_asm_807F0974 = heapInitBlockPool(&D_global_asm_807F0974, addr[1], size[1], 0x10);
+    D_global_asm_807F0978 = heapInitBlockPool(&D_global_asm_807F0978, addr[2], size[2], 0x20);
+    D_global_asm_807F097C = heapInitBlockPool(&D_global_asm_807F097C, addr[3], size[3], 0x30);
+    D_global_asm_807F0980 = heapInitBlockPool(&D_global_asm_807F0980, addr[4], size[4], 0x1000);
     last_header = NULL;
     if (D_global_asm_807F5A68 != 0) {
         for (i = 0; i < D_global_asm_807F5A68; i++) {
@@ -293,19 +293,19 @@ void func_global_asm_80610350(u8 arg0, u8 arg1, s32 arg2) {
         hdr->prev_obj = gHeapArenas[0].tail;
     }
     D_global_asm_807F5A64 = malloc(0x10);
-    func_global_asm_8061159C(D_global_asm_807F5A64);
+    heapLockBlock(D_global_asm_807F5A64);
     if (arg2 == 0) {
         D_global_asm_807F0984 = 0x28000;
     } else {
         D_global_asm_807F0984 = arg2;
     }
     D_global_asm_807F05A4 = malloc(D_global_asm_807F0984 + 0x80);
-    func_global_asm_8061159C(D_global_asm_807F05A4);
+    heapLockBlock(D_global_asm_807F05A4);
     if (spF0 != 0) {
         if (spE4 != 0) {
             bzero(spE4, spE0);
         }
-        func_global_asm_8060B140(spEC, spE8, &spF0, 1, 1, 1, 0);
+        dmaReadAssetDecompress(spEC, spE8, &spF0, 1, 1, 1, 0);
         osWritebackDCache(spE8, spF0);
         osInvalICache(spE8, spF0);
     }
@@ -326,7 +326,7 @@ void func_global_asm_80610350(u8 arg0, u8 arg1, s32 arg2) {
 }
 #endif
 
-void func_global_asm_806109EC(void) {
+void heapSortSurvivors(void) {
     s32 i = 1;
     s32 k;
     s32 swapped;
@@ -361,7 +361,7 @@ void func_global_asm_806109EC(void) {
 }
 
 // word-wise memmove
-void func_global_asm_80610A88(s32 *src, s32 *dest, u32 count) {
+void heapMoveWords(s32 *src, s32 *dest, u32 count) {
     s32 *curr = src;
     s32 *curr_dst = dest;
     u32 curr_count = count >> 2;
@@ -382,7 +382,7 @@ void func_global_asm_80610A88(s32 *src, s32 *dest, u32 count) {
 }
 
 // TODO: Datatypes are sus
-void func_global_asm_80610B84(s32 arg0, s32 arg1, u32 arg2) {
+void heapRebaseHandles(s32 arg0, s32 arg1, u32 arg2) {
     s32 temp_v0;
     s32 i;
 
@@ -399,7 +399,7 @@ void func_global_asm_80610B84(s32 arg0, s32 arg1, u32 arg2) {
 extern HeapArenaMeta D_global_asm_807F0988[];
 extern s32 D_global_asm_807F0A28;
 
-s32 func_global_asm_80610BD8(void *arg0, Struct80610BD8_arg1 *arg1, s32 arg2, HeapArenaMeta *arena) {
+s32 heapInitGeneralPool(void *arg0, Struct80610BD8_arg1 *arg1, s32 arg2, HeapArenaMeta *arena) {
     u8 *end;
 
     arena = &D_global_asm_807F0988[D_global_asm_807F0A28];
@@ -420,9 +420,9 @@ s32 func_global_asm_80610BD8(void *arg0, Struct80610BD8_arg1 *arg1, s32 arg2, He
     return D_global_asm_807F0A28++;
 }
 extern u32 D_global_asm_807F0A50;
-extern void func_global_asm_80610DCC(void);
+extern void heapSortPools(void);
 
-s32 func_global_asm_80610C74(void *arg0, void *arg1, u32 arg2, u16 arg3) {
+s32 heapInitBlockPool(void *arg0, void *arg1, u32 arg2, u16 arg3) {
     HeapArenaMeta *temp_v1;
     u16 temp_t8;
     u32 temp_s0;
@@ -470,14 +470,14 @@ s32 func_global_asm_80610C74(void *arg0, void *arg1, u32 arg2, u16 arg3) {
     temp_a2->unk0 = var_a0;
     D_global_asm_807F0A28 += 1;
     D_global_asm_807F0A50 += 1;
-    func_global_asm_80610DCC();
+    heapSortPools();
     return D_global_asm_807F0A28 - 1;
 }
 
 extern u16 D_global_asm_807F0A30[];
 extern u16 D_global_asm_807F0A40[];
 
-void func_global_asm_80610DCC(void) {
+void heapSortPools(void) {
     u32 i;
     u32 j;
     u32 prev;
@@ -494,10 +494,10 @@ void func_global_asm_80610DCC(void) {
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80610E84)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80610E84.s")
+#if !defined(NONMATCHING) || defined(NMOFF_heapReleasePool)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/heapReleasePool.s")
 #else
-// C: imported/global_asm/func_global_asm_80610E84.c (tools/import_fn.py)
+// C: imported/global_asm/heapReleasePool.c (tools/import_fn.py)
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_malloc)
@@ -506,19 +506,19 @@ void func_global_asm_80610DCC(void) {
 // C: imported/global_asm/malloc.c (tools/import_fn.py)
 #endif
 
-u8 func_global_asm_80611154(void) {
+u8 heapGetFlags(void) {
     return D_global_asm_80746A37;
 }
 
-void func_global_asm_80611160(void) {
+void heapClearReclaimFlag(void) {
     D_global_asm_80746A30 = 0;
 }
 
-s32 func_global_asm_8061116C(void) {
-    return func_global_asm_8065EA44();
+s32 heapReclaimMatrixCache(void) {
+    return matrixCacheDecayLimit();
 }
 
-s32 func_global_asm_8061118C(void) {
+s32 heapFreeBytes(void) {
     s32 size;
     HeapHeader *var_v0;
 
@@ -532,8 +532,8 @@ s32 func_global_asm_8061118C(void) {
     return size;
 }
 
-s32 func_global_asm_806111BC(s32 arg0, s32 arg1) {
-    s32 temp_v0 = func_global_asm_806111F8(arg0, (arg1 + 0xF) & ~0xF);
+s32 heapAllocFromPool(s32 arg0, s32 arg1) {
+    s32 temp_v0 = heapBestFitAlloc(arg0, (arg1 + 0xF) & ~0xF);
     if (temp_v0) {
         temp_v0 += 0x10;
         return temp_v0;
@@ -554,7 +554,7 @@ struct Struct807F0988_unk8 {
 // TODO: This needs cleanup badly.
 // arg0 is index into D_global_asm_807F0988, so the index of the arena?
 // arg1 is number of bytes to allocate?
-void *func_global_asm_806111F8(s32 arg0, u32 arg1) {
+void *heapBestFitAlloc(s32 arg0, u32 arg1) {
     u32 temp_a0;
     u32 var_v0;
     Struct807F0988_unk8 *temp_a0_2;
@@ -622,37 +622,37 @@ void free(void *arg0) {
     if (((HeapHeader*)arg0 != D_global_asm_807F5A64)) {
         arg0 = (HeapHeader*)arg0 - 1;
         if (((HeapHeader*)arg0)->unkB == 0) {
-            func_global_asm_80611408(arg0);
+            heapFreeToPool(arg0);
         }
     }
 }
 
-void func_global_asm_8061134C(void *arg0) {
+void heapFreeDeferred(void *arg0) {
     if (((HeapHeader*)arg0 != D_global_asm_807F5A64)) {
         arg0 = (HeapHeader*)arg0 - 1;
         if (((HeapHeader*)arg0)->unkB == 0) {
-            func_global_asm_8061138C(arg0);
+            heapQueueDeferredFree(arg0);
         }
     }
 }
-void func_global_asm_80611730(void);
+void heapTickDeferredFrees(void);
 
-void func_global_asm_8061138C(void *arg0) {
+void heapQueueDeferredFree(void *arg0) {
     while (D_global_asm_807F5A58 >= 0xA00) {
-        func_global_asm_80611730();
+        heapTickDeferredFrees();
     }
     D_global_asm_807F0A58[D_global_asm_807F5A58].unk0 = arg0;
     D_global_asm_807F0A58[D_global_asm_807F5A58].unk4 = D_global_asm_807F5A5C;
     D_global_asm_807F5A58++;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80611408)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/func_global_asm_80611408.s")
+#if !defined(NONMATCHING) || defined(NMOFF_heapFreeToPool)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/heapFreeToPool.s")
 #else
-// C: imported/global_asm/func_global_asm_80611408.c (tools/import_fn.py)
+// C: imported/global_asm/heapFreeToPool.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_80611534(Struct807F0988_unk8 *arg0)
+void heapCoalesce(Struct807F0988_unk8 *arg0)
 {
     Struct807F0988_unk8 *temp_v1;
 
@@ -677,15 +677,15 @@ void func_global_asm_80611534(Struct807F0988_unk8 *arg0)
     }
 }
 
-void func_global_asm_80611594(HeapHeader *arg0) {
+void heapUnlockBlock(HeapHeader *arg0) {
     arg0[-1].unkB = 0;
 }
 
-void func_global_asm_8061159C(HeapHeader *arg0) {
+void heapLockBlock(HeapHeader *arg0) {
     arg0[-1].unkB = 1;
 }
 
-void func_global_asm_806115A8(HeapHeader **arg) {
+void heapRegisterSurvivor(HeapHeader **arg) {
     HeapHeader *v1 = *arg - 1;
 
     // This fixes regalloc and inserts an extra move. It's a fake match.
@@ -704,7 +704,7 @@ void func_global_asm_806115A8(HeapHeader **arg) {
 }
 
 // Removes a heap block from D_global_asm_807F5A70 and marks it as free?
-void func_global_asm_80611614(HeapHeader **arg0) {
+void heapUnregisterSurvivor(HeapHeader **arg0) {
     s32 i;
     HeapHeader *temp;
 
@@ -722,12 +722,12 @@ void func_global_asm_80611614(HeapHeader **arg0) {
     D_global_asm_807F5A70[D_global_asm_807F5A68] = 0;
 }
 
-s32 func_global_asm_80611688(HeapHeader *arg0) {
+s32 heapBlockSize(HeapHeader *arg0) {
     return arg0[-1].size;
 }
 
 // Appears to be an 8 byte aligned memset implementation
-void func_global_asm_80611690(void *arg0) {
+void heapClearBlock(void *arg0) {
     u64 *var_v0;
     u16 var_v1;
 
@@ -739,7 +739,7 @@ void func_global_asm_80611690(void *arg0) {
 }
 
 // Appears to be a 4 byte aligned memset implementation
-void func_global_asm_806116E0(HeapHeader *arg0, s32 arg1) {
+void heapFillBlock(HeapHeader *arg0, s32 arg1) {
     s32 *var_v0;
     u16 var_v1;
 
@@ -750,7 +750,7 @@ void func_global_asm_806116E0(HeapHeader *arg0, s32 arg1) {
     }
 }
 
-void func_global_asm_80611724(s32 arg0, s32 arg1) {
+void heapTickDeferredFreesHook(s32 arg0, s32 arg1) {
 
 }
 
@@ -758,7 +758,7 @@ void func_global_asm_80611724(s32 arg0, s32 arg1) {
 extern s32 D_A00002E8; // 0xA00002E8, left by the IPL
 #endif
 
-void func_global_asm_80611730(void) {
+void heapTickDeferredFrees(void) {
     s32 var_s2;
     s32 var_s3;
     s32 temp_s0;
@@ -768,7 +768,7 @@ void func_global_asm_80611730(void) {
     temp_s1 = 0x4BFFD668;
     var_s2 = 0;
     var_s3 = FALSE;
-    func_global_asm_80611724(temp_s0, temp_s1);
+    heapTickDeferredFreesHook(temp_s0, temp_s1);
 #ifdef TARGET_PC
     if (~temp_s0 != D_A00002E8) { // Anti tamper check
 #else
@@ -779,7 +779,7 @@ void func_global_asm_80611730(void) {
     while (var_s2 < D_global_asm_807F5A58) {
         D_global_asm_807F0A58[var_s2].unk4--;
         if ((D_global_asm_807F0A58[var_s2].unk4 == 0) && (var_s3 == 0)) {
-            func_global_asm_80611408(D_global_asm_807F0A58[var_s2].unk0);
+            heapFreeToPool(D_global_asm_807F0A58[var_s2].unk0);
             D_global_asm_807F5A58--;
             D_global_asm_807F0A58[var_s2].unk0 = D_global_asm_807F0A58[D_global_asm_807F5A58].unk0;
             D_global_asm_807F0A58[var_s2].unk4 = D_global_asm_807F0A58[D_global_asm_807F5A58].unk4;
@@ -789,6 +789,6 @@ void func_global_asm_80611730(void) {
     }
 }
 
-void func_global_asm_80611844(void) {
+void heapCodeEnd(void) {
 
 }

@@ -58,7 +58,7 @@ extern u8 *D_global_asm_807F05A4;
 extern Struct807F05A8 D_global_asm_807F05A8[][2];
 extern s32 D_global_asm_807F0984;
 
-void func_global_asm_8060FFF0(void) {
+void schedInitGfxUcodes(void) {
     D_global_asm_807F0570[0] = &D_global_asm_807432D0;
     D_global_asm_807F0588[0] = &D_global_asm_80760C60;
     D_global_asm_807F0570[1] = &D_global_asm_80741F40;
@@ -70,7 +70,7 @@ void func_global_asm_8060FFF0(void) {
 }
 
 //requires an implicit osWritebackDCache declaration to match
-void func_global_asm_80610044(void *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5) {
+void schedSubmitGfxTask(void *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5) {
     s32 temp_v0;
     Struct807F05A8 *temp_s0;
 
@@ -117,7 +117,7 @@ void func_global_asm_80610044(void *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4, 
     }
 }
 
-void func_global_asm_80610268(u32 arg0) {
+void schedWaitGfxTask(u32 arg0) {
     u32 sp34;
 
     do {

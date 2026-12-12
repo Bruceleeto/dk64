@@ -56,7 +56,7 @@ Acmd *func_global_asm_8073FD90(s32 arg0, Acmd *arg1) {
         if (((Struct8073BC74_auxbus *)n_syn->auxBus)[sp48].unk44->unk2 > 0) {
             sp28 = ((Struct8073BC74_auxbus *)n_syn->auxBus)[sp48].unk44;
             if (sp28->unk28 != 0) {
-                func_global_asm_8073BE54(sp28, n_syn->outputRate);
+                rebuildLowPassCoefficients(sp28, n_syn->outputRate);
             }
             sp24 = sp4C++;
             sp24->words.w0 = 0x0B000020;

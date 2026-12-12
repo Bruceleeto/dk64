@@ -1,15 +1,15 @@
 #include "common.h"
 
-Mtx *func_global_asm_8063367C(s32, u8, s32);
-s32 func_global_asm_80671D64(Actor*, s32);
-void func_global_asm_8072F230(Actor*, u8, u8);
-f32 func_global_asm_80627A00(f64, f32, f32, f32, f32);
+Mtx *modelSlotGetNodeMatrix(s32, u8, s32);
+s32 actorStepSubNodeList(Actor*, s32);
+void proxPathAttachNearestToPlayer(Actor*, u8, u8);
+f32 splineEvalCubic(f64, f32, f32, f32, f32);
 
-void func_global_asm_8072ED90(void) {
+void proxPathListClear(void) {
     D_global_asm_807FDCC0 = NULL;
 }
 
-void func_global_asm_8072ED9C(Actor *arg0, u8 arg1, u8 arg2) {
+void proxPathSetEnabled(Actor *arg0, u8 arg1, u8 arg2) {
     s32 found;
     Struct807FDCC0 *current;
 
@@ -27,7 +27,7 @@ void func_global_asm_8072ED9C(Actor *arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void func_global_asm_8072EE0C(Actor *arg0, u8 arg1, u8 arg2) {
+void proxPathSetEndBehavior(Actor *arg0, u8 arg1, u8 arg2) {
     s32 found;
     Struct807FDCC0 *current;
 
@@ -45,7 +45,7 @@ void func_global_asm_8072EE0C(Actor *arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void func_global_asm_8072EE7C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 argA, u8 argB, f32 argC, f32 argD, u8 argE) {
+void proxPathAdd(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 argA, u8 argB, f32 argC, f32 argD, u8 argE) {
     Struct807FDCC0 **var_t0;
     Struct807FDCC0 *current;
     Struct807FDCC0 *sp18;
@@ -78,7 +78,7 @@ void func_global_asm_8072EE7C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f
     current->unk34 = malloc(arg4 * sizeof(Struct807FDCC0_unk34));
 }
 
-void func_global_asm_8072EF7C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, u8 arg8, s16 arg9, s16 argA, s16 argB, s16 argC) {
+void proxPathSetSegment(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, u8 arg8, s16 arg9, s16 argA, s16 argB, s16 argC) {
     Struct807FDCC0 *current;
     s32 found;
 
@@ -105,7 +105,7 @@ void func_global_asm_8072EF7C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f
     }
 }
 
-void func_global_asm_8072F09C(Actor *arg0) {
+void proxPathRemoveOwner(Actor *arg0) {
     Struct807FDCC0 **var_s2;
     Struct807FDCC0 *next;
     Struct807FDCC0 *current;
@@ -125,7 +125,7 @@ void func_global_asm_8072F09C(Actor *arg0) {
     }
 }
 
-void func_global_asm_8072F120(void) {
+void proxPathUpdateAllPlayers(void) {
     u8 i;
     s32 var_v1;
 
@@ -135,15 +135,15 @@ void func_global_asm_8072F120(void) {
                 || (D_global_asm_807FBB64 & 0x10000000)
                 || (cc_number_of_players > 1)
                 || gameIsInDKTVMode();
-            func_global_asm_8072F230(character_change_array[i].playerPointer, i, var_v1);
+            proxPathAttachNearestToPlayer(character_change_array[i].playerPointer, i, var_v1);
         }
     }
 }
 
-void func_global_asm_8072FCC4(Struct807FDCC0 *arg0, u8 arg1, f32 arg2, f32 *arg3);
-u8 func_global_asm_8072F59C(Actor *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *arg3);
+void proxPathGetDistanceAt(Struct807FDCC0 *arg0, u8 arg1, f32 arg2, f32 *arg3);
+u8 proxPathFindNearestSegment(Actor *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *arg3);
 
-void func_global_asm_8072F230(Actor *arg0, u8 arg1, u8 arg2) {
+void proxPathAttachNearestToPlayer(Actor *arg0, u8 arg1, u8 arg2) {
     s32 pad;
     f32 sp90; // sp90
     f32 sp8C; // sp8C
@@ -168,14 +168,14 @@ void func_global_asm_8072F230(Actor *arg0, u8 arg1, u8 arg2) {
     found = NULL;
     var_s4 = arg0->unk58 == ACTOR_CHUNKY && character_change_array[PaaD->unk1A4].unk2C0 == 2;
     while (current) {
-        temp_s1 = func_global_asm_8072F4A8(current->unk0, current->unk4, &sp90, &sp8C, &sp88);
+        temp_s1 = proxPathGetActorPosition(current->unk0, current->unk4, &sp90, &sp8C, &sp88);
         dx = (arg0->x_position - sp90);
         dy = (arg0->y_position - sp8C);
         dz = (arg0->z_position - sp88);
         if (sqrtf(SQ(dx) + SQ(dy) + SQ(dz)) < current->unk1C) {
             if (current->unk31 && ((current->unk6 == 1) || (arg2 && current->unk0->object_properties_bitfield & 0x04000000))) {
                 if (!temp_s1 || !var_s4) {
-                    if (func_global_asm_8072F59C(arg0, current, &sp7C, &sp72)) {
+                    if (proxPathFindNearestSegment(arg0, current, &sp7C, &sp72)) {
                         if (sp7C < least) {
                             least = sp7C;
                             found = current;
@@ -188,7 +188,7 @@ void func_global_asm_8072F230(Actor *arg0, u8 arg1, u8 arg2) {
         current = current->next;
     }
     if (found != NULL) {
-        func_global_asm_8072FCC4(found, sp73, func_global_asm_8072FA14(arg0, PaaD, found, sp73), &sp6C);
+        proxPathGetDistanceAt(found, sp73, proxPathAttachToSegment(arg0, PaaD, found, sp73), &sp6C);
         PaaD->unk138 = sp6C;
         PaaD->unk130 = found->unk0;
         PaaD->unk134 = found->unk5;
@@ -206,7 +206,7 @@ void func_global_asm_8072F230(Actor *arg0, u8 arg1, u8 arg2) {
     }
 }
 
-u8 func_global_asm_8072F4A8(Actor *arg0, u8 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+u8 proxPathGetActorPosition(Actor *arg0, u8 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     s16 propIndex;
     u8 phi_t0;
 
@@ -219,7 +219,7 @@ u8 func_global_asm_8072F4A8(Actor *arg0, u8 arg1, f32 *arg2, f32 *arg3, f32 *arg
             break;
         case 1:
         case 2:
-            propIndex = func_global_asm_80659470(arg0);
+            propIndex = hashTableLookup(arg0);
             *arg2 = D_global_asm_807F6000[propIndex].x_position;
             *arg3 = D_global_asm_807F6000[propIndex].y_position;
             *arg4 = D_global_asm_807F6000[propIndex].z_position;
@@ -233,7 +233,7 @@ u8 func_global_asm_8072F4A8(Actor *arg0, u8 arg1, f32 *arg2, f32 *arg3, f32 *arg
 
 extern s16 D_global_asm_80753B74[];
 
-u8 func_global_asm_8072F59C(Actor *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *arg3) {
+u8 proxPathFindNearestSegment(Actor *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *arg3) {
     f32 least;
     f32 z2, y2, x2;
     f32 z1, y1, x1;
@@ -265,15 +265,15 @@ u8 func_global_asm_8072F59C(Actor *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *ar
                     break;
                 case 1:
                 case 2:
-                    func_global_asm_806335B0(arg1->unk0, 1, boneIndex1, &x1, &y1, &z1);
-                    func_global_asm_806335B0(arg1->unk0, 1, boneIndex2, &x2, &y2, &z2);
+                    modelSlotGetNodePos(arg1->unk0, 1, boneIndex1, &x1, &y1, &z1);
+                    modelSlotGetNodePos(arg1->unk0, 1, boneIndex2, &x2, &y2, &z2);
                     break;
             }
-            func_global_asm_8061F2B8(arg0->x_position, arg0->y_position, arg0->z_position, x1, y1, z1, x2, y2, z2, &cx, &cy, &cz);
+            camClosestPointOnSegment(arg0->x_position, arg0->y_position, arg0->z_position, x1, y1, z1, x2, y2, z2, &cx, &cy, &cz);
             *arg2 = SQ(arg0->x_position - cx) + SQ(arg0->y_position - cy) + SQ(arg0->z_position - cz);
             if ((*arg2 < rangeSq) && (*arg2 < least)) {
-                if (func_global_asm_806CC14C((func_global_asm_80611BB4(cx - arg0->x_position, cz - arg0->z_position) * 4096.0) / TWO_PI, arg0->y_rotation) < 0x2BC) {
-                    if (func_global_asm_8072F8D4(arg1, i, arg0->y_rotation)) {
+                if (mathAngleDistance((mathAtan2(cx - arg0->x_position, cz - arg0->z_position) * 4096.0) / TWO_PI, arg0->y_rotation) < 0x2BC) {
+                    if (proxPathSegmentAngleCheck(arg1, i, arg0->y_rotation)) {
                         least = *arg2;
                         found = TRUE;
                         *arg3 = i;
@@ -286,14 +286,14 @@ u8 func_global_asm_8072F59C(Actor *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *ar
     return found;
 }
 
-s32 func_global_asm_8072F8D4(Struct807FDCC0 *arg0, s32 arg1, s16 arg2) {
+s32 proxPathSegmentAngleCheck(Struct807FDCC0 *arg0, s32 arg1, s16 arg2) {
     s16 propIndex;
     s32 angle;
 
     if (!arg0->unk4) {
         return TRUE;
     }
-    propIndex = func_global_asm_80659470(arg0->unk0);
+    propIndex = hashTableLookup(arg0->unk0);
     switch (D_global_asm_807F6000[propIndex].object_type) {
         case 0xC9: // Ladder
         case 0xCA: // Ladder
@@ -305,13 +305,13 @@ s32 func_global_asm_8072F8D4(Struct807FDCC0 *arg0, s32 arg1, s16 arg2) {
             return TRUE;
     }
     angle = D_global_asm_807F6000[propIndex].y_rotation * 4096.0f / 360.0f;
-    if (func_global_asm_806725E4((arg0->unk34[arg1].unk10 + angle) & 0xFFF, (arg0->unk34[arg1].unk14 + angle) & 0xFFF, arg2, 0)) {
+    if (mathAngleInArcWithMargin((arg0->unk34[arg1].unk10 + angle) & 0xFFF, (arg0->unk34[arg1].unk14 + angle) & 0xFFF, arg2, 0)) {
         return TRUE;
     }
     return FALSE;
 }
 
-f32 func_global_asm_8072FA14(Actor *arg0, PlayerAdditionalActorData *arg1, Struct807FDCC0 *arg2, u8 arg3) {
+f32 proxPathAttachToSegment(Actor *arg0, PlayerAdditionalActorData *arg1, Struct807FDCC0 *arg2, u8 arg3) {
     u8 boneIndex1;
     u8 boneIndex2;
     f32 z2, y2, x2;
@@ -331,12 +331,12 @@ f32 func_global_asm_8072FA14(Actor *arg0, PlayerAdditionalActorData *arg1, Struc
             break;
         case 1:
         case 2:
-            func_global_asm_806335B0(arg2->unk0, 1, boneIndex1, &x1, &y1, &z1);
-            func_global_asm_806335B0(arg2->unk0, 1, boneIndex2, &x2, &y2, &z2);
+            modelSlotGetNodePos(arg2->unk0, 1, boneIndex1, &x1, &y1, &z1);
+            modelSlotGetNodePos(arg2->unk0, 1, boneIndex2, &x2, &y2, &z2);
             break;
     }
     getBonePosition(arg0, 1, &x3, &y3, &z3);
-    func_global_asm_8061F2B8(x3, y3, z3, x1, y1, z1, x2, y2, z2, &sp68, &sp64, &sp60);
+    camClosestPointOnSegment(x3, y3, z3, x1, y1, z1, x2, y2, z2, &sp68, &sp64, &sp60);
     var_f2 = (sp64 - y1) / (y2 - y1);
     if (arg2->unk18 == 2 || arg2->unk18 == 3) {
         if (arg3 == 0) {
@@ -357,11 +357,11 @@ f32 func_global_asm_8072FA14(Actor *arg0, PlayerAdditionalActorData *arg1, Struc
     arg1->unk144 = arg0->z_position;
     arg1->unk148 = 0.0f;
     memcpy(&arg1->unk15C, &arg0->unkC, 0x40);
-    arg0->y_rotation = ((func_global_asm_80665E48(sp68, sp60, arg0->x_position, arg0->z_position) * 57.29577637f) / 360.0) * 4095.0;
+    arg0->y_rotation = ((mathAngleBetweenPointsRad(sp68, sp60, arg0->x_position, arg0->z_position) * 57.29577637f) / 360.0) * 4095.0;
     return var_f2;
 }
 
-void func_global_asm_8072FCC4(Struct807FDCC0 *arg0, u8 arg1, f32 arg2, f32 *arg3) {
+void proxPathGetDistanceAt(Struct807FDCC0 *arg0, u8 arg1, f32 arg2, f32 *arg3) {
     s32 i;
 
     *arg3 = 0.0f;
@@ -372,7 +372,7 @@ void func_global_asm_8072FCC4(Struct807FDCC0 *arg0, u8 arg1, f32 arg2, f32 *arg3
 }
 
 // TODO: Any cleanup possible? This is an odd one...
-void func_global_asm_8072FDD4(Struct807FDCC0 *arg0, f32 arg1, s8 *arg2, f32 *arg3) {
+void proxPathFindDistanceSegment(Struct807FDCC0 *arg0, f32 arg1, s8 *arg2, f32 *arg3) {
     f32 var_f0;
     u8 i;
 
@@ -391,7 +391,7 @@ void func_global_asm_8072FDD4(Struct807FDCC0 *arg0, f32 arg1, s8 *arg2, f32 *arg
     *arg3 = arg1 / arg0->unk34[i].unk4;
 }
 
-void func_global_asm_8072FE60(f32 arg0) {
+void proxPathAdvance(f32 arg0) {
     s32 found;
     Struct807FDCC0 *current;
     f32 frames;
@@ -425,7 +425,7 @@ void func_global_asm_8072FE60(f32 arg0) {
     if (extra_player_info_pointer->unk138 < current->unk8) {
         if ((current->unk18 == 2) || (current->unk18 == 3)) {
             gCurrentPlayer->unkEE = gCurrentPlayer->y_rotation;
-            func_global_asm_806CFF9C(gCurrentPlayer);
+            playerResumeLocomotion(gCurrentPlayer);
         }
         extra_player_info_pointer->unk138 = current->unk8;
     }
@@ -434,14 +434,14 @@ void func_global_asm_8072FE60(f32 arg0) {
     }
 }
 
-void func_global_asm_80730E18(Mtx *, Mtx *, f32, Mtx *);
-extern void func_global_asm_80730408(Actor *, PlayerAdditionalActorData *, Struct807FDCC0 *, u8, f32);
+void mtxLerpL(Mtx *, Mtx *, f32, Mtx *);
+extern void proxPathActorFollowSpline(Actor *, PlayerAdditionalActorData *, Struct807FDCC0 *, u8, f32);
 
 typedef struct {
     Actor *unk0;
 } Struct807300BC;
 
-void func_global_asm_807300BC(Struct807300BC *arg0) {
+void proxPathFollowerStep(Struct807300BC *arg0) {
     Actor *actor;
     PlayerAdditionalActorData *PaaD;
     u8 seg;
@@ -479,13 +479,13 @@ void func_global_asm_807300BC(Struct807300BC *arg0) {
         actor->unk6A &= ~0x40;
         return;
     }
-    func_global_asm_8072FDD4(current, PaaD->unk138, &seg, &frac);
+    proxPathFindDistanceSegment(current, PaaD->unk138, &seg, &frac);
     bone1 = current->unk34[seg].unk0;
     bone2 = current->unk34[seg].unk1;
     switch (current->unk6) {
         case 0:
-            func_global_asm_80730D60(current->unk0, current->unk4, bone1, bone2, &mtx1, &mtx2);
-            func_global_asm_80730E18(mtx1, mtx2, 1.0 - frac, &blend);
+            proxPathGetSegmentMatrices(current->unk0, current->unk4, bone1, bone2, &mtx1, &mtx2);
+            mtxLerpL(mtx1, mtx2, 1.0 - frac, &blend);
             angle = (actor->y_rotation - PaaD->unk130->y_rotation) & 0xFFF;
             guRotateF(sp60, (angle / 4095.0) * 360.0, 0.0f, 1.0f, 0.0f);
             guTranslateF(spA0, 0.0f, PaaD->unk138 + -80.0, 0.0f);
@@ -509,25 +509,25 @@ void func_global_asm_807300BC(Struct807300BC *arg0) {
                 dy = sp4C - actor->y_position;
                 dx = sp50 - actor->x_position;
                 dz = sp48 - actor->z_position;
-                actor->z_rotation = 0.0 - ((func_global_asm_80611BB4(sqrtf(SQ(dx) + SQ(dz)), dy) * 2048.0) / M_PIF);
+                actor->z_rotation = 0.0 - ((mathAtan2(sqrtf(SQ(dx) + SQ(dz)), dy) * 2048.0) / M_PIF);
             } else {
                 actor->z_rotation = 0;
             }
             break;
         case 1:
-            func_global_asm_80730408(actor, PaaD, current, seg, frac);
+            proxPathActorFollowSpline(actor, PaaD, current, seg, frac);
             getBonePosition(actor, 1, &actor->x_position, &actor->y_position, &actor->z_position);
             break;
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80730408)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/func_global_asm_80730408.s")
+#if !defined(NONMATCHING) || defined(NMOFF_proxPathActorFollowSpline)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/proxPathActorFollowSpline.s")
 #else
-// C: imported/global_asm/func_global_asm_80730408.c (tools/import_fn.py)
+// C: imported/global_asm/proxPathActorFollowSpline.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_80730AEC(u8 arg0, f32 arg1, Struct807FDCC0 *arg2, f32 *arg3, f32 *arg4, f32 *arg5) {
+void proxPathInterpolatePosition(u8 arg0, f32 arg1, Struct807FDCC0 *arg2, f32 *arg3, f32 *arg4, f32 *arg5) {
     u8 bones[4];
     f32 sp4C[4][3];
 
@@ -538,10 +538,10 @@ void func_global_asm_80730AEC(u8 arg0, f32 arg1, Struct807FDCC0 *arg2, f32 *arg3
     switch (arg2->unk4) {
         case 1:
         case 2:
-            func_global_asm_806335B0(arg2->unk0, 1, bones[0], &sp4C[0][0], &sp4C[0][1], &sp4C[0][2]);
-            func_global_asm_806335B0(arg2->unk0, 1, bones[1], &sp4C[1][0], &sp4C[1][1], &sp4C[1][2]);
-            func_global_asm_806335B0(arg2->unk0, 1, bones[2], &sp4C[2][0], &sp4C[2][1], &sp4C[2][2]);
-            func_global_asm_806335B0(arg2->unk0, 1, bones[3], &sp4C[3][0], &sp4C[3][1], &sp4C[3][2]);
+            modelSlotGetNodePos(arg2->unk0, 1, bones[0], &sp4C[0][0], &sp4C[0][1], &sp4C[0][2]);
+            modelSlotGetNodePos(arg2->unk0, 1, bones[1], &sp4C[1][0], &sp4C[1][1], &sp4C[1][2]);
+            modelSlotGetNodePos(arg2->unk0, 1, bones[2], &sp4C[2][0], &sp4C[2][1], &sp4C[2][2]);
+            modelSlotGetNodePos(arg2->unk0, 1, bones[3], &sp4C[3][0], &sp4C[3][1], &sp4C[3][2]);
             break;
         case 0:
             getBonePosition(arg2->unk0, bones[0], &sp4C[0][0], &sp4C[0][1], &sp4C[0][2]);
@@ -550,29 +550,29 @@ void func_global_asm_80730AEC(u8 arg0, f32 arg1, Struct807FDCC0 *arg2, f32 *arg3
             getBonePosition(arg2->unk0, bones[2], &sp4C[0][0], &sp4C[0][1], &sp4C[0][2]);
             break;
     }
-    *arg3 = func_global_asm_80627A00(arg1, sp4C[0][0], sp4C[1][0], sp4C[2][0], sp4C[3][0]);
-    *arg4 = func_global_asm_80627A00(arg1, sp4C[0][1], sp4C[1][1], sp4C[2][1], sp4C[3][1]);
-    *arg5 = func_global_asm_80627A00(arg1, sp4C[0][2], sp4C[1][2], sp4C[2][2], sp4C[3][2]);
+    *arg3 = splineEvalCubic(arg1, sp4C[0][0], sp4C[1][0], sp4C[2][0], sp4C[3][0]);
+    *arg4 = splineEvalCubic(arg1, sp4C[0][1], sp4C[1][1], sp4C[2][1], sp4C[3][1]);
+    *arg5 = splineEvalCubic(arg1, sp4C[0][2], sp4C[1][2], sp4C[2][2], sp4C[3][2]);
 }
 
-void func_global_asm_80730D60(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, void **arg4, void **arg5) {
+void proxPathGetSegmentMatrices(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, void **arg4, void **arg5) {
     switch (arg1) {
         case 0:
-            *arg4 = func_global_asm_80671D64(arg0, arg2);
-            *arg5 = func_global_asm_80671D64(arg0, arg3);
+            *arg4 = actorStepSubNodeList(arg0, arg2);
+            *arg5 = actorStepSubNodeList(arg0, arg3);
             break;
         case 1:
         case 2:
-            *arg4 = func_global_asm_8063367C(arg0, 1, arg2);
-            func_global_asm_8061134C(*arg4);
-            *arg5 = func_global_asm_8063367C(arg0, 1, arg3);
-            func_global_asm_8061134C(*arg5);
+            *arg4 = modelSlotGetNodeMatrix(arg0, 1, arg2);
+            heapFreeDeferred(*arg4);
+            *arg5 = modelSlotGetNodeMatrix(arg0, 1, arg3);
+            heapFreeDeferred(*arg5);
             break;
     }
 }
 
 // Matrix stuff
-void func_global_asm_80730E18(Mtx *arg0, Mtx *arg1, f32 arg2, Mtx *arg3) {
+void mtxLerpL(Mtx *arg0, Mtx *arg1, f32 arg2, Mtx *arg3) {
     f32 sp70[4][4];
     f32 sp30[4][4];
     s32 i, j;

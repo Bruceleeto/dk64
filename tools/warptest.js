@@ -1,7 +1,7 @@
 // Level warp test. Usage: ares-test tools/warptest.js ROM angrylion SYMS_JSON [maps,comma,sep] --timeout 1200
 // SYMS_JSON: addresses of current_map next_map next_exit object_timer __osActiveQueue(aq) D_global_asm_8076AEF2(prev_map) D_global_asm_8076AEE2(exitflag) global_properties_bitfield(gpb) from nm. Needs writev32/writev16 in the ares fork.
 // Level warp test: boot, mash into a game, then warp to each map by poking the
-// state func_global_asm_805FF4D8 sets. Reports map/timer/STOPPED threads per level.
+// state mapRequestTransitionFast sets. Reports map/timer/STOPPED threads per level.
 // args: rom renderer symsJSON
 const [rom, rend, symsJ] = ares.args;
 const S = JSON.parse(symsJ);

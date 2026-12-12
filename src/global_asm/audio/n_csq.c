@@ -229,7 +229,7 @@ void n_alCSeqNewMarker(ALCSeq *seq, ALCSeqMarker *m, u32 ticks) {
     } while (tempSeq.lastTicks < ticks);
 }
 
-void func_global_asm_80738E58(ALCSeq *seq, ALCSeqMarker *m, u32 ticks, u32 arg3) {
+void __n_alCSeqNextDelta(ALCSeq *seq, ALCSeqMarker *m, u32 ticks, u32 arg3) {
     N_ALEvent evt;
 	ALCSeq tempSeq;
 	s32 i;

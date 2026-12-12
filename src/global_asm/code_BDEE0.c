@@ -3,8 +3,8 @@
 extern u8 D_global_asm_807FBD70;
 extern u8 D_global_asm_80750628[];
 
-void func_global_asm_8072A450(void);
-void func_global_asm_8072C918(s16, s16, s16);
+void behaviourUpdateShadowAlpha(void);
+void enemyAggroStateUpdate(s16, s16, s16);
 extern s16 D_global_asm_80770628[];
 extern f32 D_global_asm_80770B68[];
 extern f32 D_global_asm_80770BC0[];
@@ -13,7 +13,7 @@ typedef struct {
     s16 unk0;
 } RoboKremAAD2;
 
-void func_global_asm_806B91E0(void) {
+void behaviourArmadilloPatrol(void) {
     u16 sp36;
     RoboKremAAD2 *aaD;
     AnimationStateUnk1C *temp_v0;
@@ -25,20 +25,20 @@ void func_global_asm_806B91E0(void) {
     aaD = gCurrentActorPointer->AAD_as_array[1];
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_8072B79C(0x321, 0x322, 0x323);
-        func_global_asm_80724CA4(0x11, 1);
-        func_global_asm_8066EA90(gCurrentActorPointer, 4);
+        behaviourSetAnimIds(0x321, 0x322, 0x323);
+        actorAllocBoneRotations(0x11, 1);
+        actorClearNodeFlag(gCurrentActorPointer, 4);
         aaD->unk0 = SPAWNER_UNKA_S16(D_global_asm_807FDC9C) * 0xA;
     }
     if (((D_global_asm_807FBB70.unk200 == 9) || (D_global_asm_807FBB70.unk15 != 0)) && (gCurrentActorPointer->control_state != 0x37)) {
         D_global_asm_807FDC90->unk2C = 5000;
-        func_global_asm_8072D714(D_global_asm_807FBB70.unk1FC, 0x327);
+        behaviourCalculateDamageForce(D_global_asm_807FBB70.unk1FC, 0x327);
         gCurrentActorPointer->unk138 &= ~0x8000;
     } else {
         if (D_global_asm_807FBB70.unk200 == 4) {
-            func_global_asm_8072DEA8(0x325, 0x31U, D_global_asm_807FBB70.unk1FC);
+            behaviourSpawnExplosionAndSound(0x325, 0x31U, D_global_asm_807FBB70.unk1FC);
         } else if (D_global_asm_807FBB70.unk200 == 5) {
-            func_global_asm_8072DEA8(0x326, 0x31U, D_global_asm_807FBB70.unk1FC);
+            behaviourSpawnExplosionAndSound(0x326, 0x31U, D_global_asm_807FBB70.unk1FC);
         }
     }
     switch (gCurrentActorPointer->control_state) {
@@ -65,43 +65,43 @@ void func_global_asm_806B91E0(void) {
                 playSoundAtActorPosition(gCurrentActorPointer, 0x1BA, 0x96U, 0x7F, 0U);
                 break;
             }
-            func_global_asm_8072DE44(0x322);
+            actorSetDefaultState(0x322);
             break;
         }
         break;
     case 0x31:
         if ((gCurrentActorPointer->control_state_progress) || (gCurrentActorPointer->animation_state->unk0->unk24 == 0.0f)) {
-            func_global_asm_8072DE44(0x322);
+            actorSetDefaultState(0x322);
         }
-        func_global_asm_8072AB74(0U, 0.0f, 0.0f, 0x4300U, 0.0f);
+        actorMoveWithinZone(0U, 0.0f, 0.0f, 0x4300U, 0.0f);
         break;
     case 0x11:
         switch (gCurrentActorPointer->control_state_progress) {
         case 0:
-            func_global_asm_8072B324(gCurrentActorPointer, 0);
+            actorSetTargetSpeed(gCurrentActorPointer, 0);
             playActorAnimation(gCurrentActorPointer, 0x321);
             gCurrentActorPointer->control_state_progress++;
         case 1:
-            func_global_asm_8072AB74(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x200U, 0.0f);
+            actorMoveWithinZone(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x200U, 0.0f);
             if (gCurrentActorPointer->unkB8 < 1.0f) {
                 gCurrentActorPointer->control_state_progress++;
                 break;
             }
             break;
         case 2:
-            func_global_asm_8072A450();
+            behaviourUpdateShadowAlpha();
             if (RandChance(0.005)) {
-                func_global_asm_8072DE44(0x322);
+                actorSetDefaultState(0x322);
             }
             break;
         }
         break;
     case 0x27:
         gCurrentActorPointer->animation_state->unk1C->unk6_u16 -= (gCurrentActorPointer->unkB8 * 50.0f);
-        func_global_asm_8072AB74(0x23U, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x200U, 0.0f);
+        actorMoveWithinZone(0x23U, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x200U, 0.0f);
         switch (gCurrentActorPointer->control_state_progress) {
         case 0:
-            func_global_asm_8072B324(gCurrentActorPointer, 0);
+            actorSetTargetSpeed(gCurrentActorPointer, 0);
             playActorAnimation(gCurrentActorPointer, 0x324);
             gCurrentActorPointer->control_state_progress = 1;
             break;
@@ -112,18 +112,18 @@ void func_global_asm_806B91E0(void) {
             gCurrentActorPointer->unk132 = 1;
             break;
         case 4:
-            func_global_asm_8072DE44(0x322);
+            actorSetDefaultState(0x322);
             break;
         }
         break;
     case 0x1:
-        if (func_global_asm_8072E54C()) {
+        if (behaviourCheckRandomAnimTrigger()) {
             gCurrentActorPointer->control_state = 0x11;
             gCurrentActorPointer->control_state_progress = 0;
         }
     case 0x23:
         if (D_global_asm_807FBB70.unk200 == 2) {
-            if (func_global_asm_8072DE10(0x2710U) != 0) {
+            if (behaviourIsTargetWithinAngle(0x2710U) != 0) {
                 gCurrentActorPointer->control_state = 0x27;
                 gCurrentActorPointer->control_state_progress = 0;
             }
@@ -138,7 +138,7 @@ void func_global_asm_806B91E0(void) {
                 aaD->unk0--;
             } else {
                 sp36 = 0x20;
-                func_global_asm_8072B330(0U);
+                actorUpdateAnimSpeedFromSpeed(0U);
                 if (gCurrentActorPointer->unkB8 != 0.0f) {
                     gCurrentActorPointer->unkB8 = gCurrentActorPointer->unkB8 - 1.0f;
                 } else {
@@ -151,13 +151,13 @@ void func_global_asm_806B91E0(void) {
             }
         }
         gCurrentActorPointer->animation_state->unk1C->unk6_u16 -= (gCurrentActorPointer->unkB8 * 50.0f);
-        func_global_asm_8072AB74(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, sp36, 0.0f);
+        actorMoveWithinZone(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, sp36, 0.0f);
         break;
     case 0x2:
     case 0x3:
     case 0x7:
     case 0x35:
-        func_global_asm_8072AB74(gCurrentActorPointer->control_state, (f32) D_global_asm_807FDC90->unkA, (f32) D_global_asm_807FDC90->unkE, 0U, 0.0f);
+        actorMoveWithinZone(gCurrentActorPointer->control_state, (f32) D_global_asm_807FDC90->unkA, (f32) D_global_asm_807FDC90->unkE, 0U, 0.0f);
         break;
     case 0x37:
         gCurrentActorPointer->animation_state->unk1C->unk6_u16 -= D_global_asm_807FDC90->unk2C;
@@ -166,14 +166,14 @@ void func_global_asm_806B91E0(void) {
         }
         switch (gCurrentActorPointer->control_state_progress) {
         case 0:
-            func_global_asm_8072AB74(0x37U, 0.0f, 0.0f, 0x200U, 0.0f);
+            actorMoveWithinZone(0x37U, 0.0f, 0.0f, 0x200U, 0.0f);
             break;
         case 1:
-            func_global_asm_806A5C60(gCurrentActorPointer);
+            sfxSpawnTableNodes(gCurrentActorPointer);
             gCurrentActorPointer->control_state_progress += 1;
         case 2:
-            func_global_asm_8072AB74(0x37U, 0.0f, 0.0f, 0x200U, 0.0f);
-            func_global_asm_8072DC7C(8U);
+            actorMoveWithinZone(0x37U, 0.0f, 0.0f, 0x200U, 0.0f);
+            behaviourFadeOutWithinZone(8U);
             break;
         case 3:
             gCurrentActorPointer->control_state = 0x40;
@@ -183,19 +183,19 @@ void func_global_asm_806B91E0(void) {
     case 0x40:
         break;
     default:
-        func_global_asm_8072B7CC(0x322);
+        behaviourUpdateContactAndState(0x322);
         break;
     }
     if (gCurrentActorPointer->unkB8 != 0.0f) {
         if (gCurrentActorPointer->unk70 == -1) {
-            func_global_asm_80604CBC(gCurrentActorPointer, 0x10A, 0U, 1U, 1U, 0xFFU, 1.0f, 0);
+            sfxPlayActorSound(gCurrentActorPointer, 0x10A, 0U, 1U, 1U, 0xFFU, 1.0f, 0);
         } else {
             temp_v0_8 = D_global_asm_80770628[gCurrentActorPointer->unk70];
             D_global_asm_80770B68[temp_v0_8] = MAX(0.0, (gCurrentActorPointer->unkB8 * 0.6) / 40.0) + 0.4;
             D_global_asm_80770BC0[temp_v0_8] = 1.0f;
         }
     } else {
-        func_global_asm_80605314(gCurrentActorPointer, 1U);
+        sfxStopSlotSound(gCurrentActorPointer, 1U);
     }
     switch (gCurrentActorPointer->control_state) {
     case 0x31:
@@ -204,30 +204,30 @@ void func_global_asm_806B91E0(void) {
         break;
     case 0x2:
     case 0x3:
-        func_global_asm_8072D13C(gCurrentActorPointer->control_state, 1);
+        patrolPathStep(gCurrentActorPointer->control_state, 1);
     default:
-        func_global_asm_8072C918(0x57E4, 0x322, 0x323);
+        enemyAggroStateUpdate(0x57E4, 0x322, 0x323);
         break;
     }
     renderActor(gCurrentActorPointer, 0U);
 }
 
-void func_global_asm_806B9CB0(void) {
+void behaviourArmadilloUpdateMatrix(void) {
     initializeCharacterSpawnerActor();
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806B9CE0(u8 arg0, s8 yOffset) {
+void actorSpawnRandomParticleNearActor(u8 arg0, s8 yOffset) {
     switch (arg0) {
         case 0:
-            func_global_asm_8071498C(func_global_asm_8071720C);
+            effectSetCallback(effectPuffRiseUpdate);
             break;
         case 1:
-            func_global_asm_80714950(-0x258);
-            func_global_asm_8071498C(func_global_asm_80717D4C);
+            effectSetSpeed(-0x258);
+            effectSetCallback(effectSinkBySpeedUpdate);
             break;
     }
-    func_global_asm_807149B8(1);
+    effectSetDepth(1);
     drawSpriteAtPosition(
         D_global_asm_8074E880[RandClamp(1000) % 3],
         (RandClamp(256) * 0.001953125) + 0.5,
@@ -237,7 +237,7 @@ void func_global_asm_806B9CE0(u8 arg0, s8 yOffset) {
     );
 }
 
-s32 func_global_asm_806B9EB4(u8 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
+s32 actorBuildNodeAlignedMatrix(u8 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
     f32 sp80[4][4];
     f32 sp40[4][4];
     f32 x, y, z;
@@ -246,12 +246,12 @@ s32 func_global_asm_806B9EB4(u8 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
 
     if (D_global_asm_80750628[arg0]) {
         getBonePosition(D_global_asm_807FDCA0->unk1C, D_global_asm_80750628[arg0], &x, &y, &z);
-        func_global_asm_80611A70(arg2, arg4, &x, &z);
-        sp2C = func_global_asm_80611BB4(x - arg2, z - arg4);
+        mathNudgeCoords(arg2, arg4, &x, &z);
+        sp2C = mathAtan2(x - arg2, z - arg4);
         guTranslateF(sp80, 0.0f, -arg1, 0.0f);
-        func_global_asm_80612C30(sp40, (gCurrentActorPointer->y_rotation * 360) / 4096);
+        matrixMakeRotationY(sp40, (gCurrentActorPointer->y_rotation * 360) / 4096);
         guMtxCatF(sp80, sp40, sp80);
-        func_global_asm_80612BC0(sp40, -90.0f);
+        matrixMakeRotationX(sp40, -90.0f);
         guMtxCatF(sp80, sp40, sp80);
         guAlignF(sp40, (sp2C * 57.29577637f) + 180.0f, x - arg2, y - arg3, z - arg4);
         guMtxCatF(sp80, sp40, sp80);
@@ -272,7 +272,7 @@ s32 func_global_asm_806B9EB4(u8 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
     return FALSE;
 }
 
-void func_global_asm_806BA130(void) {
+void behaviourArmadilloInitRollState(void) {
     gCurrentActorPointer->interactable = 2;
     gCurrentActorPointer->control_state = 0x23;
     gCurrentActorPointer->control_state_progress = 0;
@@ -285,7 +285,7 @@ void func_global_asm_806BA130(void) {
     gCurrentActorPointer->y_velocity = RandClamp(150) + 100;
 }
 
-s32 func_global_asm_806BA240(u8 arg0, s16 arg1) {
+s32 behaviourAttachToZoneOccupant(u8 arg0, s16 arg1) {
     Actor178 *sp54;
     Actor *temp_s0;
     f32 sp4C;
@@ -307,7 +307,7 @@ s32 func_global_asm_806BA240(u8 arg0, s16 arg1) {
         }
     }
     if ((gCurrentActorPointer->control_state == 0x15) && ((temp_s0 == NULL) || (temp_s0->control_state != 0x23))) {
-        func_global_asm_806BA130();
+        behaviourArmadilloInitRollState();
     }
     if (gCurrentActorPointer->control_state == 0x15) {
         sp43 = D_global_asm_807FDC9C->unkA_u8[0];
@@ -325,7 +325,7 @@ s32 func_global_asm_806BA240(u8 arg0, s16 arg1) {
             gCurrentActorPointer->unkF0--;
         }
         if (temp_s0->control_state_progress != 0) {
-            if ((temp_s0->control_state_progress == 1) && (D_global_asm_807FBD70 == 2) && (func_global_asm_8072DCF4(temp_s0, gPlayerPointer, 8000) != 0)) {
+            if ((temp_s0->control_state_progress == 1) && (D_global_asm_807FBD70 == 2) && (actorIsTargetWithinAngleDeg(temp_s0, gPlayerPointer, 8000) != 0)) {
                 if (character_change_array->unk2C0 == 1) {
                     setAction(0x32, gCurrentActorPointer, 0);
                 } else {
@@ -360,7 +360,7 @@ s32 func_global_asm_806BA240(u8 arg0, s16 arg1) {
             }
             gCurrentActorPointer->noclip_byte = 0x24;
             if (arg1 != 0) {
-                func_global_asm_80613C48(gCurrentActorPointer, arg1, 0.0f, 4.0f);
+                controllerAnimSetStateIfChanged(gCurrentActorPointer, arg1, 0.0f, 4.0f);
             }
             sp54->unk0 += (-sp54->unk0 * 0.1);
             sp54->unk2 += (-sp54->unk2 * 0.1);
@@ -370,7 +370,7 @@ s32 func_global_asm_806BA240(u8 arg0, s16 arg1) {
             gCurrentActorPointer->x_position = sp4C;
             gCurrentActorPointer->z_position = sp44;
             gCurrentActorPointer->y_position = sp48;
-            if (func_global_asm_806B9EB4(sp43, arg0, sp4C, sp48, sp44) != 0) {
+            if (actorBuildNodeAlignedMatrix(sp43, arg0, sp4C, sp48, sp44) != 0) {
                 return 1;
             }
         }
@@ -378,7 +378,7 @@ s32 func_global_asm_806BA240(u8 arg0, s16 arg1) {
     return 0;
 }
 
-void func_global_asm_806BA76C(f32 arg0) {
+void behaviourArmadilloMoveTowardTarget(f32 arg0) {
     Actor178 *a178;
     f32 x, z;
 
@@ -397,14 +397,14 @@ void func_global_asm_806BA76C(f32 arg0) {
         case 0x3:
         case 0x7:
         case 0x35:
-            if (!(func_global_asm_8072AB74(gCurrentActorPointer->control_state, x, z, (gCurrentActorPointer->unkFC ? 0x10 : 0x810), 0) & 1) && (gCurrentActorPointer->unkFC == 0)) {
+            if (!(actorMoveWithinZone(gCurrentActorPointer->control_state, x, z, (gCurrentActorPointer->unkFC ? 0x10 : 0x810), 0) & 1) && (gCurrentActorPointer->unkFC == 0)) {
                 a178->unk0 += arg0;
             }
             break;
         case 0x37:
             switch (gCurrentActorPointer->control_state_progress) {
                 case 2:
-                    func_global_asm_8072DC7C(0xA);
+                    behaviourFadeOutWithinZone(0xA);
                     break;
                 case 3:
                     gCurrentActorPointer->control_state = 0x40;
@@ -412,21 +412,21 @@ void func_global_asm_806BA76C(f32 arg0) {
             }
             break;
         case 0x4:
-            func_global_asm_8072AB74(0x37, 0, 0, 0x12, 0);
+            actorMoveWithinZone(0x37, 0, 0, 0x12, 0);
             break;
         default:
-            func_global_asm_8072B7CC(0);
+            behaviourUpdateContactAndState(0);
             break;
     }
 }
 
-void func_global_asm_806BA8C8(void) {
+void behaviourArmadilloStepPatrol(void) {
     switch (gCurrentActorPointer->control_state) {
         case 0x2:
         case 0x3:
-            func_global_asm_8072D13C(gCurrentActorPointer->control_state, 0);
+            patrolPathStep(gCurrentActorPointer->control_state, 0);
         default:
-            func_global_asm_8072C918(10000, 0, 0);
+            enemyAggroStateUpdate(10000, 0, 0);
             break;
         case 0x15:
         case 0x37:
@@ -436,13 +436,13 @@ void func_global_asm_806BA8C8(void) {
 }
 
 // Huge, float matrix stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806BA93C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_BDEE0/func_global_asm_806BA93C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_behaviourRockingWalk)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_BDEE0/behaviourRockingWalk.s")
 #else
-// C: imported/global_asm/func_global_asm_806BA93C.c (tools/import_fn.py)
+// C: imported/global_asm/behaviourRockingWalk.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_806BB32C(void) {
+void behaviourFairyUpdate(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->unk16A = 0xFA;
@@ -450,7 +450,7 @@ void func_global_asm_806BB32C(void) {
         gCurrentActorPointer->unk16C = 0xFA;
     }
     if (gCurrentActorPointer->control_state == 0x17) {
-        func_global_asm_806B9CE0(0, 0);
+        actorSpawnRandomParticleNearActor(0, 0);
     }
     if (D_global_asm_807FDC90->unk2E != 0) {
         D_global_asm_807FDC90->unk2E--;
@@ -461,16 +461,16 @@ void func_global_asm_806BB32C(void) {
     }
 }
 
-void func_global_asm_806BB400(void) {
+void behaviourFairyInitPlayerScale(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_806D0430(0.525f);
+        playerSetLargeModeScale(0.525f);
         gPlayerPointer->object_properties_bitfield |= 0x400;
         gPlayerPointer->draw_distance = 0x7D0;
         gCurrentActorPointer->object_properties_bitfield &= -5;
-        func_global_asm_807248B0(gCurrentActorPointer, 1.0f);
+        actorSetUniformScale(gCurrentActorPointer, 1.0f);
         gCurrentActorPointer->unk15F = 0;
-        gCurrentActorPointer->y_rotation = func_global_asm_80665DE0(gPlayerPointer->x_position, gPlayerPointer->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position);
+        gCurrentActorPointer->y_rotation = mathAngleBetweenPoints2D(gPlayerPointer->x_position, gPlayerPointer->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position);
         playActorAnimation(gCurrentActorPointer, 0x21B);
         D_global_asm_807FDC98->properties_bitfield |= 8;
         D_global_asm_807FDC98->unk28 = 0x21C;
@@ -483,7 +483,7 @@ void func_global_asm_806BB400(void) {
         case 0x23:
             switch (gCurrentActorPointer->control_state_progress) {
                 case 0:
-                    func_global_asm_8072AB74(0x37, 0.0f, 0.0f, 0x202, 0.0f);
+                    actorMoveWithinZone(0x37, 0.0f, 0.0f, 0x202, 0.0f);
                     break;
                 case 2:
                     break;
@@ -495,12 +495,12 @@ void func_global_asm_806BB400(void) {
                     if (gCurrentActorPointer->animation_state->unk64 != 0x21C) {
                         playActorAnimation(gCurrentActorPointer, 0x21C);
                     }
-                    func_global_asm_8072AB74(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0, 0.0f);
+                    actorMoveWithinZone(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0, 0.0f);
                     break;
             }
             break;
         case 0x37:
-            func_global_asm_806D0430(0.3f);
+            playerSetLargeModeScale(0.3f);
             gCurrentActorPointer->control_state = 0x40;
             break;
     }
@@ -546,15 +546,15 @@ typedef struct {
     s16 unk2E; // Used
 } AAD_global_asm_806BB604;
 
-s32 func_global_asm_806BB604(u8 arg0, s16 arg1, s16 arg2, s32 arg3) {
+s32 actorSpawnJitteredChild(u8 arg0, s16 arg1, s16 arg2, s32 arg3) {
     AAD_global_asm_806BB604 *aaD;
 
     if (D_global_asm_807FDC90->unk2C != 0) {
-        func_global_asm_806B9CE0(0, 0xA);
+        actorSpawnRandomParticleNearActor(0, 0xA);
         D_global_asm_807FDC90->unk2C -= 1;
         return FALSE;
     }
-    if (func_global_asm_807271F4(arg0, RandClamp(10) + (gCurrentActorPointer->x_position - 5.0f), gCurrentActorPointer->y_position + 5.0f, RandClamp(10) + (gCurrentActorPointer->z_position - 5.0f), (RandClamp(1024) + gCurrentActorPointer->y_rotation) - 0x200, arg1, arg2) != 0) {
+    if (spawnNodeSpawnById(arg0, RandClamp(10) + (gCurrentActorPointer->x_position - 5.0f), gCurrentActorPointer->y_position + 5.0f, RandClamp(10) + (gCurrentActorPointer->z_position - 5.0f), (RandClamp(1024) + gCurrentActorPointer->y_rotation) - 0x200, arg1, arg2) != 0) {
         gLastSpawnedActor->control_state = 0x17;
         gLastSpawnedActor->control_state_progress = 0;
         aaD = gLastSpawnedActor->additional_actor_data;
@@ -570,8 +570,8 @@ s32 func_global_asm_806BB604(u8 arg0, s16 arg1, s16 arg2, s32 arg3) {
     return FALSE;
 }
 
-void func_global_asm_806BB81C(void) {
-    func_global_asm_80604CBC(gCurrentActorPointer, 0x11F, 0, 0, 0, 0xFF, 1.0f, 0);
+void behaviourFairyPlaySound(void) {
+    sfxPlayActorSound(gCurrentActorPointer, 0x11F, 0, 0, 0, 0xFF, 1.0f, 0);
     playSong(MUSIC_59_GENERIC_TWINKLY_SOUNDS, 1.0f);
 }
 
@@ -579,12 +579,12 @@ typedef struct Struct8000750638 {
     u8 unk0[11];
 } Struct8000750638;
 
-void func_global_asm_806D0468(Actor *, u8);
+void playerSetSizeMode(Actor *, u8);
 extern Struct8000750638 D_global_asm_80750638;
 extern s32 D_global_asm_807FBB68;
 
 // Toy Box Code
-void func_global_asm_806BB874(void) {
+void behaviourFairyWanderUpdate(void) {
     s16 i;
     s16 sp74;
     s16 sp72;
@@ -625,7 +625,7 @@ void func_global_asm_806BB874(void) {
             }
             break;
         case 2:
-            func_global_asm_80686F90(0U,
+            effectSpawnChildAtNode(0U,
                 ((((rand() >> 0xF) % 2048) + gCurrentActorPointer->y_rotation) - 0x400),
                 ((rand() >> 0xF) % 1024));
             break;
@@ -633,47 +633,47 @@ void func_global_asm_806BB874(void) {
             D_global_asm_807FBB68 |= 1;
             playSong(0x68, 1.0f);
             D_global_asm_807FDC90->unk2C = 0x32;
-            func_global_asm_806BB81C();
+            behaviourFairyPlaySound();
             gCurrentActorPointer->control_state += 1;
 
             break;
         }
         break;
     case 2:
-        if (func_global_asm_806BB604(0x2AU, sp74, sp72, 0) != 0) {
+        if (actorSpawnJitteredChild(0x2AU, sp74, sp72, 0) != 0) {
             gCurrentActorPointer->control_state += 1;
         }
         break;
     case 3:
-        if (func_global_asm_80726D7C(0x2AU) == 0) {
+        if (spawnNodeHasActor(0x2AU) == 0) {
             D_global_asm_807FDC90->unk2C = 0xA;
             gCurrentActorPointer->control_state += 1;
         }
         break;
     case 4:
-        func_global_asm_806BB81C();
-        func_global_asm_806BB604(0x28U, sp74, sp72, 0);
-        if (func_global_asm_806BB604(0x29U, sp74 + 40, sp72 + 80, 0)) {
+        behaviourFairyPlaySound();
+        actorSpawnJitteredChild(0x28U, sp74, sp72, 0);
+        if (actorSpawnJitteredChild(0x29U, sp74 + 40, sp72 + 80, 0)) {
             gCurrentActorPointer->control_state += 1;
         }
         break;
     case 5:
-        if ((!func_global_asm_80726D7C(0x28U)) && (!func_global_asm_80726D7C(0x29U))) {
+        if ((!spawnNodeHasActor(0x28U)) && (!spawnNodeHasActor(0x29U))) {
             D_global_asm_807FDC90->unk2C = 0xA;
             gCurrentActorPointer->control_state += 1;
         }
         break;
     case 6:
-        func_global_asm_806BB81C();
-        func_global_asm_806BB604(0x2BU, sp74, sp72, 0);
-        if (func_global_asm_806BB604(0x2CU, (s16) (sp74 + 0x28), (s16) (sp72 + 0x50), 0) != 0) {
+        behaviourFairyPlaySound();
+        actorSpawnJitteredChild(0x2BU, sp74, sp72, 0);
+        if (actorSpawnJitteredChild(0x2CU, (s16) (sp74 + 0x28), (s16) (sp72 + 0x50), 0) != 0) {
             gCurrentActorPointer->control_state += 1;
         }
         break;
     case 7:
-        if ((!func_global_asm_80726D7C(0x2BU)) && (!func_global_asm_80726D7C(0x2CU))) {
-            func_global_asm_80641874(0x11, 1);
-            func_global_asm_807271F4(0x2D, (s16) (s32) ((func_global_asm_80612794(gCurrentActorPointer->y_rotation) * 80.0f) + gCurrentActorPointer->x_position), (s16) (s32) gCurrentActorPointer->y_position, (s16) (s32) ((func_global_asm_80612790(gCurrentActorPointer->y_rotation) * 80.0f) + gCurrentActorPointer->z_position), (s16) (s32) gCurrentActorPointer->y_rotation, 0, 0);
+        if ((!spawnNodeHasActor(0x2BU)) && (!spawnNodeHasActor(0x2CU))) {
+            csSendActorMessagePayload(0x11, 1);
+            spawnNodeSpawnById(0x2D, (s16) (s32) ((mathSinF(gCurrentActorPointer->y_rotation) * 80.0f) + gCurrentActorPointer->x_position), (s16) (s32) gCurrentActorPointer->y_position, (s16) (s32) ((mathCosF(gCurrentActorPointer->y_rotation) * 80.0f) + gCurrentActorPointer->z_position), (s16) (s32) gCurrentActorPointer->y_rotation, 0, 0);
             D_global_asm_807FDCA0->unk1C = gLastSpawnedActor;
             playCutscene(gCurrentActorPointer, 0x1F, 1U);
             gCurrentActorPointer->control_state++;
@@ -688,10 +688,10 @@ void func_global_asm_806BB874(void) {
             sp64 = D_global_asm_80750638;
             var_t0 = 0xA - gCurrentActorPointer->control_state_progress;
             if (gCurrentActorPointer->control_state_progress == 0xA) {
-                func_global_asm_806BB81C();
+                behaviourFairyPlaySound();
             }
             if (gCurrentActorPointer->control_state_progress) {
-                func_global_asm_806BB604(
+                actorSpawnJitteredChild(
                     sp64.unk0[gCurrentActorPointer->control_state_progress--] + 0x22,
                     (var_t0 * 8) + 100,
                     (var_t0 * 0x14) + 250,
@@ -700,26 +700,26 @@ void func_global_asm_806BB874(void) {
                 gCurrentActorPointer->object_properties_bitfield &= 0xFFFF7FFF;
                 gCurrentActorPointer->noclip_byte = 1;
                 gCurrentActorPointer->control_state++;
-                func_global_asm_8061C464(D_global_asm_807F5D10, gCurrentActorPointer, 4U, 0x1129, 0x264, 0, 0, 0xAF, 0, 0, 1.0f);
-                func_global_asm_8061C458(D_global_asm_807F5D10, gPlayerPointer);
+                camSetTarget(D_global_asm_807F5D10, gCurrentActorPointer, 4U, 0x1129, 0x264, 0, 0, 0xAF, 0, 0, 1.0f);
+                camSetTargetFocusActor(D_global_asm_807F5D10, gPlayerPointer);
             }
             D_global_asm_807FDC90->unk2C = 0xF;
         }
         break;
     case 9:
         gCurrentActorPointer->shadow_opacity = MAX(0, gCurrentActorPointer->shadow_opacity - 10);
-        if (!func_global_asm_80726D7C(0x2DU)) {
-            func_global_asm_80641874(0x11, 0xFF);
-            func_global_asm_806224CC(D_global_asm_807F5D10, gPlayerPointer);
-            func_global_asm_80726EE0(0U);
+        if (!spawnNodeHasActor(0x2DU)) {
+            csSendActorMessagePayload(0x11, 0xFF);
+            camReturnToFollow(D_global_asm_807F5D10, gPlayerPointer);
+            spawnNodesSetRespawnHold(0U);
             D_global_asm_807FBB68 &= ~1;
             if (character_change_array->unk2C0 != 1) {
-                func_global_asm_806D0468(gPlayerPointer, 1);
+                playerSetSizeMode(gPlayerPointer, 1);
                 extra_player_info_pointer->unk1D8 = 0.05f;
             }
             gCurrentActorPointer->control_state++;
-            func_global_asm_80602B60(0x68, 0U);
-            func_global_asm_8063DA40(0x7C, 0xA);
+            sfxStopChannel(0x68, 0U);
+            csModelStateSetFirstByte(0x7C, 0xA);
             gPlayerPointer->draw_distance = 500;
             gPlayerPointer->object_properties_bitfield &= ~0x400;
             gCurrentActorPointer->noclip_byte = 0x24;
@@ -735,31 +735,31 @@ void func_global_asm_806BB874(void) {
 
 
 
-void func_global_asm_806BC080(void) {
-    func_global_asm_806BB32C();
-    if ((D_global_asm_807FDC9C->unkA_u8[0] == 0) || (func_global_asm_806BA240(0, 0x446) == 0)) {
-        func_global_asm_806AD260(0x2ED, 1, 0);
+void behaviourFairyIdle1(void) {
+    behaviourFairyUpdate();
+    if ((D_global_asm_807FDC9C->unkA_u8[0] == 0) || (behaviourAttachToZoneOccupant(0, 0x446) == 0)) {
+        actorPatrolFollowerUpdate(0x2ED, 1, 0);
         renderActor(gCurrentActorPointer, 0);
     }
 }
 
-void func_global_asm_806BC0E4(void) {
-    func_global_asm_806BB32C();
-    if ((D_global_asm_807FDC9C->unkA_u8[0] == 0) || (func_global_asm_806BA240(0x32, 0x44E) == 0)) {
-        func_global_asm_806AD260(0x2EC, 1, 0);
+void behaviourFairyIdle2(void) {
+    behaviourFairyUpdate();
+    if ((D_global_asm_807FDC9C->unkA_u8[0] == 0) || (behaviourAttachToZoneOccupant(0x32, 0x44E) == 0)) {
+        actorPatrolFollowerUpdate(0x2EC, 1, 0);
         renderActor(gCurrentActorPointer, 0);
     }
 }
 
-void func_global_asm_806BC148(void) {
-    func_global_asm_806BB32C();
-    if ((D_global_asm_807FDC9C->unkA_u8[0] == 0) || (func_global_asm_806BA240(0x14, 0x44A) == 0)) {
-        func_global_asm_806AD260(0x2EE, 1, 0);
+void behaviourFairyIdle3(void) {
+    behaviourFairyUpdate();
+    if ((D_global_asm_807FDC9C->unkA_u8[0] == 0) || (behaviourAttachToZoneOccupant(0x14, 0x44A) == 0)) {
+        actorPatrolFollowerUpdate(0x2EE, 1, 0);
         renderActor(gCurrentActorPointer, 0);
     }
 }
 
-void func_global_asm_806BC1AC(void) {
-    func_global_asm_806BB32C();
-    func_global_asm_806BA93C(0x24, 0x14, 0x1E);
+void behaviourFairyIdle4(void) {
+    behaviourFairyUpdate();
+    behaviourRockingWalk(0x24, 0x14, 0x1E);
 }

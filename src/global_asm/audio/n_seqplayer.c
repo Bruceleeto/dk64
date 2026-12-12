@@ -329,7 +329,7 @@ s16 __n_vsVol(N_ALVoiceState *arg0, N_ALSeqPlayer *arg1) {
     return sp4;
 }
 
-u8 func_global_asm_8073A7B8(Struct8073A900_arg0 *arg0, Struct8073AB00 *arg1) {
+u8 n_alCSPClampVoiceFXMix(Struct8073A900_arg0 *arg0, Struct8073AB00 *arg1) {
     s32 sp14;
     s32 sp10;
 

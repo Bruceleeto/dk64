@@ -1,0 +1,26 @@
+# host src/global_asm/code_55B20.c
+# their mapChunksApplyLights src/global/55B20_map_chunk.c
+effectWaterApplyLights effectWaterApplyLights
+gChunkLightB D_global_asm_8076A0BC
+gChunkLightG D_global_asm_8076A0B8
+gChunkLightR D_global_asm_8076A0B4
+gGfxBufferIndex D_global_asm_807444FC
+gGlobalPauseFlags global_properties_bitfield
+gLightBaseB D_global_asm_807F7EF4
+gLightBaseG D_global_asm_807F7EF0
+gLightBaseR D_global_asm_807F7EEC
+gLightCandidates D_global_asm_807F78C0
+gMapCellBoxes D_global_asm_807F70B4
+gMapCellCount D_global_asm_807F70AC weak
+gMapCells D_global_asm_807F70B0
+gMapChunkCount D_global_asm_807F6C28 weak
+gMapChunks chunk_array_pointer
+heapAlloc malloc
+lightApplyToVertices lightApplyToVertices
+lightClearActiveCount lightClearActiveCount
+lightCollectVolumesInBounds lightCollectVolumesInBounds
+matrixCacheInsert matrixCacheInsert
+matrixCacheLookup matrixCacheLookup
+matrixCacheResetStats matrixCacheResetStats
+memcpy memcpy
+mapChunksApplyLights mapChunksApplyLights

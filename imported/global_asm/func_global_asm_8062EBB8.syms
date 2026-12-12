@@ -1,5 +1,0 @@
-# host src/global_asm/code_2F550.c
-# their mapBspPlaneDistanceCheck src/global/2F550_map_render.c
-gFrustumCorners D_global_asm_807F5E20
-sqrtf sqrtf
-mapBspPlaneDistanceCheck func_global_asm_8062EBB8

@@ -90,7 +90,7 @@ standardSearchColumns = {
     ],
     "rand": [
         "rand",
-        "func_global_asm_806119A0",
+        "randomLcgNext",
     ],
     "malloc": [
         "malloc",

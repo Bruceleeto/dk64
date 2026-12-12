@@ -1,0 +1,60 @@
+# host src/global_asm/code_0.c
+# their globalInit src/global/0_init.c
+arcade_BSS_END arcade_BSS_END
+arcade_BSS_START arcade_BSS_START
+arcade_VRAM arcade_VRAM
+arcade_VRAM_END arcade_VRAM_END
+bonus_BSS_END bonus_BSS_END
+bonus_BSS_START bonus_BSS_START
+bonus_VRAM bonus_VRAM
+bonus_VRAM_END bonus_VRAM_END
+boot_BSS_END dk64_boot_BSS_END
+boot_BSS_START dk64_boot_BSS_START
+boot_VRAM dk64_boot_VRAM
+boot_VRAM_END dk64_boot_VRAM_END
+boss_BSS_END boss_BSS_END
+boss_BSS_START boss_BSS_START
+boss_VRAM boss_VRAM
+boss_VRAM_END boss_VRAM_END
+critter_BSS_END critter_BSS_END
+critter_BSS_START critter_BSS_START
+critter_VRAM critter_VRAM
+critter_VRAM_END critter_VRAM_END
+gBootResetQueue D_global_asm_807655E0 weak
+gMainThread D_global_asm_80761430 weak
+gMainThreadStack D_global_asm_80761684+0x4 weak
+gMainThreadStackSentinel gStackCanary weak
+gPiMgrCmdMesgs D_global_asm_80761068 weak
+gPiMgrCmdQueue D_global_asm_80761050 weak
+gSegmentTable gOverlayTable
+global_BSS_END global_asm_BSS_END
+global_BSS_START global_asm_BSS_START
+global_VRAM global_asm_VRAM
+global_VRAM_END global_asm_VRAM_END
+jetpac_BSS_END jetpac_BSS_END
+jetpac_BSS_START jetpac_BSS_START
+jetpac_VRAM jetpac_VRAM
+jetpac_VRAM_END jetpac_VRAM_END
+mainThreadHalt mainThreadHalt
+mainThreadLoop mainThreadLoop
+menu_BSS_END menu_BSS_END
+menu_BSS_START menu_BSS_START
+menu_VRAM menu_VRAM
+menu_VRAM_END menu_VRAM_END
+minecart_BSS_END minecart_BSS_END
+minecart_BSS_START minecart_BSS_START
+minecart_VRAM minecart_VRAM
+minecart_VRAM_END minecart_VRAM_END
+multiplayer_BSS_END multiplayer_BSS_END
+multiplayer_BSS_START multiplayer_BSS_START
+multiplayer_VRAM multiplayer_VRAM
+multiplayer_VRAM_END multiplayer_VRAM_END
+osCreatePiManager osCreatePiManager
+osCreateThread osCreateThread
+osDpSetStatus osDpSetStatus
+osStartThread osStartThread
+race_BSS_END race_BSS_END
+race_BSS_START race_BSS_START
+race_VRAM race_VRAM
+race_VRAM_END race_VRAM_END
+globalInit globalInit

@@ -353,8 +353,8 @@ void playerInputHandleBButtonDashAttack(void);
 #ifndef PROTO_SKIP_playerInputHandleCDownFairyCheck
 void playerInputHandleCDownFairyCheck(void);
 #endif
-#ifndef PROTO_SKIP_playerInputCanPerformFairySnap
-u8 playerInputCanPerformFairySnap(void);
+#ifndef PROTO_SKIP_func_global_asm_806E770C
+u8 func_global_asm_806E770C(void);
 #endif
 #ifndef PROTO_SKIP_playerInputHandleCDownCameraSnap
 void playerInputHandleCDownCameraSnap(void);

@@ -45,7 +45,7 @@ extern u16 D_global_asm_807F9060;
 extern u32 D_global_asm_807F9064;
 extern s32 D_global_asm_807F9068;
 
-void func_global_asm_8065CDA0(u8 arg0) {
+void renderSetSegment6Override(u8 arg0) {
     D_global_asm_807F7F00 = arg0;
 }
 
@@ -57,7 +57,7 @@ typedef struct {
 
 extern Struct80748310 D_global_asm_80748310[];
 
-void func_global_asm_8065CDB0(Gfx *dl, Gfx *endDL) {
+void renderReplaceSegment6Commands(Gfx *dl, Gfx *endDL) {
     s32 found;
     s32 i;
 
@@ -80,7 +80,7 @@ void func_global_asm_8065CDB0(Gfx *dl, Gfx *endDL) {
 }
 
 // Some kind of draw distance related calculation? It's related to FOV and distance. The result is [0,255]
-void func_global_asm_8065CE4C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, s16 *arg5) {
+void renderCalcPlayerDistanceAlpha(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, s16 *arg5) {
     f32 dy;
     f32 distance; // phi_f14
     f32 new_var2;
@@ -92,13 +92,13 @@ void func_global_asm_8065CE4C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, 
         SQ(arg1 - character_change_array[cc_player_index].unk220) +
         SQ(arg2 - character_change_array[cc_player_index].unk224));
     if (current_map == MAP_AZTEC) {
-        arg3 = func_global_asm_8065CFB8(arg4, arg3);
+        arg3 = renderAdjustActorDistance(arg4, arg3);
         if (arg3 < distance) {
             *arg5 = 0;
             return;
         }
     }
-    dy = func_global_asm_8065D0FC(arg3);
+    dy = renderScaleDistanceByFov(arg3);
     dx = (dy * 3.0f) / 4;
     if (distance < dx) {
         *arg5 = 0xFF;
@@ -112,7 +112,7 @@ void func_global_asm_8065CE4C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, 
     *arg5 = 0xFF - *arg5;
 }
 
-f32 func_global_asm_8065CFB8(s16 arg0, f32 arg1) {
+f32 renderAdjustActorDistance(s16 arg0, f32 arg1) {
     if (arg0 == 0xB2 || arg0 == 0x253) {
         arg1 += (600.0 - arg1) * D_global_asm_807F6940;
     }
@@ -123,7 +123,7 @@ extern s32 D_global_asm_80748370; // TODO: Datatype
 extern s32 D_global_asm_807483D0; // TODO: Datatype
 extern u8 D_global_asm_807F7F00;
 
-Gfx *func_global_asm_8065D008(Gfx *dl, s16 arg1, u8 arg2) {
+Gfx *renderSetSegment6AndFog(Gfx *dl, s16 arg1, u8 arg2) {
     if (arg1 == 0xFF) {
         if ((D_global_asm_807F7F00 != 0) || (arg2)) {
             gSPSegment(dl++, 0x06, osVirtualToPhysical(&D_global_asm_80748310))
@@ -137,14 +137,14 @@ Gfx *func_global_asm_8065D008(Gfx *dl, s16 arg1, u8 arg2) {
     return dl;
 }
 
-f32 func_global_asm_8065D0FC(f32 arg0) {
+f32 renderScaleDistanceByFov(f32 arg0) {
     if (45.0 == character_change_array[cc_player_index].fov_y) {
         return arg0;
     }
     return (arg0 / D_global_asm_807F5FDC) * D_global_asm_807F5FE0;
 }
 
-void func_global_asm_8065D170(void) {
+void billboardCacheInit(void) {
     s32 i;
     for (i = 0; i < 4; i++) {
         D_global_asm_807F8E90[i].unk0 = -1;
@@ -152,19 +152,19 @@ void func_global_asm_8065D170(void) {
     D_global_asm_807F8E8A = 0;
 }
 
-void func_global_asm_8065D1AC(void) {
+void billboardCacheEvictStale(void) {
     s32 i;
 
     D_global_asm_807F8E88 = 0;
     for (i = 0; i < 4; i++) {
         if ((D_global_asm_807F8E90[i].unk0 != -1) && ((object_timer - D_global_asm_807F8E90[i].unk0) >= 0x15U)) {
-            func_global_asm_8066B434(D_global_asm_807F8E90[i].unk8, 0x65, 0x4D);
+            assetFreeBuffer(D_global_asm_807F8E90[i].unk8, 0x65, 0x4D);
             D_global_asm_807F8E90[i].unk0 = -1;
         }
     }
 }
 
-void func_global_asm_8065D244(u16 arg0) {
+void billboardSetFlags(u16 arg0) {
     D_global_asm_807F8E8A = arg0;
 }
 
@@ -192,9 +192,9 @@ typedef struct {
 
 extern Struct807F7F10 D_global_asm_807F7F10[16];
 
-void func_global_asm_8065D964(GlobalASMStruct66 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+void billboardSetVertex(GlobalASMStruct66 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
 
-void func_global_asm_8065D254(Actor *actor, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, u8 arg6, s16 arg7, u8 arg8, s16 arg9, f32 arg10) {
+void billboardSubmit(Actor *actor, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, u8 arg6, s16 arg7, u8 arg8, s16 arg9, f32 arg10) {
     s32 found;
     s32 i;
     f32 scale;
@@ -253,10 +253,10 @@ void func_global_asm_8065D254(Actor *actor, s16 arg1, s16 arg2, s16 arg3, s16 ar
     D_global_asm_807F7F10[D_global_asm_807F8E88].unk100 = D_global_asm_807F8E8A;
     D_global_asm_807F7F10[D_global_asm_807F8E88].unk107 = actor->unk12C;
 
-    func_global_asm_8065D964(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][0], -(arg4 * arg10), -arg5, 0, 0);
-    func_global_asm_8065D964(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][1], arg4, -arg5, arg2 - 1, 0);
-    func_global_asm_8065D964(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][2], -(arg4 * arg10), arg5, 0, arg3 - 1);
-    func_global_asm_8065D964(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][3], arg4, arg5, arg2 - 1, arg3 - 1);
+    billboardSetVertex(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][0], -(arg4 * arg10), -arg5, 0, 0);
+    billboardSetVertex(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][1], arg4, -arg5, arg2 - 1, 0);
+    billboardSetVertex(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][2], -(arg4 * arg10), arg5, 0, arg3 - 1);
+    billboardSetVertex(&D_global_asm_807F7F10[D_global_asm_807F8E88].unk80[D_global_asm_807444FC][3], arg4, arg5, arg2 - 1, arg3 - 1);
 
     sp48 = actor->floor;
     if ((D_global_asm_807F8E8A & 2) && (actor->unk6A & 2)) {
@@ -305,7 +305,7 @@ void func_global_asm_8065D254(Actor *actor, s16 arg1, s16 arg2, s16 arg3, s16 ar
     D_global_asm_807F8E8A = 0;
 }
 
-void func_global_asm_8065D964(GlobalASMStruct66 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+void billboardSetVertex(GlobalASMStruct66 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     arg0->unk0 = arg1;
     arg0->unk2 = 0;
     arg0->unk4 = arg2;
@@ -314,13 +314,13 @@ void func_global_asm_8065D964(GlobalASMStruct66 *arg0, s16 arg1, s16 arg2, s16 a
 }
 
 // Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8065D994)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_61AA0/func_global_asm_8065D994.s")
+#if !defined(NONMATCHING) || defined(NMOFF_billboardRenderQueued)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_61AA0/billboardRenderQueued.s")
 #else
-// C: imported/global_asm/func_global_asm_8065D994.c (tools/import_fn.py)
+// C: imported/global_asm/billboardRenderQueued.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_8065E040(s32 arg0) {
+void matrixCacheInit(s32 arg0) {
     s32 i;
     for (i = 0; i < 100; i++) {
         D_global_asm_807F8EC0[i] = 0;
@@ -329,14 +329,14 @@ void func_global_asm_8065E040(s32 arg0) {
     D_global_asm_807F9054 = 0;
     D_global_asm_807F905C = 0;
     D_global_asm_807F9060 = 0;
-    if (func_global_asm_8065E0CC()) {
+    if (mapIsBonusOrSpecial()) {
         D_global_asm_807F9064 = arg0 + 0x70000;
     } else {
         D_global_asm_807F9064 = arg0;
     }
 }
 
-s32 func_global_asm_8065E0CC(void) {
+s32 mapIsBonusOrSpecial(void) {
     switch (current_map) {
         case MAP_JAPES_MINECART:
         case MAP_JAPES_ARMY_DILLO:
@@ -350,15 +350,15 @@ s32 func_global_asm_8065E0CC(void) {
     return TRUE;
 }
 
-void func_global_asm_8065E124(void) {
+void matrixCacheResetStats(void) {
     D_global_asm_807F9058 = 0;
     D_global_asm_807F905A = 0;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8065E138)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_61AA0/func_global_asm_8065E138.s")
+#if !defined(NONMATCHING) || defined(NMOFF_matrixCacheLookup)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_61AA0/matrixCacheLookup.s")
 #else
-// C: imported/global_asm/func_global_asm_8065E138.c (tools/import_fn.py)
+// C: imported/global_asm/matrixCacheLookup.c (tools/import_fn.py)
 #endif
 
 extern f32 *D_global_asm_8076A0B4;
@@ -366,7 +366,7 @@ extern f32 *D_global_asm_8076A0B8;
 extern f32 *D_global_asm_8076A0BC;
 extern u8 D_global_asm_807F78C0[];
 
-u8 *func_global_asm_8065E634(u32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4, u8 arg5) {
+u8 *matrixCacheInsert(u32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4, u8 arg5) {
     Struct8065E81C *prev;
     u32 data_size;
     s32 total_size;
@@ -376,7 +376,7 @@ u8 *func_global_asm_8065E634(u32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4, u8
 
     total_size = (arg0 << 6) + (arg4 * 0x10) + sizeof(Struct8065E81C); // TODO: What does arg4 * 0x10 represent?
     obj = malloc(total_size);
-    slot = &D_global_asm_807F8EC0[func_global_asm_8065EA98(arg0, arg2, arg3)];
+    slot = &D_global_asm_807F8EC0[matrixCacheHash(arg0, arg2, arg3)];
     prev = *slot;
     *slot = obj;
     obj->unk14 = prev;
@@ -424,7 +424,7 @@ u8 *func_global_asm_8065E634(u32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4, u8
 
 extern u32 D_global_asm_807F9064;
 
-u8 func_global_asm_8065E81C(u8 arg0, s16 arg1) {
+u8 matrixCacheEvict(u8 arg0, s16 arg1) {
     Struct8065E81C* var_s0;
     Struct8065E81C* var_s2;
     Struct8065E81C** temp_v1;
@@ -457,7 +457,7 @@ u8 func_global_asm_8065E81C(u8 arg0, s16 arg1) {
             }
             D_global_asm_807F905C -= var_s0->unk10;
             D_global_asm_807F9060--;
-            temp_v1 = &D_global_asm_807F8EC0[func_global_asm_8065EA98(var_s0->unk29, var_s0->unk24, var_s0->unk28)];
+            temp_v1 = &D_global_asm_807F8EC0[matrixCacheHash(var_s0->unk29, var_s0->unk24, var_s0->unk28)];
             if (var_s0 == *temp_v1) {
                 *temp_v1 = var_s0->unk14;
                 if (var_s0->unk14) {
@@ -475,7 +475,7 @@ u8 func_global_asm_8065E81C(u8 arg0, s16 arg1) {
                 free(var_s0);
                 sp43 = TRUE;
             } else {
-                func_global_asm_8061134C(var_s0);
+                heapFreeDeferred(var_s0);
             }
         }
         var_s0 = var_s2;
@@ -483,25 +483,25 @@ u8 func_global_asm_8065E81C(u8 arg0, s16 arg1) {
     return sp43;
 }
 
-s32 func_global_asm_8065EA44(void) {
+s32 matrixCacheDecayLimit(void) {
     D_global_asm_807F9064 = (D_global_asm_807F9064 * 3) >> 2;
     if (D_global_asm_807F9064 < 0x10000) {
         return 0;
     }
-    return func_global_asm_8065E81C(1, 0);
+    return matrixCacheEvict(1, 0);
 }
 
-s32 func_global_asm_8065EA98(s32 arg0, s16 arg1, u8 arg2) {
+s32 matrixCacheHash(s32 arg0, s16 arg1, u8 arg2) {
     return ((arg1 * 0x10) + (arg0 * 4) + arg2) % 100;
 }
 
-void func_global_asm_8065EACC(void) {
+void matrixCacheSetDefaultLimit(void) {
     if (D_global_asm_807F9064 != 40000) {
         D_global_asm_807F9068 = D_global_asm_807F9064;
     }
     D_global_asm_807F9064 = 40000;
 }
 
-void func_global_asm_8065EAF4(void) {
+void matrixCacheRestoreLimit(void) {
     D_global_asm_807F9064 = D_global_asm_807F9068;
 }

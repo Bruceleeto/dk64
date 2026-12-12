@@ -1,0 +1,24 @@
+# host src/global_asm/code_80150.c
+# their tagBarrelUpdateSelection src/global/80150_barrels.c
+actorDespawn deleteActor
+actorScriptStartByKongIndex actorScriptStartByKongIndex
+camResetPlayer camResetPlayer
+camRestoreYaw camRestoreYaw
+gCurrentActor gCurrentActorPointer
+gGlobalPauseFlags global_properties_bitfield
+gPlayerPadState D_global_asm_807FD610
+gPlayerSlots character_change_array
+gTagBarrelKongChannelMasks D_global_asm_8074E848 weak
+gTagBarrelKongs D_global_asm_8074E814 weak
+healthRefill healthRefill
+hudCanRender hudCanRender
+lightSetColor lightSetColor
+playerKongStopAudioChannels playerKongStopAudioChannels
+playerSetKongByActorType playerSetKongByActorType
+screenWipeGetState screenWipeGetState
+screenWipeStart screenWipeStart
+sfxPlayOnFreeSlot playSound
+sfxSetChannelParam sfxSetChannelParam
+sfxStopChannel sfxStopChannel
+tagBarrelOrbitKongs tagBarrelOrbitKongs
+tagBarrelUpdateSelection tagBarrelUpdateSelection

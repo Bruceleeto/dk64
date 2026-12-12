@@ -1,13 +1,13 @@
 #include "common.h"
 
 // doable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80698120)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_9CE20/func_global_asm_80698120.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorBoneChainSwingUpdate)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_9CE20/actorBoneChainSwingUpdate.s")
 #else
-// C: imported/global_asm/func_global_asm_80698120.c (tools/import_fn.py)
+// C: imported/global_asm/actorBoneChainSwingUpdate.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_8072EF7C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, u8 arg8, s16 arg9, s16 argA, s16 argB, s16 argC);
+void proxPathSetSegment(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, u8 arg8, s16 arg9, s16 argA, s16 argB, s16 argC);
 
 extern s16 D_global_asm_8075037C;
 extern s16 D_global_asm_80750380;
@@ -30,7 +30,7 @@ typedef struct {
 } AAD_global_asm_80698120;
 
 /*
-void func_global_asm_80698120(u8 arg0) {
+void actorBoneChainSwingUpdate(u8 arg0) {
     PlayerAdditionalActorData *PaaD;
     u8 sp63;
     s16 i;
@@ -54,7 +54,7 @@ void func_global_asm_80698120(u8 arg0) {
         aaD->unk24 = RandClamp(100) / 1000.0 + 0.1;
         aaD->unk18 = 0.0f;
         gCurrentActorPointer->animation_state->unk1C = malloc(0x80);
-        func_global_asm_8072EE7C(
+        proxPathAdd(
             gCurrentActorPointer,
             0,
             0,
@@ -72,7 +72,7 @@ void func_global_asm_80698120(u8 arg0) {
             0
         );
         for (i = 1; i < arg0; i++) {
-            func_global_asm_8072EF7C(gCurrentActorPointer, 0, i + 1, i - 1, i, 0.3333329856f, 0.0f, 0.0f, 0, 0, 0, 0, 0);
+            proxPathSetSegment(gCurrentActorPointer, 0, i + 1, i - 1, i, 0.3333329856f, 0.0f, 0.0f, 0, 0, 0, 0, 0);
         }
         gCurrentActorPointer->unk130 = 0x3C;
         gCurrentActorPointer->unk131 = 0xC8;
@@ -138,7 +138,7 @@ void func_global_asm_80698120(u8 arg0) {
     }
 
     aaD->unkC += ((aaD->unk4 * D_global_asm_80744478) * 0.5);
-    aaD->unk10 = func_global_asm_80612D1C(aaD->unkC) * aaD->unk0;
+    aaD->unk10 = sinApprox(aaD->unkC) * aaD->unk0;
     for (;i < 0xE; i++) {
         temp_v0 = &temp_v0[i];
         temp_v0->unk0 = -0x80;
@@ -175,7 +175,7 @@ void func_global_asm_80698120(u8 arg0) {
     }
     if ((gPlayerPointer->unk6A & 0x40) && (aaD->unk14 == 0) && (gCurrentActorPointer == PaaD->unk130)) {
         aaD->unk0 = 15.0f;
-        if (func_global_asm_806CC14C(gPlayerPointer->y_rotation, gCurrentActorPointer->y_rotation) < 0x400) {
+        if (mathAngleDistance(gPlayerPointer->y_rotation, gCurrentActorPointer->y_rotation) < 0x400) {
             aaD->unkC = 3.141592741f;
         } else {
             aaD->unkC = 0.0f;
@@ -215,25 +215,25 @@ void func_global_asm_80698120(u8 arg0) {
     }
     // Vines (brown and green)
     if ((gCurrentActorPointer->unk58 == ACTOR_VINE_BROWN) || (gCurrentActorPointer->unk58 == ACTOR_VINE)) {
-        gCurrentActorPointer->y_position = (func_global_asm_80612D1C(aaD->unk20) * 5.0) + aaD->unk1C;
+        gCurrentActorPointer->y_position = (sinApprox(aaD->unk20) * 5.0) + aaD->unk1C;
         aaD->unk20 += aaD->unk24;
     }
     renderActor(gCurrentActorPointer, 0);
 }
 */
 
-void func_global_asm_80698FEC(void) {
-    func_global_asm_80698120(0xE);
+void projectileBehaviourEntryA(void) {
+    actorBoneChainSwingUpdate(0xE);
 }
 
-void func_global_asm_8069900C(void) {
-    func_global_asm_80698120(0xB);
+void projectileBehaviourEntryB(void) {
+    actorBoneChainSwingUpdate(0xB);
 }
 
-void func_global_asm_8069902C(void) {
-    func_global_asm_80698120(0xB);
+void projectileBehaviourEntryC(void) {
+    actorBoneChainSwingUpdate(0xB);
 }
 
-void func_global_asm_8069904C(void) {
-    func_global_asm_80698120(0xE);
+void projectileBehaviourEntryD(void) {
+    actorBoneChainSwingUpdate(0xE);
 }

@@ -1,0 +1,4 @@
+# host src/global_asm/code_54150.c
+# their modelAnimEntryAdvance src/global/54150_model_anim.c
+gFrameDelta D_global_asm_80744478
+modelAnimEntryAdvance modelAnimEntryAdvance

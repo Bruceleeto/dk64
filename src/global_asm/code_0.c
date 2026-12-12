@@ -10,14 +10,14 @@ static Struct80744464 D_global_asm_80744464 = {
     0xF, 0x2, 0x1E
 };
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_805FB300)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_0/func_global_asm_805FB300.s")
+#if !defined(NONMATCHING) || defined(NMOFF_globalInit)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_0/globalInit.s")
 #else
-// C: imported/global_asm/func_global_asm_805FB300.c (tools/import_fn.py)
+// C: imported/global_asm/globalInit.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_805FB5C4(OSMesgQueue *, s32);
-void func_global_asm_805FBFF4(void *);
+void mainThreadHalt(OSMesgQueue *, s32);
+void mainThreadLoop(void *);
 extern void func_dk64_boot_80000450(s32 devAddr, s32 arg1, void *dramAddr);
 extern OverlayInfoStruct gOverlayTable[];
 extern void func_arcade_80024000(void);
@@ -66,9 +66,9 @@ OSMesgQueue *D_global_asm_807655E0;
     gOverlayTable[i].rdram_data_end = ovl_end;
 
 /*
-void func_global_asm_805FB300(OSMesgQueue* arg0, s32 arg1) {
+void globalInit(OSMesgQueue* arg0, s32 arg1) {
     if (arg1 != 0) {
-        func_global_asm_805FB5C4();
+        mainThreadHalt();
     }
     D_global_asm_807655E0 = arg0;
     SetOverlay(0, dk64_boot_VRAM, dk64_boot_bss_VRAM, dk64_boot_VRAM_END);
@@ -86,7 +86,7 @@ void func_global_asm_805FB300(OSMesgQueue* arg0, s32 arg1) {
     osDpSetStatus(4U);
     osCreatePiManager(0x96, &D_global_asm_80761050, &D_global_asm_80761068, 0xF2);
     gStackCanary = 0x12345678;
-    osCreateThread(&D_global_asm_80761430, 3, func_global_asm_805FBFF4, NULL, &D_global_asm_807655E0, 0xA);
+    osCreateThread(&D_global_asm_80761430, 3, mainThreadLoop, NULL, &D_global_asm_807655E0, 0xA);
     osStartThread(&D_global_asm_80761430);
 }
 */
@@ -97,7 +97,7 @@ extern OSThread D_global_asm_80761430;
 #define BUFFER_TIME OS_NSEC_TO_CYCLES(48484843)
 
 
-void func_global_asm_805FB5C4(OSMesgQueue *arg0, s32 arg1) {
+void mainThreadHalt(OSMesgQueue *arg0, s32 arg1) {
     OSTime target_time;
     Struct80744464 sp34;
     OSTime buffer_time;
@@ -109,13 +109,13 @@ void func_global_asm_805FB5C4(OSMesgQueue *arg0, s32 arg1) {
     sp34 = D_global_asm_80744464;
     if (arg1 == 2) {
         osViBlack(1U);
-        func_global_asm_80601CF0(1);
+        audioThreadStop(1);
         D_global_asm_80744460 = TRUE;
         while (TRUE) {}
     }
     osRecvMesg(arg0, &sp20, 1);
     D_global_asm_80744460 = TRUE;
-    func_global_asm_80601CF0(1);
+    audioThreadStop(1);
     osStopThread(&D_global_asm_80761430);
     osSetThreadPri(NULL, 0xB);
     D_global_asm_807655E8 = osGetTime();
@@ -123,6 +123,6 @@ void func_global_asm_805FB5C4(OSMesgQueue *arg0, s32 arg1) {
     osViBlack(1);
     __osSpSetStatus(0xAAAA82);
     osDpSetStatus(0x1D6);
-    func_global_asm_8060E930();
+    rumbleShutdown();
     while (TRUE) {}
 }

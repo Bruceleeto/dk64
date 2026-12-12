@@ -1,0 +1,10 @@
+# host src/global_asm/code_A8400.c
+# their textBoxRowUpdateIcon src/global/A8400_text_box.c
+effectCreateAtPosition drawSpriteAtPosition
+effectSetBounds effectSetBounds
+effectSetDepth effectSetDepth
+effectSetDuration effectSetDuration
+effectSetFrameDelay effectSetFrameDelay
+effectSetScreenSpace effectSetScreenSpace
+gEffectGridAssets D_global_asm_80755390
+textBoxRowUpdateIcon textBoxRowUpdateIcon

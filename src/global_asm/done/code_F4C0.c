@@ -10,7 +10,7 @@ typedef struct {
 extern MapSongData D_global_asm_80745BDC[];
 extern GlobalASMStruct50 D_global_asm_80746340[];
 
-s16 func_global_asm_8060A7C0(s16 arg0, Actor *arg1, u8 arg2) {
+s16 mapActionLookupEntry(s16 arg0, Actor *arg1, u8 arg2) {
     s32 phi_v1;
     s32 i;
 

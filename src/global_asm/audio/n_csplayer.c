@@ -2,10 +2,10 @@
 #include "n_synthInternals.h"
 #include "n_seqp.h"
 
-s32 func_global_asm_80733180(void *);
-void func_global_asm_80737F40(ALCSPlayer *);
+s32 __n_CSPVoiceHandler(void *);
+void resetCSPChannelStates(ALCSPlayer *);
 
-void func_global_asm_80732F10(N_ALCSPlayer *seqp, ALSeqpConfig *c) {
+void n_alCSPlayerNew(N_ALCSPlayer *seqp, ALSeqpConfig *c) {
     // alCSPNew
     s32 i;
     u8 pad[8];
@@ -19,7 +19,7 @@ void func_global_asm_80732F10(N_ALCSPlayer *seqp, ALSeqpConfig *c) {
     seqp->target = 0;
     seqp->drvr = n_syn;
     seqp->chanMask = 0xFFFF;
-    func_global_asm_80737F40(seqp);
+    resetCSPChannelStates(seqp);
     seqp->uspt = 0x1E8;
     seqp->nextDelta = 0;
     seqp->state = AL_STOPPED;
@@ -51,23 +51,23 @@ void func_global_asm_80732F10(N_ALCSPlayer *seqp, ALSeqpConfig *c) {
     items = alHeapAlloc(hp, c->maxEvents, 0x1C);
     alEvtqNew(&seqp->evtq, items, c->maxEvents);
     seqp->node.next = NULL;
-    seqp->node.handler = func_global_asm_80733180;
+    seqp->node.handler = __n_CSPVoiceHandler;
     seqp->node.clientData = seqp;
-    func_global_asm_8073B640(seqp);
+    n_alSynAddCSPPlayer(seqp);
 }
 
-extern void func_global_asm_80733A88(N_ALCSPlayer *);
-extern void func_global_asm_80733D8C(N_ALCSPlayer *, N_ALEvent *);
-extern void func_global_asm_807359A0(ALCSPlayer *);
-extern void func_global_asm_80735624(ALCSPlayer *, ALEvent *);
+extern void __n_CSPHandleNextSeqEvent(N_ALCSPlayer *);
+extern void __n_CSPHandleMIDIMsg(N_ALCSPlayer *, N_ALEvent *);
+extern void __n_CSPPostNextSeqEvent(ALCSPlayer *);
+extern void __n_CSPHandleMetaMsg(ALCSPlayer *, ALEvent *);
 extern void func_global_asm_8073B900(N_ALVoice *v, f32 pitch);
-extern f32 func_global_asm_8073BDC4(s32);
-extern void func_global_asm_8073B9B0(N_ALVoice *, f32);
+extern f32 n_alSemitonesToPitchRatio(s32);
+extern void n_alSynSetLowpassCutoff(N_ALVoice *, f32);
 extern void func_global_asm_8073C820(N_ALVoice *, u8);
-extern u8 func_global_asm_8073A7B8(N_ALVoiceState *, N_ALCSPlayer *);
+extern u8 n_alCSPClampVoiceFXMix(N_ALVoiceState *, N_ALCSPlayer *);
 
 // __n_CSPVoiceHandler
-ALMicroTime func_global_asm_80733180(void *node)
+ALMicroTime __n_CSPVoiceHandler(void *node)
 {
 	N_ALCSPlayer    *seqp = (N_ALCSPlayer *) node;
 	N_ALEvent        evt;
@@ -82,7 +82,7 @@ ALMicroTime func_global_asm_80733180(void *node)
 	do {
 		switch (seqp->nextEvent.type) {
 		case (AL_SEQ_REF_EVT):
-			func_global_asm_80733A88(seqp);
+			__n_CSPHandleNextSeqEvent(seqp);
 			break;
 
 		case (AL_SEQP_API_EVT):
@@ -139,9 +139,9 @@ ALMicroTime func_global_asm_80733180(void *node)
 			func_global_asm_8073B900( &vs->voice, vs->pitch * vs->vibrato * seqp->chanState[chan].pitchBend);
 
 			if (seqp->chanState[chan].unk11) {
-				func_global_asm_8073B9B0(&vs->voice,
+				n_alSynSetLowpassCutoff(&vs->voice,
 						440.0f
-                        * func_global_asm_8073BDC4(vs->key - vs->sound->keyMap->keyBase)
+                        * n_alSemitonesToPitchRatio(vs->key - vs->sound->keyMap->keyBase)
 						* seqp->chanState[chan].pitchBend
 						* vs->vibrato);
 			}
@@ -155,11 +155,11 @@ ALMicroTime func_global_asm_80733180(void *node)
 
 		case (AL_SEQP_MIDI_EVT):
 		case (AL_CSP_NOTEOFF_EVT):	/* nextEvent is a note off midi message */
-			func_global_asm_80733D8C(seqp, &seqp->nextEvent);
+			__n_CSPHandleMIDIMsg(seqp, &seqp->nextEvent);
 			break;
 
 		case (AL_SEQP_META_EVT):
-			func_global_asm_80735624(seqp, &seqp->nextEvent);
+			__n_CSPHandleMetaMsg(seqp, &seqp->nextEvent);
 			break;
 
 		case (AL_SEQP_VOL_EVT):
@@ -177,13 +177,13 @@ ALMicroTime func_global_asm_80733180(void *node)
 			seqp->unk80 = seqp->nextEvent.msg.evt18.unk04;
 
 			for (vs = seqp->vAllocHead; vs != 0; vs = vs->next) {
-				func_global_asm_8073C820(&vs->voice, func_global_asm_8073A7B8(vs, seqp));
+				func_global_asm_8073C820(&vs->voice, n_alCSPClampVoiceFXMix(vs, seqp));
 			}
 			break;
 
 		case (AL_19_EVT):
 			if (seqp->nextEvent.msg.evt19.unk01 < 8) {
-				ALFxRef fx = func_global_asm_8073C8D0(seqp->nextEvent.msg.evt19.unk00);
+				ALFxRef fx = n_alSynGetFXDelay(seqp->nextEvent.msg.evt19.unk00);
 
 				if (fx) {
 					func_global_asm_8073C9C0(fx,
@@ -191,10 +191,10 @@ ALMicroTime func_global_asm_80733180(void *node)
 							&seqp->nextEvent.msg.evt19.param);
 				}
 			} else {
-				ALFxRef fx = func_global_asm_8073C948(seqp->nextEvent.msg.evt19.unk00);
+				ALFxRef fx = n_alSynGetFXFeedback(seqp->nextEvent.msg.evt19.unk00);
 
 				if (fx) {
-					func_global_asm_8073CA04(fx, seqp->nextEvent.msg.evt19.unk01, &seqp->nextEvent.msg.evt19.param);
+					n_alSynSetFXFilterParam(fx, seqp->nextEvent.msg.evt19.unk01, &seqp->nextEvent.msg.evt19.param);
 				}
 			}
 			break;
@@ -202,7 +202,7 @@ ALMicroTime func_global_asm_80733180(void *node)
 		case (AL_SEQP_PLAY_EVT):
 			if (seqp->state != AL_PLAYING) {
 				seqp->state = AL_PLAYING;
-				func_global_asm_807359A0(seqp);
+				__n_CSPPostNextSeqEvent(seqp);
 				/* seqp must be AL_PLAYING before we call this routine. */
 			}
 			break;
@@ -299,7 +299,7 @@ ALMicroTime func_global_asm_80733180(void *node)
 			break;
 
 			/* sct 11/6/95 - these events should
-			   now be handled by func_global_asm_80733A88 */
+			   now be handled by __n_CSPHandleNextSeqEvent */
 
 		case (AL_SEQ_END_EVT):
 		case (AL_TEMPO_EVT):
@@ -318,7 +318,7 @@ ALMicroTime func_global_asm_80733180(void *node)
 	return seqp->nextDelta;
 }
 
-void func_global_asm_80733A88(N_ALCSPlayer *seqp) {
+void __n_CSPHandleNextSeqEvent(N_ALCSPlayer *seqp) {
     // __CSPHandleNextSeqEvent
     ALEvent	evt;
 
@@ -331,13 +331,13 @@ void func_global_asm_80733A88(N_ALCSPlayer *seqp) {
     switch (evt.type)
     {
       case AL_SEQ_MIDI_EVT:
-          func_global_asm_80733D8C(seqp, &evt);
-	  func_global_asm_807359A0(seqp);
+          __n_CSPHandleMIDIMsg(seqp, &evt);
+	  __n_CSPPostNextSeqEvent(seqp);
 	  break;
 
       case AL_TEMPO_EVT:
-          func_global_asm_80735624(seqp, &evt);
-	  func_global_asm_807359A0(seqp);
+          __n_CSPHandleMetaMsg(seqp, &evt);
+	  __n_CSPPostNextSeqEvent(seqp);
 	  break;
 
       case AL_SEQ_END_EVT:
@@ -349,14 +349,14 @@ void func_global_asm_80733A88(N_ALCSPlayer *seqp) {
       case AL_TRACK_END:
       case AL_CSP_LOOPSTART:
       case AL_CSP_LOOPEND:
-	  func_global_asm_807359A0(seqp);
+	  __n_CSPPostNextSeqEvent(seqp);
 	  break;
       default:
       break;
     }
 }
 
-void func_global_asm_80733B88(N_ALCSPlayer *seqp, u8 channel)
+void __n_CSPUpdateChanVol(N_ALCSPlayer *seqp, u8 channel)
 {
 	N_ALVoiceState *vs;
 
@@ -369,7 +369,7 @@ void func_global_asm_80733B88(N_ALCSPlayer *seqp, u8 channel)
 	}
 }
 
-void func_global_asm_80733C34(N_ALCSPlayer *seqp, u8 channel)
+void __n_CSPUpdateChanFxPan(N_ALCSPlayer *seqp, u8 channel)
 {
 	N_ALVoiceState *vs;
 	s16 sp2a;
@@ -380,10 +380,10 @@ void func_global_asm_80733C34(N_ALCSPlayer *seqp, u8 channel)
 		if (vs->channel == channel) {
 			sp2a = seqp->chanState[channel].unk11;
 
-			func_global_asm_8073BA60(&vs->voice, sp2a);
+			n_alSynSetLowpassGain(&vs->voice, sp2a);
 
 			if (sp2a) {
-				func_global_asm_8073B9B0(&vs->voice, func_global_asm_8073BDC4((vs->key - vs->sound->keyMap->keyBase) + sp29) * 440 * sp24);
+				n_alSynSetLowpassCutoff(&vs->voice, n_alSemitonesToPitchRatio((vs->key - vs->sound->keyMap->keyBase) + sp29) * 440 * sp24);
 			}
 		}
 	}
@@ -395,7 +395,7 @@ extern void    func_global_asm_8073CDD0(N_ALVoice *v, ALWaveTable *w,f32 pitch, 
 				ALPan pan, u8 fxmix, u8 arg6, f32 arg7, u8 arg8, ALMicroTime t);
 
 // __n_CSPHandleMIDIMsg
-void func_global_asm_80733D8C(N_ALCSPlayer *seqp, N_ALEvent *event)
+void __n_CSPHandleMIDIMsg(N_ALCSPlayer *seqp, N_ALEvent *event)
 {
 	N_ALVoice          *voice;
 	N_ALVoiceState     *vs;
@@ -576,12 +576,12 @@ void func_global_asm_80733D8C(N_ALCSPlayer *seqp, N_ALEvent *event)
 			 */
 			pitch = vstate->pitch * chanstate->pitchBend * vstate->vibrato;
 
-			fxmix = func_global_asm_8073A7B8(vstate, seqp);
+			fxmix = n_alCSPClampVoiceFXMix(vstate, seqp);
 
 			sp76 = chanstate->unk11;
 
 			if (sp76) {
-				sp70 = 440 * func_global_asm_8073BDC4(cents / 100 + chanstate->unk12 - 64) * chanstate->pitchBend;
+				sp70 = 440 * n_alSemitonesToPitchRatio(cents / 100 + chanstate->unk12 - 64) * chanstate->pitchBend;
 			} else {
 				sp70 = 127.0f;
 			}
@@ -768,7 +768,7 @@ void func_global_asm_80733D8C(N_ALCSPlayer *seqp, N_ALEvent *event)
 				seqp->chanMask &= ~(1 << chan);
 			}
 
-			func_global_asm_80733B88(seqp, chan);
+			__n_CSPUpdateChanVol(seqp, chan);
 			break;
 		case (0xfc):
 			seqp->chanState[chan].unk0d = byte2;
@@ -780,22 +780,22 @@ void func_global_asm_80733D8C(N_ALCSPlayer *seqp, N_ALEvent *event)
 				seqp->chanMask |= 1 << chan;
 			}
 
-			func_global_asm_80733B88(seqp, chan);
+			__n_CSPUpdateChanVol(seqp, chan);
 			break;
 		case (0x21):
 			seqp->chanState[chan].unk11 = byte2;
-			func_global_asm_80733C34(seqp, chan);
+			__n_CSPUpdateChanFxPan(seqp, chan);
 			break;
 		case (0x22):
 			seqp->chanState[chan].unk12 = byte2;
-			func_global_asm_80733C34(seqp, chan);
+			__n_CSPUpdateChanFxPan(seqp, chan);
 			break;
 		case (0x23):
 			seqp->chanState[chan].unk13 = byte2;
 
 			for (vs = seqp->vAllocHead; vs != 0; vs = vs->next) {
 				if (vs->channel == chan) {
-					func_global_asm_8073CFB0(&vs->voice, byte2);
+					n_alSynAllocVoicePriorityB(&vs->voice, byte2);
 				}
 			}
 			break;
@@ -1017,7 +1017,7 @@ void func_global_asm_80733D8C(N_ALCSPlayer *seqp, N_ALEvent *event)
 					func_global_asm_8073B900( &vs->voice, vs->pitch * bendRatio * vs->vibrato);
 
 					if (seqp->chanState[chan].unk11) {
-						func_global_asm_8073B9B0(&vs->voice, 440 * func_global_asm_8073BDC4(vs->key - vs->sound->keyMap->keyBase) * bendRatio * vs->vibrato);
+						n_alSynSetLowpassCutoff(&vs->voice, 440 * n_alSemitonesToPitchRatio(vs->key - vs->sound->keyMap->keyBase) * bendRatio * vs->vibrato);
 					}
 				}
 			}
@@ -1030,10 +1030,10 @@ void func_global_asm_80733D8C(N_ALCSPlayer *seqp, N_ALEvent *event)
 	}
 }
 
-extern void func_global_asm_80735958(ALCSPlayer *, f32);
-extern void  func_global_asm_80735864(ALEventQueue *, ALEventListItem *);
+extern void __n_setUsptFromTempo(ALCSPlayer *, f32);
+extern void  __n_CSPRepostEvent(ALEventQueue *, ALEventListItem *);
 
-void func_global_asm_80735624(ALCSPlayer *seqp, ALEvent *event) {
+void __n_CSPHandleMetaMsg(ALCSPlayer *seqp, ALEvent *event) {
     // __CSPHandleMetaMsg
     ALTempoEvent    *tevt = &event->msg.tempo;
     // ALEvent         evt;
@@ -1049,7 +1049,7 @@ void func_global_asm_80735624(ALCSPlayer *seqp, ALEvent *event) {
         {
 	    oldUspt = seqp->uspt;
 	    tempo = (tevt->byte1 << 16) | (tevt->byte2 <<  8) | (tevt->byte3 <<  0);
-	    func_global_asm_80735958(seqp, (f32)tempo);	/* sct 1/8/96 */
+	    __n_setUsptFromTempo(seqp, (f32)tempo);	/* sct 1/8/96 */
 
 	    thisNode = (ALEventListItem*)seqp->evtq.allocList.next;
 	    while(thisNode)
@@ -1085,14 +1085,14 @@ void func_global_asm_80735624(ALCSPlayer *seqp, ALEvent *event) {
 		nextNode = (ALEventListItem*)thisNode->node.next;
 		ticks = thisNode->delta/oldUspt;
 		thisNode->delta = ticks * seqp->uspt;
-		func_global_asm_80735864(&seqp->evtq,thisNode);
+		__n_CSPRepostEvent(&seqp->evtq,thisNode);
 		thisNode = nextNode;
 	    }
         }
     }
 }
 
-void  func_global_asm_80735864(ALEventQueue *evtq, ALEventListItem *item) {
+void  __n_CSPRepostEvent(ALEventQueue *evtq, ALEventListItem *item) {
     // __CSPRepostEvent
     OSIntMask           mask;
     ALLink              *node;
@@ -1141,7 +1141,7 @@ typedef struct {
     s32 unk24;
 } Struct80735958;
 
-void func_global_asm_80735958(ALCSPlayer *seqp, f32 tempo) {
+void __n_setUsptFromTempo(ALCSPlayer *seqp, f32 tempo) {
     // __setUsptFromTempo
     if (seqp->target) {
         seqp->uspt = ((f32)tempo * seqp->target->qnpt);
@@ -1150,9 +1150,9 @@ void func_global_asm_80735958(ALCSPlayer *seqp, f32 tempo) {
     }
 }
 
-extern s32 func_global_asm_8073D060(ALCSeq *, u32 *);
+extern s32 __n_alCSeqGetNextDelta(ALCSeq *, u32 *);
 
-void func_global_asm_807359A0(ALCSPlayer *seqp) {
+void __n_CSPPostNextSeqEvent(ALCSPlayer *seqp) {
     // __CSPPostNextSeqEvent
     ALEvent sp20;
     u32 sp1C;
@@ -1161,7 +1161,7 @@ void func_global_asm_807359A0(ALCSPlayer *seqp) {
         return;
     }
 
-    if (!func_global_asm_8073D060(seqp->target, &sp1C)) {
+    if (!__n_alCSeqGetNextDelta(seqp->target, &sp1C)) {
         return;
     }
 
@@ -1174,6 +1174,6 @@ typedef struct {
     u8 unk88;
 } Struct80735A34;
 
-void func_global_asm_80735A34(Struct80735A34 *arg0, u8 arg1) {
+void n_alCSPSetMaxVoices(Struct80735A34 *arg0, u8 arg1) {
     arg0->unk88 = arg1;
 }

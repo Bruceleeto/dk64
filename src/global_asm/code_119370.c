@@ -31,17 +31,17 @@ extern s16 D_global_asm_807FDB3E;
 extern s16 D_global_asm_807FDB40;
 extern s16 D_global_asm_807FDB42;
 
-void func_global_asm_80714778(SpriteData *);
-void func_global_asm_80714A9C(void);
+void effectGridRegister(SpriteData *);
+void effectResetState(void);
 
-void func_global_asm_80714670(void) {
+void effectResetLists(void) {
     D_global_asm_807FDB00 = NULL;
     D_global_asm_807FDB04 = NULL;
     D_global_asm_807FDB08 = 0;
-    func_global_asm_80714A9C();
+    effectResetState();
 }
 
-s32 func_global_asm_807146A4(s32 arg0) {
+s32 effectGridFindByTargetId(s32 arg0) {
     Struct807FDB00 *var_v1;
 
     var_v1 = D_global_asm_807FDB00;
@@ -55,19 +55,19 @@ s32 func_global_asm_807146A4(s32 arg0) {
 }
 
 // TODO: Struct?
-void func_global_asm_807146E0(u8 *arg0, u8 *arg1, u8 *arg2) {
+void effectGridGetByteDimensions(u8 *arg0, u8 *arg1, u8 *arg2) {
     *arg1 = arg0[4];
     *arg2 = arg0[5];
 }
 
 // TODO: Struct?
-void func_global_asm_807146F4(s16 *arg0, s16 *arg1, s16 *arg2) {
+void effectGridGetCellDimensions(s16 *arg0, s16 *arg1, s16 *arg2) {
     *arg1 = arg0[7];
     *arg2 = arg0[8];
 }
 
 // TODO: Struct?
-void func_global_asm_80714708(u8 *arg0, s16 *arg1, s16 *arg2) {
+void effectGridGetScaledDimensions(u8 *arg0, s16 *arg1, s16 *arg2) {
     u8 pad1F;
     u8 pad1E;
     u8 pad1D;
@@ -75,13 +75,13 @@ void func_global_asm_80714708(u8 *arg0, s16 *arg1, s16 *arg2) {
     u8 sp1B;
     u8 sp1A;
 
-    func_global_asm_807146E0(arg0, &sp1B, &sp1A);
-    func_global_asm_807146F4(arg0, arg1, arg2);
+    effectGridGetByteDimensions(arg0, &sp1B, &sp1A);
+    effectGridGetCellDimensions(arg0, arg1, arg2);
     *arg1 *= sp1B;
     *arg2 *= sp1A;
 }
 
-void func_global_asm_80714778(SpriteData *arg0) {
+void effectGridRegister(SpriteData *arg0) {
     Struct807FDB00 *tail;
     Struct807FDB00 *cur;
     Struct807FDB00 *new_var;
@@ -103,7 +103,7 @@ void func_global_asm_80714778(SpriteData *arg0) {
     cur = new_var;
     cur->unk0 = arg0;
     new_var->unk4 = arg0->id;
-    func_global_asm_807146E0((u8 *) arg0, &new_var->unk8, &new_var->unk9);
+    effectGridGetByteDimensions((u8 *) arg0, &new_var->unk8, &new_var->unk9);
     cur->unkA = arg0->unk6;
     cur->unkB = arg0->codec;
     cur->unk10 = arg0->unk8;
@@ -112,7 +112,7 @@ void func_global_asm_80714778(SpriteData *arg0) {
     cur->unk13 = arg0->unkB;
     cur->unk14 = arg0->unkC;
     cur->unk15 = arg0->table;
-    func_global_asm_807146F4((s16 *) arg0, (s16 *) &cur->unkC, (s16 *) &cur->unkE);
+    effectGridGetCellDimensions((s16 *) arg0, (s16 *) &cur->unkC, (s16 *) &cur->unkE);
     cur->unk16 = arg0->image_count;
     cur->unk18 = -1;
     if (D_global_asm_807FDB00 != NULL) {
@@ -129,39 +129,39 @@ void func_global_asm_80714778(SpriteData *arg0) {
     cur->unk20 = &arg0->images[0];
 }
 
-void func_global_asm_80714944(s32 arg0) {
+void effectSetStartFrame(s32 arg0) {
     D_global_asm_807FDB30 = arg0;
 }
 
-void func_global_asm_80714950(s32 arg0) {
+void effectSetSpeed(s32 arg0) {
     D_global_asm_807FDB2C = arg0;
 }
 
-void func_global_asm_8071495C(void) {
+void effectSetScreenSpace(void) {
     D_global_asm_807FDB1D = 1;
 }
 
-void func_global_asm_8071496C(s16 arg0) {
+void effectSetStartDelay(s16 arg0) {
     D_global_asm_807FDB1A = arg0;
 }
 
-void func_global_asm_8071497C(u16 arg0) {
+void effectSetScreenRotation(u16 arg0) {
     D_global_asm_807FDB34 = arg0;
 }
 
-void func_global_asm_8071498C(void *arg0) {
+void effectSetCallback(void *arg0) {
     D_global_asm_807FDB14 = arg0;
 }
 
-void func_global_asm_80714998(u8 arg0) {
+void effectSetFrameDelay(u8 arg0) {
     D_global_asm_807FDB1C = arg0;
 }
 
-void func_global_asm_807149A8(s16 arg0) {
+void effectSetMaxDistance(s16 arg0) {
     D_global_asm_807FDB3A = arg0;
 }
 
-void func_global_asm_807149B8(u8 arg0) {
+void effectSetDepth(u8 arg0) {
     D_global_asm_807FDB18 = arg0;
 }
 
@@ -172,36 +172,36 @@ void changeActorColor(u8 red, u8 green, u8 blue, u8 alpha) {
     D_global_asm_807FDB0F = alpha;
 }
 
-void func_global_asm_807149FC(s32 arg0) {
+void effectSetDuration(s32 arg0) {
     D_global_asm_807FDB10 = arg0;
 }
 
-void func_global_asm_80714A08(f32 arg0, f32 arg1) {
+void effectSetScale(f32 arg0, f32 arg1) {
     D_global_asm_807FDB20 = arg0;
     D_global_asm_807FDB24 = arg1;
     D_global_asm_807FDB28 = 1;
 }
 
-void func_global_asm_80714A28(u16 arg0) {
+void effectSetFlags(u16 arg0) {
     D_global_asm_807FDB36 = arg0;
 }
 
-void func_global_asm_80714A38(u8 arg0) {
+void effectFlagsOr(u8 arg0) {
    D_global_asm_807FDB36 |= arg0;
 }
 
-void func_global_asm_80714A58(s16 arg0) {
+void effectSetChunkFilter(s16 arg0) {
     D_global_asm_807FDB38 = arg0;
 }
 
-void func_global_asm_80714A68(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void effectSetBounds(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     D_global_asm_807FDB3C = arg0;
     D_global_asm_807FDB3E = arg1;
     D_global_asm_807FDB40 = arg2;
     D_global_asm_807FDB42 = arg3;
 }
 
-void func_global_asm_80714A9C(void) {
+void effectResetState(void) {
     D_global_asm_807FDB0F = 0;
     D_global_asm_807FDB10 = 1;
     D_global_asm_807FDB14 = 0;
@@ -221,36 +221,36 @@ void func_global_asm_80714A9C(void) {
     D_global_asm_807FDB3A = 0x258;
 }
 
-Struct80717D84 *func_global_asm_80714B84(void *sprite, f32 scale, s32 arg2, s32 boneIndex, u8 arg4) {
+Struct80717D84 *effectCreateAtModelNode(void *sprite, f32 scale, s32 arg2, s32 boneIndex, u8 arg4) {
     f32 x, y, z;
 
-    func_global_asm_806335B0(arg2, 1, boneIndex, &x, &y, &z);
-    return func_global_asm_80714D08(sprite, scale, x, y, z, NULL, arg2, boneIndex, arg4);
+    modelSlotGetNodePos(arg2, 1, boneIndex, &x, &y, &z);
+    return effectCreate(sprite, scale, x, y, z, NULL, arg2, boneIndex, arg4);
 }
 
-Struct80717D84 *func_global_asm_80714C08(void *sprite, f32 scale, Actor *actor, s32 boneIndex, u8 arg4) {
+Struct80717D84 *effectCreateAtActorBone(void *sprite, f32 scale, Actor *actor, s32 boneIndex, u8 arg4) {
     f32 x, y, z;
 
     getBonePosition(actor, boneIndex, &x, &y, &z);
     if (!(actor->object_properties_bitfield & 0x200) && (actor->animation_state != NULL) && (D_global_asm_807FDB36 & 0x80)) {
-        func_global_asm_80714A38(0x40);
+        effectFlagsOr(0x40);
     }
-    return func_global_asm_80714D08(sprite, scale, x, y, z, actor, 0, boneIndex, arg4);
+    return effectCreate(sprite, scale, x, y, z, actor, 0, boneIndex, arg4);
 }
 
 Struct80717D84 *drawSpriteAtPosition(void* sprite, f32 scale, f32 x, f32 y, f32 z) {
-    return func_global_asm_80714D08(sprite, scale, x, y, z, NULL, 0, 0, 0);
+    return effectCreate(sprite, scale, x, y, z, NULL, 0, 0, 0);
 }
 
-void func_global_asm_8071509C(Struct80717D84 *arg0);
+void effectBuildGridVertices(Struct80717D84 *arg0);
 
-Struct80717D84 *func_global_asm_80714D08(void *sprite, f32 scale, f32 x, f32 y, f32 z, Actor *actor, s32 arg6, s32 boneIndex, u8 arg8) {
+Struct80717D84 *effectCreate(void *sprite, f32 scale, f32 x, f32 y, f32 z, Actor *actor, s32 arg6, s32 boneIndex, u8 arg8) {
     Struct80717D84 *sp2C;
     s32 i;
     s32 var_v0;
     Struct807FDB00 *var_s0;
 
-    func_global_asm_80714778(sprite);
+    effectGridRegister(sprite);
     var_s0 = D_global_asm_807FDB00;
     var_v0 = 0;
     while (!var_v0 && var_s0 != NULL) {
@@ -261,7 +261,7 @@ Struct80717D84 *func_global_asm_80714D08(void *sprite, f32 scale, f32 x, f32 y, 
         }
     }
     if (var_v0 == 0) {
-        func_global_asm_80714A9C();
+        effectResetState();
         return NULL;
     }
     sp2C = malloc(sizeof(Struct80717D84));
@@ -337,20 +337,20 @@ Struct80717D84 *func_global_asm_80714D08(void *sprite, f32 scale, f32 x, f32 y, 
         sp2C->unk0[i].unk0[1] = malloc(0x200);
     }
     sp2C->unk20 = D_global_asm_80750AB4;
-    func_global_asm_8071509C(sp2C);
-    func_global_asm_80714A9C();
+    effectBuildGridVertices(sp2C);
+    effectResetState();
     return sp2C;
 }
 
 // Doable, close, regalloc
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8071509C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_119370/func_global_asm_8071509C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_effectBuildGridVertices)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_119370/effectBuildGridVertices.s")
 #else
-// C: imported/global_asm/func_global_asm_8071509C.c (tools/import_fn.py)
+// C: imported/global_asm/effectBuildGridVertices.c (tools/import_fn.py)
 #endif
 
 /*
-void func_global_asm_8071509C(Struct80717D84 *arg0) {
+void effectBuildGridVertices(Struct80717D84 *arg0) {
     s32 vxa;
     s32 vya;
     s32 i;
@@ -420,41 +420,41 @@ void func_global_asm_8071509C(Struct80717D84 *arg0) {
 */
 
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80715270)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_119370/func_global_asm_80715270.s")
+#if !defined(NONMATCHING) || defined(NMOFF_effectUpdateAll)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_119370/effectUpdateAll.s")
 #else
-// C: imported/global_asm/func_global_asm_80715270.c (tools/import_fn.py)
+// C: imported/global_asm/effectUpdateAll.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_80715908(Struct80717D84 *arg0);
+void effectFreeAndUnlink(Struct80717D84 *arg0);
 
-void func_global_asm_8071586C(Actor *arg0) {
+void effectFreeByOwner(Actor *arg0) {
     Struct807FDB04 *var_s0;
 
     var_s0 = D_global_asm_807FDB04;
     while (var_s0 != NULL) {
         if (arg0 == var_s0->unk338) {
-            func_global_asm_80715908(var_s0);
+            effectFreeAndUnlink(var_s0);
         }
         var_s0 = var_s0->next;
     }
 }
 
-void func_global_asm_807158C0(void) {
+void effectFreeAll(void) {
     Struct807FDB04 *temp_s1;
     Struct807FDB04 *var_s0;
 
     var_s0 = D_global_asm_807FDB04;
     while (var_s0 != NULL) {
         temp_s1 = var_s0->next;
-        func_global_asm_80715908(var_s0);
+        effectFreeAndUnlink(var_s0);
         var_s0 = temp_s1;
     }
 }
 
 extern s32 D_80000310;
 
-void func_global_asm_80715908(Struct80717D84 *arg0) {
+void effectFreeAndUnlink(Struct80717D84 *arg0) {
     Struct80717D84 *temp_s1;
     Struct80717D84 *new_var;
     u8 sp3F;
@@ -465,33 +465,33 @@ void func_global_asm_80715908(Struct80717D84 *arg0) {
 
     if (arg0->unk36F == 0) {
         if (arg0->unk38C & 4) {
-            func_global_asm_80630588(0, (PropModel *) arg0, 4U, &sp3F);
+            renderEntryRemove(0, (PropModel *) arg0, 4U, &sp3F);
         } else {
-            func_global_asm_8062D26C((Actor *) arg0);
+            renderEntryPurgeObject((Actor *) arg0);
         }
     } else {
-        func_global_asm_80630588(0, (PropModel *) arg0, 3U, &sp3F);
+        renderEntryRemove(0, (PropModel *) arg0, 3U, &sp3F);
     }
     if (arg0->unk384 != NULL) {
-        func_global_asm_8061134C(arg0->unk384);
+        heapFreeDeferred(arg0->unk384);
     }
     var_s1 = 0;
     var_s0 = arg0->unk0;
     if (arg0->unk20 > 0) {
         do {
-            func_global_asm_8061134C(var_s0->unk0[0]);
-            func_global_asm_8061134C(var_s0->unk0[1]);
+            heapFreeDeferred(var_s0->unk0[0]);
+            heapFreeDeferred(var_s0->unk0[1]);
             var_s1 += 1;
             var_s0 += 1;
         } while (var_s1 < ((s32) arg0->unk20));
     }
     if (D_80000310 != 0x17D9) {
-        temp_v0 = func_global_asm_806119A0();
+        temp_v0 = randomLcgNext();
         osSetTime(temp_v0);
     }
     temp_s0 = arg0->unk398;
     temp_s1 = arg0->unk39C;
-    func_global_asm_8061134C(arg0);
+    heapFreeDeferred(arg0);
     if (temp_s0 != NULL) {
         temp_s0->unk39C = temp_s1;
     } else {
@@ -506,7 +506,7 @@ void func_global_asm_80715908(Struct80717D84 *arg0) {
 }
 
 // Get pointer table file
-void func_global_asm_80715A3C(s16 *arg0, u8 arg1, Struct80715A3C_arg2 *arg2, s32 arg3, s32 arg4, void **arg5) {
+void effectLoadFrameAssets(s16 *arg0, u8 arg1, Struct80715A3C_arg2 *arg2, s32 arg3, s32 arg4, void **arg5) {
     s32 i;
     s32 new_var;
     u8 var_v0;
@@ -530,7 +530,7 @@ void func_global_asm_80715A3C(s16 *arg0, u8 arg1, Struct80715A3C_arg2 *arg2, s32
     }
 }
 
-void func_global_asm_80715B30(Mtx* arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u8 arg10) {
+void effectComputeTransformMatrix(Mtx* arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u8 arg10) {
     f32 var_f2;
     f32 var_f2_2;
     u8 pad3[0x108 - 0xFC];
@@ -542,13 +542,13 @@ void func_global_asm_80715B30(Mtx* arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4, 
     f32 sp30[4][4];
 
     if (arg10 == 0) {
-        var_f2 = func_global_asm_80715E38(arg4, arg5, arg6, arg7, arg8, arg9);
+        var_f2 = distance3D(arg4, arg5, arg6, arg7, arg8, arg9);
         if (var_f2 < 0.1) {
             var_f2 = 1.0f;
         }
         temp_f0 = (arg5 - arg8) / var_f2;
         var_f2_2 = ABS(temp_f0);
-        var_t0 = func_global_asm_80611E60(var_f2_2 * 65536.0) >> 4;
+        var_t0 = mathAsinFixed(var_f2_2 * 65536.0) >> 4;
         if (temp_f0 >= 0.0f) {
             var_t0 = 0xFFF - var_t0;
         }
@@ -559,7 +559,7 @@ void func_global_asm_80715B30(Mtx* arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4, 
         }
         guRotateF(sp74, (var_t0 / 4095.0) * 360.0, 1.0f, 0.0f, 0.0f);
         guMtxCatF(spB4, sp74, spB4);
-        temp = func_global_asm_80665E48(arg4, arg6, arg7, arg9) * 57.295776f;
+        temp = mathAngleBetweenPointsRad(arg4, arg6, arg7, arg9) * 57.295776f;
         guRotateF(sp74, temp, 0.0f, 1.0f, 0.0f);
         guMtxCatF(spB4, sp74, spB4);
         guTranslateF(sp74, arg7, arg8, arg9);
@@ -570,7 +570,7 @@ void func_global_asm_80715B30(Mtx* arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4, 
         } else {
             guScaleF(spB4, 1.0f, 1.0f, 1.0f);
         }
-        func_global_asm_80612CA0(sp74, D_global_asm_807FDB34);
+        matrixMakeRotationZ(sp74, D_global_asm_807FDB34);
         guMtxCatF(spB4, sp74, spB4);
         guTranslateF(sp74, arg7, arg8, arg9);
         guMtxCatF(spB4, sp74, spB4);
@@ -583,7 +583,7 @@ void func_global_asm_80715B30(Mtx* arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4, 
     guMtxF2L(spB4, arg0);
 }
 
-f32 func_global_asm_80715E38(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+f32 distance3D(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 temp_f0;
     f32 temp_f16;
     f32 temp_f2;
@@ -600,7 +600,7 @@ extern s16 D_global_asm_80744494;
 extern u8 D_global_asm_807F6009;
 extern u32 D_global_asm_807F600C;
 
-Gfx * func_global_asm_80715E94(Struct80717D84* sprite, Gfx *dl, s16 arg2) {
+Gfx * effectGridBuildDisplayList(Struct80717D84* sprite, Gfx *dl, s16 arg2) {
     s32 i;
     u8 sp15B;
     u8 sp15A;
@@ -624,7 +624,7 @@ Gfx * func_global_asm_80715E94(Struct80717D84* sprite, Gfx *dl, s16 arg2) {
     }
     if (sprite->unk388 != -1) {
         if (sprite->unk36F != 0) {
-            if (!func_global_asm_806522CC(sprite->unk340 * 0.25, sprite->unk344 * 0.25, sprite->unk388)) {
+            if (!mapChunkContainsPoint(sprite->unk340 * 0.25, sprite->unk344 * 0.25, sprite->unk388)) {
                 return dl;
             }
         } else {
@@ -648,8 +648,8 @@ Gfx * func_global_asm_80715E94(Struct80717D84* sprite, Gfx *dl, s16 arg2) {
     }
     gSPTexture(temp_s0++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetCombineMode(temp_s0++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
-    if ((sprite->unk330->unk14 == 0) && (func_global_asm_80651B64(arg2) != 0)) {
-        func_global_asm_8065C334(sprite->unk340, sprite->unk344, sprite->unk348, 0, &sp15B, &sp15A, &sp159, arg2);
+    if ((sprite->unk330->unk14 == 0) && (mapChunkIsInUse(arg2) != 0)) {
+        lightSampleColorAtPosition(sprite->unk340, sprite->unk344, sprite->unk348, 0, &sp15B, &sp15A, &sp159, arg2);
         sp154 = (sp15B / 255.0);
         sp150 = (sp15A / 255.0);
         sp14C = (sp159 / 255.0);
@@ -658,7 +658,7 @@ Gfx * func_global_asm_80715E94(Struct80717D84* sprite, Gfx *dl, s16 arg2) {
     if (sprite->unk36F != 0) {
         gSPMatrix(temp_s0++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
         gSPMatrix(temp_s0++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-        temp_s0 = func_global_asm_805FD030(temp_s0);
+        temp_s0 = gfxInit2DDisplayList(temp_s0);
         if (sprite->unk388 == -1) {
             gDPSetScissor(temp_s0++, G_SC_NON_INTERLACE,
                 sprite->unk38E,
@@ -740,7 +740,7 @@ Gfx * func_global_asm_80715E94(Struct80717D84* sprite, Gfx *dl, s16 arg2) {
     return dl;
 }
 
-void func_global_asm_80716F10(Struct80717D84 *arg0, s32 arg1) {
+void effectZRotationMatrixUpdate(Struct80717D84 *arg0, s32 arg1) {
     f32 sp68[4][4];
     f32 sp28[4][4];
     guScaleF(sp68, arg0->unk360, arg0->unk364, 0.0f);
@@ -755,15 +755,15 @@ typedef struct {
     f32 unk4;
 } Struct80717D84_unk384_80716FB4;
 
-void func_global_asm_80716FB4(Struct80717D84 *arg0, s32 arg1) {
+void effectZSpinMatrixUpdate(Struct80717D84 *arg0, s32 arg1) {
     f32 sp70[4][4];
     f32 sp30[4][4];
     Struct80717D84_unk384_80716FB4 *var_v1;
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(sizeof(Struct80717D84_unk384_80716FB4));
-        arg0->unk384->unk0 = (func_global_asm_806119A0() % 36000U) / 100;
-        arg0->unk384->unk4 = (func_global_asm_806119A0() % 400U) / 100;
+        arg0->unk384->unk0 = (randomLcgNext() % 36000U) / 100;
+        arg0->unk384->unk4 = (randomLcgNext() % 400U) / 100;
     }
     var_v1 = arg0->unk384;
     var_v1->unk0 += var_v1->unk4;

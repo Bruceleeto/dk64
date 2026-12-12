@@ -1,6 +1,6 @@
 # host src/menu/code_3E10.c
 # their menuHandleControllerSlotInput src/menu/3E10_screens.c
-controllerSetActiveMask func_global_asm_8060AA58
+controllerSetActiveMask controllerSetActiveMask
 gActivePlayerCount D_global_asm_80750AC0
 gControllerConnectedMask D_global_asm_807ECD09
 gControllerPads D_global_asm_807ECD10
@@ -25,7 +25,7 @@ menuReleasePlayerControllerSlot func_menu_8002AB28
 menuUpdateCameraPositions func_menu_8002F8EC
 menuUpdateItemTransition func_menu_8002FC1C
 menuUpdateScrollAnimation func_menu_8002FE08
-mpStartMatch func_global_asm_8071458C
+mpStartMatch mpStartMatch
 sMenuCamShakeFrames D_menu_80033F50
 sMenuCharacterAvailMask D_menu_80033FAF
 sMenuJoinedPlayerCount D_menu_80033FAD

@@ -27,18 +27,18 @@ extern void* D_global_asm_807F619C; // Texture
 extern f32 D_global_asm_807F61A0;
 extern u8 D_global_asm_807F6938;
 
-void func_global_asm_80631B80(void) {
+void modelSkipListClear(void) {
     D_global_asm_807F6148 = 0;
 }
 
-void func_global_asm_80631B8C(s16 arg0) {
+void modelSkipListAdd(s16 arg0) {
     if (D_global_asm_807F6148 != 4) {
         D_global_asm_807F6140[D_global_asm_807F6148] = arg0;
         D_global_asm_807F6148++;
     }
 }
 
-s32 func_global_asm_80631BCC(s16 arg0) {
+s32 modelSkipListContains(s16 arg0) {
     s32 i;
 
     for (i = 0; i <  D_global_asm_807F6148; i++) {
@@ -49,7 +49,7 @@ s32 func_global_asm_80631BCC(s16 arg0) {
     return FALSE;
 }
 
-s16 func_global_asm_80631C20(u8 arg0) {
+s16 modelTypeCountGet(u8 arg0) {
     return D_global_asm_807F6150[arg0];
 }
 
@@ -101,9 +101,9 @@ typedef struct SetupFile {
     ActorData actors;
 } SetupFile;
 
-void func_global_asm_80631F58(SetupFile *arg0, PropData **arg1, ActorData **arg2);
+void modelAssetGetSubtables(SetupFile *arg0, PropData **arg1, ActorData **arg2);
 
-void func_global_asm_80631C3C(void) {
+void modelTypeCountsInit(void) {
     void *setupFile;
     PropSetup *var_s0;
     s32 propCount;
@@ -123,23 +123,23 @@ void func_global_asm_80631C3C(void) {
             setupFile = getPointerTableFile(9, i, 1, 1);
             if (setupFile != NULL) {
                 levelIndex = getLevelIndex(i, 1);
-                func_global_asm_80631F58(setupFile, &sp58, &sp54);
+                modelAssetGetSubtables(setupFile, &sp58, &sp54);
                 propCount = *sp58;
                 var_s0 = sp58 + 1;
                 for (j = 0; j < propCount; j++) {
-                    if (func_global_asm_80631EB8(var_s0->unk28)) {
+                    if (modelTypeIsCounted(var_s0->unk28)) {
                         D_global_asm_807F6150[levelIndex]++;
                     }
                     var_s0++;
                 }
-                func_global_asm_8066B424();
-                func_global_asm_8066B434(setupFile, 0x10C, 7);
+                assetSetImmediateFree();
+                assetFreeBuffer(setupFile, 0x10C, 7);
             }
         }
     }
 }
 
-s32 func_global_asm_80631D8C(u8 map) {
+s32 modelTypeCountBeforeMap(u8 map) {
     s32 temp;
     s32 j;
     s32 propCount;
@@ -157,24 +157,24 @@ s32 func_global_asm_80631D8C(u8 map) {
             // Load setup for map
             void *setupFile = getPointerTableFile(9, i, 1, 1);
             if (setupFile) {
-                func_global_asm_80631F58(setupFile, &sp5C, &sp58);
+                modelAssetGetSubtables(setupFile, &sp5C, &sp58);
                 propCount = *sp5C;
                 phi_s0 = sp5C + 1;
                 for (j = 0; j < propCount; j++) {
-                    if (func_global_asm_80631EB8(phi_s0->unk28)) {
+                    if (modelTypeIsCounted(phi_s0->unk28)) {
                         singleCoinOrBunchCount++;
                     }
                     phi_s0++;
                 }
-                func_global_asm_8066B424();
-                func_global_asm_8066B434(setupFile, 0x13A, 7);
+                assetSetImmediateFree();
+                assetFreeBuffer(setupFile, 0x13A, 7);
             }
         }
     }
     return singleCoinOrBunchCount;
 }
 
-s32 func_global_asm_80631EB8(u16 arg0) {
+s32 modelTypeIsCounted(u16 arg0) {
     switch (arg0) {
         case 10:
         case 13:
@@ -197,7 +197,7 @@ s32 func_global_asm_80631EB8(u16 arg0) {
 }
 
 // TODO: This is heavily permuted to fix regalloc. There should be a better match possible somehow.
-void func_global_asm_80631F58(SetupFile *arg0, PropData **arg1, ActorData **arg2) {
+void modelAssetGetSubtables(SetupFile *arg0, PropData **arg1, ActorData **arg2) {
     MysteryData *temp;
     s32 new_var4;
     MysterySetup *new_var;
@@ -234,7 +234,7 @@ void func_global_asm_80631F58(SetupFile *arg0, PropData **arg1, ActorData **arg2
 extern s16 D_global_asm_807F614A;
 
 // TODO: Rename to allocatePropArray
-s16 func_global_asm_80631FAC(Maps map, u8 arg1) {
+s16 modelSlotsAllocate(Maps map, u8 arg1) {
     switch (map) {
         case MAP_FUNGI:
             D_global_asm_807F614A = 530;
@@ -257,17 +257,17 @@ s16 func_global_asm_80631FAC(Maps map, u8 arg1) {
     }
     if (arg1) {
         D_global_asm_807F6000 = malloc(D_global_asm_807F614A * sizeof(Prop));
-        func_global_asm_80611690(D_global_asm_807F6000);
+        heapClearBlock(D_global_asm_807F6000);
     }
     return D_global_asm_807F614A;
 }
 
-s16 func_global_asm_80632860(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u8 argA, u8 argB, Chunk14 **argC);
-void func_global_asm_8063DC58(void *);
+s16 modelSlotInit(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u8 argA, u8 argB, Chunk14 **argC);
+void csScriptLoad(void *);
 extern s32 D_global_asm_80747D70;
 extern s32 D_global_asm_807F6004;
 
-void func_global_asm_80632084(PropData *arg0, s32 arg1, u8 arg2, u16 arg3, u8 arg4) {
+void modelSlotsLoadMap(PropData *arg0, s32 arg1, u8 arg2, u16 arg3, u8 arg4) {
     Chunk14 *sp94;
     s32 sp90;
     PropSetup *var_s1;
@@ -293,23 +293,23 @@ void func_global_asm_80632084(PropData *arg0, s32 arg1, u8 arg2, u16 arg3, u8 ar
         sp90 = arg0->count;
     }
     D_global_asm_807F6004 = 0;
-    func_global_asm_80659320();
-    func_global_asm_8063D930();
-    func_global_asm_8065051C();
+    hashTableInit();
+    csModelIdTableReset();
+    mtxCopyQueueReset();
     if (arg0 == NULL) {
         return;
     }
     for (; i < sp90; i++) {
         var_s0 = 0;
         var_s4 = FALSE;
-        if (arg2 && func_global_asm_80631EB8(var_s1->unk28)) {
-            var_s0 = func_global_asm_8060E3B0(arg3 + var_s7, arg4);
+        if (arg2 && modelTypeIsCounted(var_s1->unk28)) {
+            var_s0 = eepromReadChecksumBit(arg3 + var_s7, arg4);
             var_s4 = TRUE;
         }
         if (!var_s0) {
-            if (!func_global_asm_80631BCC(var_s1->unk28)) {
-                if (!func_global_asm_807315D4(current_map, var_s1->unk2A)) {
-                    if (func_global_asm_8063253C(var_s1->unk28, arg1)) {
+            if (!modelSkipListContains(var_s1->unk28)) {
+                if (!flagGetForMapObject(current_map, var_s1->unk2A)) {
+                    if (modelTypeAllowedOnMap(var_s1->unk28, arg1)) {
                         D_global_asm_807F6000[var_s5].x_position = var_s1->unk0;
                         D_global_asm_807F6000[var_s5].y_position = var_s1->unk4;
                         D_global_asm_807F6000[var_s5].z_position = var_s1->unk8;
@@ -319,11 +319,11 @@ void func_global_asm_80632084(PropData *arg0, s32 arg1, u8 arg2, u16 arg3, u8 ar
                         D_global_asm_807F6000[var_s5].z_rotation = var_s1->unk20;
                         D_global_asm_807F6000[var_s5].unk1C = var_s1->unk24;
                         D_global_asm_807F6000[var_s5].unk8A = var_s1->unk2A;
-                        temp_s3 = func_global_asm_80632860(var_s5, var_s1->unk28, var_s1->unk0,
+                        temp_s3 = modelSlotInit(var_s5, var_s1->unk28, var_s1->unk0,
                             var_s1->unk4, var_s1->unk8, var_s1->unk18, var_s1->unk1C,
                             var_s1->unk20, var_s1->unkC, var_s1->unk24,
                             var_s1->unk2F, var_s1->unk2E, &sp94);
-                        func_global_asm_80632E74(current_map, D_global_asm_807F6000[var_s5].unk8A, &D_global_asm_807F6000[var_s5].unk8C);
+                        modelFlagsApplyState(current_map, D_global_asm_807F6000[var_s5].unk8A, &D_global_asm_807F6000[var_s5].unk8C);
                         D_global_asm_807F6240[var_s1->unk2A] = temp_s3;
                         D_global_asm_80747D70++;
                         var_s5++;
@@ -336,21 +336,21 @@ void func_global_asm_80632084(PropData *arg0, s32 arg1, u8 arg2, u16 arg3, u8 ar
         }
         var_s1++;
     }
-    func_global_asm_8062D3E4(sp94);
-    func_global_asm_806306D0(sp94);
-    func_global_asm_8062D1A8();
+    mapDistributeEntries(sp94);
+    renderEntryListFree(sp94);
+    mapResolveNodeAssets();
     script = getPointerTableFile(TABLE_10_SCRIPTS, current_map, 1U, 0U);
-    func_global_asm_8063DC58(script);
+    csScriptLoad(script);
     j = ((MysteryData *) var_s1)->count;
     var_s0_2 = &((MysteryData *) var_s1)->setup;
     while (j--) {
-        func_global_asm_8063DFEC(var_s0_2->unk0, &var_s0_2->unk4);
+        csModelStateSetVars(var_s0_2->unk0, &var_s0_2->unk4);
         var_s0_2++;
     }
-    func_global_asm_80631B80();
+    modelSkipListClear();
 }
 
-void func_global_asm_806323C0(Chunk14 *arg0) {
+void modelNodeListSyncFlags(Chunk14 *arg0) {
     s16 flagIndex;
     PropModel *temp_s0;
 
@@ -394,11 +394,11 @@ void func_global_asm_806323C0(Chunk14 *arg0) {
     }
 }
 
-s32 func_global_asm_8063253C(s32 arg0, s32 arg1) {
+s32 modelTypeAllowedOnMap(s32 arg0, s32 arg1) {
     return 1;
 }
 
-s32 func_global_asm_8063254C(s32 objectType, s32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 *arg5, s16 *arg6) {
+s32 modelSlotFindByType(s32 objectType, s32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 *arg5, s16 *arg6) {
     s32 found;
     s32 i;
     found = FALSE;
@@ -422,7 +422,7 @@ s32 func_global_asm_8063254C(s32 objectType, s32 *arg1, f32 *arg2, f32 *arg3, f3
 extern u8 D_global_asm_807F6008;
 extern s16 D_global_asm_807F614A;
 
-s16 func_global_asm_80632630(s32 arg0, f32 x, f32 y, f32 z, f32 arg4, u8 arg5) {
+s16 modelSlotAppend(s32 arg0, f32 x, f32 y, f32 z, f32 arg4, u8 arg5) {
     void *sp5C;
     s16 temp_v0;
     f32 hitboxScale;
@@ -434,7 +434,7 @@ s16 func_global_asm_80632630(s32 arg0, f32 x, f32 y, f32 z, f32 arg4, u8 arg5) {
     if (arg5 == 0 && D_global_asm_807F6008 != 0) {
         return -1;
     }
-    hitboxScale = func_global_asm_80636A44(arg0);
+    hitboxScale = modelTypeGetDefaultScale(arg0);
     D_global_asm_807F6000[D_global_asm_80747D70].x_position = x;
     D_global_asm_807F6000[D_global_asm_80747D70].y_position = y;
     D_global_asm_807F6000[D_global_asm_80747D70].z_position = z;
@@ -444,28 +444,28 @@ s16 func_global_asm_80632630(s32 arg0, f32 x, f32 y, f32 z, f32 arg4, u8 arg5) {
     D_global_asm_807F6000[D_global_asm_80747D70].z_rotation = 0.0f;
     D_global_asm_807F6000[D_global_asm_80747D70].unk1C = (y - arg4);
     D_global_asm_807F6000[D_global_asm_80747D70].unk8C = 0;
-    temp_v0 = func_global_asm_80632860(D_global_asm_80747D70, arg0, x, y, z, 0.0f, 0.0f, 0.0f, hitboxScale, (y - arg4), 1, 0, &sp5C);
-    func_global_asm_8062D3E4(sp5C);
-    func_global_asm_806306D0(sp5C);
-    D_global_asm_807F6000[D_global_asm_80747D70].unk8A = func_global_asm_8063D9D0(temp_v0, arg5);
+    temp_v0 = modelSlotInit(D_global_asm_80747D70, arg0, x, y, z, 0.0f, 0.0f, 0.0f, hitboxScale, (y - arg4), 1, 0, &sp5C);
+    mapDistributeEntries(sp5C);
+    renderEntryListFree(sp5C);
+    D_global_asm_807F6000[D_global_asm_80747D70].unk8A = csModelIdTableAlloc(temp_v0, arg5);
     D_global_asm_80747D70++;
     return temp_v0;
 }
 
-void func_global_asm_80632F20(s32, Prop_unk24*);       /* extern */
-void func_global_asm_806330C4(s16, Prop_unk24*, f32);  /* extern */
-void func_global_asm_806333F8(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32, u8); /* extern */
-void func_global_asm_8063373C(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32, u8); /* extern */
-void func_global_asm_80633A1C(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32); /* extern */
-void func_global_asm_806349FC(Prop_unk24*, Prop*, s32); /* extern */
-void func_global_asm_8063524C(Prop*, f32, f32, f32, f32, f32, f32, f32, f32); /* extern */
-void func_global_asm_80636D38(Prop*, s32, s32);            /* extern */
-void func_global_asm_8064F450(Prop_unk78**, Prop_unk24*); /* extern */
-void func_global_asm_8066C2D0(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32); /* extern */
+void modelApplyMapOverrideValue(s32, Prop_unk24*);       /* extern */
+void modelSlotBuildProxPaths(s16, Prop_unk24*, f32);  /* extern */
+void modelSlotBuildVertPosList(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32, u8); /* extern */
+void modelSlotBuildNodePosList(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32, u8); /* extern */
+void modelSlotBuildTriangleBuffer(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32); /* extern */
+void modelSlotInitTexAnimNodes(Prop_unk24*, Prop*, s32); /* extern */
+void modelQuadBuildOutput(Prop*, f32, f32, f32, f32, f32, f32, f32, f32); /* extern */
+void modelSlotResolveAssetTextures(Prop*, s32, s32);            /* extern */
+void modelSlotAllocAnimBuffers(Prop_unk78**, Prop_unk24*); /* extern */
+void collisionBuildSlotBoxes(s32, Prop_unk24*, f32, f32, f32, f32, f32, f32, f32); /* extern */
 extern s32 D_global_asm_807F6004;
 extern s32 D_global_asm_807FBB68;
 
-s16 func_global_asm_80632860(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u8 arg10, u8 arg11, Chunk14** arg12) {
+s16 modelSlotInit(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u8 arg10, u8 arg11, Chunk14** arg12) {
     Prop_unk24* temp_s0;
     Chunk14* sp68;
     PropModel54_BC* temp_v0;
@@ -477,39 +477,39 @@ s16 func_global_asm_80632860(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f
     PropModel54_BC** sp4C;
 
     sp68 = *arg12;
-    func_global_asm_806368F0(&D_global_asm_807F6000[arg0], arg1);
+    modelSlotInitFromAsset(&D_global_asm_807F6000[arg0], arg1);
     D_global_asm_807F6000[arg0].unk88 = (s16) D_global_asm_807F6004;
-    func_global_asm_806593C8((s32) D_global_asm_807F6000[arg0].unk88, arg0);
+    hashTableInsert((s32) D_global_asm_807F6000[arg0].unk88, arg0);
     temp_s0 = D_global_asm_807F6000[arg0].unk24;
     sp54 = (s32) temp_s0->unk1C;
     if (D_global_asm_807FBB68 & 0x100) {
         temp_s0->unk0 &= ~0x10;
     }
-    func_global_asm_80632F20(arg1, temp_s0);
+    modelApplyMapOverrideValue(arg1, temp_s0);
     if (D_global_asm_807FBB64 & 0x100) {
         temp_s0->unk1E = 2000;
     } else if (D_global_asm_807FBB64 & 0x400000) {
         temp_s0->unk1E = 500;
     }
-    func_global_asm_8064F450(&D_global_asm_807F6000[arg0].unk78, temp_s0);
+    modelSlotAllocAnimBuffers(&D_global_asm_807F6000[arg0].unk78, temp_s0);
     D_global_asm_807F6000[arg0].unk28.unk14 = 0;
     D_global_asm_807F6000[arg0].unk28.unk15 = 0;
-    func_global_asm_8066C2D0(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
-    func_global_asm_8066C904((Prop_unk28* ) &D_global_asm_807F6000[arg0].unk28);
-    func_global_asm_806338F4(arg0);
+    collisionBuildSlotBoxes(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+    dynamicBufferFree((Prop_unk28* ) &D_global_asm_807F6000[arg0].unk28);
+    modelSlotClearTail(arg0);
     D_global_asm_807F6000[arg0].unk48.unk24 = 0;
-    func_global_asm_80633A1C(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
-    func_global_asm_806348B4((Prop_unk48* ) &D_global_asm_807F6000[arg0].unk48);
-    func_global_asm_806333F8(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8, 0);
-    func_global_asm_8063373C(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8, 0);
-    func_global_asm_806330C4(D_global_asm_807F6000[arg0].unk88, temp_s0, arg8);
+    modelSlotBuildTriangleBuffer(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+    modelSlotTriBufferRelease((Prop_unk48* ) &D_global_asm_807F6000[arg0].unk48);
+    modelSlotBuildVertPosList(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8, 0);
+    modelSlotBuildNodePosList(arg0, temp_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8, 0);
+    modelSlotBuildProxPaths(D_global_asm_807F6000[arg0].unk88, temp_s0, arg8);
     if (sp54 == 1) {
-        func_global_asm_80636AE8(&D_global_asm_807F6000[arg0]);
+        modelSlotReplaceSegment6Commands(&D_global_asm_807F6000[arg0]);
     }
     switch (sp54) {
         case 2:
-            func_global_asm_8063524C(&D_global_asm_807F6000[arg0], arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
-            func_global_asm_806349FC(temp_s0, &D_global_asm_807F6000[arg0], sp54);
+            modelQuadBuildOutput(&D_global_asm_807F6000[arg0], arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
+            modelSlotInitTexAnimNodes(temp_s0, &D_global_asm_807F6000[arg0], sp54);
             temp_v1 = D_global_asm_807F6000[arg0].model_pointer;
             sp4C = &temp_v1->unk54;
             temp_v1->unk4C = D_global_asm_807F6004;
@@ -517,7 +517,7 @@ s16 func_global_asm_80632860(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f
             temp_v1->unk5B = arg11;
             temp_v1->unk58 = temp_s0->unk1E;
             temp_v1->unk5A = temp_s0->unk1D;
-            temp_v1->unk5C = func_global_asm_80632F74(arg2, arg3, arg4);
+            temp_v1->unk5C = groundSurfaceTypeAt(arg2, arg3, arg4);
             break;
         case 1:
             temp_v1_2 = D_global_asm_807F6000[arg0].model_pointer;
@@ -533,16 +533,16 @@ s16 func_global_asm_80632860(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f
             temp_v1_2->unkC0 = temp_s0->unk1E;
             temp_v1_2->unkC2 = temp_s0->unk1D;
             temp_v1_2->unkC3 = arg11;
-            temp_v1_2->unkC4 = func_global_asm_80632F74(arg2, arg3, arg4);
+            temp_v1_2->unkC4 = groundSurfaceTypeAt(arg2, arg3, arg4);
             temp_v1_2->unkC5 = 0;
-            func_global_asm_80632E10(arg1, &temp_v1_2->unkC5);
-            func_global_asm_806349FC(temp_s0, &D_global_asm_807F6000[arg0], sp54);
+            modelFlagsApplyMapPairs(arg1, &temp_v1_2->unkC5);
+            modelSlotInitTexAnimNodes(temp_s0, &D_global_asm_807F6000[arg0], sp54);
             sp4C = &temp_v1_2->unkBC;
             break;
     }
-    func_global_asm_80636D38(&D_global_asm_807F6000[arg0], 0, 0);
+    modelSlotResolveAssetTextures(&D_global_asm_807F6000[arg0], 0, 0);
     if (sp54 == 2) {
-        func_global_asm_8063495C(temp_s0, &D_global_asm_807F6000[arg0]);
+        modelSlotLinkTexAnimTextures(temp_s0, &D_global_asm_807F6000[arg0]);
     }
     D_global_asm_807F6000[arg0].object_type = arg1;
     D_global_asm_807F6000[arg0].unk86 = sp54;
@@ -566,9 +566,9 @@ s16 func_global_asm_80632860(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f
         temp_v0->unk2E = temp_s0->unk38;
         temp_v0->unk30 = temp_s0->unk39;
         sp50->unk0 = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, temp_s0->unk28, 1U, 0U);
-        func_global_asm_80632FCC(arg0, 0U);
+        modelSlotUpdateGroundCoords(arg0, 0U);
     }
-    *arg12 = func_global_asm_806303C4(sp68, sp54, D_global_asm_807F6000[arg0].model_pointer, arg2, arg3, arg4, (s16) (s32) temp_s0->unk1E, (s16) D_global_asm_807F6004, 0U, 0, 0U);
+    *arg12 = renderEntryAddOrUpdate(sp68, sp54, D_global_asm_807F6000[arg0].model_pointer, arg2, arg3, arg4, (s16) (s32) temp_s0->unk1E, (s16) D_global_asm_807F6004, 0U, 0, 0U);
     D_global_asm_807F6004++;
     return D_global_asm_807F6004 - 1;
 }
@@ -580,7 +580,7 @@ typedef struct {
 
 extern Struct80747D50 D_global_asm_80747D50[];
 
-void func_global_asm_80632E10(s16 arg0, u8 *arg1) {
+void modelFlagsApplyMapPairs(s16 arg0, u8 *arg1) {
     s32 i = 0;
     s32 max = 8;
     Maps map;
@@ -599,8 +599,8 @@ void func_global_asm_80632E10(s16 arg0, u8 *arg1) {
     }
 }
 
-void func_global_asm_80632E74(s16 arg0, s16 arg1, u8 *arg2) {
-    switch (func_global_asm_80731654(arg0, arg1)) {
+void modelFlagsApplyState(s16 arg0, s16 arg1, u8 *arg2) {
+    switch (flagValueForMapObject(arg0, arg1)) {
         case 2:
             *arg2 |= 8;
             break;
@@ -633,7 +633,7 @@ typedef struct {
     s16 unk1E;
 } Struct80632F20;
 
-void func_global_asm_80632F20(s32 arg0, Prop_unk24 *arg1) {
+void modelApplyMapOverrideValue(s32 arg0, Prop_unk24 *arg1) {
     s32 i;
     s32 max;
     Maps map;
@@ -653,17 +653,17 @@ void func_global_asm_80632F20(s32 arg0, Prop_unk24 *arg1) {
     }
 }
 
-u8 func_global_asm_80632F74(f32 arg0, f32 arg1, f32 arg2) {
+u8 groundSurfaceTypeAt(f32 arg0, f32 arg1, f32 arg2) {
     f32 sp1C;
 
     sp1C = arg1 + 10.0f;
-    if (func_global_asm_80667110(arg0, arg2, &sp1C) != 0) {
-        return func_global_asm_80667174();
+    if (collisionCheckGroundAtPoint(arg0, arg2, &sp1C) != 0) {
+        return collisionGetFloorLightLevel();
     }
     return 0xF;
 }
 
-void func_global_asm_80632FCC(s16 arg0, u8 arg1) {
+void modelSlotUpdateGroundCoords(s16 arg0, u8 arg1) {
     s32 pad[4];
     PropModel *model;
     PropModel54_BC *var_a0_2;
@@ -673,11 +673,11 @@ void func_global_asm_80632FCC(s16 arg0, u8 arg1) {
     s16 sp24;
 
     if (arg1 == 1) {
-        arg0 = func_global_asm_80659470(arg0);
+        arg0 = hashTableLookup(arg0);
     }
     sp28 = D_global_asm_807F6000[arg0].y_position + 20.0f;
-    if (func_global_asm_80667110(D_global_asm_807F6000[arg0].x_position, D_global_asm_807F6000[arg0].z_position, &sp28) != 0) {
-        func_global_asm_80666AC4(&sp26, &sp24);
+    if (collisionCheckGroundAtPoint(D_global_asm_807F6000[arg0].x_position, D_global_asm_807F6000[arg0].z_position, &sp28) != 0) {
+        collisionGetFloorTilt(&sp26, &sp24);
         temp = D_global_asm_807F6000[arg0].unk24;
         switch (temp->unk1C) {
             case 1:
@@ -727,7 +727,7 @@ typedef struct {
     Struct806330C4_Entry entries[1];
 } Struct806330C4_Anim; // name is a guess, might not be animation related
 
-void func_global_asm_806330C4(s16 arg0, Prop_unk24 *arg1, f32 arg2) {
+void modelSlotBuildProxPaths(s16 arg0, Prop_unk24 *arg1, f32 arg2) {
     s32 count;
     Struct806330C4_Entry *entries;
     s32 i;
@@ -746,20 +746,20 @@ void func_global_asm_806330C4(s16 arg0, Prop_unk24 *arg1, f32 arg2) {
         var_f20 = 0.0f;
 
         for (j = 0; j < entries[i - 1].unk16; j++) {
-            func_global_asm_806335B0(arg0, 1, entries[i - 1].inner[j].unk10, &spC0, &spB8, &spB0);
-            func_global_asm_806335B0(arg0, 1, entries[i - 1].inner[j].unk11, &spC4, &spBC, &spB4);
+            modelSlotGetNodePos(arg0, 1, entries[i - 1].inner[j].unk10, &spC0, &spB8, &spB0);
+            modelSlotGetNodePos(arg0, 1, entries[i - 1].inner[j].unk11, &spC4, &spBC, &spB4);
 
             var_f20 += sqrtf(SQ(spB0 - spB4) + (SQ(spC0 - spC4) + SQ(spB8 - spBC)));
         }
 
-        func_global_asm_8072EE7C(arg0, 1, i, 1, entries[i - 1].unk16, 0.0f, var_f20, entries[i - 1].unk0 * arg2,
+        proxPathAdd(arg0, 1, i, 1, entries[i - 1].unk16, 0.0f, var_f20, entries[i - 1].unk0 * arg2,
                                  entries[i - 1].unkC * arg2, entries[i - 1].unk10 * arg2, entries[i - 1].unk10 * arg2,
                                  entries[i - 1].unk14, entries[i - 1].unk4, entries[i - 1].unk8, entries[i - 1].unk15);
 
         for (j = 0; j < entries[i - 1].unk16; j++) {
-            func_global_asm_806335B0(arg0, 1, entries[i - 1].inner[j].unk10, &spC0, &spB8, &spB0);
-            func_global_asm_806335B0(arg0, 1, entries[i - 1].inner[j].unk11, &spC4, &spBC, &spB4);
-            func_global_asm_8072EF7C(
+            modelSlotGetNodePos(arg0, 1, entries[i - 1].inner[j].unk10, &spC0, &spB8, &spB0);
+            modelSlotGetNodePos(arg0, 1, entries[i - 1].inner[j].unk11, &spC4, &spBC, &spB4);
+            proxPathSetSegment(
                 arg0, i, j, entries[i - 1].inner[j].unk10, entries[i - 1].inner[j].unk11,
                 sqrtf(SQ(spB0 - spB4) + (SQ(spC0 - spC4) + SQ(spB8 - spBC))), entries[i - 1].inner[j].unk0 * arg2,
                 entries[i - 1].inner[j].unk4 * arg2, entries[i - 1].inner[j].unk12, entries[i - 1].inner[j].unk8,
@@ -776,7 +776,7 @@ typedef struct {
     s8 unk7;
 } Struct806333F8_entry;
 
-void func_global_asm_806333F8(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9) {
+void modelSlotBuildVertPosList(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9) {
     GlobalASMStruct83 *node;
     GlobalASMStruct83 **tail;
     Struct806333F8_entry *entry;
@@ -806,14 +806,14 @@ void func_global_asm_806333F8(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f3
                 }
                 break;
         }
-        func_global_asm_8066C610(arg0, entry->bone, mtx);
+        modelSlotBuildTransformMatrix(arg0, entry->bone, mtx);
         guMtxXFMF(mtx, entry->x, entry->y, entry->z, (f32 *)&node->unk0, (f32 *)&node->unk4, (f32 *)&node->unk8);
         count--;
         entry++;
     }
 }
 
-void func_global_asm_80633570(GlobalASMStruct83 *arg0) {
+void modelPosNodeListFree(GlobalASMStruct83 *arg0) {
     GlobalASMStruct83 *next;
 
     while (arg0 != NULL) {
@@ -823,12 +823,12 @@ void func_global_asm_80633570(GlobalASMStruct83 *arg0) {
     }
 }
 
-void func_global_asm_806335B0(s32 arg0, u8 arg1, s32 boneIndex, f32 *x, f32 *y, f32 *z) {
+void modelSlotGetNodePos(s32 arg0, u8 arg1, s32 boneIndex, f32 *x, f32 *y, f32 *z) {
     s32 var_v0;
     Prop_unk74 *var_v1;
 
     if (arg1 == 1) {
-        arg0 = func_global_asm_80659470(arg0);
+        arg0 = hashTableLookup(arg0);
     }
     var_v1 = D_global_asm_807F6000[arg0].unk74;
     var_v0 = boneIndex - 1;
@@ -848,14 +848,14 @@ void func_global_asm_806335B0(s32 arg0, u8 arg1, s32 boneIndex, f32 *x, f32 *y, 
 }
 
 // Matrix stuff
-Mtx *func_global_asm_8063367C(s32 arg0, u8 arg1, s32 boneIndex) {
+Mtx *modelSlotGetNodeMatrix(s32 arg0, u8 arg1, s32 boneIndex) {
     Prop_unk24 *model;
     f32 mtx[4][4];
     Mtx *m;
     Struct806333F8_entry *entry;
 
     if (arg1 == 1) {
-        arg0 = func_global_asm_80659470(arg0);
+        arg0 = hashTableLookup(arg0);
     }
     model = D_global_asm_807F6000[arg0].unk24;
     entry = (Struct806333F8_entry *)((s32 *)(model->unk58 + (u8 *)model) + 1);
@@ -864,14 +864,14 @@ Mtx *func_global_asm_8063367C(s32 arg0, u8 arg1, s32 boneIndex) {
         entry++;
         boneIndex--;
     }
-    func_global_asm_8066C610(arg0, entry->bone, mtx);
+    modelSlotBuildTransformMatrix(arg0, entry->bone, mtx);
     m = malloc(sizeof(Mtx));
     guMtxF2L(mtx, m);
     return m;
 }
 
 // Matrix stuff
-void func_global_asm_8063373C(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9) {
+void modelSlotBuildNodePosList(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9) {
     Prop_unk74 *node;
     Prop_unk74 **tail;
     Struct806333F8_entry *entry;
@@ -902,14 +902,14 @@ void func_global_asm_8063373C(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f3
                 }
                 break;
         }
-        func_global_asm_8066C610(arg0, entry->bone, mtx);
+        modelSlotBuildTransformMatrix(arg0, entry->bone, mtx);
         guMtxXFMF(mtx, entry->x, entry->y, entry->z, &node->unk0, &node->unk4, &node->unk8);
         count--;
         entry++;
     }
 }
 
-void func_global_asm_806338B4(Prop_unk74 *current) {
+void modelLinkedNodeListFree(Prop_unk74 *current) {
     Prop_unk74 *next;
 
     if (current != NULL) {
@@ -921,7 +921,7 @@ void func_global_asm_806338B4(Prop_unk74 *current) {
     }
 }
 
-void func_global_asm_806338F4(s32 arg0) {
+void modelSlotClearTail(s32 arg0) {
     Prop_unk48 *temp_v0;
     u8 i;
 
@@ -932,7 +932,7 @@ void func_global_asm_806338F4(s32 arg0) {
     temp_v0->unk24 = 0;
 }
 
-void func_global_asm_8063393C(s32 arg0, u8 arg1, u8 arg2, u8 arg3) {
+void modelSlotUpdateTailKey(s32 arg0, u8 arg1, u8 arg2, u8 arg3) {
     s32 i;
     u8 var_t0;
     u8 var_a1;
@@ -941,7 +941,7 @@ void func_global_asm_8063393C(s32 arg0, u8 arg1, u8 arg2, u8 arg3) {
     i = 0;
     var_t0 = FALSE;
     if (arg1 == 1) {
-        arg0 = func_global_asm_80659470(arg0);
+        arg0 = hashTableLookup(arg0);
     }
     temp_a2 = &D_global_asm_807F6000[arg0].unk48.unk25[i];
     if (arg3) {
@@ -963,13 +963,13 @@ void func_global_asm_8063393C(s32 arg0, u8 arg1, u8 arg2, u8 arg3) {
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80633A1C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80633A1C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_modelSlotBuildTriangleBuffer)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotBuildTriangleBuffer.s")
 #else
-// C: imported/global_asm/func_global_asm_80633A1C.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotBuildTriangleBuffer.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_80633D30(f32 *arg0, f32 *arg1) {
+void bboxExpandFromTriangle(f32 *arg0, f32 *arg1) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -1009,7 +1009,7 @@ typedef struct {
     f32 unk20;
 } Struct80633DC0_arg2;
 
-void func_global_asm_80633DC0(f32 (*arg0)[4], Struct80633DC0_arg1 *arg1, Struct80633DC0_arg2 *arg2) {
+void boundsTransformToAabb(f32 (*arg0)[4], Struct80633DC0_arg1 *arg1, Struct80633DC0_arg2 *arg2) {
     f32 sp3C;
     f32 sp38;
     f32 sp34;
@@ -1103,7 +1103,7 @@ typedef struct {
     s8 unk27;
 } Struct80634768_arg1;
 
-s32 func_global_asm_80634768(Struct80634768 *arg0, Struct80634768_arg1 *arg1, f32 (*arg2)[4]) {
+s32 modelTriangleTransform(Struct80634768 *arg0, Struct80634768_arg1 *arg1, f32 (*arg2)[4]) {
     guMtxXFMF(arg2, arg0->unk0, arg0->unk2, arg0->unk4, &arg1->unk0, &arg1->unkC, &arg1->unk18);
     guMtxXFMF(arg2, arg0->unk6, arg0->unk8, arg0->unkA, &arg1->unk4, &arg1->unk10, &arg1->unk1C);
     guMtxXFMF(arg2, arg0->unkC, arg0->unkE, arg0->unk10, &arg1->unk8, &arg1->unk14, &arg1->unk20);
@@ -1114,7 +1114,7 @@ s32 func_global_asm_80634768(Struct80634768 *arg0, Struct80634768_arg1 *arg1, f3
     return 1;
 }
 
-void func_global_asm_806348B4(Prop_unk48 *arg0) {
+void modelSlotTriBufferRelease(Prop_unk48 *arg0) {
     void *temp_a2 = arg0->unk0;
 
     if (temp_a2 != NULL) {
@@ -1125,13 +1125,13 @@ void func_global_asm_806348B4(Prop_unk48 *arg0) {
     arg0->unk24 &= 0xFFFE;
 }
 
-void func_global_asm_80633A1C(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8);
+void modelSlotBuildTriangleBuffer(s32 arg0, Prop_unk24 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8);
 
-void func_global_asm_80634908(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
-    func_global_asm_80633A1C(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+void modelSlotBuildTriangleBufferThunk(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
+    modelSlotBuildTriangleBuffer(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 }
 
-void func_global_asm_8063495C(Prop_unk24 *arg0, Prop *arg1) {
+void modelSlotLinkTexAnimTextures(Prop_unk24 *arg0, Prop *arg1) {
     PropModel50_B8 *var_v0;
     s16 *var_t0;
     s32 count;
@@ -1169,37 +1169,37 @@ void func_global_asm_8063495C(Prop_unk24 *arg0, Prop *arg1) {
 }
 
 // Init for PropModel50_B8
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806349FC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_806349FC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_modelSlotInitTexAnimNodes)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotInitTexAnimNodes.s")
 #else
-// C: imported/global_asm/func_global_asm_806349FC.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotInitTexAnimNodes.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_80634CC8(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    func_global_asm_80634D64(arg0, arg1, arg2, arg3, &arg2, &arg3, 0);
+void modelSlotSetNodeScrollSpeed(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
+    modelSlotAccessNodeScrollSpeed(arg0, arg1, arg2, arg3, &arg2, &arg3, 0);
 }
 
-void func_global_asm_80634D14(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
+void modelSlotGetNodeScrollSpeed(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
     s16 temp2;
     s16 temp;
-    func_global_asm_80634D64(arg0, arg1, temp2, temp, arg2, arg3, 1);
+    modelSlotAccessNodeScrollSpeed(arg0, arg1, temp2, temp, arg2, arg3, 1);
 }
 
-void func_global_asm_80634D64(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5, u8 arg6) {
-    s32 propIndex = func_global_asm_80659470(arg0);
+void modelSlotAccessNodeScrollSpeed(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5, u8 arg6) {
+    s32 propIndex = hashTableLookup(arg0);
     PropModel *model = D_global_asm_807F6000[propIndex].model_pointer;
 
     switch (D_global_asm_807F6000[propIndex].unk86) {
         case 2:
-            func_global_asm_80634E10(model->unk50, arg1, arg2, arg3, arg4, arg5, arg6);
+            modelNodeAccessScrollSpeed(model->unk50, arg1, arg2, arg3, arg4, arg5, arg6);
             break;
         case 1:
-            func_global_asm_80634E10(model->unkB8, arg1, arg2, arg3, arg4, arg5, arg6);
+            modelNodeAccessScrollSpeed(model->unkB8, arg1, arg2, arg3, arg4, arg5, arg6);
             break;
     }
 }
 
-void func_global_asm_80634E10(PropModel50_B8 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 *arg4, s16 *arg5, u8 arg6) {
+void modelNodeAccessScrollSpeed(PropModel50_B8 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 *arg4, s16 *arg5, u8 arg6) {
     // TODO: Better match for arg1--, this syntax is weird
     arg1--;
     while (arg0 && arg1) {
@@ -1217,30 +1217,30 @@ void func_global_asm_80634E10(PropModel50_B8 *arg0, s16 arg1, s16 arg2, s16 arg3
     }
 }
 
-void func_global_asm_80634EA4(s32 arg0, s16 arg1, u8 arg2) {
-    func_global_asm_80634F14(arg0, arg1, arg2, &arg2, 0);
+void modelSlotSetNodeAnimMode(s32 arg0, s16 arg1, u8 arg2) {
+    modelSlotAccessNodeAnimMode(arg0, arg1, arg2, &arg2, 0);
 }
 
-void func_global_asm_80634EDC(s32 arg0, s16 arg1, u8 *arg2) {
+void modelSlotGetNodeAnimMode(s32 arg0, s16 arg1, u8 *arg2) {
     u8 temp;
-    func_global_asm_80634F14(arg0, arg1, temp, arg2, 1);
+    modelSlotAccessNodeAnimMode(arg0, arg1, temp, arg2, 1);
 }
 
-void func_global_asm_80634F14(s32 arg0, s16 arg1, u8 arg2, u8 *arg3, u8 arg4) {
-    s32 propIndex = func_global_asm_80659470(arg0);
+void modelSlotAccessNodeAnimMode(s32 arg0, s16 arg1, u8 arg2, u8 *arg3, u8 arg4) {
+    s32 propIndex = hashTableLookup(arg0);
     PropModel *model = D_global_asm_807F6000[propIndex].model_pointer;
 
     switch (D_global_asm_807F6000[propIndex].unk86) {
         case 2:
-            func_global_asm_80634FA0(model->unk50, arg1, arg2, arg3, arg4);
+            modelNodeAccessAnimMode(model->unk50, arg1, arg2, arg3, arg4);
             break;
         case 1:
-            func_global_asm_80634FA0(model->unkB8, arg1, arg2, arg3, arg4);
+            modelNodeAccessAnimMode(model->unkB8, arg1, arg2, arg3, arg4);
             break;
     }
 }
 
-void func_global_asm_80634FA0(PropModel50_B8 *arg0, s16 arg1, u8 arg2, u8 *arg3, u8 arg4) {
+void modelNodeAccessAnimMode(PropModel50_B8 *arg0, s16 arg1, u8 arg2, u8 *arg3, u8 arg4) {
     // TODO: Better match for arg1--, this syntax is weird
     arg1--;
     while (arg0 && arg1) {
@@ -1256,21 +1256,21 @@ void func_global_asm_80634FA0(PropModel50_B8 *arg0, s16 arg1, u8 arg2, u8 *arg3,
     }
 }
 
-void func_global_asm_80635018(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
-    s32 propIndex = func_global_asm_80659470(arg0);
+void modelSlotSetNodeFrame(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
+    s32 propIndex = hashTableLookup(arg0);
     PropModel *model = D_global_asm_807F6000[propIndex].model_pointer;
 
     switch (D_global_asm_807F6000[propIndex].unk86) {
         case 2:
-            func_global_asm_80635098(model->unk50, arg1, arg2, arg3);
+            modelNodeSetFrame(model->unk50, arg1, arg2, arg3);
             break;
         case 1:
-            func_global_asm_80635098(model->unkB8, arg1, arg2, arg3);
+            modelNodeSetFrame(model->unkB8, arg1, arg2, arg3);
             break;
     }
 }
 
-void func_global_asm_80635098(PropModel50_B8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
+void modelNodeSetFrame(PropModel50_B8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     // TODO: Better match for arg1--, this syntax is weird
     arg1--;
     while (arg0 && arg1) {
@@ -1288,7 +1288,7 @@ void func_global_asm_80635098(PropModel50_B8 *arg0, s16 arg1, s32 arg2, s32 arg3
 
 // Similar to below, loops over DL looking for specific commands (G_SETTIMG (0xFD), G_SETPRIMCOLOR (0xFA))
 // Displaylist stuff
-void func_global_asm_80635114(Gfx *gfx, s32 len, s32 img, s32 arg3, Gfx **fd1, Gfx **fd2, Gfx **fa) {
+void dlFindTextureCommands(Gfx *gfx, s32 len, s32 img, s32 arg3, Gfx **fd1, Gfx **fd2, Gfx **fa) {
     s32 found;
     u32 new_var4;
     u32 new_var2;
@@ -1362,7 +1362,7 @@ void func_global_asm_80635114(Gfx *gfx, s32 len, s32 img, s32 arg3, Gfx **fd1, G
 }
 
 // Appears to find the offset of the first G_ENDDL command in a Display List
-s32 func_global_asm_80635214(Gfx *dl) {
+s32 dlLengthToEndDL(Gfx *dl) {
     s32 found;
     s32 new_var;
     s32 offset;
@@ -1382,10 +1382,10 @@ s32 func_global_asm_80635214(Gfx *dl) {
     return offset;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063524C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063524C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_modelQuadBuildOutput)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelQuadBuildOutput.s")
 #else
-// C: imported/global_asm/func_global_asm_8063524C.c (tools/import_fn.py)
+// C: imported/global_asm/modelQuadBuildOutput.c (tools/import_fn.py)
 #endif
 
 typedef struct {
@@ -1427,7 +1427,7 @@ typedef struct {
 } Struct80635468_arg1;
 
 // I think arg0 is Prop_unk24, but it might not be.
-void func_global_asm_80635468(Prop_unk24 *arg0, Struct80635468_arg1 *arg1) {
+void modelSlotLoadAssetTextures(Prop_unk24 *arg0, Struct80635468_arg1 *arg1) {
     s16 temp_a1;
     s32 i;
     u8 var_v0;
@@ -1451,7 +1451,7 @@ void func_global_asm_80635468(Prop_unk24 *arg0, Struct80635468_arg1 *arg1) {
     }
 }
 
-void func_global_asm_80635548(s32 arg0, Struct80635548 *arg1) {
+void modelSlotClearAssetTextures(s32 arg0, Struct80635548 *arg1) {
     s32 i;
 
     for (i = 0; i < arg1->unk20; i++) {
@@ -1462,63 +1462,63 @@ void func_global_asm_80635548(s32 arg0, Struct80635548 *arg1) {
 
 extern s32 D_global_asm_80747D70;
 
-void func_global_asm_80635588(void) {
+void modelSlotsFreeAll(void) {
     s32 temp_s1;
     s32 i;
 
     temp_s1 = D_global_asm_80747D70;
     for (i = 0; i < temp_s1; i++) {
-        func_global_asm_806355DC(0, 0);
+        modelSlotFreeByIndex(0, 0);
     }
-    func_global_asm_80659350();
+    hashTableClear();
 }
 
-void func_global_asm_8063DE68(void*);
+void csStateFree(void*);
 
-void func_global_asm_8066C904(Prop_unk28 *arg0);
+void dynamicBufferFree(Prop_unk28 *arg0);
 
-void func_global_asm_806355DC(s32 arg0, u8 arg1) {
+void modelSlotFreeByIndex(s32 arg0, u8 arg1) {
     s16 sp36;
     s16 sp34;
     u8 sp33;
 
     if (arg1 == 1) {
-        arg0 = func_global_asm_80659470(arg0);
+        arg0 = hashTableLookup(arg0);
     }
-    func_global_asm_8062D2AC(D_global_asm_807F6000[arg0].model_pointer, &sp34, 0);
-    func_global_asm_80630588(0, D_global_asm_807F6000[arg0].model_pointer, 2, &sp33);
-    func_global_asm_8066C904(&D_global_asm_807F6000[arg0].unk28);
-    func_global_asm_806348B4(&D_global_asm_807F6000[arg0].unk48);
-    func_global_asm_80633570(D_global_asm_807F6000[arg0].unk70);
-    func_global_asm_806338B4(D_global_asm_807F6000[arg0].unk74);
-    func_global_asm_8064F804(D_global_asm_807F6000[arg0].unk78);
-    func_global_asm_80636074(&D_global_asm_807F6000[arg0]);
+    mapPurgeNodeList(D_global_asm_807F6000[arg0].model_pointer, &sp34, 0);
+    renderEntryRemove(0, D_global_asm_807F6000[arg0].model_pointer, 2, &sp33);
+    dynamicBufferFree(&D_global_asm_807F6000[arg0].unk28);
+    modelSlotTriBufferRelease(&D_global_asm_807F6000[arg0].unk48);
+    modelPosNodeListFree(D_global_asm_807F6000[arg0].unk70);
+    modelLinkedNodeListFree(D_global_asm_807F6000[arg0].unk74);
+    modelSlotFree(D_global_asm_807F6000[arg0].unk78);
+    modelSlotFreeTexAnimNodes(&D_global_asm_807F6000[arg0]);
     if (D_global_asm_807F6000[arg0].unk7C != NULL) {
-        func_global_asm_8063DE68(D_global_asm_807F6000[arg0].unk7C);
+        csStateFree(D_global_asm_807F6000[arg0].unk7C);
     }
     D_global_asm_807F6240[D_global_asm_807F6000[arg0].unk8A] = -1;
-    func_global_asm_806645B8(D_global_asm_807F6000[arg0].unk88);
+    modelEmitterDisable(D_global_asm_807F6000[arg0].unk88);
     sp36 = D_global_asm_807F6000[arg0].unk88;
-    func_global_asm_806594C8(sp36);
-    func_global_asm_8072F09C(sp36);
+    hashTableRemove(sp36);
+    proxPathRemoveOwner(sp36);
     if (D_global_asm_807F6000[arg0].unk7C != NULL) {
         if (D_global_asm_807F6000[arg0].unk7C->unk10[0] != -1) {
-            func_global_asm_80605380(D_global_asm_807F6000[arg0].unk7C->unk10[0]);
+            sfxSlotFreeSource(D_global_asm_807F6000[arg0].unk7C->unk10[0]);
         }
         if (D_global_asm_807F6000[arg0].unk7C->unk10[1] != -1) {
-            func_global_asm_80605380(D_global_asm_807F6000[arg0].unk7C->unk10[1]);
+            sfxSlotFreeSource(D_global_asm_807F6000[arg0].unk7C->unk10[1]);
         }
     }
     if ((arg0 + 1) != D_global_asm_80747D70) {
-        func_global_asm_806593C8(D_global_asm_807F6000[D_global_asm_80747D70 - 1].unk88, arg0);
+        hashTableInsert(D_global_asm_807F6000[D_global_asm_80747D70 - 1].unk88, arg0);
     }
     memcpy(&D_global_asm_807F6000[arg0], &D_global_asm_807F6000[D_global_asm_80747D70 - 1], sizeof(Prop));
     D_global_asm_80747D70 -= 1;
 }
 
-void func_global_asm_806357F8(s32 arg0, f32 *x, f32 *y, f32 *z, f32 *xRot, f32 *yRot, f32 *zRot, f32 *scale, f32 *arg8, u8 arg9) {
+void modelSlotGetTransformVectors(s32 arg0, f32 *x, f32 *y, f32 *z, f32 *xRot, f32 *yRot, f32 *zRot, f32 *scale, f32 *arg8, u8 arg9) {
     if (arg9 == 1) {
-        arg0 = func_global_asm_80659470(arg0);
+        arg0 = hashTableLookup(arg0);
     }
     *x = D_global_asm_807F6000[arg0].x_position;
     *y = D_global_asm_807F6000[arg0].y_position;
@@ -1531,13 +1531,13 @@ void func_global_asm_806357F8(s32 arg0, f32 *x, f32 *y, f32 *z, f32 *xRot, f32 *
 }
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806358E8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_806358E8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_modelSlotTransformBoundsAndNodes)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotTransformBoundsAndNodes.s")
 #else
-// C: imported/global_asm/func_global_asm_806358E8.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotTransformBoundsAndNodes.c (tools/import_fn.py)
 #endif
 
-s32 func_global_asm_80635EF0(f32 x1, f32 y1, f32 z1, s16 x2, s16 y2, s16 z2, u16 arg6) {
+s32 activeActorBoxOverlapTest(f32 x1, f32 y1, f32 z1, s16 x2, s16 y2, s16 z2, u16 arg6) {
     s32 i;
     f32 dx = x1 - x2;
     f32 dy = y1 - y2;
@@ -1562,16 +1562,16 @@ s32 func_global_asm_80635EF0(f32 x1, f32 y1, f32 z1, s16 x2, s16 y2, s16 z2, u16
     return FALSE;
 }
 
-void func_global_asm_80636014(s32 arg0, u8 arg1, u8 arg2) {
+void modelSlotSetDistanceOverride(s32 arg0, u8 arg1, u8 arg2) {
     if (arg1 == 1) {
-        arg0 = func_global_asm_80659470(arg0);
+        arg0 = hashTableLookup(arg0);
     }
-    func_global_asm_8062D094(D_global_asm_807F6000[arg0].model_pointer, arg2);
+    mapSetDistanceOverride(D_global_asm_807F6000[arg0].model_pointer, arg2);
 }
 
-void func_global_asm_80636380(Prop_unk24 *arg0, Struct80635548 *arg1);
+void modelSlotFreeAssetEntry(Prop_unk24 *arg0, Struct80635548 *arg1);
 
-void func_global_asm_80636074(Prop *arg0) {
+void modelSlotFreeTexAnimNodes(Prop *arg0) {
     PropModel50_B8 *var_s0;
     PropModel50_B8 *temp_a0_3;
     PropModel54_BC *sp24;
@@ -1581,34 +1581,34 @@ void func_global_asm_80636074(Prop *arg0) {
         case 2:
             var_s0 = arg0->model_pointer->unk50;
             sp24 = arg0->model_pointer->unk54;
-            func_global_asm_80636380(arg0->unk24, arg0->model_pointer);
+            modelSlotFreeAssetEntry(arg0->unk24, arg0->model_pointer);
             break;
         case 1:
             var_s0 = arg0->model_pointer->unkB8;
             sp24 = arg0->model_pointer->unkBC;
-            func_global_asm_806365D0(arg0, arg0->unk24, arg0->model_pointer);
+            modelSegmentFreeUnusedTextures(arg0, arg0->unk24, arg0->model_pointer);
             break;
     }
     while (var_s0 != NULL) {
         temp_a0 = var_s0->unk3C;
         if (temp_a0 != 0) {
-            func_global_asm_8066B434(temp_a0, 0x9DB, 7);
+            assetFreeBuffer(temp_a0, 0x9DB, 7);
         }
         temp_a0 = var_s0->unk40;
         if (temp_a0 != 0) {
-            func_global_asm_8066B434(temp_a0, 0x9DC, 7);
+            assetFreeBuffer(temp_a0, 0x9DC, 7);
         }
         temp_a0_3 = var_s0;
         var_s0 = var_s0->next;
         free(temp_a0_3);
     }
     if (sp24 != NULL) {
-        func_global_asm_8066B434(sp24->unk0, 0x9E5, 7);
+        assetFreeBuffer(sp24->unk0, 0x9E5, 7);
         free(sp24);
     }
 }
 
-void func_global_asm_80636164(PropModel *arg0, u8 arg1) {
+void modelSlotFreeTexAnimBuffers(PropModel *arg0, u8 arg1) {
     PropModel50_B8 *temp_a0;
     PropModel50_B8 *var_s0;
 
@@ -1627,14 +1627,14 @@ void func_global_asm_80636164(PropModel *arg0, u8 arg1) {
         temp_a0 = var_s0->unk3C;
         if (temp_a0 != NULL) {
             if (var_s0->unkD0 == 0) {
-                func_global_asm_8066B434(temp_a0, 0xA09, 7);
+                assetFreeBuffer(temp_a0, 0xA09, 7);
                 var_s0->unk3C = NULL;
             }
         }
         temp_a0 = var_s0->unk40;
         if (temp_a0 != NULL) {
             if (var_s0->unkD0 == 0) {
-                func_global_asm_8066B434(temp_a0, 0xA0E, 7);
+                assetFreeBuffer(temp_a0, 0xA0E, 7);
                 var_s0->unk40 = NULL;
             }
         }
@@ -1642,18 +1642,18 @@ void func_global_asm_80636164(PropModel *arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_80636210(PropModel *arg0, u8 arg1) {
+void modelSlotFreeAssetTextures(PropModel *arg0, u8 arg1) {
     if (arg1 == 2) {
         if (arg0->unk50 == 0) {
             s32 i;
             PropModel *temp = arg0;
             for (i = 0; i < temp->unk20; i++) {
                 if (temp->unk24[i] != NULL) {
-                    func_global_asm_8066B434(temp->unk24[i], 0xA2B, 7);
+                    assetFreeBuffer(temp->unk24[i], 0xA2B, 7);
                     temp->unk24[i] = NULL;
                 }
                 if (temp->unk34[i] != NULL) {
-                    func_global_asm_8066B434(temp->unk34[i], 0xA30, 7);
+                    assetFreeBuffer(temp->unk34[i], 0xA30, 7);
                     temp->unk34[i] = NULL;
                 }
             }
@@ -1661,14 +1661,14 @@ void func_global_asm_80636210(PropModel *arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_806362C4(s32 arg0, u8 arg1) {
+void modelSlotFreeNestedBuffer(s32 arg0, u8 arg1) {
     PropModel54_BC *temp_a3;
     PropModel54_BC **sp18;
     Prop *temp_v0;
     s16 temp_v1;
 
     if (arg1 == 1) {
-        arg0 = func_global_asm_80659470(arg0);
+        arg0 = hashTableLookup(arg0);
     }
     temp_v0 = &D_global_asm_807F6000[arg0];
     switch (temp_v0->unk86) {
@@ -1682,29 +1682,29 @@ void func_global_asm_806362C4(s32 arg0, u8 arg1) {
     if (sp18 != NULL) {
         temp_a3 = *sp18;
         if (temp_a3 != NULL) {
-            func_global_asm_8066B434(temp_a3->unk0, 0xA56, 7);
+            assetFreeBuffer(temp_a3->unk0, 0xA56, 7);
             free(temp_a3);
             *sp18 = NULL;
         }
     }
 }
 
-void func_global_asm_80636380(Prop_unk24 *arg0, Struct80635548 *arg1) {
+void modelSlotFreeAssetEntry(Prop_unk24 *arg0, Struct80635548 *arg1) {
     s32 i;
 
     for (i = 0; i < arg1->unk20; i++) {
         if (arg1->unk24[i] != NULL) {
-            func_global_asm_8066B434(arg1->unk24[i], 0xA69, 7);
+            assetFreeBuffer(arg1->unk24[i], 0xA69, 7);
         }
         if (arg1->unk34[i] != NULL) {
-            func_global_asm_8066B434(arg1->unk34[i], 0xA6A, 7);
+            assetFreeBuffer(arg1->unk34[i], 0xA6A, 7);
         }
     }
-    func_global_asm_8066B434(arg0, 0xA6E, 7);
-    func_global_asm_8061134C(arg1->unk1C);
-    func_global_asm_8061134C(arg1);
-    func_global_asm_8061134C(arg1->unk14);
-    func_global_asm_8061134C(arg1->unk18);
+    assetFreeBuffer(arg0, 0xA6E, 7);
+    heapFreeDeferred(arg1->unk1C);
+    heapFreeDeferred(arg1);
+    heapFreeDeferred(arg1->unk14);
+    heapFreeDeferred(arg1->unk18);
 }
 
 typedef struct {
@@ -1733,18 +1733,18 @@ struct struct_807F6160 {
     s32 unk4;
     s32 unk8;
     s32 unkC;
-    Struct807F6160_unk10 *unk10; // Pointer to something at least 0x3C big, see func_global_asm_806364C4
+    Struct807F6160_unk10 *unk10; // Pointer to something at least 0x3C big, see displayListFreeQueueProcess
     s32 unk14;
     Struct807F6160 *unk18; // Linked list
 };
 
 extern Struct807F6160 *D_global_asm_807F6160;
 
-void func_global_asm_8063643C(void) {
+void displayListFreeQueueReset(void) {
     D_global_asm_807F6160 = NULL;
 }
 
-void func_global_asm_80636448(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4) {
+void displayListFreeQueueAdd(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4) {
     Struct807F6160 *new;
     Struct807F6160 *old;
 
@@ -1760,9 +1760,9 @@ void func_global_asm_80636448(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4
     new->unk10 = arg4;
 }
 
-void func_global_asm_80636784(Gfx *, Gfx *, PropModel50_B8 *, u8, u8);
+void dlFreeUnusedTextures(Gfx *, Gfx *, PropModel50_B8 *, u8, u8);
 
-void func_global_asm_806364C4(void) {
+void displayListFreeQueueProcess(void) {
     Struct807F6160 *next;
     Struct807F6160 *current;
     Struct807F6160 *var_s1;
@@ -1773,9 +1773,9 @@ void func_global_asm_806364C4(void) {
         next = current->unk18;
         if (object_timer == current->unk14) {
             current->unk10->unk3C--;
-            func_global_asm_80636784((Gfx *)current->unk0, (Gfx *)current->unk4, NULL, 0, current->unk10->unk3C == 0);
-            func_global_asm_80636784((Gfx *)current->unk8, (Gfx *)current->unkC, NULL, 1, current->unk10->unk3C == 0);
-            func_global_asm_8066B434(current->unk10, 0xAB1, 7);
+            dlFreeUnusedTextures((Gfx *)current->unk0, (Gfx *)current->unk4, NULL, 0, current->unk10->unk3C == 0);
+            dlFreeUnusedTextures((Gfx *)current->unk8, (Gfx *)current->unkC, NULL, 1, current->unk10->unk3C == 0);
+            assetFreeBuffer(current->unk10, 0xAB1, 7);
             if (var_s1 == NULL) {
                 D_global_asm_807F6160 = current->unk18;
             } else {
@@ -1789,7 +1789,7 @@ void func_global_asm_806364C4(void) {
     }
 }
 
-void func_global_asm_806365D0(Prop *arg0, Prop_unk24 *arg1, PropModel *arg2) {
+void modelSegmentFreeUnusedTextures(Prop *arg0, Prop_unk24 *arg1, PropModel *arg2) {
     s32 var_v0;
     u32 count1;
     u32 count2;
@@ -1808,27 +1808,27 @@ void func_global_asm_806365D0(Prop *arg0, Prop_unk24 *arg1, PropModel *arg2) {
     if (var_v0 != 0) {
         if (sp33) {
             arg1->unk3C--;
-            func_global_asm_80636784((Gfx *)arg2->unkA0[0], (Gfx *)(arg2->unkA0[0] + count1 * 8), arg2->unkB8, 0, 0);
-            func_global_asm_80636784((Gfx *)arg2->unkA0[2], (Gfx *)(arg2->unkA0[2] + count2 * 8), arg2->unkB8, 1, 0);
+            dlFreeUnusedTextures((Gfx *)arg2->unkA0[0], (Gfx *)(arg2->unkA0[0] + count1 * 8), arg2->unkB8, 0, 0);
+            dlFreeUnusedTextures((Gfx *)arg2->unkA0[2], (Gfx *)(arg2->unkA0[2] + count2 * 8), arg2->unkB8, 1, 0);
         } else {
-            func_global_asm_80636448(arg2->unkA0[0], (s32)((Gfx *)arg2->unkA0[0] + count1), arg2->unkA0[2], (s32)((Gfx *)arg2->unkA0[2] + count2), arg1);
+            displayListFreeQueueAdd(arg2->unkA0[0], (s32)((Gfx *)arg2->unkA0[0] + count1), arg2->unkA0[2], (s32)((Gfx *)arg2->unkA0[2] + count2), arg1);
         }
     }
     if (arg2->unkB8 != NULL) {
-        func_global_asm_80636784((Gfx *)arg2->unkA0[1], (Gfx *)arg2->unkA0[1] + count1, arg2->unkB8, 0, 0);
-        func_global_asm_80636784((Gfx *)arg2->unkA0[3], (Gfx *)arg2->unkA0[3] + count2, arg2->unkB8, 1, 0);
-        func_global_asm_8061134C(arg2->unkA0[1]);
-        func_global_asm_8061134C(arg2->unkA0[3]);
+        dlFreeUnusedTextures((Gfx *)arg2->unkA0[1], (Gfx *)arg2->unkA0[1] + count1, arg2->unkB8, 0, 0);
+        dlFreeUnusedTextures((Gfx *)arg2->unkA0[3], (Gfx *)arg2->unkA0[3] + count2, arg2->unkB8, 1, 0);
+        heapFreeDeferred(arg2->unkA0[1]);
+        heapFreeDeferred(arg2->unkA0[3]);
     }
     if (sp33) {
-        func_global_asm_8066B434(arg1, 0xAF7, 7);
+        assetFreeBuffer(arg1, 0xAF7, 7);
     }
-    func_global_asm_8061134C(arg2);
+    heapFreeDeferred(arg2);
 }
 
 // Appears to parse a displaylist looking for 0xFD command
 // Displaylist stuff
-void func_global_asm_80636784(Gfx *arg0, Gfx *arg1, PropModel50_B8 *arg2, u8 arg3, u8 arg4) {
+void dlFreeUnusedTextures(Gfx *arg0, Gfx *arg1, PropModel50_B8 *arg2, u8 arg3, u8 arg4) {
     u8 found;
     PropModel50_B8 *node;
     u32 w0;
@@ -1877,9 +1877,9 @@ void func_global_asm_80636784(Gfx *arg0, Gfx *arg1, PropModel50_B8 *arg2, u8 arg
             }
             if (!found) {
                 if (arg4) {
-                    func_global_asm_8066B7AC(arg0->words.w1, &sp40, &sp3C);
+                    assetRefBstLookupByHash(arg0->words.w1, &sp40, &sp3C);
                 }
-                func_global_asm_8066B434(arg0->words.w1, 0xB27, 7);
+                assetFreeBuffer(arg0->words.w1, 0xB27, 7);
                 if (arg4) {
                     arg0->words.w1 = sp3C;
                 }
@@ -1925,7 +1925,7 @@ typedef struct {
     s32 unk5C;
 } PropModelAlt;
 
-void func_global_asm_806368F0(Prop *arg0, s32 propType) {
+void modelSlotInitFromAsset(Prop *arg0, s32 propType) {
     Prop_unk24 *new_var2;
     s32 new_var4;
     Prop_unk24 *new_var3;
@@ -1935,7 +1935,7 @@ void func_global_asm_806368F0(Prop *arg0, s32 propType) {
     Prop_unk24 *temp_v1;
     void *var_v0;
 
-    if (func_global_asm_80636A8C(propType) != 0) {
+    if (modelTypeNeedsPrivateAsset(propType) != 0) {
         var_v0 = getPointerTableFile(4, propType, 1, 1);
     } else {
         var_v0 = getPointerTableFile(4, propType, 1, 0);
@@ -1983,7 +1983,7 @@ void func_global_asm_806368F0(Prop *arg0, s32 propType) {
     arg0->model_pointer = sp28;
 }
 
-f32 func_global_asm_80636A44(s32 arg0) {
+f32 modelTypeGetDefaultScale(s32 arg0) {
     s32 pad2; // TODO: Why is this needed?
     s32 pad; // TODO: Why is this needed?
     f32 sp1C;
@@ -1992,11 +1992,11 @@ f32 func_global_asm_80636A44(s32 arg0) {
     // Prop Geometry
     propGeometry = getPointerTableFile(4, arg0, 1, 0);
     sp1C = propGeometry[1];
-    func_global_asm_8066B434(propGeometry, 0xB87, 7);
+    assetFreeBuffer(propGeometry, 0xB87, 7);
     return sp1C;
 }
 
-u8 func_global_asm_80636A8C(s32 arg0) {
+u8 modelTypeNeedsPrivateAsset(s32 arg0) {
     s32 pad; // TODO: Why is this needed?
     s32 pad2; // TODO: Why is this needed?
     s32 phi_v1;
@@ -2009,11 +2009,11 @@ u8 func_global_asm_80636A8C(s32 arg0) {
     } else {
         phi_v1 = FALSE;
     }
-    func_global_asm_8066B434(propGeometry, 0xBA3, 7);
+    assetFreeBuffer(propGeometry, 0xBA3, 7);
     return phi_v1;
 }
 
-void func_global_asm_80636AE8(Prop *arg0) {
+void modelSlotReplaceSegment6Commands(Prop *arg0) {
     u32 count1;
     PropModel *model;
     s32 start;
@@ -2026,13 +2026,13 @@ void func_global_asm_80636AE8(Prop *arg0) {
     count2 = model->unkB0 - model->unkA0[2];
     count1 /= sizeof(Gfx);
     count2 /= sizeof(Gfx);
-    func_global_asm_8065CDB0((Gfx *)start, (Gfx *)start + count1);
-    func_global_asm_8065CDB0((Gfx *)model->unkA0[2], (Gfx *)model->unkA0[2] + count2);
+    renderReplaceSegment6Commands((Gfx *)start, (Gfx *)start + count1);
+    renderReplaceSegment6Commands((Gfx *)model->unkA0[2], (Gfx *)model->unkA0[2] + count2);
 }
 
 // Appears to parse a displaylist looking for 0xFD commands
 // Displaylist stuff
-void func_global_asm_80636B50(Gfx *arg0, Gfx *arg1, u8 arg2) {
+void dlFreeSegmentCommandTextures(Gfx *arg0, Gfx *arg1, u8 arg2) {
     s32 cmd;
     u32 w0;
     s32 sp34;
@@ -2043,9 +2043,9 @@ void func_global_asm_80636B50(Gfx *arg0, Gfx *arg1, u8 arg2) {
         cmd = w0 >> 24;
         if (G_SETTIMG == cmd) {
             if (arg2) {
-                func_global_asm_8066B7AC(arg0->words.w1, &sp34, &sp30);
+                assetRefBstLookupByHash(arg0->words.w1, &sp34, &sp30);
             }
-            func_global_asm_8066B434(arg0->words.w1, 0xBCD, 7);
+            assetFreeBuffer(arg0->words.w1, 0xBCD, 7);
             if (arg2) {
                 arg0->words.w1 = sp30;
             }
@@ -2057,9 +2057,9 @@ void func_global_asm_80636B50(Gfx *arg0, Gfx *arg1, u8 arg2) {
 extern s32 D_global_asm_80747D70;
 extern s16 D_global_asm_80747D74;
 
-void func_global_asm_80636B50(Gfx *arg0, Gfx *arg1, u8 arg2);
+void dlFreeSegmentCommandTextures(Gfx *arg0, Gfx *arg1, u8 arg2);
 
-void func_global_asm_80636C00(void) {
+void modelSlotsStepSegmentCommands(void) {
     u32 count1;
     PropModel *model;
     s32 start;
@@ -2089,20 +2089,20 @@ void func_global_asm_80636C00(void) {
                 count2 = model->unkB0 - model->unkA0[2];
                 count1 /= sizeof(Gfx);
                 count2 /= sizeof(Gfx);
-                func_global_asm_80636B50((Gfx *)start, (Gfx *)start + count1, var_a2);
-                func_global_asm_80636B50((Gfx *)model->unkA0[2], (Gfx *)model->unkA0[2] + count2, var_a2);
+                dlFreeSegmentCommandTextures((Gfx *)start, (Gfx *)start + count1, var_a2);
+                dlFreeSegmentCommandTextures((Gfx *)model->unkA0[2], (Gfx *)model->unkA0[2] + count2, var_a2);
             }
         }
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80636D38)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636D38.s")
+#if !defined(NONMATCHING) || defined(NMOFF_modelSlotResolveAssetTextures)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotResolveAssetTextures.s")
 #else
-// C: imported/global_asm/func_global_asm_80636D38.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotResolveAssetTextures.c (tools/import_fn.py)
 #endif
 
-s32 func_global_asm_80636EFC(Gfx *arg0, Gfx *arg1, GlobalASMStruct35 *arg2, u8 arg3) {
+s32 dlResolveNodeTextures(Gfx *arg0, Gfx *arg1, GlobalASMStruct35 *arg2, u8 arg3) {
     s32 ret;
     s32 found;
     GlobalASMStruct35 *node;
@@ -2139,31 +2139,31 @@ s32 func_global_asm_80636EFC(Gfx *arg0, Gfx *arg1, GlobalASMStruct35 *arg2, u8 a
 }
 
 // Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80636FFC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80636FFC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_renderModelAnimatedSlot)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/renderModelAnimatedSlot.s")
 #else
-// C: imported/global_asm/func_global_asm_80636FFC.c (tools/import_fn.py)
+// C: imported/global_asm/renderModelAnimatedSlot.c (tools/import_fn.py)
 #endif
 
 // Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80637B6C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80637B6C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_renderModelQuadGfx)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/renderModelQuadGfx.s")
 #else
-// C: imported/global_asm/func_global_asm_80637B6C.c (tools/import_fn.py)
+// C: imported/global_asm/renderModelQuadGfx.c (tools/import_fn.py)
 #endif
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806392BC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_806392BC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_modelKongVisibilityCheck)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelKongVisibilityCheck.s")
 #else
-// C: imported/global_asm/func_global_asm_806392BC.c (tools/import_fn.py)
+// C: imported/global_asm/modelKongVisibilityCheck.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_806398E4(s32 propIndex, u8 arg1, u8 arg2) {
+void modelSlotSetTranslucent(s32 propIndex, u8 arg1, u8 arg2) {
     PropModel *temp_v0;
 
     if (arg1 == 1) {
-        propIndex = func_global_asm_80659470(propIndex);
+        propIndex = hashTableLookup(propIndex);
     }
     temp_v0 = D_global_asm_807F6000[propIndex].model_pointer;
     if (arg2 != 0) {
@@ -2174,10 +2174,10 @@ void func_global_asm_806398E4(s32 propIndex, u8 arg1, u8 arg2) {
     temp_v0->unk4E &= 0xFFFD;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80639968)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80639968.s")
+#if !defined(NONMATCHING) || defined(NMOFF_texAnimUpdateNodes)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/texAnimUpdateNodes.s")
 #else
-// C: imported/global_asm/func_global_asm_80639968.c (tools/import_fn.py)
+// C: imported/global_asm/texAnimUpdateNodes.c (tools/import_fn.py)
 #endif
 
 typedef struct {
@@ -2217,9 +2217,9 @@ typedef struct {
     u8 unkD0;
 } Struct80639CD0;
 
-void func_global_asm_80639CD0(Struct80639CD0 *arg0, void **arg1, void **arg2, u8 *arg3, s16 *arg4);
+void texAnimNodeUpdateBuffers(Struct80639CD0 *arg0, void **arg1, void **arg2, u8 *arg3, s16 *arg4);
 
-void func_global_asm_80639C04(Struct80639C04_arg0 *arg0, s32 arg1, s32 *arg2, s32 arg3, s8 *arg4, s32 arg5) {
+void texAnimFindNodeFrame(Struct80639C04_arg0 *arg0, s32 arg1, s32 *arg2, s32 arg3, s8 *arg4, s32 arg5) {
     s32 temp_v1;
     s32 found;
     Struct80639C04_arg0_unk50 *current;
@@ -2236,7 +2236,7 @@ void func_global_asm_80639C04(Struct80639C04_arg0 *arg0, s32 arg1, s32 *arg2, s3
             }
         }
         if (found) {
-            func_global_asm_80639CD0(current, arg2, arg3, arg4, arg5);
+            texAnimNodeUpdateBuffers(current, arg2, arg3, arg4, arg5);
             current->unk30 = object_timer;
         } else {
             *arg4 = 0;
@@ -2248,7 +2248,7 @@ void func_global_asm_80639C04(Struct80639C04_arg0 *arg0, s32 arg1, s32 *arg2, s3
     }
 }
 
-void func_global_asm_80639CD0(Struct80639CD0 *arg0, void **arg1, void **arg2, u8 *arg3, s16 *arg4) {
+void texAnimNodeUpdateBuffers(Struct80639CD0 *arg0, void **arg1, void **arg2, u8 *arg3, s16 *arg4) {
     u8 var_v1;
     s32 sp30;
     s32 sp2C;
@@ -2256,41 +2256,41 @@ void func_global_asm_80639CD0(Struct80639CD0 *arg0, void **arg1, void **arg2, u8
     if (object_timer == arg0->unk30) {
         var_v1 = 0;
     } else {
-        var_v1 = func_global_asm_80639F1C(arg0, &sp30, &sp2C);
+        var_v1 = texAnimNodeAdvance(arg0, &sp30, &sp2C);
     }
     if (var_v1 || arg0->unk3C == NULL) {
         if (arg0->unk4A) {
             if (!(arg0->unk40 != NULL && !arg0->unk49)) {
                 if (arg0->unk3C != NULL) {
-                    func_global_asm_8066B434(arg0->unk3C, 0xFCB, 7);
+                    assetFreeBuffer(arg0->unk3C, 0xFCB, 7);
                 }
                 if (arg0->unkD0) {
-                    func_global_asm_8066B0DC();
+                    assetSetLoadPersistent();
                 }
                 arg0->unk3C = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, arg0->unk5C[sp30], 0, 0);
                 if (arg0->unk40 != NULL) {
-                    func_global_asm_8066B434(arg0->unk40, 0xFCE, 7);
+                    assetFreeBuffer(arg0->unk40, 0xFCE, 7);
                 }
                 if (arg0->unkD0) {
-                    func_global_asm_8066B0DC();
+                    assetSetLoadPersistent();
                 }
                 arg0->unk40 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, arg0->unk5C[sp2C], 0, 0);
             } else {
                 if (arg0->unk3C != NULL) {
-                    func_global_asm_8066B434(arg0->unk3C, 0xFD5, 7);
+                    assetFreeBuffer(arg0->unk3C, 0xFD5, 7);
                 }
                 arg0->unk3C = arg0->unk40;
                 if (arg0->unkD0) {
-                    func_global_asm_8066B0DC();
+                    assetSetLoadPersistent();
                 }
                 arg0->unk40 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, arg0->unk5C[sp2C], 0, 0);
             }
         } else {
             if (arg0->unk3C != NULL) {
-                func_global_asm_8066B434(arg0->unk3C, 0xFDF, 7);
+                assetFreeBuffer(arg0->unk3C, 0xFDF, 7);
             }
             if (arg0->unkD0) {
-                func_global_asm_8066B0DC();
+                assetSetLoadPersistent();
             }
             arg0->unk3C = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, arg0->unk5C[sp30], 0, 0);
         }
@@ -2304,7 +2304,7 @@ void func_global_asm_80639CD0(Struct80639CD0 *arg0, void **arg1, void **arg2, u8
     *arg2 = arg0->unk40;
 }
 
-s32 func_global_asm_80639F1C(PropModel50_B8 *arg0, s32 *arg1, s32 *arg2) {
+s32 texAnimNodeAdvance(PropModel50_B8 *arg0, s32 *arg1, s32 *arg2) {
     s32 new_var;
     s32 new_var2;
     s32 var_v1;
@@ -2341,16 +2341,16 @@ s32 func_global_asm_80639F1C(PropModel50_B8 *arg0, s32 *arg1, s32 *arg2) {
     return var_v1;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80639FC0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_80639FC0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_modelCalcFacingAngles)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelCalcFacingAngles.s")
 #else
-// C: imported/global_asm/func_global_asm_80639FC0.c (tools/import_fn.py)
+// C: imported/global_asm/modelCalcFacingAngles.c (tools/import_fn.py)
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063A38C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063A38C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_spriteListBuildDisplayChain)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/spriteListBuildDisplayChain.s")
 #else
-// C: imported/global_asm/func_global_asm_8063A38C.c (tools/import_fn.py)
+// C: imported/global_asm/spriteListBuildDisplayChain.c (tools/import_fn.py)
 #endif
 
 typedef struct Struct8063A848 {
@@ -2359,7 +2359,7 @@ typedef struct Struct8063A848 {
     struct Struct8063A848 *unk34;
 } Struct8063A848;
 
-Struct8063A848 *func_global_asm_8063A848(Struct8063A848 *arg0, Struct8063A848 *arg1) {
+Struct8063A848 *spriteListInsertByTexture(Struct8063A848 *arg0, Struct8063A848 *arg1) {
     Struct8063A848 *prev;
     Struct8063A848 *head;
     s32 inserted;
@@ -2392,12 +2392,12 @@ Struct8063A848 *func_global_asm_8063A848(Struct8063A848 *arg0, Struct8063A848 *a
     return head;
 }
 
-void func_global_asm_8063A8C4(s16 arg0, u8 arg1, f32 arg2) {
+void modelSlotSetScaleXZ(s16 arg0, u8 arg1, f32 arg2) {
     PropModel *temp_v1;
     PropModel54_BC *phi_v0;
 
     if (arg1 == 1) {
-        arg0 = func_global_asm_80659470(arg0);
+        arg0 = hashTableLookup(arg0);
     }
     temp_v1 = D_global_asm_807F6000[arg0].model_pointer;
     if (D_global_asm_807F6000[arg0].unk86 != 1) {
@@ -2415,23 +2415,23 @@ void func_global_asm_8063A8C4(s16 arg0, u8 arg1, f32 arg2) {
 }
 
 // Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063A968)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063A968.s")
+#if !defined(NONMATCHING) || defined(NMOFF_spriteListRender)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/spriteListRender.s")
 #else
-// C: imported/global_asm/func_global_asm_8063A968.c (tools/import_fn.py)
+// C: imported/global_asm/spriteListRender.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_8063B4A4(void) {
+void modelPendingCountsReset(void) {
     D_global_asm_807F6028 = 0;
     D_global_asm_807F60A8 = 0;
     D_global_asm_807F6938 = 0;
 }
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063B4C0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063B4C0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_modelPendingQueueInsert)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelPendingQueueInsert.s")
 #else
-// C: imported/global_asm/func_global_asm_8063B4C0.c (tools/import_fn.py)
+// C: imported/global_asm/modelPendingQueueInsert.c (tools/import_fn.py)
 #endif
 
 typedef struct {
@@ -2443,9 +2443,9 @@ typedef struct {
 extern Struct807F6030 D_global_asm_807F6030[];
 extern s16 D_global_asm_807F60B0[];
 
-void func_global_asm_8063E0D4(Prop_ScriptData *arg0, s16 arg1);
+void csStateUpdate(Prop_ScriptData *arg0, s16 arg1);
 
-void func_global_asm_8063B758(void) {
+void modelPendingEntriesProcess(void) {
     s32 j;
     s32 i;
     u8 found;
@@ -2463,15 +2463,15 @@ void func_global_asm_8063B758(void) {
                         found = 1;
                         changed = 1;
                         D_global_asm_807F6030[i].unk4 = 1;
-                        index = func_global_asm_80659470(D_global_asm_807F6030[i].unk0);
+                        index = hashTableLookup(D_global_asm_807F6030[i].unk0);
                         script = D_global_asm_807F6000[index].unk7C;
                         if (D_global_asm_807F60A8 == 70) {
                             return;
                         }
                         D_global_asm_807F60B0[D_global_asm_807F60A8] = D_global_asm_807F6000[index].unk8A;
                         D_global_asm_807F60A8++;
-                        func_global_asm_8063E078(script);
-                        func_global_asm_8063E0D4(script, D_global_asm_807F6030[i].unk0);
+                        csStateTickTimers(script);
+                        csStateUpdate(script, D_global_asm_807F6030[i].unk0);
                     }
                 }
             }
@@ -2499,7 +2499,7 @@ typedef struct {
 extern s32 *D_global_asm_807F6010;
 extern u8 D_global_asm_807F66F0[0x212];
 
-void func_global_asm_8063B8D8(s32 **arg0, s32 *arg1) {
+void modelSlotSerializeAll(s32 **arg0, s32 *arg1) {
     s32 count;
     s32 size;
     s32 i;
@@ -2520,7 +2520,7 @@ void func_global_asm_8063B8D8(s32 **arg0, s32 *arg1) {
             count++;
         }
     }
-    size += func_global_asm_806898F8();
+    size += actorListGetSerializedSize();
     D_global_asm_807F6010 = malloc(size);
     *D_global_asm_807F6010 = D_global_asm_80747D70;
     out = (Struct8063B8D8 *)(D_global_asm_807F6010 + 1);
@@ -2553,21 +2553,21 @@ void func_global_asm_8063B8D8(s32 **arg0, s32 *arg1) {
     for (i = 0; i != 0x212; i++) {
         if (D_global_asm_807F66F0[i]) {
             *(s32 *)extra = i;
-            index = func_global_asm_80659470(D_global_asm_807F6240[i]);
+            index = hashTableLookup(D_global_asm_807F6240[i]);
             memcpy(extra + 4, (u8 *)D_global_asm_807F6000[index].unk7C + 0x14, 0x20);
             extra += 0x24;
         }
     }
-    func_global_asm_80689958((s32 *)extra);
+    actorListSerialize((s32 *)extra);
     *arg0 = D_global_asm_807F6010;
     *arg1 = size;
 }
 
 // big, prop
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063BBB0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063BBB0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_modelSlotsPackRecords)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotsPackRecords.s")
 #else
-// C: imported/global_asm/func_global_asm_8063BBB0.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotsPackRecords.c (tools/import_fn.py)
 #endif
 
 typedef struct {
@@ -2582,7 +2582,7 @@ typedef struct {
     s32 unk254[1][16]; // TODO: What is this? Matrix array? Substruct array?
 } Struct8063BEC0_arg0;
 
-void func_global_asm_8063BEC0(Struct8063BEC0_arg0 *arg0, s32 arg1, s16 arg2, s16 arg3) {
+void modelRecordFindAndSet(Struct8063BEC0_arg0 *arg0, s32 arg1, s16 arg2, s16 arg3) {
     s32 found;
     s32 i;
 
@@ -2602,25 +2602,25 @@ void func_global_asm_8063BEC0(Struct8063BEC0_arg0 *arg0, s32 arg1, s16 arg2, s16
 }
 
 // Prop -> 0x48, 0x49, 0x4E, 0x7C -> 0x10, 0x12, 0x38, 0x94, 0x9A
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063BF34)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063BF34.s")
+#if !defined(NONMATCHING) || defined(NMOFF_modelSlotsApplyRecords)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotsApplyRecords.s")
 #else
-// C: imported/global_asm/func_global_asm_8063BF34.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotsApplyRecords.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_8063C1EC(s32 arg0, u8 arg1) {
-    D_global_asm_807F6000[func_global_asm_80659470(D_global_asm_807F6240[arg0])].model_pointer->unk4E |= arg1;
+void modelSlotOrFlags(s32 arg0, u8 arg1) {
+    D_global_asm_807F6000[hashTableLookup(D_global_asm_807F6240[arg0])].model_pointer->unk4E |= arg1;
 }
 
-void func_global_asm_8063C248(s32 arg0, u8 arg1) {
-    D_global_asm_807F6000[func_global_asm_80659470(D_global_asm_807F6240[arg0])].model_pointer->unk4E &= ~arg1;
+void modelSlotClearFlags(s32 arg0, u8 arg1) {
+    D_global_asm_807F6000[hashTableLookup(D_global_asm_807F6240[arg0])].model_pointer->unk4E &= ~arg1;
 }
 
-s32 func_global_asm_8063C2A8(s16 arg0) {
+s32 modelSlotIsAlphaVisible(s16 arg0) {
     Prop_ScriptData *temp_v1;
 
     // TODO: Find a way to get rid of s16 typecast...?
-    temp_v1 = D_global_asm_807F6000[(s16)func_global_asm_80659470(arg0)].unk7C;
+    temp_v1 = D_global_asm_807F6000[(s16)hashTableLookup(arg0)].unk7C;
     if (temp_v1 != NULL) {
         if ((temp_v1->unk60 == 1) && (temp_v1->unk64 == 0)) {
             return FALSE;
@@ -2630,8 +2630,8 @@ s32 func_global_asm_8063C2A8(s16 arg0) {
     return TRUE;
 }
 
-s16 func_global_asm_8063C328(s16 arg0) {
-    s16 propIndex = func_global_asm_80659470(arg0);
+s16 modelSlotGetType(s16 arg0) {
+    s16 propIndex = hashTableLookup(arg0);
     if (propIndex == -1) {
         return -1;
     }
@@ -2650,7 +2650,7 @@ typedef struct {
 
 extern Struct80747D80 D_global_asm_80747D80[];
 
-void func_global_asm_8063C390(void) {
+void mapSurfaceEffectsReset(void) {
     s32 i = 0;
 
     for (i = 0; i < 8; i++) {
@@ -2658,18 +2658,18 @@ void func_global_asm_8063C390(void) {
     }
 }
 
-void func_global_asm_8063C3C0(s16 arg0) {
+void mapSurfaceEffectInit(s16 arg0) {
     if (!D_global_asm_80747D80[arg0].unkC) {
         D_global_asm_80747D80[arg0].unk0();
         D_global_asm_80747D80[arg0].unkC = TRUE;
     }
 }
 
-Gfx *func_global_asm_8063C418(Gfx *dl, s16 arg1) {
+Gfx *mapSurfaceEffectDraw(Gfx *dl, s16 arg1) {
     return D_global_asm_80747D80[arg1].unk4(dl);
 }
 
-void func_global_asm_8063C450(void) {
+void mapSurfaceEffectsUpdate(void) {
     s32 i = 0;
 
     for (i = 0; i < 8; i++) {
@@ -2679,12 +2679,12 @@ void func_global_asm_8063C450(void) {
     }
 }
 
-void func_global_asm_8063C4A8(void) {
+void envTextureInitWater(void) {
     D_global_asm_807F6170 = 255.0f;
     D_global_asm_807F6174 = 255.0f;
 }
 
-Gfx *func_global_asm_8063C4C4(Gfx *dl) {
+Gfx *envTextureDrawWater(Gfx *dl) {
     gDPPipeSync(dl++);
     gDPSetCycleType(dl++, G_CYC_2CYCLE);
     gSPClearGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
@@ -2710,7 +2710,7 @@ Gfx *func_global_asm_8063C4C4(Gfx *dl) {
     return dl;
 }
 
-void func_global_asm_8063C6D8(void) {
+void envTextureUpdateWaterScroll(void) {
     D_global_asm_807F6170 -= 1.0;
     if (D_global_asm_807F6170 < 0.0) {
         D_global_asm_807F6170 = 255.0f;
@@ -2721,26 +2721,26 @@ void func_global_asm_8063C6D8(void) {
     }
 }
 
-void func_global_asm_8063C784(void) {
+void envTextureInitAsset565(void) {
     D_global_asm_807F6178 = 255.0f;
     D_global_asm_807F617C = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x565, 1, 0); // Texture
 }
 
 // Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063C7C4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063C7C4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_envTextureDrawMipChain)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/envTextureDrawMipChain.s")
 #else
-// C: imported/global_asm/func_global_asm_8063C7C4.c (tools/import_fn.py)
+// C: imported/global_asm/envTextureDrawMipChain.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_8063CA7C(void) {
+void envTextureUpdateScroll78(void) {
     D_global_asm_807F6178 -= 1.0;
     if (D_global_asm_807F6178 < 0.0) {
         D_global_asm_807F6178 = 255.0f;
     }
 }
 
-void func_global_asm_8063CADC(void) {
+void envTextureInitAsset3B7(void) {
     D_global_asm_807F6180 = 255.0f;
     D_global_asm_807F6184 = 255.0f;
     D_global_asm_807F6188 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3B7, 0, 0); // Texture
@@ -2748,13 +2748,13 @@ void func_global_asm_8063CADC(void) {
 }
 
 // Jumptable, Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8063CB40)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/func_global_asm_8063CB40.s")
+#if !defined(NONMATCHING) || defined(NMOFF_envTextureDrawDualScroll)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/envTextureDrawDualScroll.s")
 #else
-// C: imported/global_asm/func_global_asm_8063CB40.c (tools/import_fn.py)
+// C: imported/global_asm/envTextureDrawDualScroll.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_8063CE64(void) {
+void envTextureUpdateScroll80(void) {
     D_global_asm_807F6180 -= 1.234;
     if (D_global_asm_807F6180 < 0.0) {
         D_global_asm_807F6180 = 255.0f;
@@ -2765,7 +2765,7 @@ void func_global_asm_8063CE64(void) {
     }
 }
 
-void func_global_asm_8063CF0C(void) {
+void envTextureInitAsset3B9(void) {
     D_global_asm_807F6190 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3E0, 1, 0); // Texture
 }
 
@@ -2773,14 +2773,14 @@ extern f32 D_global_asm_80747E00;
 extern f32 D_global_asm_80747E04;
 extern s16 D_global_asm_80747E08;
 
-Gfx *func_global_asm_8063CF3C(Gfx *dl) {
+Gfx *envTextureDrawLayered(Gfx *dl) {
     gDPPipeSync(dl++);
     gDPSetCycleType(dl++, G_CYC_2CYCLE);
     gSPClearGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
     gSPSetGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_SHADING_SMOOTH);
     gDPSetTextureLOD(dl++, G_TL_TILE);
     gSPTexture(dl++, 0xFFFF, 0xFFFF, 1, 1, G_ON);
-    if (func_global_asm_80659190()) {
+    if (fogGetEnabled()) {
         gSPSetGeometryMode(dl++, G_FOG);
         gDPSetRenderMode(dl++, G_RM_FOG_SHADE_A, G_RM_ZB_XLU_SURF2);
         gDPSetCombineLERP(dl++, 0, 0, 0, 0, TEXEL0, 0, TEXEL1, 0, TEXEL1, 0, TEXEL0, 0, COMBINED, 0, PRIMITIVE, 0);
@@ -2803,7 +2803,7 @@ Gfx *func_global_asm_8063CF3C(Gfx *dl) {
     return dl;
 }
 
-void func_global_asm_8063D1D8(void) {
+void envTextureUpdateScroll8C(void) {
     D_global_asm_80747E00 -= 5.0;
     if (D_global_asm_80747E00 < 0.0) {
         D_global_asm_80747E00 = 255.0f;
@@ -2822,7 +2822,7 @@ typedef struct {
 
 extern GlobalASMStruct77 D_global_asm_80747E0C[];
 
-void func_global_asm_8063D288(void) {
+void envTextureInitAsset3BB(void) {
     s32 i;
 
     D_global_asm_807F6194 = 0;
@@ -2839,7 +2839,7 @@ typedef struct {
 
 extern GlobalASMStruct78 D_global_asm_80747E10[];
 
-Gfx *func_global_asm_8063D2E4(Gfx *dl) {
+Gfx *envTextureDrawFlipbook(Gfx *dl) {
     s32 new_var;
     gDPPipeSync(dl++);
     gDPSetCycleType(dl++, G_CYC_2CYCLE);
@@ -2861,20 +2861,20 @@ Gfx *func_global_asm_8063D2E4(Gfx *dl) {
     return dl;
 }
 
-void func_global_asm_8063D468(void) {
+void envTextureUpdateScroll98(void) {
     D_global_asm_807F6194++;
     if (D_global_asm_807F6194 == 11) {
         D_global_asm_807F6194 = 0;
     }
 }
 
-void func_global_asm_8063D494(void) {
+void envTextureInitAsset3BC(void) {
     D_global_asm_807F6198 = 0.0f;
 }
 
 extern f32 D_global_asm_807F6198;
 
-Gfx *func_global_asm_8063D4A4(Gfx *dl) {
+Gfx *envTextureDrawScrollOnly(Gfx *dl) {
     gDPPipeSync(dl++);
     gDPSetCycleType(dl++, G_CYC_2CYCLE);
     gDPSetTextureLOD(dl++, G_TL_LOD);
@@ -2888,20 +2888,20 @@ Gfx *func_global_asm_8063D4A4(Gfx *dl) {
     return dl;
 }
 
-void func_global_asm_8063D5AC(void) {
+void envTextureUpdateScrollA0(void) {
     D_global_asm_807F6198 -= 0.865;
     if (D_global_asm_807F6198 < 0.0) {
         D_global_asm_807F6198 = 255.0f;
     }
 }
 
-void func_global_asm_8063D608(void) {
+void envTextureInitAsset3BD(void) {
     D_global_asm_807F619C = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x1765, 1, 0); // Texture
 }
 
 extern f32 D_global_asm_807F61A0;
 
-Gfx *func_global_asm_8063D638(Gfx *dl) {
+Gfx *envTextureDrawSingleScroll(Gfx *dl) {
     s32 alpha;
 
     gDPPipeSync(dl++);
@@ -2936,7 +2936,7 @@ Gfx *func_global_asm_8063D638(Gfx *dl) {
     return dl;
 }
 
-void func_global_asm_8063D854(void) {
+void envTextureUpdateScrollAC(void) {
     switch (current_map) {
         case MAP_CASTLE_BARREL_BLAST:
             D_global_asm_807F61A0 -= 2.0;

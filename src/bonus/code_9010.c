@@ -64,7 +64,7 @@ static s8 D_bonus_8002D930 = 0;
 
 extern s8 D_bonus_8002DEF0[];
 
-s32 func_global_asm_806A2A10(s32, s32, u8);
+s32 hudSpawnCountdownTimer(s32, s32, u8);
 
 Gfx *func_bonus_8002D010(Gfx *dl, Actor *arg1) {
     s16 pad;
@@ -82,8 +82,8 @@ Gfx *func_bonus_8002D010(Gfx *dl, Actor *arg1) {
     gDPSetRenderMode(dl++, G_RM_TEX_EDGE, G_RM_TEX_EDGE2);
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
 
-    dl = func_global_asm_806FE078(dl, aaD->unk3, 8, 30.0f, 36.0f, 0.0f, 1.0f);
-    dl = func_global_asm_8068DC54(dl, 0x26, 0x2D, &aaD->unk8, aaD->unkA, &aaD->unk6);
+    dl = textDrawAnimated(dl, aaD->unk3, 8, 30.0f, 36.0f, 0.0f, 1.0f);
+    dl = hudDrawRollingCounter(dl, 0x26, 0x2D, &aaD->unk8, aaD->unkA, &aaD->unk6);
 
     if (aaD->unk6 > 0) {
         aaD->unk6 -= 2;
@@ -107,7 +107,7 @@ Gfx *func_bonus_8002D010(Gfx *dl, Actor *arg1) {
         if (aaD->unkC != 0) {
             aaD->unkC--;
             if ((aaD->unkC & 0x1F) < 0x14) {
-                dl = func_global_asm_806FE078(dl, aaD->unkD, 8, 100.0f, 100.0f, 0.0f, 1.0f);
+                dl = textDrawAnimated(dl, aaD->unkD, 8, 100.0f, 100.0f, 0.0f, 1.0f);
             }
         }
     }
@@ -127,8 +127,8 @@ void func_bonus_8002D2F0(void) {
         D_bonus_8002D92C = 0;
         D_bonus_8002D930 = 0;
         D_global_asm_80744518 = 0;
-        aaD->unk3 = func_global_asm_806FDB8C(1, "SCORE", 8, 0.0f, 0.0f, 0.0f);
-        aaD->unkD = func_global_asm_806FDB8C(1, "LAP BONUS", 8, 0.0f, 0.0f, 0.0f);
+        aaD->unk3 = gfxResourceCreate(1, "SCORE", 8, 0.0f, 0.0f, 0.0f);
+        aaD->unkD = gfxResourceCreate(1, "LAP BONUS", 8, 0.0f, 0.0f, 0.0f);
         D_bonus_8002D920 = 0;
         D_bonus_8002D924 = 0;
         D_bonus_8002D928 = 0;
@@ -136,7 +136,7 @@ void func_bonus_8002D2F0(void) {
     switch (gCurrentActorPointer->control_state) {
         case 0:
             if (is_cutscene_active == 1) {
-                if (func_global_asm_8061CB38()) {
+                if (camIsPathPaused()) {
                     switch (current_map) {
                         case MAP_RAMBI_ARENA:
                             textIndex = 0x1F;
@@ -147,20 +147,20 @@ void func_bonus_8002D2F0(void) {
                     }
                     loadText(gCurrentActorPointer, 0, textIndex);
                     gCurrentActorPointer->control_state = 1;
-                    func_global_asm_806A2A10(0xDC, 0x2A, aaD->unk4);
+                    hudSpawnCountdownTimer(0xDC, 0x2A, aaD->unk4);
                 } else if ((D_global_asm_807ECD58.button & 0x8000) && !(D_global_asm_807ECD60.button & 0x8000)) {
                     playCutscene(gPlayerPointer, 1, 1);
                     gCurrentActorPointer->control_state = 2;
-                    func_global_asm_806A2A10(0xDC, 0x2A, aaD->unk4);
-                    func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+                    hudSpawnCountdownTimer(0xDC, 0x2A, aaD->unk4);
+                    hudCountdownTimerStart(gCurrentActorPointer->unk11C);
                 }
             }
             break;
         case 1:
             if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000) || ((D_global_asm_807ECD58.button & 0x8000) && !(D_global_asm_807ECD60.button & 0x8000))) {
-                func_global_asm_8061CB08();
+                camResumePath();
                 gCurrentActorPointer->control_state = 2;
-                func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+                hudCountdownTimerStart(gCurrentActorPointer->unk11C);
             }
             break;
         case 2:
@@ -201,7 +201,7 @@ void func_bonus_8002D2F0(void) {
             gCurrentActorPointer->unk11C->control_state = 1;
             aaD->unk0--;
             if (aaD->unk0 == 0) {
-                func_global_asm_805FF378(MAP_MAIN_MENU, 0);
+                mapRequestTransition(MAP_MAIN_MENU, 0);
                 gCurrentActorPointer->control_state = 4;
             }
             break;

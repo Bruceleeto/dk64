@@ -1,7 +1,0 @@
-# host src/global_asm/code_100180.c
-# their textMapCharToGlyph src/global/100180_text_font.c
-_strchr _strchr
-sCharsetFont1 D_global_asm_80754A64 weak
-sCharsetFont2 D_global_asm_8075DC20 weak
-sCharsetFont6 D_global_asm_80754AA0 weak
-textMapCharToGlyph func_global_asm_806FB914

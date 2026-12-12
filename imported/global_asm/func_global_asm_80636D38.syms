@@ -1,7 +1,0 @@
-# host src/global_asm/code_36880.c
-# their modelSlotResolveAssetTextures src/global/36880_model_slot.c
-dlResolveNodeTextures func_global_asm_80636EFC
-gFrameCounter object_timer
-modelSlotClearAssetTextures func_global_asm_80635548
-modelSlotLoadAssetTextures func_global_asm_80635468
-modelSlotResolveAssetTextures func_global_asm_80636D38

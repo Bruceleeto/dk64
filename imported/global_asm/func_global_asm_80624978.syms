@@ -1,6 +1,0 @@
-# host src/global_asm/code_201B0.c
-# their camTurnYawToward src/global/201B0_camera.c
-gCamFastTurnScale D_global_asm_807F5CCC weak
-gGlobalOverlayFlags D_global_asm_807FBB64
-mathCosF func_global_asm_80612790
-camTurnYawToward func_global_asm_80624978

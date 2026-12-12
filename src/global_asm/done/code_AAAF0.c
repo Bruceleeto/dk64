@@ -67,7 +67,7 @@ typedef struct {
     s16 unk4;
 } AAD_global_asm_806A7EF0;
 
-void func_global_asm_806A5DF0(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, u8 arg5, s16 arg6, s32 arg7) {
+void actorSpawnNodeEntryScaled(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, u8 arg5, s16 arg6, s32 arg7) {
     f32 var_f0;
     f32 sp2C[8];
 
@@ -78,150 +78,150 @@ void func_global_asm_806A5DF0(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, u8 arg5, 
     sp2C[0] = arg5;
     sp2C[1] = arg4;
     sp2C[2] = arg6;
-    func_global_asm_806891D8(arg0, x, y, z, 0, var_f0, arg7, &sp2C);
+    actorListSpawnNodeEntry(arg0, x, y, z, 0, var_f0, arg7, &sp2C);
 }
 
-void func_global_asm_806A5EAC(AAD_global_asm_806A5EAC *arg0, void *sprite, f32 scale) {
+void effectSpawnAttachedSprite(AAD_global_asm_806A5EAC *arg0, void *sprite, f32 scale) {
     if (D_global_asm_807FBB68 & 0x10) {
         scale *= 2.0f;
     }
-    func_global_asm_807149FC(-1);
-    func_global_asm_807149B8(1);
-    func_global_asm_80714998(2);
-    arg0->unk4 = func_global_asm_80714C08(sprite, scale * 0.35, gCurrentActorPointer, 1, 2);
+    effectSetDuration(-1);
+    effectSetDepth(1);
+    effectSetFrameDelay(2);
+    arg0->unk4 = effectCreateAtActorBone(sprite, scale * 0.35, gCurrentActorPointer, 1, 2);
 }
 
-void func_global_asm_806A5F44(void) {
+void actorHealthDropUpdate(void) {
     // TODO: Which aaD type are they actually expecting here?
     void *aaD = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_806A664C(4.5f);
+    actorDropBounceExpireUpdate(4.5f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_806A5EAC(aaD, &D_global_asm_80720710, 1.0f);
+        effectSpawnAttachedSprite(aaD, &D_global_asm_80720710, 1.0f);
     }
 }
 
-void func_global_asm_806A5FA4(void) {
+void actorAbilityEnergyDropUpdate(void) {
     // TODO: Which aaD type are they actually expecting here?
     void *aaD = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_806A664C(4.5f);
+    actorDropBounceExpireUpdate(4.5f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_806A5EAC(aaD, &D_global_asm_80720508, 1.0f);
+        effectSpawnAttachedSprite(aaD, &D_global_asm_80720508, 1.0f);
     }
 }
 
-void func_global_asm_806A6004(void *arg0, Actors arg1) {
+void effectSpawnAttachedSpriteColored(void *arg0, Actors arg1) {
     // TODO: Which aaD type are they actually expecting here?
     void *aaD = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_806A664C(4.5f);
+    actorDropBounceExpireUpdate(4.5f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         if (arg1 != gPlayerPointer->unk58) {
             changeActorColor(0xFF, 0xFF, 0xFF, 0x64);
         }
-        func_global_asm_806A5EAC(aaD, arg0, 1.0f);
+        effectSpawnAttachedSprite(aaD, arg0, 1.0f);
     }
 }
 
-void func_global_asm_806A6094(void) {
-    func_global_asm_806A6004(&D_global_asm_807209EC, ACTOR_DIDDY);
+void effectSpawnAttachedSpriteColoredType3(void) {
+    effectSpawnAttachedSpriteColored(&D_global_asm_807209EC, ACTOR_DIDDY);
 }
 
-void func_global_asm_806A60BC(void) {
-    func_global_asm_806A6004(&D_global_asm_80720A10, ACTOR_CHUNKY);
+void effectSpawnAttachedSpriteColoredType6(void) {
+    effectSpawnAttachedSpriteColored(&D_global_asm_80720A10, ACTOR_CHUNKY);
 }
 
-void func_global_asm_806A60E4(void) {
-    func_global_asm_806A6004(&D_global_asm_807207E0, ACTOR_LANKY);
+void effectSpawnAttachedSpriteColoredType4(void) {
+    effectSpawnAttachedSpriteColored(&D_global_asm_807207E0, ACTOR_LANKY);
 }
 
-void func_global_asm_806A610C(void) {
-    func_global_asm_806A6004(&D_global_asm_80720A34, ACTOR_DK);
+void effectSpawnAttachedSpriteColoredType2(void) {
+    effectSpawnAttachedSpriteColored(&D_global_asm_80720A34, ACTOR_DK);
 }
 
-void func_global_asm_806A6134(void) {
-    func_global_asm_806A6004(&D_global_asm_80720A58, ACTOR_TINY);
+void effectSpawnAttachedSpriteColoredType5(void) {
+    effectSpawnAttachedSpriteColored(&D_global_asm_80720A58, ACTOR_TINY);
 }
 
-void func_global_asm_806A615C(void) {
+void actorAmmoCrateDropUpdate(void) {
     // TODO: Which aaD type are they actually expecting here?
     void *aaD = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_806A664C(4.5f);
+    actorDropBounceExpireUpdate(4.5f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_80714A08(-0.35f, 0.35f);
-        func_global_asm_806A5EAC(aaD, &D_global_asm_80720768, 1.0f);
+        effectSetScale(-0.35f, 0.35f);
+        effectSpawnAttachedSprite(aaD, &D_global_asm_80720768, 1.0f);
     }
 }
 
-void func_global_asm_806A61D0(void) {
+void actorThrowAmmoDropUpdate(void) {
     // TODO: Which aaD type are they actually expecting here?
     void *aaD = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_806A664C(4.5f);
+    actorDropBounceExpireUpdate(4.5f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_806A5EAC(aaD, &D_global_asm_807204BC, 1.0f);
+        effectSpawnAttachedSprite(aaD, &D_global_asm_807204BC, 1.0f);
     }
 }
 
-void func_global_asm_806A6230(void) {
+void actorMinigameCoinDropUpdate(void) {
     // TODO: Which aaD type are they actually expecting here?
     void *aaD = gCurrentActorPointer->additional_actor_data;
     s32 temp_v1;
 
-    func_global_asm_806A664C(4.5f);
+    actorDropBounceExpireUpdate(4.5f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         temp_v1 = D_global_asm_807FBB64; // shadow_display_bitfield, shockwave_bitfield, long_distance_actor_spawn
         if (((temp_v1 << 0xC) < 0) || (temp_v1 & 0x2000)) {
             gCurrentActorPointer->unk15F = 1;
         }
-        func_global_asm_806A5EAC(aaD, &D_global_asm_807207BC, 1.0f);
+        effectSpawnAttachedSprite(aaD, &D_global_asm_807207BC, 1.0f);
     }
 }
 
-void func_global_asm_806A62B4(void) {
-    func_global_asm_806A6230();
+void effectSpawnA6230Wrapper(void) {
+    actorMinigameCoinDropUpdate();
 }
 
-void func_global_asm_806A62D4(void) {
+void actorRandomEffectDropUpdate(void) {
     // TODO: Which aaD type are they actually expecting here?
     void *aaD = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_806A664C(4.5f);
+    actorDropBounceExpireUpdate(4.5f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         changeActorColor(0xFF, 0xFF, 0, 0xFF);
-        func_global_asm_806A5EAC(aaD, &D_global_asm_807211D0, 1.5f);
+        effectSpawnAttachedSprite(aaD, &D_global_asm_807211D0, 1.5f);
     }
 }
 
-void func_global_asm_806A6348(void) {
+void actorOpponentKnockbackDropUpdate(void) {
     // TODO: Which aaD type are they actually expecting here?
     void *aaD = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_806A664C(4.5f);
+    actorDropBounceExpireUpdate(4.5f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_806A5EAC(aaD, &D_global_asm_807205C4, 1.0f);
+        effectSpawnAttachedSprite(aaD, &D_global_asm_807205C4, 1.0f);
     }
 }
 
-void func_global_asm_806A63A8(void) {
+void actorSpeedBoostDropUpdate(void) {
     // TODO: Which aaD type are they actually expecting here?
     void *aaD = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_806A664C(4.5f);
+    actorDropBounceExpireUpdate(4.5f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_806A5EAC(aaD, &D_global_asm_807205E8, 1.0f);
+        effectSpawnAttachedSprite(aaD, &D_global_asm_807205E8, 1.0f);
     }
 }
 
-void func_global_asm_806A6408(void) {
+void actorLargeDropUpdate(void) {
     // TODO: Which aaD type are they actually expecting here?
     void *aaD = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_806A664C(12.0f);
+    actorDropBounceExpireUpdate(12.0f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_806A5EAC(aaD, &D_global_asm_80721378, 2.0f);
+        effectSpawnAttachedSprite(aaD, &D_global_asm_80721378, 2.0f);
     }
 }
 
-void func_global_asm_806A6468(void) {
+void actorKongDropUpdate(void) {
     void *aaD;
     void *sprite;
 
     aaD = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_806A664C(4.5f);
+    actorDropBounceExpireUpdate(4.5f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         switch (gPlayerPointer->unk58) {
             case ACTOR_DIDDY:
@@ -240,7 +240,7 @@ void func_global_asm_806A6468(void) {
                 sprite = &D_global_asm_80720440;
                 break;
         }
-        func_global_asm_806A5EAC(aaD, sprite, 1.0f);
+        effectSpawnAttachedSprite(aaD, sprite, 1.0f);
         if (gCurrentActorPointer->control_state == 0x63) {
             gCurrentActorPointer->control_state = 1;
             gCurrentActorPointer->unk15F = 2;
@@ -248,12 +248,12 @@ void func_global_asm_806A6468(void) {
     }
 }
 
-void func_global_asm_806A6574(void) {
+void actorKongDropPersistentUpdate(void) {
     void *aaD;
     void *sprite;
 
     aaD = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_806A664C(4.5f);
+    actorDropBounceExpireUpdate(4.5f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         switch (gPlayerPointer->unk58) {
             case ACTOR_DIDDY:
@@ -272,11 +272,11 @@ void func_global_asm_806A6574(void) {
                 sprite = &D_global_asm_80720F6C;
                 break;
         }
-        func_global_asm_806A5EAC(aaD, sprite, 1.0f);
+        effectSpawnAttachedSprite(aaD, sprite, 1.0f);
     }
 }
 
-void func_global_asm_806A664C(f32 arg0) {
+void actorDropBounceExpireUpdate(f32 arg0) {
     AAD_806A664C *aaD;
     s32 temp_v0;
     s16 temp_0;
@@ -290,7 +290,7 @@ void func_global_asm_806A664C(f32 arg0) {
         gCurrentActorPointer->control_state = (s32)gCurrentActorPointer->unk124->unk0;
         gCurrentActorPointer->unkEE = gCurrentActorPointer->unk124->unk4;
         gCurrentActorPointer->y_rotation = gCurrentActorPointer->unkEE;
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
         aaD->unk0 = 0;
         aaD->unk1 = 0;
         aaD->unkA = gCurrentActorPointer->unk124->unk8;
@@ -299,11 +299,11 @@ void func_global_asm_806A664C(f32 arg0) {
     if (D_global_asm_807FBB70.unk0) {
         gCurrentActorPointer->control_state = D_global_asm_807FBB70.unk1;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
     if (gCurrentActorPointer->unkFC) {
-        if (func_global_asm_806725A0(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0) {
+        if (actorAngleInArc(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0) {
             // Regalloc in here somewhere
-            temp_v0 = func_global_asm_80672A70(gCurrentActorPointer->unkF4, gCurrentActorPointer->unkF6);
+            temp_v0 = mathAngleArcMidpoint(gCurrentActorPointer->unkF4, gCurrentActorPointer->unkF6);
             temp2 = gCurrentActorPointer->unkEE;
             temp2 = (temp2 + 0x800) & 0xFFF;
             temp_0 = temp_v0 - temp2;
@@ -314,18 +314,18 @@ void func_global_asm_806A664C(f32 arg0) {
     switch (gCurrentActorPointer->control_state) {
         case 1:
             gCurrentActorPointer->noclip_byte = 0x1C;
-            func_global_asm_8066EB40(gCurrentActorPointer, 60.0f);
-            func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
-            func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
-            gCurrentActorPointer->y_velocity = (((((u32)(func_global_asm_806119A0() / 10000) % 200)) * 0.5) + 220.0) - 50.0;
+            actorSetCollisionRadius(gCurrentActorPointer, 60.0f);
+            actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
+            actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+            gCurrentActorPointer->y_velocity = (((((u32)(randomLcgNext() / 10000) % 200)) * 0.5) + 220.0) - 50.0;
             if (!(D_global_asm_807FBB64 & 0x4000) && ((((gCurrentActorPointer->unk58 < 0x4BU))) || (gCurrentActorPointer->unk58 >= 0x50U))) {
                 gCurrentActorPointer->unkB8 = 30.0f;
             }
             gCurrentActorPointer->control_state++;
             // fallthrough
         case 2:
-            func_global_asm_806651FC(gCurrentActorPointer);
-            func_global_asm_80665564(gCurrentActorPointer, arg0);
+            actorApplyVelocity(gCurrentActorPointer);
+            actorUpdateFloorContactAndTilt(gCurrentActorPointer, arg0);
             gCurrentActorPointer->y_velocity -= 20.0f;
             if (gCurrentActorPointer->y_velocity < D_global_asm_8075038C) {
                 gCurrentActorPointer->y_velocity = D_global_asm_8075038C;
@@ -379,7 +379,7 @@ void func_global_asm_806A664C(f32 arg0) {
         case 0:
             break;
         case 3:
-            if (func_global_asm_8061CB50() == 0) {
+            if (camIsCutsceneActive() == 0) {
                 aaD->unk8--;
             }
             if (aaD->unk8 == 0) {
@@ -389,8 +389,8 @@ void func_global_asm_806A664C(f32 arg0) {
         case 4:
             aaD->unk4->unk36D -= 5;
             if (aaD->unk4->unk36D < 0xA) {
-                if ((D_global_asm_807FBB64 & 0x10000) && (func_global_asm_806F5C30(gCurrentActorPointer->unk58) != 0)) {
-                    func_global_asm_806F5F2C(gCurrentActorPointer->unk58, 0x258, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
+                if ((D_global_asm_807FBB64 & 0x10000) && (actorTypeIsRespawnPickup(gCurrentActorPointer->unk58) != 0)) {
+                    delayedSpawnQueueAddActor(gCurrentActorPointer->unk58, 0x258, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
                 }
                 deleteActor(gCurrentActorPointer);
             }
@@ -405,7 +405,7 @@ void func_global_asm_806A664C(f32 arg0) {
     }
 }
 
-void func_global_asm_806A6DB4(u8 arg0) {
+void actorBounceFadeInSpinUpdate(u8 arg0) {
     AAD_806A6DB4 *aaD;
     s16 temp_v0_2;
     s32 var_v1_2;
@@ -425,7 +425,7 @@ void func_global_asm_806A6DB4(u8 arg0) {
         aaD->unk1 = 1;
         aaD->unkA = gCurrentActorPointer->unk124->unk8;
         gCurrentActorPointer->unkFA = 0x270F;
-        func_global_asm_806C9974(0, 0x40);
+        playerAddHealthDelta(0, 0x40);
     }
     if (aaD->unk8 < 30.0f) {
         aaD->unk8++;
@@ -434,10 +434,10 @@ void func_global_asm_806A6DB4(u8 arg0) {
     if (D_global_asm_807FBB70.unk0 != 0) {
         gCurrentActorPointer->control_state = D_global_asm_807FBB70.unk1;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    if ((gCurrentActorPointer->unkFC != 0) && (func_global_asm_806725A0(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0)) {
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    if ((gCurrentActorPointer->unkFC != 0) && (actorAngleInArc(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0)) {
         // regalloc
-        temp_v0_2 = func_global_asm_80672A70(gCurrentActorPointer->unkF4, gCurrentActorPointer->unkF6);
+        temp_v0_2 = mathAngleArcMidpoint(gCurrentActorPointer->unkF4, gCurrentActorPointer->unkF6);
         temp_0 = gCurrentActorPointer->unkEE;
         temp_0 = (temp_0 + 0x800) & 0xFFF;
         var_v1_2 = temp_v0_2;
@@ -447,9 +447,9 @@ void func_global_asm_806A6DB4(u8 arg0) {
     }
     if ((gCurrentActorPointer->control_state == 1) || (gCurrentActorPointer->control_state == 2) || (gCurrentActorPointer->control_state == 4) || (gCurrentActorPointer->control_state == 5) || (gCurrentActorPointer->control_state == 6)) {
         gCurrentActorPointer->noclip_byte = 0x1C;
-        func_global_asm_8066EB40(gCurrentActorPointer, 60.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        actorSetCollisionRadius(gCurrentActorPointer, 60.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
         switch (gCurrentActorPointer->control_state) {
             case 1:
                 gCurrentActorPointer->unkB8 = D_global_asm_80750384;
@@ -478,8 +478,8 @@ void func_global_asm_806A6DB4(u8 arg0) {
         case 0x64:
             break;
         case 0x3:
-            func_global_asm_806651FC(gCurrentActorPointer);
-            func_global_asm_80665564(gCurrentActorPointer, 0.0f);
+            actorApplyVelocity(gCurrentActorPointer);
+            actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
             gCurrentActorPointer->y_velocity += D_global_asm_80750388;
             if (gCurrentActorPointer->y_velocity < D_global_asm_8075038C) {
                 gCurrentActorPointer->y_velocity = D_global_asm_8075038C;
@@ -521,16 +521,16 @@ void func_global_asm_806A6DB4(u8 arg0) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806A734C(void) {
-    func_global_asm_806A6DB4(1);
+void actorBounceFadeInSpinUpdateType1(void) {
+    actorBounceFadeInSpinUpdate(1);
 }
 
-void func_global_asm_806A736C(void) {
+void actorUpdateSfxAndGround(void) {
     PlayerAdditionalActorData *PaaD = gCurrentActorPointer->PaaD;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->unk64 |= 4;
         gCurrentActorPointer->object_properties_bitfield |= 0x400;
-        func_global_asm_80686CF8(gCurrentActorPointer);
+        effectSpawnBurstParticleCluster(gCurrentActorPointer);
     }
     // TODO: Get rid of typecasts
     if ((u16)PaaD->unk8 == 1) {
@@ -539,29 +539,29 @@ void func_global_asm_806A736C(void) {
     } else if ((u16)PaaD->unk8 == 0xA) {
         playSoundAtPosition(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0x19C, 0xB4, 0x7F, 1, 0, 0.0f, 0);
     }
-    func_global_asm_806A6DB4(0);
+    actorBounceFadeInSpinUpdate(0);
     if (gCurrentActorPointer->y_position < gCurrentActorPointer->unkAC) {
         gCurrentActorPointer->unkB8 = 0.0f;
         gCurrentActorPointer->y_position = gCurrentActorPointer->unkAC;
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->y_acceleration;
     }
-    func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0x1E, 0x1E, 1, 0x96, 0x78, 0, 1.0f);
+    billboardSubmit(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0x1E, 0x1E, 1, 0x96, 0x78, 0, 1.0f);
 }
 
-void func_global_asm_806A7518(void) {
+void actorSpawnRingBurstAndUpdate(void) {
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->object_properties_bitfield |= 0x400;
-        func_global_asm_80686A5C(gCurrentActorPointer, 20.0f, 40.0f, 0x1E);
+        effectSpawnRingBursts(gCurrentActorPointer, 20.0f, 40.0f, 0x1E);
         gCurrentActorPointer->floor = 99999.0f;
-        func_global_asm_80665564(gCurrentActorPointer, 0.0f);
+        actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
     }
-    func_global_asm_806A6DB4(0);
+    actorBounceFadeInSpinUpdate(0);
     if (99999.0f != gCurrentActorPointer->floor) {
-        func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0x19, 0x19, 1, 0x96, 0x78, 0, 1.0f);
+        billboardSubmit(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0x19, 0x19, 1, 0x96, 0x78, 0, 1.0f);
     }
 }
 
-void func_global_asm_806A7600(void *arg0) {
+void actorPathCollectibleUpdate(void *arg0) {
     AAD_global_asm_806A7600 *sp34;
     s16 permanentFlagIndex;
     s32 var_a0_2;
@@ -572,33 +572,33 @@ void func_global_asm_806A7600(void *arg0) {
         if (gCurrentActorPointer->unk58 == ACTOR_BALLOON_KROOL) {
             sp34->unk6 = -1;
         } else {
-            sp34->unk6 = func_global_asm_80688C30(func_global_asm_80688E68(gCurrentActorPointer));
+            sp34->unk6 = actorListLookupEntry(actorListFindIdByActor(gCurrentActorPointer));
         }
         if ((sp34->unk6 != -1) && (isFlagSet(sp34->unk6, FLAG_TYPE_PERMANENT))) {
             deleteActor(gCurrentActorPointer);
             return;
         }
-        func_global_asm_8066E854(gCurrentActorPointer, 0, 0, 0, -1);
-        func_global_asm_8066EB40(gCurrentActorPointer, 175.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0, 12.0f, 0, 80.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0, 0, 0, -1);
+        actorSetCollisionRadius(gCurrentActorPointer, 175.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0, 12.0f, 0, 80.0f, -1);
         sp34->unk0 = gCurrentActorPointer->unk124->unk0_s32;
         sp34->unk1 = gCurrentActorPointer->unk124->unk4_s32;
-        sp34->unk2 = func_global_asm_80723020(gCurrentActorPointer, sp34->unk0, 0, 0.0f, 0.0f, 0.0f, 0);
+        sp34->unk2 = pathPlaybackStart(gCurrentActorPointer, sp34->unk0, 0, 0.0f, 0.0f, 0.0f, 0);
         if (sp34->unk2 != -1) {
-            func_global_asm_807232B8(sp34->unk2, 1);
-            func_global_asm_80723284(sp34->unk2, sp34->unk1);
-            func_global_asm_80723320(sp34->unk2, -1);
-            func_global_asm_8072334C(sp34->unk2, 1);
+            pathPlaybackSetLooping(sp34->unk2, 1);
+            pathPlaybackSetSpeed(sp34->unk2, sp34->unk1);
+            pathPlaybackSetLoopLimit(sp34->unk2, -1);
+            pathPlaybackSetActive(sp34->unk2, 1);
         }
         sp34->unk4 = 0;
         return;
     }
     if (sp34->unk2 != -1) {
         // TODO: There might be only 1 param for the first call here
-        func_global_asm_80723484(sp34->unk2, gCurrentActorPointer);
-        func_global_asm_807238D4(sp34->unk2, &gCurrentActorPointer->x_position, &gCurrentActorPointer->y_position, &gCurrentActorPointer->z_position);
+        pathPlaybackAdvance(sp34->unk2, gCurrentActorPointer);
+        pathPlaybackGetPosition(sp34->unk2, &gCurrentActorPointer->x_position, &gCurrentActorPointer->y_position, &gCurrentActorPointer->z_position);
     }
-    gCurrentActorPointer->y_position += (5.0 * func_global_asm_80612794(sp34->unk4));
+    gCurrentActorPointer->y_position += (5.0 * mathSinF(sp34->unk4));
     sp34->unk4 = (sp34->unk4 + 0x50) & 0xFFF;
     if ((D_global_asm_8076A068 % 24U) == 0) {
         switch (gCurrentActorPointer->unk58) {
@@ -624,7 +624,7 @@ void func_global_asm_806A7600(void *arg0) {
             var_v0 = 0;
         }
         if (var_v0 != 0) {
-            func_global_asm_807149B8(1);
+            effectSetDepth(1);
             var_a0_2 = TRUE;
             if (gCurrentActorPointer->unk58 == ACTOR_BALLOON_KROOL) {
                 var_a0_2 = FALSE;
@@ -642,105 +642,105 @@ void func_global_asm_806A7600(void *arg0) {
             if (var_a0_2 != 0) {
                 changeActorColor(0xFF, 0xFF, 0xFF, 0x96);
             } else {
-                func_global_asm_8071498C(func_global_asm_8071EB70);
-                func_global_asm_80714950(0x226);
+                effectSetCallback(effectProximityFadeUpdate);
+                effectSetSpeed(0x226);
             }
-            func_global_asm_80714A28(4);
-            func_global_asm_80714998(3);
-            func_global_asm_80714C08(arg0, 0.8f, gCurrentActorPointer, 1, 2);
+            effectSetFlags(4);
+            effectSetFrameDelay(3);
+            effectCreateAtActorBone(arg0, 0.8f, gCurrentActorPointer, 1, 2);
             gCurrentActorPointer->noclip_byte = 2;
         } else {
             gCurrentActorPointer->noclip_byte = 1;
         }
     }
     if (D_global_asm_807FBD70 == 4) {
-        func_global_asm_80686CF8(gCurrentActorPointer);
+        effectSpawnBurstParticleCluster(gCurrentActorPointer);
         playSoundAtPosition(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0x2BF, 0xFF, 0x7F, 0x1E, 0, 0.0f, 0);
         deleteActor(gCurrentActorPointer);
         if (gCurrentActorPointer->unk58 == ACTOR_BALLOON_KROOL) {
-            func_global_asm_80724994(3, 1, 0x27, 0, 0);
+            spawnNodesSendVolumeTrigger(3, 1, 0x27, 0, 0);
             return;
         }
         if (sp34->unk6 != -1) {
             setFlag(sp34->unk6, TRUE, FLAG_TYPE_PERMANENT);
         }
-        func_global_asm_806F8BC4(0, 0, 0);
+        slotQueueUpdate(0, 0, 0);
         changeCollectableCount(0, 0, 10);
     }
 }
 
-void func_global_asm_806A7B04(void) {
-    func_global_asm_806A7600(&D_global_asm_80720FBC);
+void actorPathCollectibleUpdateFBC(void) {
+    actorPathCollectibleUpdate(&D_global_asm_80720FBC);
 }
 
-void func_global_asm_806A7B28(void) {
-    func_global_asm_806A7600(&D_global_asm_80720F98);
+void actorPathCollectibleUpdateF98(void) {
+    actorPathCollectibleUpdate(&D_global_asm_80720F98);
 }
 
-void func_global_asm_806A7B4C(void) {
-    func_global_asm_806A7600(&D_global_asm_80721028);
+void actorPathCollectibleUpdate1028(void) {
+    actorPathCollectibleUpdate(&D_global_asm_80721028);
 }
 
-void func_global_asm_806A7B70(void) {
-    func_global_asm_806A7600(&D_global_asm_80721004);
+void actorPathCollectibleUpdate1004A(void) {
+    actorPathCollectibleUpdate(&D_global_asm_80721004);
 }
 
-void func_global_asm_806A7B94(void) {
-    func_global_asm_806A7600(&D_global_asm_80720FE0);
+void actorPathCollectibleUpdateFE0(void) {
+    actorPathCollectibleUpdate(&D_global_asm_80720FE0);
 }
 
-void func_global_asm_806A7BB8(void) {
-    func_global_asm_806A7600(&D_global_asm_80721004);
+void actorPathCollectibleUpdate1004B(void) {
+    actorPathCollectibleUpdate(&D_global_asm_80721004);
 }
 
 // Headphones
-void func_global_asm_806A7BDC(void) {
+void effectActorSparkleTick(void) {
     s32 sp64;
     s32 sp60;
     Struct807504A4 sp44;
 
     sp64 = D_global_asm_807FC950->character_progress[current_character_index[0]].instrument & 1;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_8066E854(gCurrentActorPointer, 0, 10.0f, 0, -1);
-        func_global_asm_8066EB40(gCurrentActorPointer, 175.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0, 10.0f, 0, 80.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0, 10.0f, 0, -1);
+        actorSetCollisionRadius(gCurrentActorPointer, 175.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0, 10.0f, 0, 80.0f, -1);
         gCurrentActorPointer->floor = 99999.0f;
-        func_global_asm_80665564(gCurrentActorPointer, 0.0f);
+        actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
     if ((sp64 != 0) && (D_global_asm_807FBD70 == 4) && ((object_timer % 5U) == 0)) {
         sp60 = RandClamp(255) % 7;
         sp44 = D_global_asm_807504A4;
-        func_global_asm_8071498C(func_global_asm_8071D28C);
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(1);
-        func_global_asm_80714950(0x64);
-        func_global_asm_80714C08(sp44.unk0[sp60], 0.2f, gCurrentActorPointer, 1, 0);
+        effectSetCallback(effectOrbitSourceUpdate);
+        effectSetDuration(-1);
+        effectSetDepth(1);
+        effectSetSpeed(0x64);
+        effectCreateAtActorBone(sp44.unk0[sp60], 0.2f, gCurrentActorPointer, 1, 0);
         playSong(MUSIC_127_HEADPHONES_GET, 1.0f);
-        func_global_asm_806F8BC4(7, 0, 0);
-        changeCollectableCount(7, 0, func_global_asm_806F8EDC(7, 0));
+        slotQueueUpdate(7, 0, 0);
+        changeCollectableCount(7, 0, slotQueueGetMaxValue(7, 0));
     }
     if (!(object_timer & 0xF)) {
-        func_global_asm_807149B8(1);
-        func_global_asm_8071498C(func_global_asm_8071EB70);
-        func_global_asm_80714950(0x226);
-        func_global_asm_80714998(2);
+        effectSetDepth(1);
+        effectSetCallback(effectProximityFadeUpdate);
+        effectSetSpeed(0x226);
+        effectSetFrameDelay(2);
         changeActorColor(0xFF, 0xFF, 0xFF, sp64 != 0 ? 0xFF : 0x7F);
-        func_global_asm_80714C08(&D_global_asm_80721170, 0.4f, gCurrentActorPointer, 1, 2);
+        effectCreateAtActorBone(&D_global_asm_80721170, 0.4f, gCurrentActorPointer, 1, 2);
     }
     if (99999.0f != gCurrentActorPointer->floor) {
-        func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xE, 0xE, 1, 0x96, 0x78, 0, 1.0f);
+        billboardSubmit(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xE, 0xE, 1, 0x96, 0x78, 0, 1.0f);
     }
 }
 
-void func_global_asm_806A7EF0(void) {
+void effectActorShrinkTick(void) {
     AAD_global_asm_806A7EF0 *aaD;
     AnimationStateUnk20 *temp_v0_2;
 
     aaD = gCurrentActorPointer->additional_actor_data;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->animation_state->unk20 = malloc(0x20);
-        func_global_asm_80611690(gCurrentActorPointer->animation_state->unk20);
+        heapClearBlock(gCurrentActorPointer->animation_state->unk20);
         aaD->unk4 = 0;
         aaD->unk0 = 1.0f;
         gCurrentActorPointer->object_properties_bitfield &= 0xFFFF7FFF;
@@ -766,7 +766,7 @@ void func_global_asm_806A7EF0(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806A8070(void) {
+void actorStaticModelUpdate(void) {
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->object_properties_bitfield |= 0x40000000;
     }

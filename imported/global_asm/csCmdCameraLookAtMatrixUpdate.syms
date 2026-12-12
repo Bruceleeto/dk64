@@ -1,0 +1,20 @@
+# host src/global_asm/propScripts.c
+# their csCmdCameraLookAtMatrixUpdate src/global/478F0_cutscene_cmds.c
+effectCreateAtPosition drawSpriteAtPosition
+effectSetCallback effectSetCallback
+effectSetDepth effectSetDepth
+effectSetDuration effectSetDuration
+effectSetSpeed effectSetSpeed
+effectWobbleRiseUpdate effectWobbleRiseUpdate
+gCsPosX D_global_asm_807F621C
+gCsPosZ D_global_asm_807F6224
+gCsRotY D_global_asm_807F622C
+gCsScale D_global_asm_807F6234
+gEffectSpriteBubble D_global_asm_8071FC40
+guMtxXFMF guMtxXFMF
+guRotateF guRotateF
+heapAlloc malloc
+modelSlotGetNodePos modelSlotGetNodePos
+randomLcgNext randomLcgNext
+randomNonNegative rand
+csCmdCameraLookAtMatrixUpdate csCmdCameraLookAtMatrixUpdate

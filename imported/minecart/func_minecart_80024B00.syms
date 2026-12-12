@@ -1,9 +1,9 @@
 # host src/minecart/code_0.c
 # their minecartReverseTrackBehaviour src/minecart/0_player_cart.c
-actorApplyGravity func_global_asm_80729E6C
+actorApplyGravity actorApplyGravity
 actorGetNodePos getBonePosition
-actorSetUniformScale func_global_asm_807248B0
-camIsCutsceneActive func_global_asm_8061CB50
+actorSetUniformScale actorSetUniformScale
+camIsCutsceneActive camIsCutsceneActive
 gCarryMinFallSpeed D_global_asm_807502D0
 gCurrentActor gCurrentActorPointer
 gDefaultAccelY D_global_asm_807502F8

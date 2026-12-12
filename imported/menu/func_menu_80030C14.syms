@@ -4,8 +4,8 @@ gCurrentContPad D_global_asm_807ECDEC
 gFrameCounter object_timer
 gMenuMpMatchTypeSel D_global_asm_8076A104
 gPlayerSlots character_change_array
-mathCosF func_global_asm_80612790
-mathSinF func_global_asm_80612794
+mathCosF mathCosF
+mathSinF mathSinF
 menuComputeElementPosition func_menu_800317E8
 menuEvaluateSelectorSpline func_menu_8003155C
 sMenuElementScale D_menu_80033F98

@@ -1,6 +1,0 @@
-# host src/global_asm/propScripts.c
-# their csCmdPatternBufferMatch src/global/478F0_cutscene_cmds.c
-gModelSlots D_global_asm_807F6000
-hashTableLookup func_global_asm_80659470
-heapAlloc malloc
-csCmdPatternBufferMatch func_global_asm_8064DF5C

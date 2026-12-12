@@ -173,7 +173,7 @@ void func_race_8002E9F8(u8 *arg0) {
     memcpy(&D_race_8002FCF0->unk8, var_s1, 2U);
     var_s1 += 2;
     D_race_8002FCF0->unk4 = malloc(D_race_8002FCF0->unk0 * sizeof(RaceStruct2_unk4));
-    func_global_asm_80611690(D_race_8002FCF0->unk4);
+    heapClearBlock(D_race_8002FCF0->unk4);
     var_s2 = D_race_8002FCF0->unk4;
     for (l = 0; l < D_race_8002FCF0->unk0; l++) {
         memcpy(var_s2, var_s1, 2U);
@@ -186,7 +186,7 @@ void func_race_8002E9F8(u8 *arg0) {
     }
     l = 0;
     D_race_8002FCF0->unkC = malloc(D_race_8002FCF0->unk8 * sizeof(RaceStruct2_unkC));
-    func_global_asm_80611690(D_race_8002FCF0->unkC);
+    heapClearBlock(D_race_8002FCF0->unkC);
     var_s0 = D_race_8002FCF0->unkC;
     for (j = 0; j < D_race_8002FCF0->unk8; j++) {
         memcpy(var_s0, var_s1, 0x1CU);
@@ -211,7 +211,7 @@ void func_race_8002E9F8(u8 *arg0) {
 void setupRaceOnMapLoad(Maps map) {
     s32 *checkpointFile = getPointerTableFile(TABLE_24_CHECKPOINTS, map, 1, 1);
     D_race_8002FCF0 = malloc(sizeof(RaceStruct2));
-    func_global_asm_80611690(D_race_8002FCF0);
+    heapClearBlock(D_race_8002FCF0);
     func_race_8002E9F8(checkpointFile);
     switch (map) {
         case MAP_FACTORY_CAR_RACE:
@@ -384,7 +384,7 @@ u8 func_race_8002F0AC(Struct8002F0AC *arg0) {
 u8 func_race_8002F280(Struct8002F280_arg0 *arg0) {
     f32 p1 = (gCurrentActorPointer->x_position - arg0->unk0);
     f32 p2 = (gCurrentActorPointer->z_position - arg0->unk4);
-    return func_global_asm_806CC14C((s16)(((s32)(func_global_asm_80611BB4(p1, p2) * 651.8986f)) & 0xFFF), arg0->unk6) < 0x400;
+    return mathAngleDistance((s16)(((s32)(mathAtan2(p1, p2) * 651.8986f)) & 0xFFF), arg0->unk6) < 0x400;
 }
 
 f32 func_race_8002F304(RaceStruct10 *arg0, f32 arg1, f32 arg2) {
@@ -449,13 +449,13 @@ void func_race_8002F490(Struct8002F490 *arg0) {
     temp_f12 = gCurrentActorPointer->x_position;
     temp_f14 = gCurrentActorPointer->z_position;
     if ((SQ(temp_v0_2->unk0 - temp_f12) + SQ(temp_v0_2->unk4 - temp_f14)) > 900.0f) {
-        sp38 = func_global_asm_80665AE4(
+        sp38 = mathAngleBetweenPointsDeg(
             temp_v0_2->unk0,
             temp_v0_2->unk4,
             temp_f12,
             temp_f14);
 
-        gCurrentActorPointer->unkEC = sp38 - func_global_asm_80665AE4(
+        gCurrentActorPointer->unkEC = sp38 - mathAngleBetweenPointsDeg(
             character_change_array[arg0->unk28].look_at_at_x,
             character_change_array[arg0->unk28].look_at_at_z,
             character_change_array[arg0->unk28].look_at_eye[arg0->unk28],
@@ -650,9 +650,9 @@ void func_race_8002F950(Struct8002F950 *arg0) {
                 for (k = 0; k < 2; k++) {
                     if (cpoint->unk1C[k]) {
                         if (var_s2 != 0) {
-                            func_global_asm_80678458(cpoint->unk1C[k]);
+                            actorDeregisterActive(cpoint->unk1C[k]);
                         } else {
-                            func_global_asm_80678428(cpoint->unk1C[k]);
+                            actorRegisterActive(cpoint->unk1C[k]);
                         }
                     }
                 }

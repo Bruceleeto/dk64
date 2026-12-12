@@ -15,21 +15,21 @@ typedef struct {
 
 extern Struct80750400 D_global_asm_80750400[];
 
-void func_global_asm_806A4DDC(Actor *arg0);
+void textBoxUpdateRows(Actor *arg0);
 
-void func_global_asm_806A3700(s32 arg0, s32 arg1) {
+void textBoxRowStartHook(s32 arg0, s32 arg1) {
 
 }
 
 // Displaylist stuff (matrix), doable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806A370C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/func_global_asm_806A370C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_textBoxRenderNode)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/textBoxRenderNode.s")
 #else
-// C: imported/global_asm/func_global_asm_806A370C.c (tools/import_fn.py)
+// C: imported/global_asm/textBoxRenderNode.c (tools/import_fn.py)
 #endif
 
 /*
-void func_global_asm_806A370C(Gfx **arg0, AAD_global_asm_806A4DDC *arg1, Struct806A57C0_2 *arg2, Struct806A57C0_3 *arg3) {
+void textBoxRenderNode(Gfx **arg0, AAD_global_asm_806A4DDC *arg1, Struct806A57C0_2 *arg2, Struct806A57C0_3 *arg3) {
     Gfx *dl;
     u16 spE8; // compiler-managed
     f32 spA8[4][4];
@@ -61,7 +61,7 @@ void func_global_asm_806A370C(Gfx **arg0, AAD_global_asm_806A4DDC *arg1, Struct8
         }
         if (temp_s1->unk0 & 4) {
             if (temp_s1->unk88 <= MATH_2PI_F) {
-                var_f2 = (0.25f * (func_global_asm_80612D1C(temp_s1->unk88 - MATH_HALFPI_F) + 1.0f)) + 1.0f;
+                var_f2 = (0.25f * (sinApprox(temp_s1->unk88 - MATH_HALFPI_F) + 1.0f)) + 1.0f;
             } else {
                 var_f2 = 1.0f;
             }
@@ -69,9 +69,9 @@ void func_global_asm_806A370C(Gfx **arg0, AAD_global_asm_806A4DDC *arg1, Struct8
             guMtxCatF(spA8, sp68, spA8);
         }
         if (temp_s1->unk0 & 2) {
-            sp38 = func_global_asm_80612D1C(temp_s1->unk88);
+            sp38 = sinApprox(temp_s1->unk88);
             sp4C = ((20.0f - RandClamp(40)) / 20.0f) * (4.0f * sp38);
-            sp38 = func_global_asm_80612D1C(temp_s1->unk88);
+            sp38 = sinApprox(temp_s1->unk88);
             guTranslateF(sp68, sp4C, ((20.0f - RandClamp(40)) / 20.0f) * (4.0f * sp38), 0.0f);
             guMtxCatF(spA8, sp68, spA8);
         }
@@ -91,7 +91,7 @@ void func_global_asm_806A370C(Gfx **arg0, AAD_global_asm_806A4DDC *arg1, Struct8
 }
 */
 
-void func_global_asm_806A3B78(s32 *arg0, AAD_global_asm_806A4DDC *arg1, Struct806A57C0_2 *arg2, u8 arg3, u8 *arg4) {
+void renderAppendNodeChain(s32 *arg0, AAD_global_asm_806A4DDC *arg1, Struct806A57C0_2 *arg2, u8 arg3, u8 *arg4) {
     s32 sp44;
     s32 i;
     Struct806A57C0_3 *var_s0;
@@ -104,7 +104,7 @@ void func_global_asm_806A3B78(s32 *arg0, AAD_global_asm_806A4DDC *arg1, Struct80
             *arg4 = 1;
         }
         if (arg2->unk0 & 1) {
-            func_global_asm_806A370C(&sp44, arg1, arg2, var_s0);
+            textBoxRenderNode(&sp44, arg1, arg2, var_s0);
         }
         var_s0 = var_s0->unkA0;
         i++;
@@ -112,27 +112,27 @@ void func_global_asm_806A3B78(s32 *arg0, AAD_global_asm_806A4DDC *arg1, Struct80
     *arg0 = sp44;
 }
 
-Gfx *func_global_asm_806A3C6C(Gfx *dl, s32 arg1, u8 arg2, s32 arg3) {
+Gfx *renderTextureSprite(Gfx *dl, s32 arg1, u8 arg2, s32 arg3) {
     void *texture;
 
-    texture = func_global_asm_8068C12C(0x52 + arg3);
+    texture = texCacheFindOrLoad(0x52 + arg3);
     gDPPipeSync(dl++);
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, arg2);
     gSPMatrix(dl++, arg1, G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    func_global_asm_80702464(&dl, texture, 3, 0x60, 0x40, 0x20, 0x20, 0.0f, 0.0f, 96.0f, 64.0f, 0.0f, 0.0f, 1, 8);
+    gfxDrawTexturedTileGridSimple(&dl, texture, 3, 0x60, 0x40, 0x20, 0x20, 0.0f, 0.0f, 96.0f, 64.0f, 0.0f, 0.0f, 1, 8);
     gSPPopMatrix(dl++, G_MTX_MODELVIEW);
     gDPPipeSync(dl++);
     return dl;
 }
 
-void func_global_asm_806A3DA0(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, AAD_global_asm_806A4DDC *arg4);
+void mathAddWaveOffset(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, AAD_global_asm_806A4DDC *arg4);
 
-void func_global_asm_806A3DA0(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, AAD_global_asm_806A4DDC *arg4) {
-    *arg0 += arg2 * arg3 * 24.0f * func_global_asm_80612794((s16)(arg4->unk38 + (arg2 * 3000.0f)) & 0xFFF);
-    *arg1 += arg2 * arg3 * 16.0f * func_global_asm_80612790((s16)(arg4->unk3A + (arg2 * 3000.0f)) & 0xFFF);
+void mathAddWaveOffset(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, AAD_global_asm_806A4DDC *arg4) {
+    *arg0 += arg2 * arg3 * 24.0f * mathSinF((s16)(arg4->unk38 + (arg2 * 3000.0f)) & 0xFFF);
+    *arg1 += arg2 * arg3 * 16.0f * mathCosF((s16)(arg4->unk3A + (arg2 * 3000.0f)) & 0xFFF);
 }
 
-Gfx *func_global_asm_806A3E9C(Gfx *arg0, AAD_global_asm_806A4DDC *arg1, s32 arg2) {
+Gfx *textBoxRenderTail(Gfx *arg0, AAD_global_asm_806A4DDC *arg1, s32 arg2) {
     f32 spE8[4][4];
     f32 spA8[4][4];
     f32 spA4;
@@ -148,18 +148,18 @@ Gfx *func_global_asm_806A3E9C(Gfx *arg0, AAD_global_asm_806A4DDC *arg1, s32 arg2
         guTranslateF(spE8, -48.0f, -32.0f, 0.0);
         guScaleF(spA8, (i * 0.08) * 1.89999997615814208984375 * 4.0 * 0.5, (i * 0.08) * 1.89999997615814208984375 * 4.0 * 0.5, 1.0f);
         guMtxCatF(spE8, spA8, spE8);
-        func_global_asm_806A3DA0(&spA4, &spA0, i * 0.08, 1.0f, arg1);
+        mathAddWaveOffset(&spA4, &spA0, i * 0.08, 1.0f, arg1);
         guTranslateF(spA8, spA4 * 4.0f, spA0 * 4.0f, 0.0f);
         guMtxCatF(spE8, spA8, spE8);
         guMtxF2L(spE8, &arg1->unk34[i * 2 + D_global_asm_807444FC]);
 
         var_a2 = (u32)MIN(150.0, (i * 0x12C) * 0.08);
-        arg0 = func_global_asm_806A3C6C(arg0, (s32) &arg1->unk34[i * 2 + D_global_asm_807444FC], var_a2, arg2);
+        arg0 = renderTextureSprite(arg0, (s32) &arg1->unk34[i * 2 + D_global_asm_807444FC], var_a2, arg2);
     }
     return arg0;
 }
 
-Gfx* func_global_asm_806A4284(Gfx* dl, Actor* arg1) {
+Gfx* textBoxRender(Gfx* dl, Actor* arg1) {
     AAD_global_asm_806A4DDC* temp_s2;
     Struct806A57C0_2* var_s1;
     s32 i;
@@ -180,7 +180,7 @@ Gfx* func_global_asm_806A4284(Gfx* dl, Actor* arg1) {
     var_s1 = temp_s2->unkC;
     sp13B = 0;
     dl_0 = malloc(0x4000);
-    func_global_asm_8061134C(dl_0);
+    heapFreeDeferred(dl_0);
     dl_0_start = dl_0;
     gSPDisplayList(dl_0++, &D_1000118);
     gSPMatrix(dl_0++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
@@ -205,10 +205,10 @@ Gfx* func_global_asm_806A4284(Gfx* dl, Actor* arg1) {
         character_change_array[0].unk270[1],
         character_change_array[0].unk270[2],
         character_change_array[0].unk270[3]);
-    dl_0 = func_global_asm_806A3E9C(dl_0, temp_s2, sp132);
+    dl_0 = textBoxRenderTail(dl_0, temp_s2, sp132);
     temp_f0 = temp_s2->unk20 * 150.0f * 2;
     var_f2 = MIN(150.0f, temp_f0);
-    dl_0 = func_global_asm_806A3C6C(dl_0, &temp_s2->unk34[D_global_asm_807444FC], var_f2, sp132);
+    dl_0 = renderTextureSprite(dl_0, &temp_s2->unk34[D_global_asm_807444FC], var_f2, sp132);
     if (temp_s2->unk1D != 0) {
         gDPPipeSync(dl_0++);
         gDPSetScissor(dl_0++, G_SC_NON_INTERLACE,
@@ -221,7 +221,7 @@ Gfx* func_global_asm_806A4284(Gfx* dl, Actor* arg1) {
     for (i = 0; (i <= temp_s2->unk10) && (var_s1) && (!sp13B); i++) {
         u8 temp_a3 = i == temp_s2->unk10;
         gDPPipeSync(dl_0++);
-        func_global_asm_806A3B78(&dl_0, temp_s2, var_s1, temp_a3, &sp13B);
+        renderAppendNodeChain(&dl_0, temp_s2, var_s1, temp_a3, &sp13B);
         if (!sp13B) {
             var_s1 = var_s1->next;
         }
@@ -241,14 +241,14 @@ Gfx* func_global_asm_806A4284(Gfx* dl, Actor* arg1) {
     return dl;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806A495C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/func_global_asm_806A495C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_textBoxRowUpdateIcon)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/textBoxRowUpdateIcon.s")
 #else
-// C: imported/global_asm/func_global_asm_806A495C.c (tools/import_fn.py)
+// C: imported/global_asm/textBoxRowUpdateIcon.c (tools/import_fn.py)
 #endif
 
 /*
-void func_global_asm_806A495C(void *arg0, void *arg1, void *arg2) {
+void textBoxRowUpdateIcon(void *arg0, void *arg1, void *arg2) {
     f32 sp38;
     f32 sp34;
     f32 sp30;
@@ -263,11 +263,11 @@ void func_global_asm_806A495C(void *arg0, void *arg1, void *arg2) {
     sp30 = arg0->unk8;
     if (arg0->unk14 == 0) {
         sp34 = temp_f2;
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(0);
-        func_global_asm_8071495C();
-        func_global_asm_80714998(2);
-        func_global_asm_80714A68(arg2->unk44, arg2->unk48, arg2->unk4C, arg2->unk50);
+        effectSetDuration(-1);
+        effectSetDepth(0);
+        effectSetScreenSpace();
+        effectSetFrameDelay(2);
+        effectSetBounds(arg2->unk44, arg2->unk48, arg2->unk4C, arg2->unk50);
         temp_v1 = &arg0->unk10;
         temp_v0 = drawSpriteAtPosition(D_global_asm_80755390[temp_v1->unk0], 1.0f, arg2->unk44, arg2->unk48, 1.0f);
         temp_v1->unk4 = temp_v0;
@@ -287,16 +287,16 @@ void func_global_asm_806A495C(void *arg0, void *arg1, void *arg2) {
 */
 
 // fiddly
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806A4B84)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/func_global_asm_806A4B84.s")
+#if !defined(NONMATCHING) || defined(NMOFF_textBoxRowUpdateGlyphs)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/textBoxRowUpdateGlyphs.s")
 #else
-// C: imported/global_asm/func_global_asm_806A4B84.c (tools/import_fn.py)
+// C: imported/global_asm/textBoxRowUpdateGlyphs.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_806A4B84(f32 arg0, Actor *arg1, AAD_global_asm_806A4DDC *arg2, Struct806A57C0_2 *arg3, u8 arg4, u8 *arg5);
+void textBoxRowUpdateGlyphs(f32 arg0, Actor *arg1, AAD_global_asm_806A4DDC *arg2, Struct806A57C0_2 *arg3, u8 arg4, u8 *arg5);
 
 /*
-void func_global_asm_806A4B84(f32 arg0, Actor *arg1, AAD_global_asm_806A4DDC *arg2, Struct806A57C0_2 *arg3, u8 arg4, u8 *arg5) {
+void textBoxRowUpdateGlyphs(f32 arg0, Actor *arg1, AAD_global_asm_806A4DDC *arg2, Struct806A57C0_2 *arg3, u8 arg4, u8 *arg5) {
     f32 var_f20;
     s32 var_a0;
     s32 i;
@@ -313,7 +313,7 @@ void func_global_asm_806A4B84(f32 arg0, Actor *arg1, AAD_global_asm_806A4DDC *ar
             }
             if (arg1->control_state == 1) {
                 if ((i == 0) && (var_s0->unk2 == 0)) {
-                    func_global_asm_806A3700(arg2->unk4, arg3->unk8);
+                    textBoxRowStartHook(arg2->unk4, arg3->unk8);
                 }
                 if (var_s0->unk2 != 0xFF) {
                     var_a0 = 0x96;
@@ -344,7 +344,7 @@ void func_global_asm_806A4B84(f32 arg0, Actor *arg1, AAD_global_asm_806A4DDC *ar
         var_s0->unk8 = arg0;
         var_s0->unk3 = var_a0_2;
         if (arg3->unk0 & 2) {
-            func_global_asm_806A495C(var_s0, arg3, arg2);
+            textBoxRowUpdateIcon(var_s0, arg3, arg2);
         }
         var_f20 += var_s0->unk0;
         var_s0 = var_s0->unkA0;
@@ -354,14 +354,14 @@ void func_global_asm_806A4B84(f32 arg0, Actor *arg1, AAD_global_asm_806A4DDC *ar
 */
 
 // fiddly
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806A4DDC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/func_global_asm_806A4DDC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_textBoxUpdateRows)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/textBoxUpdateRows.s")
 #else
-// C: imported/global_asm/func_global_asm_806A4DDC.c (tools/import_fn.py)
+// C: imported/global_asm/textBoxUpdateRows.c (tools/import_fn.py)
 #endif
 
 /*
-void func_global_asm_806A4DDC(Actor *arg0) {
+void textBoxUpdateRows(Actor *arg0) {
     u8 sp103;
     f32 sp50;
     f32 temp_f2_5;
@@ -384,7 +384,7 @@ void func_global_asm_806A4DDC(Actor *arg0) {
         var_f0 = 1.0f;
     }
     aaD->unk40 = var_f0;
-    func_global_asm_806A3DA0(&arg0->x_position, &arg0->y_position, aaD->unk20, var_f0, aaD);
+    mathAddWaveOffset(&arg0->x_position, &arg0->y_position, aaD->unk20, var_f0, aaD);
     temp_f0 = (aaD->unk20 * 136.8000031f) * 0.5;
     aaD->unk44 = arg0->x_position - temp_f0;
     temp_f2 = (aaD->unk20 * 79.79999542f) * 0.5;
@@ -415,10 +415,10 @@ void func_global_asm_806A4DDC(Actor *arg0) {
                 aaD->unkC = var_s1->unk1C;
                 aaD->unk10 = aaD->unk10 - 1;
                 var_s1 = var_s1->unk1C;
-                func_global_asm_8070D9AC(temp_a0);
+                resNodeFree(temp_a0);
             } else {
                 sp50 = temp_f2_5;
-                func_global_asm_806A4B84(var_f22, arg0, aaD, temp_a3, (var_s0 == aaD->unk10), &sp103);
+                textBoxRowUpdateGlyphs(var_f22, arg0, aaD, temp_a3, (var_s0 == aaD->unk10), &sp103);
                 if (sp103 == 0) {
                     var_s1 = var_s1->unk1C;
                     var_f22 = sp50;
@@ -438,19 +438,19 @@ void func_global_asm_806A4DDC(Actor *arg0) {
         }
     }
     if ((var_v0 == 1) && (var_s1 == NULL)) {
-        func_global_asm_8070E808(arg0, aaD->unk4);
+        resQueueProcessNext(arg0, aaD->unk4);
     }
 }
 */
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806A5174)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/func_global_asm_806A5174.s")
+#if !defined(NONMATCHING) || defined(NMOFF_textBoxUpdatePosition)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/textBoxUpdatePosition.s")
 #else
-// C: imported/global_asm/func_global_asm_806A5174.c (tools/import_fn.py)
+// C: imported/global_asm/textBoxUpdatePosition.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_806A57C0(AAD_global_asm_806A4DDC *arg0) {
+void renderCalcChainCenterOffset(AAD_global_asm_806A4DDC *arg0) {
     s32 var_v0;
     Struct806A57C0_2 *var_v1;
 
@@ -469,7 +469,7 @@ void func_global_asm_806A57C0(AAD_global_asm_806A4DDC *arg0) {
     }
 }
 
-void func_global_asm_806A5868(void) {
+void textBoxUpdate(void) {
     AAD_global_asm_806A4DDC *aaD;
     f32 sp18;
     f32 var_f0;
@@ -500,7 +500,7 @@ void func_global_asm_806A5868(void) {
                         aaD->unk55 &= 0xFFFB;
                     }
                     if (aaD->unk55 & 1) {
-                        func_global_asm_8061CB08();
+                        camResumePath();
                         gCurrentActorPointer->control_state = 5;
                     }
                 }
@@ -516,8 +516,8 @@ void func_global_asm_806A5868(void) {
             } else {
                 gCurrentActorPointer->control_state = 1;
                 aaD->unk1D = D_global_asm_807503F0;
-                func_global_asm_8070E808(gCurrentActorPointer, aaD->unk4);
-                func_global_asm_806A57C0(aaD);
+                resQueueProcessNext(gCurrentActorPointer, aaD->unk4);
+                renderCalcChainCenterOffset(aaD);
             }
             break;
         case 2:
@@ -544,7 +544,7 @@ void func_global_asm_806A5868(void) {
             } else {
                 if (aaD->unk0 != 0) {
                     if (aaD->unkC != 0) {
-                        func_global_asm_8070DA28(aaD);
+                        resNodeListFree(aaD);
                     }
                     aaD->unk0--;
                 } else {
@@ -553,20 +553,20 @@ void func_global_asm_806A5868(void) {
             }
             break;
         case 5:
-            func_global_asm_8070DA74(aaD->unk4);
+            resQueueRemove(aaD->unk4);
             break;
     }
     if (gCurrentActorPointer->control_state != 5) {
         aaD->unk20 = aaD->unk0 * 0.03333333507f;
-        func_global_asm_806A5174(gCurrentActorPointer, aaD, sp18);
+        textBoxUpdatePosition(gCurrentActorPointer, aaD, sp18);
         if (aaD->unk0 != 0) {
-            func_global_asm_806A4DDC(gCurrentActorPointer);
-            addActorToTextOverlayRenderArray(func_global_asm_806A4284, gCurrentActorPointer, 3);
+            textBoxUpdateRows(gCurrentActorPointer);
+            addActorToTextOverlayRenderArray(textBoxRender, gCurrentActorPointer, 3);
         }
     }
 }
 
-void func_global_asm_806A5C60(Actor *arg0) {
+void sfxSpawnTableNodes(Actor *arg0) {
     s32 var_a1;
     s32 j;
     s16 var_s3;
@@ -590,7 +590,7 @@ void func_global_asm_806A5C60(Actor *arg0) {
             }
             step = 0xFFF / D_global_asm_80750400[i].unk5;
             for (j = 0; j < D_global_asm_80750400[i].unk5; j++) {
-                func_global_asm_806A5DF0(D_global_asm_80750400[i].unk2, arg0->x_position, arg0->y_position, arg0->z_position, var_s3, 1, -1, 0);
+                actorSpawnNodeEntryScaled(D_global_asm_80750400[i].unk2, arg0->x_position, arg0->y_position, arg0->z_position, var_s3, 1, -1, 0);
                 var_s3 += step;
             }
         }

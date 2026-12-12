@@ -6,12 +6,12 @@
 extern u8 D_global_asm_80748E00;
 extern u8 D_global_asm_80748E04;
 
-void func_global_asm_80665160(Actor *arg0, s16 arg1, s16 arg2) {
-    func_global_asm_8067ACB4(arg0);
-    func_global_asm_80665ACC(arg0);
+void actorStepPhysics(Actor *arg0, s16 arg1, s16 arg2) {
+    actorUpdatePrevContactFlags(arg0);
+    actorEnableShadowTiltAndPushOut(arg0);
     if (arg0->unkFC != 0) {
-        func_global_asm_80672680(arg0->unkEE, arg1, arg0->unkF4, arg0->unkF6, &arg0->unkF2);
-        arg0->unkFA = func_global_asm_80672134(arg0->unkF4, arg0->unkF6, arg2, arg0->unkF8);
+        mathAngleClampToArc(arg0->unkEE, arg1, arg0->unkF4, arg0->unkF6, &arg0->unkF2);
+        arg0->unkFA = mathAngleArcProximityScale(arg0->unkF4, arg0->unkF6, arg2, arg0->unkF8);
         if ((arg0->unk64 & 0x200) && (arg0->unk64 & 0x100)) {
             arg0->unkFA = 0;
         }
@@ -19,7 +19,7 @@ void func_global_asm_80665160(Actor *arg0, s16 arg1, s16 arg2) {
     }
 }
 
-void func_global_asm_806651FC(Actor *arg0) {
+void actorApplyVelocity(Actor *arg0) {
     f32 temp_f0;
     f32 sp28;
     f32 temp_f2;
@@ -42,17 +42,17 @@ void func_global_asm_806651FC(Actor *arg0) {
     }
     var_f20 *= sp28;
     if (arg0->unk6A & 1) {
-        var_f20 *= ABS(func_global_asm_80612794(arg0->unkDA));
+        var_f20 *= ABS(mathSinF(arg0->unkDA));
     }
     if (arg0->object_properties_bitfield & 0x400000) {
         var_f20 *= (u32)D_global_asm_80744478 * 0.5;
     }
-    arg0->x_position += var_f20 * func_global_asm_80612794(arg0->unkEE);
-    arg0->z_position += var_f20 * func_global_asm_80612790(arg0->unkEE);
+    arg0->x_position += var_f20 * mathSinF(arg0->unkEE);
+    arg0->z_position += var_f20 * mathCosF(arg0->unkEE);
     arg0->y_position += arg0->y_velocity * sp28;
 }
 
-void func_global_asm_806653C0(Actor *arg0, f32 arg1, f32 arg2) {
+void actorApplyVelocityCustom(Actor *arg0, f32 arg1, f32 arg2) {
     f32 sp28;
     f32 var_f0;
 
@@ -65,29 +65,29 @@ void func_global_asm_806653C0(Actor *arg0, f32 arg1, f32 arg2) {
     sp28 = var_f0 * 0.16666666675;
     arg1 *= sp28;
     if (arg0->unk6A & 1) {
-        arg1 *= ABS(func_global_asm_80612794(arg0->unkDA));
+        arg1 *= ABS(mathSinF(arg0->unkDA));
     }
     if (arg0->object_properties_bitfield & 0x400000) {
         arg1 *= ((u32)D_global_asm_80744478 * 0.5);
     }
-    arg0->x_position += arg1 * func_global_asm_80612794(arg0->unkEE);
-    arg0->z_position += arg1 * func_global_asm_80612790(arg0->unkEE);
+    arg0->x_position += arg1 * mathSinF(arg0->unkEE);
+    arg0->z_position += arg1 * mathCosF(arg0->unkEE);
     arg0->y_position += arg2 * sp28;
 }
 
-void func_global_asm_80665548(void) {
+void actorSkipFloorSnap(void) {
     D_global_asm_80748E00 = 1;
 }
 
-u8 func_global_asm_80665558(void) {
+u8 actorGetFloorSnapped(void) {
     return D_global_asm_80748E04;
 }
 
 // doable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80665564)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_69E60/func_global_asm_80665564.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorUpdateFloorContactAndTilt)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_69E60/actorUpdateFloorContactAndTilt.s")
 #else
-// C: imported/global_asm/func_global_asm_80665564.c (tools/import_fn.py)
+// C: imported/global_asm/actorUpdateFloorContactAndTilt.c (tools/import_fn.py)
 #endif
 
 // TODO: What is this....?
@@ -106,7 +106,7 @@ typedef struct {
 extern Struct80748D40 D_global_asm_80748D40[];
 
 /*
-void func_global_asm_80665564(Actor *arg0, f32 arg1) {
+void actorUpdateFloorContactAndTilt(Actor *arg0, f32 arg1) {
     f32 sp5C;
     u8 sp5B;
     Struct80748D40 *var_t1;
@@ -123,9 +123,9 @@ void func_global_asm_80665564(Actor *arg0, f32 arg1) {
     s16 var_t9;
     s32 var_v1;
 
-    func_global_asm_80666290(arg0, &sp5B, &sp5C, &sp53, &sp54, 0);
+    collisionQueryActorFloor(arg0, &sp5B, &sp5C, &sp53, &sp54, 0);
     if (arg0->interactable & 1) {
-        func_global_asm_806D09E8(arg0);
+        playerOverrideUnderwaterSlopeType(arg0);
     }
     arg0->unk6A &= 0xFFFE;
     arg0->distance_from_floor = arg0->y_position - arg0->floor - arg1;
@@ -187,7 +187,7 @@ block_31:
     if (var_a2 < var_t0) {
         var_a2 = var_t0;
     }
-    temp_v0_2 = func_global_asm_806CC10C(arg0->unkDC, var_a1);
+    temp_v0_2 = mathAngleSignedDistance(arg0->unkDC, var_a1);
     if (temp_v0_2 > 0) {
         var_v1 = temp_v0_2;
     } else {
@@ -198,13 +198,13 @@ block_31:
             arg0->unkDE = 0x400;
             arg0->unkDC = var_a1;
         } else {
-            arg0->unkDE += func_global_asm_806CC10C(arg0->unkDE, 0x400) * (s16)var_f0;
+            arg0->unkDE += mathAngleSignedDistance(arg0->unkDE, 0x400) * (s16)var_f0;
             arg0->unkDE &= 0xFFF;
         }
     } else {
         arg0->unkDC += temp_v0_2 * var_f0;
         arg0->unkDC &= 0xFFF;
-        arg0->unkDE += func_global_asm_806CC10C(arg0->unkDE, var_a2) * (s16)var_f0;
+        arg0->unkDE += mathAngleSignedDistance(arg0->unkDE, var_a2) * (s16)var_f0;
         arg0->unkDE &= 0xFFF;
     }
     if (!(arg0->unk6A & 0x20)) {
@@ -220,62 +220,62 @@ block_31:
 }
 */
 
-u8 func_global_asm_80665AAC(Actor *arg0) {
+u8 actorFloorIsReflective(Actor *arg0) {
     return D_global_asm_80748D40[arg0->unkD0].unk8;
 }
 
-void func_global_asm_80665ACC(Actor *arg0) {
+void actorEnableShadowTiltAndPushOut(Actor *arg0) {
     arg0->object_properties_bitfield |= 0x2; // block playing instrument?
     arg0->object_properties_bitfield |= 0x20; // TODO: What is this used for?
 }
 
-f32 func_global_asm_80665AE4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+f32 mathAngleBetweenPointsDeg(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 sp1C;
 
     if (arg2 >= arg0 && arg3 >= arg1) {
-        sp1C = func_global_asm_80611BB4(arg3 - arg1, arg2 - arg0) + 1.570796371f;
+        sp1C = mathAtan2(arg3 - arg1, arg2 - arg0) + 1.570796371f;
     } else if (arg2 >= arg0 && arg3 < arg1) {
-        sp1C = 1.570796371f - func_global_asm_80611BB4(arg1 - arg3, arg2 - arg0);
+        sp1C = 1.570796371f - mathAtan2(arg1 - arg3, arg2 - arg0);
     } else if (arg2 < arg0 && arg3 < arg1) {
-        sp1C = func_global_asm_80611BB4(arg1 - arg3, arg0 - arg2) + 4.71238911151885986;
+        sp1C = mathAtan2(arg1 - arg3, arg0 - arg2) + 4.71238911151885986;
     } else if (arg2 < arg0 && arg3 >= arg1) {
-        sp1C = 4.71238911151885986 - func_global_asm_80611BB4(arg3 - arg1, arg0 - arg2);
+        sp1C = 4.71238911151885986 - mathAtan2(arg3 - arg1, arg0 - arg2);
     }
     return sp1C * 57.29577637f;
 }
 
-s16 func_global_asm_80665C18(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+s16 mathAngleDiscrete(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     s16 sp36;
 
     if (arg4 < 1.0) {
         arg4 = 1.0f;
     }
     if ((arg2 <= arg0) && (arg3 <= arg1)) {
-        sp36 = func_global_asm_80611E60(((arg0 - arg2) * 65535.9) / arg4) >> 4;
+        sp36 = mathAsinFixed(((arg0 - arg2) * 65535.9) / arg4) >> 4;
     } else if ((arg2 <= arg0) && (arg1 < arg3)) {
-        sp36 = (func_global_asm_80611E60(((arg3 - arg1) * 65535.9) / arg4) >> 4) + 0x400;
+        sp36 = (mathAsinFixed(((arg3 - arg1) * 65535.9) / arg4) >> 4) + 0x400;
     } else if ((arg0 < arg2) && (arg1 < arg3)) {
-        sp36 = (func_global_asm_80611E60(((arg2 - arg0) * 65535.9) / arg4) >> 4) + 0x800;
+        sp36 = (mathAsinFixed(((arg2 - arg0) * 65535.9) / arg4) >> 4) + 0x800;
     } else if ((arg0 < arg2) && (arg3 <= arg1)) {
-        sp36 = (func_global_asm_80611E60(((arg1 - arg3) * 65535.9) / arg4) >> 4) + 0xC00;
+        sp36 = (mathAsinFixed(((arg1 - arg3) * 65535.9) / arg4) >> 4) + 0xC00;
     }
     return sp36;
 }
 
-s16 func_global_asm_80665DE0(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+s16 mathAngleBetweenPoints2D(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_f0;
     f32 temp_f2;
 
     temp_f0 = arg0 - arg2;
     temp_f2 = arg1 - arg3;
-    return func_global_asm_80665C18(arg0, arg1, arg2, arg3, sqrtf(SQ(temp_f0) + SQ(temp_f2)));
+    return mathAngleDiscrete(arg0, arg1, arg2, arg3, sqrtf(SQ(temp_f0) + SQ(temp_f2)));
 }
 
-f32 func_global_asm_80665E48(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    return (func_global_asm_80665DE0(arg0, arg1, arg2, arg3) * 3.141592741f) * 0.00048828125;
+f32 mathAngleBetweenPointsRad(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+    return (mathAngleBetweenPoints2D(arg0, arg1, arg2, arg3) * 3.141592741f) * 0.00048828125;
 }
 
-f32 func_global_asm_80665E94(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6) {
+f32 mathCalculatePitchAngle(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6) {
     f32 temp_f0;
     f32 temp_f2;
     f32 phi_f14;
@@ -288,12 +288,12 @@ f32 func_global_asm_80665E94(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f
     } else {
         phi_f14 = temp_f0;
     }
-    return func_global_asm_80611BB4(arg4 - arg1, phi_f14);
+    return mathAtan2(arg4 - arg1, phi_f14);
 }
 
-LedgeInfo *func_global_asm_8066E2C0(f32, f32, f32, f32, f32, f32, void *, s16 *, void *, void *);
+LedgeInfo *actorSub140CreateFromData(f32, f32, f32, f32, f32, f32, void *, s16 *, void *, void *);
 
-LedgeInfo *func_global_asm_80665F24(Actor *arg0) {
+LedgeInfo *actorSub140CreateFromModel(Actor *arg0) {
     ActorAnimationState *temp_v0_2;
     Mtx **new_var;
     Actor_unk0 *temp_a2;
@@ -326,20 +326,20 @@ LedgeInfo *func_global_asm_80665F24(Actor *arg0) {
         var_a1 = new_var[0];
         var_t0 = temp_v0_2->bone_arrays[1];
     }
-    return func_global_asm_8066E2C0(0.0f, 0.0f, 0.0f, var_f16, var_f0, var_f2, &arg0->unkC, (s16 *) var_a1, var_t0,
+    return actorSub140CreateFromData(0.0f, 0.0f, 0.0f, var_f16, var_f0, var_f2, &arg0->unkC, (s16 *) var_a1, var_t0,
                                     var_v1);
 }
 
-void func_global_asm_8066EB50(Actor *actor, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+void actorSub140SetVectors(Actor *actor, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 
-void func_global_asm_80665FB4(Actor *arg0) {
+void actorUpdatePositionAndSub140(Actor *arg0) {
     f32 xPos = arg0->x_position;
     f32 yPos = arg0->y_position;
     f32 zPos = arg0->z_position;
     f32 phi_f0;
 
     if (arg0->animation_state) {
-        func_global_asm_806303C4(NULL, 0, arg0, xPos, yPos, zPos, arg0->draw_distance, 0, 1, -1, 1);
+        renderEntryAddOrUpdate(NULL, 0, arg0, xPos, yPos, zPos, arg0->draw_distance, 0, 1, -1, 1);
     }
     if (arg0->ledge_info_pointer) {
         if (arg0->animation_state) {
@@ -347,7 +347,7 @@ void func_global_asm_80665FB4(Actor *arg0) {
         } else {
             phi_f0 = 0.15f;
         }
-        func_global_asm_8066EB50(arg0, xPos, yPos, zPos, phi_f0);
+        actorSub140SetVectors(arg0, xPos, yPos, zPos, phi_f0);
         arg0->ledge_info_pointer->unk80 = object_timer;
     }
     //return phi_f0;
@@ -376,7 +376,7 @@ extern Struct807F9514 *D_global_asm_807F9514;
 extern s32 D_global_asm_807F9518;
 extern u8 D_global_asm_807F951C; // Global floor loaded bool?
 
-void func_global_asm_80666090(MapGeometryHeader *arg0) {
+void collisionBuildCellTable(MapGeometryHeader *arg0) {
     FloorRecord *curr_record;
     u8 *compressed_src;
     u8 *decompressed_dest;
@@ -407,12 +407,12 @@ void func_global_asm_80666090(MapGeometryHeader *arg0) {
         portAssetSwap(3, current_map, floor_data, (u8 *)decompressed_dest - (u8 *)floor_data);
 #endif
         free(decompress_scratch);
-        func_global_asm_8066B424();
-        func_global_asm_8066B434(compressed_src, 0x9D, 0x3A);
+        assetSetImmediateFree();
+        assetFreeBuffer(compressed_src, 0x9D, 0x3A);
         D_global_asm_807F951C = TRUE;
     }
 
-    offset = func_global_asm_8066B020(3, current_map);
+    offset = assetGetRomAddress(3, current_map);
     curr_record = ((FloorData *) floor_data)->records;
     for (i = 0; i < D_global_asm_807F9518; i++) {
         D_global_asm_807F9514[i].unk8 = 0;
@@ -432,8 +432,8 @@ void func_global_asm_80666090(MapGeometryHeader *arg0) {
     }
 
     if (!D_global_asm_807F951C) {
-        func_global_asm_8066B424();
-        func_global_asm_8066B434(floor_data, 0xC3, 0x3A);
+        assetSetImmediateFree();
+        assetFreeBuffer(floor_data, 0xC3, 0x3A);
     }
 
     D_global_asm_807F94B4 = 0;

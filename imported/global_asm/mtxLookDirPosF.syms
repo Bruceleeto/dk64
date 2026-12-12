@@ -1,0 +1,5 @@
+# host src/global_asm/math/matrix.c
+# their mtxLookDirPosF src/global/110F00_matrix.c
+mtxIdentityF mtxIdentityF
+sqrtf sqrtf
+mtxLookDirPosF mtxLookDirPosF

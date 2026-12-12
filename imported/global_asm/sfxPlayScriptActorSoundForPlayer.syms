@@ -1,0 +1,8 @@
+# host src/global_asm/code_18750.c
+# their sfxPlayScriptActorSoundForPlayer src/global/19A00_actor_script.c
+gActivePlayerState extra_player_info_pointer
+gActorScriptSoundTable D_global_asm_807FBB5C
+gPlayerSlots character_change_array
+n_alSndpStop func_global_asm_80737924
+sfxPlayAtPositionForPlayer sfxPlayAtPositionForPlayer
+sfxPlayScriptActorSoundForPlayer sfxPlayScriptActorSoundForPlayer

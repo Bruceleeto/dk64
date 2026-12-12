@@ -1,5 +1,0 @@
-# host src/global_asm/code_109660.c
-# their gfxGetBackgroundTint src/global/109660_background.c
-gCurrentMap current_map
-gTintKeyframes D_global_asm_80754F58
-gfxGetBackgroundTint func_global_asm_807065F8

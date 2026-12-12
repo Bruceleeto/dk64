@@ -5,14 +5,14 @@ extern Chunk14 *D_global_asm_807F5FF4;
 extern Chunk14 *D_global_asm_807F5FF8;
 extern Chunk14 *D_global_asm_807F5FFC;
 
-void func_global_asm_80630300(void) {
+void renderEntryListsReset(void) {
     D_global_asm_807F5FF0 = NULL;
     D_global_asm_807F5FF4 = NULL;
     D_global_asm_807F5FF8 = NULL;
     D_global_asm_807F5FFC = NULL;
 }
 
-s32 func_global_asm_80630324(u8 arg0, Struct80652374_arg0_unk0 *arg1) {
+s32 renderEntryIsTranslucent(u8 arg0, Struct80652374_arg0_unk0 *arg1) {
     if (arg0 == 2) {
         arg0 = arg1->unk4E;
         if (arg0 & 2) {
@@ -34,12 +34,12 @@ s32 func_global_asm_80630324(u8 arg0, Struct80652374_arg0_unk0 *arg1) {
     }
 }
 
-void func_global_asm_8063039C(void) {
-    func_global_asm_806306D0(D_global_asm_807F5FF4);
+void renderEntryListFreeTranslucent(void) {
+    renderEntryListFree(D_global_asm_807F5FF4);
     D_global_asm_807F5FF4 = NULL;
 }
 
-Chunk14 *func_global_asm_806303C4(Chunk14 *arg0, u8 arg1, PropModel *arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6, s16 arg7, u8 arg8, s16 arg9, u8 argA) {
+Chunk14 *renderEntryAddOrUpdate(Chunk14 *arg0, u8 arg1, PropModel *arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6, s16 arg7, u8 arg8, s16 arg9, u8 argA) {
     Chunk14 *temp_v0;
     Chunk14 *phi_v1;
     s32 phi_v0;
@@ -114,7 +114,7 @@ Chunk14 *func_global_asm_806303C4(Chunk14 *arg0, u8 arg1, PropModel *arg2, f32 a
     return phi_a1;
 }
 
-Chunk14 *func_global_asm_80630588(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 *arg3) {
+Chunk14 *renderEntryRemove(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 *arg3) {
     u8 phi_v0;
     Chunk14 *phi_t0;
     Chunk14 *phi_a2;
@@ -169,7 +169,7 @@ Chunk14 *func_global_asm_80630588(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 *a
     return phi_a2;
 }
 
-void func_global_asm_806306D0(Chunk14 *current) {
+void renderEntryListFree(Chunk14 *current) {
     Chunk14 *old;
     while (current) {
         old = current;
@@ -178,7 +178,7 @@ void func_global_asm_806306D0(Chunk14 *current) {
     }
 }
 
-Chunk14 *func_global_asm_8063070C(Chunk14 *arg0) {
+Chunk14 *renderEntryListPurgeUntouched(Chunk14 *arg0) {
     Chunk14 *temp_v1;
     Chunk14 *var_s2;
 
@@ -203,14 +203,14 @@ Chunk14 *func_global_asm_8063070C(Chunk14 *arg0) {
     return var_s2;
 }
 
-void func_global_asm_806307AC(Chunk14 *current) {
+void renderEntryListClearTouched(Chunk14 *current) {
     while (current) {
         current->unk23 = 0;
         current = current->next;
     }
 }
 
-void func_global_asm_806307CC(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 arg3, s8 *arg4) {
+void renderEntrySetDistanceOverride(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 arg3, s8 *arg4) {
     s8 found = FALSE;
 
     if (arg2 == 1) {
@@ -243,14 +243,14 @@ void func_global_asm_806307CC(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 arg3, 
 }
 
 // close
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80630890)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_35000/func_global_asm_80630890.s")
+#if !defined(NONMATCHING) || defined(NMOFF_renderEntryListSortByDistance)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_35000/renderEntryListSortByDistance.s")
 #else
-// C: imported/global_asm/func_global_asm_80630890.c (tools/import_fn.py)
+// C: imported/global_asm/renderEntryListSortByDistance.c (tools/import_fn.py)
 #endif
 
 /*
-Chunk14 *func_global_asm_80630890(Chunk14 *arg0, f32 arg1, f32 arg2, f32 arg3, Chunk14 **arg4) {
+Chunk14 *renderEntryListSortByDistance(Chunk14 *arg0, f32 arg1, f32 arg2, f32 arg3, Chunk14 **arg4) {
     Chunk14 *phi_a1;
     Chunk14 *phi_v1;
     Chunk14 *current; // 3C
@@ -350,14 +350,14 @@ Chunk14 *func_global_asm_80630890(Chunk14 *arg0, f32 arg1, f32 arg2, f32 arg3, C
 }
 */
 
-Gfx *func_global_asm_80630DCC(s32, Actor *, Gfx *, u8);
-Gfx *func_global_asm_80636FFC(Actor *, Gfx *, s32, s32, f32, u32, s32, s32);
-Gfx *func_global_asm_80637B6C(Actor *, Gfx *, f32, f32, f32, u32, s32, s32);
-Gfx *func_global_asm_80715E94(Actor *, Gfx *, s16);
+Gfx *renderActorEntryBuildDisplayList(s32, Actor *, Gfx *, u8);
+Gfx *renderModelAnimatedSlot(Actor *, Gfx *, s32, s32, f32, u32, s32, s32);
+Gfx *renderModelQuadGfx(Actor *, Gfx *, f32, f32, f32, u32, s32, s32);
+Gfx *effectGridBuildDisplayList(Actor *, Gfx *, s16);
 extern s32 D_global_asm_8076A048;
 extern u8 D_global_asm_807F6009;
 
-Gfx* func_global_asm_80630B70(Gfx* dl, Struct80630B70* arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s16 arg6, u8 arg7) {
+Gfx* renderEntryListBuildDisplayList(Gfx* dl, Struct80630B70* arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s16 arg6, u8 arg7) {
     Actor* temp_s3;
     s8 var_s4;
     u8 temp_v1;
@@ -379,25 +379,25 @@ Gfx* func_global_asm_80630B70(Gfx* dl, Struct80630B70* arg1, f32 arg2, f32 arg3,
         if (var_s4 != 0) {
             switch (temp_v1) {
             case 0:
-                dl = func_global_asm_80630DCC(D_global_asm_8076A048, temp_s3, dl, arg7);
+                dl = renderActorEntryBuildDisplayList(D_global_asm_8076A048, temp_s3, dl, arg7);
                 gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
                 D_global_asm_807F6009 = 0;
                 break;
             case 1:
 #ifdef TARGET_PC
                 // unk4/unk8 hold float bits; the callee takes three floats (separate registers on SH4).
-                dl = ((Gfx *(*)(Actor *, Gfx *, f32, f32, f32, u8, s16, s32))func_global_asm_80636FFC)(
+                dl = ((Gfx *(*)(Actor *, Gfx *, f32, f32, f32, u8, s16, s32))renderModelAnimatedSlot)(
                     temp_s3, dl, *(f32 *)&arg1->unk4, *(f32 *)&arg1->unk8, arg1->unkC, 1, arg6, (s32) arg7);
 #else
-                dl = func_global_asm_80636FFC(temp_s3, dl, arg1->unk4, arg1->unk8, arg1->unkC, 1, arg6, (s32) arg7);
+                dl = renderModelAnimatedSlot(temp_s3, dl, arg1->unk4, arg1->unk8, arg1->unkC, 1, arg6, (s32) arg7);
 #endif
                 D_global_asm_807F6009 = 1;
                 break;
             case 2:
-                dl = func_global_asm_80637B6C(temp_s3, dl, arg2, arg3, arg4, 1, arg6, arg7);
+                dl = renderModelQuadGfx(temp_s3, dl, arg2, arg3, arg4, 1, arg6, arg7);
                 break;
             case 5:
-                dl = func_global_asm_80715E94(temp_s3, dl, arg6);
+                dl = effectGridBuildDisplayList(temp_s3, dl, arg6);
                 break;
             }
         } else {
@@ -410,11 +410,11 @@ Gfx* func_global_asm_80630B70(Gfx* dl, Struct80630B70* arg1, f32 arg2, f32 arg3,
 
 
 // Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80630DCC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_35000/func_global_asm_80630DCC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_renderActorEntryBuildDisplayList)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_35000/renderActorEntryBuildDisplayList.s")
 #else
 // From Donkey-Kong-64-Recompiled, minus its draw-distance filter.
-Gfx* func_global_asm_80630DCC(s32 arg0, Actor* arg1, Gfx* dl, u8 arg3) {
+Gfx* renderActorEntryBuildDisplayList(s32 arg0, Actor* arg1, Gfx* dl, u8 arg3) {
     f32 temp_f0_2;
     f32 temp_f0_3;
     f32 temp_f12_2;
@@ -460,10 +460,10 @@ Gfx* func_global_asm_80630DCC(s32 arg0, Actor* arg1, Gfx* dl, u8 arg3) {
                     SQ(character_change_array[cc_player_index].unk220 - arg1->y_position) +
                     SQ(character_change_array[cc_player_index].unk224 - arg1->z_position)
                 );
-                if (func_global_asm_8065D0FC(arg1->draw_distance) < sp64) {
+                if (renderScaleDistanceByFov(arg1->draw_distance) < sp64) {
                     return dl;
                 }
-                if (func_global_asm_80658E8C(arg1->x_position, arg1->y_position, arg1->z_position, arg1->unk130, arg1->unk131)) {
+                if (mapPointOutsideClipBounds(arg1->x_position, arg1->y_position, arg1->z_position, arg1->unk130, arg1->unk131)) {
                     return dl;
                 }
             }
@@ -471,7 +471,7 @@ Gfx* func_global_asm_80630DCC(s32 arg0, Actor* arg1, Gfx* dl, u8 arg3) {
     }
     arg1->object_properties_bitfield |= 0x100;
     if ((arg1->object_properties_bitfield & 0x200) == 0) {
-        func_global_asm_80614A64(arg1);
+        actorCheckWorldBounds(arg1);
     }
     gDPPipeSync(dl++);
     gSPSetGeometryMode(dl++, G_ZBUFFER | G_SHADING_SMOOTH);
@@ -481,7 +481,7 @@ Gfx* func_global_asm_80630DCC(s32 arg0, Actor* arg1, Gfx* dl, u8 arg3) {
     }
     gSPSegment(dl++, 0x0F, osVirtualToPhysical(((void **)&arg1->unk148)[D_global_asm_807444FC]));
     if (arg1->object_properties_bitfield & 0x1000) {
-        dl = func_global_asm_80722294(dl, arg1, cc_player_index);
+        dl = actorBuildLightDisplayList(dl, arg1, cc_player_index);
         gSPSetGeometryMode(dl++, G_LIGHTING);
         gDPSetPrimColor(dl++, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
     } else {
@@ -498,7 +498,7 @@ Gfx* func_global_asm_80630DCC(s32 arg0, Actor* arg1, Gfx* dl, u8 arg3) {
                 sp84 = arg1->position.f[1];
                 sp80 = arg1->position.f[2];
             }
-            func_global_asm_8065C334(sp88, sp84, sp80, arg1->unkCE, &spCB, &spCA, &spC9, arg1->unk12C);
+            lightSampleColorAtPosition(sp88, sp84, sp80, arg1->unkCE, &spCB, &spCA, &spC9, arg1->unk12C);
             if ((arg1->unk64 & 1) == 0) {
                 var_f8 = arg1->unk16D;
                 temp_f0_2 = var_f8 / 15.0f;
@@ -510,7 +510,7 @@ Gfx* func_global_asm_80630DCC(s32 arg0, Actor* arg1, Gfx* dl, u8 arg3) {
         gDPSetPrimColor(dl++, 0, 0xFF, spCB, spCA, spC9, 0xFF);
     }
     if (arg1->object_properties_bitfield & 0x8000) {
-        func_global_asm_8065CE4C(arg1->position.f[0], arg1->position.f[1], arg1->position.f[2], arg1->draw_distance, -1, &arg1->shadow_opacity);
+        renderCalcPlayerDistanceAlpha(arg1->position.f[0], arg1->position.f[1], arg1->position.f[2], arg1->draw_distance, -1, &arg1->shadow_opacity);
     }
     if ((arg1->interactable != 0x80) && (arg1->interactable != 0x40) && (arg1->interactable != 8)) {
         if ((arg1->position.f[1] - 5.0f) < character_change_array[cc_player_index].unk220) {
@@ -541,8 +541,8 @@ block_47:
     }
     temp_f0_3 = arg1->shadow_opacity * spB8;
     if (temp_f0_3 != 0.0f) {
-        dl = func_global_asm_8065D008(dl, temp_f0_3, 1U);
-        dl = func_global_asm_80614B34(dl, arg1);
+        dl = renderSetSegment6AndFog(dl, temp_f0_3, 1U);
+        dl = renderActorDisplayList(dl, arg1);
     }
     gDPPipeSync(dl++);
     gDPSetTextureLUT(dl++, G_TT_NONE);
@@ -551,7 +551,7 @@ block_47:
 }
 #endif
 
-void func_global_asm_8063162C(Actor *arg0, f32 arg1[4][4]) {
+void actorBuildModelMatrix(Actor *arg0, f32 arg1[4][4]) {
     f32 sp4C;
     f32 sp48;
     f32 sp44;
@@ -563,12 +563,12 @@ void func_global_asm_8063162C(Actor *arg0, f32 arg1[4][4]) {
     f32 temp_f18;
     f32 temp_f2;
 
-    sp4C = func_global_asm_80612790(arg0->x_rotation);
-    sp48 = func_global_asm_80612794(arg0->x_rotation);
-    sp44 = func_global_asm_80612790(arg0->z_rotation);
-    sp40 = func_global_asm_80612794(arg0->z_rotation);
-    sp3C = func_global_asm_80612790(arg0->y_rotation);
-    temp_f0 = func_global_asm_80612794(arg0->y_rotation);
+    sp4C = mathCosF(arg0->x_rotation);
+    sp48 = mathSinF(arg0->x_rotation);
+    sp44 = mathCosF(arg0->z_rotation);
+    sp40 = mathSinF(arg0->z_rotation);
+    sp3C = mathCosF(arg0->y_rotation);
+    temp_f0 = mathSinF(arg0->y_rotation);
     temp_f2 = arg0->animation_state->scale[0];
     temp_f12 = temp_f2 * sp4C;
     // yuck
@@ -601,7 +601,7 @@ void func_global_asm_8063162C(Actor *arg0, f32 arg1[4][4]) {
 
 
 
-void func_global_asm_806317D4(Actor *arg0, f32 arg1[4][4], f32 arg2, f32 arg3, f32 arg4) {
+void actorBuildModelMatrixFromAngles(Actor *arg0, f32 arg1[4][4], f32 arg2, f32 arg3, f32 arg4) {
     f32 sp4C;
     f32 sp48;
     f32 sp44;
@@ -613,12 +613,12 @@ void func_global_asm_806317D4(Actor *arg0, f32 arg1[4][4], f32 arg2, f32 arg3, f
     f32 temp_f18;
     f32 temp_f2;
 
-    sp4C = func_global_asm_80612790(arg2);
-    sp48 = func_global_asm_80612794(arg2);
-    sp44 = func_global_asm_80612790(arg3);
-    sp40 = func_global_asm_80612794(arg3);
-    sp3C = func_global_asm_80612790(arg4);
-    temp_f0 = func_global_asm_80612794(arg4);
+    sp4C = mathCosF(arg2);
+    sp48 = mathSinF(arg2);
+    sp44 = mathCosF(arg3);
+    sp40 = mathSinF(arg3);
+    sp3C = mathCosF(arg4);
+    temp_f0 = mathSinF(arg4);
     temp_f2 = arg0->animation_state->scale[0];
     temp_f12 = temp_f2 * sp4C;
     temp_f2 = temp_f2 * sp48;
@@ -667,22 +667,22 @@ void renderActor(Actor *arg0, u8 arg1) {
             phi_a0 = phi_a0 - 0x1000;
         }
         temp_f2 = (0x400 - arg0->unkDE) & 0xFFF;
-        temp = func_global_asm_80612790(phi_a0) * temp_f2;
+        temp = mathCosF(phi_a0) * temp_f2;
         temp = (temp + arg0->z_rotation) & 0xFFF;
-        temp_t7 = ((s16)(func_global_asm_80612794(phi_a0) * temp_f2) + arg0->x_rotation) & 0xFFF;
+        temp_t7 = ((s16)(mathSinF(phi_a0) * temp_f2) + arg0->x_rotation) & 0xFFF;
         temp_yrot = arg0->y_rotation;
         if (arg1 != 0) {
-            func_global_asm_806317D4(arg0, &sp78, temp_t7, temp, temp_yrot);
+            actorBuildModelMatrixFromAngles(arg0, &sp78, temp_t7, temp, temp_yrot);
             guMtxCatF(&arg0->unkC, sp78, &arg0->unkC);
         } else {
-            func_global_asm_806317D4(arg0, &arg0->unkC, temp_t7, temp, temp_yrot);
+            actorBuildModelMatrixFromAngles(arg0, &arg0->unkC, temp_t7, temp, temp_yrot);
         }
     } else {
         if (arg1 != 0) {
-            func_global_asm_8063162C(arg0, &sp78);
+            actorBuildModelMatrix(arg0, &sp78);
             guMtxCatF(&arg0->unkC, sp78, &arg0->unkC);
         } else {
-            func_global_asm_8063162C(arg0, &arg0->unkC);
+            actorBuildModelMatrix(arg0, &arg0->unkC);
         }
     }
 }

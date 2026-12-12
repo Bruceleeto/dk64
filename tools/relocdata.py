@@ -140,6 +140,8 @@ def apply():
                 lines[j] = None
             changed = True
         for vram in vrams:
+            if any(l is not None and f' {vram:08X} ' in l and re.search(r'\.word\s+[A-Za-z_]\w*\s*$', l) for l in lines):
+                continue  # splat already wrote it as a symbol (a named function): relocatable as it is
             w = word_at(items, vram)
             if w is None:
                 sys.exit(f'relocdata: {path} {vram:08X} is not a 4-byte data spot; rerun --scan')

@@ -2,16 +2,16 @@
 # their renderRotatedSprite src/global/90D80_render_callbacks.c
 D_2000080 D_2000080
 D_2000180 D_2000180
-gfxDrawTexturedTileGridSimple func_global_asm_80702464
+gfxDrawTexturedTileGridSimple gfxDrawTexturedTileGridSimple
 guMtxCatF guMtxCatF
 guMtxF2L guMtxF2L
 guScaleF guScaleF
 guTranslateF guTranslateF
 heapAlloc malloc
-heapFreeDeferred func_global_asm_8061134C
-matrixMakeRotationZ func_global_asm_80612CA0
+heapFreeDeferred heapFreeDeferred
+matrixMakeRotationZ matrixMakeRotationZ
 osVirtualToPhysical osVirtualToPhysical
 sRotatedSpriteDefaultTexId D_global_asm_807FC79E
-texCacheFindOrLoad func_global_asm_8068C12C
-vtxSetPosTex func_global_asm_80704444
+texCacheFindOrLoad texCacheFindOrLoad
+vtxSetPosTex vtxSetPosTex
 renderRotatedSprite displayImage

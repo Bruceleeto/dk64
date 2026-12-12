@@ -4,14 +4,14 @@ extern s32 D_global_asm_807501E8; // TODO: Type
 extern f32 D_global_asm_80750228;
 extern f32 D_global_asm_8075022C;
 
-Gfx *func_global_asm_8068C3A0(Gfx *dl, s32 arg1, s16 x, s16 y, s16 arg4) {
+Gfx *renderRotatedQuad(Gfx *dl, s32 arg1, s16 x, s16 y, s16 arg4) {
     f32 spA0[4][4];
     f32 sp60[4][4];
     Mtx *sp5C;
     s32 pad;
 
     sp5C = malloc(sizeof(Mtx));
-    func_global_asm_8061134C(sp5C);
+    heapFreeDeferred(sp5C);
     gDPPipeSync(dl++);
     gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, OS_PHYSICAL_TO_K0(arg1));
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);\
@@ -20,7 +20,7 @@ Gfx *func_global_asm_8068C3A0(Gfx *dl, s32 arg1, s16 x, s16 y, s16 arg4) {
     gDPPipeSync(dl++);
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 8, 0x0000, G_TX_RENDERTILE, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);\
     gDPSetTileSize(dl++, G_TX_RENDERTILE, 0, 0, 0x007C, 0x007C);
-    func_global_asm_80612CA0(spA0, arg4);
+    matrixMakeRotationZ(spA0, arg4);
     guTranslateF(sp60, x, y, 0.0f);
     guMtxCatF(spA0, sp60, spA0);
     guMtxF2L(spA0, sp5C);
@@ -40,15 +40,15 @@ Gfx *func_global_asm_8068C3A0(Gfx *dl, s32 arg1, s16 x, s16 y, s16 arg4) {
 #endif
 
 // Displaylist stuff, doable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8068D264)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_910A0/func_global_asm_8068D264.s")
+#if !defined(NONMATCHING) || defined(NMOFF_renderScrollingBackdropQuad)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_910A0/renderScrollingBackdropQuad.s")
 #else
 extern Vtx D_global_asm_80750230[4];
 
 // Scrolling fog/sand overlay drawn as a textured quad.
 // Written from the original asm: Donkey-Kong-64-Recompiled draws a texture
 // rectangle instead (widescreen change).
-Gfx* func_global_asm_8068D264(Gfx* dl, f32* cooldown_timer) {
+Gfx* renderScrollingBackdropQuad(Gfx* dl, f32* cooldown_timer) {
     void* texture;
     f32 cooldown;
     f32 half_lag;
@@ -56,7 +56,7 @@ Gfx* func_global_asm_8068D264(Gfx* dl, f32* cooldown_timer) {
     cooldown = *cooldown_timer;
     half_lag = D_global_asm_80744478 * 0.5;
     texture = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x173C, 1U, 0U);
-    func_global_asm_8066B434(texture, 0x1B2, 0x46);
+    assetFreeBuffer(texture, 0x1B2, 0x46);
     gDPPipeSync(dl++);
     gDPSetScissor(dl++, G_SC_NON_INTERLACE,
         character_change_array->unk270[0],
@@ -104,7 +104,7 @@ Gfx* func_global_asm_8068D264(Gfx* dl, f32* cooldown_timer) {
 }
 #endif
 
-void func_global_asm_8068D8C8(Gfx *dl, s32 arg1) {
+void renderBonusTargetMarker(Gfx *dl, s32 arg1) {
     gSPDisplayList(dl++, &D_1000118);
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xA0);
     gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
@@ -116,10 +116,10 @@ void func_global_asm_8068D8C8(Gfx *dl, s32 arg1) {
 
 // Displaylist stuff, regalloc, close
 // https://decomp.me/scratch/FUjaF
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8068D9DC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_910A0/func_global_asm_8068D9DC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_renderHitCounterHUD)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_910A0/renderHitCounterHUD.s")
 #else
-// C: imported/global_asm/func_global_asm_8068D9DC.c (tools/import_fn.py)
+// C: imported/global_asm/renderHitCounterHUD.c (tools/import_fn.py)
 #endif
 
 typedef struct {
@@ -133,7 +133,7 @@ typedef struct {
     u8 *unk1C;
 } Struct8068D9DC_arg1;
 
-// Gfx *func_global_asm_8068D9DC(Gfx *dl, Struct8068D9DC_arg1 *arg1) {
+// Gfx *renderHitCounterHUD(Gfx *dl, Struct8068D9DC_arg1 *arg1) {
 //     int new_var;
 //     s32 var0;
 //     char sp3C[4];
@@ -154,7 +154,7 @@ typedef struct {
 //     return printStyledText(dl, 3, 0x50, 0xB0, sp38, 1);
 // }
 
-Gfx *func_global_asm_8068DAF4(Gfx *dl, u8 *arg1) {
+Gfx *renderRemainingShotsHUD(Gfx *dl, u8 *arg1) {
     char sp38[8];
 
     gSPDisplayList(dl++, &D_1000118);
@@ -172,7 +172,7 @@ typedef struct {
     u64 unk18;
 } Struct8068DBA4_arg1;
 
-Gfx *func_global_asm_8068DBA4(Gfx *dl, Struct8068DBA4_arg1 *arg1) {
+Gfx *renderCountdownTimerHUD(Gfx *dl, Struct8068DBA4_arg1 *arg1) {
     char sp34[12];
 
     gSPDisplayList(dl++, &D_1000118);
@@ -185,7 +185,7 @@ Gfx *func_global_asm_8068DBA4(Gfx *dl, Struct8068DBA4_arg1 *arg1) {
 
 #define MATH_HALF_PI_D 1.5707963705062866
 
-Gfx* func_global_asm_8068DC54(Gfx* dl, s16 arg1, s16 arg2, s16* arg3, s16 arg4, u8* arg5) {
+Gfx* hudDrawRollingCounter(Gfx* dl, s16 arg1, s16 arg2, s16* arg3, s16 arg4, u8* arg5) {
     f32 sp74;
     s16 temp_s0;
     u8 sp70[2];
@@ -216,7 +216,7 @@ Gfx* func_global_asm_8068DC54(Gfx* dl, s16 arg1, s16 arg2, s16* arg3, s16 arg4, 
             arg5[0] = 0xC;
         }
     }
-    dl = func_global_asm_805FD030(dl);
+    dl = gfxInit2DDisplayList(dl);
     gDPSetScissor(dl++, G_SC_NON_INTERLACE, arg1, arg2, arg1 + 0x34, arg2 + 0x1B);
     var_s0 = 0;
     for (var_v1 = arg3[0]; var_v1 >= 0x64; var_v1 -= 0x64, var_s0++) {
@@ -232,7 +232,7 @@ Gfx* func_global_asm_8068DC54(Gfx* dl, s16 arg1, s16 arg2, s16* arg3, s16 arg4, 
     sp68[1] = 0;
     sp64[0] = ((var_v1 + sp5E) % 10) + 0x30;
     sp64[1] = 0;
-    sp74 = func_global_asm_80612D1C((((arg5[0] / 12.0) * MATH_HALF_PI_D) + MATH_HALF_PI_D)) * 96.0;
+    sp74 = sinApprox((((arg5[0] / 12.0) * MATH_HALF_PI_D) + MATH_HALF_PI_D)) * 96.0;
     if (arg4 == arg3[0]) {
         dl = printStyledText(dl, 3, arg1 * 4, arg2 * 4, &sp70, 1U);
         dl = printStyledText(dl, 3, (s16) ((arg1 * 4) + 0x50), (s16) arg2 * 4, &sp6C, 1U);
@@ -289,7 +289,7 @@ typedef struct {
     AAD_8068E474_unk34 *unk34;
 } AAD_8068E474;
 
-Gfx *func_global_asm_8068E474(Gfx *dl, Actor *arg1) {
+Gfx *actorDrawAnimatedEffect(Gfx *dl, Actor *arg1) {
     s16 rot;
     AAD_8068E474 *aaD;
     s16 temp;
@@ -317,7 +317,7 @@ Gfx *func_global_asm_8068E474(Gfx *dl, Actor *arg1) {
     return dl;
 }
 
-Gfx *func_global_asm_8068E7B4(Gfx *dl, f32 arg1, f32 arg2, s32 seconds) {
+Gfx *renderTimerMinutesSecondsHUD(Gfx *dl, f32 arg1, f32 arg2, s32 seconds) {
     f32 sp54;
     f32 sp50;
     f32 sp4C;
@@ -327,7 +327,7 @@ Gfx *func_global_asm_8068E7B4(Gfx *dl, f32 arg1, f32 arg2, s32 seconds) {
     char sp3C[4];
     s32 y;
 
-    sp50 = arg2 - (func_global_asm_806FD894(0x86) * 0.5f);
+    sp50 = arg2 - (textGetFontHeight(0x86) * 0.5f);
     _sprintf(sp3C, ":");
     sp4C = getCenterOfString(6, sp3C) * 0.5f;
     sp54 = arg1 - sp4C;

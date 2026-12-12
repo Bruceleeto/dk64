@@ -2,7 +2,7 @@
 
 void func_race_80026004(Actor178*, s32, f32);
 
-void func_global_asm_806CD424(s16, f32, f32);
+void playerApproachVelocity(s16, f32, f32);
 
 extern s16 D_global_asm_807530B0[];
 extern f32 D_global_asm_807531C4[];
@@ -47,16 +47,16 @@ u8 setAction(s16 actionIndex, Actor *actor, u8 playerIndex) {
     return FALSE;
 }
 
-void func_global_asm_806EB178(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void playerStateSetCallbackParameters(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_global_asm_807FD6F0[0] = arg1;
     D_global_asm_807FD6F0[1] = arg2;
     D_global_asm_807FD6F0[2] = arg3;
 }
 
-void func_global_asm_806EB194(void) {
+void playerStateDispatchQueuedCallback(void) {
     if (character_change_array[cc_player_index].action_initiated >= 0) {
         if (character_change_array[cc_player_index].unk2A0
-            && (!func_global_asm_8067AF44(character_change_array[cc_player_index].unk2A0) || character_change_array[cc_player_index].unk2A0->unk54 != character_change_array[cc_player_index].unk2A4)) {
+            && (!actorTableContains(character_change_array[cc_player_index].unk2A0) || character_change_array[cc_player_index].unk2A0->unk54 != character_change_array[cc_player_index].unk2A4)) {
             character_change_array[cc_player_index].unk2A0 = NULL;
         }
         action_initiation_function_list[character_change_array[cc_player_index].action_initiated]();
@@ -64,23 +64,23 @@ void func_global_asm_806EB194(void) {
     character_change_array[cc_player_index].action_initiated = -1;
 }
 
-void func_global_asm_806EB2B8(void) {
-    func_global_asm_806CFECC();
+void playerStateInitApproachVelocity(void) {
+    playerSetTerminalVelocity5B0();
     gCurrentActorPointer->control_state = 0x22;
     gCurrentActorPointer->control_state_progress = 0;
     gCurrentActorPointer->y_velocity = 100.0f;
     extra_player_info_pointer->unk50 = 0;
     extra_player_info_pointer->unk2C = 100.0f;
     if (extra_player_info_pointer->unk3C == 0) {
-        func_global_asm_806CD424(extra_player_info_pointer->unkA, extra_player_info_pointer->unk4, extra_player_info_pointer->unk38);
+        playerApproachVelocity(extra_player_info_pointer->unkA, extra_player_info_pointer->unk4, extra_player_info_pointer->unk38);
     }
     extra_player_info_pointer->unk2C = 10.0f;
     playActorAnimation(gCurrentActorPointer, 0x17B);
 }
 
-void func_global_asm_806EB364(void) {
+void playerStateEnterCrouchExit(void) {
     if (current_character_index[cc_player_index] == 6) {
-        func_global_asm_806CFF9C(gCurrentPlayer);
+        playerResumeLocomotion(gCurrentPlayer);
         return;
     }
     gCurrentActorPointer->control_state = 0x3D;
@@ -92,7 +92,7 @@ void func_global_asm_806EB364(void) {
     playAnimation(gCurrentActorPointer, 0xD);
 }
 
-s32 func_global_asm_806EB400(Actor *arg0) {
+s32 playerCanTakeHit(Actor *arg0) {
     s32 phi_v1;
     PlayerAdditionalActorData *PaaD = arg0->PaaD;
 
@@ -114,34 +114,34 @@ s32 func_global_asm_806EB400(Actor *arg0) {
     return phi_v1;
 }
 
-void func_global_asm_806EB4B4(void) {
+void playerStateInitState23(void) {
     gCurrentActorPointer->control_state = 0x23;
     gCurrentActorPointer->control_state_progress = 0;
     playActorAnimation(gCurrentPlayer, 0x3BC);
 }
 
-void func_global_asm_806EB4F8(void) {
+void playerStateInitState5F(void) {
     gCurrentActorPointer->control_state = 0x5F;
     gCurrentActorPointer->control_state_progress = 0;
     extra_player_info_pointer->unk1A3 = 0;
     playAnimation(gCurrentActorPointer, 0x4A);
 }
 
-void func_global_asm_806EB544(void) {
+void playerStateInitState60(void) {
     s32 phi_a3;
 
     phi_a3 = 2;
-    if (func_global_asm_806F8AD4(3, extra_player_info_pointer->unk1A4)) {
+    if (slotQueueGetValue(3, extra_player_info_pointer->unk1A4)) {
         phi_a3 = 3;
     }
-    func_global_asm_806F8BC4(phi_a3, 0, 0);
+    slotQueueUpdate(phi_a3, 0, 0);
     gCurrentActorPointer->control_state = 0x60;
     gCurrentActorPointer->control_state_progress = 0;
     extra_player_info_pointer->unk1A3 = 0;
     playAnimation(gCurrentActorPointer, 0x4B);
 }
 
-void func_global_asm_806EB5C8(void) {
+void playerStateInitLaunchParams(void) {
     switch (current_character_index[cc_player_index]) {
         case 0:
         case 1:
@@ -166,7 +166,7 @@ void func_global_asm_806EB5C8(void) {
     extra_player_info_pointer->unkC8 = 0x32;
 }
 
-void func_global_asm_806EB6D8(void) {
+void playerStateInitTumble(void) {
     extra_player_info_pointer->unk4C = -1;
     extra_player_info_pointer->unk38 = 170.0f;
     gCurrentActorPointer->control_state = 0x3F;
@@ -175,7 +175,7 @@ void func_global_asm_806EB6D8(void) {
     playActorAnimation(gCurrentActorPointer, 0x14F);
 }
 
-void func_global_asm_806EB744(void) {
+void playerEnterViewModeCommon(void) {
     s32 temp_t6; // TODO: Is this needed still? Padding
     s16 phi_v1;
     PlayerAdditionalActorData *PaaD;
@@ -186,14 +186,14 @@ void func_global_asm_806EB744(void) {
         PaaD->unkF0_u8[0] = PaaD->unkEF;
         phi_v1 = 0x80;
     }
-    func_global_asm_80627878(extra_player_info_pointer->unk104);
-    func_global_asm_8062217C(extra_player_info_pointer->unk104, 0);
+    camSaveYaw(extra_player_info_pointer->unk104);
+    camSetZoomLevel(extra_player_info_pointer->unk104, 0);
     PaaD->unkF0_u8[3] = character_change_array[cc_player_index].unk2A8;
     if (PaaD->unkF0_u8[3] == 3) {
-        func_global_asm_80605314(gCurrentPlayer, 0);
+        sfxStopSlotSound(gCurrentPlayer, 0);
         playSound(0x26, 0x7FFF, 63.0f, 1.0f, 0, 0);
         if (character_change_array[cc_player_index].unk2AC != 0) {
-            func_global_asm_806F0D68(gCurrentPlayer);
+            playerKongDrawGun(gCurrentPlayer);
         }
     }
     PaaD->unkBC = 0x80;
@@ -204,8 +204,8 @@ void func_global_asm_806EB744(void) {
     gCurrentPlayer->unk6A |= 0x2000;
 }
 
-void func_global_asm_806EB8CC(void) {
-    func_global_asm_806EB744();
+void playerStateEnterFirstPerson(void) {
+    playerEnterViewModeCommon();
     gCurrentPlayer->control_state = 2;
     gCurrentPlayer->control_state_progress = 0;
     gCurrentPlayer->control_state_progress = 0xA;
@@ -218,20 +218,20 @@ void func_global_asm_806EB8CC(void) {
     extra_player_info_pointer->unk38 = 0.0f;
 }
 
-void func_global_asm_806EB964(void) {
+void playerStateEnterFairyCamera(void) {
     playSound(0x1B9, 0x7FFF, 63.0f, 1.0f, 0xA, 0);
-    func_global_asm_806EB744();
+    playerEnterViewModeCommon();
     gCurrentPlayer->control_state = 4;
     gCurrentPlayer->control_state_progress = 0;
     gCurrentPlayer->control_state_progress = 0xA;
     playActorAnimation(gCurrentPlayer, 0x13);
     extra_player_info_pointer->unk50 = 0;
     extra_player_info_pointer->unk38 = 0.0f;
-    func_global_asm_806F8BC4(6, 1, 0);
+    slotQueueUpdate(6, 1, 0);
 }
 
-void func_global_asm_806EBA04(void) {
-    func_global_asm_806EB744();
+void playerStateEnterFirstPersonSwim(void) {
+    playerEnterViewModeCommon();
     gCurrentPlayer->control_state = 3;
     gCurrentPlayer->control_state_progress = 0;
     gCurrentPlayer->control_state_progress = 0xA;
@@ -240,55 +240,55 @@ void func_global_asm_806EBA04(void) {
     extra_player_info_pointer->unk38 = 0.0f;
 }
 
-void func_global_asm_806EBA74(void) {
-    func_global_asm_806EB744();
+void playerStateEnterFairyCameraSwim(void) {
+    playerEnterViewModeCommon();
     gCurrentPlayer->control_state = 5;
     gCurrentPlayer->control_state_progress = 0;
     gCurrentPlayer->control_state_progress = 0xA;
     playActorAnimation(gCurrentPlayer, 0);
     extra_player_info_pointer->unk50 = 0;
     extra_player_info_pointer->unk38 = 0.0f;
-    func_global_asm_806F8BC4(6, 1, 0);
+    slotQueueUpdate(6, 1, 0);
 }
 
-void func_global_asm_806EBAF4(void) {
+void playerStateEnterState4F(void) {
     gCurrentActorPointer->control_state = 0x4F;
     gCurrentActorPointer->control_state_progress = 2;
     playAnimation(gCurrentActorPointer, 0x34);
     extra_player_info_pointer->unk50 = 0;
 }
 
-void func_global_asm_806EBB44(void) {
+void playerStateEnterStunState1(void) {
     global_properties_bitfield |= 0x4000;
     gCurrentPlayer->control_state = 1;
     gCurrentPlayer->control_state_progress = 0;
     playActorAnimation(gCurrentPlayer, 0);
-    func_global_asm_80614D48(gCurrentPlayer, 0.0f, 0.0f);
+    scriptSetRampValue(gCurrentPlayer, 0.0f, 0.0f);
     extra_player_info_pointer->unk50 = 0;
     extra_player_info_pointer->unk4C = -1;
 }
 
-void func_global_asm_806EBBD0(void) {
+void playerStateEnterKnockbackState6(void) {
     gCurrentPlayer->control_state = 6;
     gCurrentPlayer->control_state_progress = 0;
     playActorAnimation(gCurrentPlayer, 0);
-    func_global_asm_80614D48(gCurrentPlayer, 0.0f, 0.0f);
+    scriptSetRampValue(gCurrentPlayer, 0.0f, 0.0f);
     extra_player_info_pointer->unk50 = 0;
     extra_player_info_pointer->unk4C = -1;
     gCurrentPlayer->object_properties_bitfield &= -5;
 }
 
-void func_global_asm_806EBC60(void) {
+void playerStateEnterElectrocute(void) {
     gCurrentPlayer->control_state = 0x6B;
     gCurrentPlayer->control_state_progress = 0;
     playActorAnimation(gCurrentPlayer, 0);
-    func_global_asm_80614D48(gCurrentPlayer, 0.0f, 0.0f);
+    scriptSetRampValue(gCurrentPlayer, 0.0f, 0.0f);
     extra_player_info_pointer->unk50 = 0;
     extra_player_info_pointer->unk4C = -1;
     gCurrentPlayer->object_properties_bitfield &= -5;
 }
 
-void func_global_asm_806EBCF0(void) {
+void playerStateEnterSquish(void) {
     gCurrentPlayer->control_state = 7;
     gCurrentPlayer->control_state_progress = 0;
     playAnimation(gCurrentPlayer, 0x7A);
@@ -299,22 +299,22 @@ void func_global_asm_806EBCF0(void) {
     gCurrentPlayer->unkB8 = 0.0f;
 }
 
-void func_global_asm_806EBDAC(void) {
+void playerStateSetFlag8(void) {
     extra_player_info_pointer->unk1F0 |= 8;
 }
 
-void func_global_asm_806EBDC4(void) {
+void playerStateInitKongAction69(void) {
     gCurrentPlayer->control_state = 0x69;
     gCurrentPlayer->control_state_progress = 0;
     playActorAnimation(gCurrentPlayer, 0);
-    func_global_asm_80614D48(gCurrentPlayer, 0, 0);
+    scriptSetRampValue(gCurrentPlayer, 0, 0);
     extra_player_info_pointer->unk50 = 0;
     extra_player_info_pointer->unk4C = -1;
     gCurrentPlayer->object_properties_bitfield &= ~0x1000000;
     extra_player_info_pointer->vehicle_actor_pointer = character_change_array[cc_player_index].unk2A0;
 }
 
-void func_global_asm_806EBE8C(void) {
+void playerStateBoostRiddenRacer(void) {
     Actor *vehicle = extra_player_info_pointer->vehicle_actor_pointer;
     Actor178 *temp = vehicle->unk178;
 
@@ -323,60 +323,60 @@ void func_global_asm_806EBE8C(void) {
     }
 }
 
-void func_global_asm_806EBED0(void) {
+void playerStateAdjustUpwardVelocity200(void) {
     extra_player_info_pointer->vehicle_actor_pointer->y_velocity += 200.0f;
     if (extra_player_info_pointer->vehicle_actor_pointer->y_velocity > 200.0f) {
         extra_player_info_pointer->vehicle_actor_pointer->y_velocity = 200.0f;
     }
-    func_global_asm_8072DB68(3);
+    behaviourAddSlotQueueValueB(3);
 }
 
-void func_global_asm_806EBF34(void) {
+void playerStateAdjustUpwardVelocity300(void) {
     Actor *vehicle = extra_player_info_pointer->vehicle_actor_pointer;
     vehicle->y_velocity += 300.0f;
-    func_global_asm_8072DB68(3);
+    behaviourAddSlotQueueValueB(3);
 }
 
-void func_global_asm_806EBF74(void) {
-    func_global_asm_806F1250(gCurrentPlayer);
+void playerStateInitAnimalTransformation(void) {
+    playerTransformAnimalStartSfx(gCurrentPlayer);
     extra_player_info_pointer->unk1FE = character_change_array[cc_player_index].unk2A8;
 }
 
-void func_global_asm_806EBFD0(void) {
+void playerStateInitKongAction78(void) {
     playActorAnimation(gCurrentPlayer, 0x1A);
     gCurrentPlayer->control_state = 0x78;
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806EC014(void) {
-    func_global_asm_806CF42C(gCurrentActorPointer);
-    func_global_asm_806CFF9C(gCurrentActorPointer);
+void playerStateDropAndResume(void) {
+    playerDropHeldActor(gCurrentActorPointer);
+    playerResumeLocomotion(gCurrentActorPointer);
 }
 
-void func_global_asm_806EC044(void) {
+void playerStateEnterFlattened(void) {
     f32 sp24;
 
     sp24 = 1.0f;
-    func_global_asm_806F0C18(gCurrentActorPointer);
+    playerKongHolsterGun(gCurrentActorPointer);
     gCurrentPlayer->control_state = 0x6C;
     gCurrentPlayer->control_state_progress = 0;
     playActorAnimation(gCurrentPlayer, 0x3B);
     if (current_character_index[0] == 0) {
         sp24 = 0.5f;
     }
-    func_global_asm_80614D00(gCurrentPlayer, sp24, 0.0f);
-    func_global_asm_80672C30(gCurrentPlayer);
-    // Optimization: Weird that they didn't reuse the result of the func_global_asm_80659470 call
-    gCurrentPlayer->x_position = D_global_asm_807F6000[func_global_asm_80659470(gCurrentPlayer->unk10C)].x_position;
-    gCurrentPlayer->y_position = D_global_asm_807F6000[func_global_asm_80659470(gCurrentPlayer->unk10C)].y_position + 5.0f;
-    gCurrentPlayer->z_position = D_global_asm_807F6000[func_global_asm_80659470(gCurrentPlayer->unk10C)].z_position;
+    scriptSetActorRampTarget(gCurrentPlayer, sp24, 0.0f);
+    actorClearMovementFlags(gCurrentPlayer);
+    // Optimization: Weird that they didn't reuse the result of the hashTableLookup call
+    gCurrentPlayer->x_position = D_global_asm_807F6000[hashTableLookup(gCurrentPlayer->unk10C)].x_position;
+    gCurrentPlayer->y_position = D_global_asm_807F6000[hashTableLookup(gCurrentPlayer->unk10C)].y_position + 5.0f;
+    gCurrentPlayer->z_position = D_global_asm_807F6000[hashTableLookup(gCurrentPlayer->unk10C)].z_position;
     gCurrentPlayer->x_rotation = 0;
     gCurrentPlayer->z_rotation = 0;
     playCutscene(gCurrentPlayer, 0, 1);
-    func_global_asm_806F8BC4(0, 1, 0);
+    slotQueueUpdate(0, 1, 0);
 }
 
-void func_global_asm_806EC1A8(void) {
+void playerStateEnterSlideSlope(void) {
     PlayerAdditionalActorData *temp_v0; // TODO: Probably not a PaaD
     s16 phi_v0;
 
@@ -392,10 +392,10 @@ void func_global_asm_806EC1A8(void) {
         gCurrentPlayer->noclip_byte = 1;
     }
     extra_player_info_pointer->vehicle_actor_pointer = character_change_array[cc_player_index].unk2A0;
-    func_global_asm_80613C48(gCurrentPlayer, gCurrentPlayer->unk58 == ACTOR_DK ? 0x53 : 0x1C7, 0, 0);
+    controllerAnimSetStateIfChanged(gCurrentPlayer, gCurrentPlayer->unk58 == ACTOR_DK ? 0x53 : 0x1C7, 0, 0);
 }
 
-void func_global_asm_806EC2CC(void) {
+void playerStateEnterFrozen(void) {
     Actor *vehicle;
 
     gCurrentPlayer->control_state = 0x75;
@@ -408,10 +408,10 @@ void func_global_asm_806EC2CC(void) {
     vehicle = extra_player_info_pointer->vehicle_actor_pointer;
     moveAndScaleActorToAnother(gCurrentPlayer, vehicle, vehicle->animation_state->scale_x);
     gCurrentPlayer->noclip_byte = 1;
-    func_global_asm_80613C48(gCurrentPlayer, 0x22A, 0, 0);
+    controllerAnimSetStateIfChanged(gCurrentPlayer, 0x22A, 0, 0);
 }
 
-void func_global_asm_806EC3BC(void) {
+void playerStateEnterState3C(void) {
     extra_player_info_pointer->unk12 = D_global_asm_807539EC[D_global_asm_807FD584];
     extra_player_info_pointer->unk14 = gCurrentActorPointer->y_rotation;
     extra_player_info_pointer->unk10 = D_global_asm_807539DC[D_global_asm_807FD584];
@@ -421,15 +421,15 @@ void func_global_asm_806EC3BC(void) {
         gCurrentActorPointer->y_velocity = 0.0f;
     }
     playAnimation(gCurrentActorPointer, 0x36);
-    func_global_asm_80613AF8(gCurrentActorPointer, 0x31, 0, 8.0f);
-    func_global_asm_80614D00(gCurrentActorPointer, 0.5f, 0);
+    controllerAnimSetStateRemap(gCurrentActorPointer, 0x31, 0, 8.0f);
+    scriptSetActorRampTarget(gCurrentActorPointer, 0.5f, 0);
 }
 
 // doable, stack
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806EC4AC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/func_global_asm_806EC4AC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_playerStateEnterWaterFromAir)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/playerStateEnterWaterFromAir.s")
 #else
-// C: imported/global_asm/func_global_asm_806EC4AC.c (tools/import_fn.py)
+// C: imported/global_asm/playerStateEnterWaterFromAir.c (tools/import_fn.py)
 #endif
 
 extern s16 D_global_asm_807538D8[];
@@ -442,13 +442,13 @@ extern s16 D_global_asm_8075388C[];
 
 /*
 // TODO: Doable, progress made, stack is still too big and there's a bunch of issues in the bottom half of the function
-void func_global_asm_806EC4AC(void) {
+void playerStateEnterWaterFromAir(void) {
     f32 temp_f12;
     f32 var_f14;
     f32 var_f20;
     f32 var_f2;
 
-    func_global_asm_806CF398(gCurrentPlayer);
+    playerThrowHeldActor(gCurrentPlayer);
     var_f20 = ABS(D_global_asm_80753A5C[D_global_asm_807FD584]);
     var_f2 = gCurrentPlayer->unkA0 - gCurrentPlayer->unkAC;
     if (D_global_asm_807538D8[D_global_asm_807FD584] < var_f2) {
@@ -477,7 +477,7 @@ void func_global_asm_806EC4AC(void) {
 }
 */
 
-void func_global_asm_806EC708(void) {
+void playerStateEnterWaterJump(void) {
     gCurrentPlayer->control_state = 0x51;
     gCurrentPlayer->control_state_progress = 0;
     extra_player_info_pointer->unk54 = D_global_asm_80753908[D_global_asm_807FD584];
@@ -486,11 +486,11 @@ void func_global_asm_806EC708(void) {
     extra_player_info_pointer->unk2C = D_global_asm_80753924[D_global_asm_807FD584];
     extra_player_info_pointer->unk30 = D_global_asm_80753940[D_global_asm_807FD584];
     playAnimation(gCurrentPlayer, 0x3E);
-    func_global_asm_80614D00(gCurrentActorPointer, 1.0f, 0);
+    scriptSetActorRampTarget(gCurrentActorPointer, 1.0f, 0);
     extra_player_info_pointer->unk58 = D_global_asm_80767CC0 - 0x1E;
 }
 
-void func_global_asm_806EC800(void) {
+void playerStateEnterSwimExit(void) {
     gCurrentPlayer->control_state = 0x50;
     gCurrentPlayer->control_state_progress = 0;
     gCurrentActorPointer->y_velocity = -10.0f;
@@ -506,7 +506,7 @@ void func_global_asm_806EC800(void) {
 
 extern Actor *D_global_asm_807FBB90;
 
-void func_global_asm_806EC8C4(void) {
+void playerStateEnterHoldPickup(void) {
     extra_player_info_pointer->unk1B0 = D_global_asm_807FBB90;
     extra_player_info_pointer->unk1B4 = extra_player_info_pointer->unk1B0->unk54;
     switch ((u32)extra_player_info_pointer->unk1B0->unk58) {
@@ -527,10 +527,10 @@ void func_global_asm_806EC8C4(void) {
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806EC994(void) {
+void playerStateEnterGroundImpact(void) {
     playAnimation(gCurrentPlayer, 8);
-    func_global_asm_80614D00(gCurrentPlayer, 1.0f, 0);
-    func_global_asm_80613AF8(gCurrentPlayer, 0x2E, 0, 6.0f);
+    scriptSetActorRampTarget(gCurrentPlayer, 1.0f, 0);
+    controllerAnimSetStateRemap(gCurrentPlayer, 0x2E, 0, 6.0f);
     gCurrentPlayer->control_state = 0x46;
     gCurrentPlayer->control_state_progress = 0;
     extra_player_info_pointer->unk38 = D_global_asm_807534E4[D_global_asm_807FD584];
@@ -539,14 +539,14 @@ void func_global_asm_806EC994(void) {
     extra_player_info_pointer->unk4C = -1;
 }
 
-void func_global_asm_806ECA74(void) {
+void playerStateEnterAction24(void) {
     gCurrentActorPointer->control_state = 0x24;
     gCurrentActorPointer->control_state_progress = 0;
     playActorAnimation(gCurrentActorPointer, 0x1B2);
     extra_player_info_pointer->unkC8 = 0x32;
 }
 
-void func_global_asm_806ECAC4(void) {
+void playerStateEnterLedgeHang(void) {
     f32 phi_f0;
 
     if (character_change_array[cc_player_index].unk2C0 == 1) {
@@ -561,30 +561,30 @@ void func_global_asm_806ECAC4(void) {
     gCurrentPlayer->unkEE = gCurrentPlayer->unkF4 + 0x14;
     gCurrentPlayer->y_velocity = 0.0f;
     playAnimation(gCurrentPlayer, 0x75);
-    func_global_asm_80614D90(gCurrentPlayer);
+    actorScriptExecute(gCurrentPlayer);
 }
 
-void func_global_asm_806ECBD4(void) {
+void playerStateEnterSwingHang(void) {
     gCurrentPlayer->unk6A |= 0x40;
     gCurrentPlayer->unk64 &= -0x2001;
     gCurrentPlayer->control_state = 0x57;
     gCurrentPlayer->control_state_progress = 0;
     playAnimation(gCurrentPlayer, 0x69);
-    func_global_asm_80614D90(gCurrentPlayer);
+    actorScriptExecute(gCurrentPlayer);
 }
 
-void func_global_asm_806ECC48(void) {
+void playerStateEnterMapPathHang(void) {
     void *sp1C = extra_player_info_pointer->unk104->additional_actor_data;
     gCurrentPlayer->unk6A |= 0x40;
     gCurrentPlayer->unk64 &= -0x2001;
     gCurrentPlayer->control_state = 0x59;
     gCurrentPlayer->control_state_progress = 0;
     playAnimation(gCurrentPlayer, 0x70);
-    func_global_asm_80614D90(gCurrentPlayer);
-    func_global_asm_8061F164(sp1C, 0x14);
+    actorScriptExecute(gCurrentPlayer);
+    camStartBlendRamp(sp1C, 0x14);
 }
 
-void func_global_asm_806ECCDC(void) {
+void playerStateEnterState17(void) {
     void *temp_a2;
 
     temp_a2 = extra_player_info_pointer->unk104->additional_actor_data;
@@ -599,41 +599,41 @@ void func_global_asm_806ECCDC(void) {
     extra_player_info_pointer->unk50 = 0;
     extra_player_info_pointer->unk3C = 0xA;
     playAnimation(gCurrentActorPointer, 0x10);
-    func_global_asm_8061F164(temp_a2, 0x14);
+    camStartBlendRamp(temp_a2, 0x14);
 }
 
-void func_global_asm_806ECDD4(void) {
-    if (func_global_asm_806EB400(gCurrentPlayer)) {
-        func_global_asm_806EEAF8(D_global_asm_807FBB68 & 2 ? 0 : 1);
+void playerStateTakeHitAndDamage(void) {
+    if (playerCanTakeHit(gCurrentPlayer)) {
+        playerTakeDamage(D_global_asm_807FBB68 & 2 ? 0 : 1);
     }
 }
 
-void func_global_asm_806ECE2C(void) {
+void playerStateEnterState10(void) {
     if ((cc_number_of_players >= 2) || (gCurrentPlayer->unk58 != ACTOR_CHUNKY) || (character_change_array[cc_player_index].unk2C0 == 1)) {
         gCurrentPlayer->y_velocity = 260.0f;
         setYAccelerationFrom80753578();
         extra_player_info_pointer->unk50 = 0;
         extra_player_info_pointer->unk48 = 0x64;
         playAnimation(gCurrentPlayer, 0x1F);
-        func_global_asm_80614D00(gCurrentPlayer, 1.0f, 0);
+        scriptSetActorRampTarget(gCurrentPlayer, 1.0f, 0);
         gCurrentPlayer->control_state = 0x30;
         gCurrentPlayer->control_state_progress = 0;
-        func_global_asm_806CF42C(gCurrentPlayer);
+        playerDropHeldActor(gCurrentPlayer);
     }
 }
 
-void func_global_asm_806ECF1C(void) {
+void playerStateEnterState11(void) {
     gCurrentPlayer->y_velocity = 260.0f;
     setYAccelerationFrom80753578();
     extra_player_info_pointer->unk50 = 0;
     playAnimation(gCurrentPlayer, 0x20);
-    func_global_asm_80614D00(gCurrentPlayer, 1.0f, 0);
+    scriptSetActorRampTarget(gCurrentPlayer, 1.0f, 0);
     gCurrentPlayer->control_state = 0x30;
     gCurrentPlayer->control_state_progress = 0;
-    func_global_asm_806CF42C(gCurrentPlayer);
+    playerDropHeldActor(gCurrentPlayer);
 }
 
-void func_global_asm_806ECF9C(void) {
+void playerStateEnterState12(void) {
     f32 temp_f0;
 
     extra_player_info_pointer->unk50 = D_global_asm_807537FC[D_global_asm_807FD584];
@@ -646,7 +646,7 @@ void func_global_asm_806ECF9C(void) {
     extra_player_info_pointer->unk50 = 0;
 }
 
-void func_global_asm_806ED050(void) {
+void playerStateEnterState29(void) {
     if ((gCurrentActorPointer->control_state != 2) && (current_character_index[cc_player_index] == 6)) {
         gCurrentActorPointer->control_state = 0x29;
         gCurrentActorPointer->control_state_progress = 0;
@@ -656,20 +656,20 @@ void func_global_asm_806ED050(void) {
     }
 }
 
-void func_global_asm_806ED0FC(void) {
+void playerStateEnterLaunchWait(void) {
     Actor *temp_v0;
 
-    func_global_asm_806CA2AC();
-    func_global_asm_806CF398(gCurrentPlayer);
+    playerClearCarriedItemState();
+    playerThrowHeldActor(gCurrentPlayer);
     extra_player_info_pointer->unk8C = 0;
-    func_global_asm_806F0C18(gCurrentActorPointer);
-    func_global_asm_80605314(gCurrentActorPointer, 0);
-    func_global_asm_80605314(gCurrentActorPointer, 1);
+    playerKongHolsterGun(gCurrentActorPointer);
+    sfxStopSlotSound(gCurrentActorPointer, 0);
+    sfxStopSlotSound(gCurrentActorPointer, 1);
     playAnimation(gCurrentPlayer, 0x21);
     temp_v0 = character_change_array[cc_player_index].unk2A0;
     if (temp_v0) {
         extra_player_info_pointer->unkBC = temp_v0->unk58;
-        extra_player_info_pointer->unkBE = func_global_asm_80688E68(character_change_array[cc_player_index].unk2A0);
+        extra_player_info_pointer->unkBE = actorListFindIdByActor(character_change_array[cc_player_index].unk2A0);
     } else {
         extra_player_info_pointer->unkBC = 0;
         extra_player_info_pointer->unkBE = -1;
@@ -684,7 +684,7 @@ void func_global_asm_806ED0FC(void) {
 }
 
 // TODO: Could use some cleanup, can we use ABS? Can we use a temp var for vehicle?
-void func_global_asm_806ED244(void) {
+void playerStateDamageTargetCheck(void) {
     f32 phi_f2;
     f32 phi_f2_2;
     f32 phi_f2_3;
@@ -693,7 +693,7 @@ void func_global_asm_806ED244(void) {
     f32 phi_f2_5;
 
     if (extra_player_info_pointer->vehicle_actor_pointer->unkB8 >= 0.0f) {
-        func_global_asm_8072DB68(3);
+        behaviourAddSlotQueueValueB(3);
     }
     if (character_change_array[cc_player_index].unk2A0) {
         if (character_change_array[cc_player_index].unk2A0->unkB8 != 0.0f) {
@@ -743,10 +743,10 @@ void func_global_asm_806ED244(void) {
     }
 }
 
-void func_global_asm_806ED420(void) {
+void playerStateDamageCheck4(void) {
     if (extra_player_info_pointer->unkD4 == 0) {
-        func_global_asm_806CA2AC();
-        func_global_asm_8072DB68(3);
+        playerClearCarriedItemState();
+        behaviourAddSlotQueueValueB(3);
         switch (current_character_index[cc_player_index]) {
             case 3:
                 playSoundAtActorPosition(gCurrentPlayer, 0xB9, 0xFF, 0x7F, 0x14);
@@ -760,7 +760,7 @@ void func_global_asm_806ED420(void) {
     }
 }
 
-void func_global_asm_806ED508(u16 actorBehaviourIndex) {
+void playerStatePlayFirstAnimalCutscene(u16 actorBehaviourIndex) {
     u16 flagIndex;
     s16 sp24;
 
@@ -785,13 +785,13 @@ void func_global_asm_806ED508(u16 actorBehaviourIndex) {
     }
 }
 
-void func_global_asm_806ED5C0(Actor *arg0) {
+void playerStatePlayFirstUseCutscene(Actor *arg0) {
     u16 flagIndex;
     u16 actorBehaviourIndex;
     s32 spawnerID;
 
     actorBehaviourIndex = arg0->unk58;
-    spawnerID = func_global_asm_80688E68(arg0); // getSpawnerID(actor)
+    spawnerID = actorListFindIdByActor(arg0); // getSpawnerID(actor)
 
     switch (current_map) {
         case MAP_FACTORY:
@@ -828,11 +828,11 @@ void func_global_asm_806ED5C0(Actor *arg0) {
     }
 }
 
-void func_global_asm_806C8E58(s16 arg0);
-void func_global_asm_806D0468(Actor *, u8);
+void playerSetKongByActorType(s16 arg0);
+void playerSetSizeMode(Actor *, u8);
 
 
-void func_global_asm_806ED6B0(void) {
+void playerStateSetLaunchVelocity(void) {
     u8 sp27;
     Actor* var_a0;
     CharacterChange* var_t7;
@@ -845,7 +845,7 @@ void func_global_asm_806ED6B0(void) {
     gCurrentPlayer->unkEE = extra_player_info_pointer->unk70;
     gCurrentPlayer->y_rotation = extra_player_info_pointer->unk70;
     gCurrentPlayer->y_velocity = extra_player_info_pointer->unk74;
-    func_global_asm_80614D00(gCurrentPlayer, 1.0f, 0.0f);
+    scriptSetActorRampTarget(gCurrentPlayer, 1.0f, 0.0f);
     if (character_change_array[cc_player_index].unk2A0 == NULL) {
         gCurrentPlayer->control_state = 0x44;
         gCurrentPlayer->control_state_progress = 0;
@@ -872,21 +872,21 @@ void func_global_asm_806ED6B0(void) {
         case 0x1C:
         case 0x6B:
         case 0x86:
-            if (func_global_asm_8067ADB4(0x25U) != NULL) {
+            if (actorFindByType(0x25U) != NULL) {
                 gCurrentPlayer->control_state = 0x63;
                 gCurrentPlayer->control_state_progress = 0;
                 playActorAnimation(gCurrentPlayer, 0x7D);
                 gCurrentPlayer->unkB8 = 0.0f;
                 extra_player_info_pointer->unk38 = 300.0f;
                 sp27 = TRUE;
-                func_global_asm_806F8BC4(5, 1U, 0);
+                slotQueueUpdate(5, 1U, 0);
                 break;
             }
         case 0x62:
         case 0x88:
         case 0x89:
-            func_global_asm_806C8D20(gCurrentPlayer);
-            func_global_asm_806CFF1C(gCurrentActorPointer);
+            actorSetInteractionTimer(gCurrentPlayer);
+            playerEnterFall(gCurrentActorPointer);
             setYAccelerationFrom80753578();
             break;
         case 0x19:
@@ -897,20 +897,20 @@ void func_global_asm_806ED6B0(void) {
             } else {
                 var_v0 = 2;
             }
-            func_global_asm_806D0468(gCurrentPlayer, var_v0);
+            playerSetSizeMode(gCurrentPlayer, var_v0);
             if (gCurrentPlayer->unk58 == ACTOR_CHUNKY) {
                 gCurrentPlayer->object_properties_bitfield &= 0xFFFF7FFF;
             } else {
                 gCurrentPlayer->object_properties_bitfield |= 0x8000;
             }
-            func_global_asm_806CFF9C(gCurrentPlayer);
+            playerResumeLocomotion(gCurrentPlayer);
             break;
         case 0x39:
             extra_player_info_pointer->unk1F0 |= 0x10;
             gCurrentPlayer->object_properties_bitfield &= 0xFFFF7FFF;
             gCurrentPlayer->shadow_opacity = 0x7F;
-            func_global_asm_8068696C(gCurrentPlayer);
-            func_global_asm_806CFF1C(gCurrentActorPointer);
+            effectSpawnActorOrbitParticles(gCurrentPlayer);
+            playerEnterFall(gCurrentActorPointer);
             setYAccelerationFrom80753578();
             break;
         case 0x38:
@@ -920,7 +920,7 @@ void func_global_asm_806ED6B0(void) {
             playActorAnimation(gCurrentPlayer, 0x156);
             gCurrentPlayer->unkB8 = 0.0f;
             extra_player_info_pointer->unk50 = 4;
-            func_global_asm_806CFECC();
+            playerSetTerminalVelocity5B0();
             break;
         case 0x31:
             gCurrentPlayer->control_state = 0x63;
@@ -933,13 +933,13 @@ void func_global_asm_806ED6B0(void) {
         case 0x81:
             extra_player_info_pointer->unk1EE = (s16) gCurrentPlayer->unk58;
             if (character_change_array[cc_player_index].unk2A0->unk58 == ACTOR_RAMBI_CRATE) {
-                func_global_asm_806C8E58(8);
+                playerSetKongByActorType(8);
                 gCurrentPlayer->control_state = 0xC;
                 gCurrentPlayer->control_state_progress = 0;
                 playAnimation(gCurrentPlayer, 9);
                 gCurrentPlayer->unkB8 = 0.0f;
             } else {
-                func_global_asm_806C8E58(9);
+                playerSetKongByActorType(9);
                 if (gCurrentPlayer->unkAC < gCurrentPlayer->position.f[1]) {
                     gCurrentPlayer->control_state = 0x82;
                     gCurrentPlayer->control_state_progress = 0;
@@ -951,15 +951,15 @@ void func_global_asm_806ED6B0(void) {
                 gCurrentPlayer->unkB8 = 100.0f;
             }
             extra_player_info_pointer->unk50 = 4;
-            func_global_asm_806CFECC();
-            func_global_asm_806ED508(character_change_array[cc_player_index].unk2A0->unk58);
+            playerSetTerminalVelocity5B0();
+            playerStatePlayFirstAnimalCutscene(character_change_array[cc_player_index].unk2A0->unk58);
             break;
         case 0x84:
-            temp_v0 = func_global_asm_806C8DE0(cc_player_index);
+            temp_v0 = playerGetResolvedKongId(cc_player_index);
             if (temp_v0 != current_character_index[cc_player_index]) {
-                func_global_asm_806C8E58(temp_v0 + 2);
+                playerSetKongByActorType(temp_v0 + 2);
             }
-            func_global_asm_80690470(gCurrentPlayer);
+            actorSpawnChildActor(gCurrentPlayer);
             break;
         }
     }
@@ -971,13 +971,13 @@ void func_global_asm_806ED6B0(void) {
                 extra_player_info_pointer->unk1F4 &= ~4;
             }
             extra_player_info_pointer->unk8C = 1;
-            func_global_asm_806F0D68(gCurrentPlayer);
+            playerKongDrawGun(gCurrentPlayer);
         }
     } else {
-        func_global_asm_806F0C18(gCurrentActorPointer);
+        playerKongHolsterGun(gCurrentActorPointer);
     }
     if (character_change_array[cc_player_index].unk2A0) {
-        func_global_asm_806ED5C0(character_change_array[cc_player_index].unk2A0);
+        playerStatePlayFirstUseCutscene(character_change_array[cc_player_index].unk2A0);
     }
     if ((gCurrentPlayer->unk6A & 4) && (character_change_array[cc_player_index].unk2A0->unk58 != ACTOR_CRATE_ENGUARDE)) {
         extra_player_info_pointer->unk12 = D_global_asm_807539EC[D_global_asm_807FD584];
@@ -989,24 +989,24 @@ void func_global_asm_806ED6B0(void) {
             gCurrentActorPointer->y_velocity = 0.0f;
         }
         playAnimation(gCurrentActorPointer, 0x36);
-        func_global_asm_80613AF8(gCurrentActorPointer, 0x31, 0.0f, 8.0f);
-        func_global_asm_80614D00(gCurrentActorPointer, 0.5f, 0.0f);
+        controllerAnimSetStateRemap(gCurrentActorPointer, 0x31, 0.0f, 8.0f);
+        scriptSetActorRampTarget(gCurrentActorPointer, 0.5f, 0.0f);
     }
 }
 
-void func_global_asm_806EDFF8(void) {
-    func_global_asm_806C8E58(extra_player_info_pointer->unk1EE);
-    func_global_asm_806CFF9C(gCurrentPlayer);
+void playerRevertToSavedKong(void) {
+    playerSetKongByActorType(extra_player_info_pointer->unk1EE);
+    playerResumeLocomotion(gCurrentPlayer);
 }
 
-void func_global_asm_806EE02C(void) {
-    func_global_asm_806CF398(gCurrentPlayer);
+void playerStateThrowHeldActorAndResume(void) {
+    playerThrowHeldActor(gCurrentPlayer);
     gCurrentPlayer->control_state = 0x55;
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806EE06C(void) {
-    func_global_asm_806CF398(gCurrentPlayer);
+void playerStateThrowHeldActorWithScript(void) {
+    playerThrowHeldActor(gCurrentPlayer);
     gCurrentPlayer->control_state = 0x56;
     gCurrentPlayer->control_state_progress = 0;
     playAnimation(gCurrentPlayer, 0x87);
@@ -1015,10 +1015,10 @@ void func_global_asm_806EE06C(void) {
     extra_player_info_pointer->vehicle_actor_pointer = character_change_array[cc_player_index].unk2A0;
 }
 
-void func_global_asm_806EE10C(void) {
-    if (func_global_asm_806EB400(gCurrentPlayer)) {
-        func_global_asm_806CA2AC();
-        if (func_global_asm_806C9974(cc_player_index, -1)) {
+void playerStateEnterDamageTake(void) {
+    if (playerCanTakeHit(gCurrentPlayer)) {
+        playerClearCarriedItemState();
+        if (playerAddHealthDelta(cc_player_index, -1)) {
             if (gCurrentPlayer->unk6A & 4) {
                 playAnimation(gCurrentPlayer, 0x29);
             } else {
@@ -1031,9 +1031,9 @@ void func_global_asm_806EE10C(void) {
     }
 }
 
-void func_global_asm_806EE1C4(void) {
+void playerStateEnterLongFall(void) {
     if (extra_player_info_pointer->unk1AC != 0) {
-        func_global_asm_8067A784(gCurrentActorPointer,
+        actorAppendLaunch(gCurrentActorPointer,
                       extra_player_info_pointer->unk1AC,
                       gCurrentPlayer->y_rotation,
                       gCurrentActorPointer->y_velocity,
@@ -1041,31 +1041,31 @@ void func_global_asm_806EE1C4(void) {
         extra_player_info_pointer->unk1AC = 0;
         extra_player_info_pointer->unk1B0 = 0;
     }
-    func_global_asm_806CA2AC();
+    playerClearCarriedItemState();
     playAnimation(gCurrentActorPointer, 0x1C);
     gCurrentPlayer->control_state = 0x20;
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806EE26C(void) {
-    func_global_asm_806CA2AC();
+void playerStateEnterFellOut(void) {
+    playerClearCarriedItemState();
     playAnimation(gCurrentActorPointer, 0x1C);
     gCurrentPlayer->control_state = 0x21;
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806EE2B8(void) {
+void playerStateDamageSelector(void) {
     s32 sp24;
     s8 phi_a1;
 
     sp24 = TRUE;
-    if (func_global_asm_806EB400(gCurrentPlayer)) {
+    if (playerCanTakeHit(gCurrentPlayer)) {
         phi_a1 = -1;
-        func_global_asm_806CA2AC();
+        playerClearCarriedItemState();
         if (character_change_array[cc_player_index].unk2A0 && character_change_array[cc_player_index].unk2A0->unk58 == ACTOR_KOSHA) {
             phi_a1 = -2;
         }
-        if (func_global_asm_806C9974(cc_player_index, phi_a1)) {
+        if (playerAddHealthDelta(cc_player_index, phi_a1)) {
             sp24 = FALSE;
             if (gCurrentPlayer->unk6A & 4) {
                 playAnimation(gCurrentPlayer, 0x29);
@@ -1085,16 +1085,16 @@ void func_global_asm_806EE2B8(void) {
         extra_player_info_pointer->unkD4 = D_global_asm_807530B0[D_global_asm_807FD584];
     }
     if (sp24) {
-        func_global_asm_8061F0B0(extra_player_info_pointer->unk104, 0x14, 0x14);
+        camStartShake(extra_player_info_pointer->unk104, 0x14, 0x14);
     }
 }
 
-void func_global_asm_806EE454(void) {
+void playerTakeFallDamage(void) {
     s32 sp24;
 
     sp24 = TRUE;
-    func_global_asm_806CA2AC();
-    if (func_global_asm_806EB400(gCurrentPlayer) && func_global_asm_806C9974(cc_player_index, -1)) {
+    playerClearCarriedItemState();
+    if (playerCanTakeHit(gCurrentPlayer) && playerAddHealthDelta(cc_player_index, -1)) {
         sp24 = FALSE;
         if ((gCurrentPlayer->unk6A & 4) != 0) {
             playAnimation(gCurrentPlayer, 0x29);
@@ -1113,49 +1113,49 @@ void func_global_asm_806EE454(void) {
         extra_player_info_pointer->unkD4 = D_global_asm_807530B0[D_global_asm_807FD584];
     }
     if (sp24) {
-        func_global_asm_8061F0B0(extra_player_info_pointer->unk104, 0x14, 0x14);
+        camStartShake(extra_player_info_pointer->unk104, 0x14, 0x14);
     }
 }
 
-void func_global_asm_806EE5A4(void) {
-    func_global_asm_806CA2AC();
-    func_global_asm_80602B60(0x6B, 0);
+void playerStateStopSfxAndClearCarried(void) {
+    playerClearCarriedItemState();
+    sfxStopChannel(0x6B, 0);
     gCurrentActorPointer->unk168 = character_change_array[cc_player_index].unk2A8;
     playAnimation(gCurrentActorPointer, 0x1D);
     gCurrentPlayer->control_state = 0x6F;
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806EE634(void) {
+void playerStateEnterFallAndSetGravity(void) {
     setYAccelerationFrom80753578();
-    func_global_asm_806CFF1C(gCurrentActorPointer);
+    playerEnterFall(gCurrentActorPointer);
 }
 
-void func_global_asm_806EE660(void) {
-    func_global_asm_806CF398(gCurrentPlayer);
+void playerStateEnterWarpPad(void) {
+    playerThrowHeldActor(gCurrentPlayer);
     playAnimation(gCurrentPlayer, 0x32);
     gCurrentPlayer->control_state = 0x52;
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806EE6B0(void) {
-    func_global_asm_806CF398(gCurrentPlayer);
+void playerStateEnterFadeWarp(void) {
+    playerThrowHeldActor(gCurrentPlayer);
     playAnimation(gCurrentPlayer, 0x86);
     gCurrentPlayer->control_state = 0x53;
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806EE700(void) {
-    func_global_asm_806CF398(gCurrentPlayer);
-    func_global_asm_806CFF9C(gCurrentPlayer);
+void playerStateEnterWarpShrink(void) {
+    playerThrowHeldActor(gCurrentPlayer);
+    playerResumeLocomotion(gCurrentPlayer);
     gCurrentPlayer->control_state = 0x54;
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806EE74C(void) {
-    if (func_global_asm_806EB400(gCurrentPlayer)) {
+void playerStateDamageCheck(void) {
+    if (playerCanTakeHit(gCurrentPlayer)) {
         if ((current_map != MAP_CAVES_BEETLE_RACE) && (current_map != MAP_AZTEC_BEETLE_RACE)) {
-            func_global_asm_806EEAF8(0x40);
+            playerTakeDamage(0x40);
         } else {
             PlayerAdditionalActorData *PaaD = extra_player_info_pointer->vehicle_actor_pointer->PaaD;
             PaaD->unk45 = 1;
@@ -1163,79 +1163,79 @@ void func_global_asm_806EE74C(void) {
     }
 }
 
-void func_global_asm_806EE7B8(void) {
-    if (func_global_asm_806EB400(gCurrentPlayer)) {
-        func_global_asm_806EEAF8(D_global_asm_807FD6F2);
+void playerTakeQueuedDamage(void) {
+    if (playerCanTakeHit(gCurrentPlayer)) {
+        playerTakeDamage(D_global_asm_807FD6F2);
         setYAccelerationFrom80753578();
     }
 }
 
-void func_global_asm_806EE7F4(void) {
+void playerStateCutsceneDamageCheck(void) {
     if (D_global_asm_807FBB68 & 2) {
-        func_global_asm_806F1048(gCurrentPlayer);
-        func_global_asm_80602B60(0xC, 0);
+        playerKongClearFlagsByActorType(gCurrentPlayer);
+        sfxStopChannel(0xC, 0);
     }
-    if ((func_global_asm_806EB400(gCurrentPlayer)) && (((D_global_asm_807FBB68 & 2) == 0) || !func_global_asm_8061CB50())) {
-        func_global_asm_806EEAF8(1);
+    if ((playerCanTakeHit(gCurrentPlayer)) && (((D_global_asm_807FBB68 & 2) == 0) || !camIsCutsceneActive())) {
+        playerTakeDamage(1);
         setYAccelerationFrom80753578();
     }
 }
 
-void func_global_asm_806EE878(void) {
-    if (func_global_asm_806EB400(gCurrentPlayer)) {
+void playerStateDamageCheck5(void) {
+    if (playerCanTakeHit(gCurrentPlayer)) {
         extra_player_info_pointer->unkDC = character_change_array[cc_player_index].unk2A0;
         if (!character_change_array[cc_player_index].unk2A0) {
-            func_global_asm_80687474(gCurrentPlayer, 3.2f);
+            actorSpawnAttachment(gCurrentPlayer, 3.2f);
         }
-        func_global_asm_806EEAF8(1);
+        playerTakeDamage(1);
         setYAccelerationFrom80753578();
-        func_global_asm_80697184();
+        actorAppendActiveCallback8();
     }
 }
 
-void func_global_asm_806EE924(void) {
-    if (func_global_asm_806EB400(gCurrentPlayer)) {
+void playerStateTakeDamageAndDrop(void) {
+    if (playerCanTakeHit(gCurrentPlayer)) {
         extra_player_info_pointer->unkDC = character_change_array[cc_player_index].unk2A0;
-        func_global_asm_806EEAF8(1);
+        playerTakeDamage(1);
         setYAccelerationFrom80753578();
     }
 }
 
-void func_global_asm_806EE994(void) {
-    if (func_global_asm_806EB400(gCurrentActorPointer)) {
+void playerStateDamageCheck2(void) {
+    if (playerCanTakeHit(gCurrentActorPointer)) {
         extra_player_info_pointer->unkDC = character_change_array[cc_player_index].unk2A0;
         gCurrentActorPointer->noclip_byte = 1;
         gCurrentActorPointer->control_state = 0x34;
         gCurrentActorPointer->control_state_progress = 0;
         playActorAnimation(gCurrentActorPointer, 0);
-        func_global_asm_806C9974(cc_player_index, -0x40);
+        playerAddHealthDelta(cc_player_index, -0x40);
         setYAccelerationFrom80753578();
-        func_global_asm_80614D00(gCurrentActorPointer, 0, 0);
+        scriptSetActorRampTarget(gCurrentActorPointer, 0, 0);
     }
 }
 
-void func_global_asm_806EEA5C(void) {
+void playerStateDamageCheck3(void) {
     s32 phi_v0;
 
-    if (func_global_asm_806EB400(gCurrentPlayer)) {
+    if (playerCanTakeHit(gCurrentPlayer)) {
         extra_player_info_pointer->unkDC = character_change_array[cc_player_index].unk2A0;
         phi_v0 = 1;
         if (extra_player_info_pointer->unkDC && (extra_player_info_pointer->unkDC->unk58 == ACTOR_KOSHA)) {
             phi_v0 = 2;
         }
-        func_global_asm_806EEAF8(phi_v0);
+        playerTakeDamage(phi_v0);
     }
 }
 
 // Jumptable
 // https://decomp.me/scratch/EzL1F
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806EEAF8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/func_global_asm_806EEAF8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_playerTakeDamage)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/playerTakeDamage.s")
 #else
-// C: imported/global_asm/func_global_asm_806EEAF8.c (tools/import_fn.py)
+// C: imported/global_asm/playerTakeDamage.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_806EF830(void) {
+void playerStateEnterDamageReaction(void) {
     PlayerAdditionalActorData *temp_v0_4;
 
     switch (gCurrentPlayer->control_state) {
@@ -1247,15 +1247,15 @@ void func_global_asm_806EF830(void) {
         case 0x74:
             break;
         default:
-            func_global_asm_806CA2AC();
+            playerClearCarriedItemState();
             gCurrentPlayer->object_properties_bitfield &= ~0x8000;
             playAnimation(gCurrentPlayer, 0x27);
             gCurrentPlayer->control_state = 0x39;
             gCurrentPlayer->control_state_progress = 0;
             extra_player_info_pointer->unk11C = 0x19;
-            func_global_asm_8061B610(extra_player_info_pointer->unk104);
+            camSnapToTargetHeight(extra_player_info_pointer->unk104);
             if ((current_map != MAP_CAVES_BEETLE_RACE) && (current_map != MAP_AZTEC_BEETLE_RACE)) {
-                func_global_asm_806C9974(cc_player_index, -0x40);
+                playerAddHealthDelta(cc_player_index, -0x40);
                 return;
             }
             // TODO: Which aaD type are they actually expecting here? VaaD, RaaD?
@@ -1265,25 +1265,25 @@ void func_global_asm_806EF830(void) {
     }
 }
 
-void func_global_asm_806EF944(void) {
-    if ((func_global_asm_806EB400(gCurrentPlayer) != 0) && (gCurrentPlayer->control_state != 0x3B) && !func_global_asm_8061CB50()) {
-        func_global_asm_806CA2AC();
-        func_global_asm_806CF42C(gCurrentPlayer);
+void playerStateEnterDamageReaction2(void) {
+    if ((playerCanTakeHit(gCurrentPlayer) != 0) && (gCurrentPlayer->control_state != 0x3B) && !camIsCutsceneActive()) {
+        playerClearCarriedItemState();
+        playerDropHeldActor(gCurrentPlayer);
         gCurrentPlayer->noclip_byte = 1;
         playAnimation(gCurrentPlayer, 0x2A);
         gCurrentPlayer->control_state = 0x3B;
         gCurrentPlayer->control_state_progress = 0;
-        func_global_asm_806C9974(cc_player_index, -0x40);
+        playerAddHealthDelta(cc_player_index, -0x40);
         playCutscene(gCurrentPlayer, 0xB, 0x85);
         gCurrentPlayer->unkB8 = 0.0f;
     }
 }
 
-void func_global_asm_806EFA08(void) {
+void playerStateSetCartDamage(void) {
     extra_player_info_pointer->unk1FC = 1;
 }
 
-void func_global_asm_806EFA1C(void) {
+void playerStateEnterBarrelBlast(void) {
     gCurrentActorPointer->control_state = 0x6A; // learning_gun
     gCurrentActorPointer->control_state_progress = 0;
 }
@@ -1302,7 +1302,7 @@ const Struct8075D380 D_global_asm_8075D380 = {
     }
 };
 
-void func_global_asm_806EFA3C(void) {
+void playerStateSpawnParticles(void) {
     Struct8075D380 sp24;
     s32 temp; // TODO: wtf
     f32 scale;
@@ -1321,37 +1321,37 @@ void func_global_asm_806EFA3C(void) {
     gCurrentActorPointer->control_state_progress = 0;
 }
 
-void func_global_asm_806EFB4C(void) {
-    func_global_asm_80602B60(0x6B, 0);
-    func_global_asm_806CA2AC();
-    func_global_asm_806C9F74(gCurrentPlayer);
-    func_global_asm_806CF42C(gCurrentPlayer);
+void playerStateStopChannelAndClearCarried(void) {
+    sfxStopChannel(0x6B, 0);
+    playerClearCarriedItemState();
+    playerCheckAndResetCarriedActor(gCurrentPlayer);
+    playerDropHeldActor(gCurrentPlayer);
     playAnimation(gCurrentPlayer, 0x5B);
     gCurrentPlayer->control_state = 0x70;
     gCurrentPlayer->control_state_progress = 0;
     if (gCurrentPlayer->unkFC) {
-        gCurrentPlayer->y_rotation = func_global_asm_80672A70(gCurrentPlayer->unkF4, gCurrentPlayer->unkF6);
+        gCurrentPlayer->y_rotation = mathAngleArcMidpoint(gCurrentPlayer->unkF4, gCurrentPlayer->unkF6);
     } else {
-        gCurrentPlayer->y_rotation = func_global_asm_80665DE0(
+        gCurrentPlayer->y_rotation = mathAngleBetweenPoints2D(
             character_change_array[cc_player_index].look_at_eye_x,
             character_change_array[cc_player_index].look_at_eye_z,
             gCurrentPlayer->x_position,
             gCurrentPlayer->z_position
         );
     }
-    func_global_asm_80627948(gCurrentPlayer, 0x15, 0x1F, 5);
+    camStartPathNearWall(gCurrentPlayer, 0x15, 0x1F, 5);
 }
 
-void func_global_asm_806EFC38(void) {
-    func_global_asm_806CA2AC();
-    func_global_asm_806CF42C(gCurrentPlayer);
-    func_global_asm_806C9F74(gCurrentPlayer);
+void playerStateDropHeldActor(void) {
+    playerClearCarriedItemState();
+    playerDropHeldActor(gCurrentPlayer);
+    playerCheckAndResetCarriedActor(gCurrentPlayer);
     if (gCurrentPlayer->control_state != 0x6D) {
         playAnimation(gCurrentPlayer, 0x5B);
         gCurrentPlayer->control_state = 0x71;
         gCurrentPlayer->control_state_progress = 0;
     }
-    gCurrentPlayer->y_rotation = func_global_asm_80665DE0(
+    gCurrentPlayer->y_rotation = mathAngleBetweenPoints2D(
         character_change_array[cc_player_index].look_at_eye_x,
         character_change_array[cc_player_index].look_at_eye_z,
         gCurrentPlayer->x_position,
@@ -1367,13 +1367,13 @@ void func_global_asm_806EFC38(void) {
     }
 }
 
-void func_global_asm_806EFD50(void) {
-    func_global_asm_806CA2AC();
-    func_global_asm_806CF42C(gCurrentPlayer);
+void playerStateDropHeldActorAndScript(void) {
+    playerClearCarriedItemState();
+    playerDropHeldActor(gCurrentPlayer);
     playAnimation(gCurrentPlayer, 0x5B);
     gCurrentPlayer->control_state = 0x72;
     gCurrentPlayer->control_state_progress = 0;
-    gCurrentPlayer->y_rotation = func_global_asm_80665DE0(
+    gCurrentPlayer->y_rotation = mathAngleBetweenPoints2D(
         character_change_array[cc_player_index].look_at_eye_x,
         character_change_array[cc_player_index].look_at_eye_z,
         gCurrentPlayer->x_position,
@@ -1382,12 +1382,12 @@ void func_global_asm_806EFD50(void) {
     playCutscene(gCurrentPlayer, 0x15, 5);
 }
 
-void func_global_asm_806EFDFC(void) {
+void playerStateDropHeldActorSetKong(void) {
     Actor *vehicle;
 
-    func_global_asm_806C8E58(extra_player_info_pointer->unk1EE);
-    func_global_asm_806CF42C(gCurrentPlayer);
-    func_global_asm_806CA2AC();
+    playerSetKongByActorType(extra_player_info_pointer->unk1EE);
+    playerDropHeldActor(gCurrentPlayer);
+    playerClearCarriedItemState();
     gCurrentPlayer->noclip_byte = 1;
     if (gCurrentPlayer->control_state != 0x7D) {
         if (gCurrentPlayer->unk6A & 4) {
@@ -1400,7 +1400,7 @@ void func_global_asm_806EFDFC(void) {
     gCurrentPlayer->control_state_progress = 0;
     vehicle = extra_player_info_pointer->vehicle_actor_pointer;
     if (!vehicle || vehicle->unk58 != ACTOR_MINECART_BONUS) {
-        gCurrentPlayer->y_rotation = func_global_asm_80665DE0(
+        gCurrentPlayer->y_rotation = mathAngleBetweenPoints2D(
             character_change_array[cc_player_index].look_at_eye_x,
             character_change_array[cc_player_index].look_at_eye_z,
             gCurrentPlayer->x_position,
@@ -1412,12 +1412,12 @@ void func_global_asm_806EFDFC(void) {
     setYAccelerationFrom80753578();
 }
 
-void func_global_asm_806EFF34(void) {
+void playerStateDropHeldActorSetKong2(void) {
     Actor *vehicle;
 
-    func_global_asm_806C8E58(extra_player_info_pointer->unk1EE);
-    func_global_asm_806CF42C(gCurrentPlayer);
-    func_global_asm_806CA2AC();
+    playerSetKongByActorType(extra_player_info_pointer->unk1EE);
+    playerDropHeldActor(gCurrentPlayer);
+    playerClearCarriedItemState();
     gCurrentPlayer->noclip_byte = 1;
     if (gCurrentPlayer->control_state != 0x7D) {
         if (gCurrentPlayer->unk6A & 4) {
@@ -1430,7 +1430,7 @@ void func_global_asm_806EFF34(void) {
     gCurrentPlayer->control_state_progress = 0;
     vehicle = extra_player_info_pointer->vehicle_actor_pointer;
     if (!vehicle || vehicle->unk58 != ACTOR_MINECART_BONUS) {
-        gCurrentPlayer->y_rotation = func_global_asm_80665DE0(
+        gCurrentPlayer->y_rotation = mathAngleBetweenPoints2D(
             character_change_array[cc_player_index].look_at_eye_x,
             character_change_array[cc_player_index].look_at_eye_z,
             gCurrentPlayer->x_position,
@@ -1442,22 +1442,22 @@ void func_global_asm_806EFF34(void) {
     setYAccelerationFrom80753578();
 }
 
-void func_global_asm_806F006C(void) {
+void playerStateNoop1(void) {
 
 }
 
-void func_global_asm_806F0074(void) {
+void playerStateNoop2(void) {
 
 }
 
-void func_global_asm_806F007C(void) {
+void playerStateEnterMpEliminated(void) {
     gCurrentActorPointer->control_state = 0x84;
     gCurrentActorPointer->control_state_progress = 0;
     playActorAnimation(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806F00BC(void) {
-    func_global_asm_806CA2AC();
+void playerStateClearCarriedSetFlags(void) {
+    playerClearCarriedItemState();
     extra_player_info_pointer->unk1F0 &= ~0x20;
     gCurrentPlayer->unk132 = 2;
     extra_player_info_pointer->unk4C = -1;
@@ -1466,46 +1466,46 @@ void func_global_asm_806F00BC(void) {
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806F014C(void) {
+void playerStateLockMovementAndResume(void) {
     extra_player_info_pointer->unk1F4 |= 8;
-    func_global_asm_806CFF9C(gCurrentPlayer);
+    playerResumeLocomotion(gCurrentPlayer);
 }
 
-void func_global_asm_806F0184(void) {
-    func_global_asm_806CA2AC();
+void playerStateEnterCutscenePause(void) {
+    playerClearCarriedItemState();
     extra_player_info_pointer->unk1F0 &= ~0x20;
     gCurrentPlayer->control_state = 0x7B;
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806F01D8(void) {
-    func_global_asm_806CA2AC();
-    func_global_asm_806F00BC();
+void playerStateClearCarriedAndCallF00BC(void) {
+    playerClearCarriedItemState();
+    playerStateClearCarriedSetFlags();
     extra_player_info_pointer->vehicle_actor_pointer = character_change_array[cc_player_index].unk2A0;
 }
 
-void func_global_asm_806F0238(void) {
+void playerStateEnterClimbTree(void) {
     playAnimation(gCurrentPlayer, 9);
     gCurrentPlayer->control_state = 0xC;
     gCurrentPlayer->control_state_progress = 0;
 }
 
-void func_global_asm_806F027C(void) {
+void playerStateEnterKnockbackState(void) {
     extra_player_info_pointer->unk4C = -1;
     extra_player_info_pointer->unk30 = D_global_asm_80753250[D_global_asm_807FD584];
     setYAccelerationFrom80753578();
     if (gCurrentPlayer->control_state != 0x7C) {
-        func_global_asm_806CA2AC();
+        playerClearCarriedItemState();
         gCurrentPlayer->control_state = 0x7C;
         gCurrentPlayer->control_state_progress = 0;
         playActorAnimation(gCurrentPlayer, 0x13);
         spawnActor(ACTOR_TRAP_BUBBLE, 0xC5);
         gLastSpawnedActor->unk11C = gCurrentPlayer;
-        func_global_asm_806C8D20(gCurrentPlayer);
+        actorSetInteractionTimer(gCurrentPlayer);
     }
 }
 
-void func_global_asm_806F0344(void) {
+void playerStateEnterPulseForm(void) {
     setYAccelerationFrom80753578();
     gCurrentPlayer->control_state = 0x7D;
     gCurrentPlayer->control_state_progress = 0;
@@ -1517,14 +1517,14 @@ void func_global_asm_806F0344(void) {
 
 // Stupidly close
 // https://decomp.me/scratch/EphMR
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806F03C4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/func_global_asm_806F03C4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_playerStateSetFlagsByActorType)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/playerStateSetFlagsByActorType.s")
 #else
-// C: imported/global_asm/func_global_asm_806F03C4.c (tools/import_fn.py --loose: their build verified, registers differ)
+// C: imported/global_asm/playerStateSetFlagsByActorType.c (tools/import_fn.py --loose: their build verified, registers differ)
 #endif
 
 /*
-void func_global_asm_806F03C4(void) {
+void playerStateSetFlagsByActorType(void) {
     s32 sp1C;
 
     switch (gCurrentPlayer->unk58) {
@@ -1551,7 +1551,7 @@ void func_global_asm_806F03C4(void) {
         default:
             break;
     }
-    gCurrentPlayer->y_rotation = func_global_asm_80665DE0(
+    gCurrentPlayer->y_rotation = mathAngleBetweenPoints2D(
         character_change_array[cc_player_index].look_at_eye_x, 
         character_change_array[cc_player_index].look_at_eye_z,
         gCurrentPlayer->x_position,
@@ -1571,16 +1571,16 @@ void func_global_asm_806F03C4(void) {
 }
 */
 
-void func_global_asm_806F0624(void) {
+void playerStateEnterFairyReward(void) {
     extra_player_info_pointer->unk1F4 |= 0x10;
-    func_global_asm_806E9964(extra_player_info_pointer);
+    playerLeaveFairyCamera(extra_player_info_pointer);
     gCurrentPlayer->control_state = 0x83;
     gCurrentPlayer->control_state_progress = 0;
     gCurrentPlayer->object_properties_bitfield |= 0x40000004;
     gCurrentPlayer->object_properties_bitfield &= ~1;
 }
 
-void func_global_asm_806F06A4(void) {
+void playerStateEnterShrinkToSavedPoint(void) {
     gCurrentPlayer->control_state = 0x87;
     gCurrentPlayer->control_state_progress = 0;
     playActorAnimation(gCurrentPlayer, 0);
@@ -1588,7 +1588,7 @@ void func_global_asm_806F06A4(void) {
     extra_player_info_pointer->unk4C = -1;
 }
 
-void func_global_asm_806F0700(void) {
+void playerStateEnterGrowFromSavedPoint(void) {
     f32 temp_f0;
 
     gCurrentPlayer->control_state = 0x88;
@@ -1606,7 +1606,7 @@ void func_global_asm_806F0700(void) {
     extra_player_info_pointer->unk4C = -1;
 }
 
-void func_global_asm_806F07CC(void) {
+void playerStateEnterBoostedJump(void) {
     playSoundAtActorPosition(gCurrentPlayer, 0xF3, 0xFF, 0x7F, 0x19);
     gCurrentPlayer->control_state = 0x19;
     gCurrentPlayer->control_state_progress = 0;
@@ -1615,28 +1615,28 @@ void func_global_asm_806F07CC(void) {
     playAnimation(gCurrentPlayer, 0x10);
 }
 
-void func_global_asm_806F0878(void) {
+void playerStateEnterSlideBrake(void) {
     if (gCurrentPlayer->unk78 == 0xC) {
         playSoundAtActorPosition(gCurrentPlayer, 0x76, 0x64, 0x7F, 0);
     }
     extra_player_info_pointer->unk38 = D_global_asm_807531FC[D_global_asm_807FD584];
-    func_global_asm_806CF398(gCurrentPlayer);
+    playerThrowHeldActor(gCurrentPlayer);
     gCurrentPlayer->control_state = 0x15;
     gCurrentPlayer->control_state_progress = 0;
     playAnimation(gCurrentPlayer, 6);
     gCurrentPlayer->unk6A |= 0x20;
-    func_global_asm_80614D90(gCurrentPlayer);
+    actorScriptExecute(gCurrentPlayer);
 }
 
-void func_global_asm_806F0930(void) {
+void playerStateEnterSlideReverse(void) {
     if (gCurrentPlayer->unk78 == 0xC) {
         playSoundAtActorPosition(gCurrentPlayer, 0x76, 0xFF, 0x7F, 0);
     }
     extra_player_info_pointer->unk38 = D_global_asm_807531FC[D_global_asm_807FD584];
-    func_global_asm_806CF398(gCurrentPlayer);
+    playerThrowHeldActor(gCurrentPlayer);
     gCurrentPlayer->control_state = 0x16;
     gCurrentPlayer->control_state_progress = 0;
     playAnimation(gCurrentPlayer, 7);
     gCurrentPlayer->unk6A |= 0x20;
-    func_global_asm_80614D90(gCurrentPlayer);
+    actorScriptExecute(gCurrentPlayer);
 }

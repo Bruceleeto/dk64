@@ -1,0 +1,8 @@
+# host src/global_asm/code_36880.c
+# their modelSlotInitTexAnimNodes src/global/36880_model_slot.c
+dlFindTextureCommands dlFindTextureCommands
+dlLengthToEndDL dlLengthToEndDL
+gGlobalOverlayFlags D_global_asm_807FBB64
+heapAlloc malloc
+memcpy memcpy
+modelSlotInitTexAnimNodes modelSlotInitTexAnimNodes

@@ -1,9 +1,0 @@
-# host src/global_asm/code_36880.c
-# their envTextureDrawDualScroll src/global/41090_env_texture.c
-fogGetEnabled func_global_asm_80659190
-gCurrentMap current_map
-gEnvDualFastScroll D_global_asm_807F6180
-gEnvDualFastTexture D_global_asm_807F6188
-gEnvDualSlowScroll D_global_asm_807F6184
-gEnvDualSlowTexture D_global_asm_807F618C
-envTextureDrawDualScroll func_global_asm_8063CB40

@@ -1,0 +1,18 @@
+# host src/global_asm/code_119370.c
+# their effectUpdateAll src/global/119370_effect_grid.c
+actorGetNodePos getBonePosition
+assetFreeBuffer assetFreeBuffer
+effectComputeTransformMatrix effectComputeTransformMatrix
+effectFreeAndUnlink effectFreeAndUnlink
+effectLoadFrameAssets effectLoadFrameAssets
+gFrameCounter object_timer
+gGfxBufferIndex D_global_asm_807444FC
+gPlayerSlots character_change_array
+gViewportCount D_global_asm_80750AB4
+mapChunkFindByPosition mapChunkFindByPosition
+memcpy memcpy
+modelSlotGetNodePos modelSlotGetNodePos
+renderEntryAddOrUpdate renderEntryAddOrUpdate
+sEffectGridHead D_global_asm_807FDB00
+sEffectListHead D_global_asm_807FDB04
+effectUpdateAll effectUpdateAll

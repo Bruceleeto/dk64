@@ -366,7 +366,7 @@ void func_menu_80025E04(MenuStruct1 *arg0, CharacterProgress *arg1) {
     u8 sp1D;
 
     sp1E = -1;
-    sp1D = func_global_asm_806F6E58(current_character_index[0]);
+    sp1D = kongUsesAbilityEnergy(current_character_index[0]);
     switch (arg0->unkB) {
         case 2:
         case 4:
@@ -388,7 +388,7 @@ void func_menu_80025E04(MenuStruct1 *arg0, CharacterProgress *arg1) {
     if (arg0->unkB == 4) {
         if (D_global_asm_807FC950[0].melons < D_menu_800334DC[arg0->unk11]) {
             D_global_asm_807FC950[0].melons = D_menu_800334DC[arg0->unk11];
-            func_global_asm_80709464(0);
+            healthRefill(0);
             character_change_array->unk2DC.unk6 |= 0x11;
         }
     }
@@ -402,7 +402,7 @@ void func_menu_80025E04(MenuStruct1 *arg0, CharacterProgress *arg1) {
             sp1E = 7;
             break;
         case 0:
-            if ((sp1D == 0) && (func_global_asm_806F6E58(current_character_index[0]))) {
+            if ((sp1D == 0) && (kongUsesAbilityEnergy(current_character_index[0]))) {
                 sp1E = 5;
             }
             break;
@@ -411,7 +411,7 @@ void func_menu_80025E04(MenuStruct1 *arg0, CharacterProgress *arg1) {
     if (sp1E >= 0) {
         changeCollectableCount(sp1E, 0, 9999);
     }
-    func_global_asm_8060DEC8(); // saveTheGame()
+    eepromSavePlayerData(); // saveTheGame()
 }
 
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_80025FB4)
@@ -491,7 +491,7 @@ s32 func_menu_800261C0(MenuStruct1 *arg0, s32 arg1) {
     s32 ret = 0;
     arg0->unkF = 3;
     if (arg0->unkB >= 0) {
-        if (func_global_asm_806F8AD4(1, 0) >= arg0->unk4) {
+        if (slotQueueGetValue(1, 0) >= arg0->unk4) {
             ret = 2;
             arg0->unkF = 1;
         } else {
@@ -540,10 +540,10 @@ void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
     s32 sp28;
     s16 var_a0;
 
-    if (func_global_asm_80629148()) {
+    if (currentActorTestClearFlag()) {
         sp44 = NULL;
         sp3C = func_menu_800261C0(arg0, arg2);
-        func_global_asm_80629174();
+        currentActorClearFlag();
         arg0->unk12 = 0;
         arg0->unkE++;
         switch (gCurrentActorPointer->unk58) {
@@ -637,9 +637,9 @@ void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
         }
         loadText(gCurrentActorPointer, sp42, ((MenuTextEntry *) sp44)[sp3C].unk1);
         if ((sp3C == 2) || (sp3C == 3) || (sp3C == 6) || (sp3C == 7)) {
-            func_global_asm_806F833C(0);
-            func_global_asm_806F8BC4(1, 1, 0);
-            func_global_asm_806F8BC4(0xE, 1, 0);
+            slotQueueInit(0);
+            slotQueueUpdate(1, 1, 0);
+            slotQueueUpdate(0xE, 1, 0);
         }
     }
 }
@@ -654,7 +654,7 @@ void func_menu_80026684(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
             if ((s32)(gCurrentActorPointer->object_properties_bitfield << 6) >= 0) {
                 arg0->unkE = 0;
                 arg0->unkD = arg0->unkF;
-                func_global_asm_8061CB08();
+                camResumePath();
             }
             return;
     }
@@ -667,7 +667,7 @@ s32 func_menu_800266F0(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagIndex
     arg0->unkE = 0;
     if (!isFlagSet(TEMPFLAG_JETPAC_IN_STORY_MODE, FLAG_TYPE_TEMPORARY)) {
         if (temp_a2) {
-            func_global_asm_806F397C(gPlayerPointer, gCurrentActorPointer, 0, 0x1B);
+            playerWaypointPathStartPacked(gPlayerPointer, gCurrentActorPointer, 0, 0x1B);
             playCutscene(NULL, 0, 1);
         } else {
             playCutscene(NULL, 4, 1);
@@ -677,7 +677,7 @@ s32 func_menu_800266F0(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagIndex
         setAction(0x1B, gCurrentActorPointer, 0);
         playCutscene(NULL, 0xB, 1);
     }
-    func_global_asm_80629174();
+    currentActorClearFlag();
     gCurrentActorPointer->object_properties_bitfield |= 0x10000000;
     return temp_a2;
 }
@@ -685,7 +685,7 @@ s32 func_menu_800266F0(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagIndex
 void func_menu_80026804(MenuStruct1 *arg0, CharacterProgress *arg1) {
     arg0->unkA = 1;
     playCutscene(NULL, 0xF, 1);
-    func_global_asm_80629174();
+    currentActorClearFlag();
     func_menu_80025FB4(arg0, arg1, 0);
     arg0->unkD = 0;
     arg0->unkE = 0;
@@ -699,8 +699,8 @@ void func_menu_80026874(MenuStruct1 *arg0, CharacterProgress *arg1) {
 
     switch (arg0->unkE) {
         case 0:
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
                 arg0->unkE++;
             }
             break;
@@ -710,8 +710,8 @@ void func_menu_80026874(MenuStruct1 *arg0, CharacterProgress *arg1) {
             break;
         case 10:
             if (func_menu_80026250(arg0) == 0) {
-                func_global_asm_806F8D58(1, 0);
-                func_global_asm_806F8D58(0xE, 0);
+                slotQueueCancel(1, 0);
+                slotQueueCancel(0xE, 0);
                 func_menu_80025E04(arg0, arg1);
                 switch (arg0->unkB) {
                     case 0:
@@ -761,8 +761,8 @@ void func_menu_80026874(MenuStruct1 *arg0, CharacterProgress *arg1) {
                     textIndex = 0x10;
                     break;
             }
-            func_global_asm_806F8D58(1, 0);
-            func_global_asm_806F8D58(0xE, 0);
+            slotQueueCancel(1, 0);
+            slotQueueCancel(0xE, 0);
             playCutscene(character_change_array->playerPointer, 3, 1);
             arg0->unkD = 3;
             arg0->unkE = 0;
@@ -792,7 +792,7 @@ void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
     switch (arg0->unkE) {
         case 0:
             if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-                func_global_asm_8061CB08();
+                camResumePath();
                 arg0->unkE++;
                 setFlag(flagIndex, TRUE, FLAG_TYPE_PERMANENT);
             }
@@ -800,7 +800,7 @@ void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
         case 2:
             if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
                 var_a0 = -1;
-                func_global_asm_8061CB08();
+                camResumePath();
                 arg0->unkE = 4;
                 var_v0_2 = gCurrentActorPointer->unk58;
                 switch (var_v0_2) {
@@ -811,17 +811,17 @@ void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
                     if (var_a0 < 0) {
                         var_a0 = 7;
                     }
-                    func_global_asm_806F8BC4(var_a0, 0, 0);
+                    slotQueueUpdate(var_a0, 0, 0);
                 }
             }
             break;
         case 1:
-            if (func_global_asm_80629148()) {
+            if (currentActorTestClearFlag()) {
                 cutsceneIndex = 1;
                 sp24 = -1;
                 var_v0 = -1;
-                func_global_asm_80629174();
-                func_global_asm_806CFF9C(gPlayerPointer);
+                currentActorClearFlag();
+                playerResumeLocomotion(gPlayerPointer);
                 switch (gCurrentActorPointer->unk58) {
                     case ACTOR_FUNKY:
                         sp2C = 7;
@@ -837,8 +837,8 @@ void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
                             var_v0 = 4;
                         }
                         if ((var_v0 >= 0) && ((u8*)arg1)[var_v0] & 1) {
-                            var_v0_2 = func_global_asm_806F8AD4(sp24, 0);
-                            var_v0 = func_global_asm_806F8EDC(sp24, 0);
+                            var_v0_2 = slotQueueGetValue(sp24, 0);
+                            var_v0 = slotQueueGetMaxValue(sp24, 0);
                             if (var_v0 > var_v0_2) {
                                 loadText(gCurrentActorPointer, sp2C, sp28);
                                 changeCollectableCount(sp24, 0, 999);
@@ -853,14 +853,14 @@ void func_menu_80026DAC(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
             }
             break;
         case 4:
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
             } else {
                 break;
             }
         // fallthrough
         case 3:
-            func_global_asm_805FF898();
+            mapTransitionToPreviousOrExit();
             arg0->unkE = 0xA;
             break;
     }
@@ -965,58 +965,58 @@ void func_menu_800270E0(void) {
                         func_menu_80025E04(a178, characterProgress);
                         setFlag(PERMFLAG_PROGRESS_GIVEN_FIRST_SLAM, TRUE, FLAG_TYPE_PERMANENT);
                     }
-                    func_global_asm_806F397C(gPlayerPointer, gCurrentActorPointer, 0, 0x1B);
+                    playerWaypointPathStartPacked(gPlayerPointer, gCurrentActorPointer, 0, 0x1B);
                     playCutscene(NULL, cutsceneIndex, 1);
-                    func_global_asm_80629174();
+                    currentActorClearFlag();
                     playActorAnimation(gCurrentActorPointer, 0x26E);
                 }
             }
             switch (gCurrentActorPointer->control_state) {
                 case 0:
-                    if (func_global_asm_80629148()) {
+                    if (currentActorTestClearFlag()) {
                         loadText(gCurrentActorPointer, 8, 0x1C);
                         gCurrentActorPointer->control_state = 1;
                     }
                     break;
                 case 1:
                     if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-                        func_global_asm_806CFF9C(gPlayerPointer);
-                        func_global_asm_80629174();
+                        playerResumeLocomotion(gPlayerPointer);
+                        currentActorClearFlag();
                         playCutscene(NULL, 1, 1);
-                        func_global_asm_805FF898();
+                        mapTransitionToPreviousOrExit();
                         gCurrentActorPointer->control_state = 2;
                     }
                     break;
                 case 3:
-                    if (func_global_asm_80629148()) {
+                    if (currentActorTestClearFlag()) {
                         loadText(gCurrentActorPointer, 8, 0x1D);
                         gCurrentActorPointer->control_state = 1;
                     }
                     break;
                 case 4:
-                    if (func_global_asm_80629148()) {
+                    if (currentActorTestClearFlag()) {
                         loadText(gCurrentActorPointer, 8, 0x1E);
                         gCurrentActorPointer->control_state = 5;
                     }
                     break;
                 case 5:
                     if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-                        func_global_asm_8061CB08();
+                        camResumePath();
                         gCurrentActorPointer->control_state = 6;
                     }
                     break;
                 case 6:
-                    if (func_global_asm_80629148()) {
+                    if (currentActorTestClearFlag()) {
                         setAction(0x52, NULL, 0);
                         global_properties_bitfield &= 0xFFFEFFCF;
                         character_change_array->playerPointer->object_properties_bitfield |= 0x40000000;
                         gCurrentActorPointer->control_state = 7;
-                        func_global_asm_80629174();
+                        currentActorClearFlag();
                         playCutscene(character_change_array->playerPointer, 2, 1);
                     }
                     break;
                 case 7:
-                    if (func_global_asm_80629148()) {
+                    if (currentActorTestClearFlag()) {
                         global_properties_bitfield |= 0x10030;
                         D_global_asm_80750AC8 = 0xF;
                         loadText(gCurrentActorPointer, 8, 0x1F);
@@ -1028,7 +1028,7 @@ void func_menu_800270E0(void) {
     }
     if (gCurrentActorPointer->object_properties_bitfield & 0x10000000) {
         initializeCharacterSpawnerActor();
-        func_global_asm_806BFBF4();
+        actorScriptedCommandUpdate();
     }
     renderActor(gCurrentActorPointer, 0);
 }
@@ -1038,8 +1038,8 @@ s32 func_menu_800275EC(s32 arg0) {
     return arg0 + 0x21F44F;
 }
 
-extern void func_global_asm_8063FA48(void*, void*, s32, s32); // Unsure of this, it's just using this addr for a checksum
-extern void func_global_asm_8060AC7C(void);
+extern void csCmdExec(void*, void*, s32, s32); // Unsure of this, it's just using this addr for a checksum
+extern void controllerUpdate(void);
 
 void func_menu_800275FC(void) {
     // Candy Code
@@ -1059,15 +1059,15 @@ void func_menu_800275FC(void) {
         if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
             // Anti-tamper
             var_v1 = 0;
-            var_v0 = (s32*)&func_global_asm_8060AC7C;
-            lim = (s32*)&func_global_asm_8060B110;
+            var_v0 = (s32*)&controllerUpdate;
+            lim = (s32*)&controllerLatchPad;
             for (; var_v0 < lim; var_v0++) {
                 var_v1 += *var_v0;
             }
             // NON_MATCHING: the sum changes whenever global_asm code moves
 #ifndef NONMATCHING
             if (var_v1 != 0xA1C0EB24) {
-                sp1C = func_menu_800275EC((s32)(&func_global_asm_8063FA48) + 0xFFDE0BB1);
+                sp1C = func_menu_800275EC((s32)(&csCmdExec) + 0xFFDE0BB1);
                 *sp1C = func_menu_800275EC(0x03BE0BB9);
             }
 #endif
@@ -1077,7 +1077,7 @@ void func_menu_800275FC(void) {
     }
     if (gCurrentActorPointer->object_properties_bitfield & 0x10000000) {
         initializeCharacterSpawnerActor();
-        func_global_asm_806BFBF4();
+        actorScriptedCommandUpdate();
     }
     renderActor(gCurrentActorPointer, 0U);
 }
@@ -1097,7 +1097,7 @@ void func_menu_80027738(void) {
     }
     if ((gCurrentActorPointer->object_properties_bitfield & (0x80000000 >> 3))) {
         initializeCharacterSpawnerActor();
-        func_global_asm_806BFBF4();
+        actorScriptedCommandUpdate();
     }
     renderActor(gCurrentActorPointer, 0);
 }

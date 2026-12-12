@@ -4,10 +4,10 @@
 OSTime D_global_asm_807445B0 = 0;
 OSTime D_global_asm_807445B8 = 0;
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_805FC2B0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_FB0/func_global_asm_805FC2B0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_gfxSubmitFrame)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_FB0/gfxSubmitFrame.s")
 #else
-// C: imported/global_asm/func_global_asm_805FC2B0.c (tools/import_fn.py)
+// C: imported/global_asm/gfxSubmitFrame.c (tools/import_fn.py)
 #endif
 
 extern s32 *D_global_asm_8076A048;
@@ -66,21 +66,21 @@ extern u8 loading_zone_transition_type;
 extern u32 D_global_asm_80750AB0;
 
 /*
-void func_global_asm_805FC2B0(void) {
+void gfxSubmitFrame(void) {
     s32 sp2C;
     s32 sp28;
     s32 temp_v0;
     s32 phi_v0;
 
-    func_global_asm_8060A9BC();
+    controllerStartRead();
     if (D_global_asm_8076A0A4 != 0) {
         phi_v0 = 0;
     } else {
         phi_v0 = 1;
     }
-    //func_global_asm_80610044(((*0x807444FC * 4) + 0x80770000)->unk-5FB0, D_global_asm_8076A088, 3, phi_v0 & 0xFF, 0x4D2, 1);
+    //schedSubmitGfxTask(((*0x807444FC * 4) + 0x80770000)->unk-5FB0, D_global_asm_8076A088, 3, phi_v0 & 0xFF, 0x4D2, 1);
     if (D_global_asm_8076A0A4 != 0) {
-        //func_global_asm_80610044((D_global_asm_807444FC * 0x11B0) + 0xDB0 + &D_global_asm_80767CE8, D_global_asm_8076A08C, 0, 1, 0x929, 1);
+        //schedSubmitGfxTask((D_global_asm_807444FC * 0x11B0) + 0xDB0 + &D_global_asm_80767CE8, D_global_asm_8076A08C, 0, 1, 0x929, 1);
     }
     D_global_asm_807444FC ^= 1;
     object_timer++;
@@ -88,91 +88,91 @@ void func_global_asm_805FC2B0(void) {
         D_global_asm_8076A068++;
     }
     *D_global_asm_8076A048 = (D_global_asm_807444FC * 0x11B0) + &D_global_asm_80767CE8;
-    func_global_asm_8060AC7C();
-    if (func_global_asm_805FC668() != 0) {
-        func_global_asm_8065D1AC();
-        func_global_asm_806789E4();
-        func_global_asm_80715270(1);
-        func_global_asm_80603450();
-        func_global_asm_806057F8();
-        func_global_asm_806025D4();
-        func_global_asm_805FCA94(D_global_asm_8076A048);
+    controllerUpdate();
+    if (pauseStateUpdate() != 0) {
+        billboardCacheEvictStale();
+        actorUpdateWhilePaused();
+        effectUpdateAll(1);
+        sfxUpdateLevelAmbient();
+        sfxUpdateSourceGroups();
+        sfxUpdateChannels();
+        playerViewsBuildMatrices(D_global_asm_8076A048);
     } else {
-        func_global_asm_8065A648();
-        func_global_asm_806787CC();
-        func_global_asm_805FCA94(D_global_asm_8076A048);
-        func_global_asm_8065D1AC();
-        func_global_asm_8068A508();
-        func_global_asm_8066CDD0();
-        func_global_asm_8066CCD8();
-        func_global_asm_80661054();
-        func_global_asm_80678824();
-        func_global_asm_80663A80();
-        func_global_asm_80715270(0);
-        func_global_asm_80603450();
-        func_global_asm_806025D4();
-        func_global_asm_806057F8();
-        func_global_asm_806F6F28();
+        lightClearCount();
+        actorUpdateSpawnsWrapper();
+        playerViewsBuildMatrices(D_global_asm_8076A048);
+        billboardCacheEvictStale();
+        actorProximityUpdate();
+        collisionBufferCacheUpdate();
+        modelSlotExpireNextBuffers();
+        effectUpdateAndDispatch();
+        actorGlobalCallbacksReset();
+        triggerZoneUpdate();
+        effectUpdateAll(0);
+        sfxUpdateLevelAmbient();
+        sfxUpdateChannels();
+        sfxUpdateSourceGroups();
+        gridTickPlayers();
     }
-    func_global_asm_8070DD44();
+    resListTick();
     temp_v0 = D_global_asm_8076A050[D_global_asm_807444FC];
     D_global_asm_8076A150 = temp_v0;
     if (((D_global_asm_8076A0B1 & 1) != 0) && (D_global_asm_807FD888 == 31.0f)) {
         sp2C = temp_v0;
         sp28 = D_global_asm_8076A048 + 0xDB0;
-        func_global_asm_8068C2EC();
+        renderCallbacksReset();
     } else {
-        func_global_asm_805FD088(D_global_asm_8076A048, &sp2C, &sp28);
+        gfxBuildFrameDisplayLists(D_global_asm_8076A048, &sp2C, &sp28);
     }
     if ((global_properties_bitfield & 0x100) != 0) {
         global_properties_bitfield &= ~0x100;
-        func_global_asm_807094D0(2);
+        transitionStart(2);
     } else if ((global_properties_bitfield & 0x200) != 0) {
         D_global_asm_80744504--;
         if (D_global_asm_80744504 == 0) {
             global_properties_bitfield &= ~0x200;
-            func_global_asm_807094D0(3);
+            transitionStart(3);
         }
     } else {
-        sp2C = func_global_asm_80704484(sp2C, loading_zone_transition_type);
+        sp2C = screenFadeUpdate(sp2C, loading_zone_transition_type);
     }
     if ((D_global_asm_8076A0A4 != 0) && (is_cutscene_active != 6)) {
-        func_global_asm_805FE71C(sp2C, D_global_asm_807444FC, &D_global_asm_8076A088, 0);
-        func_global_asm_805FE7B4(sp28, D_global_asm_8076A048, &D_global_asm_8076A08C, 1);
+        gfxEndDisplayList(sp2C, D_global_asm_807444FC, &D_global_asm_8076A088, 0);
+        gfxEndSubDisplayList(sp28, D_global_asm_8076A048, &D_global_asm_8076A08C, 1);
         return;
     }
-    func_global_asm_805FE71C(sp2C, D_global_asm_807444FC, &D_global_asm_8076A088, 1);
+    gfxEndDisplayList(sp2C, D_global_asm_807444FC, &D_global_asm_8076A088, 1);
 }
 */
 
 
-void func_global_asm_806FB2B8();
-OSTime D_global_asm_807445C0 = 0; // Has to be static for func_global_asm_805FC668 to match
+void slotQueuePopActiveMask();
+OSTime D_global_asm_807445C0 = 0; // Has to be static for pauseStateUpdate to match
 s8 D_global_asm_807445C8 = 0;
 
-s32 func_global_asm_805FC668(void) {
+s32 pauseStateUpdate(void) {
     Actor *temp_v0;
     enum actors_e var_v0;
     OSTime temp_time;
 
-    if ((current_map == MAP_MAIN_MENU) || ((func_global_asm_80714360() == 0) && (gameIsInAdventureMode() == 0) && (gameIsInMysteryMenuMinigameMode() == 0) && (gameIsInSnidesBonusGameMode() == 0))) {
+    if ((current_map == MAP_MAIN_MENU) || ((menuIsTransitionType8() == 0) && (gameIsInAdventureMode() == 0) && (gameIsInMysteryMenuMinigameMode() == 0) && (gameIsInSnidesBonusGameMode() == 0))) {
         global_properties_bitfield &= ~1;
     }
     if (global_properties_bitfield & 2) {
         if ((global_properties_bitfield & 0x40) && ((gameIsInAdventureMode() != 0) || (gameIsInMysteryMenuMinigameMode() != 0))) {
-            func_global_asm_80602B60(0x22, 0U);
+            sfxStopChannel(0x22, 0U);
             global_properties_bitfield &= 0xFFEBFFBD;
             if (((s32) cc_number_of_players < 2) && (gameIsInMysteryMenuMinigameMode() == 0)) {
                 var_v0 = ACTOR_PAUSE_MENU;
             } else {
                 var_v0 = ACTOR_PAUSE_MENU_MYSTERY_MENU;
             }
-            temp_v0 = func_global_asm_8067ADB4(var_v0);
+            temp_v0 = actorFindByType(var_v0);
             if (temp_v0) {
                 deleteActor(temp_v0);
             }
             D_global_asm_807445B0 = osGetTime() - D_global_asm_807445C0;
-            func_global_asm_806FB2B8();
+            slotQueuePopActiveMask();
         }
     } else {
         D_global_asm_807445B8 += D_global_asm_807445B0;
@@ -199,14 +199,14 @@ s32 func_global_asm_805FC668(void) {
             }
         }
         if ((global_properties_bitfield & 1) && (D_global_asm_807445C8 <= 0)) {
-            func_global_asm_806FB290();
+            slotQueueReset();
             D_global_asm_807445C8 = 2;
         }
     }
     return global_properties_bitfield & 2;
 }
 
-u32 func_global_asm_805FC98C(void) {
+u32 playTimeGetSeconds(void) {
     OSTime sp18;
     OSTime temp_t8;
     u32 temp_t7;
@@ -220,7 +220,7 @@ u32 func_global_asm_805FC98C(void) {
     return D_global_asm_80750AB0 + (u32)(temp_t8 * 64 / 3000 / 1000000);
 }
 
-u8 func_global_asm_805FCA64(void) { // getCutsceneBarState()
+u8 hudCanRender(void) { // getCutsceneBarState()
     return !(D_global_asm_8076A0B1 & 0x10) && !D_global_asm_8076A0B3;
 }
 
@@ -248,7 +248,7 @@ typedef struct Struct805FD088 {
     Gfx dl[];
 } Struct805FD088;
 
-void func_global_asm_805FCA94(Struct805FD088 *arg0) {
+void playerViewsBuildMatrices(Struct805FD088 *arg0) {
     static s32 D_global_asm_807445CC = 0; // TODO: Does this need initialization?
     static s32 D_global_asm_807445D0 = 0x4B0;
     CameraPaad *camera_aad;
@@ -261,10 +261,10 @@ void func_global_asm_805FCA94(Struct805FD088 *arg0) {
     f32 var_f6;
     s32 i;
 
-    fov = func_global_asm_8062A850();
+    fov = cameraStepAspectScale();
     if ((cc_number_of_players > 1) && (D_global_asm_80750AB8 == 1)) {
-        temp0 = func_global_asm_806276AC();
-        func_global_asm_8062754C(temp0);
+        temp0 = camSetSharedViewFocus();
+        camSetSharedViewEye(temp0);
     }
     for (i = 0; i < D_global_asm_80750AB4; i++) {
         if (character_change_array[i].does_player_exist) {
@@ -297,11 +297,11 @@ void func_global_asm_805FCA94(Struct805FD088 *arg0) {
             player_aad_unk104 = player_aad->unk104;
             camera_aad = player_aad_unk104->CaaD;
             if (player_aad->unk1F0 & 0x100) {
-                var_f20 += 0.5 * func_global_asm_80612D1C(D_global_asm_807445CC * 0.1);
+                var_f20 += 0.5 * sinApprox(D_global_asm_807445CC * 0.1);
             } else if (player_aad->unk1F0 & 0x02000000) {
-                var_f20 += 0.05 * func_global_asm_80612D1C(D_global_asm_807445CC * 0.4);
+                var_f20 += 0.05 * sinApprox(D_global_asm_807445CC * 0.4);
             } else if ((camera_aad->unkFA) && (character_change_array[i].unk220 < (camera_aad->unk90 + 3.0f))) {
-                var_f20 += 0.04 * func_global_asm_80612D1C(D_global_asm_807445CC * 0.1);
+                var_f20 += 0.04 * sinApprox(D_global_asm_807445CC * 0.1);
             }
             guPerspective(
                 &character_change_array[i].unk88[D_global_asm_807444FC],
@@ -337,7 +337,7 @@ void func_global_asm_805FCA94(Struct805FD088 *arg0) {
     D_global_asm_807445CC++;
 }
 
-Gfx *func_global_asm_805FCFD8(Gfx *dl) {
+Gfx *gfxSetViewportDisplayList(Gfx *dl) {
     if (D_global_asm_8074450C == 2) {
         gSPDisplayList(dl++, &D_1000068);
     } else {
@@ -346,7 +346,7 @@ Gfx *func_global_asm_805FCFD8(Gfx *dl) {
     return dl++;
 }
 
-Gfx *func_global_asm_805FD030(Gfx *dl) {
+Gfx *gfxInit2DDisplayList(Gfx *dl) {
     if (D_global_asm_8074450C == 2) {
         gSPDisplayList(dl++, &D_1000030);
     } else {
@@ -355,13 +355,13 @@ Gfx *func_global_asm_805FD030(Gfx *dl) {
     return dl++;
 }
 
-Gfx *func_global_asm_8062BF24(Gfx *, s32);
-Gfx *func_global_asm_8068C20C(Gfx *, u8);
-Struct80750948 *func_global_asm_806C7C94(u8);
-Gfx *func_global_asm_80701CA0(Gfx *);
-Gfx *func_global_asm_80714060(Gfx *);
+Gfx *playerViewsRender(Gfx *, s32);
+Gfx *renderCallbacksExecute(Gfx *, u8);
+Struct80750948 *cameraFindViewportEntry(u8);
+Gfx *underwaterTintBuildDisplayList(Gfx *);
+Gfx *screenStateTickAndDraw(Gfx *);
 
-void func_global_asm_805FD088(Struct805FD088 *arg0, Gfx **arg1, Gfx **arg2) {
+void gfxBuildFrameDisplayLists(Struct805FD088 *arg0, Gfx **arg1, Gfx **arg2) {
     Gfx *dl; // 114
     Gfx *dl_0;
 
@@ -385,8 +385,8 @@ void func_global_asm_805FD088(Struct805FD088 *arg0, Gfx **arg1, Gfx **arg2) {
     s16 n, d;
     Struct80750948 *temp_v0_6;
     s16 x, y;
-    dl = func_global_asm_805FCFD8(dl);
-    dl_0 = func_global_asm_805FCFD8(dl_0);
+    dl = gfxSetViewportDisplayList(dl);
+    dl_0 = gfxSetViewportDisplayList(dl_0);
     gDPSetScissorFrac(dl++, G_SC_NON_INTERLACE, 0, 0, D_global_asm_80744490 * 4.0f, D_global_asm_80744494 * 4.0f);
     gDPSetScissorFrac(dl_0++, G_SC_NON_INTERLACE, 0, 0, D_global_asm_80744490 * 4.0f, D_global_asm_80744494 * 4.0f);
     guTranslate(&arg0->unk180, 0.0f, 0.0f, 0.0f);
@@ -394,32 +394,32 @@ void func_global_asm_805FD088(Struct805FD088 *arg0, Gfx **arg1, Gfx **arg2) {
     guOrtho(&arg0->unkC0, 0.0f, (f32) D_global_asm_80744490 * 4.0 - 1.0, (f32) D_global_asm_80744494 * 4.0 - 1.0, 0.0f, -20000.0f, 20000.0f, 1.0f);
     guOrtho(&arg0->unk140, 0.0f, 2.0 * (f32) D_global_asm_80744490 - 1.0, 2.0 * (f32) D_global_asm_80744494 - 1.0, 0.0f, -20000.0f, 20000.0f, 1.0f);
     guOrtho(&arg0->unk100, (f32) character_change_array->unk270[0] * 4.0, (f32) character_change_array->unk270[2] * 4.0 - 1.0, (f32) character_change_array->unk270[3] * 4.0 - 1.0, (f32) character_change_array->unk270[1] * 4.0, -20000.0f, 20000.0f, 1.0f);
-    temp0 = func_global_asm_8062A850();
+    temp0 = cameraStepAspectScale();
     guPerspective(arg0, &D_global_asm_8076A09C, D_global_asm_807444B8, temp0 * D_global_asm_807444BC, D_global_asm_807444C8, D_global_asm_807444C4, 1.0f);
     gSPMatrix(dl_0++, &D_2000000, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gSPMatrix(dl_0++, &D_2000200, G_MTX_NOPUSH | G_MTX_MUL | G_MTX_PROJECTION);
     gSPMatrix(dl_0++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    dl_0 = func_global_asm_805FD030(dl_0);
-    dl = func_global_asm_805FE398(dl);
+    dl_0 = gfxInit2DDisplayList(dl_0);
+    dl = gfxClearZBuffer(dl);
     gDPPipeSync(dl++);
-    dl = func_global_asm_805FE4D4(dl);
+    dl = gfxSetFrameBufferColorImage(dl);
     gDPSetColorDither(dl++, G_CD_MAGICSQ);
     gDPSetAlphaDither(dl++, G_AD_PATTERN);
-    dl = func_global_asm_80704960(dl);
+    dl = gfxDrawSplitScreenDividers(dl);
     gSPClipRatio(dl++, FRUSTRATIO_3);
     gDPPipeSync(dl++);
     gDPSetCycleType(dl++, G_CYC_1CYCLE);
     gSPClearGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA)
     gSPSetGeometryMode(dl++, G_SHADE | G_CULL_BACK | G_SHADING_SMOOTH);
-    dl = func_global_asm_8062BF24(dl, arg0);
-    dl = func_global_asm_80701CA0(dl);
+    dl = playerViewsRender(dl, arg0);
+    dl = underwaterTintBuildDisplayList(dl);
     if (cc_number_of_players == 1) {
-        dl = func_global_asm_807007B8(dl);
+        dl = lensFlareBuildDisplayList(dl);
     }
-    dl = func_global_asm_8068C20C(dl, 1);
-    dl = func_global_asm_80629300(dl);
-    dl = func_global_asm_8062A844(dl);
-    if ((current_map == MAP_DK_RAP) || (current_map == MAP_MAIN_MENU) || ((func_global_asm_80714464() != 0) && (current_map != MAP_BLOOPERS_ENDING))) {
+    dl = renderCallbacksExecute(dl, 1);
+    dl = screenWipeDraw(dl);
+    dl = gfxPassThrough(dl);
+    if ((current_map == MAP_DK_RAP) || (current_map == MAP_MAIN_MENU) || ((menuIsTransitionTypeAOrE() != 0) && (current_map != MAP_BLOOPERS_ENDING))) {
         D_global_asm_8076A0B1 &= 0xFFEF;
         D_global_asm_8076A0B3 = 0;
     }
@@ -462,7 +462,7 @@ void func_global_asm_805FD088(Struct805FD088 *arg0, Gfx **arg1, Gfx **arg2) {
         gDPSetRenderMode(dl++, G_RM_OPA_SURF, G_RM_OPA_SURF2);
     }
     if ((D_global_asm_8074447C) || (D_global_asm_80744480) || (D_global_asm_80744484) || (D_global_asm_80744488) || (D_global_asm_8074448C)) {
-        temp_v0_6 = func_global_asm_806C7C94(0);
+        temp_v0_6 = cameraFindViewportEntry(0);
         character_change_array->unk270[0] = temp_v0_6->unk4 + D_global_asm_8074447C;
         character_change_array->unk270[2] = temp_v0_6->unk8 - D_global_asm_80744480;
         character_change_array->unk270[1] = temp_v0_6->unk6 + D_global_asm_80744484;
@@ -527,26 +527,26 @@ void func_global_asm_805FD088(Struct805FD088 *arg0, Gfx **arg1, Gfx **arg2) {
         character_change_array->unk280 = (f32)(n) / (f32)(d);
         gDPSetRenderMode(dl++, G_RM_OPA_SURF, G_RM_OPA_SURF2);
     }
-    dl = func_global_asm_805FD030(dl);
-    dl = func_global_asm_8068C20C(dl, 3);
-    dl = func_global_asm_8062CA0C(dl, character_change_array->look_at_eye_x, character_change_array->look_at_eye_y, character_change_array->look_at_eye_z);
-    dl = func_global_asm_8068C20C(dl, 5);
-    dl = func_global_asm_8068C20C(dl, 7);
+    dl = gfxInit2DDisplayList(dl);
+    dl = renderCallbacksExecute(dl, 3);
+    dl = renderScreenSpaceEffects(dl, character_change_array->look_at_eye_x, character_change_array->look_at_eye_y, character_change_array->look_at_eye_z);
+    dl = renderCallbacksExecute(dl, 5);
+    dl = renderCallbacksExecute(dl, 7);
     if (D_global_asm_807467E4) {
         D_global_asm_807467E4--;
     }
-    dl = func_global_asm_80709344(dl);
-    dl = func_global_asm_806FAB20(dl);
-    dl = func_global_asm_80714060(dl);
-    func_global_asm_806FBC34();
-    func_global_asm_8068C0B4();
-    func_global_asm_80722280();
+    dl = healthHudDrawAll(dl);
+    dl = slotQueueBuildDisplayList(dl);
+    dl = screenStateTickAndDraw(dl);
+    textFontAgeSheets();
+    texCacheUpdate();
+    commandQueueReset();
     *arg1 = dl;
     *arg2 = dl_0;
     }
 }
 
-Gfx *func_global_asm_805FE398(Gfx *dl) {
+Gfx *gfxClearZBuffer(Gfx *dl) {
     gDPPipeSync(dl++);
     gDPSetRenderMode(dl++, G_RM_NOOP, G_RM_NOOP2);
     gDPSetCycleType(dl++, G_CYC_FILL);
@@ -559,12 +559,12 @@ Gfx *func_global_asm_805FE398(Gfx *dl) {
     return dl;
 }
 
-Gfx *func_global_asm_805FE4D4(Gfx *dl) {
+Gfx *gfxSetFrameBufferColorImage(Gfx *dl) {
     gDPSetColorImage(dl++, 0, 2, D_global_asm_80744490, osVirtualToPhysical(D_global_asm_80744470[D_global_asm_807444FC]));
     return dl;
 }
 
-void func_global_asm_805FE544(u8 arg0) {
+void gfxAllocateBuffers(u8 arg0) {
     if (D_global_asm_807FBB64 & 1) {
         D_global_asm_8076A058 = 6000;
     } else {
@@ -572,11 +572,11 @@ void func_global_asm_805FE544(u8 arg0) {
     }
     D_global_asm_8076A050[0] = malloc(D_global_asm_8076A058 * sizeof(Gfx));
     D_global_asm_8076A050[1] = malloc(D_global_asm_8076A058 * sizeof(Gfx));
-    func_global_asm_805FE71C(func_global_asm_805FE634(D_global_asm_8076A050[0], 0), 0, &D_global_asm_8076A088, 1);
-    func_global_asm_805FE71C(func_global_asm_805FE634(D_global_asm_8076A050[1], 1), 1, &D_global_asm_8076A088, 1);
+    gfxEndDisplayList(gfxClearFramebuffer(D_global_asm_8076A050[0], 0), 0, &D_global_asm_8076A088, 1);
+    gfxEndDisplayList(gfxClearFramebuffer(D_global_asm_8076A050[1], 1), 1, &D_global_asm_8076A088, 1);
 }
 
-Gfx *func_global_asm_805FE634(Gfx *dl, u8 arg1) {
+Gfx *gfxClearFramebuffer(Gfx *dl, u8 arg1) {
     gDPPipeSync(dl++);
     gDPSetRenderMode(dl++, G_RM_NOOP, G_RM_NOOP2);
     gDPSetCycleType(dl++, G_CYC_FILL);
@@ -587,7 +587,7 @@ Gfx *func_global_asm_805FE634(Gfx *dl, u8 arg1) {
     return dl;
 }
 
-void func_global_asm_805FE71C(Gfx *dl, u8 arg1, s32 *arg2, u8 arg3) {
+void gfxEndDisplayList(Gfx *dl, u8 arg1, s32 *arg2, u8 arg3) {
     Gfx *dl2 = dl;
     if (arg3) {
         gDPFullSync(dl2++);
@@ -599,7 +599,7 @@ void func_global_asm_805FE71C(Gfx *dl, u8 arg1, s32 *arg2, u8 arg3) {
     }
 }
 
-void func_global_asm_805FE7B4(Gfx *dl, Gfx *arg1, s32 *arg2, u8 arg3) {
+void gfxEndSubDisplayList(Gfx *dl, Gfx *arg1, s32 *arg2, u8 arg3) {
     Gfx *dl2;
 
     dl2 = dl;
@@ -610,8 +610,8 @@ void func_global_asm_805FE7B4(Gfx *dl, Gfx *arg1, s32 *arg2, u8 arg3) {
     *arg2 = (((dl2 - 0x1B6) - arg1));
 }
 
-void func_global_asm_805FB944(u8);
-void func_global_asm_805FE7FC(void) {
+void viModeSetup(u8);
+void mapLoadLevel(void) {
     s32 *mapGeometry;
     void *sp28;
     s32 *mapSetup;
@@ -624,24 +624,24 @@ void func_global_asm_805FE7FC(void) {
     D_global_asm_8076A094 = 0;
     D_global_asm_8076A098 = 0;
     global_properties_bitfield &= 0xFFEB3FFC;
-    func_global_asm_80712A40();
+    menuSeedRandom();
     D_global_asm_80750AC4 = 0;
     D_global_asm_8076A0A4 = 0;
     D_global_asm_807444FC = 0;
     object_timer = 0;
     D_global_asm_8076A068 = 0;
-    func_global_asm_80605510();
+    audioResetAll();
     enemies_killed = 0;
     *D_global_asm_807ECDF4 = 0;
-    func_global_asm_8068C080();
+    texCacheReset();
     D_global_asm_8076A0B1 &= 0xFFCF;
-    func_global_asm_8070F570();
+    effectSpritePoolReset();
     if (is_cutscene_active == 1) {
         is_cutscene_active = 0;
     }
     D_global_asm_8076A06C = object_timer;
     D_global_asm_80744500 = 0;
-    func_global_asm_80600950();
+    timerQueueInit();
     current_map = next_map;
     map = current_map;
     if (current_map != MAP_MAIN_MENU) {
@@ -662,15 +662,15 @@ void func_global_asm_805FE7FC(void) {
         is_cutscene_active = 0;
     }
 
-    func_global_asm_805FB944(1);
+    viModeSetup(1);
     if (D_global_asm_80750AC0 > 1) {
         if (!(D_global_asm_807FBB64 & 0x4000000)) {
             D_global_asm_80750AC0 = 1;
         }
     }
-    func_global_asm_806C7C10();
-    func_global_asm_806D0430(0.0f);
-    func_global_asm_805FE544(D_global_asm_80750AC0);
+    playerSetupViewports();
+    playerSetLargeModeScale(0.0f);
+    gfxAllocateBuffers(D_global_asm_80750AC0);
 
     if (current_map != MAP_ENGUARDE_ARENA) {
         if (current_map == MAP_RAMBI_ARENA) {
@@ -681,65 +681,65 @@ void func_global_asm_805FE7FC(void) {
     }
 
     D_global_asm_807F6010 = 0;
-    func_global_asm_8066ADA0();
-    func_global_asm_806FBB58();
-    func_global_asm_806FD9A0();
-    func_global_asm_807040E0(0xFF, 0xFF, 0xFF);
-    func_global_asm_80704108(0xFF, 0xFF, 0xFF);
+    assetInitTables();
+    textFontInitTables();
+    gfxResourceListReset();
+    vtxGradientSetColorA(0xFF, 0xFF, 0xFF);
+    vtxGradientSetColorB(0xFF, 0xFF, 0xFF);
     if (!is_cutscene_active) {
         D_global_asm_8076A0A0 = getPointerTableFile(TABLE_19_UNKNOWN, MAP_TEST_MAP, 1, 1);
-        func_global_asm_80705B30();
-        func_global_asm_807215EC();
-        func_global_asm_806F3760(current_map); // Load autowalk file
-        func_global_asm_8072ED90();
-        func_global_asm_80658BD0();
-        func_global_asm_80722E00(current_map); // Load path file
+        gfxBackgroundReset();
+        commandStateInit();
+        playerWaypointPathsLoad(current_map); // Load autowalk file
+        proxPathListClear();
+        mapSearchTableReset();
+        pathFreeAsset(current_map); // Load path file
         mapGeometry = getPointerTableFile(TABLE_01_MAP_GEOMETRY, current_map, 1, 1);
-        func_global_asm_80630300();
-        func_global_asm_80650E20(mapGeometry);
-        func_global_asm_8062F050(mapGeometry);
+        renderEntryListsReset();
+        mapChunkAllocLists(mapGeometry);
+        mapHeaderLoad(mapGeometry);
         loadExits(current_map);
-        func_global_asm_8065D170();
-        func_global_asm_806588E0(current_map); // Load per map file, pointer table 20
-        func_global_asm_80688940();
-        func_global_asm_80631C3C();
-        func_global_asm_8063643C();
+        billboardCacheInit();
+        mapLoadNodeAsset(current_map); // Load per map file, pointer table 20
+        actorListInitOffsets();
+        modelTypeCountsInit();
+        displayListFreeQueueReset();
         mapSetup = getPointerTableFile(TABLE_09_SETUP, current_map, 1, 1);
-        func_global_asm_80631FAC(current_map, 1);
-        func_global_asm_806886E0(mapSetup, 0, 0);
-        func_global_asm_80663DA0();
-        func_global_asm_8065A570();
-        func_global_asm_80677D80();
-        func_global_asm_8068A7B0(); // spawnPersistentActors()
-        func_global_asm_8072E740(current_map);
-        func_global_asm_80626264(sp28 = getPointerTableFile(TABLE_08_CUTSCENES, current_map, 1, 1));
+        modelSlotsAllocate(current_map, 1);
+        actorMapModelsSetup(mapSetup, 0, 0);
+        actorInitTargetEntries();
+        lightInitGlobals();
+        actorInit();
+        actorSpawnInitialSet(); // spawnPersistentActors()
+        volumeTriggerTableInit(current_map);
+        camInit(sp28 = getPointerTableFile(TABLE_08_CUTSCENES, current_map, 1, 1));
         if (sp28) {
-            func_global_asm_8066B434(sp28, 0x8D0, 2);
+            assetFreeBuffer(sp28, 0x8D0, 2);
         }
-        func_global_asm_80712B80();
-        func_global_asm_806C7D40(next_exit);
-        func_global_asm_80714670();
+        menuSetupDemoPlayback();
+        playerAllocSlots(next_exit);
+        effectResetLists();
         sp28 = getPointerTableFile(TABLE_16_SPAWNERS, current_map, 1, 1);
-        func_global_asm_80724C78(sp28);
+        spawnNodesInitForMap(sp28);
         if (sp28) {
-            func_global_asm_8066B434(sp28, 0x8DD, 2);
+            assetFreeBuffer(sp28, 0x8DD, 2);
         }
-        func_global_asm_8061EA78();
-        func_global_asm_8068C2EC();
-        func_global_asm_806F4778();
-        func_global_asm_8070E8C8();
-        func_global_asm_8060098C(func_global_asm_806025AC, 2, 0, 0, 0);
+        camResetAllPlayers();
+        renderCallbacksReset();
+        gridBuildNodeLists();
+        resListReset();
+        timerQueueAdd(sfxPlayCurrent, 2, 0, 0, 0);
         if (D_global_asm_807FBB64 & 0x1000) {
             sp28 = getPointerTableFile(TABLE_22_CRITTERS, current_map, 1, 1);
             func_critter_80026FD0(sp28);
             if (sp28) {
-                func_global_asm_8066B434(sp28, 0x8ED, 2);
+                assetFreeBuffer(sp28, 0x8ED, 2);
             }
         }
         if (D_global_asm_807FBB64 & 0x2000) {
             setupRaceOnMapLoad(current_map);
         }
-        func_global_asm_8066BDE0();
+        assetRefBstRebalanceAll();
         D_global_asm_807F6008 = 0;
         if (!isIntroStoryPlaying() && is_cutscene_active != 2) {
             if (current_map == MAP_HELM && isFlagSet(0x302, FLAG_TYPE_PERMANENT)) {
@@ -755,14 +755,14 @@ void func_global_asm_805FE7FC(void) {
         if (current_map == MAP_DK_ISLES_OVERWORLD || current_map == MAP_ENGUARDE_ARENA) {
             playSong(MUSIC_96_GENERIC_SEASIDE_SOUNDS, 1.0f);
         }
-        func_global_asm_8060A4D0(0, 1.0f);
-        func_global_asm_8060A4D0(1, 1.0f);
-        func_global_asm_8060A4D0(2, 1.0f);
-        func_global_asm_805FFEF8(current_map);
-        func_global_asm_806641A0();
+        seqSetChannelVolumeScale(0, 1.0f);
+        seqSetChannelVolumeScale(1, 1.0f);
+        seqSetChannelVolumeScale(2, 1.0f);
+        mapSlotFree(current_map);
+        modelEmittersInit();
     }
-    func_global_asm_80712BD4();
-    func_global_asm_805FF670();
+    menuCheckMapTransitionOnLoad();
+    mapSpawnPendingPickups();
     D_global_asm_8076A0B1 ^= 1;
     D_global_asm_807FD888 = 31.0f;
     D_global_asm_8076A0B1 |= 4;
@@ -770,21 +770,21 @@ void func_global_asm_805FE7FC(void) {
     if (D_global_asm_807444F8 != 2 && loading_zone_transition_type == 1) {
         playSong(MUSIC_43_DK_TRANSITION_OPENING, 1.0f);
     }
-    func_global_asm_80701C90();
-    func_global_asm_80629190();
-    func_global_asm_80664CB0(D_global_asm_8076A0AA);
-    func_global_asm_80600590(current_map);
+    underwaterTintReset();
+    screenWipeReset();
+    particleFindPathIndices(D_global_asm_8076A0AA);
+    frameTimingReset(current_map);
     D_global_asm_80746830 = 0;
 }
 
-void func_global_asm_805FEE84(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
+void viewportSetMargins(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     D_global_asm_8074447C = arg0;
     D_global_asm_80744480 = arg1;
     D_global_asm_80744484 = arg2;
     D_global_asm_80744488 = arg3;
 }
 
-void func_global_asm_805FEEB8(s32 *arg0, s32 arg1) {
+void alignInt(s32 *arg0, s32 arg1) {
     s32 temp_hi;
 
     temp_hi = *arg0 % arg1;

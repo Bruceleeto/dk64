@@ -3,7 +3,7 @@
 ALParam *__n_allocParam();
 void n_alEnvmixerParam(CustomPVoice *, s32, ALParam *);
 
-void func_global_asm_8073B9B0(ALVoice *arg0, f32 arg1) {
+void n_alSynSetLowpassCutoff(ALVoice *arg0, f32 arg1) {
     ALParam *sp1C;
 
     if (arg0->pvoice != NULL) {

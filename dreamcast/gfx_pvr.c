@@ -955,7 +955,7 @@ void gfxBackendCpuWrote(u32 addr, u32 len) {
     (void)len;
 }
 
-// The PVR's depth buffer can't be read back. The game reads single depth pixels (func_global_asm_80700AE4: the
+// The PVR's depth buffer can't be read back. The game reads single depth pixels (zbufferReadDepth: the
 // camera checks that nothing is in front of the player, and pulls in when something is); those read as the far plane
 // (a cleared pixel: G_MAXFBZ << 2, as GPACK_ZDZ packs it), nothing in front. Left as it was, RDRAM held a stale value and the camera snapped in and out.
 void gfxBackendSyncRdram(u32 addr, u32 len) {

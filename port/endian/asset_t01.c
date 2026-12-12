@@ -42,7 +42,7 @@
  * [0x44] sound emitters (mapGetSoundEmitters): s32 count, LevelSoundEmitter[count] (8 bytes: s16 x3, u8 x2).
  * [0x48] texture anims (mapChunkEmitSegmentCommands / mapChunkAnimateTextures): s32 count, MapChunkAnim[count]
  *   (0x7C bytes: u8 x6 + pad, 0x08 texture pointer (0 in ROM), 0x0C s32 textureIds[] up to 0x7C).
- * [0x4C] water surfaces (func_global_asm_8065F134 in code_63EC0.c): s32 count (webby read only the byte at
+ * [0x4C] water surfaces (actorSetTargetSlotByte in code_63EC0.c): s32 count (webby read only the byte at
  *   +3 and kept the word big-endian; our C reads the whole word, so it is swapped). WaterSurfaceDef[count] (include/water.h,
  *   0x6C bytes): 0x00..0x43 f32/s32 x17, 0x44..0x5F s16 x14, 0x60..0x6B bytes.
  * [0x50] actor target quads (actorTargetTableLoad etc., 67890.c): s32 count, ActorTargetQuad[count] (0x40 bytes:

@@ -370,7 +370,7 @@ f32 _doModFunc(ALDelay *arg0, s32 arg1) {
 
 Acmd *func_global_asm_8073FD90(s32, Acmd *);
 
-s32 *func_global_asm_8073E800(s32 arg0, Acmd *arg1) {
+s32 *n_alSynOutputPull(s32 arg0, Acmd *arg1) {
     Acmd *sp24;
     Acmd *sp20;
     Acmd *sp1C;

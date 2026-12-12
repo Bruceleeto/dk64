@@ -1,0 +1,6 @@
+# host src/global_asm/code_36880.c
+# their texAnimUpdateNodes src/global/36880_model_slot.c
+gFrameCounter object_timer
+gGfxBufferIndex D_global_asm_807444FC
+texAnimNodeUpdateBuffers texAnimNodeUpdateBuffers
+texAnimUpdateNodes texAnimUpdateNodes

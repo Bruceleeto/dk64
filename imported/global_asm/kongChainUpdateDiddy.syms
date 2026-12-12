@@ -1,0 +1,10 @@
+# host src/global_asm/code_F56F0.c
+# their kongChainUpdateDiddy src/global/F56F0_player_weapon.c
+actorGetNodePos getBonePosition
+gDiddyChainAnimWeights D_global_asm_80752D4E+0xA2 weak
+gDiddyChainJitterForce D_global_asm_80752F4C weak
+playerWeaponCalculateTrajectory24 playerWeaponCalculateTrajectory24
+playerWeaponCalculateTrajectory25 playerWeaponCalculateTrajectory25
+playerWeaponCalculateTrajectory26 playerWeaponCalculateTrajectory26
+randomNonNegative rand
+kongChainUpdateDiddy kongChainUpdateDiddy

@@ -10,7 +10,7 @@ void func_global_asm_8073B5D0(ALPlayer *arg0) {
     osSetIntMask(sp1C);
 }
 
-void func_global_asm_8073B640(ALPlayer *arg0) {
+void n_alSynAddCSPPlayer(ALPlayer *arg0) {
     OSIntMask sp1C;
 
     sp1C = osSetIntMask(OS_IM_NONE);

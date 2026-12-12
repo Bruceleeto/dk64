@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_global_asm_80738170(ALSeqPlayer *seqp, u8 arg1, u8 arg2) {
+void alCSPSetChlFX1Mix(ALSeqPlayer *seqp, u8 arg1, u8 arg2) {
     ALEvent sp18;
 
     sp18.type = AL_SEQP_MIDI_EVT;
@@ -11,7 +11,7 @@ void func_global_asm_80738170(ALSeqPlayer *seqp, u8 arg1, u8 arg2) {
     alEvtqPostEvent(&seqp->evtq, &sp18, 0);
 }
 
-void func_global_asm_807381D8(ALSeqPlayer *seqp, f32 arg1, f32 arg2) {
+void alCSPSetChlPanVolume(ALSeqPlayer *seqp, f32 arg1, f32 arg2) {
     N_ALEvent sp18;
 
     sp18.type = AL_18_EVT;
@@ -20,7 +20,7 @@ void func_global_asm_807381D8(ALSeqPlayer *seqp, f32 arg1, f32 arg2) {
     alEvtqPostEvent(&seqp->evtq, &sp18, 0);
 }
 
-void func_global_asm_80738230(ALSeqPlayer *seqp, u8 arg1, u8 arg2) {
+void alCSPSetChlFX2Mix(ALSeqPlayer *seqp, u8 arg1, u8 arg2) {
     ALEvent sp18;
 
     sp18.type = AL_SEQP_MIDI_EVT;

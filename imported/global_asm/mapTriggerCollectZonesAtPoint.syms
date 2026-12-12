@@ -1,0 +1,11 @@
+# host src/global_asm/code_55B20.c
+# their mapTriggerCollectZonesAtPoint src/global/55B20_map_chunk.c
+gMapZones D_global_asm_807F70B8
+mapTriangleBoundsContainPoint mapTriangleBoundsContainPoint
+mapTriangleContainsPoint mapTriangleContainsPoint
+mapTriangleHeightAtPoint mapTriangleHeightAtPoint
+sMapActiveZoneCount D_global_asm_807F7058 weak
+sMapActiveZones D_global_asm_807F7048 weak
+sMapBlockedPortalCount D_global_asm_807F7070 weak
+sMapBlockedPortals D_global_asm_807F7060 weak
+mapTriggerCollectZonesAtPoint mapTriggerCollectZonesAtPoint

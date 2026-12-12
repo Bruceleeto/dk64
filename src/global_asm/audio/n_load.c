@@ -192,7 +192,7 @@ Acmd *func_global_asm_80740100(N_PVoice *filter, s16 *outp, s32 outCount, Acmd *
 }
 
 // n_alLoadParam
-void func_global_asm_807407A8(N_PVoice *filter, s32 paramID, void *param)
+void _decodeChunk(N_PVoice *filter, s32 paramID, void *param)
 {
 	N_PVoice *a = filter;
 

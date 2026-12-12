@@ -27,7 +27,7 @@ extern JetpacRenderingCell D_jetpac_8002F3D0[0x300];
 
 extern s32 D_jetpac_80045BD0;
 
-extern void func_global_asm_8070E8F0(Gfx**, uSprite*);
+extern void dlAppendTextureLoad(Gfx**, uSprite*);
 void func_jetpac_80025700(uSprite *, s32, s32, rgba*, s32);
 void func_jetpac_80026318(JetpacPlayerStruct*);
 void func_jetpac_80027010(JetpacPlayerStruct *arg0);
@@ -138,9 +138,9 @@ void func_jetpac_80025904(Gfx **arg0) {
                 gDPSetPrimColor(dl++, 0, 0, s3->hue.as_array[0], s3->hue.as_array[1], s3->hue.as_array[2], 0xFF);
             }
             for (k = 0; k < s3->num_entries; k++) {
-                func_global_asm_8070E8F0(&dl, s3->entries[k].draw_sprite);
-                func_global_asm_8070F2C8(0x400, 0x400, s3->entries[k].horizontal_flip, 0);
-                func_global_asm_8070F2FC(&dl, (s3->entries[k].x + 0x20) << 2, (s3->entries[k].y + 0x18) << 2);
+                dlAppendTextureLoad(&dl, s3->entries[k].draw_sprite);
+                dlSetTextureScaleAndFlip(0x400, 0x400, s3->entries[k].horizontal_flip, 0);
+                dlAppendTextureRectangle(&dl, (s3->entries[k].x + 0x20) << 2, (s3->entries[k].y + 0x18) << 2);
             }
             s3++;
         }

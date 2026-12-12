@@ -1,0 +1,3 @@
+# host src/global_asm/code_55B20.c
+# their mapGridQuadContainsPoint src/global/55B20_map_chunk.c
+mapGridQuadContainsPoint mapGridQuadContainsPoint

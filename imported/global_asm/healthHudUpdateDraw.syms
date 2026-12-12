@@ -1,0 +1,10 @@
+# host src/global_asm/code_10D2D0.c
+# their healthHudUpdateDraw src/global/10D2D0_health_hud.c
+gPlayerCount cc_number_of_players
+gPlayerInventoryTable D_global_asm_807FC950
+healthApplyPendingDelta healthApplyPendingDelta
+healthHudDraw healthHudDraw
+hudCanRender hudCanRender
+playerGetResolvedKongId playerGetResolvedKongId
+sinApprox sinApprox
+healthHudUpdateDraw healthHudUpdateDraw

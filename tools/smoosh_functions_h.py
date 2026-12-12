@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 orphanFunctionsWithSignatures = [
-    "func_global_asm_80612794",
+    "mathSinF",
     "func_global_asm_806E770C",
     "func_global_asm_8073243C",
     "func_global_asm_80732924",

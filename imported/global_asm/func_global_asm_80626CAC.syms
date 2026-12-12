@@ -1,8 +1,0 @@
-# host src/global_asm/code_201B0.c
-# their camClampEyeAngle src/global/201B0_camera.c
-gCamFocusBlendRate D_global_asm_807476A4 weak
-mathAngleBetweenPoints2D func_global_asm_80665DE0
-mathAngleLerp func_global_asm_806CC284
-mathCosF func_global_asm_80612790
-mathSinF func_global_asm_80612794
-camClampEyeAngle func_global_asm_80626CAC

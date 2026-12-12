@@ -1,0 +1,9 @@
+# host src/global_asm/code_2F550.c
+# their mapOffsetSlotsUpdate src/global/2F550_map_render.c
+gGfxBufferIndex D_global_asm_807444FC
+gMapChunkCount D_global_asm_807F6C28
+guTranslate guTranslate
+sMapOffsetSlotCount D_global_asm_807F5FBC
+sMapOffsetSlots D_global_asm_807F5FB8
+sMapOffsetSlotsMoving D_global_asm_807F5FC0
+mapOffsetSlotsUpdate mapOffsetSlotsUpdate

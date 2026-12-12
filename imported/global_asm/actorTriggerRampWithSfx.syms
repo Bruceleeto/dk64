@@ -1,0 +1,11 @@
+# host src/global_asm/code_A2F10.c
+# their actorTriggerRampWithSfx src/global/A2F10.c
+actorListFindIdByActor actorListFindIdByActor
+actorUpdateModelMatrix renderActor
+controllerAnimSetState controllerAnimSetState
+controllerAnimSetStateIfChanged controllerAnimSetStateIfChanged
+gActorGlobalState D_global_asm_807FBB70
+gCurrentActor gCurrentActorPointer
+scriptSetActorRampTarget scriptSetActorRampTarget
+sfxPlayOnFreeSlot playSound
+actorTriggerRampWithSfx actorTriggerRampWithSfx

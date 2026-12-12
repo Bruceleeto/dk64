@@ -470,7 +470,7 @@ extern f32 gKongUnderwaterDecelRates[];
 void playerInputHandleAButtonSuperJump2(void);
 void playerInputHandleBButtonDashAttack(void);
 void playerInputHandleCDownFairyCheck(void);
-u8 playerInputCanPerformFairySnap(void);
+u8 func_global_asm_806E770C(void);
 
 
 

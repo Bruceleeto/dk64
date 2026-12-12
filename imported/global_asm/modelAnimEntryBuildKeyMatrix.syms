@@ -1,0 +1,12 @@
+# host src/global_asm/code_54150.c
+# their modelAnimEntryBuildKeyMatrix src/global/54150_model_anim.c
+gModelAnimSrcFrame D_global_asm_807F6BE0
+guMtxCatF guMtxCatF
+guMtxF2L guMtxF2L
+guScaleF guScaleF
+guTranslateF guTranslateF
+matrixMakeRotationX matrixMakeRotationX
+matrixMakeRotationY matrixMakeRotationY
+matrixMakeRotationZ matrixMakeRotationZ
+memcpy memcpy
+modelAnimEntryBuildKeyMatrix modelAnimEntryBuildKeyMatrix

@@ -36,9 +36,9 @@ void func_race_8002BCB0(Actor *arg0, s32 arg1, s32 *arg2, s32 *arg3);
 f32 func_race_8002D2C0(void *arg0);
 s32 func_race_8002E8EC(void *arg0, void *arg1, s32 arg2);
 
-void func_global_asm_80690190(void *arg0, void *arg1);
-void func_global_asm_8068F72C(void*, void*, s32, s32);
-void func_global_asm_8068FF40(s32, void*, void*);
+void vehicleUpdateEngineSound(void *arg0, void *arg1);
+void vehicleUpdateMotion(void*, void*, s32, s32);
+void actorInterpolateAngles(s32, void*, void*);
 
 // .data
 typedef struct {
@@ -106,7 +106,7 @@ void func_race_800292D0(Actor *arg0) {
         var_s1++;
     }
     if (cc_number_of_players == 1) {
-        sp54 = func_global_asm_807271F4(1, 0, 0, 0, 0, 0, 0);
+        sp54 = spawnNodeSpawnById(1, 0, 0, 0, 0, 0, 0);
         sp58 = sp54->unk178;
         sp58->unk27 = 1;
         func_race_8002BC2C(arg0, var_s1, sp54, sp58);
@@ -121,7 +121,7 @@ void func_race_800292D0(Actor *arg0) {
         sp58->unk36 = playerIndex;
         sp58->unk30 = arg0;
         if (sp58->unk27 == 0) {
-        func_global_asm_806903BC(sp54, sp58);
+        actorInitFromSpawnPoint(sp54, sp58);
         }
     }
     aaD->unk26 = 0;
@@ -156,23 +156,23 @@ void func_race_800294A8(void) {
     PaaD = Player->additional_actor_data;
     sp52 = gCurrentActorPointer->unk6A & 1;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_80690094(gCurrentActorPointer, Player);
+        actorInitAnimations(gCurrentActorPointer, Player);
         gCurrentActorPointer->noclip_byte |= 0x10;
         gCurrentActorPointer->object_properties_bitfield &= 0xFFFDFFFF;
         aaD->unk44 = 5;
-        func_global_asm_8066E5F8(gCurrentActorPointer, 2, 0xC);
+        actorOrNodeFlags(gCurrentActorPointer, 2, 0xC);
     }
-    func_global_asm_80690190(aaD, a178);
+    vehicleUpdateEngineSound(aaD, a178);
     if (aaD->unk34 < 5) {
         if (aaD->unk34 == 1) {
             Actor *temp = aaD->unk30;
             temp_s0 = temp->additional_actor_data;
             if (aaD->unk35 == 0) {
-                func_global_asm_806F8BC4(0xB, 1, 0);
+                slotQueueUpdate(0xB, 1, 0);
                 aaD->unk35++;
             }
             if (temp_s0->unk1C == 0x3C) {
-                func_global_asm_8061C6A8(PaaD->unk104, gCurrentActorPointer, 4, 0x800, 0x32, 0, 0x28, 0x1E, 0x14, 0, 0.4f);
+                camSetTargetScaled(PaaD->unk104, gCurrentActorPointer, 4, 0x800, 0x32, 0, 0x28, 0x1E, 0x14, 0, 0.4f);
             }
         }
         if (aaD->unk34 == 2) {
@@ -187,7 +187,7 @@ void func_race_800294A8(void) {
                 aaD->unk25--;
             }
         }
-        func_global_asm_8068F72C(aaD, a178, 1, 1);
+        vehicleUpdateMotion(aaD, a178, 1, 1);
         if (!gameIsInDKTVMode()) {
             addActorToTextOverlayRenderArray(func_race_800292B0, gCurrentActorPointer, 3);
         }
@@ -195,16 +195,16 @@ void func_race_800294A8(void) {
         if (aaD->unk35 == 0) {
             gCurrentActorPointer->object_properties_bitfield &= ~4;
             gCurrentActorPointer->unkB8 = 0.0f;
-            func_global_asm_806F8D58(0xB, 0);
+            slotQueueCancel(0xB, 0);
             aaD->unk35++;
             for (i = 0; i < 2; i++) {
                 if (gCurrentActorPointer->unk6E[i] != -1) {
-                    func_global_asm_80605314(gCurrentActorPointer, i);
+                    sfxStopSlotSound(gCurrentActorPointer, i);
                 }
             }
         }
     }
-    func_global_asm_8068FF40(sp52, aaD, a178);
+    actorInterpolateAngles(sp52, aaD, a178);
     renderActor(gCurrentActorPointer, 0);
 }
 
@@ -240,7 +240,7 @@ void func_race_80029F88(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
             if (var_f12 > 2) {
                 var_f12 = 2;
             }
-            func_global_asm_80614D00(arg0, var_f12, 0);
+            scriptSetActorRampTarget(arg0, var_f12, 0);
         }
     }
 }
@@ -310,7 +310,7 @@ void func_race_8002A0AC(void) {
         gCurrentActorPointer->draw_distance = 1500;
         func_race_8002DE78(a180, 5, &D_race_8002FC20, &D_race_8002FC50);
         a178->unk34 = 0;
-        func_global_asm_8061CC30();
+        camRequestPathLength();
         temp_a0 = playCutscene(gCurrentActorPointer, 1, 1) - 0x3C;
         aaD->unk1C = temp_a0;
         a180->unkA = temp_a0;
@@ -334,13 +334,13 @@ void func_race_8002A0AC(void) {
                 a180->unk8 = 1;
                 if (!isFlagSet(PERMFLAG_ITEM_GB_GALLEON_SEALRACE, FLAG_TYPE_PERMANENT)) {
                     playCutscene(a180->unk0, 0, 1);
-                    func_global_asm_80629174();
+                    currentActorClearFlag();
                 } else {
-                    func_global_asm_805FF544();
+                    mapCheckAutoTransition();
                 }
             }
         }
-        func_global_asm_8068F72C(a178, sp50, 0, 0);
+        vehicleUpdateMotion(a178, sp50, 0, 0);
     }
     if (a178->unk34 == 5) {
         switch (a178->unk35) {
@@ -354,37 +354,37 @@ void func_race_8002A0AC(void) {
                 a178->unk35++;
                 break;
             case 1:
-                if (func_global_asm_80629148()) {
+                if (currentActorTestClearFlag()) {
                     sp34 = a180->unk4;
-                    func_global_asm_80629174();
+                    currentActorClearFlag();
                     loadText(gCurrentActorPointer, 0x12, func_race_8002A080(a178, sp34));
                     a178->unk35++;
                 }
                 break;
             case 2:
                 if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-                    func_global_asm_8061CB08();
+                    camResumePath();
                     a178->unk35++;
                 }
                 break;
             case 3:
-                if (func_global_asm_80629148()) {
+                if (currentActorTestClearFlag()) {
                     sp2C = func_race_8002A080(a178, a180->unk4);
-                    func_global_asm_80629174();
+                    currentActorClearFlag();
                     if (!sp2C) {
-                        func_global_asm_8063DA40(0x3B, 0xA);
+                        csModelStateSetFirstByte(0x3B, 0xA);
                         setFlag(PERMFLAG_ITEM_GB_GALLEON_SEALRACE, TRUE, FLAG_TYPE_PERMANENT);
                     } else {
-                        func_global_asm_806ACC00(1);
+                        hudSpawnTextScreen(1);
                         a178->unk35++;
                     }
                     a178->unk35++;
                 }
                 break;
             case 4:
-                if (func_global_asm_80629148()) {
-                    func_global_asm_80629174();
-                    func_global_asm_805FF544();
+                if (currentActorTestClearFlag()) {
+                    currentActorClearFlag();
+                    mapCheckAutoTransition();
                     a178->unk35++;
                 }
                 break;
@@ -397,7 +397,7 @@ void func_race_8002A0AC(void) {
         case 0x29E:
         case 0x2A2:
             var_f2 = MAX(0.1, gCurrentActorPointer->unkB8 * 0.0025f);
-            func_global_asm_80614D00(gCurrentActorPointer, var_f2, 10.0f);
+            scriptSetActorRampTarget(gCurrentActorPointer, var_f2, 10.0f);
             break;
         case 0x2A0:
             if (aaS->unk0->unk10 == 0x4A7) {
@@ -407,11 +407,11 @@ void func_race_8002A0AC(void) {
             }
         default:
             if (aaS->unk0->unk10 != 0x49B) {
-                func_global_asm_80614D00(gCurrentActorPointer, 1.0f, 10.0f);
+                scriptSetActorRampTarget(gCurrentActorPointer, 1.0f, 10.0f);
             }
             break;
     }
     renderActor(gCurrentActorPointer, 0);
-    func_global_asm_8072881C(0, &D_global_asm_807FDC90->unk28);
+    currentActorAnimTryIdleVariant(0, &D_global_asm_807FDC90->unk28);
 }
 */

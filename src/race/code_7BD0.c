@@ -35,7 +35,7 @@ void func_race_8002BBD0(Actor *arg0, s32 numRacers) {
     sp1C = arg0->RaaD;
     temp_v0 = malloc(numRacers * sizeof(RaaD_unk20));
     sp1C->unk20 = temp_v0;
-    func_global_asm_80611690(temp_v0);
+    heapClearBlock(temp_v0);
     sp1C->unk1E = numRacers;
     sp1C->unk1C = -1;
     arg0->control_state = 0;
@@ -99,7 +99,7 @@ void func_race_8002BC2C(Actor *arg0, s32 arg1, Actor *arg2, Struct8002D148_unk4 
             arg3->unk3C = *temp_v0_2 - 1;
             func_race_8002F36C(arg3, temp_v0_2);
         }
-        arg3->unk48 = func_global_asm_806C7C94(arg3->unk28);
+        arg3->unk48 = cameraFindViewportEntry(arg3->unk28);
     }
 }
 
@@ -233,7 +233,7 @@ Gfx *func_race_8002BEE8(Gfx *dl, Actor *arg1) {
                     var_a2 = 3;
                 }
                 var_s1 = malloc(4);
-                func_global_asm_8061134C(var_s1);
+                heapFreeDeferred(var_s1);
                 _sprintf(var_s1, "%d", var_a2);
             } else {
                 temp = 0.033333335f * (0x78 - RaaD->unk1C);
@@ -309,7 +309,7 @@ Gfx *func_race_8002C2E8(Gfx *dl, RaceAdditionalActorData *arg1) {
     f32 temp;
 
     temp_s0 = (Struct8002C67C_48*)arg1->unk48;
-    temp_v0 = func_global_asm_806FD894(1);
+    temp_v0 = textGetFontHeight(1);
     temp_f0 = temp_v0 * 0.5f;
     temp_f20 = temp_s0->unk4 + 8;
     temp_f24 = (temp_s0->unkA - 0x10);
@@ -356,7 +356,7 @@ Gfx *func_race_8002C2E8(Gfx *dl, RaceAdditionalActorData *arg1) {
     f32 temp;
 
     temp_s0 = arg1->unk48;
-    temp_v0 = func_global_asm_806FD894(1);
+    temp_v0 = textGetFontHeight(1);
     temp_f0 = temp_v0 * 0.5f;
     temp_f20 = temp_s0[2] + 8;
     temp_f24 = (temp_s0[5] - 0x10);
@@ -404,7 +404,7 @@ Gfx *func_race_8002C63C(Gfx *dl, Struct8002C63C_arg1 *arg1) {
     gDPSetCycleType(dl++, G_CYC_1CYCLE);
     gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
 
-    dl = func_global_asm_805FD030(dl);
+    dl = gfxInit2DDisplayList(dl);
 
     gSPDisplayList(dl++, &D_1000118);
     gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
@@ -456,12 +456,12 @@ Gfx* func_race_8002C76C(Gfx* dl, RaceAdditionalActorData* arg1) {
             s32 sp48 = strlen(sp50);
             sp48 += strlen(sp4C);
             sp68 = malloc(sp48 + 8);
-            func_global_asm_8061134C(sp68);
+            heapFreeDeferred(sp68);
             _sprintf(sp68, "%s %d %s %d", sp50, var_t0, sp4C, temp_t1->unk24);
             dl = printStyledText(dl, 1, 2.0f * (sp60 * 4), 2.0f * (sp5C * 4), sp68, 4U);
             gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
             gSPMatrix(dl++, &arg1->unk50[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_MUL | G_MTX_PROJECTION);
-            sp5C -= (0.5f * func_global_asm_806FD894(1));
+            sp5C -= (0.5f * textGetFontHeight(1));
         } while (0);
     }
     if (temp_t1->unk0 & 2) {
@@ -475,7 +475,7 @@ Gfx* func_race_8002C76C(Gfx* dl, RaceAdditionalActorData* arg1) {
         dl = printStyledText(dl, 1, 2.0f * (sp60 * 4), 2.0f * (sp5C * 4), getTextString(0x26U, D_race_8002FCC0[var_v0], 1), 4U);
     }
     if ((arg1->unk34 > 2) && (arg1->unk34 < 5)) {
-        dl = func_global_asm_806FE078(dl, arg1->unk46, 2, 160.0f, 100.0f, 0.0f, 1.5f);
+        dl = textDrawAnimated(dl, arg1->unk46, 2, 160.0f, 100.0f, 0.0f, 1.5f);
     }
     return dl;
 }
@@ -555,7 +555,7 @@ Gfx* func_race_8002CBEC(Gfx* dl, Actor* arg1) {
         gDPPipeSync(dl++);
         gSPTexture(dl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_OFF);
         gDPSetRenderMode(dl++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
-        dl = func_global_asm_805FD030(dl);
+        dl = gfxInit2DDisplayList(dl);
         gDPSetPrimColor(dl++, 0, 0, 0x00, 0x00, 0x3C, 0xA0);
         gDPSetCycleType(dl++, G_CYC_1CYCLE);
         gDPSetCombineMode(dl++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
@@ -662,7 +662,7 @@ void func_race_8002D148(Struct8002D148 *arg0, u8 arg1) {
                 var_a3 = 3;
             }
             if (arg0->unk4->unk27 == 0) {
-                arg0->unk4->unk46 = func_global_asm_806FDB8C(1, getTextString(0x26, D_race_8002FCD4[var_a3], 1), 2, 160.0f, 100.0f, 0.0f);
+                arg0->unk4->unk46 = gfxResourceCreate(1, getTextString(0x26, D_race_8002FCD4[var_a3], 1), 2, 160.0f, 100.0f, 0.0f);
             }
         }
     }
@@ -842,7 +842,7 @@ void func_race_8002DA68(RaceStruct3 *arg0) {
     }
 
     arg0->unk2 &= 0xFFF;
-    temp_f2 = (((func_global_asm_80612794(arg0->unk2) + 1.0f) * 1.5) + 1.0) * arg0->unk4;
+    temp_f2 = (((mathSinF(arg0->unk2) + 1.0f) * 1.5) + 1.0) * arg0->unk4;
     gCurrentActorPointer->animation_state->scale_x = \
     gCurrentActorPointer->animation_state->scale_y = \
     gCurrentActorPointer->animation_state->scale_z = temp_f2;
@@ -850,12 +850,12 @@ void func_race_8002DA68(RaceStruct3 *arg0) {
 
 void func_race_8002DB90(void) {
     if (gCurrentActorPointer->control_state != 0) {
-        if ((gCurrentActorPointer->control_state == 1) && (func_global_asm_80688540(gCurrentActorPointer, 0) == 0)) {
-            func_global_asm_80688370(gCurrentActorPointer, 0, 1.0f);
-            func_global_asm_8068842C(gCurrentActorPointer, 0, -1);
+        if ((gCurrentActorPointer->control_state == 1) && (animIsPlaying(gCurrentActorPointer, 0) == 0)) {
+            animSetSpeed(gCurrentActorPointer, 0, 1.0f);
+            animSetLoopLimit(gCurrentActorPointer, 0, -1);
         }
-    } else if (func_global_asm_80688540(gCurrentActorPointer, 0)) {
-        func_global_asm_80688460(gCurrentActorPointer, 0, 1);
+    } else if (animIsPlaying(gCurrentActorPointer, 0)) {
+        animSetFinished(gCurrentActorPointer, 0, 1);
     }
 }
 
@@ -870,7 +870,7 @@ void func_race_8002DC24(void) {
             break;
         case 1:
             func_race_8002DB90();
-            func_global_asm_80665564(gCurrentActorPointer, 0);
+            actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0);
             gCurrentActorPointer->y_position = gCurrentActorPointer->unkAC;
             gCurrentActorPointer->unk6A |= 4;
             gCurrentActorPointer->unk6C |= 4;
@@ -1022,7 +1022,7 @@ f32 func_race_8002DF38(Struct8002E1C8_arg0 *arg0, f32 arg1, Struct8002E1C8_arg2 
             break;
         case 1:
             sp1C = func_race_8002DDA0(arg1, arg2);
-            if ((arg0->unk10 != 0) && (arg2->unk0[4][0] < arg1) && ((func_global_asm_806119A0() % 255) < 0xA)) {
+            if ((arg0->unk10 != 0) && (arg2->unk0[4][0] < arg1) && ((randomLcgNext() % 255) < 0xA)) {
                 func_race_8002DE78(arg0, 2, arg2, arg3);
             }
             break;
@@ -1130,7 +1130,7 @@ void func_race_8002E2C8(Actor *arg0) {
     }
     func_race_8002BBD0(arg0, numRacers);
     if (cc_number_of_players == 1) {
-        sp54 = func_global_asm_807271F4(1, 0, 0, 0, 0, 0, 0);
+        sp54 = spawnNodeSpawnById(1, 0, 0, 0, 0, 0, 0);
         sp58 = sp54->unk178;
         sp58->unk27 = 1;
         func_race_8002BC2C(arg0, 0, sp54, sp58);
@@ -1270,9 +1270,9 @@ void func_race_8002E644(A17C_race_8002B964 *arg0) {
             || arg0->unkF == 0
             || arg0->unkF == 4
             || (gCurrentActorPointer->unk58 == ACTOR_CAR_CASTLE_ENEMY && arg0->unkF == 5)) {
-            sp46 = func_global_asm_80665DE0(gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, actor->x_position, actor->z_position);
+            sp46 = mathAngleBetweenPoints2D(gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, actor->x_position, actor->z_position);
             sp40 = 1.0f;
-            if (func_global_asm_806CC14C(actor->unkEE, sp46) < 0x200) {
+            if (mathAngleDistance(actor->unkEE, sp46) < 0x200) {
                 sp40 = 4.0f;
             }
             sp48 = (actor->unkEE - sp46);
@@ -1281,13 +1281,13 @@ void func_race_8002E644(A17C_race_8002B964 *arg0) {
             sp4A = (gCurrentActorPointer->unkEE - sp46);
             sp4A &= 0xFFF;
             
-            sp54 = func_global_asm_80612794(sp48) * actor->unkB8;
-            sp50 = func_global_asm_80612790(sp48) * actor->unkB8;
-            temp_f2_2 = func_global_asm_80612790(sp4A) * gCurrentActorPointer->unkB8;
+            sp54 = mathSinF(sp48) * actor->unkB8;
+            sp50 = mathCosF(sp48) * actor->unkB8;
+            temp_f2_2 = mathCosF(sp4A) * gCurrentActorPointer->unkB8;
             sp50 = ((temp_f2_2 - sp50) * sp40) + temp_f2_2;
             actor->unkB8 = sqrtf((sp54 * sp54) + (sp50 * sp50));
             
-            actor->unkEE = (func_global_asm_80611BB4(sp54, sp50) * 4096.0) / TWO_PI;
+            actor->unkEE = (mathAtan2(sp54, sp50) * 4096.0) / TWO_PI;
             actor->unkEE += sp46;
             actor->unkEE &= 0xFFF;
             
@@ -1327,7 +1327,7 @@ s32 func_race_8002E8EC(Struct8002E8EC_arg0 *arg0, Struct8002E8EC_arg1 *arg1, s32
     if (arg1->unk45 != 0) {
         var_v1 = 0;
     } else if (arg0->unk36 != 0) {
-        if (func_global_asm_806F8AD4(0xB, 0) >= arg2) {
+        if (slotQueueGetValue(0xB, 0) >= arg2) {
             var_v1 = 1;
         } else {
             var_v1 = 3;

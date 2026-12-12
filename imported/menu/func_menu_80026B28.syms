@@ -1,8 +1,8 @@
 # host src/menu/code_1AF0.c
 # their menuUpdateShopDialogueStep src/menu/1AF0_shop.c
-camResumePath func_global_asm_8061CB08
-currentActorClearFlag func_global_asm_80629174
-currentActorTestClearFlag func_global_asm_80629148
+camResumePath camResumePath
+currentActorClearFlag currentActorClearFlag
+currentActorTestClearFlag currentActorTestClearFlag
 flagSet setFlag
 gCurrentActor gCurrentActorPointer
 gGlobalPauseFlags global_properties_bitfield
@@ -16,5 +16,5 @@ gTextNumberArg D_global_asm_80750AC8
 menuOtherKongHasUpgrade func_menu_80025AF0
 menuTransitionToSubmenu func_menu_80026804
 resQueueAttachActor loadText
-slotQueueGetMaxValue func_global_asm_806F8EDC
+slotQueueGetMaxValue slotQueueGetMaxValue
 menuUpdateShopDialogueStep func_menu_80026B28
