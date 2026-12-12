@@ -10,7 +10,32 @@ make -j8 NON_MATCHING=1     # IDO, all C
 make -j8 COMPILER=gcc       # gcc, all C
 ```
 
-Output: `build/us/donkeykong64.us.z64`. Linux port: not yet.
+Output: `build/us/donkeykong64.us.z64`.
+
+### Linux and Dreamcast ports
+
+Run `make` (above) once first: it extracts `asm/data/` from the ROM, which the ports build from.
+The ports never read the ROM at run time. Their asset packs are made from `baserom.us.z64`
+at build time (into `build/` and `pc/`, both git-ignored), so nothing has to be made by hand.
+
+```sh
+# Linux (32-bit, SDL2 + OpenGL): ./dk64, plus build/assets.bin
+make -f Makefile.pc -j8
+./dk64                      # --map 0x07 starts in a level, --headless --seconds N for tests
+
+# Dreamcast (KallistiOS): dk64.elf, plus pc/assets.bin and pc/textures.bin
+source /opt/toolchains/dc/kos/environ.sh
+make -f Makefile.dc -j8     # also runs Makefile.pc for the packs
+./testcast dk64.elf         # flycast with dcload serving pc/ as /pc
+```
+
+Linux needs a 32-bit host gcc (`gcc-multilib`) and the 32-bit SDL2 and OpenGL dev packages
+(Ubuntu: `sudo dpkg --add-architecture i386`, then `libsdl2-dev:i386 libgl-dev:i386`). The Dreamcast
+build needs a KallistiOS toolchain in `/opt/toolchains/dc`. Its texture pack (`textures.bin`) is
+pre-converted offline by walking every map, model and actor through the renderer
+(`tools/pc_texwalk.c`, `tools/pc_textures.c`).
+
+Code layout notes (names, where the maths lives in `src/global_asm/math/`) are in `CLAUDE.md`.
 
 <img src="./progress/progress_total.svg">
 
