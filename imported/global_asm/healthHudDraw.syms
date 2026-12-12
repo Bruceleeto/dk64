@@ -1,0 +1,10 @@
+# host src/global_asm/code_10D2D0.c
+# their healthHudDraw src/global/10D2D0_health_hud.c
+D_1000118 D_1000118
+D_20000C0 D_20000C0
+gFrameCounter object_timer
+gGlobalPauseFlags global_properties_bitfield
+mathSinF mathSinF
+menuIsTransitionTypeAOrE menuIsTransitionTypeAOrE
+renderRotatedSprite displayImage
+healthHudDraw healthHudDraw

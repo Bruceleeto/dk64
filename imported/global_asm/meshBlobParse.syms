@@ -1,0 +1,5 @@
+# host src/global_asm/code_10E1D0.c
+# their meshBlobParse src/global/10E1D0_screen_transition.c
+gFbTileTable D_global_asm_807FD9B4
+heapAlloc malloc
+meshBlobParse meshBlobParse

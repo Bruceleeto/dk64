@@ -1,0 +1,6 @@
+# host src/global_asm/code_CEAE0.c
+# their playerHeldActorFollowStep src/global/CEAE0_player_update.c
+actorAppendMoveTarget3D actorAppendMoveTarget3D
+actorGetNodePos getBonePosition
+playerGetHoldNodeIndices playerGetHoldNodeIndices
+playerHeldActorFollowStep playerHeldActorFollowStep

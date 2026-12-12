@@ -1,8 +1,8 @@
 # host src/global_asm/code_12E800.c
 # their behaviourFrameBegin src/global/12E800_behaviour.c
-actorGlobalStateClearEvents func_global_asm_8067AC38
+actorGlobalStateClearEvents actorGlobalStateClearEvents
 actorScriptStart playActorAnimation
-collisionClearFlags func_global_asm_806663F8
+collisionClearFlags collisionClearFlags
 gActorGlobalState D_global_asm_807FBB70
 gBehaviourAnimState D_global_asm_807FDC98
 gBehaviourExtraState D_global_asm_807FDC9C
@@ -13,5 +13,5 @@ gCurrentActor gCurrentActorPointer
 gCurrentMap current_map
 gGameMode is_cutscene_active
 sfxPlayFromActorWithAltitudeCheck playSoundAtActorPosition
-sfxStopSlotSound func_global_asm_80605314
+sfxStopSlotSound sfxStopSlotSound
 behaviourFrameBegin initializeCharacterSpawnerActor

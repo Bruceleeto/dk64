@@ -7,9 +7,9 @@ extern u8 D_global_asm_807FF0F4[];
 extern u8 D_global_asm_807FF0F6[];
 extern u8 D_global_asm_807FF0F8[];
 
-void func_global_asm_80737CF4(s32 arg0, s32 arg1);
+void updateCSPOutputChannelMode(s32 arg0, s32 arg1);
 
-void func_global_asm_80737C20(s32 arg0) {
+void configureCSPOutputMode(s32 arg0) {
     s32 sp24;
 
     D_global_asm_807FF0F0 = 0;
@@ -27,11 +27,11 @@ void func_global_asm_80737C20(s32 arg0) {
             break;
     }
     for (sp24 = 0; sp24 < 2; sp24++) {
-        func_global_asm_80737CF4(sp24, 0);
+        updateCSPOutputChannelMode(sp24, 0);
     }
 }
 
-void func_global_asm_80737CF4(s32 arg0, s32 arg1) {
+void updateCSPOutputChannelMode(s32 arg0, s32 arg1) {
     if (arg1 == 0) {
         arg1 = D_global_asm_807FF0F8[arg0];
     }

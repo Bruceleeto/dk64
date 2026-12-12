@@ -157,7 +157,7 @@ void func_race_80025E9C(Actor *arg0) {
     playerAaD->unk36 = 1;
     playerAaD->unk28 = 0;
     a17C = (Actor17C_race_80025E9C *) playerCar->unk178;
-    sp40 = func_global_asm_807271F4(one, 0, 0, 0, 0, 0, 0);
+    sp40 = spawnNodeSpawnById(one, 0, 0, 0, 0, 0, 0);
     a17C->unk30 = sp40;
     a184 = (Actor184_race_80025E9C *) sp40->unk184;
     a184->unk4 = playerAaD;
@@ -212,11 +212,11 @@ void func_race_80026098(Struct80026098 *arg0, Struct80026098 *arg1) {
     f32 temp;
     f32 sp24;
 
-    sp2E = (func_global_asm_80665E48(arg0->unk0, arg0->unk8, arg1->unk0, arg1->unk8) * 2048.0) / M_PIF;
+    sp2E = (mathAngleBetweenPointsRad(arg0->unk0, arg0->unk8, arg1->unk0, arg1->unk8) * 2048.0) / M_PIF;
     temp = sqrtf(((arg1->unk8 - arg0->unk8) * (arg1->unk8 - arg0->unk8)) + ((arg1->unk0 - arg0->unk0) * (arg1->unk0 - arg0->unk0)));
     sp24 = gCurrentActorPointer->unkB8 * 0.03 * temp;
-    gCurrentActorPointer->x_position = arg1->unk0 + (sp24 * func_global_asm_80612794(sp2E));
-    gCurrentActorPointer->z_position = arg1->unk8 + (sp24 * func_global_asm_80612790(sp2E));
+    gCurrentActorPointer->x_position = arg1->unk0 + (sp24 * mathSinF(sp2E));
+    gCurrentActorPointer->z_position = arg1->unk8 + (sp24 * mathCosF(sp2E));
     gCurrentActorPointer->y_position = (0.8 * (arg0->unk4 - gCurrentActorPointer->y_position)) + gCurrentActorPointer->y_position;
 }
 
@@ -241,10 +241,10 @@ void func_race_800261E0(Struct800261E0_arg0 *arg0) {
     s16 temp_t2;
 
     temp_t2 = ((arg0->unk18 + arg0->unkC));
-    sp24 = func_global_asm_806CC10C(0, arg0->unk1C);
+    sp24 = mathAngleSignedDistance(0, arg0->unk1C);
     temp_t2 &= 0xFFF;
-    sp20 = func_global_asm_80612790(temp_t2);
-    temp_f0 = func_global_asm_80612794(temp_t2);
+    sp20 = mathCosF(temp_t2);
+    temp_f0 = mathSinF(temp_t2);
     gCurrentActorPointer->y_rotation = gCurrentActorPointer->unkEE + temp_t2;
     gCurrentActorPointer->y_rotation &= 0xFFF;
     gCurrentActorPointer->z_rotation = sp24 * sp20;
@@ -323,8 +323,8 @@ void func_race_80026B20(Struct80026B20 *arg0) {
 }
 
 void func_race_80026CA8(void) {
-    func_global_asm_80604CBC(gCurrentActorPointer, 0x12D, 0, 1, 0, 0xFF, 1.0f, 0);
-    func_global_asm_80604CBC(gCurrentActorPointer, 0x12E, 0, 1, 1, 0xFF, 1.0f, 0);
+    sfxPlayActorSound(gCurrentActorPointer, 0x12D, 0, 1, 0, 0xFF, 1.0f, 0);
+    sfxPlayActorSound(gCurrentActorPointer, 0x12E, 0, 1, 1, 0xFF, 1.0f, 0);
 }
 
 void func_race_80026D2C(f32 arg0) {
@@ -343,7 +343,7 @@ void func_race_80026D2C(f32 arg0) {
     }
 
     if (D_global_asm_80770BC0[temp] == 0.0f) {
-        D_global_asm_80770B68[temp] = ((((u32)func_global_asm_806119A0() / 4294967295.0) * 0.05) + 0.975) * (0.2 + (arg0 / 15.0));
+        D_global_asm_80770B68[temp] = ((((u32)randomLcgNext() / 4294967295.0) * 0.05) + 0.975) * (0.2 + (arg0 / 15.0));
         D_global_asm_80770BC0[temp] = 3.0f;
     }
 }
@@ -359,7 +359,7 @@ Gfx *func_race_80026EE4(Gfx *dl, Actor *arg1) {
 // C: imported/race/func_race_80026F04.c (tools/import_fn.py)
 #endif
 
-s32 func_global_asm_806F4DC0(s32, f32, u8, f32, f32, f32, f32);
+s32 gridAppendPositionNode(s32, f32, u8, f32, f32, f32, f32);
 f32 func_race_8002D2C0(void *);
 extern u8 D_global_asm_807FBD70;
 
@@ -417,23 +417,23 @@ void func_race_80026F04(void) {
         if ((gameIsInDKTVMode()) || (isFlagSet(TEMPFLAG_FACTORY_CAR_RACE_INTRO, FLAG_TYPE_TEMPORARY))) {
             setAction(0x4B, gCurrentActorPointer, aaD->unk28);
         } else {
-            func_global_asm_806F397C(gPlayerPointer, gCurrentActorPointer, 0, 0x4B);
+            playerWaypointPathStartPacked(gPlayerPointer, gCurrentActorPointer, 0, 0x4B);
         }
-        func_global_asm_8066EA90(gCurrentActorPointer, 2);
+        actorClearNodeFlag(gCurrentActorPointer, 2);
         func_race_80026CA8();
     }
     if ((D_global_asm_807FBD70 == 5) && (a178->unk39 == 0)) {
         if (aaD->unk34 == 2) {
-            func_global_asm_8072DB68(3);
+            behaviourAddSlotQueueValueB(3);
         }
         a178->unk39 = 0x1E;
     }
     if (aaD->unk35 == 0) {
         if (aaD->unk34 == 1) {
-            func_global_asm_806F8BC4(0xB, 1, 0);
+            slotQueueUpdate(0xB, 1, 0);
             aaD->unk35++;
         } else if (aaD->unk34 == 5) {
-            func_global_asm_806F8D58(0xB, 0);
+            slotQueueCancel(0xB, 0);
             aaD->unk35++;
         }
     }
@@ -457,22 +457,22 @@ void func_race_80026F04(void) {
         if (a178->unk39 != 0) {
             if (a178->unk39 > 10.0f) {
                 var_s0 = (a178->unk39 - 10.0f) * 204.8f;
-                a178->unk20 = func_global_asm_80612794(var_s0) * 300.0f;
-                a178->unk24 = func_global_asm_80612794(var_s0 * 2) * 300.0f;
+                a178->unk20 = mathSinF(var_s0) * 300.0f;
+                a178->unk24 = mathSinF(var_s0 * 2) * 300.0f;
             } else {
                 a178->unk20 = 0.0f;
                 a178->unk24 = 0.0f;
             }
         }
         func_race_80026354(a178, aaD, 1);
-        gCurrentActorPointer->y_position += 20.0f * func_global_asm_80612794(var_s0 * 0.5f);
+        gCurrentActorPointer->y_position += 20.0f * mathSinF(var_s0 * 0.5f);
         func_race_80026D2C(gCurrentActorPointer->unkB8);
     } else if (aaD->unk34 == 5) {
         gCurrentActorPointer->object_properties_bitfield &= ~4;
         gCurrentActorPointer->unkB8 = 0.0f;
         for (i = 0; i != 2; i++) {
             if (gCurrentActorPointer->unk6E[i] != -1) {
-                func_global_asm_80605314(gCurrentActorPointer, i);
+                sfxStopSlotSound(gCurrentActorPointer, i);
             }
         }
     }
@@ -488,17 +488,17 @@ void func_race_80026F04(void) {
         x = gCurrentActorPointer->x_position;
         y = gCurrentActorPointer->y_position + var_f12;
         z = gCurrentActorPointer->z_position;
-        func_global_asm_806F4D70(aaD->unk28, x, y, z, 12.0f);
+        gridSetNodeBounds(aaD->unk28, x, y, z, 12.0f);
 #ifdef TARGET_PC
         // The asm passes (unk28, midX, y, midZ, 12.0f), what the callee takes.
-        ((void (*)(u8, f32, f32, f32, f32))func_global_asm_806F4DC0)(aaD->unk28, (x + gCurrentActorPointer->unk88) * 0.5, y, (z + gCurrentActorPointer->unk90) * 0.5, 12.0f);
+        ((void (*)(u8, f32, f32, f32, f32))gridAppendPositionNode)(aaD->unk28, (x + gCurrentActorPointer->unk88) * 0.5, y, (z + gCurrentActorPointer->unk90) * 0.5, 12.0f);
 #else
-        func_global_asm_806F4DC0(0, y, aaD->unk28, (x + gCurrentActorPointer->unk88) * 0.5, y, (z + gCurrentActorPointer->unk90) * 0.5, 12.0f);
+        gridAppendPositionNode(0, y, aaD->unk28, (x + gCurrentActorPointer->unk88) * 0.5, y, (z + gCurrentActorPointer->unk90) * 0.5, 12.0f);
 #endif
     }
     if (gCurrentActorPointer->object_properties_bitfield & 4) {
-        func_global_asm_8068ECF4(1, 0xC8);
-        func_global_asm_8068ECF4(2, 0xC8);
+        actorSpawnNodeEffectFacingCamera(1, 0xC8);
+        actorSpawnNodeEffectFacingCamera(2, 0xC8);
     }
     renderActor(gCurrentActorPointer, 0);
     if ((aaD->unk34 > 0) && (aaD->unk34 < 5)) {
@@ -526,7 +526,7 @@ void func_race_800274C0(void) {
         sp4C->unk4 = 5.0f;
     }
     if (D_global_asm_807FBB70.unk200 == 9 || D_global_asm_807FBB70.unk15 != 0 || D_global_asm_807FBB70.unk200 == 5) {
-        func_global_asm_807149B8(1);
+        effectSetDepth(1);
         drawSpriteAtPosition(&D_global_asm_80720340, 3.0f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
         playSoundAtPosition(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0xF6, 0xFF, 0x7F, 0x14, 0x32, 0.3f, 0);
         var_v1 = TRUE;
@@ -534,7 +534,7 @@ void func_race_800274C0(void) {
     func_race_80026354(sp48, sp4C, 0);
     gCurrentActorPointer->y_position += 5.0f;
     if (temp_s1->unk0_u16[0] != 0) {
-        func_global_asm_807149B8(1);
+        effectSetDepth(1);
         drawSpriteAtPosition(&D_global_asm_8071FFA0, 1.0f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position + 10.0f, gCurrentActorPointer->z_position);
         temp_s1->unk0_u16[0]--;
         if (!(temp_s1->unk0_u16[0])) {

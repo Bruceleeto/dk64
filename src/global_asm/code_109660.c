@@ -161,7 +161,7 @@ Struct80754F58 D_global_asm_80754F58[] = {
     { 0x0000, 0xFF00, 0x0000, },
 };
 
-Gfx *func_global_asm_80704960(Gfx *dl) {
+Gfx *gfxDrawSplitScreenDividers(Gfx *dl) {
     s32 i = 0;
 
     gDPPipeSync(dl++);
@@ -194,7 +194,7 @@ Gfx *func_global_asm_80704960(Gfx *dl) {
     return dl;
 }
 
-void func_global_asm_80704AFC(f32 arg0, f32 arg1, f32 arg2) {
+void lightSetOverrideColor(f32 arg0, f32 arg1, f32 arg2) {
     D_global_asm_807FD968 = arg0;
     D_global_asm_807FD96C = arg1;
     D_global_asm_807FD970 = arg2;
@@ -206,7 +206,7 @@ extern f32 D_global_asm_807FD970;
 
 #define GPACK_RGBA32(r, g, b, a) (((u8)(r) << 0x18) | ((u8)(g) << 0x10) | ((u8)(b) << 0x8) | (u8)(a))
 
-Gfx* func_global_asm_80704B20(Gfx* dl, f32 arg1, f32 arg2, Mtx* arg3, u8 arg4, u8 arg5, u8 arg6, s8 arg7, f32 arg8) {
+Gfx* gfxDrawBackgroundQuad(Gfx* dl, f32 arg1, f32 arg2, Mtx* arg3, u8 arg4, u8 arg5, u8 arg6, s8 arg7, f32 arg8) {
     f32 temp_f2;
     s32 sp140;
     s32 sp13C;
@@ -221,7 +221,7 @@ Gfx* func_global_asm_80704B20(Gfx* dl, f32 arg1, f32 arg2, Mtx* arg3, u8 arg4, u
     s32 temp_t2;
     CameraPaad* var_v1;
 
-    temp_f2 = -(256.0f - (func_global_asm_80612D10(arg2) * 300.0f)) - 80.0f;
+    temp_f2 = -(256.0f - (cosApprox(arg2) * 300.0f)) - 80.0f;
     var_v1 = D_global_asm_807F5D10->CaaD;
     if (arg4 == 5) {
         temp_f2 += ((0.08 * character_change_array->unk2CA) - 75.0);
@@ -241,7 +241,7 @@ Gfx* func_global_asm_80704B20(Gfx* dl, f32 arg1, f32 arg2, Mtx* arg3, u8 arg4, u
                 if (arg7 == -1) {
                     arg7 = gPlayerPointer->unk12C;
                 }
-                func_global_asm_80659620(&sp130, &sp12C, &sp128, arg7);
+                lightGetColor(&sp130, &sp12C, &sp128, arg7);
             }
             break;
     }
@@ -287,7 +287,7 @@ Gfx* func_global_asm_80704B20(Gfx* dl, f32 arg1, f32 arg2, Mtx* arg3, u8 arg4, u
     );
     temp_t2 = D_global_asm_80754ED8[arg4][2].v.ob[1];
     guTranslateF(spE4, 0.0f, -temp_t2, 0.0f);
-    func_global_asm_80612CA0(spA4, ((s32) (((0x1000 - character_change_array->unk2CC) & 0xFFF) * 0x168) / 4096));
+    matrixMakeRotationZ(spA4, ((s32) (((0x1000 - character_change_array->unk2CC) & 0xFFF) * 0x168) / 4096));
     guMtxCatF(spE4, spA4, spE4);
     guTranslateF(spA4, 160.0f, temp_t2 + temp_f2, 0.0f);
     guMtxCatF(spE4, spA4, spE4);
@@ -316,13 +316,13 @@ typedef struct Struct80705B14 {
     u8 unkE;
 } Struct80705B14;
 
-void func_global_asm_80705B14(Struct80705B14 *arg0, u8 arg1, u8 arg2, u8 arg3) {
+void gfxDrawSkybox(Struct80705B14 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     arg0->unkC = arg1;
     arg0->unkD = arg2;
     arg0->unkE = arg3;
 }
 
-void func_global_asm_80705B30(void) {
+void gfxBackgroundReset(void) {
     D_global_asm_807FD8A0 = 0;
     guOrtho(&D_global_asm_807FD928,
         0.0f,
@@ -337,7 +337,7 @@ void func_global_asm_80705B30(void) {
     D_global_asm_807FD978[0] = 0;
 }
 
-void func_global_asm_80705C00(s16 arg0, s16 arg1, u8 arg2) {
+void lensFlareAddFromAngle(s16 arg0, s16 arg1, u8 arg2) {
     f32 sp4C;
     f32 sp48;
     f32 sp44;
@@ -345,23 +345,23 @@ void func_global_asm_80705C00(s16 arg0, s16 arg1, u8 arg2) {
     s16 temp_f4; // sp40
     s16 temp_v1; // sp3E
 
-    sp42 = func_global_asm_80612794(arg0) * 32767.0;
-    temp_v1 = func_global_asm_80612790(arg0) * 32767.0;
+    sp42 = mathSinF(arg0) * 32767.0;
+    temp_v1 = mathCosF(arg0) * 32767.0;
     temp_f4 = arg1 - (8.0 * character_change_array->unk2CA);
     switch (arg2) {
         case 1:
-            func_global_asm_80659620(&sp4C, &sp48, &sp44, gPlayerPointer->unk12C);
+            lightGetColor(&sp4C, &sp48, &sp44, gPlayerPointer->unk12C);
             if (sp4C > 0.5) {
-                func_global_asm_8070033C(sp42, temp_f4, temp_v1, 0.0f, 0.0f, 0.0f, 0.0f, sp4C * 255.0f, sp48 * 255.0f, sp44 * 255.0f);
+                lensFlareAddSource(sp42, temp_f4, temp_v1, 0.0f, 0.0f, 0.0f, 0.0f, sp4C * 255.0f, sp48 * 255.0f, sp44 * 255.0f);
             }
             break;
         case 0:
-            func_global_asm_8070033C(sp42, temp_f4, temp_v1, 0.0f, 0.0f, 0.0f, 0.0f, 0xFF, 0xFF, 0xFF);
+            lensFlareAddSource(sp42, temp_f4, temp_v1, 0.0f, 0.0f, 0.0f, 0.0f, 0xFF, 0xFF, 0xFF);
             break;
     }
 }
 
-Gfx *func_global_asm_80705F5C(Gfx *dl, s16 arg1, s16 arg2, u8 arg3) {
+Gfx *gfxDrawSkySprite(Gfx *dl, s16 arg1, s16 arg2, u8 arg3) {
     s16 sp76;
     s16 sp74;
     s16 sp72;
@@ -373,7 +373,7 @@ Gfx *func_global_asm_80705F5C(Gfx *dl, s16 arg1, s16 arg2, u8 arg3) {
 
     alpha = 0xFF;
     if (arg3 == 1) {
-        func_global_asm_80659620(&sp58[2], &sp58[1], &sp58[0], gPlayerPointer->unk12C);
+        lightGetColor(&sp58[2], &sp58[1], &sp58[0], gPlayerPointer->unk12C);
         sp58[2] = MIN(1.0, (1.0 - sp58[1]) / 0.7);
         alpha = sp58[2] * 255.0;
     } else if (arg3 == 2) {
@@ -388,12 +388,12 @@ Gfx *func_global_asm_80705F5C(Gfx *dl, s16 arg1, s16 arg2, u8 arg3) {
         alpha = sp58[2];
     }
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, alpha);
-    sp76 = func_global_asm_80612794(arg1) * 32767.0;
-    sp72 = func_global_asm_80612790(arg1) * 32767.0;
+    sp76 = mathSinF(arg1) * 32767.0;
+    sp72 = mathCosF(arg1) * 32767.0;
     sp74 = arg2 - (8.0 * character_change_array->unk2CA);
-    func_global_asm_80626F8C(sp76, sp74, sp72, &x, &y, 0, 4.0f, 0);
+    camProjectToScreen(sp76, sp74, sp72, &x, &y, 0, 4.0f, 0);
     if ((x > -320.0f) && (x < 1600.0f) && (y > -240.0f) && (y < 1200.0f)) {
-        dl = func_global_asm_806FEDB0(dl, 0);
+        dl = playerViewGfxSetup(dl, 0);
         gDPSetRenderMode(dl++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
         gSPMatrix(dl++, &D_2000100, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
         dl = displayImage(dl, 0x35, 3, 1, 0x40, 0x40, x, y, 4.0f, 4.0f, 0, 0.0f);
@@ -401,23 +401,23 @@ Gfx *func_global_asm_80705F5C(Gfx *dl, s16 arg1, s16 arg2, u8 arg3) {
     return dl;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_807063B8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_109660/func_global_asm_807063B8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_gfxWrapRectSpan)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_109660/gfxWrapRectSpan.s")
 #else
-// C: imported/global_asm/func_global_asm_807063B8.c (tools/import_fn.py)
+// C: imported/global_asm/gfxWrapRectSpan.c (tools/import_fn.py)
 #endif
 
 // Jumptable, doable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_807065F8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_109660/func_global_asm_807065F8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_gfxGetBackgroundTint)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_109660/gfxGetBackgroundTint.s")
 #else
-// C: imported/global_asm/func_global_asm_807065F8.c (tools/import_fn.py)
+// C: imported/global_asm/gfxGetBackgroundTint.c (tools/import_fn.py)
 #endif
 
 extern Struct80754F58 D_global_asm_80754F58[];
 
 /*
-void func_global_asm_807065F8(s16 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
+void gfxGetBackgroundTint(s16 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
     f32 temp_f0;
     f32 var_f16;
     f32 var_f6;
@@ -483,13 +483,13 @@ typedef struct Struct807069A4_12C {
     f32 unk14;
 } Struct807069A4_12C;
 
-void func_global_asm_807063B8(Struct807069A4_12C*, u8*, s32, f32);
-void func_global_asm_807065F8(s16, u8*, u8*, u8*);
+void gfxWrapRectSpan(Struct807069A4_12C*, u8*, s32, f32);
+void gfxGetBackgroundTint(s16, u8*, u8*, u8*);
 extern f32 D_global_asm_80754CE4;
 extern Mtx D_global_asm_807FD8A8[];
 extern Mtx D_global_asm_807FD928;
     
-Gfx* func_global_asm_807069A4(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5) {
+Gfx* gfxDrawRotatedTiledBackground(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5) {
     PlayerAdditionalActorData* PaaD;
     s32 i;
     f32 var_f2;
@@ -530,7 +530,7 @@ Gfx* func_global_asm_807069A4(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f
     gDPSetRenderMode(dl++, G_RM_XLU_SURF, G_RM_NOOP2);
     gDPSetCombineMode(dl++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
     gDPSetCycleType(dl++, G_CYC_1CYCLE);
-    func_global_asm_807065F8(temp_s3->y_position, &sp9B, &sp9A, &sp99);
+    gfxGetBackgroundTint(temp_s3->y_position, &sp9B, &sp9A, &sp99);
     gDPSetPrimColor(dl++, 0, 0, sp9B, sp9A, sp99, 0xFF);
     gSPLoadGeometryMode(dl++, 0);
     gSPSetGeometryMode(dl++, G_SHADE | G_SHADING_SMOOTH);
@@ -552,10 +552,10 @@ Gfx* func_global_asm_807069A4(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f
     sp12C[0].unk10 = -70.0f * temp_fa1;
     sp12C[0].unk14 = -70.0f * temp_fa1;
     sp12B = 1;
-    func_global_asm_807063B8(sp12C, &sp12B, 0, arg4);
-    func_global_asm_807063B8(sp12C, &sp12B, 1, arg5);
+    gfxWrapRectSpan(sp12C, &sp12B, 0, arg4);
+    gfxWrapRectSpan(sp12C, &sp12B, 1, arg5);
     for (i = 0; i < sp12B; i++) {
-        func_global_asm_80702464(&dl, D_global_asm_807FD8A0, 0,
+        gfxDrawTexturedTileGridSimple(&dl, D_global_asm_807FD8A0, 0,
             (u32) arg4,
             (u32) arg5,
             0x20, 0x20,
@@ -569,7 +569,7 @@ Gfx* func_global_asm_807069A4(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f
 extern s16 D_global_asm_80754CEC[];
 extern s16 D_global_asm_80754CE0;
 
-Gfx* func_global_asm_80706F90(Gfx* dl) {
+Gfx* gfxBuildScrollingBackground(Gfx* dl) {
     // have to be function static
     static s16 D_global_asm_80754F70 = 0;
     static s16 D_global_asm_80754F74 = 0;
@@ -681,7 +681,7 @@ Gfx* func_global_asm_80706F90(Gfx* dl) {
     return dl;
 }
 
-Gfx *func_global_asm_8070770C(Gfx *dl) {
+Gfx *gfxClearScreenSetViewportScissor(Gfx *dl) {
     gDPPipeSync(dl++);
     gDPSetRenderMode(dl++, G_RM_NOOP, G_RM_NOOP2);
     gDPSetFillColor(dl++, 0x00010001);
@@ -714,14 +714,14 @@ Gfx *func_global_asm_8070770C(Gfx *dl) {
     return dl;
 }
 
-Gfx* func_global_asm_80705F5C(Gfx*, s16, s16, u8);       /* extern */
-Gfx* func_global_asm_807069A4(Gfx*, f32, f32, s32, f32, f32); /* extern */
+Gfx* gfxDrawSkySprite(Gfx*, s16, s16, u8);       /* extern */
+Gfx* gfxDrawRotatedTiledBackground(Gfx*, f32, f32, s32, f32, f32); /* extern */
 extern f32 D_global_asm_80754CE8;
 extern s16 D_global_asm_807FD800;
 extern f32 loading_zone_transition_speed;
 extern u8 loading_zone_transition_type;
 
-Gfx* func_global_asm_80707980(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
+Gfx* gfxDrawMapBackground(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
     f32 temp_f0;
     f32 var_f2;
     f32 temp_f2;
@@ -733,7 +733,7 @@ Gfx* func_global_asm_80707980(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
 
     gDPPipeSync(dl++);
     if ((loading_zone_transition_speed != 0.0f) && (loading_zone_transition_type == 3)) {
-        dl = func_global_asm_8070770C(dl);
+        dl = gfxClearScreenSetViewportScissor(dl);
     }
     switch (current_map) {
         case MAP_FUNGI_DOGADON:
@@ -742,7 +742,7 @@ Gfx* func_global_asm_80707980(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
         case MAP_TRAINING_GROUNDS_END_SEQUENCE:
             return dl;
         case MAP_AZTEC_BEETLE_RACE:
-            dl = func_global_asm_807069A4(dl, arg1, arg2, 0x2D, 320.0f, 240.0f);
+            dl = gfxDrawRotatedTiledBackground(dl, arg1, arg2, 0x2D, 320.0f, 240.0f);
             break;
         case MAP_KROOL_BARREL_LANKY_MAZE:
         case MAP_STEALTHY_SNOOP_NORMAL_NO_LOGO:
@@ -758,7 +758,7 @@ Gfx* func_global_asm_80707980(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
         case MAP_STEALTHY_SNOOP_VERY_EASY:
         case MAP_STEALTHY_SNOOP_EASY:
         case MAP_STEALTHY_SNOOP_HARD:
-            dl = func_global_asm_807069A4(dl, arg1, arg2, 0x2E, 320.0f, 240.0f);
+            dl = gfxDrawRotatedTiledBackground(dl, arg1, arg2, 0x2E, 320.0f, 240.0f);
             break;
         case MAP_AZTEC:
             switch (character_change_array->chunk) {
@@ -768,11 +768,11 @@ Gfx* func_global_asm_80707980(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
                 case 6:
                 case 8:
                 case 10:
-                    dl = func_global_asm_8070770C(dl);
+                    dl = gfxClearScreenSetViewportScissor(dl);
                     break;
                 default:
-                    func_global_asm_80705C00(0x3E8, 0x4E20, 0U);
-                    dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 0, 0, 0, -1, 0.0f);
+                    lensFlareAddFromAngle(0x3E8, 0x4E20, 0U);
+                    dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 0, 0, 0, -1, 0.0f);
                     break;
             }
             break;
@@ -784,18 +784,18 @@ Gfx* func_global_asm_80707980(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
                 } else {
                     var_v0 = 0;
                 }
-                dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 0, 0, var_v0, 9, 0.0f);
+                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 0, 0, var_v0, 9, 0.0f);
             }
             break;
         case MAP_GALLEON_SEAL_RACE:
-            func_global_asm_80705C00(0xBB8, 0x2328, 0U);
-            dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 0, 0, 0, -1, 0.0f);
+            lensFlareAddFromAngle(0xBB8, 0x2328, 0U);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 0, 0, 0, -1, 0.0f);
             break;
         case MAP_JAPES_MOUNTAIN:
-            dl = func_global_asm_8070770C(dl);
+            dl = gfxClearScreenSetViewportScissor(dl);
             break;
         case MAP_TRAINING_GROUNDS:
-            dl = func_global_asm_8070770C(dl);
+            dl = gfxClearScreenSetViewportScissor(dl);
             break;
         case MAP_JAPES:
             switch (character_change_array->chunk) {                        /* switch 3 */
@@ -803,37 +803,37 @@ Gfx* func_global_asm_80707980(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
             case 9:                                     /* switch 3 */
             case 12:                                    /* switch 3 */
             case 16:                                    /* switch 3 */
-                dl = func_global_asm_8070770C(dl);
+                dl = gfxClearScreenSetViewportScissor(dl);
                 break;
             case 11:                                    /* switch 3 */
             case 14:                                    /* switch 3 */
-                func_global_asm_80705C00(0, 0x7530, 1U);
-                dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 4, 4, 1, -1, 0.0f);
+                lensFlareAddFromAngle(0, 0x7530, 1U);
+                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 4, 4, 1, -1, 0.0f);
                 break;
             default:                                    /* switch 3 */
-                func_global_asm_80705C00(0, 0x7530, 0U);
-                dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 4, 4, 0, -1, 0.0f);
+                lensFlareAddFromAngle(0, 0x7530, 0U);
+                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 4, 4, 0, -1, 0.0f);
                 break;
             }
             break;
         case MAP_JAPES_ARMY_DILLO:
-            dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 3, 3, 1, -1, 0.0f);
-            dl = func_global_asm_80705F5C(dl, 0, 0x7D00, 0);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 3, 3, 1, -1, 0.0f);
+            dl = gfxDrawSkySprite(dl, 0, 0x7D00, 0);
             break;
         case MAP_FUNGI:
             if ((character_change_array->chunk >= 0xC) && (character_change_array->chunk < 0x12)) {
-                dl = func_global_asm_8070770C(dl);
+                dl = gfxClearScreenSetViewportScissor(dl);
             } else {
-                func_global_asm_80705C00(0, 0x5DC0, 1U);
-                dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 2, 2, 1, -1, 0.0f);
-                dl = func_global_asm_80705F5C(dl, 0, 0x5DC0, 1);
+                lensFlareAddFromAngle(0, 0x5DC0, 1U);
+                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 2, 2, 1, -1, 0.0f);
+                dl = gfxDrawSkySprite(dl, 0, 0x5DC0, 1);
             }
             break;
         case MAP_FUNGI_MINECART:
-            dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 1, 1, 1, -1, 0.0f);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 1, 1, 1, -1, 0.0f);
             break;
         case MAP_DK_ISLES_OVERWORLD:
-            if (func_global_asm_8061CB50() != 0) {
+            if (camIsCutsceneActive() != 0) {
                 var_f14 = character_change_array->look_at_eye[0];
                 var_f16 = character_change_array->look_at_eye[2];
             } else {
@@ -846,31 +846,31 @@ Gfx* func_global_asm_80707980(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
             if (temp_f0 < 2500.0f) {
                 temp_f12 = (f64) ((2500.0f - temp_f0) / 1000.0f);
                 var_f2 = MIN(1.0, temp_f12);
-                func_global_asm_8068B830((s16) (s32) (2.0f + var_f2), (s16) (s32) (var_f2 * 400.0f), (s16) (s32) (var_f2 * 30.0f));
-                func_global_asm_8068B8A4((f32) (((f64) var_f2 * -0.6) + 1.0));
+                weatherSetMode((s16) (s32) (2.0f + var_f2), (s16) (s32) (var_f2 * 400.0f), (s16) (s32) (var_f2 * 30.0f));
+                weatherSetLightLevel((f32) (((f64) var_f2 * -0.6) + 1.0));
             } else {
-                func_global_asm_8068B8FC();
-                func_global_asm_8068B8A4(1.0f);
+                weatherStop();
+                weatherSetLightLevel(1.0f);
             }
-            func_global_asm_80705C00(0xBB8, 0x4E20, 0U);
-            dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 5, 6, 1, -1, 0.0f);
+            lensFlareAddFromAngle(0xBB8, 0x4E20, 0U);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 5, 6, 1, -1, 0.0f);
             break;
         case MAP_DK_ISLES_DK_THEATRE:
         case MAP_ROCK_INTRO_STORY:
-            func_global_asm_80705C00(0xBB8, 0x4E20, 0U);
-            dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 5, 5, 1, -1, 0.0f);
+            lensFlareAddFromAngle(0xBB8, 0x4E20, 0U);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 5, 5, 1, -1, 0.0f);
             break;
         case MAP_GALLEON_PUFFTOSS:
-            dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 6, 6, 1, -1, 0.0f);
-            dl = func_global_asm_80705F5C(dl, 0xC8, 0x4268, 0);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 6, 6, 1, -1, 0.0f);
+            dl = gfxDrawSkySprite(dl, 0xC8, 0x4268, 0);
             break;
         case MAP_CASTLE:
-            dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 6, 6, 1, -1, 0.0f);
-            dl = func_global_asm_80705F5C(dl, 0x3E8, 0x2EE0, 0);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 6, 6, 1, -1, 0.0f);
+            dl = gfxDrawSkySprite(dl, 0x3E8, 0x2EE0, 0);
             break;
         case MAP_KLUMSY_ENDING:
-            func_global_asm_80705C00(0x8FC, 0x1388, 0U);
-            dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 7, 7, 0, -1, 0.0f);
+            lensFlareAddFromAngle(0x8FC, 0x1388, 0U);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 7, 7, 0, -1, 0.0f);
             break;
         case MAP_BLOOPERS_ENDING:
             gDPSetFillColor(dl++, 0xFFFFFFFF);
@@ -879,9 +879,9 @@ Gfx* func_global_asm_80707980(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
             gDPSetFillColor(dl++, 0xFFC1FFC1);
             goto block_55;
         case MAP_MAIN_MENU:
-            func_global_asm_80705C00(0x8FC, 0x1388, 1U);
-            dl = func_global_asm_80704B20(dl, arg1, arg2, arg3, 7, 6, 0, -1, D_global_asm_80754CE8);
-            dl = func_global_asm_80705F5C(dl, 0xC8, 0x2EE0, 2);
+            lensFlareAddFromAngle(0x8FC, 0x1388, 1U);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 7, 6, 0, -1, D_global_asm_80754CE8);
+            dl = gfxDrawSkySprite(dl, 0xC8, 0x2EE0, 2);
             break;
             
         default:
@@ -904,16 +904,16 @@ Gfx* func_global_asm_80707980(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
     return dl;
 }
 
-Gfx* func_global_asm_80706F90(Gfx*);
+Gfx* gfxBuildScrollingBackground(Gfx*);
 
-Gfx *func_global_asm_8070835C(Gfx *dl, s16 arg1) {
+Gfx *gfxDrawPlayerViewBackground(Gfx *dl, s16 arg1) {
     s32 var_a1;
     s32 var_v0;
     s32 new_var;
 
     if ((cc_number_of_players > 1) || (global_properties_bitfield & 0x10) == 0) {
         if (current_map == MAP_MAIN_MENU) {
-            dl = func_global_asm_80706F90(dl);
+            dl = gfxBuildScrollingBackground(dl);
         } else {
             new_var = (global_properties_bitfield & 2) == 0;
             var_a1 = new_var;
@@ -942,7 +942,7 @@ Gfx *func_global_asm_8070835C(Gfx *dl, s16 arg1) {
             gDPSetCycleType(dl++, G_CYC_1CYCLE);
         }
     } else {
-        dl = func_global_asm_80707980(dl,
+        dl = gfxDrawMapBackground(dl,
                                       character_change_array[arg1].unk2D4,
                                       character_change_array[arg1].unk2D8,
                                       &character_change_array[arg1].unk108[D_global_asm_807444FC],
@@ -951,7 +951,7 @@ Gfx *func_global_asm_8070835C(Gfx *dl, s16 arg1) {
     return dl;
 }
 
-void func_global_asm_80708574(f32 arg0) {
+void gfxSetBackgroundBlend(f32 arg0) {
     // TODO: Clamp macro?
     if (arg0 < 0.0) {
         arg0 = 0.0f;

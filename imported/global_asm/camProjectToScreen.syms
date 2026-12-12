@@ -1,0 +1,6 @@
+# host src/global_asm/code_201B0.c
+# their camProjectToScreen src/global/201B0_camera.c
+camTransformPoint camTransformPoint
+gGfxBufferIndex D_global_asm_807444FC
+gPlayerSlots character_change_array
+camProjectToScreen camProjectToScreen

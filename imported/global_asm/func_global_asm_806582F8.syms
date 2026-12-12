@@ -1,6 +1,0 @@
-# host src/global_asm/code_55B20.c
-# their mapPolyClipToFrustumPlane src/global/55B20_map_chunk.c
-gFrustumPlanes D_global_asm_807F5E68
-mapFrustumPlaneIntersectEdge func_global_asm_8065850C
-memcpy memcpy
-mapPolyClipToFrustumPlane func_global_asm_806582F8

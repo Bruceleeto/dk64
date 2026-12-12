@@ -135,7 +135,7 @@ void initializeCastleCarRace(Actor *arg0) {
         var_s1++;
     }
     if (cc_number_of_players == 1) {
-        sp54 = func_global_asm_807271F4(1, 0, 0, 0, 0, 0, 0);
+        sp54 = spawnNodeSpawnById(1, 0, 0, 0, 0, 0, 0);
         sp58 = sp54->unk178;
         sp58->unk27 = 1;
         func_race_8002BC2C(arg0, var_s1, sp54, sp58);
@@ -149,7 +149,7 @@ void initializeCastleCarRace(Actor *arg0) {
         func_race_8002BCB0(arg0, playerIndex, &sp54, &sp58);
         sp58->unk36 = playerIndex;
         sp58->unk30 = arg0;
-        func_global_asm_806903BC(sp54, sp58);
+        actorInitFromSpawnPoint(sp54, sp58);
     }
     aaD->unk26 = 0;
 }
@@ -185,8 +185,8 @@ void func_race_8002A7F8(A178_race_8002B964 *arg0) {
         gCurrentActorPointer->terminal_velocity = -900.0f;
         gCurrentActorPointer->unkF8 = 0x12C;
     }
-    sp5C = func_global_asm_80612794(gCurrentActorPointer->unkEE) * gCurrentActorPointer->unkB8;
-    sp58 = func_global_asm_80612790(gCurrentActorPointer->unkEE) * gCurrentActorPointer->unkB8;
+    sp5C = mathSinF(gCurrentActorPointer->unkEE) * gCurrentActorPointer->unkB8;
+    sp58 = mathCosF(gCurrentActorPointer->unkEE) * gCurrentActorPointer->unkB8;
     if (arg0->unk20 != 0) {
         sp50 += 0x800;
         sp50 &= 0xFFF;
@@ -203,28 +203,28 @@ void func_race_8002A7F8(A178_race_8002B964 *arg0) {
         var_f14 = arg0->unk4 * 2;
         sp44 = (gCurrentActorPointer->unkB8 * gCurrentActorPointer->unkB8 * 0.00002f) + 2;
     }
-    sp5C += func_global_asm_80612794(sp50) * var_f14;
-    sp58 += func_global_asm_80612790(sp50) * var_f14;
+    sp5C += mathSinF(sp50) * var_f14;
+    sp58 += mathCosF(sp50) * var_f14;
     gCurrentActorPointer->unkB8 = sqrtf((sp5C * sp5C) + (sp58 * sp58));
-    gCurrentActorPointer->unkEE = func_global_asm_80611BB4(sp5C, sp58) * 651.8986f;
+    gCurrentActorPointer->unkEE = mathAtan2(sp5C, sp58) * 651.8986f;
     if (sp53) {
         sp34 = 0x400 - gCurrentActorPointer->unkDE;
-        sp36 = func_global_asm_806CC10C(gCurrentActorPointer->unkDC, gCurrentActorPointer->y_rotation);
-        sp4E = func_global_asm_80612790(sp36) * sp34;
-        sp4C = func_global_asm_80612794(sp36) * sp34;
+        sp36 = mathAngleSignedDistance(gCurrentActorPointer->unkDC, gCurrentActorPointer->y_rotation);
+        sp4E = mathCosF(sp36) * sp34;
+        sp4C = mathSinF(sp36) * sp34;
         sp4E = sp4E & 0xFFF;
         sp4C = sp4C & 0xFFF;
     } else {
-        sp30 = func_global_asm_806D1080(gCurrentActorPointer->unkB8, gCurrentActorPointer->y_velocity);
+        sp30 = mathAngleFromVector2D(gCurrentActorPointer->unkB8, gCurrentActorPointer->y_velocity);
         var_a0 = gCurrentActorPointer->unkEE;
         if (sp30 >= 0x800) {
             sp30 = 0xFFF - sp30;
             var_a0 += 0x800;
             var_a0 &= 0xFFF;
         }
-        sp32 = func_global_asm_806CC10C(var_a0, gCurrentActorPointer->y_rotation);
-        sp4E = func_global_asm_80612790(sp32) * sp30;
-        sp4C = func_global_asm_80612794(sp32) * sp30;
+        sp32 = mathAngleSignedDistance(var_a0, gCurrentActorPointer->y_rotation);
+        sp4E = mathCosF(sp32) * sp30;
+        sp4C = mathSinF(sp32) * sp30;
         sp4E = sp4E & 0xFFF;
         sp4C = sp4C & 0xFFF;
     }
@@ -234,8 +234,8 @@ void func_race_8002A7F8(A178_race_8002B964 *arg0) {
             var_f12 += 2.0f * (var_f12 >= 0 ? 1 : -1) * arg0->unk8;
         }
     }
-    gCurrentActorPointer->z_rotation = func_global_asm_806CC190(gCurrentActorPointer->z_rotation, sp4E, 4.0f);
-    gCurrentActorPointer->x_rotation = func_global_asm_806CC190(gCurrentActorPointer->x_rotation, sp4C, 4.0f);
+    gCurrentActorPointer->z_rotation = mathAngleEaseToward(gCurrentActorPointer->z_rotation, sp4E, 4.0f);
+    gCurrentActorPointer->x_rotation = mathAngleEaseToward(gCurrentActorPointer->x_rotation, sp4C, 4.0f);
     gCurrentActorPointer->unkB8 -= sp44;
     if (gCurrentActorPointer->unkB8 < 0) {
         gCurrentActorPointer->unkB8 = 0;
@@ -257,9 +257,9 @@ void func_race_8002A7F8(A178_race_8002B964 *arg0) {
     if (gCurrentActorPointer->y_velocity < gCurrentActorPointer->terminal_velocity) {
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->terminal_velocity;
     }
-    func_global_asm_80665160(gCurrentActorPointer, gCurrentActorPointer->unkEE, gCurrentActorPointer->unkEE);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 0);
+    actorStepPhysics(gCurrentActorPointer, gCurrentActorPointer->unkEE, gCurrentActorPointer->unkEE);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0);
     if (D_global_asm_807FBB64 & 0x2000) {
         func_race_8002F490(arg0);
     }
@@ -275,7 +275,7 @@ void func_race_8002AE6C(Gfx *dl, Actor *arg1) {
 #ifdef TARGET_PC
     return
 #endif
-    func_global_asm_8068E474(func_race_8002CAC8(dl, arg1, arg1->PaaD), arg1);
+    actorDrawAnimatedEffect(func_race_8002CAC8(dl, arg1, arg1->PaaD), arg1);
 }
 
 typedef struct {
@@ -310,14 +310,14 @@ void func_race_8002AE9C(void) {
             gCurrentActorPointer->animation_state->scale[i] *= 0.3;
         }
         aaD->unk44 = 5;
-        func_global_asm_8066E5F8(gCurrentActorPointer, 2, 8);
+        actorOrNodeFlags(gCurrentActorPointer, 2, 8);
         func_race_80026CA8();
     }
     switch (aaD->unk34) {
         case 1:
             if (aaD->unk35 == 0) {
                 aaD->unk35++;
-                func_global_asm_806F8BC4(0xB, 1, 0);
+                slotQueueUpdate(0xB, 1, 0);
             }
             // fallthrough
         case 0:
@@ -330,12 +330,12 @@ void func_race_8002AE9C(void) {
         case 5:
             if (aaD->unk35 == 0) {
                 aaD->unk35++;
-                func_global_asm_806F8D58(0xB, 0);
+                slotQueueCancel(0xB, 0);
                 gCurrentActorPointer->object_properties_bitfield &= ~4;
                 gCurrentActorPointer->unkB8 = 0;
                 for (i = 0; i != 2; i++) {
                     if (gCurrentActorPointer->unk6E[i] != -1) {
-                        func_global_asm_80605314(gCurrentActorPointer, i);
+                        sfxStopSlotSound(gCurrentActorPointer, i);
                     }
                 }
             }
@@ -345,11 +345,11 @@ void func_race_8002AE9C(void) {
         sp43 = 0xF0;
     }
     if (gCurrentActorPointer->object_properties_bitfield & 4) {
-        func_global_asm_8068ECF4(1, sp43);
-        func_global_asm_8068ECF4(2, sp43);
+        actorSpawnNodeEffectFacingCamera(1, sp43);
+        actorSpawnNodeEffectFacingCamera(2, sp43);
     }
     if ((aaD->unk34 > 0) && (aaD->unk34 < 5)) {
-        func_global_asm_806F4D70(aaD->unk28, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, (gCurrentActorPointer->animation_state->scale_y / 0.15) * 40.0);
+        gridSetNodeBounds(aaD->unk28, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, (gCurrentActorPointer->animation_state->scale_y / 0.15) * 40.0);
         addActorToTextOverlayRenderArray(func_race_8002AE6C, gCurrentActorPointer, 3);
     }
     renderActor(gCurrentActorPointer, 0);
@@ -414,8 +414,8 @@ void func_race_8002B180(Struct8002B180_arg0 *arg0, Struct8002B180_arg1 *arg1) {
         D_global_asm_807FDC90->unk25++;
         D_global_asm_807FDC90->unk25 %= D_global_asm_807FDC9C->unk11;
     }
-    temp0 = func_global_asm_80665C18(D_global_asm_807FDCA0->unk14[idx].unk0, D_global_asm_807FDCA0->unk14[idx].unk4, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, temp_f0);
-    var_f18 = func_global_asm_806CC10C(temp0, gCurrentActorPointer->y_rotation);
+    temp0 = mathAngleDiscrete(D_global_asm_807FDCA0->unk14[idx].unk0, D_global_asm_807FDCA0->unk14[idx].unk4, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, temp_f0);
+    var_f18 = mathAngleSignedDistance(temp0, gCurrentActorPointer->y_rotation);
     sp54 = D_global_asm_807FDCA0->unk14[idx].unk7 * 1.2f;
     if (temp_f0 < sp54) {
         var_f18 *= (1.0 + ((1.0f - ((temp_f0 - var_f2) / (sp54 - var_f2))) * 1.5 * (2.0f * arg0->unk4)));
@@ -441,13 +441,13 @@ void func_race_8002B518(Struct8002B610_arg0 *arg0) {
             break;
         case 1:
             if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-                func_global_asm_8061CB08();
+                camResumePath();
                 arg0->unk35++;
             }
             break;
         case 2:
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
                 arg0->unk35++;
             }
             break;
@@ -464,7 +464,7 @@ void func_race_8002B610(Struct8002B610_arg0 *arg0, Struct8002B610_arg1 *arg1) {
         Struct8002B610_arg4 *T = arg1->unk4;
         Actor *A = character_change_array[T->unk28].playerPointer;
         PlayerAdditionalActorData *PaaD = A->PaaD;
-        func_global_asm_8061C6A8(PaaD->unk104, arg1->unk0, 4, 0x800, 0xBE, 0, 0x4A, 0xAE, 0x2D, 0, 0.2f);
+        camSetTargetScaled(PaaD->unk104, arg1->unk0, 4, 0x800, 0xBE, 0, 0x4A, 0xAE, 0x2D, 0, 0.2f);
         arg0->unk35++;
     }
     func_race_800282D8();
@@ -479,9 +479,9 @@ void func_race_8002B6F4(RaceStruct7 *arg0, s32 arg1) {
         // Castle: Tiny GB: Car Race
         if (!isFlagSet(PERMFLAG_ITEM_GB_CASTLE_CAR_RACE, FLAG_TYPE_PERMANENT)) {
             playCutscene(gCurrentActorPointer, 1, 1);
-            func_global_asm_80629174();
+            currentActorClearFlag();
         } else {
-            func_global_asm_805FF544();
+            mapCheckAutoTransition();
         }
         arg0->unk35++;
     }
@@ -499,43 +499,43 @@ void func_race_8002B76C(RaceAdditionalActorData *arg0, void *arg1) {
                 gCurrentActorPointer->z_rotation = 0;
                 for (i = 0; i < 2; i++) {
                     if (gCurrentActorPointer->unk6E[i] != -1) {
-                        func_global_asm_80605314(gCurrentActorPointer, i);
+                        sfxStopSlotSound(gCurrentActorPointer, i);
                     }
                 }
             }
             arg0->unk35++;
             break;
         case 1:
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
                 loadText(gCurrentActorPointer, 0x22, func_race_8002B6C8(arg0, arg1));
                 arg0->unk35++;
             }
             break;
         case 2:
             if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-                func_global_asm_8061CB08();
+                camResumePath();
                 arg0->unk35++;
             }
             break;
         case 3:
-            if (func_global_asm_80629148()) {
+            if (currentActorTestClearFlag()) {
                 temp_s0 = func_race_8002B6C8(arg0, arg1);
-                func_global_asm_80629174();
+                currentActorClearFlag();
                 if (temp_s0 == 0) {
-                    func_global_asm_8063DA40(1, 0xA);
+                    csModelStateSetFirstByte(1, 0xA);
                     setFlag(PERMFLAG_ITEM_GB_CASTLE_CAR_RACE, TRUE, FLAG_TYPE_PERMANENT);
                 } else {
-                    func_global_asm_806ACC00(1);
+                    hudSpawnTextScreen(1);
                     arg0->unk35++;
                 }
                 arg0->unk35++;
             }
             break;
         case 4:
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
-                func_global_asm_805FF544();
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
+                mapCheckAutoTransition();
                 arg0->unk35++;
             }
             break;
@@ -561,13 +561,13 @@ void func_race_8002B964(void) {
         }
         if (!isFlagSet(TEMPFLAG_CASTLE_CAR_INTRO, FLAG_TYPE_TEMPORARY) && !isFlagSet(PERMFLAG_ITEM_GB_CASTLE_CAR_RACE, FLAG_TYPE_PERMANENT)) {
             playCutscene(gCurrentActorPointer, 0, 1);
-            func_global_asm_80629174();
+            currentActorClearFlag();
             setFlag(TEMPFLAG_CASTLE_CAR_INTRO, TRUE, FLAG_TYPE_TEMPORARY);
         } else {
             a178->unk35 = 3;
         }
         D_global_asm_80750AC8 = 0xA;
-        func_global_asm_8066E5F8(gCurrentActorPointer, 4, 8);
+        actorOrNodeFlags(gCurrentActorPointer, 4, 8);
     }
     switch (a178->unk34) {
         case 0:

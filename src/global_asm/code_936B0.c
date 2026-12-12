@@ -19,7 +19,7 @@ extern f32 D_global_asm_807FC7B8;
 
 extern u8 D_global_asm_807FBB85;
 
-void func_global_asm_8068E9B0(Actor **arg0) {
+void actorSnapToBone(Actor **arg0) {
     f32 sp2C;
     PlayerAdditionalActorData *PaaD = (*arg0)->PaaD;
 
@@ -31,7 +31,7 @@ void func_global_asm_8068E9B0(Actor **arg0) {
     renderActor(*arg0, 0);
 }
 
-void func_global_asm_8068EA38(Actor **arg0) {
+void actorSyncTransformFromParent(Actor **arg0) {
     PlayerAdditionalActorData *PaaD;
     RaceAdditionalActorData *RaaD;
     Actor *vehicle;
@@ -66,7 +66,7 @@ typedef struct {
     f32 unk8;
 } Struct8068EB3C_arg4;
 
-s32 func_global_asm_8068EB3C(f32 arg0, f32 arg1, f32 arg2, Struct8068EB3C_arg4 *arg3, Struct8068EB3C_arg4 *arg4, Struct8068EB3C_arg4 *arg5, Struct8068EB3C_arg4 *arg6, f32 *arg7, f32 *arg8, f32 *arg9) {
+s32 mathPickCloserTargetPoint3D(f32 arg0, f32 arg1, f32 arg2, Struct8068EB3C_arg4 *arg3, Struct8068EB3C_arg4 *arg4, Struct8068EB3C_arg4 *arg5, Struct8068EB3C_arg4 *arg6, f32 *arg7, f32 *arg8, f32 *arg9) {
     f32 sp5C;
     f32 sp58;
     f32 sp54;
@@ -74,8 +74,8 @@ s32 func_global_asm_8068EB3C(f32 arg0, f32 arg1, f32 arg2, Struct8068EB3C_arg4 *
     f32 sp4C;
     f32 sp48;
 
-    func_global_asm_8061F2B8(arg0, arg1, arg2, arg3->unk0, arg3->unk4, arg3->unk8, arg4->unk0, arg4->unk4, arg4->unk8, &sp48, &sp4C, &sp50);
-    func_global_asm_8061F2B8(arg0, arg1, arg2, arg5->unk0, arg5->unk4, arg5->unk8, arg6->unk0, arg6->unk4, arg6->unk8, &sp54, &sp58, &sp5C);
+    camClosestPointOnSegment(arg0, arg1, arg2, arg3->unk0, arg3->unk4, arg3->unk8, arg4->unk0, arg4->unk4, arg4->unk8, &sp48, &sp4C, &sp50);
+    camClosestPointOnSegment(arg0, arg1, arg2, arg5->unk0, arg5->unk4, arg5->unk8, arg6->unk0, arg6->unk4, arg6->unk8, &sp54, &sp58, &sp5C);
     if ((((arg0 - sp48) * (arg0 - sp48)) + ((arg1 - sp4C) * (arg1 - sp4C)) + ((arg2 - sp50) * (arg2 - sp50))) < (((arg2 - sp5C) * (arg2 - sp5C)) + (((arg0 - sp54) * (arg0 - sp54)) + ((arg1 - sp58) * (arg1 - sp58))))) {
         *arg7 = sp48;
         *arg8 = sp4C;
@@ -89,7 +89,7 @@ s32 func_global_asm_8068EB3C(f32 arg0, f32 arg1, f32 arg2, Struct8068EB3C_arg4 *
     }
 }
 
-void func_global_asm_8068ECF4(s32 arg0, u8 arg1) {
+void actorSpawnNodeEffectFacingCamera(s32 arg0, u8 arg1) {
     ActorAnimationState *temp_v0;
     f32 temp_f2;
     f32 var_f2;
@@ -106,7 +106,7 @@ void func_global_asm_8068ECF4(s32 arg0, u8 arg1) {
     getBonePosition(gCurrentActorPointer, arg0, &sp48, &sp44, &sp40);
     x = sp48 - character_change_array->look_at_eye_x;
     z = character_change_array->look_at_eye_z - sp40;
-    temp_f2 = ((651.8986206f * func_global_asm_80611BB4(z, x)));
+    temp_f2 = ((651.8986206f * mathAtan2(z, x)));
     temp_f2 = (s16)(temp_f2 + 1024.0f) & 0xFFF;
     if (gCurrentActorPointer->y_rotation < temp_f2) {
         var_v0 = temp_f2 - gCurrentActorPointer->y_rotation;
@@ -132,7 +132,7 @@ void func_global_asm_8068ECF4(s32 arg0, u8 arg1) {
                 var_f0 *= temp_v0->scale_y;
             }
             changeActorColor(0xFF, 0xFF, 0xFF, temp_t4);
-            func_global_asm_80714C08(&D_global_asm_80720054, var_f0, gCurrentActorPointer, arg0, 2);
+            effectCreateAtActorBone(&D_global_asm_80720054, var_f0, gCurrentActorPointer, arg0, 2);
         }
     }
 }
@@ -143,7 +143,7 @@ typedef struct {
     u32 unk8;
 } RocketbarrelAAD;
 
-void func_global_asm_8068EF54(void) {
+void mountedBarrelUpdate(void) {
     // Rocketbarrel code
     f32 x, y, z; // 11c, 118, 114
     f32 spD4[4][4];
@@ -194,23 +194,23 @@ void func_global_asm_8068EF54(void) {
             (PaaD->unk240 == 1) || 
             (((kong->control_state == 0x42)) && (PaaD->unkBC != 0x31)) || 
             (kong->control_state == 0x87)) {
-            func_global_asm_80679200(aaD->unk4, gCurrentActorPointer, 0x02000000, 0, 0, NULL);
+            actorAppendCallback(aaD->unk4, gCurrentActorPointer, 0x02000000, 0, 0, NULL);
             PaaD->unk1A3 = 0;
             deleteActor(gCurrentActorPointer);
-            func_global_asm_80602B60(0x48, 0);
-            func_global_asm_80605314(gCurrentPlayer, 0);
-            func_global_asm_806F8D58(5, 0);
+            sfxStopChannel(0x48, 0);
+            sfxStopSlotSound(gCurrentPlayer, 0);
+            slotQueueCancel(5, 0);
             PaaD->unk240 = 0;
             if (!(PaaD->unk1F4 & 4)) {
-                func_global_asm_806F0C18(kong);
+                playerKongHolsterGun(kong);
             }
         }
-        if ((PaaD->unk1A2) || ((func_global_asm_8061CB50()) && (!(object_timer % 5)))) {
+        if ((PaaD->unk1A2) || ((camIsCutsceneActive()) && (!(object_timer % 5)))) {
             temp_f0 = (f32)((MAX(kong->y_velocity, 0.0) / 150.0) * 0.12) + 0.3;
             if (object_timer & 1) {
-                func_global_asm_80684550(kong, 1, temp_f0);
+                effectSpawnActorBone(kong, 1, temp_f0);
             } else {
-                func_global_asm_80684550(kong, 2, temp_f0);
+                effectSpawnActorBone(kong, 2, temp_f0);
             }
             PaaD->unk1A2 = 0;
             aaD->unk8 = object_timer;
@@ -259,25 +259,25 @@ void func_global_asm_8068EF54(void) {
             deleteActor(gCurrentActorPointer);
         } else if (var_f2 > 0.05) {
             if (object_timer & 1) {
-                func_global_asm_80684550(kong, 1, var_f2);
+                effectSpawnActorBone(kong, 1, var_f2);
             } else {
-                func_global_asm_80684550(kong, 2, var_f2);
+                effectSpawnActorBone(kong, 2, var_f2);
             }
         }
         break;
     }
     getBonePosition(kong, 1, &gCurrentActorPointer->x_position, &gCurrentActorPointer->y_position, &gCurrentActorPointer->z_position);
     getBonePosition(kong, 0xB, &x, &y, &z);
-    func_global_asm_80611A70(gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, &x, &z);
-    sp90 = func_global_asm_80611BB4(x - gCurrentActorPointer->x_position, z - gCurrentActorPointer->z_position);
+    mathNudgeCoords(gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, &x, &z);
+    sp90 = mathAtan2(x - gCurrentActorPointer->x_position, z - gCurrentActorPointer->z_position);
     if (kong->interactable == 0x40) {
         getBonePosition(kong, 0xC, &sp6C, &sp68, &sp64);
-        kong->unkEE = func_global_asm_80665DE0(sp6C, sp64, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position);
-        func_global_asm_80612C30(spD4, ((kong->unkEE * 0x168) / 4096));
+        kong->unkEE = mathAngleBetweenPoints2D(sp6C, sp64, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position);
+        matrixMakeRotationY(spD4, ((kong->unkEE * 0x168) / 4096));
     } else {
-        func_global_asm_80612C30(spD4, ((kong->y_rotation * 0x168) / 4096));
+        matrixMakeRotationY(spD4, ((kong->y_rotation * 0x168) / 4096));
     }
-    func_global_asm_80612BC0(sp94, -90.0f);
+    matrixMakeRotationX(sp94, -90.0f);
     guMtxCatF(spD4, sp94, spD4);
     guAlignF(sp94, 
         (sp90 * 57.295776f) + 180.0f,
@@ -288,10 +288,10 @@ void func_global_asm_8068EF54(void) {
     renderActor(gCurrentActorPointer, 1);
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8068F72C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_8068F72C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_vehicleUpdateMotion)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/vehicleUpdateMotion.s")
 #else
-// C: imported/global_asm/func_global_asm_8068F72C.c (tools/import_fn.py)
+// C: imported/global_asm/vehicleUpdateMotion.c (tools/import_fn.py)
 #endif
 
 typedef struct {
@@ -306,7 +306,7 @@ typedef struct {
     u16 unk2;
 } Struct8068FF40_arg2;
 
-void func_global_asm_8068FF40(u8 arg0, Struct8068FF40_arg1 *arg1, Struct8068FF40_arg2 *arg2) {
+void actorInterpolateAngles(u8 arg0, Struct8068FF40_arg1 *arg1, Struct8068FF40_arg2 *arg2) {
     f32 var_f0;
     f32 var_f2;
     AnimationStateUnk1C *temp_v1;
@@ -319,8 +319,8 @@ void func_global_asm_8068FF40(u8 arg0, Struct8068FF40_arg1 *arg1, Struct8068FF40
         var_f0 = 0.0f;
         var_f2 = arg1->unkC * (400.0 - (0.7 * gCurrentActorPointer->unkB8));
     }
-    arg2->unk2 = func_global_asm_806CC190(arg2->unk2, var_f0, 5.0f);
-    arg2->unk0 = func_global_asm_806CC190(arg2->unk0, (s32)var_f2 & 0xFFF, 3.0f);
+    arg2->unk2 = mathAngleEaseToward(arg2->unk2, var_f0, 5.0f);
+    arg2->unk0 = mathAngleEaseToward(arg2->unk0, (s32)var_f2 & 0xFFF, 3.0f);
     temp_v1->unk0 = -0x80;
     temp_v1->unk1 = 1;
     temp_v1->unk2 = arg2->unk2 * 0x10;
@@ -329,12 +329,12 @@ void func_global_asm_8068FF40(u8 arg0, Struct8068FF40_arg1 *arg1, Struct8068FF40
     temp_v1[1].unk0 = 0;
 }
 
-void func_global_asm_80690058(Actor *arg0, s32 arg1) {
+void actorAllocSubBuffer(Actor *arg0, s32 arg1) {
     arg0->animation_state->unk1C = malloc(arg1 * sizeof(AnimationStateUnk1C));
-    func_global_asm_80611690(arg0->animation_state->unk1C);
+    heapClearBlock(arg0->animation_state->unk1C);
 }
 
-void func_global_asm_80690094(Actor *arg0, Actor *player) {
+void actorInitAnimations(Actor *arg0, Actor *player) {
     u8 sp37 = 0;
     PlayerAdditionalActorData *PaaD = player->PaaD;
 
@@ -342,11 +342,11 @@ void func_global_asm_80690094(Actor *arg0, Actor *player) {
     if (current_map == MAP_GALLEON_PUFFTOSS) {
         sp37 = 0x3C;
     }
-    func_global_asm_80604CBC(arg0, 0x115, sp37, 1, 0, 0xFF, 1.0f, 0);
-    func_global_asm_80604CBC(arg0, 0x116, sp37, 1, 1, 0xFF, 1.0f, 0);
-    func_global_asm_80688370(arg0, 0, 1.0f);
-    func_global_asm_8068842C(arg0, 0, -1);
-    func_global_asm_80690058(arg0, 2);
+    sfxPlayActorSound(arg0, 0x115, sp37, 1, 0, 0xFF, 1.0f, 0);
+    sfxPlayActorSound(arg0, 0x116, sp37, 1, 1, 0xFF, 1.0f, 0);
+    animSetSpeed(arg0, 0, 1.0f);
+    animSetLoopLimit(arg0, 0, -1);
+    actorAllocSubBuffer(arg0, 2);
     moveAndScaleActorToAnother(arg0, player, 0.15f);
 }
 
@@ -355,7 +355,7 @@ typedef struct {
     f32 unk4; // Used
 } Struct80690190;
 
-void func_global_asm_80690190(Struct80690190 *arg0, s32 arg1) {
+void vehicleUpdateEngineSound(Struct80690190 *arg0, s32 arg1) {
     s16 temp_a1;
 
     temp_a1 = D_global_asm_80770628[gCurrentActorPointer->unk6E[0]];
@@ -369,7 +369,7 @@ void func_global_asm_80690190(Struct80690190 *arg0, s32 arg1) {
     temp_a1 = D_global_asm_80770628[gCurrentActorPointer->unk70];
     if (gCurrentActorPointer->y_position < (gCurrentActorPointer->unkAC + 4.0f)) {
         if (D_global_asm_80770BC0[temp_a1] == 0.0f) {
-            D_global_asm_80770B68[temp_a1] = ((((u32)func_global_asm_806119A0() / 4294967295.0) * 0.05) + 0.975) * (0.2 + (gCurrentActorPointer->unkB8 / 300.0));
+            D_global_asm_80770B68[temp_a1] = ((((u32)randomLcgNext() / 4294967295.0) * 0.05) + 0.975) * (0.2 + (gCurrentActorPointer->unkB8 / 300.0));
             D_global_asm_80770BC0[temp_a1] = 1.0f;
         }
     } else {
@@ -378,7 +378,7 @@ void func_global_asm_80690190(Struct80690190 *arg0, s32 arg1) {
     }
 }
 
-void func_global_asm_806903BC(Actor *actor, RaceAdditionalActorData *arg1) {
+void actorInitFromSpawnPoint(Actor *actor, RaceAdditionalActorData *arg1) {
     ExitData *exit;
     s16 angle;
 
@@ -392,7 +392,7 @@ void func_global_asm_806903BC(Actor *actor, RaceAdditionalActorData *arg1) {
     arg1->unk0 = angle;
 }
 
-void func_global_asm_80690470(Actor *arg0) {
+void actorSpawnChildActor(Actor *arg0) {
     PlayerAdditionalActorData *PaaD;
     RaceAdditionalActorData *RaaD;
     s32 pad;
@@ -403,7 +403,7 @@ void func_global_asm_80690470(Actor *arg0) {
     propeller = gLastSpawnedActor;
     RaaD = propeller->RaaD;
     RaaD->unk28 = PaaD->unk1A4;
-    func_global_asm_80690094(propeller, arg0);
+    actorInitAnimations(propeller, arg0);
     RaaD->unk35 = 0;
     RaaD->unk27 = 0;
     RaaD->unk0 = arg0->y_rotation;
@@ -427,7 +427,7 @@ typedef struct {
     s32 unk0;
 } A178_80690500;
 
-void func_global_asm_80690500(void) {
+void actorUpdatePlayerInteraction(void) {
     AAD_global_asm_80690500 *aaD;
     Actor *player;
     PlayerAdditionalActorData *PaaD;
@@ -443,30 +443,30 @@ void func_global_asm_80690500(void) {
     aaD_104 = PaaD->unk104->additional_actor_data;
     sp4B = gCurrentActorPointer->unk6A & 1;
     aaD->unk34 = 2;
-    func_global_asm_80690190(aaD, a178);
+    vehicleUpdateEngineSound(aaD, a178);
     if (is_cutscene_active == 0) {
         if (aaD_104->unkF3 != 4) {
-            func_global_asm_8061C6A8(PaaD->unk104, gCurrentActorPointer, 4, 0x800, 0xA0, 0, 6, 0x12C, 0x8F, 0, 0.2f);
+            camSetTargetScaled(PaaD->unk104, gCurrentActorPointer, 4, 0x800, 0xA0, 0, 6, 0x12C, 0x8F, 0, 0.2f);
         }
     }
-    func_global_asm_8068F72C(aaD, a178, 1, 1);
-    func_global_asm_8068FF40(sp4B, aaD, a178);
+    vehicleUpdateMotion(aaD, a178, 1, 1);
+    actorInterpolateAngles(sp4B, aaD, a178);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->y_acceleration = D_global_asm_80750300;
         gCurrentActorPointer->noclip_byte = 0x3C;
         setAction(0x4C, gCurrentActorPointer, PaaD->unk1A4);
     }
-    if (func_global_asm_8061CB50() == 0 || (func_global_asm_8061CB50() != 0 && gPlayerPointer->unk6A & 0x100)) {
+    if (camIsCutsceneActive() == 0 || (camIsCutsceneActive() != 0 && gPlayerPointer->unk6A & 0x100)) {
         getBonePosition(gCurrentActorPointer, 1, &x, &y, &z);
         createLight(x, y, z, 0.0f, 0.0f, 0.0f, 300.0f, 0, 0xFF, 0xFF, 0xFF);
         if (!isFlagSet(TEMPFLAG_GALLEON_PUFFTOSS_INTRO, FLAG_TYPE_TEMPORARY)) {
-            if (func_global_asm_8061CB50() != 0) {
+            if (camIsCutsceneActive() != 0) {
                 if (gPlayerPointer->unk6A & 0x100) {
                     getBonePosition(gCurrentActorPointer, 2, &x, &y, &z);
-                    func_global_asm_8070033C(x, y, z, 0.0f, 0.0f, 0.0f, 0.0f, 0xFF, 0xFF, 0xFF);
+                    lensFlareAddSource(x, y, z, 0.0f, 0.0f, 0.0f, 0.0f, 0xFF, 0xFF, 0xFF);
                 }
             }
-            if (func_global_asm_8061CB50() == 0) {
+            if (camIsCutsceneActive() == 0) {
                 gPlayerPointer->unk6A &= 0xFEFF;
             }
         }
@@ -474,25 +474,25 @@ void func_global_asm_80690500(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806907B8(void) {
+void actorClearSubState(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806907E0(void) {
+void projectileSetSpawnFlag(void) {
     D_global_asm_80750270 = 1;
 }
 
-void func_global_asm_806907F0(f32 x, f32 y, f32 z) {
+void projectileSetTargetCoords(f32 x, f32 y, f32 z) {
     D_global_asm_807FC7B0 = x;
     D_global_asm_807FC7B4 = y;
     D_global_asm_807FC7B8 = z;
 }
 
-void func_global_asm_80690814(Actor *arg0, s32 arg1) {
+void projectileGetTargetCoords(Actor *arg0, s32 arg1) {
     getBonePosition(arg0, arg1, &D_global_asm_807FC7B0, &D_global_asm_807FC7B4, &D_global_asm_807FC7B8);
 }
 
-void func_global_asm_8069084C(s16 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4, f32 arg5, Actor *arg6) {
+void projectileSpawnNodeEntry(s16 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4, f32 arg5, Actor *arg6) {
     s32 temp;
     s32 temp2;
     f32 sp28[6];
@@ -503,11 +503,11 @@ void func_global_asm_8069084C(s16 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4, 
     sp28[3] = arg2;
     sp28[4] = arg1;
     sp28[5] = D_global_asm_80750270;
-    func_global_asm_806891D8(arg0, D_global_asm_807FC7B0, D_global_asm_807FC7B4, D_global_asm_807FC7B8, 0, arg2, arg6, &sp28);
+    actorListSpawnNodeEntry(arg0, D_global_asm_807FC7B0, D_global_asm_807FC7B4, D_global_asm_807FC7B8, 0, arg2, arg6, &sp28);
     D_global_asm_80750270 = 0;
 }
 
-void func_global_asm_80690930(s16 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, Actor *arg8) {
+void projectileCalculateTrajectoryAndSpawn(s16 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, Actor *arg8) {
     f32 sp2C;
     f32 sp28;
     f32 temp_f0_2;
@@ -518,36 +518,36 @@ void func_global_asm_80690930(s16 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, 
     temp_f2_2 = (arg4 - D_global_asm_807FC7B0);
     sp28 = arg5 - D_global_asm_807FC7B4;
     sp2C = temp_f0_2;
-    func_global_asm_8069084C(arg1, arg2, arg3, arg0, sqrtf(((arg4 - D_global_asm_807FC7B0) * (arg4 - D_global_asm_807FC7B0)) + ((arg6 - D_global_asm_807FC7B8) * (arg6 - D_global_asm_807FC7B8))) / (sp2C / arg7), sp28 / (sp2C / arg7), arg8);
+    projectileSpawnNodeEntry(arg1, arg2, arg3, arg0, sqrtf(((arg4 - D_global_asm_807FC7B0) * (arg4 - D_global_asm_807FC7B0)) + ((arg6 - D_global_asm_807FC7B8) * (arg6 - D_global_asm_807FC7B8))) / (sp2C / arg7), sp28 / (sp2C / arg7), arg8);
 }
 
-void func_global_asm_80690A28(s16 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, Actor *arg7) {
-    func_global_asm_80690930(func_global_asm_80665DE0(arg3, arg5, D_global_asm_807FC7B0, D_global_asm_807FC7B8), arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+void projectileAimAndSpawn(s16 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, Actor *arg7) {
+    projectileCalculateTrajectoryAndSpawn(mathAngleBetweenPoints2D(arg3, arg5, D_global_asm_807FC7B0, D_global_asm_807FC7B8), arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }
 
-void func_global_asm_80690AB0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, Actor *arg9) {
+void projectileClampAngleAndSpawn(s16 arg0, s16 arg1, s16 arg2, s16 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, Actor *arg9) {
     s16 temp_t0;
     s16 temp_t6;
     s16 var_s0;
 
-    var_s0 = func_global_asm_80665DE0(arg5, arg7, D_global_asm_807FC7B0, D_global_asm_807FC7B8);
-    if (arg1 < func_global_asm_806CC14C(arg0, var_s0)) {
+    var_s0 = mathAngleBetweenPoints2D(arg5, arg7, D_global_asm_807FC7B0, D_global_asm_807FC7B8);
+    if (arg1 < mathAngleDistance(arg0, var_s0)) {
         temp_t0 = (arg0 - arg1) & 0xFFF;
         temp_t6 = (arg0 + arg1) & 0xFFF;
-        if (func_global_asm_806CC14C(var_s0, temp_t0) < func_global_asm_806CC14C(var_s0, temp_t6)) {
+        if (mathAngleDistance(var_s0, temp_t0) < mathAngleDistance(var_s0, temp_t6)) {
             var_s0 = temp_t0;
         } else {
             var_s0 = temp_t6;
         }
     }
-    func_global_asm_80690930(var_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
+    projectileCalculateTrajectoryAndSpawn(var_s0, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
 }
 
-void func_global_asm_80690BE8(s16 arg0, s16 arg1, f32 arg2, Actor *arg3, s32 boneIndex, f32 arg5, Actor *arg6) {
+void projectileAimFromActorAndSpawn(s16 arg0, s16 arg1, f32 arg2, Actor *arg3, s32 boneIndex, f32 arg5, Actor *arg6) {
     f32 x, y, z;
 
     getBonePosition(arg3, boneIndex, &x, &y, &z);
-    func_global_asm_80690A28(arg0, arg1, arg2, x, y, z, arg5, arg6);
+    projectileAimAndSpawn(arg0, arg1, arg2, x, y, z, arg5, arg6);
 }
 
 typedef struct {
@@ -564,16 +564,16 @@ typedef struct {
     s32 unk1C;
 } GunProjectileAAD;
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80690C60)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_80690C60.s")
+#if !defined(NONMATCHING) || defined(NMOFF_projectileSteerTowardTarget)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/projectileSteerTowardTarget.s")
 #else
-// C: imported/global_asm/func_global_asm_80690C60.c (tools/import_fn.py)
+// C: imported/global_asm/projectileSteerTowardTarget.c (tools/import_fn.py)
 #endif
 
-s32 func_global_asm_80690F30(u16, s32 *, Actor **, s32, s32, s32, f32 *, f32 *, f32 *);
+s32 projectileFindHomingTarget(u16, s32 *, Actor **, s32, s32, s32, f32 *, f32 *, f32 *);
 
 /*
-void func_global_asm_80690C60(u16 arg0, Actor *arg1, SpriteData *arg2, u8 arg3) {
+void projectileSteerTowardTarget(u16 arg0, Actor *arg1, SpriteData *arg2, u8 arg3) {
     s32 sp7C;
     Actor *sp78;
     s16 temp_v0; // 76
@@ -602,18 +602,18 @@ void func_global_asm_80690C60(u16 arg0, Actor *arg1, SpriteData *arg2, u8 arg3) 
         PaaD = arg1->unk11C->PaaD;
         CaaD = PaaD->unk104->CaaD;
         if (CaaD->unkF3 == 3) {
-            func_global_asm_8071498C(func_global_asm_8071D260);
-            func_global_asm_80714950(0x32);
+            effectSetCallback(effectLifetimeCountdownUpdate);
+            effectSetSpeed(0x32);
             drawSpriteAtPosition(arg2, sp50->unk14, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
         }
     }
-    if (func_global_asm_80690F30(arg0, &sp78, arg1, 0, arg3, !arg3, &sp4C, &sp48, &sp44)) {
-        temp_v0 = func_global_asm_80665DE0(sp4C, sp44, arg1->x_position, arg1->z_position);
-        temp_lo = func_global_asm_806CC14C(temp_v0, arg1->unkEE) / 10;
+    if (projectileFindHomingTarget(arg0, &sp78, arg1, 0, arg3, !arg3, &sp4C, &sp48, &sp44)) {
+        temp_v0 = mathAngleBetweenPoints2D(sp4C, sp44, arg1->x_position, arg1->z_position);
+        temp_lo = mathAngleDistance(temp_v0, arg1->unkEE) / 10;
         temp_t0 = (arg1->unkEE + temp_lo) & 0xFFF;
         sp6E = (arg1->unkEE - temp_lo) & 0xFFF;
-        sp6C = func_global_asm_806CC14C(temp_t0, temp_v0);
-        if (sp6C < func_global_asm_806CC14C(sp6E, temp_v0)) {
+        sp6C = mathAngleDistance(temp_t0, temp_v0);
+        if (sp6C < mathAngleDistance(sp6E, temp_v0)) {
             arg1->unkEE = temp_t0;
         } else {
             arg1->unkEE = sp6E;
@@ -647,13 +647,13 @@ void func_global_asm_80690C60(u16 arg0, Actor *arg1, SpriteData *arg2, u8 arg3) 
 */
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80690F30)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_80690F30.s")
+#if !defined(NONMATCHING) || defined(NMOFF_projectileFindHomingTarget)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/projectileFindHomingTarget.s")
 #else
-// C: imported/global_asm/func_global_asm_80690F30.c (tools/import_fn.py)
+// C: imported/global_asm/projectileFindHomingTarget.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_806915B0(void) {
+void actorSpawnSparkleBurst(void) {
     f32 randomZ, randomY, randomX;
     s32 i;
     s32 max;
@@ -664,14 +664,14 @@ void func_global_asm_806915B0(void) {
         max = 6;
     }
     for (i = 0; i < max; i++) {
-        randomX = ((((func_global_asm_806119A0()) / 10000U) % 200) / 5.0) - 20.0;
-        randomY = ((((func_global_asm_806119A0()) / 10000U) % 200) / 5.0) - 20.0;
-        randomZ = ((((func_global_asm_806119A0()) / 10000U) % 200) / 5.0) - 20.0;
-        func_global_asm_807149B8(1);
+        randomX = ((((randomLcgNext()) / 10000U) % 200) / 5.0) - 20.0;
+        randomY = ((((randomLcgNext()) / 10000U) % 200) / 5.0) - 20.0;
+        randomZ = ((((randomLcgNext()) / 10000U) % 200) / 5.0) - 20.0;
+        effectSetDepth(1);
         changeActorColor(0x8C, 0x8C, 0x8C, 0x64);
-        func_global_asm_80714950(i * -0x14);
-        func_global_asm_80714998(3);
-        func_global_asm_8071498C(func_global_asm_80717D4C);
+        effectSetSpeed(i * -0x14);
+        effectSetFrameDelay(3);
+        effectSetCallback(effectSinkBySpeedUpdate);
         drawSpriteAtPosition(
             &D_global_asm_8071FFA0,
             2.0f,
@@ -682,7 +682,7 @@ void func_global_asm_806915B0(void) {
     }
 }
 
-void func_global_asm_80691830(s16 modelIndex, f32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
+void projectileSpawnWithShockwave(s16 modelIndex, f32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
     spawnActor(ACTOR_BOSS_SHOCKWAVE, modelIndex);
     moveAndScaleActorToAnother(gLastSpawnedActor, gCurrentActorPointer, arg1);
     gLastSpawnedActor->unkF0 = modelIndex;
@@ -693,9 +693,9 @@ void func_global_asm_80691830(s16 modelIndex, f32 arg1, u8 arg2, u8 arg3, u8 arg
     gLastSpawnedActor->unk168 = 1;
     gLastSpawnedActor->unk160 = arg6;
     if (arg7 != 0.0f) {
-        func_global_asm_80661520(gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, arg7, 2.0f, arg8, arg9);
+        waterRippleStart(gCurrentActorPointer->x_position, gCurrentActorPointer->z_position, arg7, 2.0f, arg8, arg9);
     }
-    func_global_asm_8061F0B0(D_global_asm_807F5D10, 0x50, 0x14);
+    camStartShake(D_global_asm_807F5D10, 0x50, 0x14);
 }
 
 // TODO: Add to AAD union
@@ -709,7 +709,7 @@ typedef struct {
     s8 unk11;
 } TempAAD2;
 
-void func_global_asm_80691930(u8 arg0, u8 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
+void projectileSpawnSpriteRing(u8 arg0, u8 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
     TempAAD2 *temp_v0;
 
     spawnActor(ACTOR_BOSS_DOGADON_SHOCKWAVE, 0);
@@ -724,10 +724,10 @@ void func_global_asm_80691930(u8 arg0, u8 arg1, f32 arg2, f32 arg3, u8 arg4, u8 
     gLastSpawnedActor->unk168 = arg5;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806919E0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_806919E0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_projectileBounceParticleUpdate)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/projectileBounceParticleUpdate.s")
 #else
-// C: imported/global_asm/func_global_asm_806919E0.c (tools/import_fn.py)
+// C: imported/global_asm/projectileBounceParticleUpdate.c (tools/import_fn.py)
 #endif
 
 typedef struct {
@@ -737,7 +737,7 @@ typedef struct {
     u8 unk13;
 } AAD_global_asm_806921DC;
 
-void func_global_asm_806921DC(u8 arg0) {
+void projectileSparkleUpdate(u8 arg0) {
     AAD_global_asm_806921DC *sp2C;
 
     sp2C = gCurrentActorPointer->additional_actor_data;
@@ -748,23 +748,23 @@ void func_global_asm_806921DC(u8 arg0) {
         gCurrentActorPointer->unkB8 = gCurrentActorPointer->unk124->unk4;
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
         gCurrentActorPointer->noclip_byte = 0x3C;
-        func_global_asm_8066EB40(gCurrentActorPointer, 40.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 30.0f, -1);
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
-        func_global_asm_807149FC(1);
-        func_global_asm_80714998(2);
-        func_global_asm_807149B8(1);
-        func_global_asm_8071498C(func_global_asm_8071C914);
-        func_global_asm_80714950(RandClamp(360));
-        func_global_asm_807149A8(2000);
+        actorSetCollisionRadius(gCurrentActorPointer, 40.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 30.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        effectSetDuration(1);
+        effectSetFrameDelay(2);
+        effectSetDepth(1);
+        effectSetCallback(effectGrowExpandMatrixUpdate);
+        effectSetSpeed(RandClamp(360));
+        effectSetMaxDistance(2000);
         switch (arg0) {
             case 0:
                 changeActorColor(0xFF, 0xD7, 0x58, 0xFF);
-                func_global_asm_80714C08(&D_global_asm_80720120, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
+                effectCreateAtActorBone(&D_global_asm_80720120, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
                 break;
             case 1:
                 changeActorColor(0xC8, 0xC8, 0xFA, 0x9B);
-                func_global_asm_80714C08(&D_global_asm_80720BE8, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
+                effectCreateAtActorBone(&D_global_asm_80720BE8, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
                 break;
         }
         sp2C->unk13 = gCurrentActorPointer->unk124->unk10;
@@ -772,9 +772,9 @@ void func_global_asm_806921DC(u8 arg0) {
         sp2C->unk12 = 0;
         gCurrentActorPointer->object_properties_bitfield |= 0x80000;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 4.0f);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 4.0f);
     if ((gCurrentActorPointer->unk6A & 1)
         || (gCurrentActorPointer->unkFC != 0)
         || (D_global_asm_807FBB85 != 0)
@@ -783,31 +783,31 @@ void func_global_asm_806921DC(u8 arg0) {
     }
 }
 
-void func_global_asm_80692500(void) {
-    func_global_asm_806921DC(0);
+void projectileSparkleUpdateGold(void) {
+    projectileSparkleUpdate(0);
 }
 
-void func_global_asm_80692520(void) {
-    func_global_asm_806921DC(1);
+void projectileSparkleUpdateSilver(void) {
+    projectileSparkleUpdate(1);
 }
 
-void func_global_asm_80692540(void) {
-    func_global_asm_806919E0(&D_global_asm_807201D4);
+void projectileSpawnParticleEffect(void) {
+    projectileBounceParticleUpdate(&D_global_asm_807201D4);
 }
 
-void func_global_asm_80692564(void) {
-    func_global_asm_806919E0(&D_global_asm_807201D4);
+void projectileSpawnParticleEffect2(void) {
+    projectileBounceParticleUpdate(&D_global_asm_807201D4);
 }
 
-void func_global_asm_80692588(void) {
-    func_global_asm_806919E0(&D_global_asm_807201D4);
+void projectileSpawnParticleEffect3(void) {
+    projectileBounceParticleUpdate(&D_global_asm_807201D4);
 }
 
-void func_global_asm_806925AC(void) {
+void projectileSpawnParticleEffectWithScale(void) {
     AnotherAdditionalActorData *sp1C;
 
     sp1C = gCurrentActorPointer->AaaD;
-    func_global_asm_806919E0(&D_global_asm_807201D4);
+    projectileBounceParticleUpdate(&D_global_asm_807201D4);
     if (sp1C->unk13 == 1) {
         gCurrentActorPointer->y_velocity += D_global_asm_807502E4;
         if (gCurrentActorPointer->y_velocity < D_global_asm_807502D0) {
@@ -820,7 +820,7 @@ typedef struct {
     s32 unk0;
 } AAD_global_asm_80692640;
 
-void func_global_asm_80692640(void) {
+void projectileDespawnOrExplode(void) {
     AAD_global_asm_80692640 *aaD;
 
     aaD = gCurrentActorPointer->additional_actor_data;
@@ -830,18 +830,18 @@ void func_global_asm_80692640(void) {
         gCurrentActorPointer->unkB8 = gCurrentActorPointer->unk124->unk4;
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
         gCurrentActorPointer->noclip_byte = 0x3C;
-        func_global_asm_8066EB40(gCurrentActorPointer, 50.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 40.0f, -1);
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(1);
-        func_global_asm_80714C08(&D_global_asm_80720020, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
+        actorSetCollisionRadius(gCurrentActorPointer, 50.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 40.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        effectSetDuration(-1);
+        effectSetDepth(1);
+        effectCreateAtActorBone(&D_global_asm_80720020, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
         aaD->unk0 = D_global_asm_8076A068;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
-    func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xA, 0xA, 1, 0x96, 0x78, 0, 1.0f);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
+    billboardSubmit(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xA, 0xA, 1, 0x96, 0x78, 0, 1.0f);
     if (gCurrentActorPointer->unkFC != 0
         || (gCurrentActorPointer->unk6A & 1)
         || D_global_asm_807FBB70.unk15 != 0
@@ -849,10 +849,10 @@ void func_global_asm_80692640(void) {
         if (gCurrentActorPointer->unk11C == NULL
         || (gCurrentActorPointer->unk11C->unk58 != ACTOR_TTT_GUN)
         || (gCurrentActorPointer->unk11C->unk58 == ACTOR_TTT_GUN && (gCurrentActorPointer->unkFC != 0 || (gCurrentActorPointer->unk6A & 1)))) {
-            func_global_asm_807149B8(0);
-            func_global_asm_807149FC(1);
-            func_global_asm_8071498C(func_global_asm_8071D260);
-            func_global_asm_80714950(0xC);
+            effectSetDepth(0);
+            effectSetDuration(1);
+            effectSetCallback(effectLifetimeCountdownUpdate);
+            effectSetSpeed(0xC);
             drawSpriteAtPosition(&D_global_asm_807202D0, 0.75f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
         }
         playSoundAtPosition(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0x61, 0xFF, 0x7F, 0x1E, 0, 0.0f, 0);
@@ -863,7 +863,7 @@ void func_global_asm_80692640(void) {
     }
 }
 
-void func_global_asm_80690C60(u16 arg0, Actor *arg1, SpriteData *arg2, u8 arg3);
+void projectileSteerTowardTarget(u16 arg0, Actor *arg1, SpriteData *arg2, u8 arg3);
 
 extern s16 D_global_asm_8075035C;
 extern s16 D_global_asm_80750370;
@@ -890,7 +890,7 @@ typedef struct {
     s32 unk1C;
 } AAD_80692940;
 
-void func_global_asm_80692940(void) {
+void projectileHomingUpdate(void) {
     AAD_80692940 *aaD;
     s32 i;
     s32 sp3C;
@@ -904,13 +904,13 @@ void func_global_asm_80692940(void) {
         gCurrentActorPointer->unkB8 = gCurrentActorPointer->unk124->unk4;
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
         gCurrentActorPointer->noclip_byte = 0x3C;
-        func_global_asm_8066EB40(gCurrentActorPointer, 50.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 40.0f, -1);
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(1);
-        func_global_asm_80714A28(4);
-        func_global_asm_80714C08(&D_global_asm_807200A0, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
+        actorSetCollisionRadius(gCurrentActorPointer, 50.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 40.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        effectSetDuration(-1);
+        effectSetDepth(1);
+        effectSetFlags(4);
+        effectCreateAtActorBone(&D_global_asm_807200A0, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
         aaD->unk14 = gCurrentActorPointer->unk124->unkC;
         aaD->unk0 = D_global_asm_8076A068;
         gCurrentActorPointer->object_properties_bitfield |= 0x01080000;
@@ -925,32 +925,32 @@ void func_global_asm_80692940(void) {
         if (cc_number_of_players >= 2) {
             var_a0 = 3;
         }
-        func_global_asm_80690C60(var_a0, gCurrentActorPointer, &D_global_asm_807200A0, 0);
+        projectileSteerTowardTarget(var_a0, gCurrentActorPointer, &D_global_asm_807200A0, 0);
     }
     if (aaD->unk13 & 4) {
         sp3C = D_global_asm_80750364;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
     if (current_map == MAP_KROOL_FIGHT_DIDDY_PHASE) {
         gCurrentActorPointer->unkFA = 0x2328;
-        var_v0_2 = gCurrentActorPointer->unkFC != 0 && func_global_asm_806725A0(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0;
+        var_v0_2 = gCurrentActorPointer->unkFC != 0 && actorAngleInArc(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0;
     } else {
         var_v0_2 = gCurrentActorPointer->unkFD;
     }
-    if ((var_v0_2 != 0) || (func_global_asm_80665558() != 0) || ((gCurrentActorPointer->unk6A & 1) && (func_global_asm_8066641C() == 1)) || (D_global_asm_807FBB85 != 0) || ((gCurrentActorPointer->unk124->unk14 != 0.0f) && ((aaD->unk0 + 1) < D_global_asm_8076A068))) {
-        func_global_asm_807149B8(1);
-        func_global_asm_80714950(0x1006E);
-        func_global_asm_8071498C(func_global_asm_8071A8B0);
+    if ((var_v0_2 != 0) || (actorGetFloorSnapped() != 0) || ((gCurrentActorPointer->unk6A & 1) && (collisionGetFloorSource() == 1)) || (D_global_asm_807FBB85 != 0) || ((gCurrentActorPointer->unk124->unk14 != 0.0f) && ((aaD->unk0 + 1) < D_global_asm_8076A068))) {
+        effectSetDepth(1);
+        effectSetSpeed(0x1006E);
+        effectSetCallback(effectLightPulseOscillate);
         drawSpriteAtPosition(&D_global_asm_8071FB34, 0.45f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
         playSoundAtActorPosition(gCurrentActorPointer, 0x8D, 0xFF, 0x7F, 0x1E);
         deleteActor(gCurrentActorPointer);
         if (D_global_asm_80750AD0 == 0) {
             for (i = 0; i != 0xC; i += 2) {
-                func_global_asm_807149B8(1);
-                func_global_asm_80714950(i + 0x0B000000);
-                func_global_asm_8071498C(func_global_asm_8071ABDC);
+                effectSetDepth(1);
+                effectSetSpeed(i + 0x0B000000);
+                effectSetCallback(effectRadialSprayUpdate);
                 drawSpriteAtPosition(&D_global_asm_807200EC, 0.35f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
             }
         }
@@ -980,7 +980,7 @@ typedef struct {
     s32 unk1C;
 } AAD_80692E50;
 
-void func_global_asm_80692E50(void) {
+void projectileMultiplayerUpdate(void) {
     AAD_80692E50 *aaD;
     u16 var_a0;
     s32 sp3C;
@@ -993,13 +993,13 @@ void func_global_asm_80692E50(void) {
         gCurrentActorPointer->unkB8 = gCurrentActorPointer->unk124->unk4;
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
         gCurrentActorPointer->noclip_byte = 0x3C;
-        func_global_asm_8066EB40(gCurrentActorPointer, 60.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(1);
-        func_global_asm_80714A28(4);
-        func_global_asm_80714C08(&D_global_asm_8072029C, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
+        actorSetCollisionRadius(gCurrentActorPointer, 60.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        effectSetDuration(-1);
+        effectSetDepth(1);
+        effectSetFlags(4);
+        effectCreateAtActorBone(&D_global_asm_8072029C, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
         aaD->unk14 = gCurrentActorPointer->unk124->unkC;
         aaD->unk0 = D_global_asm_8076A068;
         gCurrentActorPointer->object_properties_bitfield |= 0x01080000;
@@ -1014,21 +1014,21 @@ void func_global_asm_80692E50(void) {
         if (cc_number_of_players >= 2) {
             var_a0 = 3;
         }
-        func_global_asm_80690C60(var_a0, gCurrentActorPointer, &D_global_asm_8072029C, 0);
+        projectileSteerTowardTarget(var_a0, gCurrentActorPointer, &D_global_asm_8072029C, 0);
     }
     if (aaD->unk13 & 4) {
         sp3C = D_global_asm_80750370;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
-    if ((gCurrentActorPointer->unkFD != 0) || (func_global_asm_80665558() != 0) || ((gCurrentActorPointer->unk6A & 1) && (func_global_asm_8066641C() == 1)) || (D_global_asm_807FBB85 != 0) || ((gCurrentActorPointer->unk124->unk14 != 0.0f) && ((aaD->unk0 + 1) < D_global_asm_8076A068))) {
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
+    if ((gCurrentActorPointer->unkFD != 0) || (actorGetFloorSnapped() != 0) || ((gCurrentActorPointer->unk6A & 1) && (collisionGetFloorSource() == 1)) || (D_global_asm_807FBB85 != 0) || ((gCurrentActorPointer->unk124->unk14 != 0.0f) && ((aaD->unk0 + 1) < D_global_asm_8076A068))) {
         if (D_global_asm_80750AD0 == 0) {
             for (i = 0; i != 0xC; i += 2) {
-                func_global_asm_807149B8(1);
-                func_global_asm_80714950(i + 0x05000000);
-                func_global_asm_80714998(1);
-                func_global_asm_8071498C(func_global_asm_8071ABDC);
+                effectSetDepth(1);
+                effectSetSpeed(i + 0x05000000);
+                effectSetFrameDelay(1);
+                effectSetCallback(effectRadialSprayUpdate);
                 drawSpriteAtPosition(&D_global_asm_80720BA0, 0.35f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
             }
         }
@@ -1043,32 +1043,32 @@ void func_global_asm_80692E50(void) {
     }
 }
 
-void func_global_asm_8069329C(void) {
+void projectileSpawnExplosion(void) {
     s32 i;
 
-    func_global_asm_807149B8(1);
-    func_global_asm_80714950(0x1006E);
-    func_global_asm_8071498C(func_global_asm_8071A8B0);
+    effectSetDepth(1);
+    effectSetSpeed(0x1006E);
+    effectSetCallback(effectLightPulseOscillate);
     drawSpriteAtPosition(&D_global_asm_80720120, 2.0f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position + 22.0f, gCurrentActorPointer->z_position);
     for (i = 0; i < cc_number_of_players; i++) {
-        func_global_asm_8061EF4C(character_change_array[i].playerPointer->PaaD->unk104, 7, 0x16, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 200.0f, 400.0f);
+        camStartShakeFromPoint(character_change_array[i].playerPointer->PaaD->unk104, 7, 0x16, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 200.0f, 400.0f);
     }
-    func_global_asm_806915B0();
+    actorSpawnSparkleBurst();
     if (D_global_asm_80750AD0 == 0) {
         for (i = 0; i < 0xC; i++) {
-            func_global_asm_807149B8(1);
-            func_global_asm_80714950(i + 0x0B010000);
-            func_global_asm_8071498C(func_global_asm_8071ABDC);
+            effectSetDepth(1);
+            effectSetSpeed(i + 0x0B010000);
+            effectSetCallback(effectRadialSprayUpdate);
             drawSpriteAtPosition(&D_global_asm_807200EC, 0.35f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
         }
     }
     playSoundAtActorPosition(gCurrentActorPointer, 0xF6, 0xFF, 0x7F, 0x1E);
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8069346C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/func_global_asm_8069346C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_projectileBounceExplodeScaledUpdate)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/projectileBounceExplodeScaledUpdate.s")
 #else
-// C: imported/global_asm/func_global_asm_8069346C.c (tools/import_fn.py)
+// C: imported/global_asm/projectileBounceExplodeScaledUpdate.c (tools/import_fn.py)
 #endif
 
 typedef struct {
@@ -1080,7 +1080,7 @@ typedef struct {
     s32 unk1C; // Used
 } AAD_80693EC0;
 
-void func_global_asm_80693EC0(void) {
+void projectileBounceExplodeGreenUpdate(void) {
     AAD_80693EC0 *aaD;
     char pad[2];
     u8 sp47;
@@ -1097,13 +1097,13 @@ void func_global_asm_80693EC0(void) {
         gCurrentActorPointer->unkB8 = (gCurrentActorPointer->unk124->unk4 / 4) * 2.6;
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
         gCurrentActorPointer->noclip_byte = 0x3C;
-        func_global_asm_8066EB40(gCurrentActorPointer, 60.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(1);
+        actorSetCollisionRadius(gCurrentActorPointer, 60.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        effectSetDuration(-1);
+        effectSetDepth(1);
         changeActorColor(0, 0xFF, 0, 0xFF);
-        func_global_asm_80714C08(&D_global_asm_80720268, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
+        effectCreateAtActorBone(&D_global_asm_80720268, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
         aaD->unk0 = D_global_asm_8076A068;
         aaD->unk4 = 0;
         gCurrentActorPointer->object_properties_bitfield |= 0x80000;
@@ -1117,11 +1117,11 @@ void func_global_asm_80693EC0(void) {
     if ((aaD->unk0 + 0xA) < D_global_asm_8076A068) {
         gCurrentActorPointer->object_properties_bitfield &= 0xFFF7FFFF;
     }
-    func_global_asm_80690C60(1, gCurrentActorPointer, NULL, 1);
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    if ((gCurrentActorPointer->unkFC != 0) && (func_global_asm_806725A0(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0)) {
+    projectileSteerTowardTarget(1, gCurrentActorPointer, NULL, 1);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    if ((gCurrentActorPointer->unkFC != 0) && (actorAngleInArc(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0)) {
         playSoundAtActorPosition(gCurrentActorPointer, 0xF5, 0xFF, 0x7F, 0x1E);
-        temp_v0 = func_global_asm_80672A70(gCurrentActorPointer->unkF4, gCurrentActorPointer->unkF6);
+        temp_v0 = mathAngleArcMidpoint(gCurrentActorPointer->unkF4, gCurrentActorPointer->unkF6);
         var_a1 = ((gCurrentActorPointer->unkEE + 0x800) & 0xFFF);
         temp_v0_2 = (temp_v0 - var_a1);
         gCurrentActorPointer->unkEE = (temp_v0 + temp_v0_2);
@@ -1131,13 +1131,13 @@ void func_global_asm_80693EC0(void) {
         if (gCurrentActorPointer->unkEE >= 0x1000) {
             gCurrentActorPointer->unkEE -= 0xFFF;
         }
-        if (func_global_asm_806725A0(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0) {
+        if (actorAngleInArc(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0) {
             sp47 = 1;
         }
     }
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
-    func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xA, 0xA, 1, 0x4B, 0x78, 0, 1.0f);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
+    billboardSubmit(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xA, 0xA, 1, 0x4B, 0x78, 0, 1.0f);
     gCurrentActorPointer->y_velocity += D_global_asm_807502E4;
     if (gCurrentActorPointer->y_velocity < D_global_asm_807502D0) {
         gCurrentActorPointer->y_velocity = D_global_asm_807502D0;
@@ -1152,8 +1152,8 @@ void func_global_asm_80693EC0(void) {
                 break;
             case 2:
                 gCurrentActorPointer->y_velocity = 100.0f;
-                func_global_asm_8066EB40(gCurrentActorPointer, 200.0f);
-                func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 180.0f, -1);
+                actorSetCollisionRadius(gCurrentActorPointer, 200.0f);
+                actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 180.0f, -1);
                 break;
             case 3:
                 gCurrentActorPointer->y_velocity = 80.0f;
@@ -1167,7 +1167,7 @@ void func_global_asm_80693EC0(void) {
         D_global_asm_807FBB85 = 1;
     }
     if (((gCurrentActorPointer->unk6A & 1) && (aaD->unk4 == 4)) || (D_global_asm_807FBB85 != 0)) {
-        func_global_asm_8069329C();
+        projectileSpawnExplosion();
         deleteActor(gCurrentActorPointer);
     }
     if ((aaD->unk0 + D_global_asm_80750344) < D_global_asm_8076A068) {
@@ -1175,7 +1175,7 @@ void func_global_asm_80693EC0(void) {
     }
 }
 
-void func_global_asm_806944BC(void) {
+void projectileBeamUpdate(void) {
     GunProjectileAAD *aaD;
     u16 var_a0;
     s32 sp3C;
@@ -1188,13 +1188,13 @@ void func_global_asm_806944BC(void) {
         gCurrentActorPointer->unkB8 = gCurrentActorPointer->unk124->unk4;
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
         gCurrentActorPointer->noclip_byte = 0x3C;
-        func_global_asm_8066EB40(gCurrentActorPointer, 60.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(1);
-        func_global_asm_80714A28(4);
-        func_global_asm_80714C08(&D_global_asm_807201A0, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
+        actorSetCollisionRadius(gCurrentActorPointer, 60.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        effectSetDuration(-1);
+        effectSetDepth(1);
+        effectSetFlags(4);
+        effectCreateAtActorBone(&D_global_asm_807201A0, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
         aaD->unk14 = gCurrentActorPointer->unk124->unkC;
         aaD->unk0 = D_global_asm_8076A068;
         gCurrentActorPointer->object_properties_bitfield |= 0x01080000;
@@ -1209,26 +1209,26 @@ void func_global_asm_806944BC(void) {
         if (cc_number_of_players >= 2) {
             var_a0 = 3;
         }
-        func_global_asm_80690C60(var_a0, gCurrentActorPointer, &D_global_asm_807201A0, 0);
+        projectileSteerTowardTarget(var_a0, gCurrentActorPointer, &D_global_asm_807201A0, 0);
     }
     if (aaD->unk13 & 4) {
         sp3C = D_global_asm_8075036C;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
-    if ((func_global_asm_80665558() != 0) || (gCurrentActorPointer->unkFD != 0) || ((gCurrentActorPointer->unk6A & 1) && (func_global_asm_8066641C() == 1)) || (D_global_asm_807FBB85 != 0) || ((gCurrentActorPointer->unk124->unk14 != 0.0f) && ((aaD->unk0 + 1) < D_global_asm_8076A068))) {
-        func_global_asm_807149B8(1);
-        func_global_asm_80714950(0x1006E);
-        func_global_asm_8071498C(func_global_asm_8071A8B0);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
+    if ((actorGetFloorSnapped() != 0) || (gCurrentActorPointer->unkFD != 0) || ((gCurrentActorPointer->unk6A & 1) && (collisionGetFloorSource() == 1)) || (D_global_asm_807FBB85 != 0) || ((gCurrentActorPointer->unk124->unk14 != 0.0f) && ((aaD->unk0 + 1) < D_global_asm_8076A068))) {
+        effectSetDepth(1);
+        effectSetSpeed(0x1006E);
+        effectSetCallback(effectLightPulseOscillate);
         drawSpriteAtPosition(&D_global_asm_8071FB34, 0.45f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
         playSoundAtActorPosition(gCurrentActorPointer, 0x1E5, 0xFF, 0x7F, 0x1E);
         deleteActor(gCurrentActorPointer);
         if (D_global_asm_80750AD0 == 0) {
             for (var_s1 = 0; var_s1 != 0xC; var_s1 += 2) {
-                func_global_asm_807149B8(1);
-                func_global_asm_80714950(var_s1 + 0x0B000000);
-                func_global_asm_8071498C(func_global_asm_8071ABDC);
+                effectSetDepth(1);
+                effectSetSpeed(var_s1 + 0x0B000000);
+                effectSetCallback(effectRadialSprayUpdate);
                 drawSpriteAtPosition(&D_global_asm_807200EC, 0.35f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
             }
         }
@@ -1241,7 +1241,7 @@ void func_global_asm_806944BC(void) {
     }
 }
 
-void func_global_asm_80694948(void) {
+void projectileImpactExplosionUpdate(void) {
     // Orange Gun Projectile Code
     GunProjectileAAD *aaD; // 34
     u16 var_a0;
@@ -1258,13 +1258,13 @@ void func_global_asm_80694948(void) {
         gCurrentActorPointer->unkB8 = gCurrentActorPointer->unk124->unk4;
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
         gCurrentActorPointer->noclip_byte = 0x3C;
-        func_global_asm_8066EB40(gCurrentActorPointer, 60.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(1U);
-        func_global_asm_80714A28(4U);
-        func_global_asm_80714C08(&D_global_asm_80720268, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2U);
+        actorSetCollisionRadius(gCurrentActorPointer, 60.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 50.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        effectSetDuration(-1);
+        effectSetDepth(1U);
+        effectSetFlags(4U);
+        effectCreateAtActorBone(&D_global_asm_80720268, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2U);
         aaD->unk14 = gCurrentActorPointer->unk124->unkC;
         aaD->unk0 = D_global_asm_8076A068;
         gCurrentActorPointer->object_properties_bitfield |= 0x01080000;
@@ -1279,14 +1279,14 @@ void func_global_asm_80694948(void) {
         if (cc_number_of_players >= 2) {
             var_a0 = 3;
         }
-        func_global_asm_80690C60(var_a0, gCurrentActorPointer, &D_global_asm_80720268, 0);
+        projectileSteerTowardTarget(var_a0, gCurrentActorPointer, &D_global_asm_80720268, 0);
     }
     if (aaD->unk13 & 4) {
         life = D_global_asm_8075036C;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
     if ((!gCurrentActorPointer->control_state) && ((gCurrentActorPointer->unkFD) || (gCurrentActorPointer->unk6A & 1) || (D_global_asm_807FBB85))) {
         sp2B = TRUE;
     } else if (gCurrentActorPointer->control_state) {
@@ -1302,9 +1302,9 @@ void func_global_asm_80694948(void) {
         deleteActor(gCurrentActorPointer);
     }
     if (sp2B) {
-        func_global_asm_8069329C();
-        func_global_asm_8066EB40(gCurrentActorPointer, 250.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 250.0f, -1);
+        projectileSpawnExplosion();
+        actorSetCollisionRadius(gCurrentActorPointer, 250.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 250.0f, -1);
         gCurrentActorPointer->control_state = 1;
     }
 }
@@ -1326,7 +1326,7 @@ typedef struct {
     s32 unk1C;
 } AAD_80694D20;
 
-void func_global_asm_80694D20(void) {
+void projectileRotatingUpdate(void) {
     AAD_80694D20 *aaD;
     s32 i;
     s32 sp3C;
@@ -1339,13 +1339,13 @@ void func_global_asm_80694D20(void) {
         gCurrentActorPointer->unkB8 = gCurrentActorPointer->unk124->unk4;
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
         gCurrentActorPointer->noclip_byte = 0x3C;
-        func_global_asm_8066EB40(gCurrentActorPointer, 50.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 40.0f, -1);
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(1);
-        func_global_asm_80714A28(4);
-        func_global_asm_80714C08(&D_global_asm_807206A8, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
+        actorSetCollisionRadius(gCurrentActorPointer, 50.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 40.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        effectSetDuration(-1);
+        effectSetDepth(1);
+        effectSetFlags(4);
+        effectCreateAtActorBone(&D_global_asm_807206A8, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
         aaD->unk14 = gCurrentActorPointer->unk124->unkC;
         aaD->unk0 = D_global_asm_8076A068;
         gCurrentActorPointer->object_properties_bitfield |= 0x01080000;
@@ -1360,26 +1360,26 @@ void func_global_asm_80694D20(void) {
         if (cc_number_of_players >= 2) {
             var_a0 = 3;
         }
-        func_global_asm_80690C60(var_a0, gCurrentActorPointer, &D_global_asm_807206A8, 0);
+        projectileSteerTowardTarget(var_a0, gCurrentActorPointer, &D_global_asm_807206A8, 0);
     }
     if (aaD->unk13 & 4) {
         sp3C = D_global_asm_80750374;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
-    if ((gCurrentActorPointer->unkFD != 0) || (func_global_asm_80665558() != 0) || ((gCurrentActorPointer->unk6A & 1) && (func_global_asm_8066641C() == 1)) || (D_global_asm_807FBB85 != 0) || ((gCurrentActorPointer->unk124->unk14 != 0.0f) && ((aaD->unk0 + 1) < D_global_asm_8076A068))) {
-        func_global_asm_807149B8(1);
-        func_global_asm_80714950(0x1006E);
-        func_global_asm_8071498C(func_global_asm_8071A8B0);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
+    if ((gCurrentActorPointer->unkFD != 0) || (actorGetFloorSnapped() != 0) || ((gCurrentActorPointer->unk6A & 1) && (collisionGetFloorSource() == 1)) || (D_global_asm_807FBB85 != 0) || ((gCurrentActorPointer->unk124->unk14 != 0.0f) && ((aaD->unk0 + 1) < D_global_asm_8076A068))) {
+        effectSetDepth(1);
+        effectSetSpeed(0x1006E);
+        effectSetCallback(effectLightPulseOscillate);
         drawSpriteAtPosition(&D_global_asm_8071FB34, 0.45f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
         playSoundAtActorPosition(gCurrentActorPointer, 0xFF, 0xFF, 0x7F, 5);
         deleteActor(gCurrentActorPointer);
         if (D_global_asm_80750AD0 == 0) {
             for (i = 0; i != 0xC; i += 2) {
-                func_global_asm_807149B8(1);
-                func_global_asm_80714950(i + 0x0B000000);
-                func_global_asm_8071498C(func_global_asm_8071ABDC);
+                effectSetDepth(1);
+                effectSetSpeed(i + 0x0B000000);
+                effectSetCallback(effectRadialSprayUpdate);
                 drawSpriteAtPosition(&D_global_asm_807206DC, 0.35f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
             }
         }
@@ -1392,7 +1392,7 @@ void func_global_asm_80694D20(void) {
     }
 }
 
-s32 func_global_asm_806951B0(Actor *arg0) {
+s32 actorIsActiveType2B(Actor *arg0) {
     if (arg0->unk58 != ACTOR_PROJECTILE_FEATHER) {
         return TRUE;
     }
@@ -1405,7 +1405,7 @@ s32 func_global_asm_806951B0(Actor *arg0) {
 extern s16 D_global_asm_80750354;
 extern s16 D_global_asm_80750368;
 
-void func_global_asm_806951E8(void) {
+void projectileMatrixRotationUpdate(void) {
     // Feather code
     GunProjectileAAD *aaD;
     f32 temp_f0;
@@ -1425,11 +1425,11 @@ void func_global_asm_806951E8(void) {
         gCurrentActorPointer->object_properties_bitfield |= 0x01080000;
         gCurrentActorPointer->unk16E = 0x3C;
         gCurrentActorPointer->unk16F = 0x3C;
-        func_global_asm_80613C48(gCurrentActorPointer, 0x404, 0.0f, 1.0f);
-        temp_f0 = func_global_asm_80611BB4(gCurrentActorPointer->y_velocity, gCurrentActorPointer->unkB8);
+        controllerAnimSetStateIfChanged(gCurrentActorPointer, 0x404, 0.0f, 1.0f);
+        temp_f0 = mathAtan2(gCurrentActorPointer->y_velocity, gCurrentActorPointer->unkB8);
         aaD->unk8 = -(temp_f0 * 57.295776f);
         aaD->unk10 = 0U;
-        aaD->unkC = (func_global_asm_806119A0() % 3600U) / 10U;
+        aaD->unkC = (randomLcgNext() % 3600U) / 10U;
         aaD->unk13 = gCurrentActorPointer->unk124->unk10;
         aaD->unk1C = 0;
     }
@@ -1439,19 +1439,19 @@ void func_global_asm_806951E8(void) {
         if (cc_number_of_players >= 2) {
             var_a0 = 3;
         }
-        func_global_asm_80690C60(var_a0, gCurrentActorPointer, 0, 0);
+        projectileSteerTowardTarget(var_a0, gCurrentActorPointer, 0, 0);
     }
     if (aaD->unk13 & 4) {
         life = D_global_asm_80750368;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
     switch (gCurrentActorPointer->control_state) {                              /* irregular */
     case 0:
         if ((gCurrentActorPointer->unkFD != 0) || ((gCurrentActorPointer->unk124->unk14 != 0.0f) && ((u32) (aaD->unk0 + 1) < (u32) D_global_asm_8076A068))) {
-            func_global_asm_80614D00(gCurrentActorPointer, 0.5f, 0.0f);
-            func_global_asm_80613C48(gCurrentActorPointer, 0x406, 0.0f, 0.0f);
+            scriptSetActorRampTarget(gCurrentActorPointer, 0.5f, 0.0f);
+            controllerAnimSetStateIfChanged(gCurrentActorPointer, 0x406, 0.0f, 0.0f);
             gCurrentActorPointer->unkB8 = 0.0f;
             gCurrentActorPointer->y_velocity = 0.0f;
             gCurrentActorPointer->control_state = 1;
@@ -1469,8 +1469,8 @@ void func_global_asm_806951E8(void) {
         aaD->unk0 = D_global_asm_8076A068;
         aaD->unk10--;
         if (!aaD->unk10) {
-            func_global_asm_80614D00(gCurrentActorPointer, 0.5f, 0.0f);
-            func_global_asm_80613C48(gCurrentActorPointer, 0x405, 0.0f, 10.0f);
+            scriptSetActorRampTarget(gCurrentActorPointer, 0.5f, 0.0f);
+            controllerAnimSetStateIfChanged(gCurrentActorPointer, 0x405, 0.0f, 10.0f);
             gCurrentActorPointer->control_state++;
         }
         break;
@@ -1481,7 +1481,7 @@ void func_global_asm_806951E8(void) {
         }
         break;
     }
-    if (((gCurrentActorPointer->unk6A & 1) && (func_global_asm_8066641C() == 1)) || (D_global_asm_807FBB85)) {
+    if (((gCurrentActorPointer->unk6A & 1) && (collisionGetFloorSource() == 1)) || (D_global_asm_807FBB85)) {
         deleteActor(gCurrentActorPointer);
     }
     if (cc_number_of_players >= 2) {
@@ -1511,7 +1511,7 @@ typedef struct {
     u8 unk12;
 } AAD_80695724;
 
-void func_global_asm_80695724(f32 arg0, u8 arg1) {
+void projectileRotatingLightUpdate(f32 arg0, u8 arg1) {
     s32 pad2;
     s32 pad3;
     u8 red;
@@ -1538,16 +1538,16 @@ void func_global_asm_80695724(f32 arg0, u8 arg1) {
         temp_v0->scale[1] = 2.0 * temp_v0->scale[1];
         temp_v0 = gCurrentActorPointer->animation_state;
         temp_v0->scale[2] = 2.0 * temp_v0->scale[2];
-        aaD->unk8 = -(func_global_asm_80611BB4(gCurrentActorPointer->y_velocity, gCurrentActorPointer->unkB8) * 57.295776f);
+        aaD->unk8 = -(mathAtan2(gCurrentActorPointer->y_velocity, gCurrentActorPointer->unkB8) * 57.295776f);
         gCurrentActorPointer->noclip_byte = 0x3C;
         aaD->unk0 = D_global_asm_8076A068;
         aaD->unk12 = 0;
         gCurrentActorPointer->object_properties_bitfield |= 0x80000;
         aaD->unk10 = 0;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, arg0);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, arg0);
     switch (arg1) {
         case 1:
             red = 0xFF;
@@ -1560,14 +1560,14 @@ void func_global_asm_80695724(f32 arg0, u8 arg1) {
             blue = 0xFF;
             break;
     }
-    func_global_asm_806595F0(1);
+    lightSetFlags(1);
     createLight(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0.0f, 0.0f, 0.0f, 80.0f, 0, red, green, blue);
     if (arg1 == 1) {
         if ((aaD->unk12 == 0) && ((gCurrentActorPointer->unk6A & 1) || (gCurrentActorPointer->unkFD != 0) || (D_global_asm_807FBB85 != 0))) {
-            func_global_asm_80714950(0x1006E);
-            func_global_asm_8071498C(func_global_asm_8071A8B0);
+            effectSetSpeed(0x1006E);
+            effectSetCallback(effectLightPulseOscillate);
             drawSpriteAtPosition(&D_global_asm_8072006C, 1.2f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
-            func_global_asm_8068581C(NULL, 0, 0.8f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, -0x50);
+            effectSpawnBoneWhite(NULL, 0, 0.8f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, -0x50);
             playSoundAtActorPosition(gCurrentActorPointer, 0xF6, 0xFF, 0x3F, 0x14);
             aaD->unk12 = 2;
         } else {
@@ -1584,10 +1584,10 @@ void func_global_asm_80695724(f32 arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_80695B50(void) {
+void actorApplyTransformAndRender(void) {
     AnotherAdditionalActorData *sp1C = gCurrentActorPointer->AaaD;
-    func_global_asm_80695724(0, 1);
-    func_global_asm_80612BC0(&gCurrentActorPointer->unkC, sp1C->unk8);
+    projectileRotatingLightUpdate(0, 1);
+    matrixMakeRotationX(&gCurrentActorPointer->unkC, sp1C->unk8);
     renderActor(gCurrentActorPointer, 1);
 }
 
@@ -1607,7 +1607,7 @@ typedef struct {
     u8 unk13;
 } AAD_80695BAC;
 
-void func_global_asm_80695BAC(void) {
+void projectileParticleSpawnerTick(void) {
     AAD_80695BAC *aaD;
     s32 i;
 
@@ -1621,43 +1621,43 @@ void func_global_asm_80695BAC(void) {
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
         aaD->unk13 = gCurrentActorPointer->unk124->unk10;
         gCurrentActorPointer->noclip_byte = 0x3C;
-        func_global_asm_8066EB40(gCurrentActorPointer, 110.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 100.0f, -1);
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(1);
-        func_global_asm_80714C08(&D_global_asm_80720804, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
+        actorSetCollisionRadius(gCurrentActorPointer, 110.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 100.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        effectSetDuration(-1);
+        effectSetDepth(1);
+        effectCreateAtActorBone(&D_global_asm_80720804, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
         aaD->unk0 = D_global_asm_8076A068;
         gCurrentActorPointer->object_properties_bitfield |= 0x80000;
         if (aaD->unk13 != 0xA) {
-            func_global_asm_80714998(2);
-            func_global_asm_807149B8(1);
+            effectSetFrameDelay(2);
+            effectSetDepth(1);
             drawSpriteAtPosition(&D_global_asm_8071FBC8, 1.5f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
         }
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 4.0f);
-    func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xE, 0xE, 1, 0x96, 0x78, 0, 1.0f);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 4.0f);
+    billboardSubmit(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xE, 0xE, 1, 0x96, 0x78, 0, 1.0f);
     if (gCurrentActorPointer->unk6A & 4) {
-        func_global_asm_807149B8(1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_8071498C(func_global_asm_807189BC);
-        func_global_asm_80714950((s32)gCurrentActorPointer);
+        effectSetDepth(1);
+        effectSetDuration(-1);
+        effectSetCallback(effectProjectileDriftUpdate);
+        effectSetSpeed((s32)gCurrentActorPointer);
         drawSpriteAtPosition(&D_global_asm_8071FC40, 0.3f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
     }
     if (((gCurrentActorPointer->unkFC != 0) && ((D_global_asm_8076A068 - aaD->unk0) >= 6)) || (D_global_asm_807FBB85 != 0)) {
         if ((D_global_asm_807FBB85 != 0) && (aaD->unk13 != 0xA)) {
-            func_global_asm_807149B8(1);
-            func_global_asm_80714950(0x100D2);
-            func_global_asm_8071498C(func_global_asm_8071A8B0);
+            effectSetDepth(1);
+            effectSetSpeed(0x100D2);
+            effectSetCallback(effectLightPulseOscillate);
             drawSpriteAtPosition(&D_global_asm_80720120, 2.0f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position + 10.0f, gCurrentActorPointer->z_position);
-            func_global_asm_8061EF4C(gPlayerPointer->PaaD->unk104, 7, 0x16, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 200.0f, 400.0f);
-            func_global_asm_806915B0();
+            camStartShakeFromPoint(gPlayerPointer->PaaD->unk104, 7, 0x16, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 200.0f, 400.0f);
+            actorSpawnSparkleBurst();
             for (i = 0; i != 0xC; i += 2) {
-                func_global_asm_807149B8(1);
-                func_global_asm_80714950(i + 0x0B000000);
-                func_global_asm_8071498C(func_global_asm_8071ABDC);
+                effectSetDepth(1);
+                effectSetSpeed(i + 0x0B000000);
+                effectSetCallback(effectRadialSprayUpdate);
                 drawSpriteAtPosition(&D_global_asm_807206DC, 0.35f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
             }
         }
@@ -1675,7 +1675,7 @@ typedef struct {
     s32 unk0;
 } AAD_806960A4;
 
-void func_global_asm_806960A4(void) {
+void projectileHomingParticleUpdate(void) {
     AAD_806960A4 *sp74;
     f32 randomXOffset;
     f32 randomYOffset;
@@ -1691,40 +1691,40 @@ void func_global_asm_806960A4(void) {
         gCurrentActorPointer->unkB8 = gCurrentActorPointer->unk124->unk4;
         gCurrentActorPointer->y_velocity = gCurrentActorPointer->unk124->unk8;
         gCurrentActorPointer->noclip_byte = 0x1C;
-        func_global_asm_8066EB40(gCurrentActorPointer, 110.0f);
-        func_global_asm_8066E8E4(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 100.0f, -1);
-        func_global_asm_8066E854(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_807149B8(1);
-        func_global_asm_80714C08(&D_global_asm_80720804, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
+        actorSetCollisionRadius(gCurrentActorPointer, 110.0f);
+        actorAppendModelNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, 100.0f, -1);
+        actorAppendModelSubNode(gCurrentActorPointer, 0.0f, 0.0f, 0.0f, -1);
+        effectSetDuration(-1);
+        effectSetDepth(1);
+        effectCreateAtActorBone(&D_global_asm_80720804, gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
         sp74->unk0 = D_global_asm_8076A068;
         gCurrentActorPointer->object_properties_bitfield |= 0x80000;
     }
-    func_global_asm_8067ACB4(gCurrentActorPointer);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 4.0f);
+    actorUpdatePrevContactFlags(gCurrentActorPointer);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 4.0f);
     gCurrentActorPointer->y_velocity += D_global_asm_80750274;
     if (gCurrentActorPointer->y_velocity < D_global_asm_807502D0) {
         gCurrentActorPointer->y_velocity = D_global_asm_807502D0;
     }
-    func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xE, 0xE, 1, 0x96, 0x78, 0, 1.0f);
+    billboardSubmit(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xE, 0xE, 1, 0x96, 0x78, 0, 1.0f);
     if ((gCurrentActorPointer->unk6A & 1) || ((gCurrentActorPointer->unkFC != 0) && ((D_global_asm_8076A068 - sp74->unk0) >= 6)) || (D_global_asm_807FBB85 != 0)) {
         for (i = 0; i != 0x10; i += 2) {
             randomXOffset = (RandClamp(8191) / 200.0) - 20.0;
             randomYOffset = (RandClamp(8191) / 200.0) - 20.0;
             randomZOffset = (RandClamp(8191) / 200.0) - 20.0;
-            func_global_asm_8071496C(i);
-            func_global_asm_807149B8(1);
+            effectSetStartDelay(i);
+            effectSetDepth(1);
             if (i == 0) {
-                func_global_asm_80714950(0x1006E);
-                func_global_asm_8071498C(func_global_asm_8071A8B0);
+                effectSetSpeed(0x1006E);
+                effectSetCallback(effectLightPulseOscillate);
             } else {
-                func_global_asm_8071498C(func_global_asm_80717D4C);
-                func_global_asm_80714950(-0x96 - RandClamp(50));
+                effectSetCallback(effectSinkBySpeedUpdate);
+                effectSetSpeed(-0x96 - RandClamp(50));
             }
             drawSpriteAtPosition(&D_global_asm_80720340, 1.6f, gCurrentActorPointer->x_position + randomXOffset, gCurrentActorPointer->y_position + randomYOffset, gCurrentActorPointer->z_position + randomZOffset);
         }
-        func_global_asm_8061F0B0(D_global_asm_807F5D10, 0x14, 0xF);
+        camStartShake(D_global_asm_807F5D10, 0x14, 0xF);
         playSoundAtActorPosition(gCurrentActorPointer, 0x3C, 0xFF, 0x7F, 0x1E);
         deleteActor(gCurrentActorPointer);
     }
@@ -1747,7 +1747,7 @@ typedef struct {
     s32 unk0; // Used
 } AAD_80696574;
 
-void func_global_asm_80696574(void) {
+void projectileFallBounceUpdate(void) {
     AAD_807FBB70_1FC *aaD1FC;
     s16 i;
     u8 sp6C[10]; // TODO: This is a fakematch
@@ -1767,16 +1767,16 @@ void func_global_asm_80696574(void) {
         }
         aaD->unk0 = D_global_asm_8076A068;
         gCurrentActorPointer->object_properties_bitfield |= bitmask;
-        func_global_asm_80666290(gCurrentActorPointer, &sp6C[9], &sp6C[0], &sp6C[8], &sp6C[-4], sp6C[7]); // TODO: This stack is a fake match, notice [-4]
+        collisionQueryActorFloor(gCurrentActorPointer, &sp6C[9], &sp6C[0], &sp6C[8], &sp6C[-4], sp6C[7]); // TODO: This stack is a fake match, notice [-4]
         gCurrentActorPointer->y_acceleration = D_global_asm_807502F8 - (RandClamp(32767) % 10);
         gCurrentActorPointer->unk6A &= 0xFFFE;
     }
     if (D_global_asm_807FBB70.unk200 == 5) {
         aaD1FC = D_global_asm_807FBB70.unk1FC->additional_actor_data;
         if ((aaD1FC->unk88 != NULL) && (((aaD1FC->unk88->unk58 == 0x1D)) || (aaD1FC->unk88->unk58 == 0x50))) {
-            func_global_asm_8061F0B0(aaD1FC->unk104, 0xA, 0x14);
+            camStartShake(aaD1FC->unk104, 0xA, 0x14);
             setAction(0x34, gCurrentActorPointer, 0);
-            func_global_asm_80685B44(&D_global_asm_8071FFA0, 0, 1.0f, 4, 0x14, 0x96, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
+            effectSpawnScatterRandom(&D_global_asm_8071FFA0, 0, 1.0f, 4, 0x14, 0x96, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
             deleteActor(gCurrentActorPointer);
         }
     } else {
@@ -1786,17 +1786,17 @@ void func_global_asm_80696574(void) {
             }
         }
         if (gCurrentActorPointer->control_state == 1) {
-            func_global_asm_80666280(1);
-            func_global_asm_8067ACB4(gCurrentActorPointer);
-            func_global_asm_806651FC(gCurrentActorPointer);
-            func_global_asm_80665564(gCurrentActorPointer, ((func_global_asm_80612790(gCurrentActorPointer->z_rotation + 0x800) * 0.5) + 0.5) * 15.0);
+            collisionSetQueryMode(1);
+            actorUpdatePrevContactFlags(gCurrentActorPointer);
+            actorApplyVelocity(gCurrentActorPointer);
+            actorUpdateFloorContactAndTilt(gCurrentActorPointer, ((mathCosF(gCurrentActorPointer->z_rotation + 0x800) * 0.5) + 0.5) * 15.0);
             if ((gCurrentActorPointer->unk6A & 1) && !(gCurrentActorPointer->unk6C & 1)) {
                 if (gCurrentActorPointer->control_state_progress < 2) {
                     gCurrentActorPointer->control_state_progress++;
                     gCurrentActorPointer->y_velocity = (gCurrentActorPointer->unkA0 - gCurrentActorPointer->y_position) * 1.5;
-                    func_global_asm_8061F0B0(extra_player_info_pointer->unk104, 0xA, 0x14);
+                    camStartShake(extra_player_info_pointer->unk104, 0xA, 0x14);
                     playSoundAtActorPosition(gCurrentActorPointer, 0x1C1, 0xFF, 0x7F, 0x1E);
-                    func_global_asm_80685B44(&D_global_asm_8071FFA0, 0, 1.0f, 4, 0x14, 0x96, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
+                    effectSpawnScatterRandom(&D_global_asm_8071FFA0, 0, 1.0f, 4, 0x14, 0x96, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
                 }
             }
             if (!(gCurrentActorPointer->unk6A & 1)) {
@@ -1808,7 +1808,7 @@ void func_global_asm_80696574(void) {
             }
         }
         temp = gCurrentActorPointer->animation_state->scale[1] * 300.0f;
-        func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, (s16)temp, (s16)temp, 1, 0x96, 0x96, 0, 1.0f);
+        billboardSubmit(gCurrentActorPointer, 0x3C8, 0x40, 0x40, (s16)temp, (s16)temp, 1, 0x96, 0x96, 0, 1.0f);
     }
     renderActor(gCurrentActorPointer, 0);
 }
@@ -1826,34 +1826,34 @@ typedef struct {
     s16 unk18; // Used
 } AAD_80696A6C;
 
-void func_global_asm_80696A6C(void) {
+void projectileChaseTargetUpdate(void) {
     AAD_80696A6C *sp44;
     s16 temp_v0;
     s16 var_a3;
     s32 temp2;
 
     sp44 = gCurrentActorPointer->additional_actor_data;
-    func_global_asm_80695724(15.0f, 0);
+    projectileRotatingLightUpdate(15.0f, 0);
     if (current_map == MAP_GALLEON_PUFFTOSS) {
         if (gCurrentActorPointer->y_position < gCurrentActorPointer->unkAC) {
             gCurrentActorPointer->y_position = gCurrentActorPointer->unkAC;
             gCurrentActorPointer->y_velocity = gCurrentActorPointer->y_acceleration;
         }
     }
-    func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0x64, 0x64, 1, 0x4B, 0x78, 0, 1.0f);
+    billboardSubmit(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0x64, 0x64, 1, 0x4B, 0x78, 0, 1.0f);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         sp44->unk18 = gCurrentActorPointer->unkB8;
         gCurrentActorPointer->draw_distance = 0x3E8;
         gCurrentActorPointer->object_properties_bitfield |= 0x400;
         sp44->unk0 += 0x78;
         if (gCurrentActorPointer->unk6E[0] == -1) {
-            func_global_asm_80604CBC(gCurrentActorPointer, 0x114, 0x1E, 1, 0, 0xFF, 1.0f, 0);
+            sfxPlayActorSound(gCurrentActorPointer, 0x114, 0x1E, 1, 0, 0xFF, 1.0f, 0);
             D_global_asm_80770B68[D_global_asm_80770628[gCurrentActorPointer->unk6E[0]]] = 0.75f;
             D_global_asm_80770BC0[D_global_asm_80770628[gCurrentActorPointer->unk6E[0]]] = 1.0f;
         }
         sp44->unk10 = 0xF;
         sp44->unk11 = 0;
-        func_global_asm_807248B0(gCurrentActorPointer, gCurrentActorPointer->unk124->unkC * 0.15);
+        actorSetUniformScale(gCurrentActorPointer, gCurrentActorPointer->unk124->unkC * 0.15);
     }
     sp44->unk11++;
     if (sp44->unk10 < sp44->unk11) {
@@ -1867,20 +1867,20 @@ void func_global_asm_80696A6C(void) {
         gCurrentActorPointer->object_properties_bitfield &= 0xFFF7FFFF;
     }
     if (((sp44->unk0 + D_global_asm_80750344) < D_global_asm_8076A068) || ((gCurrentActorPointer->unkFD != 0) && (gCurrentActorPointer->unk58 != ACTOR_PUFFTUP)) || (D_global_asm_807FBB85 != 0)) {
-        func_global_asm_8067E278(0, 1);
-        func_global_asm_80605314(gCurrentActorPointer, 0);
+        tagBarrelSpawnActorSmokePuffs(0, 1);
+        sfxStopSlotSound(gCurrentActorPointer, 0);
         deleteActor(gCurrentActorPointer);
         if ((gCurrentActorPointer->unk11C != NULL) && (gCurrentActorPointer->unk11C->unk58 == ACTOR_BOSS_ARMY_DILLO) && (gCurrentActorPointer->unk11C->control_state != 0x37)) {
             gCurrentActorPointer->unk11C->control_state_progress++;
         }
     }
-    temp_v0 = func_global_asm_80665DE0(gPlayerPointer->x_position, gPlayerPointer->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position);
+    temp_v0 = mathAngleBetweenPoints2D(gPlayerPointer->x_position, gPlayerPointer->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position);
     if (temp_v0 < gCurrentActorPointer->y_rotation) {
         var_a3 = gCurrentActorPointer->y_rotation - temp_v0;
     } else {
         var_a3 = temp_v0 - gCurrentActorPointer->y_rotation;
     }
-    gCurrentActorPointer->y_rotation = func_global_asm_806CC190(gCurrentActorPointer->y_rotation, temp_v0, 10.0f);
+    gCurrentActorPointer->y_rotation = mathAngleEaseToward(gCurrentActorPointer->y_rotation, temp_v0, 10.0f);
     switch (gCurrentActorPointer->control_state) {
         case 0:
             if (var_a3 >= 0x3E9) {
@@ -1893,10 +1893,10 @@ void func_global_asm_80696A6C(void) {
                 gCurrentActorPointer->control_state = 0;
             }
             gCurrentActorPointer->unkB8 = MIN(gCurrentActorPointer->unkB8 + 20.0f, sp44->unk18);
-            gCurrentActorPointer->unkEE = func_global_asm_806CC190(gCurrentActorPointer->unkEE, gCurrentActorPointer->y_rotation, 1.0f);
-            gCurrentActorPointer->unkF0 = func_global_asm_806CC190(gCurrentActorPointer->unkF0, (func_global_asm_80665E94(gPlayerPointer->x_position, gPlayerPointer->y_position + gPlayerPointer->unk15E, gPlayerPointer->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0x14) * 2048.0) / M_PIF, 30.0f);
-            gCurrentActorPointer->y_velocity = func_global_asm_80612794(gCurrentActorPointer->unkF0) * -gCurrentActorPointer->unkB8;
-            sp44->unk8 = -(func_global_asm_80611BB4(gCurrentActorPointer->y_velocity, gCurrentActorPointer->unkB8) * 57.295776f);
+            gCurrentActorPointer->unkEE = mathAngleEaseToward(gCurrentActorPointer->unkEE, gCurrentActorPointer->y_rotation, 1.0f);
+            gCurrentActorPointer->unkF0 = mathAngleEaseToward(gCurrentActorPointer->unkF0, (mathCalculatePitchAngle(gPlayerPointer->x_position, gPlayerPointer->y_position + gPlayerPointer->unk15E, gPlayerPointer->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0x14) * 2048.0) / M_PIF, 30.0f);
+            gCurrentActorPointer->y_velocity = mathSinF(gCurrentActorPointer->unkF0) * -gCurrentActorPointer->unkB8;
+            sp44->unk8 = -(mathAtan2(gCurrentActorPointer->y_velocity, gCurrentActorPointer->unkB8) * 57.295776f);
             break;
         case 1:
             gCurrentActorPointer->unkB8 = MAX(gCurrentActorPointer->unkB8 - 10.0f, 5.0f);
@@ -1907,16 +1907,16 @@ void func_global_asm_80696A6C(void) {
             break;
     }
     if (gCurrentActorPointer->unk58 == ACTOR_FIRE_UNUSED) {
-        func_global_asm_807149B8(1);
-        func_global_asm_8071498C(func_global_asm_8071AF30);
-        func_global_asm_807149A8(0x3E8);
-        func_global_asm_80714950((s32)gCurrentActorPointer);
-        func_global_asm_80714C08(&D_global_asm_80720120, 1.0f, gCurrentActorPointer, 1, 0);
+        effectSetDepth(1);
+        effectSetCallback(effectFollowParentUpdate);
+        effectSetMaxDistance(0x3E8);
+        effectSetSpeed((s32)gCurrentActorPointer);
+        effectCreateAtActorBone(&D_global_asm_80720120, 1.0f, gCurrentActorPointer, 1, 0);
     }
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806970CC(void) {
+void projectileChaseReflectUpdate(void) {
     s16 temp_v0;
     s16 temp;
     s16 temp2;
@@ -1924,24 +1924,24 @@ void func_global_asm_806970CC(void) {
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->unkFA = 9000;
     }
-    func_global_asm_80696A6C();
-    if ((gCurrentActorPointer->unkFC != 0) && (func_global_asm_806725A0(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0)) {
+    projectileChaseTargetUpdate();
+    if ((gCurrentActorPointer->unkFC != 0) && (actorAngleInArc(gCurrentActorPointer, gCurrentActorPointer->unkEE) == 0)) {
         playSoundAtActorPosition(gCurrentActorPointer, 0xF5, 0xFF, 0x7F, 0x1E);
-        temp_v0 = func_global_asm_80672A70(gCurrentActorPointer->unkF4, gCurrentActorPointer->unkF6);
+        temp_v0 = mathAngleArcMidpoint(gCurrentActorPointer->unkF4, gCurrentActorPointer->unkF6);
         temp = ((gCurrentActorPointer->unkEE) + 0x800) & 0xFFF;
         temp2 = (temp_v0 - temp);
         gCurrentActorPointer->unkEE = temp_v0 + temp2;
     }
 }
 
-void func_global_asm_80697184(void) {
+void actorAppendActiveCallback8(void) {
     Actor *temp_a0;
     s16 i;
 
     for (i = 0; i < D_global_asm_807FBB34; i++) {
         temp_a0 = D_global_asm_807FB930[i].unk0;
         if (temp_a0->interactable & 4) {
-            func_global_asm_80679200(temp_a0, gCurrentActorPointer, 8, 0, 0, 0);
+            actorAppendCallback(temp_a0, gCurrentActorPointer, 8, 0, 0, 0);
         }
     }
 }

@@ -1,0 +1,24 @@
+# host src/global_asm/code_11BE00.c
+# their effectWispWanderUpdate src/global/11BC10_effect_update.c
+effectCreateAtPosition drawSpriteAtPosition
+effectSetCallback effectSetCallback
+effectSetDepth effectSetDepth
+effectShrinkFadeMatrixUpdate effectShrinkFadeMatrixUpdate
+gEffectSpriteSparklesBlue D_global_asm_8071FB08
+gFrameCounter object_timer
+gGfxBufferIndex D_global_asm_807444FC
+gPrimaryPlayerActor gPlayerPointer
+guMtxCatF guMtxCatF
+guMtxF2L guMtxF2L
+guRotateF guRotateF
+guScaleF guScaleF
+heapAlloc malloc
+lightAdd createLight
+lightSetFlags lightSetFlags
+mathAngleBetweenPoints2D mathAngleBetweenPoints2D
+mathAngleEaseToward mathAngleEaseToward
+mathCosF mathCosF
+mathSinF mathSinF
+randomNonNegative rand
+sWispWanderHomes D_global_asm_80755390+0x2C0 weak
+effectWispWanderUpdate effectWispWanderUpdate

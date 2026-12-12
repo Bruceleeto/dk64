@@ -1,4 +1,0 @@
-# host src/global_asm/code_201B0.c
-# their camComputeFocusPos src/global/201B0_camera.c
-gCamTargetPitchDelta D_global_asm_807476B0 weak
-camComputeFocusPos func_global_asm_80621E9C

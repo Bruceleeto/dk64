@@ -1,0 +1,15 @@
+# host src/global_asm/code_201B0.c
+# their camResolveWallCollision src/global/201B0_camera.c
+camSetZoomForDistance camSetZoomForDistance
+camSetZoomLevel camSetZoomLevel
+collisionTestSphere collisionTestSphere
+gCamLookAheadTargetDist D_global_asm_807476AC weak
+gCollisionArcWidened D_global_asm_807FB606
+gGlobalOverlayFlags D_global_asm_807FBB64
+mathAngleArcMidpoint mathAngleArcMidpoint
+mathAngleArcProximityScale mathAngleArcProximityScale
+mathAngleBetweenPoints2D mathAngleBetweenPoints2D
+mathAngleClampToArc mathAngleClampToArc
+mathCosF mathCosF
+mathSinF mathSinF
+camResolveWallCollision camResolveWallCollision

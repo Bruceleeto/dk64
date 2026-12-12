@@ -2,7 +2,7 @@
 
 // Entry point of global_asm. A NON_MATCHING build can move it, so jump to the symbol.
 #ifdef NONMATCHING
-#define GLOBAL_ASM_ENTRY ((void (*)(OSMesgQueue *, s32))func_global_asm_805FB300)
+#define GLOBAL_ASM_ENTRY ((void (*)(OSMesgQueue *, s32))globalInit)
 #else
 #define GLOBAL_ASM_ENTRY ((void (*)(OSMesgQueue *, s32))0x805FB300)
 #endif

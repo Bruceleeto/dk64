@@ -1,0 +1,8 @@
+# host src/global_asm/code_18750.c
+# their controllerStepMotionWindows src/global/17B90_anim_controller.c
+actorScriptExecute actorScriptExecute
+controllerAnimCacheFree controllerAnimCacheFree
+controllerApplyMotionWindow controllerApplyMotionWindow
+gDemoFixedAnimRate D_global_asm_80746B60 weak
+gFrameDelta D_global_asm_80744478
+controllerStepMotionWindows controllerStepMotionWindows

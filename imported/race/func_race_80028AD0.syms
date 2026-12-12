@@ -1,6 +1,6 @@
 # host src/race/code_36B0.c
 # their raceCameraBehaviorUpdate src/race/36B0_racer_ai.c
-camSetFixedView func_global_asm_8061C2F0
+camSetFixedView camSetFixedView
 gCurrentActor gCurrentActorPointer
 gMinecartTrackPoints D_global_asm_807F5FD4
 gPlayerSlots character_change_array

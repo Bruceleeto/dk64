@@ -1,8 +1,8 @@
 #include "common.h"
 
-void func_global_asm_80613BA0(Actor*, s16, f32, f32);
-void func_global_asm_80613CA8(Actor*, s16, f32, f32);
-void func_global_asm_80613FB0(Actor*, s32, f32, u8);
+void controllerAnimSetStateRemapDirect(Actor*, s16, f32, f32);
+void controllerAnimSetState(Actor*, s16, f32, f32);
+void controllerAnimSetFromTable(Actor*, s32, f32, u8);
 
 extern u8 D_global_asm_80746D5C;
 
@@ -10,19 +10,19 @@ extern u8 *D_global_asm_807F5AF0;
 extern s32 D_global_asm_807F5AF4;
 extern u16 *D_global_asm_807FBB54;
 
-void *func_global_asm_80612E90(Actor *, s32, u8);
+void *controllerAnimStateLoadAsset(Actor *, s32, u8);
 
-void func_global_asm_806130A4(Gfx *, Gfx *);
-void func_global_asm_8061324C(Gfx *, Gfx *, Struct80614C38 **); /* extern */
-void func_global_asm_806133C8(Gfx *, Gfx *);           /* extern */
-void func_global_asm_80687D50(s32, void *);            /* extern */
+void gfxSwapGeometryModeCullBits(Gfx *, Gfx *);
+void controllerBuildSubcommandList(Gfx *, Gfx *, Struct80614C38 **); /* extern */
+void controllerCommandRelocateAssets(Gfx *, Gfx *);           /* extern */
+void animListInit(s32, void *);            /* extern */
 extern Struct807FB630 D_global_asm_807FB630[];
 extern void *D_global_asm_807FB634;
 extern u16 D_global_asm_807FBB30;
 extern u16 D_global_asm_807FBB32;
 extern s32 D_global_asm_80746B64;
 
-void *func_global_asm_80612E90(Actor *arg0, s32 arg1, u8 arg2) {
+void *controllerAnimStateLoadAsset(Actor *arg0, s32 arg1, u8 arg2) {
     s32 delta;
     s32 i;
     ActorModelHeader *temp_v0;
@@ -30,7 +30,7 @@ void *func_global_asm_80612E90(Actor *arg0, s32 arg1, u8 arg2) {
     for (i = 0; i < D_global_asm_807FBB30; i++) {
         if (((s32)arg1 == (s32)D_global_asm_807FB630[i].unk0) && (arg2 == D_global_asm_807FB630[i].unk8)) {
             D_global_asm_807FB630[i].unk2++;
-            func_global_asm_80687D50(arg0, D_global_asm_807FB630[i].unk4);
+            animListInit(arg0, D_global_asm_807FB630[i].unk4);
             return D_global_asm_807FB630[i].unk4;
         }
     }
@@ -57,12 +57,12 @@ void *func_global_asm_80612E90(Actor *arg0, s32 arg1, u8 arg2) {
     }
     temp_v0->unkC += delta;
     temp_v0->unk10 += delta;
-    func_global_asm_8061324C(*temp_v0->unk4, temp_v0->unk4, &temp_v0->unk14);
-    func_global_asm_8065CDB0(*temp_v0->unk4, temp_v0->unk4);
-    func_global_asm_806133C8(*temp_v0->unk4, temp_v0->unk4);
-    func_global_asm_80687D50(arg0, temp_v0);
+    controllerBuildSubcommandList(*temp_v0->unk4, temp_v0->unk4, &temp_v0->unk14);
+    renderReplaceSegment6Commands(*temp_v0->unk4, temp_v0->unk4);
+    controllerCommandRelocateAssets(*temp_v0->unk4, temp_v0->unk4);
+    animListInit(arg0, temp_v0);
     if (arg2 & 1) {
-        func_global_asm_806130A4(*temp_v0->unk4, temp_v0->unk4);
+        gfxSwapGeometryModeCullBits(*temp_v0->unk4, temp_v0->unk4);
     }
     return temp_v0;
 }
@@ -70,7 +70,7 @@ void *func_global_asm_80612E90(Actor *arg0, s32 arg1, u8 arg2) {
 
 
 // Displaylist stuff, searching a DL for 0xD9 (G_GEOMETRYMODE) commands
-void func_global_asm_806130A4(Gfx *dl, Gfx *end) {
+void gfxSwapGeometryModeCullBits(Gfx *dl, Gfx *end) {
     s32 clear;
     s32 inv;
     u32 temp;
@@ -115,27 +115,27 @@ void func_global_asm_806130A4(Gfx *dl, Gfx *end) {
     }
 }
 
-void func_global_asm_80613194(Actor *actor, s16 arg1) {
+void controllerAnimLoadStateAsset(Actor *actor, s16 arg1) {
     if (actor->unk50 == 0) {
-        actor->unk50 = func_global_asm_80612E90(actor, arg1, 0);
+        actor->unk50 = controllerAnimStateLoadAsset(actor, arg1, 0);
     }
 }
 
-void func_global_asm_806131D4(Actor *actor, s16 arg1) {
+void controllerAnimLoadStateAsset1(Actor *actor, s16 arg1) {
     if (actor->unk50 == 0) {
-        actor->unk50 = func_global_asm_80612E90(actor, arg1, 1);
+        actor->unk50 = controllerAnimStateLoadAsset(actor, arg1, 1);
     }
 }
 
-void func_global_asm_80613214(Actor *actor) {
+void controllerAnimFreeStateAsset(Actor *actor) {
     if (actor->unk50 != 0) {
-        func_global_asm_80613794(actor, 2);
+        controllerAnimFreeModel(actor, 2);
         actor->unk50 = 0;
     }
 }
 
 // Displaylist stuff, looks for 0xDE (G_DL) commands in a loop
-void func_global_asm_8061324C(Gfx *arg0, Gfx *arg1, Struct80614C38 **arg2) {
+void controllerBuildSubcommandList(Gfx *arg0, Gfx *arg1, Struct80614C38 **arg2) {
     Gfx *dl;
     Gfx *cmd;
     Struct80614C38 *node;
@@ -177,7 +177,7 @@ typedef struct {
     s32 unk4;
 } Struct80613358;
 
-void func_global_asm_80613358(Actor *arg0, s32 arg1, Struct80613358 *arg2) {
+void controllerSetCommand(Actor *arg0, s32 arg1, Struct80613358 *arg2) {
     Struct80613358 *dst;
     Struct80613358 *base;
 
@@ -194,7 +194,7 @@ void func_global_asm_80613358(Actor *arg0, s32 arg1, Struct80613358 *arg2) {
 
 // Displaylist stuff, looks for 0xFD (G_SETTIMG) commands in a loop
 // Possibly the code responsible for loading textures dynamically
-void func_global_asm_806133C8(Gfx *arg0, Gfx *arg1) {
+void controllerCommandRelocateAssets(Gfx *arg0, Gfx *arg1) {
     u32 var_v0;
 
     while (arg0 != arg1) {
@@ -208,7 +208,7 @@ void func_global_asm_806133C8(Gfx *arg0, Gfx *arg1) {
 
 extern u16 D_global_asm_807FBB30;
 
-u16 func_global_asm_80613448(Actor *arg0) {
+u16 controllerLookupModelAssetId(Actor *arg0) {
     Actor_unk0 *var_v0 = arg0->unk0;
     s32 searchIndex;
 
@@ -225,7 +225,7 @@ u16 func_global_asm_80613448(Actor *arg0) {
     return 0;
 }
 
-s32 func_global_asm_806134B4(Actor *arg0, u16 arg1) {
+s32 controllerAnimInit(Actor *arg0, u16 arg1) {
     s32 temp_a3;
     s32 i;
     f32 scale;
@@ -233,7 +233,7 @@ s32 func_global_asm_806134B4(Actor *arg0, u16 arg1) {
     ActorAnimationState *temp_v1;
     ActorModelHeader *temp_v0;
 
-    temp_v0 = func_global_asm_80612E90(arg0, arg1, 0);
+    temp_v0 = controllerAnimStateLoadAsset(arg0, arg1, 0);
     if (temp_v0) {
         arg0->unk0 = temp_v0;
         arg0->unk4C = 0;
@@ -299,31 +299,31 @@ s32 func_global_asm_806134B4(Actor *arg0, u16 arg1) {
     return 0;
 }
 
-void func_global_asm_80613944(Actor *, AnimationStateUnk0 *);
+void controllerAnimCacheFree(Actor *, AnimationStateUnk0 *);
 
-void func_global_asm_806136B4(Actor *arg0) {
-    func_global_asm_80613794(arg0, 0);
-    func_global_asm_80613794(arg0, 1);
-    func_global_asm_80613794(arg0, 2);
-    func_global_asm_80688638(&arg0->unk158);
-    func_global_asm_80613944(arg0, arg0->animation_state->unk0);
-    func_global_asm_80613944(arg0, arg0->animation_state->unk4);
-    func_global_asm_80613944(arg0, arg0->animation_state->unk8);
-    func_global_asm_80613944(arg0, arg0->animation_state->unkC);
+void controllerAnimFree(Actor *arg0) {
+    controllerAnimFreeModel(arg0, 0);
+    controllerAnimFreeModel(arg0, 1);
+    controllerAnimFreeModel(arg0, 2);
+    animListFree(&arg0->unk158);
+    controllerAnimCacheFree(arg0, arg0->animation_state->unk0);
+    controllerAnimCacheFree(arg0, arg0->animation_state->unk4);
+    controllerAnimCacheFree(arg0, arg0->animation_state->unk8);
+    controllerAnimCacheFree(arg0, arg0->animation_state->unkC);
     if (arg0->animation_state->unk1C != NULL) {
-        func_global_asm_8061134C(arg0->animation_state->unk1C);
+        heapFreeDeferred(arg0->animation_state->unk1C);
     }
     if (arg0->animation_state->unk20 != NULL) {
-        func_global_asm_8061134C(arg0->animation_state->unk20);
+        heapFreeDeferred(arg0->animation_state->unk20);
     }
     if (arg0->animation_state->unk24 != NULL) {
-        func_global_asm_8061134C(arg0->animation_state->unk24);
+        heapFreeDeferred(arg0->animation_state->unk24);
     }
-    func_global_asm_8061134C(arg0->animation_state);
+    heapFreeDeferred(arg0->animation_state);
 }
 
 // Displaylist stuff, looks for 0xFD (G_SETTIMG) commands in a loop
-void func_global_asm_80613794(Actor *arg0, u8 arg1) {
+void controllerAnimFreeModel(Actor *arg0, u8 arg1) {
     ActorModelHeader *model;
     s32 i;
     Gfx *dl;
@@ -357,7 +357,7 @@ void func_global_asm_80613794(Actor *arg0, u8 arg1) {
                     cmd = dl->words.w0 >> 24;
                     if (cmd == 0xFD) {
                         if (IS_RAM_PTR(dl->words.w1)) {
-                            func_global_asm_8066B434(dl->words.w1, 0x270, 0x15);
+                            assetFreeBuffer(dl->words.w1, 0x270, 0x15);
                         }
                     }
                 }
@@ -370,7 +370,7 @@ void func_global_asm_80613794(Actor *arg0, u8 arg1) {
                 D_global_asm_807FB630[D_global_asm_807FBB30].unk4 = NULL;
                 D_global_asm_807FB630[D_global_asm_807FBB30].unk8 = 0;
                 D_global_asm_807FB630[D_global_asm_807FBB30].unk2 = 0;
-                func_global_asm_8066B434(model, 0x281, 0x15);
+                assetFreeBuffer(model, 0x281, 0x15);
             }
         }
     }
@@ -378,7 +378,7 @@ void func_global_asm_80613794(Actor *arg0, u8 arg1) {
 
 extern Struct807FB7B0 D_global_asm_807FB7B0[];
 
-void func_global_asm_80613944(Actor *arg0, AnimationStateUnk0 *arg1) {
+void controllerAnimCacheFree(Actor *arg0, AnimationStateUnk0 *arg1) {
     s32 i;
 
     if (arg1->unk0 != NULL) {
@@ -386,7 +386,7 @@ void func_global_asm_80613944(Actor *arg0, AnimationStateUnk0 *arg1) {
             if (D_global_asm_807FB7B0[i].unk8 == arg1->unk0) {
                 D_global_asm_807FB7B0[i].unk4--;
                 if (D_global_asm_807FB7B0[i].unk4 == 0) {
-                    func_global_asm_8066B434(D_global_asm_807FB7B0[i].unk8, 0x298, 0x15);
+                    assetFreeBuffer(D_global_asm_807FB7B0[i].unk8, 0x298, 0x15);
                     D_global_asm_807FBB32--;
                     D_global_asm_807FB7B0[i].unk0 = D_global_asm_807FB7B0[D_global_asm_807FBB32].unk0;
                     D_global_asm_807FB7B0[i].unk8 = D_global_asm_807FB7B0[D_global_asm_807FBB32].unk8;

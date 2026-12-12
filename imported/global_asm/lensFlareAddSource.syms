@@ -1,0 +1,11 @@
+# host src/global_asm/code_103AB0.c
+# their lensFlareAddSource src/global/103AB0_view_effects.c
+camProjectToScreen camProjectToScreen
+gGfxBufferIndex D_global_asm_807444FC
+gLensFlareScreenPoints D_global_asm_807FD840
+gLensFlareSourceCount D_global_asm_80754BC0 weak
+gLensFlareSources D_global_asm_807FD808
+gPlayerSlots character_change_array
+sqrtf sqrtf
+vec3fNormalize vec3fNormalize
+lensFlareAddSource lensFlareAddSource

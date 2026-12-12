@@ -171,10 +171,10 @@ extern s32 D_global_asm_807FF020;
 extern s32 D_global_asm_807FF024;
 extern s32 D_global_asm_807FF028;
 
-void func_global_asm_80732280(void *);
+void faultThreadMain(void *);
 extern void *D_global_asm_807FEF50;
 
-void func_global_asm_80731B20(s32 arg0, s32 arg1, s32 arg2) {
+void faultFontInit(s32 arg0, s32 arg1, s32 arg2) {
     D_global_asm_807FEF80 = arg0;
     D_global_asm_807FEF78 = 2;
     D_global_asm_807FEF84 = 0xFFFF;
@@ -183,7 +183,7 @@ void func_global_asm_80731B20(s32 arg0, s32 arg1, s32 arg2) {
     D_global_asm_807FEF74 = arg2;
 }
 
-void func_global_asm_80731B60(s32 arg0) {
+void faultFontSetColorMode(s32 arg0) {
     if (!arg0) {
         D_global_asm_807FEF84 = 0xFFFF;
     } else {
@@ -194,7 +194,7 @@ void func_global_asm_80731B60(s32 arg0) {
 extern s16 D_global_asm_80744490;
 extern u8 D_global_asm_8074450C;
 
-void func_global_asm_80731B88(u8 arg0) {
+void faultDrawGlyph(u8 arg0) {
     s32 i, j, k, l;
     u16 *var_v1;
     u8 *var_v0;
@@ -215,7 +215,7 @@ void func_global_asm_80731B88(u8 arg0) {
     }
 }
 
-void func_global_asm_80731D20(char *arg0, ...) {
+void faultPrintf(char *arg0, ...) {
     u8 character;
     u8 sp4C[0x80];
     u8 *var_s1;
@@ -241,7 +241,7 @@ void func_global_asm_80731D20(char *arg0, ...) {
                 D_global_asm_807FEF74 += D_global_asm_807FEF78;
                 break;
             default:
-                func_global_asm_80731B88(character);
+                faultDrawGlyph(character);
                 D_global_asm_807FEF70 += D_global_asm_807FEF78;
                 break;
         }
@@ -277,7 +277,7 @@ typedef struct {
 } Struct80731E68;
 
 // TODO: OSThread *arg0
-void func_global_asm_80731E68(Struct80731E68 *arg0) {
+void faultDrawRegs(Struct80731E68 *arg0) {
     s32 *var_s1;
     s32 i;
     s32 j;
@@ -290,27 +290,27 @@ void func_global_asm_80731E68(Struct80731E68 *arg0) {
     for (i = 0; i != 0x18; i += 6) {
         D_global_asm_807FEF70 = D_global_asm_807FEF7C = i * 3;
         D_global_asm_807FEF74 = i;
-        func_global_asm_80731D20("DK 64\n");
-        func_global_asm_80731D20("%X\n", temp_s6->unkFC);
-        func_global_asm_80731D20("%X\n", temp_s6->unkE4);
+        faultPrintf("DK 64\n");
+        faultPrintf("%X\n", temp_s6->unkFC);
+        faultPrintf("%X\n", temp_s6->unkE4);
         if (D_global_asm_807563B8 >= 4) {
             for (j = 0; j < D_global_asm_807FF018; j++) {
-                func_global_asm_80731D20("%X\n", D_global_asm_807FEF88[j].unk0);
+                faultPrintf("%X\n", D_global_asm_807FEF88[j].unk0);
             }
         }
     }
     if (D_global_asm_807FF01C != 0) {
-        func_global_asm_80731D20("%s %x %x %x", D_global_asm_80756360[D_global_asm_807FF01C - 1], D_global_asm_807FF020, D_global_asm_807FF024, D_global_asm_807FF028);
+        faultPrintf("%s %x %x %x", D_global_asm_80756360[D_global_asm_807FF01C - 1], D_global_asm_807FF020, D_global_asm_807FF024, D_global_asm_807FF028);
     }
     if (D_global_asm_807563B8 < 4) {
         D_global_asm_807563B8++;
     }
     if (D_global_asm_807563B8 == 4) {
-        func_global_asm_80732158(arg0);
+        faultUnwindStack(arg0);
     }
 }
 
-int func_global_asm_8073202C(unsigned int inst, char *sp, unsigned int *arg2) {
+int unwindDecodeLoadRa(unsigned int inst, char *sp, unsigned int *arg2) {
     // Looking for the MIPS instruction: lw ra, n(sp)
     // Stores the return address that it finds in *arg2
     int new_var;
@@ -323,7 +323,7 @@ int func_global_asm_8073202C(unsigned int inst, char *sp, unsigned int *arg2) {
     }
 }
 
-s32 func_global_asm_80732064(s32 arg0, s32 *arg1) {
+s32 unwindDecodeAddiuSp(s32 arg0, s32 *arg1) {
     s32 val;
     s32 imm;
     if (((arg0 & 0xFFFF0000) == 0x27BD0000) != 0) {
@@ -336,11 +336,11 @@ s32 func_global_asm_80732064(s32 arg0, s32 *arg1) {
     return 0;
 }
 
-s32 func_global_asm_80732064(s32, s32*);
+s32 unwindDecodeAddiuSp(s32, s32*);
 
-s32 func_global_asm_8073209C(s32 instruction, s32 *shift, s32 *addr, s32 **addr_0) {
+s32 unwindDecodeJrRa(s32 instruction, s32 *shift, s32 *addr, s32 **addr_0) {
     if ((instruction & 0x03FFFFFF) == 0x03E00008) {
-        func_global_asm_80732064(**addr_0, shift);
+        unwindDecodeAddiuSp(**addr_0, shift);
         if ((D_global_asm_807FF018 != 0) && ((addr == D_global_asm_807FEF88[D_global_asm_807FF018 - 1].unk0))) {
             D_global_asm_807FEF88[D_global_asm_807FF018 - 1].unk4++;
         } else {
@@ -354,7 +354,7 @@ s32 func_global_asm_8073209C(s32 instruction, s32 *shift, s32 *addr, s32 **addr_
     return 0;
 }
 
-void func_global_asm_80732158(OSThread *arg0) {
+void faultUnwindStack(OSThread *arg0) {
     s32 var_v1;
     u32 *sp48;
     s32 var_v0;
@@ -369,12 +369,12 @@ void func_global_asm_80732158(OSThread *arg0) {
     var_v1 = FALSE;
     while ((sp48) && (D_global_asm_807FF018 < 0x12) && (!var_v1)) {
         temp_s0 = *sp48++;
-        var_v0 = func_global_asm_8073209C(temp_s0, &sp40, sp3C, &sp48);
+        var_v0 = unwindDecodeJrRa(temp_s0, &sp40, sp3C, &sp48);
         if (var_v0 == 0) {
-            var_v0 = func_global_asm_8073202C(temp_s0, sp40, &sp3C);
+            var_v0 = unwindDecodeLoadRa(temp_s0, sp40, &sp3C);
         }
         if (var_v0 == 0) {
-            func_global_asm_80732064(temp_s0, &sp40);
+            unwindDecodeAddiuSp(temp_s0, &sp40);
         }
         var_v1 = D_global_asm_807FF018;
         if (D_global_asm_807FF018 != 0) {
@@ -386,7 +386,7 @@ void func_global_asm_80732158(OSThread *arg0) {
     D_global_asm_807563B8++;
 }
 
-void func_global_asm_80732280(void *arg0) {
+void faultThreadMain(void *arg0) {
     OSMesg *sp3C;
     s32 *pad;
     OSThread *faulted_thread;
@@ -404,8 +404,8 @@ void func_global_asm_80732280(void *arg0) {
         for (temp = 0; temp < 2; temp++) {
             osViBlack(0);
             D_global_asm_807FEF80 = D_global_asm_80744470[temp];
-            func_global_asm_80731E68(faulted_thread);
-            func_global_asm_80731E68(faulted_thread);
+            faultDrawRegs(faulted_thread);
+            faultDrawRegs(faulted_thread);
         }
     }
 }
@@ -415,13 +415,13 @@ void raiseException(u8 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_global_asm_807FF020 = arg1;
     D_global_asm_807FF024 = arg2;
     D_global_asm_807FF028 = arg3;
-    func_global_asm_8061D4E4(NULL);
+    camEndPath(NULL);
 }
 
-void func_global_asm_8073239C(void) {
+void faultThreadInit(void) {
     __osSetFpcCsr(__osGetFpcCsr() | FPCSR_EZ);
     osCreateMesgQueue(&D_global_asm_807FEF58, &D_global_asm_807FEF50, 1);
-    osCreateThread(&D_global_asm_807FDDA0, 8, func_global_asm_80732280, NULL, &D_global_asm_807FEF50, 0x32);
+    osCreateThread(&D_global_asm_807FDDA0, 8, faultThreadMain, NULL, &D_global_asm_807FEF50, 0x32);
     osStartThread(&D_global_asm_807FDDA0);
     D_global_asm_807563B0 = 1;
 }

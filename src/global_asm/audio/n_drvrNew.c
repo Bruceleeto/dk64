@@ -6,7 +6,7 @@ void n_alEnvmixerParam(CustomPVoice *, s32, ALParam *);
 // .data
 extern s32 *D_global_asm_80756458[];
 
-void func_global_asm_8073BB10(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
+void computeBiquadCoefficients(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     f32 sp3C;
     f32 sp38;
     f32 sp34;
@@ -15,7 +15,7 @@ void func_global_asm_8073BB10(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4
     if (arg1 >= (arg0 - 200.0f)) {
         arg1 = arg0 - 200.0f;
     }
-    sp3C = func_global_asm_80611BB4(arg1 * M_PIF, arg0);
+    sp3C = mathAtan2(arg1 * M_PIF, arg0);
     sp38 = sp3C * sp3C;
     sp34 = (sp3C * 1.414213657f) / arg2;
     arg3[0] = sp38 / (1.0f + sp38 + sp34);
@@ -52,7 +52,7 @@ void _init_lpfilter(Struct8073BC74 *arg0) {
     }
 }
 
-f32 func_global_asm_8073BDC4(s32 arg0) {
+f32 n_alSemitonesToPitchRatio(s32 arg0) {
     f32 sp4;
     f32 sp0;
 
@@ -74,7 +74,7 @@ f32 func_global_asm_8073BDC4(s32 arg0) {
     return sp0;
 }
 
-void func_global_asm_8073BE54(Struct8073BC74 *arg0, f32 arg1) {
+void rebuildLowPassCoefficients(Struct8073BC74 *arg0, f32 arg1) {
     s32 sp3C;
     f32 sp30[3];
     f32 sp24[3];
@@ -85,7 +85,7 @@ void func_global_asm_8073BE54(Struct8073BC74 *arg0, f32 arg1) {
     if (arg0->unk2 < 0xA) {
         arg0->unk2 = 0xA;
     }
-    func_global_asm_8073BB10(arg1, arg0->unk0 + 10.0f, arg0->unk2 / 10.0f, &sp30, &sp24);
+    computeBiquadCoefficients(arg1, arg0->unk0 + 10.0f, arg0->unk2 / 10.0f, &sp30, &sp24);
     for (sp3C = 3; sp3C < 8; sp3C += 1) {
         arg0->unk8[sp3C] = 0;
     }

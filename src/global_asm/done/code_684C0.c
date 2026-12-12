@@ -21,7 +21,7 @@ struct global_asm_struct_85 {
 
 extern GlobalASMStruct85 *D_global_asm_807F9410;
 
-void func_global_asm_806637C0(MapGeometryHeader *arg0) {
+void triggerZoneInit(MapGeometryHeader *arg0) {
     s32 *temp_v0;
     s32 count;
     s32 i;
@@ -44,10 +44,10 @@ void func_global_asm_806637C0(MapGeometryHeader *arg0) {
     }
 }
 
-s32 func_global_asm_806639CC(Actor*, GlobalASMStruct83*);
-void func_global_asm_80663A0C(Actor *arg0, GlobalASMStruct84 *arg1);
+s32 triggerZoneContainsActor(Actor*, GlobalASMStruct83*);
+void triggerZoneSpawnTrigger(Actor *arg0, GlobalASMStruct84 *arg1);
 
-void func_global_asm_80663844(Actor *arg0) {
+void triggerZoneCheckEntry(Actor *arg0) {
     GlobalASMStruct85 *current;
     GlobalASMStruct84 *boundingBox;
     GlobalASMStruct83 *current2;
@@ -63,8 +63,8 @@ void func_global_asm_80663844(Actor *arg0) {
             && arg0->x_position <= boundingBox->max_x
             && arg0->y_position <= boundingBox->max_y
             && arg0->z_position <= boundingBox->max_z
-            && !func_global_asm_806639CC(arg0, current->unk4)) {
-            func_global_asm_80663A0C(arg0, current->unk0);
+            && !triggerZoneContainsActor(arg0, current->unk4)) {
+            triggerZoneSpawnTrigger(arg0, current->unk0);
             phi_s0 = &current->unk4;
             current2 = current->unk4;
             while (current2) {
@@ -82,7 +82,7 @@ void func_global_asm_80663844(Actor *arg0) {
     }
 }
 
-s32 func_global_asm_806639CC(Actor *arg0, GlobalASMStruct83 *arg1) {
+s32 triggerZoneContainsActor(Actor *arg0, GlobalASMStruct83 *arg1) {
     while (arg1) {
         if (arg0 == arg1->unk0 && arg1->unk4 == arg0->unk54) {
             return TRUE;
@@ -102,10 +102,10 @@ typedef struct {
     u8 unkF; // Used
 } KongMirrorAAD;
 
-void func_global_asm_80663A0C(Actor *arg0, GlobalASMStruct84 *arg1) {
+void triggerZoneSpawnTrigger(Actor *arg0, GlobalASMStruct84 *arg1) {
     KongMirrorAAD *aaD;
 
-    spawnActor(ACTOR_REFLECTION_MUSEUM, func_global_asm_80613448(arg0));
+    spawnActor(ACTOR_REFLECTION_MUSEUM, controllerLookupModelAssetId(arg0));
     gLastSpawnedActor->unk11C = arg0;
     aaD = gLastSpawnedActor->additional_actor_data;
     aaD->unkE = arg1->unkE;
@@ -114,7 +114,7 @@ void func_global_asm_80663A0C(Actor *arg0, GlobalASMStruct84 *arg1) {
     arg0->unk156++;
 }
 
-void func_global_asm_80663A80(void) {
+void triggerZoneUpdate(void) {
     Actor *temp_v1;
     GlobalASMStruct83 **var_s1;
     GlobalASMStruct83 *temp_a0;
@@ -150,7 +150,7 @@ void func_global_asm_80663A80(void) {
     }
 }
 
-void func_global_asm_80663BE8(Actor *arg0) {
+void triggerZoneRemoveSpawned(Actor *arg0) {
     GlobalASMStruct83 **var_v1;
     GlobalASMStruct83 *current83;
     GlobalASMStruct85 *current85;

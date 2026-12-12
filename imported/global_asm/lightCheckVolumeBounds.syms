@@ -1,0 +1,12 @@
+# host src/global_asm/code_5E2F0.c
+# their lightCheckVolumeBounds src/global/5E2F0_light.c
+frustumCalculateCornerRays frustumCalculateCornerRays
+frustumCornersTransformByInverse frustumCornersTransformByInverse
+frustumOrientPolyNormals frustumOrientPolyNormals
+gFrustumCorners D_global_asm_807F5E20
+gFrustumPlanes D_global_asm_807F5E68
+guLookAt guLookAt
+mapBspBoxInFrustum mapBspBoxInFrustum
+planeFromTwoPoints planeFromTwoPoints
+sqrtf sqrtf
+lightCheckVolumeBounds lightCheckVolumeBounds

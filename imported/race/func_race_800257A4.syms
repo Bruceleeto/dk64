@@ -2,6 +2,6 @@
 # their raceInterpolateWaypointPos src/race/1770_path_follow.c
 gCurrentActor gCurrentActorPointer
 gMinecartTrackPoints D_global_asm_807F5FD4
-mathPickCloserTargetPoint3D func_global_asm_8068EB3C
-mathSinF func_global_asm_80612794
+mathPickCloserTargetPoint3D mathPickCloserTargetPoint3D
+mathSinF mathSinF
 raceInterpolateWaypointPos func_race_800257A4

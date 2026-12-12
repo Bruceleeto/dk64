@@ -1,7 +1,7 @@
 #include "common.h"
 #include "n_synthInternals.h"
 
-ALFxRef func_global_asm_8073D160( s16 bus,ALSynConfig *c, ALHeap *hp);
+ALFxRef n_alSynNewFx( s16 bus,ALSynConfig *c, ALHeap *hp);
 Acmd *n_alFxPull( s32 sampleOffset, Acmd *p, s32 arg2);
 void alN_PVoiceNew(N_PVoice *mv, ALDMANew dmaNew, ALHeap *hp);
 
@@ -51,7 +51,7 @@ void n_alSynNew(ALSynConfig *c) {
 		n_syn->auxBus[i].sources = alHeapAlloc(hp, c->maxPVoices, sizeof(void *));
 
 		if (c->fxTypes[i]) {
-			n_syn->auxBus[i].fx = func_global_asm_8073D160(i, c, hp);
+			n_syn->auxBus[i].fx = n_alSynNewFx(i, c, hp);
 		} else {
 			n_syn->auxBus[i].fx = NULL;
 		}
@@ -102,7 +102,7 @@ void n_alSynNew(ALSynConfig *c) {
 }
 
 s32 __n_nextSampleTime(ALPlayer **);                    /* extern */
-Acmd *func_global_asm_8073E800(s32, Acmd *);        /* extern */
+Acmd *n_alSynOutputPull(s32, Acmd *);        /* extern */
 
 Acmd *n_alAudioFrame(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
     ALPlayer *client;
@@ -133,7 +133,7 @@ Acmd *n_alAudioFrame(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
         nOut = MIN(n_syn->maxOutSamples, outLen);
         cmdPtr = cmdlEnd;
         n_syn->sv_dramout = (s32) lOutBuf;
-        cmdlEnd = func_global_asm_8073E800(n_syn->curSamples, cmdPtr);
+        cmdlEnd = n_alSynOutputPull(n_syn->curSamples, cmdPtr);
         outLen -= nOut;
         lOutBuf += nOut << 1;
         n_syn->curSamples += nOut;

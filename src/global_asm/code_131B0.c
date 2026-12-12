@@ -24,8 +24,8 @@ extern u8 D_global_asm_80746818;
 extern u8 D_global_asm_8076A0B1;
 extern u8 D_global_asm_807ECD09;
 extern OSMesgQueue D_global_asm_807ECCF0;
-void func_global_asm_8060FA5C(Struct131B0_2 *arg0);
-void func_global_asm_8060EE60(void*);
+void schedYield(Struct131B0_2 *arg0);
+void schedMain(void*);
 extern s8 D_global_asm_80744510;
 extern OSViMode osViModeTable[];
 extern u16 *D_global_asm_80744470[2];
@@ -80,22 +80,22 @@ u8 D_global_asm_80746834 = 0;
 // u8 D_global_asm_80746835[] = {0, 0, 0}; //unused
 
 
-void func_global_asm_8060E4B0(Struct807F0470 *arg0) {
+void rumbleInfoClear(Struct807F0470 *arg0) {
     bzero(arg0, sizeof(Struct807F0470));
 }
 
-void func_global_asm_8060E4D0(u8 arg0) {
+void rumbleMotorStart(u8 arg0) {
     Struct807F0470 *temp = &D_global_asm_807F0470[arg0];
 
     if (__osMotorAccess(&D_global_asm_807F02D0[arg0], 1) == 4) {
-        func_global_asm_8060E4B0(temp);
+        rumbleInfoClear(temp);
         temp->unk0 = 3;
     } else {
         temp->unk4 = 1;
     }
 }
 
-void func_global_asm_8060E574(u8 arg0) {
+void rumbleMotorInit(u8 arg0) {
     OSPfs *temp_a1;
 
     switch (osMotorInit(&D_global_asm_807ECCF0, &D_global_asm_807F02D0[arg0], arg0)) {
@@ -114,38 +114,38 @@ void func_global_asm_8060E574(u8 arg0) {
     }
 }
 
-void func_global_asm_8060E664(u8 arg0) {
-    func_global_asm_8060E574(arg0);
+void rumbleMotorStop(u8 arg0) {
+    rumbleMotorInit(arg0);
     __osMotorAccess(&D_global_asm_807F02D0[arg0], 0);
     __osMotorAccess(&D_global_asm_807F02D0[arg0], 0);
     __osMotorAccess(&D_global_asm_807F02D0[arg0], 0);
     D_global_asm_807F0470[arg0].unk4 = 0;
 }
 
-void func_global_asm_8060E6E8(s32 arg0) {
+void rumbleResetAll(s32 arg0) {
     s32 phi_s0;
     s32 phi_s3;
 
     for (phi_s3 = 0; phi_s3 < 4; phi_s3++) {
-        func_global_asm_8060E4B0(&D_global_asm_807F0470[phi_s3]);
+        rumbleInfoClear(&D_global_asm_807F0470[phi_s3]);
         D_global_asm_807F0470[phi_s3].unk0 = 0;
         if (D_global_asm_807ECD09 & (1 << phi_s3)) {
             for (phi_s0 = 0; phi_s0 < 2; phi_s0++) {
-                func_global_asm_8060E664(phi_s3);
+                rumbleMotorStop(phi_s3);
             }
         }
     }
 }
 
-s32 func_global_asm_8060E79C(u8 arg0) {
+s32 rumbleGetPakState(u8 arg0) {
     if (arg0 >= 4) {
         return 0;
     }
-    return D_global_asm_807F0470[func_global_asm_8060AB38(arg0)].unk0;
+    return D_global_asm_807F0470[controllerGetPort(arg0)].unk0;
 }
 
-void func_global_asm_8060E7EC(u8 arg0, u8 arg1, s32 arg2) {
-    Struct807F0470 *temp_a0 = &D_global_asm_807F0470[func_global_asm_8060AB38(arg0)];
+void rumbleRequest(u8 arg0, u8 arg1, s32 arg2) {
+    Struct807F0470 *temp_a0 = &D_global_asm_807F0470[controllerGetPort(arg0)];
 
     if ((D_global_asm_80746810 != 1)
         && (temp_a0->unk0 == 1)
@@ -166,37 +166,37 @@ void func_global_asm_8060E7EC(u8 arg0, u8 arg1, s32 arg2) {
     }
 }
 
-void func_global_asm_8060E8CC(Struct807F0470 *arg0) {
+void rumbleInfoCancel(Struct807F0470 *arg0) {
     if (arg0->unk0 == 1) {
         arg0->unk5 = 0;
         arg0->unkC = 0;
     }
 }
 
-void func_global_asm_8060E8EC(u8 arg0) {
-    func_global_asm_8060E8CC(&D_global_asm_807F0470[func_global_asm_8060AB38(arg0)]);
+void rumbleCancel(u8 arg0) {
+    rumbleInfoCancel(&D_global_asm_807F0470[controllerGetPort(arg0)]);
 }
 
-void func_global_asm_8060E930(void) {
-    func_global_asm_8060E6E8(1);
-    func_global_asm_8060EC54(1);
+void rumbleShutdown(void) {
+    rumbleResetAll(1);
+    rumbleSetPaused(1);
 }
 
-void func_global_asm_8060E958(void) {
-    func_global_asm_8060E6E8(0);
-    func_global_asm_8060EC54(1);
+void rumbleInit(void) {
+    rumbleResetAll(0);
+    rumbleSetPaused(1);
 }
 
 //must be int, not long
-int func_global_asm_8060E980(void) {
+int rumbleShouldPause(void) {
     return (global_properties_bitfield & 0x4002)
         || (D_global_asm_8076A0B1 & 1)
-        || func_global_asm_8062919C()
-        || func_global_asm_8061CB50()
+        || screenWipeGetState()
+        || camIsCutsceneActive()
         || (!gameIsInAdventureMode() && !gameIsInMysteryMenuMinigameMode() && !gameIsInSnidesBonusGameMode());
 }
 
-void func_global_asm_8060EA28(void) {
+void rumbleUpdate(void) {
     Struct807F0470 *phi_s0;
     s32 temp;
     s32 phi_s1;
@@ -204,22 +204,22 @@ void func_global_asm_8060EA28(void) {
 
     phi_s0 = &D_global_asm_807F0470[0];
     if (D_global_asm_80746810 == 1) {
-        if (!func_global_asm_8060E980()) {
-            func_global_asm_8060EC54(0);
+        if (!rumbleShouldPause()) {
+            rumbleSetPaused(0);
         }
-    } else if (func_global_asm_8060E980()) {
-        func_global_asm_8060EC54(1);
+    } else if (rumbleShouldPause()) {
+        rumbleSetPaused(1);
     }
     if (D_global_asm_80746818) {
-        func_global_asm_8060E6E8(0);
+        rumbleResetAll(0);
     }
     D_global_asm_80746818 = 0;
     if (D_global_asm_80746810 != 1) {
-        sp23 = func_global_asm_8060AC28();
+        sp23 = controllerGetActiveMask();
         for (phi_s1 = 0; phi_s1 < 4; phi_s1++) {
             if (phi_s0->unk0 != 1) {
                 if (((D_global_asm_807ECD09 & (1 << phi_s1))) && ((sp23 & (1 << phi_s1))) && ((object_timer % 15U) == 0)) {
-                    func_global_asm_8060E664(phi_s1);
+                    rumbleMotorStop(phi_s1);
                 }
             } else {
                 if (phi_s0->unk12 == 0) {
@@ -232,7 +232,7 @@ void func_global_asm_8060EA28(void) {
                 }
                 if (phi_s0->unk5 == 0) {
                     if (phi_s0->unk4) {
-                        func_global_asm_8060E664(phi_s1);
+                        rumbleMotorStop(phi_s1);
                     }
                 } else {
                     if (phi_s0->unkC) {
@@ -240,18 +240,18 @@ void func_global_asm_8060EA28(void) {
                         phi_s0->unk10++;
                     }
                     if ((phi_s0->unkC == 0) || phi_s0->unk12) {
-                        func_global_asm_8060E8CC(phi_s0);
+                        rumbleInfoCancel(phi_s0);
                     } else {
                         if (phi_s0->unk8 >= 0x100U) {
                             if (phi_s0->unk4 == 0) {
-                                func_global_asm_8060E4D0(phi_s1);
+                                rumbleMotorStart(phi_s1);
                             }
                             phi_s0->unk8 -= 0x100;
                         } else {
                             temp = phi_s0->unk5;
                             phi_s0->unk8 += temp * 4;
                             if (phi_s0->unk4) {
-                                func_global_asm_8060E664(phi_s1);
+                                rumbleMotorStop(phi_s1);
                             }
                         }
                     }
@@ -262,7 +262,7 @@ void func_global_asm_8060EA28(void) {
     }
 }
 
-void func_global_asm_8060EC54(s32 arg0) {
+void rumbleSetPaused(s32 arg0) {
     if (arg0 != D_global_asm_80746810) {
         D_global_asm_80746810 = arg0;
         D_global_asm_80746818 = 1;
@@ -270,7 +270,7 @@ void func_global_asm_8060EC54(s32 arg0) {
 }
 
 // osCreateThread, osStartThread, function pointer, neat
-void func_global_asm_8060EC80(Struct131B0_2* arg0, void* arg1, s32 arg2, s32 arg3, u8 arg4) {
+void schedCreate(Struct131B0_2* arg0, void* arg1, s32 arg2, s32 arg3, u8 arg4) {
     s32 sp2C[3] = {15, 0, 28}; //D_global_asm_80746838
 
     arg0->unk26C = (Struct131B0_1* ) &arg0->unk264;
@@ -281,7 +281,7 @@ void func_global_asm_8060EC80(Struct131B0_2* arg0, void* arg1, s32 arg2, s32 arg
     osSetEventMesg(OS_EVENT_SP, (OSMesgQueue* ) arg0, (void* )0x29B);
     osSetEventMesg(OS_EVENT_DP, (OSMesgQueue* ) arg0, (void* )0x29C);
     osViSetEvent((OSMesgQueue* ) arg0, (void* )0x29A, (u32) arg4);
-    osCreateThread(&arg0->unkB0, 5, func_global_asm_8060EE60, arg0, arg1, arg2);
+    osCreateThread(&arg0->unkB0, 5, schedMain, arg0, arg1, arg2);
     osStartThread(&arg0->unkB0);
 }
 
@@ -290,7 +290,7 @@ s8 D_global_asm_80746844 = 1;
 s8 D_global_asm_80746848 = 0;
 s32 D_global_asm_8074684C[] = {15, 2, 30};
 
-void func_global_asm_8060ED6C(Struct131B0_2 *arg0, Struct131B0_1 *arg1, s32 arg2, s32 arg3, s32 arg4) {
+void schedAddClient(Struct131B0_2 *arg0, Struct131B0_1 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     OSIntMask oldInterruptMask = osSetIntMask(OS_IM_NONE);
     arg1->unk4 = arg2;
     arg1->next = arg0->unk260;
@@ -300,7 +300,7 @@ void func_global_asm_8060ED6C(Struct131B0_2 *arg0, Struct131B0_1 *arg1, s32 arg2
     osSetIntMask(oldInterruptMask);
 }
 
-void func_global_asm_8060EDD0(Struct131B0_2 *arg0, Struct131B0_1 *arg1) {
+void schedRemoveClient(Struct131B0_2 *arg0, Struct131B0_1 *arg1) {
     Struct131B0_1 *current;
     Struct131B0_1 *var_a2;
     OSIntMask oldInterruptMask;
@@ -325,7 +325,7 @@ void func_global_asm_8060EDD0(Struct131B0_2 *arg0, Struct131B0_1 *arg1) {
 }
 
 // TODO: Is this returning &struct->unk58? Likely actor
-s32 func_global_asm_8060EE58(s32 arg0) {
+s32 schedGetCmdQueue(s32 arg0) {
     return arg0 + 0x58;
 }
 
@@ -339,19 +339,19 @@ s32 func_global_asm_8060EE58(s32 arg0) {
 // const char D_global_asm_80757178[] = "MAIN-PC=%x\n";
 // handwritten asm, to rewrite in C
 #ifndef __GNUC__
-#pragma GLOBAL_ASM("hasm/global_asm/func_global_asm_8060EE60.s")
+#pragma GLOBAL_ASM("hasm/global_asm/schedMain.s")
 #else
 extern s8 gCrashDebuggerEnabled;
 extern s32 D_global_asm_8076154C;
-void func_global_asm_8060FAE4(s8, s32);
-void func_global_asm_8060F208(Struct131B0_2 *arg0);
-void func_global_asm_8060F254(Struct131B0_2 *arg0);
-void func_global_asm_8060F54C(Struct131B0_2 *arg0);
-void func_global_asm_8060F730(Struct131B0_2 *arg0);
+void schedDlDebugDump(s8, s32);
+void schedStartAudioOrYield(Struct131B0_2 *arg0);
+void schedHandleRetrace(Struct131B0_2 *arg0);
+void schedHandleRSP(Struct131B0_2 *arg0);
+void schedHandleRDP(Struct131B0_2 *arg0);
 
 // Scheduler thread loop. With the crash debugger on, a countdown runs once the
 // game stalls: it flips to a framebuffer and prints RDP/RSP state.
-void func_global_asm_8060EE60(void *arg) {
+void schedMain(void *arg) {
     Struct131B0_2 *arg0 = arg;
     OSMesg msg;
     s32 i;
@@ -372,13 +372,13 @@ void func_global_asm_8060EE60(void *arg) {
                 D_global_asm_807F0518.unk_00++;
                 if (D_global_asm_8074682C < -0x9F && D_global_asm_8074682C >= -0x100) {
                     for (i = 0; i < 2; i++) {
-                        func_global_asm_80731B20((s32)D_global_asm_80744470[i & 1], 2, 2);
-                        func_global_asm_80731D20("CURRENT=%x\n", IO_READ(DPC_CURRENT_REG));
-                        func_global_asm_80731D20("START=%x\n", IO_READ(DPC_START_REG));
-                        func_global_asm_80731D20("END=%x\n", IO_READ(DPC_END_REG));
-                        func_global_asm_80731D20("DPSTAT=%x\n", IO_READ(DPC_STATUS_REG));
-                        func_global_asm_80731D20("SPSTAT=%x\n", IO_READ(SP_STATUS_REG));
-                        func_global_asm_80731D20("MAIN-PC=%x\n", D_global_asm_8076154C);
+                        faultFontInit((s32)D_global_asm_80744470[i & 1], 2, 2);
+                        faultPrintf("CURRENT=%x\n", IO_READ(DPC_CURRENT_REG));
+                        faultPrintf("START=%x\n", IO_READ(DPC_START_REG));
+                        faultPrintf("END=%x\n", IO_READ(DPC_END_REG));
+                        faultPrintf("DPSTAT=%x\n", IO_READ(DPC_STATUS_REG));
+                        faultPrintf("SPSTAT=%x\n", IO_READ(SP_STATUS_REG));
+                        faultPrintf("MAIN-PC=%x\n", D_global_asm_8076154C);
                     }
                 }
                 if (D_global_asm_8074682C < -0x12B) {
@@ -387,7 +387,7 @@ void func_global_asm_8060EE60(void *arg) {
                         flag = 0;
                         D_global_asm_80746848 = 1;
                     }
-                    func_global_asm_8060FAE4(D_global_asm_80746844, flag);
+                    schedDlDebugDump(D_global_asm_80746844, flag);
                     D_global_asm_80746844 = 0;
                     D_global_asm_8074682C = -0x12C;
                 }
@@ -401,16 +401,16 @@ void func_global_asm_8060EE60(void *arg) {
                     D_global_asm_807F04C8 = D_global_asm_807F04D0;
                     D_global_asm_807F04D8 = D_global_asm_807F04DC;
                 }
-                func_global_asm_8060F254(arg0);
+                schedHandleRetrace(arg0);
                 break;
             case 0x29B:
-                func_global_asm_8060F54C(arg0);
+                schedHandleRSP(arg0);
                 break;
             case 0x29C:
-                func_global_asm_8060F730(arg0);
+                schedHandleRDP(arg0);
                 break;
             case 0x29E:
-                func_global_asm_8060F208(arg0);
+                schedStartAudioOrYield(arg0);
                 break;
             case 0x29F:
                 osSendMesg(D_global_asm_807F0540.queue, D_global_asm_807F0540.mesg, OS_MESG_BLOCK);
@@ -420,7 +420,7 @@ void func_global_asm_8060EE60(void *arg) {
                 break;
             default:
                 // a1 still holds the message
-                func_global_asm_8060F1D0(arg0, (Struct131B0_1 *)msg);
+                schedHandleNewTask(arg0, (Struct131B0_1 *)msg);
                 break;
         }
     }
@@ -438,27 +438,27 @@ const char D_global_asm_80757188[] = "WARNING!!";
 // const char D_global_asm_8075723C[] = " %05x  NOOP..........\n";
 // const char D_global_asm_80757254[] = "  %05x Undef.............\n";
 
-void func_global_asm_8060F960(Struct131B0_2 *, s32);
+void schedStartTask(Struct131B0_2 *, s32);
 
-void func_global_asm_8060F1D0(Struct131B0_2 *arg0, Struct131B0_1 *arg1) {
-    func_global_asm_8060F928(arg0, arg1);
+void schedHandleNewTask(Struct131B0_2 *arg0, Struct131B0_1 *arg1) {
+    schedAppendTask(arg0, arg1);
     if (arg0->unk274 == 0) {
-        func_global_asm_8060F960(arg0, 1);
+        schedStartTask(arg0, 1);
     }
 }
 
-s32 func_global_asm_8060F854(Struct131B0_2 *, OSScTask *);
+s32 schedTaskDone(Struct131B0_2 *, OSScTask *);
 
-void func_global_asm_8060F208(Struct131B0_2 *arg0) {
+void schedStartAudioOrYield(Struct131B0_2 *arg0) {
     if (arg0->unk274 != NULL) {
-        func_global_asm_8060FA5C(arg0);
+        schedYield(arg0);
     } else {
         D_global_asm_807F04D0 = 0;
-        func_global_asm_8060F960(arg0, 0);
+        schedStartTask(arg0, 0);
     }
 }
 
-void func_global_asm_8060F254(Struct131B0_2* arg0) {
+void schedHandleRetrace(Struct131B0_2* arg0) {
     static s16 D_global_asm_80746858 = 0;
     Struct131B0_1* sp54;
     s32 temp_a0;
@@ -497,7 +497,7 @@ void func_global_asm_8060F254(Struct131B0_2* arg0) {
         osDpSetStatus(8);
         temp_a0 = D_global_asm_807F04E0->msgQ;
         if (temp_a0 != 0) {
-            func_global_asm_8060FAA4((OSMesgQueue* ) temp_a0, (void* ) D_global_asm_807F04E0->msg, 0);
+            schedSendMesgTimed((OSMesgQueue* ) temp_a0, (void* ) D_global_asm_807F04E0->msg, 0);
         }
         D_global_asm_807F04E0 = NULL;
     } else {
@@ -512,7 +512,7 @@ void func_global_asm_8060F254(Struct131B0_2* arg0) {
             
         }
         if (((u32) arg0->unk_284 % (u32) sp54->unk_50->unk_08) == 0) {
-            func_global_asm_8060F928(arg0, (Struct131B0_1* ) sp54);
+            schedAppendTask(arg0, (Struct131B0_1* ) sp54);
         } else {
             osSendMesg(&arg0->mesgQueue, sp54, OS_MESG_NOBLOCK);
         }        
@@ -574,7 +574,7 @@ s32 D_global_asm_80746A24 = 0;
 s32 D_global_asm_80746A28 = 0;
 s8 D_global_asm_80746A2C = 4;
 
-void func_global_asm_8060F54C(Struct131B0_2 *arg0) {
+void schedHandleRSP(Struct131B0_2 *arg0) {
     OSScTask *temp_s0;
     Struct131B0_2_unk268 *temp_v0;
 
@@ -588,9 +588,9 @@ void func_global_asm_8060F54C(Struct131B0_2 *arg0) {
         if (osSpTaskYielded(&temp_s0->list) == 0) {
             temp_s0->state = OS_SC_DONE_MSG;
             temp_s0->flags |= OS_SC_DRAM_DLIST;
-            func_global_asm_8060F854(arg0, temp_s0);
+            schedTaskDone(arg0, temp_s0);
         }
-        func_global_asm_8060F960(arg0, 0);
+        schedStartTask(arg0, 0);
         return;
     }
     if (temp_s0->flags & OS_SC_SWAPBUFFER) {
@@ -602,15 +602,15 @@ void func_global_asm_8060F54C(Struct131B0_2 *arg0) {
     }
     temp_s0->state = OS_SC_DONE_MSG;
     temp_s0->flags |= OS_SC_DRAM_DLIST;
-    if (func_global_asm_8060F854(arg0, temp_s0)) {
+    if (schedTaskDone(arg0, temp_s0)) {
         temp_v0 = arg0->unk268;
         if ((temp_v0) && (temp_v0->unk8 != 0x47)) {
-            func_global_asm_8060F960(arg0, 1);
+            schedStartTask(arg0, 1);
         }
     }
 }
 
-void func_global_asm_8060F730(Struct131B0_2* arg0) {
+void schedHandleRDP(Struct131B0_2* arg0) {
     OSScTask* temp_s0;
     s32 var_v0;
 
@@ -635,10 +635,10 @@ void func_global_asm_8060F730(Struct131B0_2* arg0) {
         D_global_asm_807F04E0 = temp_s0;
     }
     D_global_asm_807F04E4 = (osGetTime() - arg0->unk_288) / 0x1E91;
-    func_global_asm_8060F854(arg0, temp_s0);
+    schedTaskDone(arg0, temp_s0);
 }
 
-s32 func_global_asm_8060F854(Struct131B0_2* arg0, OSScTask* arg1) {
+s32 schedTaskDone(Struct131B0_2* arg0, OSScTask* arg1) {
     u32 temp_t6;
     s32 temp_v0;
     s32 var_v1;
@@ -664,7 +664,7 @@ s32 func_global_asm_8060F854(Struct131B0_2* arg0, OSScTask* arg1) {
         }
         if ((arg1->msgQ != NULL) && ((D_global_asm_807F04E0 == NULL) || (temp_t0 != 1))) {
             if (arg1->flags & 0x40) {
-                func_global_asm_8060FAA4(arg1->msgQ, arg1->msg, 0);
+                schedSendMesgTimed(arg1->msgQ, arg1->msg, 0);
             } else {
                 osSendMesg(arg1->msgQ, arg1->msg, 0);
             }
@@ -677,7 +677,7 @@ s32 func_global_asm_8060F854(Struct131B0_2* arg0, OSScTask* arg1) {
     return var_v1;
 }
 
-void func_global_asm_8060F928(Struct131B0_2 *arg0, Struct131B0_1 *arg1) {
+void schedAppendTask(Struct131B0_2 *arg0, Struct131B0_1 *arg1) {
     s32 temp_v0;
 
     temp_v0 = arg1->unk10;
@@ -692,7 +692,7 @@ void func_global_asm_8060F928(Struct131B0_2 *arg0, Struct131B0_1 *arg1) {
     arg1->unk4 = 2;
 }
 
-void func_global_asm_8060F960(Struct131B0_2* arg0, s32 arg1) {
+void schedStartTask(Struct131B0_2* arg0, s32 arg1) {
     OSScTask* var_s1;
 
     if (arg1 == 0) {
@@ -723,7 +723,7 @@ void func_global_asm_8060F960(Struct131B0_2* arg0, s32 arg1) {
     }
 }
 
-void func_global_asm_8060FA5C(Struct131B0_2 *arg0) {
+void schedYield(Struct131B0_2 *arg0) {
     OSScTask *temp_v0;
 
     temp_v0 = arg0->unk274;
@@ -735,14 +735,14 @@ void func_global_asm_8060FA5C(Struct131B0_2 *arg0) {
 }
 
 
-void func_global_asm_8060FAA4(OSMesgQueue *arg0, OSMesg arg1, s32 arg2) {
+void schedSendMesgTimed(OSMesgQueue *arg0, OSMesg arg1, s32 arg2) {
     osGetTime();
     osGetTime();
     osSendMesg(arg0, arg1, arg2);
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8060FAE4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_131B0/func_global_asm_8060FAE4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_schedDlDebugDump)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_131B0/schedDlDebugDump.s")
 #else
-// C: imported/global_asm/func_global_asm_8060FAE4.c (tools/import_fn.py)
+// C: imported/global_asm/schedDlDebugDump.c (tools/import_fn.py)
 #endif

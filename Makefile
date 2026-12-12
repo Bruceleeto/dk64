@@ -438,7 +438,7 @@ clean:
 
 # Per-file flag definitions
 # build/us/src/global_asm/rand.c.o: OPT_FLAGS = -O3
-# build/us/src/global_asm/code_1E2D0.c.o: OPT_FLAGS = -O3
+# build/us/src/global_asm/math/bone_matrices.c.o: OPT_FLAGS = -O3
 
 build/us/src/dk64_boot/dk64_boot_3390.c.o: OPT_FLAGS = -O2
 build/us/src/dk64_boot/dk64_boot_3D20.c.o: OPT_FLAGS = -O2

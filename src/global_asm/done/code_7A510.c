@@ -16,7 +16,7 @@ typedef struct {
     Struct80675810 *unk4;
 } GlobalASMStruct57;
 
-void *func_global_asm_80675E3C(GlobalASMStruct57 *arg0, s16 arg1, s16 arg2);
+void *actorCollisionFindTableEntry(GlobalASMStruct57 *arg0, s16 arg1, s16 arg2);
 
 typedef struct {
     GlobalASMStruct57 *unk0;
@@ -102,7 +102,7 @@ typedef struct {
 
 extern GlobalASMStruct55 D_global_asm_8074D0C4[];
 
-void func_global_asm_80675810(Actor *arg0, Struct80675810_arg1 *arg1) {
+void actorCollisionProcessHit(Actor *arg0, Struct80675810_arg1 *arg1) {
     Actor *temp_s2;
     Struct80675810 *var_s1;
     s32 var_s4;
@@ -117,18 +117,18 @@ void func_global_asm_80675810(Actor *arg0, Struct80675810_arg1 *arg1) {
     temp_s2 = arg1->unk8;
     i = 0;
     var_s4 = FALSE;
-    if ((func_global_asm_8067AF44(temp_s2) != 0) && (temp_s2->unk54 == arg1->unk10->unk18)) {
+    if ((actorTableContains(temp_s2) != 0) && (temp_s2->unk54 == arg1->unk10->unk18)) {
         temp_2 = D_global_asm_8074C604[arg0->unk58].unk0;
         if (temp_2 == NULL) {
             if (temp_s2->object_properties_bitfield & 0x20000) {
-                func_global_asm_80675D70(temp_s2);
+                actorCollisionRecordDefaultHit(temp_s2);
             }
         } else {
-            var_s1 = func_global_asm_80675E3C(temp_2, temp_s2->unk58, temp_s2->interactable);
+            var_s1 = actorCollisionFindTableEntry(temp_2, temp_s2->unk58, temp_s2->interactable);
             if ((!(temp_s2->object_properties_bitfield & 0x80000) && !(arg0->object_properties_bitfield & 0x80000)) || ((arg0 != temp_s2->unk11C) && (temp_s2 != arg0->unk11C))) {
                 if (var_s1 == NULL) {
                     if (temp_s2->object_properties_bitfield & 0x20000) {
-                        func_global_asm_80675D70(temp_s2);
+                        actorCollisionRecordDefaultHit(temp_s2);
                     }
                 } else {
                     while (!var_s4) {
@@ -157,7 +157,7 @@ void func_global_asm_80675810(Actor *arg0, Struct80675810_arg1 *arg1) {
                                                 D_global_asm_807FBB70.unk201--;
                                             }
                                         }
-                                        if ((arg0->interactable & 2) && (func_global_asm_80676220(arg0->unk58) != 0)) {
+                                        if ((arg0->interactable & 2) && (actorTypeStopsPlayerOnContact(arg0->unk58) != 0)) {
                                             temp_s2->unk64 |= 0x1000;
                                         }
                                     }
@@ -179,16 +179,16 @@ void func_global_asm_80675810(Actor *arg0, Struct80675810_arg1 *arg1) {
                         D_global_asm_807FBB70.unk200 = 1;
                     }
                     if ((D_global_asm_807FBB70.unk200 == 6) || (D_global_asm_807FBB70.unk200 == 7)) {
-                        func_global_asm_80675DD0(arg0, temp_s2);
+                        actorApplyDamage(arg0, temp_s2);
                     }
-                    func_global_asm_80675AFC(arg0, temp_s2);
+                    actorCollisionRunInteractionTable(arg0, temp_s2);
                 }
             }
         }
     }
 }
 
-void func_global_asm_80675AFC(Actor *arg0, Actor *arg1) {
+void actorCollisionRunInteractionTable(Actor *arg0, Actor *arg1) {
     s32 found2;
     s32 found;
     s32 i, j;
@@ -196,8 +196,8 @@ void func_global_asm_80675AFC(Actor *arg0, Actor *arg1) {
     found = FALSE;
     i = 0;
     while (!found) {
-        if (func_global_asm_80675C70(arg0->unk58, arg0->interactable, D_global_asm_8074ABCC[i].unk0)) {
-            if (func_global_asm_80675C70(arg1->unk58, arg1->interactable, D_global_asm_8074ABCC[i].unk2)) {
+        if (actorCollisionPatternMatches(arg0->unk58, arg0->interactable, D_global_asm_8074ABCC[i].unk0)) {
+            if (actorCollisionPatternMatches(arg1->unk58, arg1->interactable, D_global_asm_8074ABCC[i].unk2)) {
                 if (D_global_asm_8074ABCC[i].unk4 == -1 || D_global_asm_8074ABCC[i].unk4 == D_global_asm_807FBB70.unk200) {
                     if (D_global_asm_8074ABCC[i].unk5 != -1) {
                         found2 = FALSE;
@@ -231,7 +231,7 @@ void func_global_asm_80675AFC(Actor *arg0, Actor *arg1) {
     }
 }
 
-s32 func_global_asm_80675C70(s16 arg0, s16 arg1, s16 arg2) {
+s32 actorCollisionPatternMatches(s16 arg0, s16 arg1, s16 arg2) {
     if (arg2 == arg0) {
         return TRUE;
     }
@@ -280,7 +280,7 @@ s32 func_global_asm_80675C70(s16 arg0, s16 arg1, s16 arg2) {
     return FALSE;
 }
 
-void func_global_asm_80675D70(Actor *arg0) {
+void actorCollisionRecordDefaultHit(Actor *arg0) {
     if (D_global_asm_807FBB70.unk200 < 2) {
         D_global_asm_807FBB70.unk1FC = arg0;
         D_global_asm_807FBB70.unk200 = 1;
@@ -292,7 +292,7 @@ void func_global_asm_80675D70(Actor *arg0) {
     }
 }
 
-void func_global_asm_80675DD0(Actor *arg0, Actor *arg1) {
+void actorApplyDamage(Actor *arg0, Actor *arg1) {
     arg0->health -= arg1->unk136;
     if (arg0->health <= 0) {
         D_global_asm_807FBB70.unk200 = 9;
@@ -306,7 +306,7 @@ void func_global_asm_80675DD0(Actor *arg0, Actor *arg1) {
     }
 }
 
-void *func_global_asm_80675E3C(GlobalASMStruct57 *arg0, s16 arg1, s16 arg2) {
+void *actorCollisionFindTableEntry(GlobalASMStruct57 *arg0, s16 arg1, s16 arg2) {
     s16 temp_s1;
     void *temp_s2;
     s32 temp;
@@ -314,14 +314,14 @@ void *func_global_asm_80675E3C(GlobalASMStruct57 *arg0, s16 arg1, s16 arg2) {
     do {
         temp_s1 = arg0->unk0;
         temp_s2 = arg0->unk4;
-        temp = func_global_asm_80675C70(arg1, arg2, temp_s1);
+        temp = actorCollisionPatternMatches(arg1, arg2, temp_s1);
         arg0++;
     } while (!temp && temp_s1);
 
     return temp_s2;
 }
 
-void func_global_asm_80675EE0(Actor *arg0) {
+void actorCollisionCheckBoundingBoxes(Actor *arg0) {
     AnimationStateUnk0 *temp_v0;
     s32 i;
     s16 temp_f6;
@@ -363,7 +363,7 @@ void func_global_asm_80675EE0(Actor *arg0) {
                 } else {
                     arg0->unk64 &= ~0x80;
                 }
-                func_global_asm_8067605C(arg0, D_global_asm_80748FE8[i].unk9);
+                actorCollisionUpdateNodeFlags(arg0, D_global_asm_80748FE8[i].unk9);
                 if (var_t3) {
                     PaaD->unk11E = i;
                 } else {
@@ -386,24 +386,24 @@ void func_global_asm_80675EE0(Actor *arg0) {
     arg0->unk136 = 0;
 }
 
-void func_global_asm_8067605C(Actor *arg0, u8 arg1) {
+void actorCollisionUpdateNodeFlags(Actor *arg0, u8 arg1) {
     s16 i;
     s32 found;
     s8 *var_s3;
 
-    func_global_asm_8067618C(arg0, &arg1);
-    func_global_asm_8066EABC(arg0);
+    actorCollisionOverrideNodeFlagSet(arg0, &arg1);
+    actorClearAllNodeFlags(arg0);
     var_s3 = &D_global_asm_80748E50[arg1 * 9];
     while (var_s3[0] != -1) {
-        func_global_asm_8066EA64(arg0, var_s3[0]);
+        actorSetNodeFlag(arg0, var_s3[0]);
         found = FALSE;
         i = 0;
         while (i < 0x18 && !found) {
             if ((arg0->unk58 == D_global_asm_80748F58[i].unk0) && ((var_s3[0] == D_global_asm_80748F58[i].unk2))) {
-                func_global_asm_8066E5CC(arg0, var_s3[0], D_global_asm_80748F58[i].unk4);
+                actorSetNodeValue(arg0, var_s3[0], D_global_asm_80748F58[i].unk4);
                 found = TRUE;
             } else {
-                func_global_asm_8066E5CC(arg0, var_s3[0], 0);
+                actorSetNodeValue(arg0, var_s3[0], 0);
                 i++;
             }
         }
@@ -411,25 +411,25 @@ void func_global_asm_8067605C(Actor *arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_8067618C(Actor *arg0, u8 *arg1) {
+void actorCollisionOverrideNodeFlagSet(Actor *arg0, u8 *arg1) {
     if ((current_map == MAP_FUNGI_DOGADON) && (arg0->unk58 == ACTOR_CHUNKY) && (arg0->control_state == 0x1E)) {
         *arg1 = 0x15;
     }
 }
 
-void func_global_asm_806761D0(Actor *arg0) {
+void actorInitHealth(Actor *arg0) {
     arg0->health = D_global_asm_8074D0C4[arg0->unk58].unk0;
 }
 
-void func_global_asm_806761EC(Actor *arg0) {
+void actorInitDamage(Actor *arg0) {
     arg0->unk136 = D_global_asm_8074D0C4[arg0->unk58].unk2;
 }
 
-u8 func_global_asm_80676208(Actor *arg0) {
+u8 actorGetInvulnBlocksDamage(Actor *arg0) {
     return D_global_asm_8074C608[arg0->unk58].unk0;
 }
 
-s32 func_global_asm_80676220(s16 arg0) {
+s32 actorTypeStopsPlayerOnContact(s16 arg0) {
     // Actor behaviour: Klump, Robo-Kremling, Kosha
     if ((arg0 == ACTOR_KLUMP) || (arg0 == ACTOR_ROBO_KREMLING) || (arg0 == ACTOR_KOSHA)) {
         return FALSE;

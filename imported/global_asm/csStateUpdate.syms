@@ -1,0 +1,33 @@
+# host src/global_asm/code_42630.c
+# their csStateUpdate src/global/42630_cutscene_interp.c
+csCmdExec csCmdExec
+csCondEval csCondEval
+csStateEndUpdate csStateEndUpdate
+csStateIntegrateMotion csStateIntegrateMotion
+gCsGroundOffset D_global_asm_807F6238 weak
+gCsGroundUpdatePending D_global_asm_807F6904 weak
+gCsPosX D_global_asm_807F621C weak
+gCsPosY D_global_asm_807F6220 weak
+gCsPosZ D_global_asm_807F6224 weak
+gCsPrevGroundOffset D_global_asm_807F6218 weak
+gCsPrevPosX D_global_asm_807F61FC weak
+gCsPrevPosY D_global_asm_807F6200 weak
+gCsPrevPosZ D_global_asm_807F6204 weak
+gCsPrevRotX D_global_asm_807F6208 weak
+gCsPrevRotY D_global_asm_807F620C weak
+gCsPrevRotZ D_global_asm_807F6210 weak
+gCsPrevScale D_global_asm_807F6214 weak
+gCsRotX D_global_asm_807F6228 weak
+gCsRotY D_global_asm_807F622C weak
+gCsRotZ D_global_asm_807F6230 weak
+gCsScale D_global_asm_807F6234 weak
+gCsShakeInnerRadius D_global_asm_807F6906 weak
+gCsShakeOuterRadius D_global_asm_807F6908 weak
+gCsSpawnX D_global_asm_807F690C weak
+gCsSpawnY D_global_asm_807F6910 weak
+gCsSpawnZ D_global_asm_807F6914 weak
+modelSlotGetTransformVectors modelSlotGetTransformVectors
+modelSlotStepAnimations modelSlotStepAnimations
+modelSlotTransformBoundsAndNodes modelSlotTransformBoundsAndNodes
+modelSlotUpdateGroundCoords modelSlotUpdateGroundCoords
+csStateUpdate csStateUpdate

@@ -16,7 +16,7 @@ typedef struct {
 
 extern Struct807F9420 *D_global_asm_807F9420;
 
-void func_global_asm_80663DA0(void) {
+void actorInitTargetEntries(void) {
     s32 i;
     u8 temp_v0;
     s32 temp_v0_2;
@@ -25,7 +25,7 @@ void func_global_asm_80663DA0(void) {
     count = 0;
     D_global_asm_807F9424 = 0;
     for (i = 0; i < D_global_asm_80747D70; i++) {
-        if (func_global_asm_80663FCC(i)) {
+        if (mapObjectIsTargetType(i)) {
             D_global_asm_807F9424++;
         }
     }
@@ -33,14 +33,14 @@ void func_global_asm_80663DA0(void) {
     if (D_global_asm_807F9424 != 0) {
         D_global_asm_807F9420 = malloc(D_global_asm_807F9424 * sizeof(Struct807F9420));
         for (i = 0; i < D_global_asm_80747D70; i++) {
-            temp_v0 = func_global_asm_80663FCC(i);
+            temp_v0 = mapObjectIsTargetType(i);
             if (temp_v0 != 0) {
                 D_global_asm_807F9420[count].unk0 = D_global_asm_807F6000[i].x_position;
                 D_global_asm_807F9420[count].unk2 = D_global_asm_807F6000[i].y_position;
                 D_global_asm_807F9420[count].unk4 = D_global_asm_807F6000[i].z_position;
                 D_global_asm_807F9420[count].unk6 = temp_v0;
-                D_global_asm_807F9420[count].unk7[0] = func_global_asm_806531B8(D_global_asm_807F6000[i].x_position, D_global_asm_807F6000[i].y_position, D_global_asm_807F6000[i].z_position, 0);
-                temp_v0_2 = func_global_asm_80658B08(D_global_asm_807F9420[count].unk7[0], &D_global_asm_807F9420[count].unk8, 4);
+                D_global_asm_807F9420[count].unk7[0] = mapChunkFindByPosition(D_global_asm_807F6000[i].x_position, D_global_asm_807F6000[i].y_position, D_global_asm_807F6000[i].z_position, 0);
+                temp_v0_2 = mapPortalCollectTargets(D_global_asm_807F9420[count].unk7[0], &D_global_asm_807F9420[count].unk8, 4);
                 if (temp_v0_2 != 4) {
                     D_global_asm_807F9420[count].unk8[temp_v0_2] = -1;
                 }
@@ -50,7 +50,7 @@ void func_global_asm_80663DA0(void) {
     }
 }
 
-u8 func_global_asm_80663FCC(s16 propIndex) {
+u8 mapObjectIsTargetType(s16 propIndex) {
     switch (D_global_asm_807F6000[propIndex].object_type) {
         case 0x1: // Thin Flame? (2D)
         case 0xC: // Flames (2D)
@@ -64,7 +64,7 @@ u8 func_global_asm_80663FCC(s16 propIndex) {
     return FALSE;
 }
 
-void func_global_asm_80664044(u8 arg0, u8 arg1, u8 arg2, f32 arg3) {
+void actorTargetEntriesUpdateSfx(u8 arg0, u8 arg1, u8 arg2, f32 arg3) {
     s32 new_var;
     s32 found;
     s32 j;
@@ -91,7 +91,7 @@ void func_global_asm_80664044(u8 arg0, u8 arg1, u8 arg2, f32 arg3) {
             }
 
             if (found) {
-                func_global_asm_80603340(D_global_asm_807F9420[i].unk0, D_global_asm_807F9420[i].unk2, D_global_asm_807F9420[i].unk4, arg1, arg2, arg3);
+                sfxUpdateDistanceVolumeAndPan(D_global_asm_807F9420[i].unk0, D_global_asm_807F9420[i].unk2, D_global_asm_807F9420[i].unk4, arg1, arg2, arg3);
             }
         }
     }

@@ -1,0 +1,6 @@
+# host src/global_asm/code_CC800.c
+# their kongChainInit src/global/CC800_player_setup.c
+sChainOffsets11 D_global_asm_80750AF8 weak
+sChainOffsets4 D_global_asm_80750B24 weak
+sChainOffsets8 D_global_asm_80750AD8 weak
+kongChainInit kongChainInit

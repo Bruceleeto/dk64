@@ -1,4 +1,4 @@
-// overlay table from func_global_asm_805FB300
+// overlay table from globalInit
 
 rom:0x200002C symbol:D_80000450 reloc:MIPS_HI16
 rom:0x2000048 symbol:D_80000450 reloc:MIPS_LO16

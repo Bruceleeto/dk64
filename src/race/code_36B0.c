@@ -200,7 +200,7 @@ void func_race_80027B30(RaceStruct3 *arg0) {
             arg0->unk1++;
             break;
         case 1:
-            if ((u8)func_global_asm_806119A0() >= 0x80U) {
+            if ((u8)randomLcgNext() >= 0x80U) {
                 arg0->unk1++;
             } else {
                 arg0->unk1--;
@@ -233,8 +233,8 @@ void func_race_80027C60(void) {
     s32 i;
 
     for (i = 1; i != 3; i++) {
-        func_global_asm_807149B8(1);
-        func_global_asm_80714C08(&D_global_asm_80720120, 1.0f, gCurrentActorPointer, i, 0);
+        effectSetDepth(1);
+        effectCreateAtActorBone(&D_global_asm_80720120, 1.0f, gCurrentActorPointer, i, 0);
     }
 }
 
@@ -265,7 +265,7 @@ void func_race_800280E8(Struct800280E8 *arg0) {
         var_f0 *= 1.5;
         var_f0 = MIN(10.0, var_f0);
         a180->unk0 = 3;
-        func_global_asm_8060E7EC(0, (255.0f * var_f0 * 0.1f), a180->unk0);
+        rumbleRequest(0, (255.0f * var_f0 * 0.1f), a180->unk0);
         playSound(0x18A, 0x7FFF, 64.0f, 1.0f, 0xA, 0);
         if (a184->unk14 < 0.0f) {
             temp_v1->unkB8 -= var_f0;
@@ -287,7 +287,7 @@ void func_race_800282D8(void) {
     RaaD = actor->RaaD;
     switch (RaaD->unk1C) {
         case 0x5A:
-            func_global_asm_80604CBC(gCurrentActorPointer, 0x107, 0, 1, 0, 0xFF, 1.0f, 0);
+            sfxPlayActorSound(gCurrentActorPointer, 0x107, 0, 1, 0, 0xFF, 1.0f, 0);
         case 0x1D:
         case 0x25:
         case 0x2C:
@@ -375,14 +375,14 @@ void func_race_80029054(void) {
         func_race_80028E20(a17C);
         gCurrentActorPointer->noclip_byte = 0x3C;
         a178->unk4 = 0.5f;
-        func_global_asm_8066EA90(gCurrentActorPointer, 1);
+        actorClearNodeFlag(gCurrentActorPointer, 1);
         a17C->unk30 = getSpawnerTiedActor(1, 0);
         gCurrentActorPointer->object_properties_bitfield &= ~1;
     }
     temp = a17C->unk30;
     sp48 = temp->unk178;
     if (!(D_global_asm_807FBB70.unk200 != 9 && D_global_asm_807FBB70.unk15 == 0)) {
-        func_global_asm_8067E278(0, 1);
+        tagBarrelSpawnActorSmokePuffs(0, 1);
         gCurrentActorPointer->control_state = 0x40;
     }
     getBonePosition(gCurrentActorPointer, 6, &x, &y, &z);

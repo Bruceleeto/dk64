@@ -3,7 +3,7 @@
 extern Struct807500B4 D_global_asm_807500B4; // TODO: Array?
 extern Struct807500B4 D_global_asm_807500D4; // TODO: D_global_asm_807500D4[1]?
 
-void func_global_asm_80631F58(void*, void*, void**);
+void modelAssetGetSubtables(void*, void*, void**);
 
 typedef struct {
     f32 unk0;
@@ -56,15 +56,15 @@ typedef struct {
     ActorSpawnerFromFile spawners[1];
 } ActorSpawnerFromFileHeader;
 
-void func_global_asm_80632084(void*, s32, u8, u16, s32);
-void func_global_asm_80688FC0(ActorSpawnerFromFileHeader *arg0);
-void func_global_asm_8063BF34(void *, s32);
+void modelSlotsLoadMap(void*, s32, u8, u16, s32);
+void actorListSpawnFromRecords(ActorSpawnerFromFileHeader *arg0);
+void modelSlotsApplyRecords(void *, s32);
 extern f64 D_global_asm_80759BB0;
 extern Struct8076A160 D_global_asm_8076A160[];
 extern s32 D_global_asm_807F6010;
 extern s32 D_global_asm_807F6C28;
 
-void func_global_asm_806886E0(s32 arg0, u8 arg1, u8 arg2) {
+void actorMapModelsSetup(s32 arg0, u8 arg1, u8 arg2) {
     void *sp5C; // TODO: What type?
     void *sp58; // TODO: What type?
     s32 parent_idx;
@@ -74,13 +74,13 @@ void func_global_asm_806886E0(s32 arg0, u8 arg1, u8 arg2) {
     u8 level;
 
     var_s1 = FALSE;
-    func_global_asm_80688A6C();
-    parent_idx = func_global_asm_80600080(current_map);
+    actorListBuildLookupTable();
+    parent_idx = mapFindSlotIndex(current_map);
     if (parent_idx == -1) {
         switch (arg1) {
             case 0:
                 D_global_asm_807F6010 = arg0;
-                sp4E = func_global_asm_80631D8C(current_map);
+                sp4E = modelTypeCountBeforeMap(current_map);
                 var_s1 = TRUE;
                 break;
             case 1:
@@ -91,27 +91,27 @@ void func_global_asm_806886E0(s32 arg0, u8 arg1, u8 arg2) {
         D_global_asm_807F6010 = arg0;
         arg0 = D_global_asm_8076A160[parent_idx].unk18;
     }
-    func_global_asm_80631F58(arg0, &sp5C, &sp58);
-    arg0 = arg2 ? 0 : func_global_asm_806C7B34();
+    modelAssetGetSubtables(arg0, &sp5C, &sp58);
+    arg0 = arg2 ? 0 : playerGetModelAssetId();
     level = getLevelIndex(current_map, TRUE);
-    func_global_asm_80632084(sp5C, arg0, var_s1, sp4E, level);
-    func_global_asm_8063DBD8(current_map);
-    func_global_asm_80688FC0(sp58);
+    modelSlotsLoadMap(sp5C, arg0, var_s1, sp4E, level);
+    csTimerQueueFire(current_map);
+    actorListSpawnFromRecords(sp58);
     if (parent_idx == -1) {
         return;
     }
     if (D_global_asm_8076A160[parent_idx].unk20) {
-        func_global_asm_8063BF34(D_global_asm_8076A160[parent_idx].unk20, D_global_asm_8076A160[parent_idx].unk1C);
+        modelSlotsApplyRecords(D_global_asm_8076A160[parent_idx].unk20, D_global_asm_8076A160[parent_idx].unk1C);
     }
     for (i = 0; i < D_global_asm_807F6C28; i++) {
-        func_global_asm_80659670(
+        lightSetColor(
             D_global_asm_8076A160[parent_idx].chunk_rgb[i].red / 255.0,
             D_global_asm_8076A160[parent_idx].chunk_rgb[i].green / 255.0,
             D_global_asm_8076A160[parent_idx].chunk_rgb[i].blue / 255.0, i);
     }
 }
 
-void func_global_asm_80688940(void) {
+void actorListInitOffsets(void) {
     s32 actorIndex;
     s32 numActors;
     Maps mapIndex;
@@ -128,14 +128,14 @@ void func_global_asm_80688940(void) {
             D_global_asm_807FC408[mapIndex] = phi_s3;
             setup = getPointerTableFile(9, mapIndex, 1, 1);
             if (setup) {
-                func_global_asm_80631F58(setup, &sp60, &sp5C);
+                modelAssetGetSubtables(setup, &sp60, &sp5C);
                 numActors = *sp5C;
                 phi_s1 = &sp5C[1];
                 for (actorIndex = 0; actorIndex < numActors; actorIndex++) {
-                    phi_s3 += func_global_asm_80688C84(phi_s1[actorIndex].unk32 + 0x10);
+                    phi_s3 += actorListGetTypeIdCount(phi_s1[actorIndex].unk32 + 0x10);
                 }
-                func_global_asm_8066B424();
-                func_global_asm_8066B434(setup, 0x168, 0x34);
+                assetSetImmediateFree();
+                assetFreeBuffer(setup, 0x168, 0x34);
             }
         }
     }
@@ -170,7 +170,7 @@ typedef struct {
     s16 unk36;
 } Struct80688A6C;
 
-void func_global_asm_80688A6C(void) {
+void actorListBuildLookupTable(void) {
     Struct80688A6C *var_s0;
     Struct80688A6C *var_s5;
     s32 temp_v0_2;
@@ -185,7 +185,7 @@ void func_global_asm_80688A6C(void) {
     temp_v0 = getPointerTableFile(9, current_map, 1, 1);
     D_global_asm_807FC5C8 = 0;
     if (temp_v0 != NULL) {
-        func_global_asm_80631F58(temp_v0, &sp48, &sp44);
+        modelAssetGetSubtables(temp_v0, &sp48, &sp44);
         var_s6 = *sp44;
         var_s5 = sp44 + 1;
     } else {
@@ -193,7 +193,7 @@ void func_global_asm_80688A6C(void) {
         var_s5 = sp50;
     }
     for (i = 0; i < var_s6; i++) {
-        if (func_global_asm_80688C84((var_s5[i].unk32 + 0x10)) != 0) {
+        if (actorListGetTypeIdCount((var_s5[i].unk32 + 0x10)) != 0) {
             D_global_asm_807FC5C8++;
         }
     }
@@ -206,7 +206,7 @@ void func_global_asm_80688A6C(void) {
     D_global_asm_807FC5C8 = 0;
     var_s2 = 0;
     for (i = 0; i < var_s6; i++) {
-        temp_v0_2 = func_global_asm_80688C84((var_s5[i].unk32 + 0x10));
+        temp_v0_2 = actorListGetTypeIdCount((var_s5[i].unk32 + 0x10));
         if (temp_v0_2) {
             D_global_asm_807FC5C4[D_global_asm_807FC5C8].unk0 = var_s5[i].unk34;
             D_global_asm_807FC5C4[D_global_asm_807FC5C8].unk2 = D_global_asm_807FC408[current_map] + var_s2 + 0x26B;
@@ -214,11 +214,11 @@ void func_global_asm_80688A6C(void) {
             D_global_asm_807FC5C8++;
         }
     }
-    func_global_asm_8066B424();
-    func_global_asm_8066B434(temp_v0, 0x1AA, 0x34);
+    assetSetImmediateFree();
+    assetFreeBuffer(temp_v0, 0x1AA, 0x34);
 }
 
-s16 func_global_asm_80688C30(u16 arg0) {
+s16 actorListLookupEntry(u16 arg0) {
     s32 i;
 
     for (i = 0; i < D_global_asm_807FC5C8; i++) {
@@ -229,7 +229,7 @@ s16 func_global_asm_80688C30(u16 arg0) {
     return -1;
 }
 
-u16 func_global_asm_80688C84(u16 arg0) {
+u16 actorListGetTypeIdCount(u16 arg0) {
     switch (arg0) {
         case 0x5B:
         case 0x6F:
@@ -247,7 +247,7 @@ typedef struct {
     f32 unk0[8];
 } A124_80688CC4;
 
-void func_global_asm_80688CC4(Actor *arg0, s16 arg1, f32 arg2) {
+void actorSetCustomFloat(Actor *arg0, s16 arg1, f32 arg2) {
     if (arg1 < 8) {
         ((A124_80688CC4*)arg0->unk124)->unk0[arg1] = arg2;
     }
@@ -257,7 +257,7 @@ typedef struct {
     s32 unk0[8];
 } A124_80688CF4;
 
-void func_global_asm_80688CF4(Actor *arg0, s16 arg1, s32 arg2) {
+void actorSetCustomInt(Actor *arg0, s16 arg1, s32 arg2) {
     if (arg1 < 8) {
         ((A124_80688CF4*)arg0->unk124)->unk0[arg1] = arg2;
     }
@@ -270,7 +270,7 @@ typedef struct {
     s16 unk36;
 } Struct80688D20;
 
-void func_global_asm_80688D20(s16 arg0, s16 arg1, s16 arg2, f32 arg3) {
+void actorListSetCustomFloat(s16 arg0, s16 arg1, s16 arg2, f32 arg3) {
     s32 parent_idx;
     s32 count;
     s32 sp34;
@@ -281,9 +281,9 @@ void func_global_asm_80688D20(s16 arg0, s16 arg1, s16 arg2, f32 arg3) {
     Struct80688D20 *entry;
 
     found = FALSE;
-    parent_idx = func_global_asm_80600080(arg0);
+    parent_idx = mapFindSlotIndex(arg0);
     if (parent_idx != -1) {
-        func_global_asm_80631F58(D_global_asm_8076A160[parent_idx].unk18, &sp34, &sp30);
+        modelAssetGetSubtables(D_global_asm_8076A160[parent_idx].unk18, &sp34, &sp30);
         count = *sp30;
         sp30++;
         entry = (Struct80688D20 *) sp30;
@@ -301,7 +301,7 @@ void func_global_asm_80688D20(s16 arg0, s16 arg1, s16 arg2, f32 arg3) {
 }
 
 // TODO: Any way to clean this up?
-s32 func_global_asm_80688E08(void) {
+s32 actorListAllocId(void) {
     s32 found;
     s16 search = 0;
     ActorSpawner *spawner;
@@ -324,7 +324,7 @@ s32 func_global_asm_80688E08(void) {
 }
 
 // getSpawnerID(Actor*)
-s16 func_global_asm_80688E68(Actor *arg0) {
+s16 actorListFindIdByActor(Actor *arg0) {
     ActorSpawner *spawner = actor_spawner_pointer;
     while (spawner) {
         if (arg0 == spawner->tied_actor) {
@@ -336,7 +336,7 @@ s16 func_global_asm_80688E68(Actor *arg0) {
 }
 
 // getActor(spawnerID)
-Actor *func_global_asm_80688EA4(s16 id) {
+Actor *actorListFindActorById(s16 id) {
     ActorSpawner *spawner = actor_spawner_pointer;
     while (spawner) {
         if (id == spawner->id) {
@@ -346,7 +346,7 @@ Actor *func_global_asm_80688EA4(s16 id) {
     }
 }
 
-void func_global_asm_80688EE4(s16 id, f32 x, f32 y, f32 z) {
+void actorListSetPosById(s16 id, f32 x, f32 y, f32 z) {
     ActorSpawner *spawner = actor_spawner_pointer;
     while (spawner) {
         if (id == spawner->id) {
@@ -356,14 +356,14 @@ void func_global_asm_80688EE4(s16 id, f32 x, f32 y, f32 z) {
             spawner->unk10 = x;
             spawner->unk14 = y;
             spawner->unk18 = z;
-            spawner->unk4A = func_global_asm_806531B8(x, y, z, 0);
+            spawner->unk4A = mapChunkFindByPosition(x, y, z, 0);
             return;
         }
         spawner = spawner->next_spawner;
     }
 }
 
-void func_global_asm_80688F74(Actor *arg0, f32 x, f32 y, f32 z) {
+void actorListSetPosByActor(Actor *arg0, f32 x, f32 y, f32 z) {
     ActorSpawner *spawner = actor_spawner_pointer;
     while (spawner) {
         if (arg0 == spawner->tied_actor) {
@@ -376,7 +376,7 @@ void func_global_asm_80688F74(Actor *arg0, f32 x, f32 y, f32 z) {
     }
 }
 
-void func_global_asm_80688FC0(ActorSpawnerFromFileHeader *arg0) {
+void actorListSpawnFromRecords(ActorSpawnerFromFileHeader *arg0) {
     s32 i;
     s32 count;
     ActorSpawnerFromFile *spawners;
@@ -386,28 +386,28 @@ void func_global_asm_80688FC0(ActorSpawnerFromFileHeader *arg0) {
         count = arg0->count;
         spawners = arg0->spawners;
         for (i = 0; i < count; i++) {
-            func_global_asm_80689250(spawners[i].unk32, spawners[i].unk0, spawners[i].unk4, spawners[i].unk8,
+            actorListSpawnNodeInternal(spawners[i].unk32, spawners[i].unk0, spawners[i].unk4, spawners[i].unk8,
                                      spawners[i].unk30, spawners[i].unkC, &spawners[i].unk10, 0, 0, spawners[i].unk34);
         }
-        func_global_asm_8068A1B8();
+        actorListClearForcedIds();
     }
 }
 
-void func_global_asm_80689064(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5) {
+void actorListSpawnNodePersistent(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5) {
     Struct807500B4 sp38 = D_global_asm_807500B4;
-    func_global_asm_80689250(arg0, x, y, z, arg4, arg5, &sp38, 0, NULL, func_global_asm_80688E08());
+    actorListSpawnNodeInternal(arg0, x, y, z, arg4, arg5, &sp38, 0, NULL, actorListAllocId());
 }
 
-void func_global_asm_80689114(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5, Actor *arg6) {
+void actorListSpawnNodeEntryDefault(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5, Actor *arg6) {
     Struct807500B4 sp38 = D_global_asm_807500D4;
-    func_global_asm_80689250(arg0 - 0x10, x, y, z, arg4, arg5, &sp38, 1, arg6, func_global_asm_80688E08());
+    actorListSpawnNodeInternal(arg0 - 0x10, x, y, z, arg4, arg5, &sp38, 1, arg6, actorListAllocId());
 }
 
-void func_global_asm_806891D8(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5, Actor *arg6, Struct807500B4 *arg7) {
-    func_global_asm_80689250(arg0 - 0x10, x, y, z, arg4, arg5, arg7, 1, arg6, func_global_asm_80688E08());
+void actorListSpawnNodeEntry(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5, Actor *arg6, Struct807500B4 *arg7) {
+    actorListSpawnNodeInternal(arg0 - 0x10, x, y, z, arg4, arg5, arg7, 1, arg6, actorListAllocId());
 }
 
-ActorSpawner *func_global_asm_80689250(s16 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, f32 arg5, Struct807500B4 *arg6, u8 arg7, Actor *arg8, s16 arg9) {
+ActorSpawner *actorListSpawnNodeInternal(s16 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, f32 arg5, Struct807500B4 *arg6, u8 arg7, Actor *arg8, s16 arg9) {
     ActorSpawner *sp2C;
     s32 var_a1;
     s16 temp_a2;
@@ -443,7 +443,7 @@ ActorSpawner *func_global_asm_80689250(s16 arg0, f32 arg1, f32 arg2, f32 arg3, s
     sp2C->unk5C = D_global_asm_8074E8B0[var_a1].unkC;
     sp2C->drawing_code = D_global_asm_8074E8B0[var_a1].unk10;
     sp2C->unk58 = D_global_asm_8074E8B0[var_a1].unk2;
-    sp2C->unk4A = func_global_asm_806531B8(arg1, arg2, arg3, 0);
+    sp2C->unk4A = mapChunkFindByPosition(arg1, arg2, arg3, 0);
     sp2C->unk4C = arg7;
     sp2C->unk50 = arg8;
     sp2C->unk54 = (f32) D_global_asm_8074E8B0[var_a1].unk8 * (f32) D_global_asm_8074E8B0[var_a1].unk8;
@@ -474,7 +474,7 @@ typedef struct {
     u8* sp78;
 } StackStructThing_80689418;
 
-void func_global_asm_80689418(void) {
+void actorListUpdateSpawns(void) {
     ActorSpawner *currentSpawner;
     StackStructThing_80689418 tempStruct;
     s32 max;
@@ -495,15 +495,15 @@ void func_global_asm_80689418(void) {
             if (currentSpawner->drawing_code(currentSpawner) != 0) {
 #endif
                 if (!(currentSpawner->tied_actor->object_properties_bitfield & 0x200000)) {
-                    func_global_asm_80678458(currentSpawner->tied_actor);
+                    actorDeregisterActive(currentSpawner->tied_actor);
                     currentSpawner->unk48 = 0;
                     currentSpawner->unk10 = currentSpawner->tied_actor->x_position;
                     currentSpawner->unk14 = currentSpawner->tied_actor->y_position;
                     currentSpawner->unk18 = currentSpawner->tied_actor->z_position;
                     currentSpawner->unk4A = currentSpawner->tied_actor->unk12C;
-                    func_global_asm_80613794(currentSpawner->tied_actor, 0);
-                    func_global_asm_80613794(currentSpawner->tied_actor, 1);
-                    func_global_asm_80613794(currentSpawner->tied_actor, 2);
+                    controllerAnimFreeModel(currentSpawner->tied_actor, 0);
+                    controllerAnimFreeModel(currentSpawner->tied_actor, 1);
+                    controllerAnimFreeModel(currentSpawner->tied_actor, 2);
                 }
             }
 #ifdef TARGET_PC
@@ -533,7 +533,7 @@ void func_global_asm_80689418(void) {
                 tempStruct.sp74 = currentSpawner->y_rotation;
                 tempStruct.sp76 = 0;
                 tempStruct.sp78 = &currentSpawner->unk24[0];
-                if (func_global_asm_80677ED0(&tempStruct) != 0) {
+                if (actorSpawnFromInfo(&tempStruct) != 0) {
                     currentSpawner->tied_actor = gLastSpawnedActor;
                     currentSpawner->unk48 = 1;
                     gLastSpawnedActor->unk11C = currentSpawner->unk50;
@@ -545,27 +545,27 @@ void func_global_asm_80689418(void) {
                 }
             } else if (currentSpawner->unk48 == 0) {
                 if (currentSpawner->unk58 != 0) {
-                    currentSpawner->tied_actor->unk0 = func_global_asm_80612E90(currentSpawner->tied_actor, currentSpawner->unk58, 0);
+                    currentSpawner->tied_actor->unk0 = controllerAnimStateLoadAsset(currentSpawner->tied_actor, currentSpawner->unk58, 0);
                 }
-                func_global_asm_80678428(currentSpawner->tied_actor);
+                actorRegisterActive(currentSpawner->tied_actor);
                 currentSpawner->unk48 = 1;
             }
         }
         currentSpawner = currentSpawner->next_spawner;
     }
 
-    func_global_asm_8068A1B8();
+    actorListClearForcedIds();
 }
 
-void func_global_asm_806896D0(ActorSpawner *arg0) {
-    func_global_asm_80689710(arg0, 1);
+void actorListRemoveAndDespawn(ActorSpawner *arg0) {
+    actorListRemoveNodeInternal(arg0, 1);
 }
 
-void func_global_asm_806896F0(ActorSpawner *arg0) {
-    func_global_asm_80689710(arg0, 0);
+void actorListRemoveNode(ActorSpawner *arg0) {
+    actorListRemoveNodeInternal(arg0, 0);
 }
 
-void func_global_asm_80689710(ActorSpawner *arg0, u8 arg1) {
+void actorListRemoveNodeInternal(ActorSpawner *arg0, u8 arg1) {
     ActorSpawner *phi_s0 = actor_spawner_pointer;
     s32 found = FALSE;
     ActorSpawner *phi_s1 = NULL;
@@ -594,7 +594,7 @@ void func_global_asm_80689710(ActorSpawner *arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_806897F0(Actor *arg0) {
+void actorListRemoveByActor(Actor *arg0) {
     ActorSpawner *phi_s0 = actor_spawner_pointer;
     s32 found = FALSE;
     ActorSpawner *phi_s1 = NULL;
@@ -618,7 +618,7 @@ void func_global_asm_806897F0(Actor *arg0) {
     }
 }
 
-void func_global_asm_806898A8(void) {
+void actorListFreeAll(void) {
     ActorSpawner *next;
     ActorSpawner *spawner = actor_spawner_pointer;
 
@@ -630,7 +630,7 @@ void func_global_asm_806898A8(void) {
     actor_spawner_pointer = NULL;
 }
 
-s32 func_global_asm_806898F8(void) {
+s32 actorListGetSerializedSize(void) {
     ActorSpawner *spawner = actor_spawner_pointer;
     s32 count = 0;
 
@@ -655,7 +655,7 @@ typedef struct {
     s16 sp64;
 } Struct80689958;
 
-void func_global_asm_80689958(s32 *arg0) {
+void actorListSerialize(s32 *arg0) {
     ActorSpawner *currentSpawner;
     s32 count;
     Struct80689958 sp30;
@@ -689,7 +689,7 @@ void func_global_asm_80689958(s32 *arg0) {
     }
 }
 
-void func_global_asm_80689A80(s16 arg0, void *arg1) {
+void actorListDispatchEvent(s16 arg0, void *arg1) {
     s32 found = FALSE;
     ActorSpawner *spawner = actor_spawner_pointer;
 
@@ -702,12 +702,12 @@ void func_global_asm_80689A80(s16 arg0, void *arg1) {
     }
     if (found) {
         if (spawner->tied_actor) {
-            func_global_asm_8067AB20(gCurrentActorPointer, spawner->tied_actor, 0x01000000, 1, arg1, 0);
+            actorAppendCallbackMemcpy8(gCurrentActorPointer, spawner->tied_actor, 0x01000000, 1, arg1, 0);
         }
     }
 }
 
-u8 func_global_asm_80689B10(s16 arg0, u8 arg1, u8 arg2) {
+u8 actorListGetOrSetState(s16 arg0, u8 arg1, u8 arg2) {
     s32 found = FALSE;
     ActorSpawner *spawner = actor_spawner_pointer;
 
@@ -730,7 +730,7 @@ u8 func_global_asm_80689B10(s16 arg0, u8 arg1, u8 arg2) {
     return spawner->tied_actor->control_state;
 }
 
-s32 func_global_asm_80689BAC(s16 arg0) {
+s32 actorListIsIdActive(s16 arg0) {
     s32 found = FALSE;
     ActorSpawner *spawner = actor_spawner_pointer;
 
@@ -750,7 +750,7 @@ s32 func_global_asm_80689BAC(s16 arg0) {
     return FALSE;
 }
 
-s16 func_global_asm_80689C20(ActorSpawnerFromFileHeader * arg0, s16 * arg1, u8 arg2, f32 arg3, f32 arg4, f32 arg5) {
+s16 actorListFindClosestTargetIndex(ActorSpawnerFromFileHeader * arg0, s16 * arg1, u8 arg2, f32 arg3, f32 arg4, f32 arg5) {
     s32 i;
     f32 new_var;
     s32 j;
@@ -781,7 +781,7 @@ s16 func_global_asm_80689C20(ActorSpawnerFromFileHeader * arg0, s16 * arg1, u8 a
     return result;
 }
 
-f32 func_global_asm_80689DD4(f32 x, f32 y, f32 z) {
+f32 playerGetMinSquaredDist3D(f32 x, f32 y, f32 z) {
     f32 dx, dy, dz;
     f32 closest;
     f32 d;
@@ -799,7 +799,7 @@ f32 func_global_asm_80689DD4(f32 x, f32 y, f32 z) {
     return closest;
 }
 
-s32 func_global_asm_80689E98(s32 arg0) {
+s32 actorListSpawnAlways(s32 arg0) {
     return 1;
 }
 
@@ -807,30 +807,30 @@ s32 func_global_asm_80689E98(s32 arg0) {
 // The spawner uses this as "should the parked actor come back": on the N64 the void version leaves the callee's
 // u8 result in v0, which the caller reads. On the PC that value isn't there, so it always said yes, and in the lobbies
 // a spawned actor (the Castle lobby's ? barrel) was parked and brought back on alternate frames (flickering).
-u8 func_global_asm_80689EA4(ActorSpawner *spawner) {
-    if (func_global_asm_80689F2C()) {
-        return func_global_asm_80652E58(spawner->unk4A);
+u8 actorListSpawnIfNearOrChunkVisible(ActorSpawner *spawner) {
+    if (mapUsesChunkCulling()) {
+        return mapChunkIsVisible(spawner->unk4A);
     }
-    return func_global_asm_80689F80(spawner);
+    return actorListSpawnIfNear(spawner);
 }
 #else
-void func_global_asm_80689EA4(ActorSpawner *spawner) {
-    if (func_global_asm_80689F2C()) {
-        func_global_asm_80652E58(spawner->unk4A);
+void actorListSpawnIfNearOrChunkVisible(ActorSpawner *spawner) {
+    if (mapUsesChunkCulling()) {
+        mapChunkIsVisible(spawner->unk4A);
         return;
     }
-    func_global_asm_80689F80(spawner);
+    actorListSpawnIfNear(spawner);
 }
 #endif
 
-u8 func_global_asm_80689EE4(ActorSpawner *spawner) {
-    if (func_global_asm_80689F2C()) {
-        return !func_global_asm_80652E58(spawner->tied_actor->unk12C);
+u8 actorListDespawnIfFarOrChunkHidden(ActorSpawner *spawner) {
+    if (mapUsesChunkCulling()) {
+        return !mapChunkIsVisible(spawner->tied_actor->unk12C);
     }
-    return func_global_asm_80689FEC(spawner);
+    return actorListDespawnIfFar(spawner);
 }
 
-s32 func_global_asm_80689F2C(void) {
+s32 mapUsesChunkCulling(void) {
     switch (current_map) {
         case MAP_TROFF_N_SCOFF:
         case MAP_JAPES_LOBBY:
@@ -848,58 +848,58 @@ s32 func_global_asm_80689F2C(void) {
     }
 }
 
-u8 func_global_asm_80689F80(ActorSpawner *spawner) {
-    return func_global_asm_80652E58(spawner->unk4A)
-        && func_global_asm_80689DD4(spawner->unk10, spawner->unk14, spawner->unk18) < spawner->unk54;
+u8 actorListSpawnIfNear(ActorSpawner *spawner) {
+    return mapChunkIsVisible(spawner->unk4A)
+        && playerGetMinSquaredDist3D(spawner->unk10, spawner->unk14, spawner->unk18) < spawner->unk54;
 }
 
-u8 func_global_asm_80689FEC(ActorSpawner *spawner) {
-    return (!func_global_asm_80652E58(spawner->tied_actor->unk12C)
-        || !(func_global_asm_80689DD4(spawner->unk10, spawner->unk14, spawner->unk18) < spawner->unk54))
+u8 actorListDespawnIfFar(ActorSpawner *spawner) {
+    return (!mapChunkIsVisible(spawner->tied_actor->unk12C)
+        || !(playerGetMinSquaredDist3D(spawner->unk10, spawner->unk14, spawner->unk18) < spawner->unk54))
     && spawner->tied_actor->unk114 == NULL;
 }
 
-u8 func_global_asm_8068A074(ActorSpawner *spawner) {
-    return (!func_global_asm_80652E58(spawner->tied_actor->unk12C)
-        || !(func_global_asm_80689DD4(spawner->unk10, spawner->unk14, spawner->unk18) < spawner->unk54))
+u8 actorListDespawnIfFarAndIdle(ActorSpawner *spawner) {
+    return (!mapChunkIsVisible(spawner->tied_actor->unk12C)
+        || !(playerGetMinSquaredDist3D(spawner->unk10, spawner->unk14, spawner->unk18) < spawner->unk54))
         && (spawner->tied_actor->unk114 == NULL
         && spawner->tied_actor->control_state == 0);
 }
 
-s32 func_global_asm_8068A10C(s32 arg0) {
+s32 actorListDespawnNever(s32 arg0) {
     return 0;
 }
 
-u8 func_global_asm_8068A118(ActorSpawner *arg0) {
+u8 actorListIsPlayerInRadius(ActorSpawner *arg0) {
     // TODO: idk why this temporary variable is needed but... yeah
-    u8 temp = func_global_asm_80689DD4(arg0->unk10, arg0->unk14, arg0->unk18) < arg0->unk54;
+    u8 temp = playerGetMinSquaredDist3D(arg0->unk10, arg0->unk14, arg0->unk18) < arg0->unk54;
     return temp;
 }
 
-u8 func_global_asm_8068A164(ActorSpawner *spawner) {
-    return !(func_global_asm_80689DD4(spawner->tied_actor->x_position, spawner->tied_actor->y_position, spawner->tied_actor->z_position) < spawner->unk54);
+u8 actorListIsPlayerOutsideRadius(ActorSpawner *spawner) {
+    return !(playerGetMinSquaredDist3D(spawner->tied_actor->x_position, spawner->tied_actor->y_position, spawner->tied_actor->z_position) < spawner->unk54);
 }
 
-void func_global_asm_8068A1B8(void) {
+void actorListClearForcedIds(void) {
     D_global_asm_807FC610 = 0;
     D_global_asm_807FC611 = 0;
 }
 
-void func_global_asm_8068A1CC(s16 arg0) {
+void actorListForceSpawnId(s16 arg0) {
     if (D_global_asm_807FC610 != 0x10) {
         D_global_asm_807FC5D0[D_global_asm_807FC610] = arg0;
         D_global_asm_807FC610++;
     }
 }
 
-void func_global_asm_8068A20C(s16 arg0) {
+void actorListForceDespawnId(s16 arg0) {
     if (D_global_asm_807FC611 != 0x10) {
         D_global_asm_807FC5F0[D_global_asm_807FC611] = arg0;
         D_global_asm_807FC611++;
     }
 }
 
-s32 func_global_asm_8068A24C(ActorSpawner *spawner) {
+s32 actorListSpawnIfForced(ActorSpawner *spawner) {
     s32 i;
     for (i = 0; i < D_global_asm_807FC610; i++) {
         if ((spawner->id == D_global_asm_807FC5D0[i]) && (spawner->unk48 == 0)) {
@@ -919,11 +919,11 @@ s32 func_global_asm_8068A2AC(ActorSpawner *spawner) {
     return FALSE;
 }
 
-void func_global_asm_8068A2FC(Actor *actor) {
+void actorHideAndDisable(Actor *actor) {
     actor->shadow_opacity = 0;
     actor->object_properties_bitfield &= ~0x8000;
     actor->noclip_byte = 1;
     actor->unk138 = 0;
     actor->control_state = 0x63;
-    func_global_asm_8066E6C8(actor, 0, 0);
+    actorSetTriangleEnableById(actor, 0, 0);
 }

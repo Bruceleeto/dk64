@@ -1,0 +1,12 @@
+# host src/global_asm/code_201B0.c
+# their camUpdateFollow src/global/201B0_camera.c
+camApproachFloat camApproachFloat
+camUpdateEyePos camUpdateEyePos
+camUpdateFocusPos camUpdateFocusPos
+camUpdateFollowBlend camUpdateFollowBlend
+gCamEyeBlendRate D_global_asm_807476A0 weak
+gCamFocusBlendRate D_global_asm_807476A4 weak
+gCurrentMap current_map
+mathAngleBetweenPoints2D mathAngleBetweenPoints2D
+sqrtf sqrtf
+camUpdateFollow camUpdateFollow

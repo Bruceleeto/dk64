@@ -3,7 +3,7 @@
 
 void __n_freeParam(ALParam *);
 s16 _getVol(s16, s32, s16, u16);
-void func_global_asm_807407A8(CustomPVoice *, s32, void *);
+void _decodeChunk(CustomPVoice *, s32, void *);
 extern u8 D_global_asm_807FF0F0;
 extern u8 D_global_asm_807FF0F1;
 extern u8 D_global_asm_807FF0F2;
@@ -68,7 +68,7 @@ Acmd *n_alEnvmixerPull(N_PVoice *arg0, s32 arg1, Acmd *arg2) {
             if (sp2C->unkA != 0) {
                 sp50->resampler.unk1C = 1;
             }
-            func_global_asm_807407A8(sp50, 5, sp2C->unk20);
+            _decodeChunk(sp50, 5, sp2C->unk20);
             sp50->unk84 = 1;
             sp50->unk78 = 1;
             sp50->unk70_s32 = 0;
@@ -153,7 +153,7 @@ Acmd *n_alEnvmixerPull(N_PVoice *arg0, s32 arg1, Acmd *arg2) {
             if (sp24->unkA != 0) {
                 sp50->resampler.unk1C = 1;
             }
-            func_global_asm_807407A8(sp50, 5, sp24->unkC_s32);
+            _decodeChunk(sp50, 5, sp24->unkC_s32);
             sp50->unk84 = 1;
             break;
         case 15:
@@ -175,7 +175,7 @@ Acmd *n_alEnvmixerPull(N_PVoice *arg0, s32 arg1, Acmd *arg2) {
             break;
         case 5:
             sp54 = _pullSubFrame(sp50, &sp4E, &sp3E, sp40, sp54);
-            func_global_asm_807407A8(sp50, 5, sp50->unk7C->unkC_s32);
+            _decodeChunk(sp50, 5, sp50->unk7C->unkC_s32);
             break;
         default:
             sp54 = _pullSubFrame(sp50, &sp4E, &sp3E, sp40, sp54);

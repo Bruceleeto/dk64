@@ -75,9 +75,19 @@ and what to look for if a shifted build breaks again:
   code). For asm this is the `beq_tamper` macro in `include/prelude.s`
   (`--defsym NONMATCHING=1`); relocdata.py applies it.
 - Still hard-coded: overlay ROM offsets (`D_1050`, ...; handled by
-  build_rom.py), the overlay RAM bounds in `func_global_asm_805FB300`, and the
+  build_rom.py), the overlay RAM bounds in `globalInit`, and the
   `0x805FB300` literal in boot (`TODO-shift`). global_asm can grow by only
   ~0xF00 bytes before reaching the 8 MB ceiling at 0x80800000.
+
+### Names and where things are
+
+global_asm functions carry `../decomp_dk64`'s names (`symbol_addrs.us.txt`, which splat names the asm from);
+the ~110 it doesn't name, or that clash with libultra's, keep `func_global_asm_X`. The maths (what SH4ZAM would
+replace) is in `src/global_asm/math/`: vec3f, matrix (`guMtx`-style, look-at), matrix_rotation,
+bone_matrices (`actorBuildBoneMatrices`, asm + `.hasm.c`), fixed_point_trig, inverse_trig, asin_fixed,
+sincos, sin_approx, float_convert, float_ceil, random. On the ports the per-vertex maths is the renderer's
+(`linux/gfx/gfx.c`, `dreamcast/gfx_pvr.c`). Renaming a file means its splat entries (`decompressed.us.yaml`,
+its `.rodata`/`.data` lines too) and the `GLOBAL_ASM` paths; a named function needs a `symbol_addrs` line.
 
 ### Progress
 
@@ -147,8 +157,8 @@ new bindings are needed.
 - **Handwritten asm still to rewrite:** 38 files, ~34 KB (`port_progress.py -v`).
   Most is libultra/boot asm (`entry.s`, `exceptasm`, `bcopy`, cache/TLB/COP0
   helpers), which the native ports replace. The game files are
-  `code_124780.s`, `code_1E2D0.s`, `code_77B90.s`, `code_16B60.s`, `code_61690.s`,
-  `code_17490/17A10/15010.s` and the hasm `8060EE60`/`8065C990`. gcc builds use C
+  `code_124780.s`, `math/bone_matrices.s`, `code_77B90.s`, `math/asin_fixed.s`, `code_61690.s`,
+  `math/sincos.s`, `math/sin_approx.s`, `code_15010.s` and the hasm `8060EE60`/`8065C990`. gcc builds use C
   for game hasm (`X.hasm.c`, or C under `#ifndef __GNUC__`).
 - **Linux port (phase 3) boots and plays:** rendering, textures, audio and input
   all work. It hasn't been tested much beyond the first few areas; see below.
@@ -188,11 +198,11 @@ windowed under gdb and let them look rather than running long tests.
   `portGfxCpuWrote`). Depth read and clears are confirmed. These three have not been
   seen in game yet; check them when you get there:
   - **Sepia photo:** `ACTOR_PICTURE` (202) captures the view (`806FFF88` in
-    `code_103AB0.c`, spawned via `func_global_asm_80699284`) and fades it to white
+    `code_103AB0.c`, spawned via `actorPhotoUpdate`) and fades it to white
     (`807002AC`).
   - **Screen blur:** the pause menu's Mystery menu (`ACTOR_PAUSE_MENU_MYSTERY_MENU`,
     `806ACFFC` starts wipe type 7); the blur is imported `8062A3F0`.
-  - **Screen wipes/transitions:** `func_global_asm_806291B4(type)` copies the frame
+  - **Screen wipes/transitions:** `screenWipeStart(type)` copies the frame
     (`8070A848` in `code_10E1D0.c`). Started by script command 0x11 (`code_2C910.c`)
     and a player state, `806DB3AC` in `code_D78D0.c` (types 6 and 2). The transition
     mask is `8070B05C`.
@@ -229,8 +239,8 @@ windowed under gdb and let them look rather than running long tests.
   - Factory (0x1A): 12 s after the warp, ares has moved on to map 0x1C, while
     the PC is still in the intro cutscene.
 - **Comparing with ares:** to warp, patch the first 8 words of
-  `func_global_asm_80600B10` (called every frame) for 2 frames with a stub
-  that calls `func_global_asm_805FF4D8(map, 0)` (`writev32`,
+  `timerQueueUpdate` (called every frame) for 2 frames with a stub
+  that calls `mapRequestTransitionFast(map, 0)` (`writev32`,
   `setRecompiler(false)`), then restore them. `ares-test` drops the last part of
   a directory argument when saving (it writes to the parent directory).
 

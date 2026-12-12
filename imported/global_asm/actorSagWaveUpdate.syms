@@ -1,0 +1,13 @@
+# host src/global_asm/code_9DD70.c
+# their actorSagWaveUpdate src/global/9DD70.c
+actorAddNodeForceSlot actorAddNodeForceSlot
+actorBridgeCheckCollapse actorBridgeCheckCollapse
+actorUpdateModelMatrix renderActor
+controllerAnimSetStateIfChanged controllerAnimSetStateIfChanged
+gActorGlobalState D_global_asm_807FBB70
+gCurrentActor gCurrentActorPointer
+heapAlloc malloc
+memcpy memcpy
+scriptSetActorRampTarget scriptSetActorRampTarget
+sinApprox sinApprox
+actorSagWaveUpdate actorSagWaveUpdate

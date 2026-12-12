@@ -1,0 +1,11 @@
+# host src/global_asm/code_63EC0.c
+# their effectWaterGetHeightAt src/global/63EC0_effect_water.c
+gWaterRippleActive D_global_asm_807F93C4
+gWaterRippleAmplitude D_global_asm_807F93D4
+gWaterRippleCenter D_global_asm_807F93C8
+gWaterRippleFalloffStart D_global_asm_807F93E8
+gWaterRippleMaxRadius D_global_asm_807F93E4
+gWaterRippleRadius D_global_asm_807F93DC
+mathSinF mathSinF
+sqrtf sqrtf
+effectWaterGetHeightAt effectWaterGetHeightAt

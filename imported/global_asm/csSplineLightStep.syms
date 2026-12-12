@@ -1,0 +1,6 @@
+# host src/global_asm/propScripts.c
+# their csSplineLightStep src/global/478F0_cutscene_cmds.c
+gMinecartTrackPoints D_global_asm_807F5FD4
+lightAdd createLight
+splineEvalCubic splineEvalCubic
+csSplineLightStep csSplineLightStep

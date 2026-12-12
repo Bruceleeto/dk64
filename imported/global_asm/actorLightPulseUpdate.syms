@@ -1,0 +1,29 @@
+# host src/global_asm/code_A2F10.c
+# their actorLightPulseUpdate src/global/A2F10.c
+actorAppendModelNode actorAppendModelNode
+actorDespawn deleteActor
+actorGetOrSetNodeScale actorGetOrSetNodeScale
+actorIsTargetInRange actorIsTargetInRange
+actorOrNodeFlags actorOrNodeFlags
+actorSetCollisionRadius actorSetCollisionRadius
+actorTypeToNodeIndex actorTypeToNodeIndex
+actorUpdateModelMatrix renderActor
+animIsPlaying animIsPlaying
+animSetFinished animSetFinished
+animSetLoopLimit animSetLoopLimit
+animSetSpeed animSetSpeed
+camIsCutsceneActive camIsCutsceneActive
+camStartShake camStartShake
+controllerLookupModelAssetId controllerLookupModelAssetId
+gCurrentActor gCurrentActorPointer
+gCurrentMap current_map
+gPlayerCount cc_number_of_players
+gPlayerSlots character_change_array
+gPrimaryPlayerActor gPlayerPointer
+gSplitScreenMode D_global_asm_80750AB8
+lightAdd createLight
+lightSetFlags lightSetFlags
+mathSinF mathSinF
+mpIsMatchType mpIsMatchType
+playerStateQueueCallback setAction
+actorLightPulseUpdate actorLightPulseUpdate

@@ -1,0 +1,19 @@
+# host src/global_asm/propScripts.c
+# their csCmdStepCameraFrac src/global/478F0_cutscene_cmds.c
+__ll_mul __ll_mul
+__ull_div __ull_div
+gLastPauseDuration D_global_asm_807445B0
+gSfxVoiceModCounter D_global_asm_80770BC0
+heapAlloc malloc
+heapFreeDeferred heapFreeDeferred
+modelAnimEntryGetState modelAnimEntryGetState
+modelAnimEntrySetTime modelAnimEntrySetTime
+modelAnimEntrySetUnkC modelAnimEntrySetUnkC
+modelSlotGetNodePos modelSlotGetNodePos
+osGetTime osGetTime
+renderCallbacksRegister addActorToTextOverlayRenderArray
+renderCountdownTimerHUD renderCountdownTimerHUD
+sfxPlayAtPositionPooled playSoundAtPosition
+sfxSlotAllocateSource sfxSlotAllocateSource
+sfxSlotFreeSource sfxSlotFreeSource
+csCmdStepCameraFrac csCmdStepCameraFrac

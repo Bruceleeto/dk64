@@ -174,8 +174,8 @@ const Struct8075EB80 D_global_asm_8075EB80[] = {
     { 0xa3, 0x3d, 0x2b9, 0x0, 0x400, 0xaa, 0x46, 0x5, 0x8, 0x8, 0x2, 0xa, 0xa, 0x5e, 0x5e, 0x1, 0x0 },
     { 0xa4, 0x62, 0x31c, 0x0, 0x1000001, 0xaa, 0x46, 0x5, 0xc, 0xe, 0x3, 0x6, 0x6, 0x5e, 0x5e, 0x23, 0x46 },
 };
-void func_global_asm_80728300(s16 *, FenceDataStruct *, SpawnerDataStruct *);
-void func_global_asm_80726744(Actor *, EnemySpawner *);
+void spawnNodeListInitFromMap(s16 *, FenceDataStruct *, SpawnerDataStruct *);
+void spawnNodeInitActorFromEntry(Actor *, EnemySpawner *);
 
 
 // .data
@@ -346,7 +346,7 @@ void *D_global_asm_80755794[] = {
 
 s16 D_global_asm_8075579C = 0x112;
 
-void func_global_asm_807248B0(Actor *arg0, f32 arg1) {
+void actorSetUniformScale(Actor *arg0, f32 arg1) {
     LedgeInfo *temp_v0;
 
     arg0->animation_state->scale_x = arg1;
@@ -358,21 +358,21 @@ void func_global_asm_807248B0(Actor *arg0, f32 arg1) {
     }
 }
 
-void func_global_asm_80724994(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+void spawnNodesSendVolumeTrigger(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 *sp24;
     Actor *sp20;
 
     sp24 = malloc(8);
-    func_global_asm_8061134C(sp24);
+    heapFreeDeferred(sp24);
     sp24[0] = arg1;
     sp24[1] = arg2;
     sp24[2] = arg3;
     sp24[3] = arg4;
-    func_global_asm_8072E7DC(0xB, &sp20);
-    func_global_asm_8067AB20(NULL, sp20, 0x01000000, arg0, sp24, 0);
+    actorFindActiveByType(0xB, &sp20);
+    actorAppendCallbackMemcpy8(NULL, sp20, 0x01000000, arg0, sp24, 0);
 }
 
-s32 func_global_asm_80724A20(void) {
+s32 volumeTriggerApplyActorState(void) {
     s16 i;
     s32 found;
 
@@ -387,7 +387,7 @@ s32 func_global_asm_80724A20(void) {
     return found;
 }
 
-void func_global_asm_80724A9C(u8 arg0, u8 arg1, u8 arg2) {
+void zoneEntrySetDisabled(u8 arg0, u8 arg1, u8 arg2) {
     Struct80755690_unk4 *var_v0;
     s16 i;
 
@@ -407,7 +407,7 @@ void func_global_asm_80724A9C(u8 arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void func_global_asm_80724B5C(u8 arg0, u8 arg1, f32 *x, f32 *y, f32 *z) {
+void zoneEntryGetPosition(u8 arg0, u8 arg1, f32 *x, f32 *y, f32 *z) {
     Struct80755690_unk4 *var_v0;
     s16 i;
 
@@ -425,42 +425,42 @@ void func_global_asm_80724B5C(u8 arg0, u8 arg1, f32 *x, f32 *y, f32 *z) {
     }
 }
 
-void func_global_asm_80724C2C(s16 arg0) {
+void actorKnockbackFromAttacker(s16 arg0) {
     gCurrentActorPointer->y_rotation = \
     gCurrentActorPointer->unkEE = D_global_asm_807FBD6C->unkEE + 0x800 & 0xFFF;
     gCurrentActorPointer->unkB8 = arg0;
 }
 
-void func_global_asm_80724C78(void* arg0) {
-    func_global_asm_80728300(arg0, D_global_asm_80755690, D_global_asm_80755694);
+void spawnNodesInitForMap(void* arg0) {
+    spawnNodeListInitFromMap(arg0, D_global_asm_80755690, D_global_asm_80755694);
 }
 
-void func_global_asm_80724CA4(s16 arg0, s16 arg1) {
+void actorAllocBoneRotations(s16 arg0, s16 arg1) {
     AnimationStateUnk1C *temp_v0;
     gCurrentActorPointer->animation_state->unk1C = malloc(8 + (arg1 * 8U));
-    func_global_asm_80611690(gCurrentActorPointer->animation_state->unk1C);
+    heapClearBlock(gCurrentActorPointer->animation_state->unk1C);
     temp_v0 = gCurrentActorPointer->animation_state->unk1C;
     temp_v0->unk0 = 0x7F;
     temp_v0->unk1 = arg0;
     temp_v0[arg1].unk0 = 0;
 }
 
-void func_global_asm_80724D28(s16 arg0, s16 arg1) {
+void actorAllocBoneOffsets(s16 arg0, s16 arg1) {
     AnimationStateUnk24 *temp_v0;
 
     gCurrentActorPointer->animation_state->unk24 = malloc(arg1 * 0x10U + 0x10);
-    func_global_asm_80611690(gCurrentActorPointer->animation_state->unk24);
+    heapClearBlock(gCurrentActorPointer->animation_state->unk24);
     temp_v0 = gCurrentActorPointer->animation_state->unk24;
     temp_v0->unk0 = arg0;
     temp_v0->unk1 = arg0 + 1;
     temp_v0[arg1].unk0 = 0xFF;
 }
 
-void func_global_asm_80724DB0(s16 arg0, s16 arg1) {
+void actorAllocBoneScales(s16 arg0, s16 arg1) {
     AnimationStateUnk20 *temp_v0;
 
     gCurrentActorPointer->animation_state->unk20 = malloc((arg1 * 0x10U) + 0x10);
-    func_global_asm_80611690(gCurrentActorPointer->animation_state->unk20);
+    heapClearBlock(gCurrentActorPointer->animation_state->unk20);
     temp_v0 = gCurrentActorPointer->animation_state->unk20;
     temp_v0->unk4 = 1.0f;
     temp_v0->unk8 = 1.0f;
@@ -471,7 +471,7 @@ void func_global_asm_80724DB0(s16 arg0, s16 arg1) {
 }
 
 #define M_DTOR_F (3.14159265358979323846f/180.0f)
-void func_global_asm_80724E48(u8 arg0) {
+void actorTrackBoneTowardTarget(u8 arg0) {
     f32 var_f2;
     f32 sp38;
     f32 sp34;
@@ -504,7 +504,7 @@ void func_global_asm_80724E48(u8 arg0) {
     }
     switch (arg0) {
     case 8:
-        sp38 = func_global_asm_80665E94(
+        sp38 = mathCalculatePitchAngle(
             gCurrentActorPointer->x_position,
             gCurrentActorPointer->y_position,
             gCurrentActorPointer->z_position,
@@ -512,14 +512,14 @@ void func_global_asm_80724E48(u8 arg0) {
             gPlayerPointer->y_position,
             gPlayerPointer->z_position,
             var_a0);
-        var_f2 = func_global_asm_80665E48(
+        var_f2 = mathAngleBetweenPointsRad(
             gCurrentActorPointer->x_position,
             gCurrentActorPointer->z_position,
             gPlayerPointer->x_position,
             gPlayerPointer->z_position) - sp34;
         break;
     case 7:
-        sp38 = func_global_asm_80665E94(
+        sp38 = mathCalculatePitchAngle(
             D_global_asm_807FDC94->x_position,
             D_global_asm_807FDC94->y_position,
             D_global_asm_807FDC94->z_position,
@@ -527,14 +527,14 @@ void func_global_asm_80724E48(u8 arg0) {
             gCurrentActorPointer->y_position,
             gCurrentActorPointer->z_position,
             var_a0);
-        var_f2 = func_global_asm_80665E48(
+        var_f2 = mathAngleBetweenPointsRad(
             D_global_asm_807FDC94->x_position,
             D_global_asm_807FDC94->z_position,
             gCurrentActorPointer->x_position,
             gCurrentActorPointer->z_position) - sp34;
         break;
     case 6:
-        sp38 = func_global_asm_80665E94(
+        sp38 = mathCalculatePitchAngle(
             character_change_array->look_at_eye[0],
             character_change_array->look_at_eye[1],
             character_change_array->look_at_eye[2],
@@ -542,14 +542,14 @@ void func_global_asm_80724E48(u8 arg0) {
             gCurrentActorPointer->y_position + gCurrentActorPointer->unk15E,
             gCurrentActorPointer->z_position,
             var_a0);
-        var_f2 = func_global_asm_80665E48(
+        var_f2 = mathAngleBetweenPointsRad(
             character_change_array->look_at_eye[0],
             character_change_array->look_at_eye[2],
             gCurrentActorPointer->x_position,
             gCurrentActorPointer->z_position) - sp34;
         break;
     case 0:
-        sp38 = func_global_asm_80665E94(
+        sp38 = mathCalculatePitchAngle(
             character_change_array->unk2B4.f[0],
             character_change_array->unk2B4.f[1],
             character_change_array->unk2B4.f[2],
@@ -558,7 +558,7 @@ void func_global_asm_80724E48(u8 arg0) {
             gCurrentActorPointer->z_position,
             var_a0);
     case 1:
-        var_f2 = func_global_asm_80665E48(
+        var_f2 = mathAngleBetweenPointsRad(
             character_change_array->unk2B4.f[0],
             character_change_array->unk2B4.f[2],
             gCurrentActorPointer->x_position,
@@ -568,7 +568,7 @@ void func_global_asm_80724E48(u8 arg0) {
         var_f2 = M_DTOR_F * (D_global_asm_807FDC90->unk24 * 2);
         break;
     case 3:
-        sp38 = func_global_asm_80665E94(
+        sp38 = mathCalculatePitchAngle(
             D_global_asm_807FDC90->unkA,
             D_global_asm_807FDC90->unkC,
             D_global_asm_807FDC90->unkE,
@@ -576,7 +576,7 @@ void func_global_asm_80724E48(u8 arg0) {
             gCurrentActorPointer->y_position,
             gCurrentActorPointer->z_position,
             var_a0);
-        var_f2 = func_global_asm_80665E48(
+        var_f2 = mathAngleBetweenPointsRad(
             D_global_asm_807FDC90->unkA,
             D_global_asm_807FDC90->unkE,
             gCurrentActorPointer->x_position,
@@ -607,7 +607,7 @@ void func_global_asm_80724E48(u8 arg0) {
     if (MATH_PI_F < sp2C) {
         sp2C -= MATH_2PI_F;
     }
-    temp_f4 = func_global_asm_806CC190(
+    temp_f4 = mathAngleEaseToward(
         (sp2C * 2048.0) / 3.1415927410125732,
         (var_f2 * 2048.0) / 3.1415927410125732,
         5.0f);
@@ -617,22 +617,22 @@ void func_global_asm_80724E48(u8 arg0) {
 }
 
 // Fiddly floats
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_807255A8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/func_global_asm_807255A8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_lineSegmentIntersect2D)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/lineSegmentIntersect2D.s")
 #else
-// C: imported/global_asm/func_global_asm_807255A8.c (tools/import_fn.py)
+// C: imported/global_asm/lineSegmentIntersect2D.c (tools/import_fn.py)
 #endif
 
-u8 func_global_asm_80725B38(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
+u8 rectContainsPoint2D(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
     return (arg0 >= arg2)
         && (arg4 >= arg0)
         && (arg1 >= arg3)
         && (arg5 >= arg1);
 }
 
-s32 func_global_asm_807255A8(s16, s16, s16, s16, s32, s32, s32, s32, void *, void *);
+s32 lineSegmentIntersect2D(s16, s16, s16, s16, s32, s32, s32, s32, void *, void *);
 
-s32 func_global_asm_80725BA4(s16 x, s16 z, FenceStruct *arg2) {
+s32 polygonContainsPoint2D(s16 x, s16 z, FenceStruct *arg2) {
     s32 var_v0;
     f32 sp68;
     f32 sp64;
@@ -642,13 +642,13 @@ s32 func_global_asm_80725BA4(s16 x, s16 z, FenceStruct *arg2) {
     s16 c1;
 
     c1 = 0;
-    if (func_global_asm_80725B38(x, z, arg2->unk0, arg2->unk2, arg2->unk4, arg2->unk6)) {
+    if (rectContainsPoint2D(x, z, arg2->unk0, arg2->unk2, arg2->unk4, arg2->unk6)) {
         c0 = 0;
         for (i = 1; i < arg2->unk8; i++) {
             if ((i + 1) != arg2->unk8) {
-                var_v0 = func_global_asm_807255A8(x, z, -0x8000, -0x8000, arg2->unkC[i].x, arg2->unkC[i].z, arg2->unkC[i + 1].x, arg2->unkC[i + 1].z, &sp68, &sp64);
+                var_v0 = lineSegmentIntersect2D(x, z, -0x8000, -0x8000, arg2->unkC[i].x, arg2->unkC[i].z, arg2->unkC[i + 1].x, arg2->unkC[i + 1].z, &sp68, &sp64);
             } else {
-                var_v0 = func_global_asm_807255A8(x, z, -0x8000, -0x8000, arg2->unkC[i].x, arg2->unkC[i].z, arg2->unkC[1].x, arg2->unkC[1].z, &sp68, &sp64);
+                var_v0 = lineSegmentIntersect2D(x, z, -0x8000, -0x8000, arg2->unkC[i].x, arg2->unkC[i].z, arg2->unkC[1].x, arg2->unkC[1].z, &sp68, &sp64);
             }
             c1 += var_v0 != 0;
             if (var_v0 == 3) {
@@ -663,22 +663,22 @@ s32 func_global_asm_80725BA4(s16 x, s16 z, FenceStruct *arg2) {
     return v0 & 1;
 }
 
-u8 func_global_asm_80725DC0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6) {
+u8 segmentIntersectsCircle2D(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6) {
     f32 sp4C;
     f32 sp48;
     f32 sp44;
 
-    func_global_asm_8061F2B8(arg4, 0.0f, arg5, arg0, 0.0f, arg1, arg2, 0.0f, arg3, &sp4C, &sp48, &sp44);
+    camClosestPointOnSegment(arg4, 0.0f, arg5, arg0, 0.0f, arg1, arg2, 0.0f, arg3, &sp4C, &sp48, &sp44);
     return ((sp4C - arg4) * (sp4C - arg4) + (sp44 - arg5) * (sp44 - arg5)) < (arg6 * arg6);
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80725ED4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/func_global_asm_80725ED4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_zoneFindBestReachablePoint)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/zoneFindBestReachablePoint.s")
 #else
-// C: imported/global_asm/func_global_asm_80725ED4.c (tools/import_fn.py)
+// C: imported/global_asm/zoneFindBestReachablePoint.c (tools/import_fn.py)
 #endif
 
-s32 func_global_asm_80726164(Actor *actor, s16 x, s16 y, s16 z, FenceStruct *arg4) {
+s32 zoneCanReachPoint(Actor *actor, s16 x, s16 y, s16 z, FenceStruct *arg4) {
     s32 var_v0;
     f32 sp98;
     f32 sp94;
@@ -696,9 +696,9 @@ s32 func_global_asm_80726164(Actor *actor, s16 x, s16 y, s16 z, FenceStruct *arg
     z0 = actor->z_position;
     for (i = 1; i < arg4->unk8; i++) {
         if ((i + 1) != arg4->unk8) {
-            var_v0 = func_global_asm_807255A8(x, z, -0x8000, -0x8000, arg4->unkC[i].x, arg4->unkC[i].z, arg4->unkC[i + 1].x, arg4->unkC[i + 1].z, &sp98, &sp94);
+            var_v0 = lineSegmentIntersect2D(x, z, -0x8000, -0x8000, arg4->unkC[i].x, arg4->unkC[i].z, arg4->unkC[i + 1].x, arg4->unkC[i + 1].z, &sp98, &sp94);
         } else {
-            var_v0 = func_global_asm_807255A8(x, z, -0x8000, -0x8000, arg4->unkC[i].x, arg4->unkC[i].z, arg4->unkC[1].x, arg4->unkC[1].z, &sp98, &sp94);
+            var_v0 = lineSegmentIntersect2D(x, z, -0x8000, -0x8000, arg4->unkC[i].x, arg4->unkC[i].z, arg4->unkC[1].x, arg4->unkC[1].z, &sp98, &sp94);
         }
         var_s6 += var_v0 != 0;
         if (var_v0 == 3) {
@@ -718,7 +718,7 @@ s32 func_global_asm_80726164(Actor *actor, s16 x, s16 y, s16 z, FenceStruct *arg
             if ((((a->unk6 & 0x7F) != 0) && ((a->unk6 & 0x7F) != 5))) {
                 continue;
             }
-            if (!func_global_asm_80725DC0(x0, z0, x, z, a->unk0, a->unk4, a->unk7)) {
+            if (!segmentIntersectsCircle2D(x0, z0, x, z, a->unk0, a->unk4, a->unk7)) {
                 continue;
             }
             a = &arg4->unk14[i];
@@ -733,13 +733,13 @@ s32 func_global_asm_80726164(Actor *actor, s16 x, s16 y, s16 z, FenceStruct *arg
 }
 
 // arg0 Actor, doable, rodata
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_807264B0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/func_global_asm_807264B0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_zoneCheckActorInside)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/zoneCheckActorInside.s")
 #else
-// C: imported/global_asm/func_global_asm_807264B0.c (tools/import_fn.py)
+// C: imported/global_asm/zoneCheckActorInside.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_807266E8(Actor *arg0, CharacterSpawner *arg1) {
+void actorSetPositionFromPoint(Actor *arg0, CharacterSpawner *arg1) {
     arg0->x_position = arg1->unk4;
     arg0->y_position = arg1->unk6;
     arg0->unk8C = arg1->unk6;
@@ -751,7 +751,7 @@ extern s16 D_global_asm_807502E0;
 extern f32 D_global_asm_807502E8;
 extern s32 D_global_asm_807FBB68;
 
-void func_global_asm_80726744(Actor* arg0, EnemySpawner* arg1) {
+void spawnNodeInitActorFromEntry(Actor* arg0, EnemySpawner* arg1) {
     AAD_global_asm_80729B00* AAD; // char spawner actor aad - 3C
     s16 rot;
     s16 pad2;
@@ -781,11 +781,11 @@ void func_global_asm_80726744(Actor* arg0, EnemySpawner* arg1) {
         playActorAnimation(arg0, temp_a3);
     }
     D_global_asm_807FDC98 = arg1;
-    func_global_asm_8072B79C(temp_a3, temp_a3, temp_a3);
+    behaviourSetAnimIds(temp_a3, temp_a3, temp_a3);
     if (arg0->animation_state) {
-        func_global_asm_807248B0(arg0, ((arg1->init.scale * 5) / 255.0) * 0.15);
+        actorSetUniformScale(arg0, ((arg1->init.scale * 5) / 255.0) * 0.15);
     }
-    func_global_asm_807266E8(arg0, (CharacterSpawner* ) arg1);
+    actorSetPositionFromPoint(arg0, (CharacterSpawner* ) arg1);
     arg0->unkDE = 0x400;
     arg0->y_acceleration = D_global_asm_807502E8;
     arg0->terminal_velocity = D_global_asm_807502E0;
@@ -793,7 +793,7 @@ void func_global_asm_80726744(Actor* arg0, EnemySpawner* arg1) {
     if (temp_v1->unkE == 0) {
         arg0->draw_distance = 0x7D0;
     }
-    func_global_asm_8072B324(arg0, (s32) arg1->init.max_idle_speed);
+    actorSetTargetSpeed(arg0, (s32) arg1->init.max_idle_speed);
     AAD->unk0 = arg1;
     rot = arg0->y_rotation;
     arg0->unkEE = rot;
@@ -838,7 +838,7 @@ void func_global_asm_80726744(Actor* arg0, EnemySpawner* arg1) {
             if (arg0->unk58 == ACTOR_CUTSCENE_OBJECT) {
                 *temp_v1_2 = D_global_asm_8075570C[arg1->init.cs_model];
             } else {
-                *temp_v1_2 = func_global_asm_80613448(arg0);
+                *temp_v1_2 = controllerLookupModelAssetId(arg0);
             }
             break;
         }
@@ -912,7 +912,7 @@ void func_global_asm_80726744(Actor* arg0, EnemySpawner* arg1) {
     arg1->animation_speed = 0.75f;
     arg0->floor = arg1->init.y_pos;
     if (var_a2 != 8) {
-        func_global_asm_80665564(arg0, 0.0f);
+        actorUpdateFloorContactAndTilt(arg0, 0.0f);
         if (D_global_asm_807FBB68 & 2) {
             arg0->locked_to_pad = 0;
         } else if ((var_a2 == 4) || (arg0->unk58 == ACTOR_FAIRY)) {
@@ -928,15 +928,15 @@ void func_global_asm_80726744(Actor* arg0, EnemySpawner* arg1) {
     }
 }
 
-u8 func_global_asm_80726D7C(u8 arg0) {
-    return func_global_asm_80726DEC(arg0, 5) || func_global_asm_80726DEC(arg0, 6);
+u8 spawnNodeHasActor(u8 arg0) {
+    return spawnNodeHasState(arg0, 5) || spawnNodeHasState(arg0, 6);
 }
 
-u8 func_global_asm_80726DC0(u8 arg0) {
-    return func_global_asm_80726DEC(arg0, 7);
+u8 spawnNodeIsInCooldown(u8 arg0) {
+    return spawnNodeHasState(arg0, 7);
 }
 
-u8 func_global_asm_80726DEC(u8 arg0, u8 arg1) {
+u8 spawnNodeHasState(u8 arg0, u8 arg1) {
     s16 i;
     EnemySpawner *var_v1;
 
@@ -950,7 +950,7 @@ u8 func_global_asm_80726DEC(u8 arg0, u8 arg1) {
     return 0;
 }
 
-void func_global_asm_80726E60(u16 arg0, u8 arg1) {
+void spawnNodesSetActorStateByFlag(u16 arg0, u8 arg1) {
     Actor *temp_v1;
     EnemySpawner *var_v0;
     s16 i;
@@ -967,7 +967,7 @@ void func_global_asm_80726E60(u16 arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_80726EE0(u8 arg0) {
+void spawnNodesSetRespawnHold(u8 arg0) {
     EnemySpawner *var_s0;
     s16 i;
 
@@ -975,11 +975,11 @@ void func_global_asm_80726EE0(u8 arg0) {
     for (i = 0; i < D_global_asm_80755694->count; i++)  {
         if (!(var_s0->properties_bitfield & 0x80)) {
             if (var_s0->spawn_state == 5 && (var_s0->tied_actor->interactable & 2)) {
-                func_global_asm_80679290(var_s0->tied_actor, 0, 8, 0, 0, 0, 1);
+                actorQueueDelayedCallback(var_s0->tied_actor, 0, 8, 0, 0, 0, 1);
             } else if (var_s0->spawn_state == 6 && (var_s0->tied_actor->interactable & 2)) {
                 var_s0->spawn_state = 7;
                 var_s0->respawn_time = var_s0->init.respawn_timer_init * 0x1E;
-                func_global_asm_8061CFCC(var_s0->tied_actor);
+                camClearActorRefs(var_s0->tied_actor);
                 deleteActor(var_s0->tied_actor);
             }
             switch (arg0) {
@@ -998,7 +998,7 @@ void func_global_asm_80726EE0(u8 arg0) {
     }
 }
 
-void func_global_asm_8072707C(s16 spawn_trigger, u8 arg1, u16 arg2) {
+void spawnNodeActivateAndSetState(s16 spawn_trigger, u8 arg1, u16 arg2) {
     Actor *actor = getSpawnerTiedActor(spawn_trigger, arg2);
     if (actor) {
         actor->control_state = arg1;
@@ -1018,7 +1018,7 @@ Actor *getSpawnerTiedActor(s16 spawn_trigger, u16 arg1) {
                 return var_v1->tied_actor;
             }
             if ((var_v1->spawn_state == 6) && (arg1 & 0x400)) {
-                func_global_asm_80678428(var_v1->tied_actor);
+                actorRegisterActive(var_v1->tied_actor);
                 var_v1->spawn_state = 5;
                 return var_v1->tied_actor;
             }
@@ -1028,7 +1028,7 @@ Actor *getSpawnerTiedActor(s16 spawn_trigger, u16 arg1) {
     return NULL;
 }
 
-u8 func_global_asm_80727194(Actor *arg0) {
+u8 spawnNodeIdForActor(Actor *arg0) {
     s16 i;
     EnemySpawner *var_v1;
 
@@ -1044,7 +1044,7 @@ u8 func_global_asm_80727194(Actor *arg0) {
     return 0;
 }
 
-Actor *func_global_asm_807271F4(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6) {
+Actor *spawnNodeSpawnById(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6) {
     s16 i;
     Struct8075EB80 *temp_v0;
     EnemySpawner *var_s0;
@@ -1056,7 +1056,7 @@ Actor *func_global_asm_807271F4(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4
                 temp_v0 = &D_global_asm_8075EB80[var_s0->alternative_enemy_spawn];
                 if (spawnActor(temp_v0->unk0, temp_v0->unk2) != 0) {
                     var_s0->properties_bitfield |= 4;
-                    func_global_asm_80726744(gLastSpawnedActor, var_s0);
+                    spawnNodeInitActorFromEntry(gLastSpawnedActor, var_s0);
                     if (arg1 != 0) {
                         gLastSpawnedActor->x_position = arg1;
                         gLastSpawnedActor->y_position = arg2;
@@ -1076,32 +1076,32 @@ Actor *func_global_asm_807271F4(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4
     return NULL;
 }
 
-void func_global_asm_807273A8(s16 arg0, u8 arg1) {
+void spawnNodeSpawnAtTablePoint(s16 arg0, u8 arg1) {
     u8 temp_t0;
     s16 sp34;
 
     temp_t0 = D_global_asm_807FDC98->unk20[arg1].unk0;
-    sp34 = (func_global_asm_80665AE4(D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, D_global_asm_807FDCA0->unk14[temp_t0].unk0, D_global_asm_807FDCA0->unk14[temp_t0].unk4) * 4096.0f) / 360.0f;
-    if (func_global_asm_807271F4(arg0, D_global_asm_807FDCA0->unk14[temp_t0].unk0, D_global_asm_807FDCA0->unk14[temp_t0].unk2, D_global_asm_807FDCA0->unk14[temp_t0].unk4, sp34, RandClamp(100) + 0x64, RandClamp(100) + 0xC8) != 0) {
+    sp34 = (mathAngleBetweenPointsDeg(D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, D_global_asm_807FDCA0->unk14[temp_t0].unk0, D_global_asm_807FDCA0->unk14[temp_t0].unk4) * 4096.0f) / 360.0f;
+    if (spawnNodeSpawnById(arg0, D_global_asm_807FDCA0->unk14[temp_t0].unk0, D_global_asm_807FDCA0->unk14[temp_t0].unk2, D_global_asm_807FDCA0->unk14[temp_t0].unk4, sp34, RandClamp(100) + 0x64, RandClamp(100) + 0xC8) != 0) {
         gLastSpawnedActor->control_state = 0x17;
         gLastSpawnedActor->control_state_progress = 0;
     }
 }
 
-void func_global_asm_8072752C(s16 arg0, s16 x1, s16 y1, s16 z1, s16 x2, s16 y2, s16 z2, s16 arg7, s16 arg8) {
+void spawnNodeSpawnFacingPoint(s16 arg0, s16 x1, s16 y1, s16 z1, s16 x2, s16 y2, s16 z2, s16 arg7, s16 arg8) {
     s16 sp46;
     f32 sp40;
     s32 pad[2];
 
-    sp46 = func_global_asm_80665DE0(x2, z2, x1, z1);
+    sp46 = mathAngleBetweenPoints2D(x2, z2, x1, z1);
     sp40 = sqrtf(((x2 - x1) * (x2 - x1)) + ((y2 - y1) * (y2 - y1)) + ((z2 - z1) * (z2 - z1)));
-    if (func_global_asm_807271F4(arg0, x1, y1, z1, sp46, sqrtf(((x2 - x1) * (x2 - x1)) + ((z2 - z1) * (z2 - z1))) / (sp40 / arg7), arg8)) {
+    if (spawnNodeSpawnById(arg0, x1, y1, z1, sp46, sqrtf(((x2 - x1) * (x2 - x1)) + ((z2 - z1) * (z2 - z1))) / (sp40 / arg7), arg8)) {
         gLastSpawnedActor->control_state = 0x17;
         gLastSpawnedActor->control_state_progress = 0;
     }
 }
 
-void func_global_asm_80727678(void) {
+void spawnNodesProcessVolumeTriggers(void) {
     s32 pad;
     s16 i, j;
     EnemySpawner *var_s0;
@@ -1118,13 +1118,13 @@ void func_global_asm_80727678(void) {
             case 1:
                 if (
                     (var_s0->spawn_state == 0) && 
-                    func_global_asm_807317FC(current_map, var_s0->init.spawn_trigger) && 
+                    spawnFlagConditionMet(current_map, var_s0->init.spawn_trigger) && 
                     spawnActor(D_global_asm_8075EB80[var_s0->alternative_enemy_spawn].unk0, D_global_asm_8075EB80[var_s0->alternative_enemy_spawn].unk2)) {
-                    func_global_asm_80726744(gLastSpawnedActor, var_s0);
+                    spawnNodeInitActorFromEntry(gLastSpawnedActor, var_s0);
                 } else if ((var_s0->spawn_state == 3) && 
-                    func_global_asm_807317FC(current_map, var_s0->init.spawn_trigger)) {
+                    spawnFlagConditionMet(current_map, var_s0->init.spawn_trigger)) {
                     if (spawnActor(D_global_asm_8075EB80[var_s0->alternative_enemy_spawn].unk0, D_global_asm_8075EB80[var_s0->alternative_enemy_spawn].unk2)) {
-                        func_global_asm_80726744(gLastSpawnedActor, var_s0);
+                        spawnNodeInitActorFromEntry(gLastSpawnedActor, var_s0);
                         gLastSpawnedActor->control_state = 0x36;
                     }
                 }
@@ -1138,7 +1138,7 @@ void func_global_asm_80727678(void) {
             case 3:
             case 4:
                 if (var_s0->spawn_state == 5) {
-                    func_global_asm_8067AB20(gCurrentActorPointer, var_s0->tied_actor, 0x01000000, D_global_asm_807FBB70.unk258[j], temp_t0, 0U);
+                    actorAppendCallbackMemcpy8(gCurrentActorPointer, var_s0->tied_actor, 0x01000000, D_global_asm_807FBB70.unk258[j], temp_t0, 0U);
                     break;
                 }
                 break;
@@ -1148,7 +1148,7 @@ void func_global_asm_80727678(void) {
     }
 }
 
-void func_global_asm_807278C0(EnemySpawner *arg0) {
+void spawnNodeSelectEntry(EnemySpawner *arg0) {
     u8 temp_v0;
 
     if (current_map == MAP_FUNGI && extra_player_info_pointer->unk1F0 & 0x100000 && D_global_asm_80755698[arg0->init.enemy_value] != 0xA) {
@@ -1168,9 +1168,9 @@ void func_global_asm_807278C0(EnemySpawner *arg0) {
     }
 }
 
-u8 func_global_asm_8072818C(EnemySpawner *, s32);
+u8 spawnNodeActorOutOfRangeScaled(EnemySpawner *, s32);
 
-void func_global_asm_80727958(void) {
+void spawnNodesUpdate(void) {
     Actor *temp_a0;
     Actor *temp_a0_2;
     Actor *temp_a0_3;
@@ -1213,11 +1213,11 @@ void func_global_asm_80727958(void) {
             var_s1 = 0x7FFFFFFF;
         }
         if ((temp_a1 != 0) && var_s0->tied_actor->control_state == 0x3B) {
-            func_global_asm_8061CFCC(var_s0->tied_actor);
+            camClearActorRefs(var_s0->tied_actor);
             deleteActor(var_s0->tied_actor);
             var_s0->spawn_state = 0;
         } else if ((temp_a1 != 0) && var_s0->tied_actor->control_state == 0x3C) {
-            func_global_asm_8061CFCC(var_s0->tied_actor);
+            camClearActorRefs(var_s0->tied_actor);
             deleteActor(var_s0->tied_actor);
             var_s0->spawn_state = var_s0->init.something_spawn_state;
             var_s0->properties_bitfield &= 0xFFFB;
@@ -1228,22 +1228,22 @@ void func_global_asm_80727958(void) {
                     if (var_s0->respawn_time == 0) {
                         var_s0->counter += 1;
                         var_s0->spawn_state = var_s0->init.something_spawn_state;
-                        var_s0->chunk = func_global_asm_806531B8(var_s0->init.x_pos, var_s0->init.y_pos, var_s0->init.z_pos, 0);
-                        func_global_asm_807278C0(var_s0);
+                        var_s0->chunk = mapChunkFindByPosition(var_s0->init.x_pos, var_s0->init.y_pos, var_s0->init.z_pos, 0);
+                        spawnNodeSelectEntry(var_s0);
                         temp_v0_2 = &D_global_asm_8075EB80[var_s0->alternative_enemy_spawn];
                         if (spawnActor(temp_v0_2->unk0, temp_v0_2->unk2)) {
-                            func_global_asm_80726744(gLastSpawnedActor, var_s0);
+                            spawnNodeInitActorFromEntry(gLastSpawnedActor, var_s0);
                             gLastSpawnedActor->control_state = 0x36;
                             var_s0->properties_bitfield |= 1;
                         }
                     }
                 }
             } else if (var_s0->spawn_state == 2) {
-                if ((func_global_asm_80727F20(var_s0, var_s1)) && (func_global_asm_807317FC(current_map, var_s0->init.spawn_trigger))) {
-                    func_global_asm_807278C0(var_s0);
+                if ((spawnNodeInRangeAndVisible(var_s0, var_s1)) && (spawnFlagConditionMet(current_map, var_s0->init.spawn_trigger))) {
+                    spawnNodeSelectEntry(var_s0);
                     temp_v0_3 = &D_global_asm_8075EB80[var_s0->alternative_enemy_spawn];
                     if (spawnActor(temp_v0_3->unk0, temp_v0_3->unk2)) {
-                        func_global_asm_80726744(gLastSpawnedActor, var_s0);
+                        spawnNodeInitActorFromEntry(gLastSpawnedActor, var_s0);
                     }
                 }
             } else if ((temp_a1 != 0) && var_s0->tied_actor->control_state == 0x40) {
@@ -1253,7 +1253,7 @@ void func_global_asm_80727958(void) {
                 if (temp_v0_4->unk1C == var_s0->tied_actor) {
                     temp_v0_4->unk1C = 0;
                 }
-                func_global_asm_8061CFCC(var_s0->tied_actor);
+                camClearActorRefs(var_s0->tied_actor);
                 deleteActor(var_s0->tied_actor);
             } else if (temp_a1 != 0) {
                 min_dist = 999999;
@@ -1282,22 +1282,22 @@ void func_global_asm_80727958(void) {
                     }
                 }
                 if (var_s0->spawn_state == 6) {
-                    if (func_global_asm_8072818C(var_s0, var_s1) != 0) {
+                    if (spawnNodeActorOutOfRangeScaled(var_s0, var_s1) != 0) {
                         deleteActor(var_s0->tied_actor);
                         var_s0->spawn_state = var_s0->init.something_spawn_state;
-                    } else if (func_global_asm_80728004(var_s0, var_s1) != 0) {
-                        func_global_asm_80678428(var_s0->tied_actor);
+                    } else if (spawnNodeActorInRangeAndVisible(var_s0, var_s1) != 0) {
+                        actorRegisterActive(var_s0->tied_actor);
                         var_s0->spawn_state = 5;
                         var_s0->properties_bitfield |= 0x8000;
                     }
-                } else if ((var_s0->spawn_state == 5) && (func_global_asm_807280C8(var_s0, var_s1) != 0)) {
+                } else if ((var_s0->spawn_state == 5) && (spawnNodeActorOutOfRangeOrHidden(var_s0, var_s1) != 0)) {
                     if ((var_s0->tied_actor->control_state != 0x16) && (var_s0->tied_actor->control_state != 0x37)) {
                         if (var_s0->tied_actor->unk58 == ACTOR_FAIRY) {
-                            func_global_asm_80602B60(0x42, 0U);
+                            sfxStopChannel(0x42, 0U);
                         }
-                        func_global_asm_80605314(var_s0->tied_actor, 0U);
-                        func_global_asm_80605314(var_s0->tied_actor, 1U);
-                        func_global_asm_80678458(var_s0->tied_actor);
+                        sfxStopSlotSound(var_s0->tied_actor, 0U);
+                        sfxStopSlotSound(var_s0->tied_actor, 1U);
+                        actorDeregisterActive(var_s0->tied_actor);
                         var_s0->spawn_state = 6;
                         D_global_asm_807FDC90->unk18 = 0;
                     }
@@ -1308,34 +1308,34 @@ void func_global_asm_80727958(void) {
     }
 }
 
-u8 func_global_asm_80727F20(EnemySpawner *arg0, s32 arg1) {
+u8 spawnNodeInRangeAndVisible(EnemySpawner *arg0, s32 arg1) {
     return (((character_change_array[0].look_at_eye_x - arg0->init.x_pos) * (character_change_array[0].look_at_eye_x - arg0->init.x_pos))
         + ((character_change_array[0].look_at_eye_y - arg0->init.y_pos) * (character_change_array[0].look_at_eye_y - arg0->init.y_pos))
         + ((character_change_array[0].look_at_eye_z - arg0->init.z_pos) * (character_change_array[0].look_at_eye_z - arg0->init.z_pos)) < arg1)
         && ((D_global_asm_80755698[arg0->alternative_enemy_spawn] == 6)
             || (arg0->properties_bitfield & 0x20)
-            || func_global_asm_80652F24(0, arg0->chunk));
+            || mapChunkIsVisibleForPlayer(0, arg0->chunk));
 }
 
-u8 func_global_asm_80728004(EnemySpawner *arg0, s32 arg1) {
+u8 spawnNodeActorInRangeAndVisible(EnemySpawner *arg0, s32 arg1) {
     return (arg1 > (((character_change_array[0].look_at_eye_x - arg0->tied_actor->x_position) * (character_change_array[0].look_at_eye_x - arg0->tied_actor->x_position))
         + ((character_change_array[0].look_at_eye_y - arg0->tied_actor->y_position) * (character_change_array[0].look_at_eye_y - arg0->tied_actor->y_position))
         + ((character_change_array[0].look_at_eye_z - arg0->tied_actor->z_position) * (character_change_array[0].look_at_eye_z - arg0->tied_actor->z_position))))
         && ((arg0->tied_actor->interactable & 0x40)
             || (arg0->properties_bitfield & 0x20)
-            || func_global_asm_80652F24(0, arg0->chunk));
+            || mapChunkIsVisibleForPlayer(0, arg0->chunk));
 }
 
-u8 func_global_asm_807280C8(EnemySpawner *arg0, s32 arg1) {
+u8 spawnNodeActorOutOfRangeOrHidden(EnemySpawner *arg0, s32 arg1) {
     return (arg1 < (((character_change_array[0].look_at_eye_x - arg0->tied_actor->x_position) * (character_change_array[0].look_at_eye_x - arg0->tied_actor->x_position))
         + ((character_change_array[0].look_at_eye_y - arg0->tied_actor->y_position) * (character_change_array[0].look_at_eye_y - arg0->tied_actor->y_position))
         + ((character_change_array[0].look_at_eye_z - arg0->tied_actor->z_position) * (character_change_array[0].look_at_eye_z - arg0->tied_actor->z_position))))
         || (!(arg0->tied_actor->interactable & 0x40)
             && !(arg0->properties_bitfield & 0x20)
-            && !func_global_asm_80652F24(0, arg0->chunk));
+            && !mapChunkIsVisibleForPlayer(0, arg0->chunk));
 }
 
-u8 func_global_asm_8072818C(EnemySpawner *arg0, s32 arg1) {
+u8 spawnNodeActorOutOfRangeScaled(EnemySpawner *arg0, s32 arg1) {
     s32 temp_f0;
 
     temp_f0 = sqrtf(arg1) * 1.5;
@@ -1346,7 +1346,7 @@ u8 func_global_asm_8072818C(EnemySpawner *arg0, s32 arg1) {
             + (SQ(character_change_array[0].look_at_eye_z - arg0->tied_actor->z_position));
 }
 
-void func_global_asm_8072827C(Struct80755690_unk4 *arg0) {
+void spawnNodeAssignZone(Struct80755690_unk4 *arg0) {
     s16 i;
     Struct80755690_unk4 *var_v0;
 
@@ -1366,7 +1366,7 @@ void func_global_asm_8072827C(Struct80755690_unk4 *arg0) {
     }
 }
 
-void func_global_asm_80728300(s16 *file, FenceDataStruct *fence, SpawnerDataStruct *spawner) {
+void spawnNodeListInitFromMap(s16 *file, FenceDataStruct *fence, SpawnerDataStruct *spawner) {
     s16 j;
     s16 count;
     s16 *file_copy;
@@ -1460,7 +1460,7 @@ void func_global_asm_80728300(s16 *file, FenceDataStruct *fence, SpawnerDataStru
     }
 
     spawner->data = malloc(count * (sizeof(EnemySpawner)));
-    func_global_asm_80611690(spawner->data);
+    heapClearBlock(spawner->data);
     var_s0_2 = spawner->data;
     file_spawner = (SpawnerFileData *) file_copy;
     for (i = 0; i < spawner->count; i++) {
@@ -1475,7 +1475,7 @@ void func_global_asm_80728300(s16 *file, FenceDataStruct *fence, SpawnerDataStru
         var_s0_2->respawn_time = 0;
         var_s0_2->counter = 0;
         var_s0_2->unk3C = 0.0f;
-        var_s0_2->chunk = func_global_asm_806531B8(var_s0_2->init.x_pos, var_s0_2->init.y_pos, var_s0_2->init.z_pos, 0);
+        var_s0_2->chunk = mapChunkFindByPosition(var_s0_2->init.x_pos, var_s0_2->init.y_pos, var_s0_2->init.z_pos, 0);
         var_s0_2->unk20 = malloc(var_s0_2->init.unk11 * (sizeof(SpawnerData_unk20)));
         file_spawner_sub = (SpawnerData_unk20 *) file_spawner;
         for (j = 0; j < var_s0_2->init.unk11; j++) {
@@ -1483,48 +1483,48 @@ void func_global_asm_80728300(s16 *file, FenceDataStruct *fence, SpawnerDataStru
         }
 
         file_spawner = (SpawnerFileData *) file_spawner_sub;
-        func_global_asm_8072827C(var_s0_2);
+        spawnNodeAssignZone(var_s0_2);
     }
 }
 
-u8 func_global_asm_8072881C(u8 arg0, u32 *arg1) {
+u8 currentActorAnimTryIdleVariant(u8 arg0, u32 *arg1) {
     u8 phi_v1 = FALSE;
     if ((arg0 & 0x80)
         || (*arg1 + 50 < object_timer
             && (RandChance(0.04))
-            && !func_global_asm_80688540(gCurrentActorPointer, arg0))) {
+            && !animIsPlaying(gCurrentActorPointer, arg0))) {
         arg0 &= 0x7F;
-        func_global_asm_80688370(gCurrentActorPointer, arg0, 1.0f);
-        func_global_asm_806883C8(gCurrentActorPointer, arg0, 1);
-        func_global_asm_8068839C(gCurrentActorPointer, arg0, 0);
-        func_global_asm_806884B8(gCurrentActorPointer, arg0, 3);
-        func_global_asm_80688514(gCurrentActorPointer, arg0);
-        func_global_asm_806883F4(gCurrentActorPointer, arg0, 0, 0);
-        func_global_asm_8068842C(gCurrentActorPointer, arg0, 2);
+        animSetSpeed(gCurrentActorPointer, arg0, 1.0f);
+        animSetLoopMode(gCurrentActorPointer, arg0, 1);
+        animSetDirection(gCurrentActorPointer, arg0, 0);
+        animSetEndFrame(gCurrentActorPointer, arg0, 3);
+        animClearStartFrame(gCurrentActorPointer, arg0);
+        animSetFrameAndSubframe(gCurrentActorPointer, arg0, 0, 0);
+        animSetLoopLimit(gCurrentActorPointer, arg0, 2);
         *arg1 = object_timer;
         phi_v1 = TRUE;
     }
     return phi_v1;
 }
 
-void func_global_asm_80728950(u8 arg0) {
-    func_global_asm_8068842C(gCurrentActorPointer, arg0, 1);
-    func_global_asm_80688460(gCurrentActorPointer, arg0, 1);
-    func_global_asm_806883F4(gCurrentActorPointer, arg0, 2, 0);
+void currentActorAnimFinish(u8 arg0) {
+    animSetLoopLimit(gCurrentActorPointer, arg0, 1);
+    animSetFinished(gCurrentActorPointer, arg0, 1);
+    animSetFrameAndSubframe(gCurrentActorPointer, arg0, 2, 0);
 }
 
-void func_global_asm_807289B0(u8 arg0, u8 arg1) {
-    func_global_asm_806883F4(gCurrentActorPointer, arg0, arg1, 0);
+void currentActorAnimSetFrame(u8 arg0, u8 arg1) {
+    animSetFrameAndSubframe(gCurrentActorPointer, arg0, arg1, 0);
 }
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_807289E8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/func_global_asm_807289E8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_zoneEntrySpawnEffect)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/zoneEntrySpawnEffect.s")
 #else
-// C: imported/global_asm/func_global_asm_807289E8.c (tools/import_fn.py)
+// C: imported/global_asm/zoneEntrySpawnEffect.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_80729AA4(u8 spawn_trigger) {
+void spawnNodeSignalActor(u8 spawn_trigger) {
     Actor *actor = getSpawnerTiedActor(spawn_trigger, 0);
     if (!actor) {
         actor = gPlayerPointer;

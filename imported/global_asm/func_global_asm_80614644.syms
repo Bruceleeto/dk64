@@ -1,3 +1,0 @@
-# host src/global_asm/code_18750.c
-# their controllerApplyMotionWindow src/global/17B90_anim_controller.c
-controllerApplyMotionWindow func_global_asm_80614644

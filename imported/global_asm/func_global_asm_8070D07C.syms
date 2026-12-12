@@ -1,5 +1,0 @@
-# host src/global_asm/code_110F00.c
-# their mtxLookDirPosF src/global/110F00_matrix.c
-mtxIdentityF func_global_asm_8070CCC4
-sqrtf sqrtf
-mtxLookDirPosF func_global_asm_8070D07C

@@ -1,0 +1,23 @@
+# host src/global_asm/code_C2A90.c
+# their appleWormUpdate src/global/C2A90.c
+actorClearMovementFlags actorClearMovementFlags
+actorCopyPoseAndScale moveAndScaleActorToAnother
+actorDespawn deleteActor
+actorHideAndDisable actorHideAndDisable
+actorListSpawnNodeEntry actorListSpawnNodeEntry
+actorScriptStart playActorAnimation
+camResumePath camResumePath
+camStartPath playCutscene
+csModelStateSetFirstByte csModelStateSetFirstByte
+flagGet isFlagSet
+flagSet setFlag
+gCurrentActor gCurrentActorPointer
+gPrimaryPlayerActor gPlayerPointer
+gZoneTable D_global_asm_80755690
+mathAngleBetweenPoints2D mathAngleBetweenPoints2D
+memcpy memcpy
+resQueueAttachActor loadText
+resQueueSetValue resQueueSetValue
+spawnNodeIsInCooldown spawnNodeIsInCooldown
+zoneEntryGetPosition zoneEntryGetPosition
+appleWormUpdate appleWormUpdate

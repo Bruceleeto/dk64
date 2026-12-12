@@ -1,0 +1,11 @@
+# host src/global_asm/code_36880.c
+# their spriteListRender src/global/36880_model_slot.c
+guMtxCatF guMtxCatF
+guMtxF2L guMtxF2L
+guRotateF guRotateF
+guScaleF guScaleF
+guTranslateF guTranslateF
+heapAlloc malloc
+heapFreeDeferred heapFreeDeferred
+osVirtualToPhysical osVirtualToPhysical
+spriteListRender spriteListRender

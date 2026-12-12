@@ -70,7 +70,7 @@ def main():
     args = ap.parse_args()
 
     funcs, data = load_symbols(args.elf)
-    # osdata frame counter: D_global_asm_80767A40 + 0x284 (see func_global_asm_80600674)
+    # osdata frame counter: D_global_asm_80767A40 + 0x284 (see frameTimingUpdate)
     watch = {}
     if 'D_global_asm_80767A40' in data:
         watch['frame_count'] = data['D_global_asm_80767A40'] + 0x284

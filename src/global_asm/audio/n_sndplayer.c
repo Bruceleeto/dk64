@@ -84,14 +84,14 @@ N_ALSndPlayer *D_global_asm_807563CC = (N_ALSndPlayer *)D_807FF080;
 
 s16 D_global_asm_807563D0 = 0;
 
-void func_global_asm_80735DBC(N_ALSndpEvent *);
-void func_global_asm_807370A4(ALEventQueue *, N_ALSoundState *, u16);
-void func_global_asm_8073749C(SoundState *);
+void __n_handleEvent(N_ALSndpEvent *);
+void __n_removeEvents(ALEventQueue *, N_ALSoundState *, u16);
+void __n_freeState(SoundState *);
 void func_global_asm_8073B750(void *);
 
 f32 func_global_asm_80739FE0(s32);
 
-s32 func_global_asm_80735CF4(struct_80735CF4 *);
+s32 __n_sndpVoiceHandler(struct_80735CF4 *);
 
 typedef struct Struct80735AA0 {
     s32 unk0;
@@ -130,7 +130,7 @@ void func_global_asm_80735AA0(Struct80735AA0 *arg0) {
     }
 
     D_global_asm_807563CC->node.next = NULL;
-    D_global_asm_807563CC->node.handler = func_global_asm_80735CF4;
+    D_global_asm_807563CC->node.handler = __n_sndpVoiceHandler;
     D_global_asm_807563CC->node.clientData = D_global_asm_807563CC;
     func_global_asm_8073B5D0(D_global_asm_807563CC);
     sp28.type = 0x20;
@@ -138,7 +138,7 @@ void func_global_asm_80735AA0(Struct80735AA0 *arg0) {
     D_global_asm_807563CC->nextDelta = alEvtqNextEvent(&D_global_asm_807563CC->evtq, &D_global_asm_807563CC->nextEvent);
 }
 
-s32 func_global_asm_80735CF4(struct_80735CF4 *arg0) {
+s32 __n_sndpVoiceHandler(struct_80735CF4 *arg0) {
     struct_80735CF4 *sp2C;
     ALEvent sp1C;
 
@@ -149,7 +149,7 @@ s32 func_global_asm_80735CF4(struct_80735CF4 *arg0) {
             sp1C.type = 0x20;
             alEvtqPostEvent(&sp2C->unk14, &sp1C, sp2C->unk48);
         } else {
-            func_global_asm_80735DBC(&sp2C->unk28);
+            __n_handleEvent(&sp2C->unk28);
             if (FALSE);
         }
         sp2C->unk4C = alEvtqNextEvent(&sp2C->unk14, &sp2C->unk28);
@@ -158,9 +158,9 @@ s32 func_global_asm_80735CF4(struct_80735CF4 *arg0) {
     return sp2C->unk4C;
 }
 
-void func_global_asm_80736FB8(struct_80736FB8 *);
-void func_global_asm_80737028(struct_80737028_0 *);
-u16 func_global_asm_80737198(u16 *, u16 *);
+void __n_sndpDestroyState(struct_80736FB8 *);
+void __n_sndpPostPitch(struct_80737028_0 *);
+u16 n_alSndpCountStates(u16 *, u16 *);
 void func_global_asm_8073B830(void *, s32, s32);
 void func_global_asm_8073B900(void *, f32);
 void func_global_asm_8073C820(void *, s32);
@@ -187,7 +187,7 @@ typedef struct Struct80735DBC_0 {
 } Struct80735DBC_0;
 
 // _n_handleEvent
-void func_global_asm_80735DBC(N_ALSndpEvent *event)
+void __n_handleEvent(N_ALSndpEvent *event)
 {
 	ALVoiceConfig config;
 	ALSound *sound;
@@ -224,7 +224,7 @@ void func_global_asm_80735DBC(N_ALSndpEvent *event)
 		sound = state->sound;
 
 		if (sound == NULL) {
-			func_global_asm_80737198(&numfree, &numalloced);
+			n_alSndpCountStates(&numfree, &numalloced);
 			return;
 		}
 
@@ -275,10 +275,10 @@ void func_global_asm_80735DBC(N_ALSndpEvent *event)
 						state->unk34 = 2;
 						alEvtqPostEvent(&D_global_asm_807563CC->evtq, &event->msg, 1001);
 					} else {
-						func_global_asm_80736FB8(state);
+						__n_sndpDestroyState(state);
 					}
 				} else {
-					func_global_asm_80736FB8(state);
+					__n_sndpDestroyState(state);
 				}
 				return;
 			}
@@ -320,7 +320,7 @@ void func_global_asm_80735DBC(N_ALSndpEvent *event)
 					alEvtqPostEvent(&D_global_asm_807563CC->evtq, &sp94.msg, delta);
 
 					if (state->flags & SNDSTATEFLAG_20) {
-						func_global_asm_80737028(state);
+						__n_sndpPostPitch(state);
 					}
 				} else {
 					sp94.common.type = AL_SNDP_DECAY_EVT;
@@ -337,7 +337,7 @@ void func_global_asm_80735DBC(N_ALSndpEvent *event)
 			if (event->common.type != AL_SNDP_1000_EVT || (state->flags & SNDSTATEFLAG_02)) {
 				switch (state->state) {
 				case AL_PLAYING:
-					func_global_asm_807370A4(&D_global_asm_807563CC->evtq, (N_ALSoundState *)state, AL_SNDP_DECAY_EVT);
+					__n_removeEvents(&D_global_asm_807563CC->evtq, (N_ALSoundState *)state, AL_SNDP_DECAY_EVT);
 					delta = sound->envelope->releaseTime / state->basepitch / state->pitch;
 
 					func_global_asm_8073B830(&state->voice, 0, delta);
@@ -348,12 +348,12 @@ void func_global_asm_80735DBC(N_ALSndpEvent *event)
 						alEvtqPostEvent(&D_global_asm_807563CC->evtq, &sp94.msg, delta);
 						state->state = AL_STOPPING;
 					} else {
-						func_global_asm_80736FB8(state);
+						__n_sndpDestroyState(state);
 					}
 					break;
 				case AL_STATE4:
 				case AL_STATE5:
-					func_global_asm_80736FB8(state);
+					__n_sndpDestroyState(state);
 					break;
 				default:
 					break;
@@ -381,7 +381,7 @@ void func_global_asm_80735DBC(N_ALSndpEvent *event)
 				func_global_asm_8073B900(&state->voice, state->pitch * state->basepitch);
 
 				if (state->flags & SNDSTATEFLAG_20) {
-					func_global_asm_80737028(state);
+					__n_sndpPostPitch(state);
 				}
 			}
 			break;
@@ -452,12 +452,12 @@ void func_global_asm_80735DBC(N_ALSndpEvent *event)
 				alEvtqPostEvent(&D_global_asm_807563CC->evtq, &sp94.msg, delta);
 
 				if (state->flags & SNDSTATEFLAG_20) {
-					func_global_asm_80737028(state);
+					__n_sndpPostPitch(state);
 				}
 			}
 			break;
 		case AL_SNDP_END_EVT:
-			func_global_asm_80736FB8(state);
+			__n_sndpDestroyState(state);
 			break;
 		case AL_SNDP_0200_EVT:
 			if (state->flags & SNDSTATEFLAG_10) {
@@ -481,16 +481,16 @@ void func_global_asm_80735DBC(N_ALSndpEvent *event)
 	} while (!done && state && !isspecial);
 }
 
-void func_global_asm_80736FB8(struct_80736FB8 *arg0) {
+void __n_sndpDestroyState(struct_80736FB8 *arg0) {
     if (arg0->unk43 & 4) {
         n_alSynStopVoice(&arg0->unkC);
         func_global_asm_8073B750(&arg0->unkC);
     }
-    func_global_asm_8073749C(arg0);
-    func_global_asm_807370A4(&D_global_asm_807563CC->evtq, arg0, 0xFFFF);
+    __n_freeState(arg0);
+    __n_removeEvents(&D_global_asm_807563CC->evtq, arg0, 0xFFFF);
 }
 
-void func_global_asm_80737028(struct_80737028_0 *arg0) {
+void __n_sndpPostPitch(struct_80737028_0 *arg0) {
     // TODO: Confirm AL Stuff
     ALEvent sp20;
     f32 sp1C;
@@ -503,8 +503,8 @@ void func_global_asm_80737028(struct_80737028_0 *arg0) {
 }
 
 // _removeEvents
-void func_global_asm_807370A4(ALEventQueue *evtq, N_ALSoundState *state, u16 arg2) {
-    // _func_global_asm_807370A4
+void __n_removeEvents(ALEventQueue *evtq, N_ALSoundState *state, u16 arg2) {
+    // ___n_removeEvents
     ALLink *thisNode;
     ALLink *nextNode;
     ALEventListItem *thisItem;
@@ -532,7 +532,7 @@ void func_global_asm_807370A4(ALEventQueue *evtq, N_ALSoundState *state, u16 arg
 }
 
 // sndpCountStates
-u16 func_global_asm_80737198(u16 *arg0, u16 *arg1) {
+u16 n_alSndpCountStates(u16 *arg0, u16 *arg1) {
     u16 sp16;
     u16 sp14;
     u16 sp12;
@@ -551,7 +551,7 @@ u16 func_global_asm_80737198(u16 *arg0, u16 *arg1) {
     return sp12;
 }
 
-SoundState *func_global_asm_8073726C(ALBank *bank, ALSound *sound) {
+SoundState *__n_allocState(ALBank *bank, ALSound *sound) {
     SoundState *ss;
     ALKeyMap *km;
     s32 sp1C;
@@ -601,7 +601,7 @@ SoundState *func_global_asm_8073726C(ALBank *bank, ALSound *sound) {
 }
 
 // sndpFreeState
-void func_global_asm_8073749C(SoundState *arg0) {
+void __n_freeState(SoundState *arg0) {
     if (D_global_asm_807563C0 == arg0) {
         D_global_asm_807563C0 = arg0->node.next;
     }
@@ -664,7 +664,7 @@ struct sndstate *func_global_asm_80737638(ALBank *arg0, s16 soundnum, u16 vol, A
 	if (soundnum != 0) {
 		do {
 			sound = arg0->instArray[0]->soundArray[soundnum - 1];
-			state = func_global_asm_8073726C(arg0, sound);
+			state = __n_allocState(arg0, sound);
 
 			if (state != NULL) {
 				D_global_asm_807563CC->target = state;
@@ -741,7 +741,7 @@ void func_global_asm_80737924(SoundState *arg0) {
     }
 }
 
-void func_global_asm_80737990(u8 arg0) {
+void __n_sndpStopByFlags(u8 arg0) {
     u32 mask;
     N_ALSndpEvent evt;
     SoundState *state;
@@ -772,7 +772,7 @@ void func_global_asm_80737924(SoundState *arg0) {
     }
 }
 
-void func_global_asm_80737990(u8 arg0) {
+void __n_sndpStopByFlags(u8 arg0) {
     u32 sp2C;
     s32 pad[2];
     SoundState *sp20;
@@ -795,19 +795,19 @@ void func_global_asm_80737990(u8 arg0) {
 }
 #endif
 
-void func_global_asm_80737A4C(void) {
-    func_global_asm_80737990(1);
+void n_alSndpStopAll(void) {
+    __n_sndpStopByFlags(1);
 }
 
-void func_global_asm_80737A74(void) {
-    func_global_asm_80737990(0x11);
+void n_alSndpStopChained(void) {
+    __n_sndpStopByFlags(0x11);
 }
 
-void func_global_asm_80737A9C(void) {
-    func_global_asm_80737990(3);
+void n_alSndpStopSustained(void) {
+    __n_sndpStopByFlags(3);
 }
 
-void func_global_asm_80737AC4(s32 arg0, s16 arg1, s32 arg2) {
+void n_alSndpPostEvent(s32 arg0, s16 arg1, s32 arg2) {
     ALEvent sp18;
 
     // TODO: Is this right?
@@ -819,11 +819,11 @@ void func_global_asm_80737AC4(s32 arg0, s16 arg1, s32 arg2) {
     }
 }
 
-u16 func_global_asm_80737B2C(u8 arg0) {
+u16 n_alSndpGetGroupVol(u8 arg0) {
     return D_global_asm_807FF0E4[arg0];
 }
 
-void func_global_asm_80737B58(u8 arg0, u16 arg1) {
+void n_alSndpSetGroupVol(u8 arg0, u16 arg1) {
     SoundState *sp2C;
     s32 sp28;
     ALEvent sp18;

@@ -1,0 +1,16 @@
+# host src/global_asm/code_2F550.c
+# their mapTreeRender src/global/2F550_map_render.c
+billboardRenderQueued billboardRenderQueued
+fogRender fogRender
+gMapDisplayListBase D_global_asm_807F5DEC weak
+gMapVtxBase D_global_asm_807F5DE8 weak
+gRenderListSorted D_global_asm_807F5FFC
+gRenderSetupKind D_global_asm_807F6009
+gViewTriCount D_global_asm_807F5E64
+mapChunkEmitSegmentCommands mapChunkEmitSegmentCommands
+mapChunksRender mapChunksRender
+mapViewDrawPass mapViewDrawPass
+osVirtualToPhysical osVirtualToPhysical
+renderEntryListBuildDisplayList renderEntryListBuildDisplayList
+spriteListRender spriteListRender
+mapTreeRender mapTreeRender

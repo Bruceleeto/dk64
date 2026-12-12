@@ -1,0 +1,16 @@
+# host src/global_asm/code_E4090.c
+# their playerInputHandleStickAction src/global/E4090_player_input.c
+gActivePlayerState extra_player_info_pointer
+gCurrentActor gCurrentActorPointer
+gCurrentPlayerIndex cc_player_index
+gPlayerPadState D_global_asm_807FD610
+mathAtan2 mathAtan2
+mathCosF mathCosF
+mathSinF mathSinF
+playerApproachVelocity playerApproachVelocity
+playerInputStepCannonPitch playerInputStepCannonPitch
+playerStepPitchAngleToward playerStepPitchAngleToward
+sfxStopSlotSound sfxStopSlotSound
+slotQueueGetValue slotQueueGetValue
+playerInputHandleStickAction playerInputHandleStickAction
+@section .bss D_global_asm_807FD6E0

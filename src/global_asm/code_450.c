@@ -4,7 +4,7 @@ void func_arcade_80024000(void);
 void func_jetpac_80024000(void);
 #include "port/port.h"
 extern int pcBootMap; // linux/main.c
-void func_global_asm_8060AA58(u8);
+void controllerSetActiveMask(u8);
 #endif
 
 extern s32 D_dk64_boot_8000DDE4;
@@ -59,18 +59,18 @@ extern OSMesg D_global_asm_8076A108;
 extern OSMesg D_global_asm_8076A128;
 extern OSTimer D_global_asm_8076A130;
 
-void func_global_asm_80605510(void);
+void audioResetAll(void);
 
-void func_global_asm_80650E20(s32* arg0);
+void mapChunkAllocLists(s32* arg0);
 
-void func_global_asm_806886E0(s32* arg0, s32 arg1, s32 arg2);
+void actorMapModelsSetup(s32* arg0, s32 arg1, s32 arg2);
 
-void func_global_asm_80626264(void*);
-void func_global_asm_806C7D40(s32 arg0);
+void camInit(void*);
+void playerAllocSlots(s32 arg0);
 
-void func_global_asm_805FB944(u8);
+void viModeSetup(u8);
 
-void func_global_asm_805FB750(s32 offset, s32 arg1, void* arg2) {
+void seg11DmaRead(s32 offset, s32 arg1, void* arg2) {
     s32 sp2C;
 
     sp2C = gOverlayTable[11].rom_code_start;
@@ -84,7 +84,7 @@ void func_dk64_boot_800024E0(u8 **, u32 *, s32);
 void osWritebackDCacheAll(void);
 extern u16 *D_global_asm_80744470[2];
 
-void func_global_asm_805FB7E4(void) {
+void viModeApplyHighRes(void) {
     s32 empty;
     s32 sp58;
     s32 *temp_s0;
@@ -116,9 +116,9 @@ void func_global_asm_805FB7E4(void) {
     } else
 #endif
     {
-    func_global_asm_805FB750(0x38, 0x10, temp_s0);
-    func_global_asm_805FB750(BE32(temp_s0[0]) + 0x178, 0x10, temp_s0);
-    func_global_asm_805FB750(BE32(temp_s0[0]), BE32(temp_s0[1]) - BE32(temp_s0[0]), temp_s0);
+    seg11DmaRead(0x38, 0x10, temp_s0);
+    seg11DmaRead(BE32(temp_s0[0]) + 0x178, 0x10, temp_s0);
+    seg11DmaRead(BE32(temp_s0[0]), BE32(temp_s0[1]) - BE32(temp_s0[0]), temp_s0);
     sp3C = temp_s0;
     sp38 = D_global_asm_80744470[1];
     sp4C = D_global_asm_80744470[1];
@@ -147,7 +147,7 @@ void func_global_asm_805FB7E4(void) {
 #endif
 }
 
-void func_global_asm_80610350(u8, u8, s32);
+void loadOverlay(u8, u8, s32);
 
 extern OSViMode osViModeTable[];
 extern s16 D_global_asm_80744494;
@@ -166,13 +166,13 @@ extern s8 D_global_asm_807445A0;
 extern s8 D_global_asm_807445A4;
 extern s16 D_global_asm_80744490;
 
-void func_global_asm_805FB944(u8 arg0) {
+void viModeSetup(u8 arg0) {
     u8 var_a1 = 1;
     s32 var_a2;
     u32 temp;
 
     var_a2 = 0;
-    func_global_asm_806003EC(D_global_asm_8076A0AA);
+    mapApplyLevelFlags(D_global_asm_8076A0AA);
     temp = 0;
     if (current_map == MAP_NINTENDO_LOGO) {
         D_global_asm_8074450C = 2;
@@ -192,7 +192,7 @@ void func_global_asm_805FB944(u8 arg0) {
             D_global_asm_807444A4 = (D_global_asm_8074450C * 0xF0) - 1;
             break;
         default:
-            var_a2 = func_global_asm_8060042C(current_map);
+            var_a2 = mapGetOverlayBufferSize(current_map);
             var_a1 = 1;
             if (D_global_asm_807FBB64 & 1) {
                 var_a1 = 7;
@@ -215,7 +215,7 @@ void func_global_asm_805FB944(u8 arg0) {
             D_global_asm_807444A4 = (D_global_asm_8074450C * 0xE6) - 1;
             break;
     }
-    func_global_asm_80610350(arg0, var_a1, var_a2);
+    loadOverlay(arg0, var_a1, var_a2);
     if (D_global_asm_807445A4 == 0) {
         osViSetMode(&osViModeTable[D_global_asm_80744588[osTvType + osTvType + D_global_asm_8074450C - 1]]);
         if (D_global_asm_807445A0 == 0) {
@@ -227,7 +227,7 @@ void func_global_asm_805FB944(u8 arg0) {
         D_global_asm_80744510 = 1;
         D_global_asm_807445A0 = 1;
         D_global_asm_807445A4 = temp;
-        func_global_asm_805FB7E4();
+        viModeApplyHighRes();
     }
     osViSetSpecialFeatures(VI_CTRL_TYPE_16 | VI_CTRL_SERRATE_ON);
     D_global_asm_80744490 = D_global_asm_8074450C * 0x140;
@@ -244,44 +244,44 @@ extern OSMesgQueue D_global_asm_8076A110;
 extern s32 D_global_asm_80767CD8;
 extern u64 D_global_asm_80765A40[];
 
-void func_global_asm_8060EC80(OSMesgQueue *arg0, void *arg1, s32 arg2, u8 arg3, u8 arg4);
+void schedCreate(OSMesgQueue *arg0, void *arg1, s32 arg2, u8 arg3, u8 arg4);
 
-void func_global_asm_805FBC5C(void) {
+void mainSystemInit(void) {
     D_global_asm_8076A084 = gOverlayTable[12].rom_data_end - gOverlayTable[12].rom_code_start;
     osCreateMesgQueue(&D_global_asm_807655F0.mq, &D_global_asm_80765608, 0x32);
     osCreateMesgQueue(&D_global_asm_807656D0.mq, &D_global_asm_807656E8, 0xC0);
-    func_global_asm_8060EC80(&D_global_asm_80767A40.queue, &D_global_asm_80765A40[0x2000 / sizeof(u64)], 0x19, D_global_asm_80744588[osTvType + osTvType], 1);
+    schedCreate(&D_global_asm_80767A40.queue, &D_global_asm_80765A40[0x2000 / sizeof(u64)], 0x19, D_global_asm_80744588[osTvType + osTvType], 1);
     osCreateMesgQueue(&D_global_asm_807659E8, &D_global_asm_80765A00, 0x10);
-    func_global_asm_8060ED6C((Struct131B0_2 *)&D_global_asm_80767A40, (Struct131B0_1 *)&D_global_asm_80767CD8, (s32)&D_global_asm_807659E8, 1, 1);
+    schedAddClient((Struct131B0_2 *)&D_global_asm_80767A40, (Struct131B0_1 *)&D_global_asm_80767CD8, (s32)&D_global_asm_807659E8, 1, 1);
     current_map = next_map;
-    func_global_asm_805FB944(0);
+    viModeSetup(0);
     D_global_asm_8076A07C = 5;
-    func_global_asm_8060FFF0();
-    func_global_asm_8060A900();
-    func_global_asm_80600D50();
+    schedInitGfxUcodes();
+    controllerInit();
+    audioInit();
     setIntroStoryPlaying(0);
-    func_global_asm_8073239C();
+    faultThreadInit();
     osWritebackDCacheAll();
     osCreateMesgQueue(&D_global_asm_8076A110, &D_global_asm_8076A108, 2);
     osSetTimer(&D_global_asm_8076A130, 0xD693A4, 0, &D_global_asm_8076A110, D_global_asm_8076A128);
     playSound(0x23C, 0x7FFF, 63.0f, 1.0f, 0, 0);
 }
 
-void func_global_asm_805FBE04(void) {
+void mainResetEngineState(void) {
     s32 stackpad1;
     f32 FOV;
 
     osWritebackDCacheAll();
     osInvalDCache((void*)0x80000000, 0x800000);
     D_global_asm_8076A080 = &D_global_asm_807FF100;
-    func_global_asm_8060B140(D_dk64_boot_8000DDE4, D_global_asm_8076A080, &D_global_asm_8076A084, 0, 0, 0, 0);
+    dmaReadAssetDecompress(D_dk64_boot_8000DDE4, D_global_asm_8076A080, &D_global_asm_8076A084, 0, 0, 0, 0);
 #ifdef TARGET_PC
     // Segment 1: two Vp (s16) at 0x00-0x1F, then display lists.
     portSwap16(D_global_asm_8076A080, 0x20 / 2);
     portSwap32((u8 *)D_global_asm_8076A080 + 0x20, (D_global_asm_8076A084 - 0x20) / 4);
 #endif
     D_global_asm_8076A0A4 = 0;
-    func_global_asm_8060AA04();
+    controllerWaitRead();
     object_timer = 0;
     D_global_asm_8076A068 = 0;
     D_global_asm_807467CC = 0;
@@ -291,12 +291,12 @@ void func_global_asm_805FBE04(void) {
     D_global_asm_8076A0B2 = 0;
     D_global_asm_807FD888 = 31.0f; // loading_zone_fadeout_progress
     D_global_asm_8076A0B1 |= 4;
-    func_global_asm_80631B80();
-    func_global_asm_806C9AE0();
-    func_global_asm_80731030(); // clearTemporaryFlags()
-    func_global_asm_805FF118();
-    func_global_asm_8063DB0C();
-    FOV = func_global_asm_8062A850(); // getFieldOfView()
+    modelSkipListClear();
+    playerResetSpawnGlobals();
+    flagsClearAllBank2(); // clearTemporaryFlags()
+    mapSlotArrayInit();
+    csTimerQueueClear();
+    FOV = cameraStepAspectScale(); // getFieldOfView()
     guTranslate(&D_global_asm_80767E68, 0.0f, 0.0f, 0.0f);
     guTranslate(&D_global_asm_80769018, 0.0f, 0.0f, 0.0f);
     guPerspective(&D_global_asm_80767CE8, &D_global_asm_8076A09C, D_global_asm_807444B8, D_global_asm_807444BC * FOV, D_global_asm_807444C8, D_global_asm_807444C4, 1.0f);
@@ -314,7 +314,7 @@ extern s32 D_global_asm_807655E0;
 extern u8 D_global_asm_807444F0;
 extern u32 D_global_asm_80767CC0;
 
-void func_global_asm_805FBFF4(s32 arg0) {
+void mainThreadLoop(s32 arg0) {
     s32 phi_s4;
     OSMesg* sp38;
 
@@ -322,9 +322,9 @@ void func_global_asm_805FBFF4(s32 arg0) {
     if (osTvType == OS_TV_PAL) {
         D_global_asm_807444BC = 1.25f;
     }
-    func_global_asm_805FBC5C();
+    mainSystemInit();
     osViSetSpecialFeatures(VI_CTRL_TYPE_16 | VI_CTRL_SERRATE_ON);
-    func_global_asm_805FBE04();
+    mainResetEngineState();
     D_global_asm_8076A070 = D_global_asm_80767CC0 - 2;
     osRecvMesg(&D_global_asm_8076A110, &sp38, 1);
     while (TRUE) {
@@ -333,7 +333,7 @@ void func_global_asm_805FBFF4(s32 arg0) {
         while (D_global_asm_80744460) {}
 
         if (D_global_asm_8076A0B1 & 1 && !D_global_asm_8076A0B2) {
-            func_global_asm_805FE7FC();
+            mapLoadLevel();
             if (D_global_asm_807444F8 == 2) {
                 global_properties_bitfield |= 0x200;
                 D_global_asm_80744504 = 8;
@@ -354,14 +354,14 @@ void func_global_asm_805FBFF4(s32 arg0) {
             s32 map = pcBootMap;
 
             pcBootMap = -1;
-            func_global_asm_807144B8(0);
-            func_global_asm_8060AA58(1);
-            func_global_asm_805FF4D8(map, 0);
+            menuStartGameFromSave(0);
+            controllerSetActiveMask(1);
+            mapRequestTransitionFast(map, 0);
         }
 #endif
         switch (is_cutscene_active) {
             case 6:
-                func_global_asm_8070A934(next_map, next_exit);
+                transitionRunFrame(next_map, next_exit);
                 break;
             case 3:
 #ifdef TARGET_PC
@@ -380,22 +380,22 @@ void func_global_asm_805FBFF4(s32 arg0) {
             case 5:
                 break;
             default:
-                func_global_asm_805FC2B0();
+                gfxSubmitFrame();
                 break;
         }
 
-        func_global_asm_80600B10();
-        func_global_asm_8066AF40();
-        func_global_asm_80610268(0x4D2);
+        timerQueueUpdate();
+        dmaDrainQueueAndFreeBuffer();
+        schedWaitGfxTask(0x4D2);
         if (D_global_asm_807F059C[0]) {
-            func_global_asm_80610268(0x929);
+            schedWaitGfxTask(0x929);
         }
-        func_global_asm_80600674(); // calculateLagBoost()
+        frameTimingUpdate(); // calculateLagBoost()
         if ((is_cutscene_active == 0) || (is_cutscene_active == 1) || (is_cutscene_active == 7)) {
-            func_global_asm_80658CCC();
-            func_global_asm_80700BF4();
+            mapSearchTableUpdateVisibility();
+            playerViewUpdateDepthProbes();
         }
-        func_global_asm_80611730();
+        heapTickDeferredFrees();
         if (gStackCanary != 0x12345678) {
             raiseException(2, 0, 0, 0);
         }

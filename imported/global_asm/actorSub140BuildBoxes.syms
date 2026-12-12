@@ -1,0 +1,9 @@
+# host src/global_asm/code_70FD0.c
+# their actorSub140BuildBoxes src/global/70FD0_collision_geometry.c
+collisionBuildBoxFromMatrix collisionBuildBoxFromMatrix
+gFrameCounter object_timer
+gGfxBufferIndex D_global_asm_807444FC
+guMtxXFMF guMtxXFMF
+guMtxXFML guMtxXFML
+memcpy memcpy
+actorSub140BuildBoxes actorSub140BuildBoxes

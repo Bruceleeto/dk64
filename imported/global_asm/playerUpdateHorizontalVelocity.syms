@@ -1,0 +1,14 @@
+# host src/global_asm/code_CEAE0.c
+# their playerUpdateHorizontalVelocity src/global/CEAE0_player_update.c
+gActivePlayerState extra_player_info_pointer
+gCurrentActor gCurrentActorPointer
+gCurrentPlayerIndex cc_player_index
+gPlayerMoveYawForced D_global_asm_807FD586
+gPlayerPadState D_global_asm_807FD610
+mathAtan2 mathAtan2
+mathCosF mathCosF
+mathSinF mathSinF
+playerApplyDeceleration playerApplyDeceleration
+playerApproachVelocity playerApproachVelocity
+sqrtf sqrtf
+playerUpdateHorizontalVelocity playerUpdateHorizontalVelocity

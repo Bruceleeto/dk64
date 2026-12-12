@@ -74,7 +74,7 @@ extern u8 D_global_asm_807FD9BD;
 extern s32 D_global_asm_8076D1F8;
 extern s32 D_global_asm_807FD9C8;
 
-void func_global_asm_807094D0(u8 arg0) { // init zipper
+void transitionStart(u8 arg0) { // init zipper
     D_global_asm_807444F4 = is_cutscene_active;
     switch (arg0) {
         case 2:
@@ -90,7 +90,7 @@ void func_global_asm_807094D0(u8 arg0) { // init zipper
             is_cutscene_active = 6;
             D_global_asm_807FD9BD = 2;
             if ((D_global_asm_807444F4 == 1) && (D_global_asm_807FBB64 & 1)) {
-                func_global_asm_80600BBC(NULL);
+                timerQueueCancel(NULL);
             }
             break;
     }
@@ -101,7 +101,7 @@ extern TexEntry *D_global_asm_807FD9B4;
 extern s16 D_global_asm_80744490;
 extern s16 D_global_asm_80744494;
 
-void func_global_asm_807095E4(s32 arg0, s32 arg1) {
+void fbBuildTileTable(s32 arg0, s32 arg1) {
     s32 temp_t0;
     s32 temp_t1;
     s32 var_a2;
@@ -149,10 +149,10 @@ void func_global_asm_807095E4(s32 arg0, s32 arg1) {
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80709890)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_10E1D0/func_global_asm_80709890.s")
+#if !defined(NONMATCHING) || defined(NMOFF_meshBlobParse)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_10E1D0/meshBlobParse.s")
 #else
-// C: imported/global_asm/func_global_asm_80709890.c (tools/import_fn.py)
+// C: imported/global_asm/meshBlobParse.c (tools/import_fn.py)
 #endif
 
 typedef struct {
@@ -180,7 +180,7 @@ typedef struct {
     s32 unk2C;
 } Struct807FD9A8;
 
-s32 func_global_asm_80709ACC(Struct807FD9A8 *arg0) {
+s32 meshComputeVertexRanges(Struct807FD9A8 *arg0) {
     s32 *temp_a1;
     s32 temp_a2;
     s32 temp_a2_2;
@@ -233,7 +233,7 @@ typedef struct Struct80709BC4 {
     s32 *unk20;
 } Struct80709BC4;
 
-void func_global_asm_80709BC4(Gfx ** dl_ptr, Struct80709BC4* arg1, u16 *arg2) {
+void meshDrawTextured(Gfx ** dl_ptr, Struct80709BC4* arg1, u16 *arg2) {
     s32 temp_s2;
     s32 temp_v1;
     s32 var_t4;
@@ -292,10 +292,10 @@ void func_global_asm_80709BC4(Gfx ** dl_ptr, Struct80709BC4* arg1, u16 *arg2) {
     *dl_ptr = dl;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8070A220)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_10E1D0/func_global_asm_8070A220.s")
+#if !defined(NONMATCHING) || defined(NMOFF_meshApplyAnimation)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_10E1D0/meshApplyAnimation.s")
 #else
-// C: imported/global_asm/func_global_asm_8070A220.c (tools/import_fn.py)
+// C: imported/global_asm/meshApplyAnimation.c (tools/import_fn.py)
 #endif
 
 extern s16 D_global_asm_80744490;
@@ -312,7 +312,7 @@ typedef struct {
     u32 unk1C;
 } Struct8070A848;
 
-void func_global_asm_8070A848(Struct8070A848 *arg0, Struct8070A848 *arg1) {
+void fbCopySetAlpha(Struct8070A848 *arg0, Struct8070A848 *arg1) {
     s32 i;
     Struct8070A848 *src = arg1;
     Struct8070A848 *dst = arg0;
@@ -343,7 +343,7 @@ void func_global_asm_8070A848(Struct8070A848 *arg0, Struct8070A848 *arg1) {
 #undef ALPHA_BITS
 }
 
-u8 func_global_asm_8070B7EC(Gfx **arg0, s32 arg1, s32 arg2);
+u8 transitionRender(Gfx **arg0, s32 arg1, s32 arg2);
 typedef struct Struct80767CE8 {
     Mtx unk0;
     u8 pad40[0xDB0 - 0x40];
@@ -366,13 +366,13 @@ extern void* D_global_asm_807FD9B0;
 extern void* D_global_asm_807FD9B8;
 extern u8 D_global_asm_807FD9BD;
 
-void func_global_asm_8070A934(enum map_e arg0, s32 arg1) {
+void transitionRunFrame(enum map_e arg0, s32 arg1) {
     Gfx* sp34;
     Gfx* sp30;
     u8 temp_t1;
     u8 temp_t5;
 
-    func_global_asm_80610044(D_global_asm_8076A050[D_global_asm_807444FC], D_global_asm_8076A088, 3U, 1U, 0x4D2, 1U);
+    schedSubmitGfxTask(D_global_asm_8076A050[D_global_asm_807444FC], D_global_asm_8076A088, 3U, 1U, 0x4D2, 1U);
     D_global_asm_807444FC ^= 1;
     object_timer += 1;
     D_global_asm_8076A048 = &D_global_asm_80767CE8[D_global_asm_807444FC];
@@ -382,7 +382,7 @@ void func_global_asm_8070A934(enum map_e arg0, s32 arg1) {
         break;
     case 0:                                         /* switch 1 */
         D_global_asm_807FD9BC = 1;
-        func_global_asm_8070AF24();
+        transitionInit();
         break;
     }
     if ((D_global_asm_8076A0B1 & 1) && (D_global_asm_807FD888 == 31.0f)) {
@@ -391,25 +391,25 @@ void func_global_asm_8070A934(enum map_e arg0, s32 arg1) {
             is_cutscene_active = D_global_asm_807444F4;
         }
     } else {
-        func_global_asm_8070AC74(&D_global_asm_8076A048->unk0, &sp34);
-        if (func_global_asm_8070B7EC(&sp34, D_global_asm_807FD9B8, D_global_asm_807FD9B0) != 0) {
+        transitionBeginDisplayList(&D_global_asm_8076A048->unk0, &sp34);
+        if (transitionRender(&sp34, D_global_asm_807FD9B8, D_global_asm_807FD9B0) != 0) {
             switch (D_global_asm_807444F8) {        /* switch 2; irregular */
             case 1:                                 /* switch 2 */
                 osViBlack(1U);
-                func_global_asm_805FF378(arg0, arg1);
+                mapRequestTransition(arg0, arg1);
                 D_global_asm_807FD888 = 31.0f;
                 D_global_asm_807444F8 = 2;
                 break;
             case 2:                                 /* switch 2 */
-                func_global_asm_8061134C(D_global_asm_807FD9B0);
-                func_global_asm_8061134C(D_global_asm_807FD9A8->unk8);
-                func_global_asm_8061134C(D_global_asm_807FD9B4);
-                func_global_asm_8061134C(D_global_asm_807FD9A8->unk10);
-                func_global_asm_8061134C(D_global_asm_807FD9A8->unk14);
-                func_global_asm_8066B434(D_global_asm_807FD9B8, 0x24B, 0x4A);
+                heapFreeDeferred(D_global_asm_807FD9B0);
+                heapFreeDeferred(D_global_asm_807FD9A8->unk8);
+                heapFreeDeferred(D_global_asm_807FD9B4);
+                heapFreeDeferred(D_global_asm_807FD9A8->unk10);
+                heapFreeDeferred(D_global_asm_807FD9A8->unk14);
+                assetFreeBuffer(D_global_asm_807FD9B8, 0x24B, 0x4A);
                 is_cutscene_active = D_global_asm_807444F4;
                 if ((is_cutscene_active == 1) && (D_global_asm_807FBB64 & 1)) {
-                    func_global_asm_8061CBCC();
+                    camRestartPath();
                 }
                 D_global_asm_807444F8 = 3;
                 D_global_asm_807FD888 = 0.0f;
@@ -424,35 +424,35 @@ void func_global_asm_8070A934(enum map_e arg0, s32 arg1) {
         }
     }
     if ((D_global_asm_8076A0A4 != 0) && (is_cutscene_active != 6)) {
-        func_global_asm_805FE71C(sp34, D_global_asm_807444FC, &D_global_asm_8076A088, 0U);
-        func_global_asm_805FE7B4(sp30, (Gfx* ) D_global_asm_8076A048, &D_global_asm_8076A08C, 1U);
+        gfxEndDisplayList(sp34, D_global_asm_807444FC, &D_global_asm_8076A088, 0U);
+        gfxEndSubDisplayList(sp30, (Gfx* ) D_global_asm_8076A048, &D_global_asm_8076A08C, 1U);
         return;
     }
-    func_global_asm_805FE71C(sp34, D_global_asm_807444FC, &D_global_asm_8076A088, 1U);
+    gfxEndDisplayList(sp34, D_global_asm_807444FC, &D_global_asm_8076A088, 1U);
 }
 
-Gfx *func_global_asm_805FE398(Gfx *);
+Gfx *gfxClearZBuffer(Gfx *);
 extern s16 D_global_asm_80744490;
 extern s16 D_global_asm_80744494;
 extern void *D_global_asm_8076A080;
 extern u16 D_global_asm_8076A09C;
 
-void func_global_asm_8070AC74(Mtx *arg0, Gfx **dlp) {
+void transitionBeginDisplayList(Mtx *arg0, Gfx **dlp) {
     Gfx *dl;
     dl = D_global_asm_8076A050[D_global_asm_807444FC];
     gSPSegment(dl++, 0x00, 0x00000000);
     gSPSegment(dl++, 0x02, osVirtualToPhysical(arg0));
     gSPSegment(dl++, 0x01, osVirtualToPhysical(D_global_asm_8076A080));
     gSPDisplayList(dl++, &D_1000090);
-    dl = func_global_asm_805FCFD8(dl);
-    dl = func_global_asm_805FE398(dl);
+    dl = gfxSetViewportDisplayList(dl);
+    dl = gfxClearZBuffer(dl);
     gDPPipeSync(dl++);
     gDPSetCycleType(dl++, G_CYC_1CYCLE);
     guTranslate(&arg0[6], 0.0f, 0.0f, 0.0f);
     guLookAt(&arg0[8], 0.0f, 0.0f, 200.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
     guPerspective(arg0, &D_global_asm_8076A09C, 61.9f, 1.3333334f, 10.0f, 1000.0f, 1.0f);
     gDPPipeSync(dl++);
-    dl = func_global_asm_805FE4D4(dl);
+    dl = gfxSetFrameBufferColorImage(dl);
     gDPSetColorDither(dl++, G_CD_MAGICSQ);
     gDPSetAlphaDither(dl++, G_AD_PATTERN);
     gDPSetScissor(dl++, G_SC_NON_INTERLACE, 10, 10, 309, 229);
@@ -473,7 +473,7 @@ extern void *D_global_asm_807FD9AC;
 extern void *D_global_asm_807FD9B0;
 extern void *D_global_asm_807FD9B8;
 
-void func_global_asm_8070AF24(void) {
+void transitionInit(void) {
     switch (D_global_asm_807444F8) {
         case 1:
             D_global_asm_80755068 = 0;
@@ -485,12 +485,12 @@ void func_global_asm_8070AF24(void) {
     }
     D_global_asm_807FD9B8 = getPointerTableFile(TABLE_19_UNKNOWN, 1, 1, 1);
     D_global_asm_807FD9B0 = malloc(D_global_asm_80744490 * D_global_asm_80744494 * 2);
-    func_global_asm_8070A848(D_global_asm_807FD9B0, D_global_asm_80744470[D_global_asm_807444FC]);
-    func_global_asm_80709890(D_global_asm_807FD9B8, &D_global_asm_807FD9A8, &D_global_asm_807FD9AC, 0);
-    func_global_asm_80709ACC(D_global_asm_807FD9A8);
+    fbCopySetAlpha(D_global_asm_807FD9B0, D_global_asm_80744470[D_global_asm_807444FC]);
+    meshBlobParse(D_global_asm_807FD9B8, &D_global_asm_807FD9A8, &D_global_asm_807FD9AC, 0);
+    meshComputeVertexRanges(D_global_asm_807FD9A8);
     D_global_asm_807FD9A4 = D_global_asm_807FD9A8->unk8;
     D_global_asm_807FD9A8->unk8 = malloc(D_global_asm_807FD9A8->unk0 * 0xC);
-    func_global_asm_807095E4(D_global_asm_807FD9A8->unk24, D_global_asm_807FD9A8->unk28);
+    fbBuildTileTable(D_global_asm_807FD9A8->unk24, D_global_asm_807FD9A8->unk28);
 }
 
 typedef struct Struct80755074 {
@@ -498,9 +498,9 @@ typedef struct Struct80755074 {
 } Struct80755074;
 
 extern s32 D_global_asm_80755068;
-void func_global_asm_8070B05C(u16 *arg0);
+void transitionMaskFramebuffer(u16 *arg0);
 
-void func_global_asm_8070B05C(u16 *arg0) {
+void transitionMaskFramebuffer(u16 *arg0) {
     u16 sp20[4 * 6] = { 
         0xFFFF, 0xFFFE,
         0xFFFF, 0xFFFF,
@@ -522,7 +522,7 @@ void func_global_asm_8070B05C(u16 *arg0) {
     s32 var_v1;
 
 #ifdef TARGET_PC
-    // big-endian pixels drawn on the GPU (see func_global_asm_8070A848)
+    // big-endian pixels drawn on the GPU (see fbCopySetAlpha)
 #define PIX(v) ((u16)BE16(v))
     portGfxSyncRdram(arg0, 0x140 * 0xF0 * 2);
 #else
@@ -568,7 +568,7 @@ extern s8 D_global_asm_8074583C;
 extern u8 D_global_asm_8076A0B1;
 extern s32 D_global_asm_807550A4;
 
-void func_global_asm_8070B324(f32 arg0, s32 arg1, s32 *arg2) {
+void transitionSetAudioVolume(f32 arg0, s32 arg1, s32 *arg2) {
     static s32 D_global_asm_807550A4 = 1;
     s32 sp34;
     s32 i;
@@ -581,25 +581,25 @@ void func_global_asm_8070B324(f32 arg0, s32 arg1, s32 *arg2) {
     sp34 = osGetThreadPri(0);
     osSetThreadPri(0, 0x1A);
 
-    func_global_asm_80737B58(0, temp_s0);
+    n_alSndpSetGroupVol(0, temp_s0);
 
     if (arg1) {
         D_global_asm_807550A4 = 1;
-        func_global_asm_80737B58(2, temp_s0);
+        n_alSndpSetGroupVol(2, temp_s0);
         if ((D_global_asm_80755070 == 0) && ((D_global_asm_8076A0B1 & 1) || !(D_global_asm_8076A0B1 & 0x40))) {
-            func_global_asm_8060A4D0(0, arg0);
+            seqSetChannelVolumeScale(0, arg0);
         }
     } else {
-        func_global_asm_80737B58(3, (temp_t7 * D_global_asm_8074583C) / 40.0);
+        n_alSndpSetGroupVol(3, (temp_t7 * D_global_asm_8074583C) / 40.0);
         if (D_global_asm_807550A4) {
             D_global_asm_807550A4 = 0;
-            func_global_asm_80737B58(2, (D_global_asm_8074583C * 25000) / 40.0);
-            func_global_asm_80737B58(1, (D_global_asm_8074583C * 25000) / 40.0);
+            n_alSndpSetGroupVol(2, (D_global_asm_8074583C * 25000) / 40.0);
+            n_alSndpSetGroupVol(1, (D_global_asm_8074583C * 25000) / 40.0);
         }
     }
 
     for (i = 0; arg2 && arg2[i]; i++) {
-        func_global_asm_8060A4D0(arg2[i], arg0);
+        seqSetChannelVolumeScale(arg2[i], arg0);
     }
 
     osSetThreadPri(0, sp34);
@@ -623,8 +623,8 @@ typedef struct {
     s32 unkC;
 } UnkStruct4;
 
-extern void func_global_asm_8070A220(Struct807FD9A8*, void*, s32);     /* extern */
-extern void func_global_asm_8070B324(f32, s32, s32*);            /* extern */
+extern void meshApplyAnimation(Struct807FD9A8*, void*, s32);     /* extern */
+extern void transitionSetAudioVolume(f32, s32, s32*);            /* extern */
 extern void func_global_asm_80737924(s32);            /* extern */
 extern s32 D_global_asm_807FD9A0;
 extern UnkStruct* D_global_asm_807FD9C0;
@@ -636,7 +636,7 @@ Struct807550A8 D_global_asm_807550A8 = {
     1, 2, 3, 0
 };
 
-u8 func_global_asm_8070B7EC(Gfx **arg0, s32 arg1, s32 arg2) {
+u8 transitionRender(Gfx **arg0, s32 arg1, s32 arg2) {
     Gfx* spF4;
     Gfx* spF0;
     Gfx* spEC;
@@ -652,7 +652,7 @@ u8 func_global_asm_8070B7EC(Gfx **arg0, s32 arg1, s32 arg2) {
     spDF = D_global_asm_807444F8 == 1 ? 3 : -4;
     spC4 = D_global_asm_807550A8;
     spF4 = malloc(sizeof(Gfx) * 0x900);
-    func_global_asm_8061134C(spF4);
+    heapFreeDeferred(spF4);
     spF0 = spF4;
     if (D_global_asm_807FD9C8 != 0) {
         if (D_global_asm_807444F8 == 1) {
@@ -672,12 +672,12 @@ u8 func_global_asm_8070B7EC(Gfx **arg0, s32 arg1, s32 arg2) {
             }
         }
         // hacky cast of D_global_asm_807FD9C4
-        func_global_asm_80737AC4(D_global_asm_807FD9C8, 0x10, *((s32*)&D_global_asm_807FD9C4));
-        func_global_asm_80737AC4(D_global_asm_807FD9C8, 8, spD4);
+        n_alSndpPostEvent(D_global_asm_807FD9C8, 0x10, *((s32*)&D_global_asm_807FD9C4));
+        n_alSndpPostEvent(D_global_asm_807FD9C8, 8, spD4);
     }
 
     var_f0 = D_global_asm_80755068 / 120.0;
-    func_global_asm_8070B324(1.0f - var_f0, D_global_asm_807444F8 == 1, &spC4);
+    transitionSetAudioVolume(1.0f - var_f0, D_global_asm_807444F8 == 1, &spC4);
     gDPSetCycleType(spF4++, G_CYC_1CYCLE);
     gSPGeometryMode(spF4++, -1, 0);
     gSPGeometryMode(spF4++, 0, 0x200005);
@@ -692,14 +692,14 @@ u8 func_global_asm_8070B7EC(Gfx **arg0, s32 arg1, s32 arg2) {
         (((UnkStruct4*)D_global_asm_807FD9A8)->unk8 + var_a1)->unk4 = (((ItemStruct*)D_global_asm_807FD9A4) + var_a1)->unk4;
         (((UnkStruct4*)D_global_asm_807FD9A8)->unk8 + var_a1)->unk8 = (((ItemStruct*)D_global_asm_807FD9A4) + var_a1)->unk8;
     }
-    func_global_asm_8070A220(D_global_asm_807FD9A8, D_global_asm_807FD9AC, D_global_asm_80755068);
+    meshApplyAnimation(D_global_asm_807FD9A8, D_global_asm_807FD9AC, D_global_asm_80755068);
     if (spDF < 0) {
         D_global_asm_807FD9A0 = ((D_global_asm_80755068 * 0xF0) - 0x960) / 80;
     } else {
         D_global_asm_807FD9A0 = ((D_global_asm_80755068 * 0xF0) - 0x4B0) / 80;
     }
     if ((D_global_asm_80755068 >= 5) && (D_global_asm_80755068 < 0x56)) {
-        func_global_asm_8070B05C(arg2);
+        transitionMaskFramebuffer(arg2);
     }
     if ((D_global_asm_80755068 >= 0x6D) && ((f64) D_global_asm_80755068 <= 120.0)) {
         D_global_asm_8075506C = 0xDC - (D_global_asm_80755068 * 2);
@@ -708,16 +708,16 @@ u8 func_global_asm_8070B7EC(Gfx **arg0, s32 arg1, s32 arg2) {
     gSPMatrix(spF4++, &D_2000200, 4);
     gSPPerspNormalize(spF4++, D_global_asm_8076A09C);
     spE8 = malloc(sizeof(Mtx));
-    func_global_asm_8061134C(spE8);
+    heapFreeDeferred(spE8);
     guTranslate(spE8, 0.0f, D_global_asm_8075506C, 0.0f);
     gSPMatrix(spF4++, spE8, 2);
 
     gDPSetColorDither(spF4++, G_CD_DISABLE);
     gDPSetAlphaDither(spF4++, G_AD_DISABLE);
-    func_global_asm_80709BC4(&spF4, D_global_asm_807FD9A8, arg2);
+    meshDrawTextured(&spF4, D_global_asm_807FD9A8, arg2);
     D_global_asm_80755068 += spDF;
     D_global_asm_807FD9C0 = getPointerTableFile(TABLE_14_TEXTURES_HUD, 0x6A - MIN(MAX((s16)(D_global_asm_807FD9A0 / 26), 0), 9), 1U, 1U);
-    func_global_asm_8066B434(D_global_asm_807FD9C0, 0x381, 0x4A);
+    assetFreeBuffer(D_global_asm_807FD9C0, 0x381, 0x4A);
     gDPPipeSync(spF4++);
     gDPSetCycleType(spF4++, G_CYC_1CYCLE);
     gDPSetTexturePersp(spF4++, G_TP_NONE);

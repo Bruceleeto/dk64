@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_global_asm_80613CA8(Actor*, s16, f32, f32);
+void controllerAnimSetState(Actor*, s16, f32, f32);
 
 //. rodata
 static const s32 D_boss_80036750[] = {
@@ -76,7 +76,7 @@ void func_boss_8002DD7C(void) {
 }
 
 u8 func_boss_80027BA8(u8 *, u16, f32);
-void func_global_asm_8072A450(void);
+void behaviourUpdateShadowAlpha(void);
 
 typedef struct KRoolDiddyAAD178 {
     Actor *unk0;
@@ -102,16 +102,16 @@ void func_boss_8002DE04(void) {
     initializeCharacterSpawnerActor();
     func_boss_80028878(sp38);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_80626110(D_global_asm_807F5D10, 0, 0);
+        camSetSecondTarget(D_global_asm_807F5D10, 0, 0);
         gCurrentActorPointer->unk146_s16 = 5;
         gCurrentActorPointer->control_state = 0x1E;
         gCurrentActorPointer->control_state_progress = 0;
         gCurrentActorPointer->unkCC = 1;
         playActorAnimation(gCurrentActorPointer, 0x3E3);
-        func_global_asm_80724CA4(2, 1);
+        actorAllocBoneRotations(2, 1);
     }
     if (gCurrentActorPointer->control_state != 0x28) {
-        func_global_asm_80724E48(5);
+        actorTrackBoneTowardTarget(5);
     }
     switch (gCurrentActorPointer->control_state) {
         case 0x1E:
@@ -133,12 +133,12 @@ void func_boss_8002DE04(void) {
                     gCurrentActorPointer->control_state_progress++;
                     break;
                 case 1:
-                    func_global_asm_8072E1A4(0xAU, gPlayerPointer);
+                    actorTurnTowardActorYaw(0xAU, gPlayerPointer);
                     if (D_global_asm_807FDC90->unk2C) {
                         D_global_asm_807FDC90->unk2C--;
                     } else {
-                        func_global_asm_8063DA40(((a178->unk14 * 2) + 8), 0xA);
-                        func_global_asm_8063DA40(((a178->unk14 * 2) + 9), 0xA);
+                        csModelStateSetFirstByte(((a178->unk14 * 2) + 8), 0xA);
+                        csModelStateSetFirstByte(((a178->unk14 * 2) + 9), 0xA);
                         gCurrentActorPointer->control_state = sp38[a178->unk15++];
                         gCurrentActorPointer->control_state_progress = 0;
                     }
@@ -152,7 +152,7 @@ void func_boss_8002DE04(void) {
                     gCurrentActorPointer->control_state_progress++;
                     break;
                 case 1:
-                    func_global_asm_8072E1A4(0xAU, gPlayerPointer);
+                    actorTurnTowardActorYaw(0xAU, gPlayerPointer);
                     break;
                 case 2:
                     gCurrentActorPointer->control_state = sp38[a178->unk15++];
@@ -167,7 +167,7 @@ void func_boss_8002DE04(void) {
                     a178->unk19 = sp38[a178->unk15++];
                     gCurrentActorPointer->control_state_progress++;
                 case 1:
-                    if (func_global_asm_8061CB50() == 0) {
+                    if (camIsCutsceneActive() == 0) {
                         D_global_asm_807FDC90->unk2C = a178->unk18;
                         playActorAnimation(gCurrentActorPointer, 0x3EF);
                         gCurrentActorPointer->control_state_progress++;
@@ -175,8 +175,8 @@ void func_boss_8002DE04(void) {
                     break;
                 case 3:
                     gCurrentActorPointer->unk146 = 6;
-                    func_global_asm_80690814(gCurrentActorPointer, 4);
-                    func_global_asm_8069084C(0xAA, 1, gCurrentActorPointer->animation_state->scale[1], 0, (f32) a178->unk19 * sp30, 0.0f, gCurrentActorPointer);
+                    projectileGetTargetCoords(gCurrentActorPointer, 4);
+                    projectileSpawnNodeEntry(0xAA, 1, gCurrentActorPointer->animation_state->scale[1], 0, (f32) a178->unk19 * sp30, 0.0f, gCurrentActorPointer);
                     gCurrentActorPointer->control_state_progress++;
                     break;
                 case 5:
@@ -187,11 +187,11 @@ void func_boss_8002DE04(void) {
                     gCurrentActorPointer->unk146 = 5;
                     gCurrentActorPointer->control_state_progress++;
                 case 8:
-                    func_global_asm_80724E48(0U);
+                    actorTrackBoneTowardTarget(0U);
                     if (gCurrentActorPointer->animation_state->unk1C->unk2_u16 < 0x7FFF) {
                         gCurrentActorPointer->animation_state->unk1C->unk2_u16 = -1;
                     }
-                    func_global_asm_8072E1A4(0xAU, gPlayerPointer);
+                    actorTurnTowardActorYaw(0xAU, gPlayerPointer);
                     if (D_global_asm_807FDC90->unk2C) {
                         if ((gPlayerPointer->unk6A & 1) && (D_global_asm_807FDC90->unk2C >= 0xB)) {
                             D_global_asm_807FDC90->unk2C = 0xA;
@@ -209,8 +209,8 @@ void func_boss_8002DE04(void) {
                 case 0:
                     gCurrentActorPointer->unk146 = 5;
                     playActorAnimation(gCurrentActorPointer, a178->unk14 ? 0x409 : 0x408);
-                    func_global_asm_80614D90(gCurrentActorPointer);
-                    func_global_asm_80613C48(a178->unk0, 0x675, 0.0f, 0.0f);
+                    actorScriptExecute(gCurrentActorPointer);
+                    controllerAnimSetStateIfChanged(a178->unk0, 0x675, 0.0f, 0.0f);
                     gCurrentActorPointer->control_state_progress++;
                     break;
                 case 2:
@@ -229,14 +229,14 @@ void func_boss_8002DE04(void) {
                     gCurrentActorPointer->control_state_progress++;
                     break;
                 case 1:
-                    if (func_global_asm_80629148()) {
+                    if (currentActorTestClearFlag()) {
                         playActorAnimation(gCurrentActorPointer, 0x403);
                         gCurrentActorPointer->control_state_progress++;
                     }
                     break;
                 case 2:
-                    if (func_global_asm_80629148()) {
-                        func_global_asm_8061F0B0(D_global_asm_807F5D10, 5U, 0x14U);
+                    if (currentActorTestClearFlag()) {
+                        camStartShake(D_global_asm_807F5D10, 5U, 0x14U);
                         if (a178->unk14 == 3) {
                             gCurrentActorPointer->control_state = 0x37;
                             gCurrentActorPointer->control_state_progress = 0;
@@ -244,25 +244,25 @@ void func_boss_8002DE04(void) {
                             func_boss_8002DC60();
                             gCurrentActorPointer->unk146 = 1;
                             playActorAnimation(gCurrentActorPointer, 0x404);
-                            func_global_asm_80614D90(gCurrentActorPointer);
-                            func_global_asm_80613C48(a178->unk0, 0x673, 0.0f, 0.0f);
+                            actorScriptExecute(gCurrentActorPointer);
+                            controllerAnimSetStateIfChanged(a178->unk0, 0x673, 0.0f, 0.0f);
                             gCurrentActorPointer->control_state_progress++;
                         }
                     }
                     break;
                 case 3:
-                    if (func_global_asm_80629148()) {
+                    if (currentActorTestClearFlag()) {
                         gCurrentActorPointer->control_state_progress++;
                     }
                     break;
                 case 4:
-                    func_global_asm_8072B324(gCurrentActorPointer, D_global_asm_807FDC9C->unkC);
+                    actorSetTargetSpeed(gCurrentActorPointer, D_global_asm_807FDC9C->unkC);
                     a178->unk15 = 0U;
                     a178->unk14++;
                     sp38 = D_boss_80035A60[a178->unk14];
                     playActorAnimation(gCurrentActorPointer, 0x406);
-                    func_global_asm_80614D90(gCurrentActorPointer);
-                    func_global_asm_80613C48(a178->unk0, 0x674, 0.0f, 0.0f);
+                    actorScriptExecute(gCurrentActorPointer);
+                    controllerAnimSetStateIfChanged(a178->unk0, 0x674, 0.0f, 0.0f);
                     gCurrentActorPointer->control_state = sp38[a178->unk15++];
                     gCurrentActorPointer->control_state_progress = 0;
                     break;
@@ -271,7 +271,7 @@ void func_boss_8002DE04(void) {
         case 0x37:
             switch (gCurrentActorPointer->control_state_progress) {
                 case 0:
-                    gCurrentActorPointer->y_rotation = func_global_asm_80665DE0(
+                    gCurrentActorPointer->y_rotation = mathAngleBetweenPoints2D(
                         D_global_asm_807FDCA0->unk14[4].unk0, 
                         D_global_asm_807FDCA0->unk14[4].unk4, 
                         gCurrentActorPointer->x_position, 
@@ -281,9 +281,9 @@ void func_boss_8002DE04(void) {
                     gCurrentActorPointer->control_state_progress++;
                     break;
                 case 1:
-                    if (func_global_asm_80629148()) {
-                        func_global_asm_805FF158(0U);
-                        func_global_asm_805FF378(MAP_KROOL_FIGHT_LANKY_PHASE, 0);
+                    if (currentActorTestClearFlag()) {
+                        screenSetTransitionFadeType(0U);
+                        mapRequestTransition(MAP_KROOL_FIGHT_LANKY_PHASE, 0);
                         gCurrentActorPointer->control_state_progress++;
                     }
                     break;
@@ -293,9 +293,9 @@ void func_boss_8002DE04(void) {
             func_boss_80027BA8(sp38, 0x10, 0.0f);
             break;
     }
-    func_global_asm_8072A450();
-    if (func_global_asm_8072881C(0, &D_global_asm_807FDC90->unk28)) {
-        func_global_asm_8072881C(0x81, &D_global_asm_807FDC90->unk28);
+    behaviourUpdateShadowAlpha();
+    if (currentActorAnimTryIdleVariant(0, &D_global_asm_807FDC90->unk28)) {
+        currentActorAnimTryIdleVariant(0x81, &D_global_asm_807FDC90->unk28);
     }
     renderActor(gCurrentActorPointer, 0U);
 }

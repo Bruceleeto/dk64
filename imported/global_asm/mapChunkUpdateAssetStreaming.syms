@@ -1,0 +1,10 @@
+# host src/global_asm/code_55B20.c
+# their mapChunkUpdateAssetStreaming src/global/55B20_map_chunk.c
+gFrameCounter object_timer
+gGlobalCutsceneFlags D_global_asm_807FBB68
+gMapChunkCount D_global_asm_807F6C28 weak
+gMapChunks chunk_array_pointer
+mapChunkLoadAssetRefs mapChunkLoadAssetRefs
+mapChunkReleaseAssets mapChunkReleaseAssets
+mapPortalCollectTargets mapPortalCollectTargets
+mapChunkUpdateAssetStreaming mapChunkUpdateAssetStreaming

@@ -52,24 +52,24 @@ void func_jetpac_80024000(void) {
     Gfx *dl;
     Gfx **sp28;
 
-    func_global_asm_8060A9BC();
-    func_global_asm_80610044(D_global_asm_8076A050[D_global_asm_807444FC], D_global_asm_8076A088, 3, 1, 0x4D2, 1);
+    controllerStartRead();
+    schedSubmitGfxTask(D_global_asm_8076A050[D_global_asm_807444FC], D_global_asm_8076A088, 3, 1, 0x4D2, 1);
     D_global_asm_807444FC = D_global_asm_807444FC ^ 1;
     object_timer++;
     D_global_asm_8076A048 = &D_global_asm_80767CE8[(D_global_asm_807444FC) * 0x11B0];
-    func_global_asm_8060AC7C();
+    controllerUpdate();
     if ((D_global_asm_8076A0B1 & 1) && (D_global_asm_807FD888 == 31.0f)) {
         dl = D_global_asm_8076A050[D_global_asm_807444FC];
     } else {
         func_jetpac_8002419C(D_global_asm_8076A048, &dl);
     }
-    dl = func_global_asm_80704484(dl, 0);
+    dl = screenFadeUpdate(dl, 0);
     if (is_cutscene_active != 4) {
         sp28 = D_global_asm_8076A048 + 0xDB0;
-        func_global_asm_805FE71C(dl, D_global_asm_807444FC, &D_global_asm_8076A088, 0);
-        func_global_asm_805FE7B4(sp28, D_global_asm_8076A048, &D_global_asm_8076A08C, 1);
+        gfxEndDisplayList(dl, D_global_asm_807444FC, &D_global_asm_8076A088, 0);
+        gfxEndSubDisplayList(sp28, D_global_asm_8076A048, &D_global_asm_8076A08C, 1);
     } else {
-        func_global_asm_805FE71C(dl, D_global_asm_807444FC, &D_global_asm_8076A088, 1);
+        gfxEndDisplayList(dl, D_global_asm_807444FC, &D_global_asm_8076A088, 1);
     }
 }
 
@@ -86,14 +86,14 @@ void func_jetpac_8002419C(Struct8002419C_arg0 *arg0, Gfx **arg1) {
     gSPDisplayList(dl++, &D_1000040);
     guOrtho(&arg0->unk80, 0, 320.0f, 0, 240.0f, 1.0f, 10.0f, 1.0f);
     gDPPipeSync(dl++);
-    dl = func_global_asm_805FE4D4(dl);
+    dl = gfxSetFrameBufferColorImage(dl);
     gDPSetColorDither(dl++, G_CD_MAGICSQ);
     gDPSetAlphaDither(dl++, G_AD_PATTERN);
     gDPSetFillColor(dl++, 0x00010001);
     gDPFillRectangle(dl++, 0, 0, 319, 239);
     gSPMatrix(dl++, &D_2000080, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     sp68 = malloc(3000 * sizeof(Gfx));
-    func_global_asm_8061134C(sp68);
+    heapFreeDeferred(sp68);
     sp6C = sp68;
     func_jetpac_80025168(&sp6C);
     gSPEndDisplayList(sp6C++);
@@ -238,8 +238,8 @@ void func_jetpac_800248E8(Gfx** arg0) {
 }
 
 void func_jetpac_80024A4C(void) {
-    func_global_asm_8060C648(0x11, 0, 0, 0, D_jetpac_8002EC48);
-    func_global_asm_8060DEA8();
+    eepromSetField(0x11, 0, 0, 0, D_jetpac_8002EC48);
+    eepromRequestSaveRecords();
 }
 
 void func_jetpac_80024A8C(Gfx **arg0) {
@@ -259,15 +259,15 @@ void func_jetpac_80024A8C(Gfx **arg0) {
                 } else {
                     nextMap = MAP_MAIN_MENU;
                 }
-                func_global_asm_805FF378(nextMap, 0);
+                mapRequestTransition(nextMap, 0);
                 break;
             case 1:
                 D_jetpac_8002EC30.unk78C = 2;
                 break;
             case 2:
                 if (D_jetpac_8002EC30.unk18 != 0) {
-                    func_global_asm_8060C8AC(1);
-                    D_jetpac_8002EC30.unk18 = func_global_asm_8060C6B8(0x11, 0, 0, 0);
+                    eepromInitConfigs(1);
+                    D_jetpac_8002EC30.unk18 = eepromGetField(0x11, 0, 0, 0);
                     func_jetpac_80024A4C();
                     break;
                 }
@@ -322,7 +322,7 @@ void func_jetpac_80024D48(Gfx **arg0) {
         if (D_jetpac_8002EC30.unk798 != 0) {
             if (D_jetpac_8002EC30.unk799 == 0) {
                 D_jetpac_8002EC30.unk799 = 1;
-                func_global_asm_805FF378(MAP_CRANKYS_LAB, 0);
+                mapRequestTransition(MAP_CRANKYS_LAB, 0);
             }
         } else {
             func_jetpac_80025368(&D_jetpac_8002EC30.player[D_jetpac_8002EC30.player_index]);
@@ -344,7 +344,7 @@ void func_jetpac_80024E70(s32 arg0) {
 
 void func_jetpac_80024F24(s32 arg0, f32 arg1) {
     if (D_global_asm_80770DF8[arg0]) {
-        func_global_asm_80737AC4(D_global_asm_80770DF8[arg0], 0x10, *(s32*)&arg1);
+        n_alSndpPostEvent(D_global_asm_80770DF8[arg0], 0x10, *(s32*)&arg1);
     }
 }
 
@@ -421,7 +421,7 @@ void func_jetpac_80025168(Gfx **arg0) {
         D_jetpac_8002EC30.unk348 = 1;
         D_jetpac_8002EC30.unk34C = 0;
         *temp = 0;
-        D_jetpac_8002EC30.unk18 = func_global_asm_8060C6B8(0x11, 0, 0, 0);
+        D_jetpac_8002EC30.unk18 = eepromGetField(0x11, 0, 0, 0);
         D_jetpac_8002EC30.unk798 = isFlagSet(0x61, FLAG_TYPE_TEMPORARY);
         if (D_jetpac_8002EC30.unk798) {
             D_jetpac_8002EC30.unk799 = 0;

@@ -3,7 +3,7 @@
 _sprintf _sprintf
 gFrameCounter object_timer
 hudDrawScaledText printText
-mathSinF func_global_asm_80612794
+mathSinF mathSinF
 menuComputeElementPosition func_menu_800317E8
 menuSetElementCoordinates func_menu_8002FB88
 renderRotatedSprite displayImage

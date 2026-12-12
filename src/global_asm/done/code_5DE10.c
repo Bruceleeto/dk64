@@ -8,7 +8,7 @@ extern u8 D_global_asm_807F7364; // A
 extern s16 D_global_asm_807F7366;
 extern s16 D_global_asm_807F7368;
 
-void func_global_asm_80659110(u8 arg0) {
+void fogSetParams(u8 arg0) {
     D_global_asm_807F7360 = arg0;
     if (current_map == MAP_AZTEC) {
         D_global_asm_807F7361 = 0x8A; // R
@@ -24,11 +24,11 @@ void func_global_asm_80659110(u8 arg0) {
     D_global_asm_807F7368 = 999;
 }
 
-u8 func_global_asm_80659190(void) {
+u8 fogGetEnabled(void) {
     return D_global_asm_807F7360;
 }
 
-Gfx *func_global_asm_8065919C(Gfx *dl) {
+Gfx *fogApply(Gfx *dl) {
     gSPFogFactor(dl++,
         0x1F400 / (D_global_asm_807F7368 - D_global_asm_807F7366),
         ((s32)((-D_global_asm_807F7366 << 8) + 0x1F400U) / (D_global_asm_807F7368 - D_global_asm_807F7366))
@@ -39,10 +39,10 @@ Gfx *func_global_asm_8065919C(Gfx *dl) {
     return dl;
 }
 
-Gfx *func_global_asm_806592B4(Gfx *dl) {
+Gfx *fogRender(Gfx *dl) {
     if (D_global_asm_807F7360 != 0) {
         gSPSetGeometryMode(dl++, 0x10000);
-        dl = func_global_asm_8065919C(dl);
+        dl = fogApply(dl);
     } else {
         gSPGeometryMode(dl++, 0x10000, 0);
     }

@@ -16,21 +16,21 @@ typedef struct {
 extern Struct807FD740 D_global_asm_807FD740[];
 extern Struct807FD740 *D_global_asm_807FD780[];
 
-void func_global_asm_806F5270(void);
-void func_global_asm_806F54E0(u8, s32, u8);
+void gridFreeAllNodeLists(void);
+void gridCollectItem(u8, s32, u8);
 
-void func_global_asm_806F4750(void) {
-    func_global_asm_806F5270();
-    func_global_asm_806F4778();
+void gridRebuildNodeLists(void) {
+    gridFreeAllNodeLists();
+    gridBuildNodeLists();
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806F4778)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F9450/func_global_asm_806F4778.s")
+#if !defined(NONMATCHING) || defined(NMOFF_gridBuildNodeLists)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F9450/gridBuildNodeLists.s")
 #else
-// C: imported/global_asm/func_global_asm_806F4778.c (tools/import_fn.py)
+// C: imported/global_asm/gridBuildNodeLists.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_806F4D70(u8 playerIndex, f32 x, f32 y, f32 z, f32 arg4) {
+void gridSetNodeBounds(u8 playerIndex, f32 x, f32 y, f32 z, f32 arg4) {
     D_global_asm_807FD740[playerIndex].unk0 = x;
     D_global_asm_807FD740[playerIndex].unk4 = y;
     D_global_asm_807FD740[playerIndex].unk8 = z;
@@ -38,7 +38,7 @@ void func_global_asm_806F4D70(u8 playerIndex, f32 x, f32 y, f32 z, f32 arg4) {
     D_global_asm_807FD780[playerIndex] = NULL;
 }
 
-void func_global_asm_806F4DC0(u8 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+void gridAppendPositionNode(u8 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     Struct807FD740 **temp_v0_2;
 
     temp_v0_2 = &D_global_asm_807FD780[arg0];
@@ -46,12 +46,12 @@ void func_global_asm_806F4DC0(u8 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
         temp_v0_2 = *temp_v0_2 + 1;
     }
     *temp_v0_2 = malloc(0x14);
-    func_global_asm_80611690(*temp_v0_2);
+    heapClearBlock(*temp_v0_2);
     (*temp_v0_2)->unk0 = arg1;
     (*temp_v0_2)->unk4 = arg2;
     (*temp_v0_2)->unk8 = arg3;
     (*temp_v0_2)->unkC = arg4;
-    func_global_asm_8061134C(*temp_v0_2);
+    heapFreeDeferred(*temp_v0_2);
 }
 
 typedef struct {
@@ -69,7 +69,7 @@ typedef struct {
 extern Struct80753EFC D_global_asm_80753EF0[]; // TODO: Array of 0xA structs?
 
 // TODO: Array of 0xA structs?
-s32 func_global_asm_806F4E74(s16 arg0) {
+s32 gridTypeEntryIndex(s16 arg0) {
     s32 b = 0;
     s32 a = FALSE;
     s16 *ptr = &D_global_asm_80753EF0;
@@ -85,7 +85,7 @@ s32 func_global_asm_806F4E74(s16 arg0) {
     return b;
 }
 
-s32 func_global_asm_806F4EBC(f32 arg0, f32 arg1) {
+s32 gridCoordsToIndex(f32 arg0, f32 arg1) {
     s32 temp_f10;
     s32 temp_f6;
 
@@ -121,7 +121,7 @@ struct Struct80754244 {
 extern Struct80754244 **D_global_asm_80754244;
 extern s16 D_global_asm_807FD720;
 
-void func_global_asm_806F4F50(s16 arg0, f32 arg1, f32 arg2, f32 arg3) {
+void gridMoveNode(s16 arg0, f32 arg1, f32 arg2, f32 arg3) {
     Struct80754244 **temp_a1;
     Struct80754244 *prev;
     s32 pad;
@@ -150,7 +150,7 @@ void func_global_asm_806F4F50(s16 arg0, f32 arg1, f32 arg2, f32 arg3) {
         }
         i++;
     }
-    temp_v0 = func_global_asm_806F4EBC(arg1, arg3);
+    temp_v0 = gridCoordsToIndex(arg1, arg3);
     if ((D_global_asm_807FD720 >= temp_v0) && (temp_v0 >= 0)) {
         curr->unk18 = D_global_asm_80754244[temp_v0];
         D_global_asm_80754244[temp_v0] = curr;
@@ -163,7 +163,7 @@ void func_global_asm_806F4F50(s16 arg0, f32 arg1, f32 arg2, f32 arg3) {
 extern s16 D_global_asm_807FD720;
 extern Struct80754244 *D_global_asm_807FD72C;
 
-void func_global_asm_806F50C8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5) {
+void gridAddModelNode(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5) {
     Struct80754244 *temp_v0_2;
     f32 x, y, z;
     f32 xRot, yRot, zRot;
@@ -174,10 +174,10 @@ void func_global_asm_806F50C8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8
     Struct80754244 **var_v1;
     Struct80754244 *current;
 
-    func_global_asm_806357F8(arg0, &x, &y, &z, &xRot, &yRot, &zRot, &scale, &sp44, 1);
+    modelSlotGetTransformVectors(arg0, &x, &y, &z, &xRot, &yRot, &zRot, &scale, &sp44, 1);
 
     if (!arg5) {
-        sp40 = func_global_asm_806F4EBC(x, z);
+        sp40 = gridCoordsToIndex(x, z);
         if (!(D_global_asm_807FD720 >= sp40 && sp40 >= 0)) {
             return;
         }
@@ -189,7 +189,7 @@ void func_global_asm_806F50C8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8
     temp_v0_2->unkC = z;
     temp_v0_2->unk0 = arg0;
 
-    temp_v0_3 = func_global_asm_806F4E74(arg1);
+    temp_v0_3 = gridTypeEntryIndex(arg1);
     temp_v0_2->unk4 = D_global_asm_80753EF0[temp_v0_3].unkC;
     temp_v0_2->unk2 = arg1;
     temp_v0_2->unkE = 0;
@@ -241,7 +241,7 @@ extern s16 D_global_asm_807FD720;
 
 // TODO: Hmm, stack and s0 s1 is a bit sus
 // Not sure about which local variables are shared
-void func_global_asm_806F5270(void) {
+void gridFreeAllNodeLists(void) {
     Struct80754244 *current2;
     GlobalASMStruct36 *current3;
     
@@ -282,10 +282,10 @@ void func_global_asm_806F5270(void) {
         }
         D_global_asm_807FD730 = NULL;
     }
-    func_global_asm_806F95C8();
+    slotQueueReleaseAll();
 }
 
-void func_global_asm_806F5378(void) {
+void gridFreeAllActiveNodes(void) {
     GlobalASMStruct36 *next;
     GlobalASMStruct36 *current;
 
@@ -293,8 +293,8 @@ void func_global_asm_806F5378(void) {
     current = D_global_asm_807FD730;
     while (current) {
         next = current->next;
-        func_global_asm_806F54E0(0, current->unk2, current->unk1A);
-        func_global_asm_806355DC(current->unk0, 1);
+        gridCollectItem(0, current->unk2, current->unk1A);
+        modelSlotFreeByIndex(current->unk0, 1);
         free(current);
         current = next;
     }
@@ -318,7 +318,7 @@ typedef struct GlobalASMStruct37 {
     u8 unk1B;
 } GlobalASMStruct37;
 
-GlobalASMStruct36 *func_global_asm_806F53EC(GlobalASMStruct37 *arg0) {
+GlobalASMStruct36 *gridActiveNodeCreate(GlobalASMStruct37 *arg0) {
     GlobalASMStruct36 *temp_v0 = malloc(sizeof(GlobalASMStruct36));
     temp_v0->unk10 = 0;
     temp_v0->unk14 = 0.0f;
@@ -330,7 +330,7 @@ GlobalASMStruct36 *func_global_asm_806F53EC(GlobalASMStruct37 *arg0) {
     return temp_v0;
 }
 
-s32 func_global_asm_806F544C(s32 arg0, s32 actorBehaviourIndex, u8 arg2) {
+s32 gridResolveQueueSlot(s32 arg0, s32 actorBehaviourIndex, u8 arg2) {
     switch (actorBehaviourIndex) {
         case 0x91: // Peanut
         case 0x15D: // Feather
@@ -345,7 +345,7 @@ s32 func_global_asm_806F544C(s32 arg0, s32 actorBehaviourIndex, u8 arg2) {
 }
 
 // Rainbow coin FTT check
-void func_global_asm_806F5498(void) {
+void cutsceneStartFlag16CPath(void) {
     if (!isFlagSet(PERMFLAG_CUTSCENE_RAINBOW_COIN_FTCS, FLAG_TYPE_PERMANENT)) {
         playCutscene(NULL, 0x20, 5);
         setFlag(PERMFLAG_CUTSCENE_RAINBOW_COIN_FTCS, TRUE, FLAG_TYPE_PERMANENT);
@@ -354,7 +354,7 @@ void func_global_asm_806F5498(void) {
 
 extern s8 D_critter_80029FA0;
 
-void func_global_asm_806F54E0(u8 playerIndex, s32 actorBehaviourIndex, u8 arg2) {
+void gridCollectItem(u8 playerIndex, s32 actorBehaviourIndex, u8 arg2) {
     CharacterProgress *temp_v0_2;
     s32 sp28;
     u8 sp27;
@@ -374,8 +374,8 @@ void func_global_asm_806F54E0(u8 playerIndex, s32 actorBehaviourIndex, u8 arg2) 
     if (current_map == MAP_SNIDES_HQ) {
         return;
     }
-    tmp = func_global_asm_806F4E74(actorBehaviourIndex);
-    sp28 = func_global_asm_806F544C(D_global_asm_80753EF0[tmp].unk2, actorBehaviourIndex, arg2);
+    tmp = gridTypeEntryIndex(actorBehaviourIndex);
+    sp28 = gridResolveQueueSlot(D_global_asm_80753EF0[tmp].unk2, actorBehaviourIndex, arg2);
     switch (actorBehaviourIndex) {
         case 0xDD:
         case 0xDE:
@@ -383,7 +383,7 @@ void func_global_asm_806F54E0(u8 playerIndex, s32 actorBehaviourIndex, u8 arg2) 
         case 0xE0:
         case 0xE1:
             lvl = getLevelIndex(current_map, 1);
-            setFlag(func_global_asm_807319D8(PERMFLAG_ITEM_BLUEPRINT_JAPES_DK, lvl, current_character_index[playerIndex]), 1, 0);
+            setFlag(flagGridIndex(PERMFLAG_ITEM_BLUEPRINT_JAPES_DK, lvl, current_character_index[playerIndex]), 1, 0);
         case 0x74:
         case 0x288:
             changeCollectableCount(sp28, playerIndex, 1);
@@ -424,13 +424,13 @@ void func_global_asm_806F54E0(u8 playerIndex, s32 actorBehaviourIndex, u8 arg2) 
             for (i = 0; i < 5; i++) {
                 D_global_asm_807FC950[playerIndex].character_progress[i].coins += 5;
             }
-            func_global_asm_806F5498();
+            cutsceneStartFlag16CPath();
             break;
         case 0x8E:
             changeCollectableCount(sp28, playerIndex, 0x96);
             break;
         case 0x57:
-            func_global_asm_806C9974(playerIndex, 1);
+            playerAddHealthDelta(playerIndex, 1);
             break;
         case 0x13C:
             sp27 = 1;
@@ -440,11 +440,11 @@ void func_global_asm_806F54E0(u8 playerIndex, s32 actorBehaviourIndex, u8 arg2) 
             break;
     }
     if (sp27 != 0) {
-        func_global_asm_8060DEC8(); // saveTheGame()
+        eepromSavePlayerData(); // saveTheGame()
     }
 }
 
-void func_global_asm_806F58A0(u8 arg0, s16 arg1, Actor *arg2) {
+void gridSpawnBunchItems(u8 arg0, s16 arg1, Actor *arg2) {
     s32 var_s0;
     s32 i;
     f32 x, y, z;
@@ -454,7 +454,7 @@ void func_global_asm_806F58A0(u8 arg0, s16 arg1, Actor *arg2) {
     s16 var_s2;
 
     if (cc_number_of_players == 1) {
-        func_global_asm_806357F8(arg1, &x, &y, &z, &xRot, &yRot, &zRot, &scale, &sp60, 1);
+        modelSlotGetTransformVectors(arg1, &x, &y, &z, &xRot, &yRot, &zRot, &scale, &sp60, 1);
     }
     
     switch (arg2->unk58) {
@@ -483,15 +483,15 @@ void func_global_asm_806F58A0(u8 arg0, s16 arg1, Actor *arg2) {
     var_s0 = 0;
     for (i = 0; i != 5; i++) {
         if (cc_number_of_players == 1) {
-            func_global_asm_806F50C8(func_global_asm_80632630(var_s2, x, y, z, 0.0f, 0), var_s2, var_s0, 1, 0, 1);
+            gridAddModelNode(modelSlotAppend(var_s2, x, y, z, 0.0f, 0), var_s2, var_s0, 1, 0, 1);
         } else {
-            func_global_asm_806F54E0(arg0, var_s2, 0);
+            gridCollectItem(arg0, var_s2, 0);
         }
         var_s0 += 3;
     }
 }
 
-void func_global_asm_806F5A48(u8 arg0, s16 arg1, Actor *arg2, u16 arg3) {
+void gridSpawnAmmoCrateItems(u8 arg0, s16 arg1, Actor *arg2, u16 arg3) {
     s32 i;
     f32 x, y, z;
     f32 xRot, yRot, zRot;
@@ -501,7 +501,7 @@ void func_global_asm_806F5A48(u8 arg0, s16 arg1, Actor *arg2, u16 arg3) {
     s16 var_s2;
 
     if (cc_number_of_players == 1) {
-        func_global_asm_806357F8(arg1, &x, &y, &z, &xRot, &yRot, &zRot, &scale, &sp74, 1);
+        modelSlotGetTransformVectors(arg1, &x, &y, &z, &xRot, &yRot, &zRot, &scale, &sp74, 1);
     }
     switch (arg2->unk58) {
         case ACTOR_DIDDY:
@@ -527,9 +527,9 @@ void func_global_asm_806F5A48(u8 arg0, s16 arg1, Actor *arg2, u16 arg3) {
     var_s0 = 0;
     for (i = 0; i != 5; i++) {
         if (cc_number_of_players == 1) {
-            func_global_asm_806F50C8(func_global_asm_80632630(var_s2, x, y, z, 0.0f, 0), var_s2, var_s0, 1, (u8)(arg3 == 0x11 ? 1 : 0), 1);
+            gridAddModelNode(modelSlotAppend(var_s2, x, y, z, 0.0f, 0), var_s2, var_s0, 1, (u8)(arg3 == 0x11 ? 1 : 0), 1);
         } else {
-            func_global_asm_806F54E0(arg0, var_s2, (u8)(arg3 == 0x11 ? 1 : 0));
+            gridCollectItem(arg0, var_s2, (u8)(arg3 == 0x11 ? 1 : 0));
         }
         var_s0 += 3;
     }
@@ -538,7 +538,7 @@ void func_global_asm_806F5A48(u8 arg0, s16 arg1, Actor *arg2, u16 arg3) {
 extern s32 D_global_asm_80754248[];
 extern s32 D_global_asm_80754264[];
 
-s32 func_global_asm_806F5C30(s32 arg0) {
+s32 actorTypeIsRespawnPickup(s32 arg0) {
     s32 i;
     for (i = 0; i < 7; i++) {
         if (arg0 == D_global_asm_80754248[i]) {
@@ -548,7 +548,7 @@ s32 func_global_asm_806F5C30(s32 arg0) {
     return FALSE;
 }
 
-s32 func_global_asm_806F5CE4(s32 arg0) {
+s32 modelTypeIsRespawnPickup(s32 arg0) {
     s32 i;
     for (i = 0; i < 6; i++) {
         if (arg0 == D_global_asm_80754264[i]) {
@@ -558,7 +558,7 @@ s32 func_global_asm_806F5CE4(s32 arg0) {
     return FALSE;
 }
 
-void func_global_asm_806F5D80(s32 *arg0, s32 *arg1) {
+void respawnPickRandomPickup(s32 *arg0, s32 *arg1) {
     *arg0 = D_global_asm_80754248[RandClamp(7U)];
     *arg1 = (RandClamp(32767) % 391) + 0xD2;
 }
@@ -575,7 +575,7 @@ typedef struct {
 
 extern Struct80754240 *D_global_asm_80754240;
 
-void func_global_asm_806F5DF8(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5) {
+void delayedSpawnQueueAdd(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5) {
     s32 found;
     s32 i;
 
@@ -593,7 +593,7 @@ void func_global_asm_806F5DF8(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, 
     }
 }
 
-s32 func_global_asm_806F5EB4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 delayedSpawnQueueContains(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 i;
     s32 found;
 
@@ -610,24 +610,24 @@ s32 func_global_asm_806F5EB4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return found;
 }
 
-void func_global_asm_806F5F2C(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4) {
-    if (func_global_asm_80714608(0) && func_global_asm_806F5C30(arg0)) {
-        func_global_asm_806F5D80(&arg0, &arg1);
+void delayedSpawnQueueAddActor(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4) {
+    if (mpIsMatchType(0) && actorTypeIsRespawnPickup(arg0)) {
+        respawnPickRandomPickup(&arg0, &arg1);
     }
-    func_global_asm_806F5DF8(arg0, 1, arg2, arg3, arg4, arg1);
+    delayedSpawnQueueAdd(arg0, 1, arg2, arg3, arg4, arg1);
 }
 
-void func_global_asm_806F5FA0(s16 arg0, s16 arg1, s16 arg2) {
-    func_global_asm_806F5F2C(0x76, 0, arg0, arg1, arg2);
+void delayedSpawnQueueAddRandomEffectPickup(s16 arg0, s16 arg1, s16 arg2) {
+    delayedSpawnQueueAddActor(0x76, 0, arg0, arg1, arg2);
 }
 
-void func_global_asm_806F5FE8(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
-    if (func_global_asm_806F5CE4(arg0)) {
-        func_global_asm_806F5DF8(arg0, 0, arg1, arg2, arg3, arg4);
+void delayedSpawnQueueAddModel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
+    if (modelTypeIsRespawnPickup(arg0)) {
+        delayedSpawnQueueAdd(arg0, 0, arg1, arg2, arg3, arg4);
     }
 }
 
-void func_global_asm_806F603C(void) {
+void delayedSpawnQueueTick(void) {
     s32 i;
 
     if (gameIsInAdventureMode() && !(global_properties_bitfield & 2)) {
@@ -635,13 +635,13 @@ void func_global_asm_806F603C(void) {
             if (D_global_asm_80754240[i].unk10 != 0) {
                 D_global_asm_80754240[i].unk10--;
                 if (D_global_asm_80754240[i].unk10 == 5) {
-                    func_global_asm_80686E40(D_global_asm_80754240[i].unk8, D_global_asm_80754240[i].unkA, D_global_asm_80754240[i].unkC, 7);
+                    effectSpawnParticleRingAtPosition(D_global_asm_80754240[i].unk8, D_global_asm_80754240[i].unkA, D_global_asm_80754240[i].unkC, 7);
                 }
                 if (D_global_asm_80754240[i].unk10 == 0) {
                     if (D_global_asm_80754240[i].unk0 != 0) {
-                        func_global_asm_806A5DF0(D_global_asm_80754240[i].unk4, D_global_asm_80754240[i].unk8, D_global_asm_80754240[i].unkA, D_global_asm_80754240[i].unkC, 0, 0x19, -1, 0);
+                        actorSpawnNodeEntryScaled(D_global_asm_80754240[i].unk4, D_global_asm_80754240[i].unk8, D_global_asm_80754240[i].unkA, D_global_asm_80754240[i].unkC, 0, 0x19, -1, 0);
                     } else {
-                        func_global_asm_806F50C8(func_global_asm_80632630(D_global_asm_80754240[i].unk4, D_global_asm_80754240[i].unk8, D_global_asm_80754240[i].unkA, D_global_asm_80754240[i].unkC, 0.0f, 0), D_global_asm_80754240[i].unk4, 0, 1, 0, 0);
+                        gridAddModelNode(modelSlotAppend(D_global_asm_80754240[i].unk4, D_global_asm_80754240[i].unk8, D_global_asm_80754240[i].unkA, D_global_asm_80754240[i].unkC, 0.0f, 0), D_global_asm_80754240[i].unk4, 0, 1, 0, 0);
                     }
                 }
             }
@@ -649,8 +649,8 @@ void func_global_asm_806F603C(void) {
     }
 }
 
-s32 func_global_asm_80626BC8(s32, s32, s32, s32, s32, s32);
-void func_global_asm_806F79E0(s16, u8);
+s32 camDistance3D(s32, s32, s32, s32, s32, s32);
+void playerStateHandleSoundEffects(s16, u8);
 
 typedef struct Struct807FD734 Struct807FD734;
 struct Struct807FD734 {
@@ -660,7 +660,7 @@ struct Struct807FD734 {
 
 extern Struct807FD734 *D_global_asm_807FD734;
 
-void func_global_asm_806F6204(Struct80754244 *arg0, u8 arg1, Struct807FD740 *arg2) {
+void gridCollectNodesInBounds(Struct80754244 *arg0, u8 arg1, Struct807FD740 *arg2) {
     Actor *temp_s5;
     s16 temp_s1;
     s32 temp_v0;
@@ -670,7 +670,7 @@ void func_global_asm_806F6204(Struct80754244 *arg0, u8 arg1, Struct807FD740 *arg
 
     temp_s5 = character_change_array[arg1].playerPointer;
     while (arg0) {
-        temp_v0 = func_global_asm_80626BC8(arg0->unk8,
+        temp_v0 = camDistance3D(arg0->unk8,
                 D_global_asm_80753EF0[arg0->unk14].unk10 + arg0->unkA,
                 arg0->unkC,
                 arg2->unk0,
@@ -679,13 +679,13 @@ void func_global_asm_806F6204(Struct80754244 *arg0, u8 arg1, Struct807FD740 *arg
         if (arg0->unkE) goto next;
         if (temp_v0 < (D_global_asm_80753EF0[arg0->unk14].unk12 + arg2->unkC)) {
             if ((arg0->unk4) && (temp_s5->unk58 != arg0->unk4)) goto next;
-            if (!func_global_asm_8063C2A8(arg0->unk0)) goto next;
-            if (!func_global_asm_806F6644(arg0->unk0, arg1, arg0->unk2)) goto next;
+            if (!modelSlotIsAlphaVisible(arg0->unk0)) goto next;
+            if (!gridCheckNodeCondition(arg0->unk0, arg1, arg0->unk2)) goto next;
             arg0->unkE = 1;
-            func_global_asm_806362C4(arg0->unk0, 1U);
+            modelSlotFreeNestedBuffer(arg0->unk0, 1U);
             if (arg0->unk6 != -1) {
                 lvl = getLevelIndex(current_map, 1U);
-                func_global_asm_8060E430(arg0->unk6, 1U, lvl);
+                eepromWriteChecksumBit(arg0->unk6, 1U, lvl);
             }
             if (cc_number_of_players == 1) {
                 if (!D_global_asm_807FD734) {
@@ -696,7 +696,7 @@ void func_global_asm_806F6204(Struct80754244 *arg0, u8 arg1, Struct807FD740 *arg
                         var_v0 = var_v0->unk1C;
                     }
                 }
-                temp_v0_3 = func_global_asm_806F53EC(arg0);
+                temp_v0_3 = gridActiveNodeCreate(arg0);
                 temp_v0_3->unk1C = 0;
                 if (D_global_asm_807FD730 != NULL) {
                     D_global_asm_807FD734->unk1C = temp_v0_3;
@@ -712,25 +712,25 @@ void func_global_asm_806F6204(Struct80754244 *arg0, u8 arg1, Struct807FD740 *arg
                 case 0x206:
                 case 0x207:
                 case 0x208:
-                    func_global_asm_806F58A0(arg1, arg0->unk0, temp_s5);
+                    gridSpawnBunchItems(arg1, arg0->unk0, temp_s5);
                     break;
                 case 0x11:
                 case 0x8F:
-                    func_global_asm_806F5A48(arg1, arg0->unk0, temp_s5, arg0->unk2);
+                    gridSpawnAmmoCrateItems(arg1, arg0->unk0, temp_s5, arg0->unk2);
                     break;
                 default:
                     if (cc_number_of_players >= 2) {
-                        func_global_asm_806F54E0(arg1, arg0->unk2, arg0->unk13);
+                        gridCollectItem(arg1, arg0->unk2, arg0->unk13);
                     }
                     break;
             }
             if (cc_number_of_players >= 2) {
-                func_global_asm_806F79E0(arg0->unk2, arg1);
-                func_global_asm_806355DC(arg0->unk0, 1U);
+                playerStateHandleSoundEffects(arg0->unk2, arg1);
+                modelSlotFreeByIndex(arg0->unk0, 1U);
             }
             if (D_global_asm_807FBB64 & 0x10000) {
                 if (arg0->unk2 != 0x1D2) {
-                    func_global_asm_806F5FE8(arg0->unk2, arg0->unk8, arg0->unkA, arg0->unkC, 0x258);
+                    delayedSpawnQueueAddModel(arg0->unk2, arg0->unk8, arg0->unkA, arg0->unkC, 0x258);
                 }
             }
         }
@@ -751,7 +751,7 @@ typedef struct {
     f32 unkC;
 } Struct806F6554_arg1;
 
-void func_global_asm_806F6554(u8 arg0, Struct806F6554_arg1 *arg1) {
+void gridDispatchRect(u8 arg0, Struct806F6554_arg1 *arg1) {
     f32 temp_f0;
     f32 temp_f12;
     f32 temp_f14;
@@ -760,17 +760,17 @@ void func_global_asm_806F6554(u8 arg0, Struct806F6554_arg1 *arg1) {
     if (D_global_asm_807FC950[arg0].health > 0) {
         if (arg1->unk0 <= (D_global_asm_807FD726 + arg1->unkC)) {
             if (arg1->unk8 <= D_global_asm_807FD728 + arg1->unkC) {
-                temp_v0 = func_global_asm_806F4EBC(arg1->unk0, arg1->unk8);
+                temp_v0 = gridCoordsToIndex(arg1->unk0, arg1->unk8);
                 if (temp_v0 >= 0) {
-                    func_global_asm_806F6204(D_global_asm_80754244[temp_v0], arg0, arg1);
+                    gridCollectNodesInBounds(D_global_asm_80754244[temp_v0], arg0, arg1);
                 }
             }
         }
-        func_global_asm_806F6204(D_global_asm_807FD72C, arg0, arg1);
+        gridCollectNodesInBounds(D_global_asm_807FD72C, arg0, arg1);
     }
 }
 
-s32 func_global_asm_806F6644(s16 arg0, u8 arg1, u16 arg2) {
+s32 gridCheckNodeCondition(s16 arg0, u8 arg1, u16 arg2) {
     PlayerAdditionalActorData *PaaD;
     Prop *temp;
     u8 temp_a0;
@@ -800,13 +800,13 @@ s32 func_global_asm_806F6644(s16 arg0, u8 arg1, u16 arg2) {
             }
             break;
         case 0x90:
-            temp = &D_global_asm_807F6000[func_global_asm_80659470(arg0)];
+            temp = &D_global_asm_807F6000[hashTableLookup(arg0)];
             if (temp->unk7C->unk64 != 0xFF) {
                 return FALSE;
             }
             break;
     }
-    temp_a0 = D_global_asm_807F6000[func_global_asm_80659470(arg0)].unk8C;
+    temp_a0 = D_global_asm_807F6000[hashTableLookup(arg0)].unk8C;
     if (temp_a0 & 8 && character_change_array[cc_player_index].playerPointer->unk58 != ACTOR_DK) {
         return FALSE;
     } else if (temp_a0 & 2 && character_change_array[cc_player_index].playerPointer->unk58 != ACTOR_DIDDY) {
@@ -822,14 +822,14 @@ s32 func_global_asm_806F6644(s16 arg0, u8 arg1, u16 arg2) {
 }
 
 // matrix stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806F69A8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F9450/func_global_asm_806F69A8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_gridUpdatePlayerNodes)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F9450/gridUpdatePlayerNodes.s")
 #else
-// C: imported/global_asm/func_global_asm_806F69A8.c (tools/import_fn.py)
+// C: imported/global_asm/gridUpdatePlayerNodes.c (tools/import_fn.py)
 #endif
 
 // TODO: Odd syntax, cleanup possible?
-u8 func_global_asm_806F6E58(s16 kongIndex) {
+u8 kongUsesAbilityEnergy(s16 kongIndex) {
     u8 phi_v1;
 
     phi_v1 = 0;
@@ -842,20 +842,20 @@ u8 func_global_asm_806F6E58(s16 kongIndex) {
 }
 
 // TODO: Odd syntax, cleanup possible?
-s32 func_global_asm_806F6EDC(void) {
+s32 anyKongUsesAbilityEnergy(void) {
     s32 i;
     u8 temp_v1;
 
     i = 0;
     do {
-        temp_v1 = func_global_asm_806F6E58(i);
+        temp_v1 = kongUsesAbilityEnergy(i);
         i++;
     } while (i < 5 && !temp_v1);
 
     return temp_v1;
 }
 
-void func_global_asm_806F6F28(void) {
+void gridTickPlayers(void) {
     s16 pad; // TODO: Why is this needed? Fake match?
     u8 sp45;
     s8 cameraShockaveUnlocked;
@@ -865,13 +865,13 @@ void func_global_asm_806F6F28(void) {
     cameraShockaveUnlocked = FALSE;
     sp45 = FALSE;
     if (D_global_asm_807FBB64 & 0x10000) {
-        func_global_asm_806F603C();
+        delayedSpawnQueueTick();
     }
     // Camera/Shockwave unlocked
     if (isFlagSet(PERMFLAG_ITEM_MOVE_SHOCKWAVE_CAMERA, FLAG_TYPE_PERMANENT)) {
         cameraShockaveUnlocked = TRUE;
     }
-    if (func_global_asm_806F6E58(current_character_index[0])) {
+    if (kongUsesAbilityEnergy(current_character_index[0])) {
         sp45 = TRUE;
     }
     for (playerIndex = 0; playerIndex < cc_number_of_players; playerIndex++) {
@@ -887,12 +887,12 @@ void func_global_asm_806F6F28(void) {
             PaaD->unk1F4 &= ~2;
         }
         if ((character_change_array[playerIndex].playerPointer->control_state != 0x36) && !D_global_asm_807FD738) {
-            func_global_asm_806F69A8(playerIndex);
+            gridUpdatePlayerNodes(playerIndex);
         }
     }
 }
 
-s32 func_global_asm_806F70A8(s16 arg0) {
+s32 listContainsS16(s16 arg0) {
     s32 i;
 
     for (i = 0; i < D_global_asm_807FD798; i++) {
@@ -903,9 +903,9 @@ s32 func_global_asm_806F70A8(s16 arg0) {
     return FALSE;
 }
 
-void func_global_asm_8071C48C(Struct80717D84 *, s8 *);
+void effectLightPulseTealUpdate(Struct80717D84 *, s8 *);
 
-void func_global_asm_806F70FC(f32 x, f32 y, f32 z, f32 scale, f32 arg4, s32 count) {
+void effectSpawnRandomSpread(f32 x, f32 y, f32 z, f32 scale, f32 arg4, s32 count) {
     f64 temp_f20;
     s32 i;
     s32 j;
@@ -913,18 +913,18 @@ void func_global_asm_806F70FC(f32 x, f32 y, f32 z, f32 scale, f32 arg4, s32 coun
     f32 yOffset;
     f32 zOffset;
 
-    func_global_asm_80714950(0x1006E);
-    func_global_asm_8071498C(func_global_asm_8071C48C);
-    func_global_asm_807149B8(1);
+    effectSetSpeed(0x1006E);
+    effectSetCallback(effectLightPulseTealUpdate);
+    effectSetDepth(1);
     drawSpriteAtPosition(&D_global_asm_8071FC58, scale, x, y, z);
     temp_f20 = 1000.0 / ((f64)arg4 + arg4);
     for (i = 0; i < count; i++) {
-        xOffset = ((((func_global_asm_806119A0() / 10000U) % 1000)) / arg4) - temp_f20;
-        yOffset = ((((func_global_asm_806119A0() / 10000U) % 1000)) / arg4) - temp_f20;
-        zOffset = ((((func_global_asm_806119A0() / 10000U) % 1000)) / arg4) - temp_f20;
-        func_global_asm_8071498C(func_global_asm_8071C620);
-        func_global_asm_8071496C(i + 1);
-        func_global_asm_807149B8(1);
+        xOffset = ((((randomLcgNext() / 10000U) % 1000)) / arg4) - temp_f20;
+        yOffset = ((((randomLcgNext() / 10000U) % 1000)) / arg4) - temp_f20;
+        zOffset = ((((randomLcgNext() / 10000U) % 1000)) / arg4) - temp_f20;
+        effectSetCallback(effectRandomDirectionDriftUpdate);
+        effectSetStartDelay(i + 1);
+        effectSetDepth(1);
         drawSpriteAtPosition(
             &D_global_asm_8071FC58,
             scale,
@@ -935,7 +935,7 @@ void func_global_asm_806F70FC(f32 x, f32 y, f32 z, f32 scale, f32 arg4, s32 coun
     }
 }
 
-f32 func_global_asm_806F7378(s32 arg0) {
+f32 pickupModelYOffset(s32 arg0) {
     if (arg0 == 0x8C) {
         return -13.0f;
     } else {
@@ -944,10 +944,10 @@ f32 func_global_asm_806F7378(s32 arg0) {
 }
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806F73A0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F9450/func_global_asm_806F73A0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_gridCollectActorsInRange)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F9450/gridCollectActorsInRange.s")
 #else
-// C: imported/global_asm/func_global_asm_806F73A0.c (tools/import_fn.py)
+// C: imported/global_asm/gridCollectActorsInRange.c (tools/import_fn.py)
 #endif
 
 typedef struct Struct806FD73A0_0 Struct806FD73A0_0;
@@ -963,7 +963,7 @@ typedef struct Struct806FD73A0_1 {
 } Struct806FD73A0_1;
 
 /*
-void func_global_asm_806F73A0(s32 arg0) {
+void gridCollectActorsInRange(s32 arg0) {
     s32 j;
     GlobalASMStruct53 *sp58;
     Struct806F73A0 *var_s3;
@@ -1001,13 +1001,13 @@ void func_global_asm_806F73A0(s32 arg0) {
                     temp_s1 = &D_global_asm_807FD740[temp_s6];
                     var_s0 = D_global_asm_807FD780[temp_s6];
                     var_v1 = 0;
-                    if ((f32) func_global_asm_80626BC8((s32) temp_s2->x_position, (s32) ((f32) var_s3->unk10 + temp_s2->y_position), (s32) temp_s2->z_position, (s32) temp_s1->unk0, (s32) temp_s1->unk4, (s32) temp_s1->unk8) < (((f32) var_s3->unk12 + temp_s1->unkC) - 1.0f)) {
+                    if ((f32) camDistance3D((s32) temp_s2->x_position, (s32) ((f32) var_s3->unk10 + temp_s2->y_position), (s32) temp_s2->z_position, (s32) temp_s1->unk0, (s32) temp_s1->unk4, (s32) temp_s1->unk8) < (((f32) var_s3->unk12 + temp_s1->unkC) - 1.0f)) {
                         var_v1 = 1;
                     }
                     if ((var_v1 == 0) && (var_s0 != NULL)) {
 loop_13:
                         var_v1 = 0;
-                        if ((f32) func_global_asm_80626BC8((s32) temp_s2->x_position, (s32) ((f32) var_s3->unk10 + temp_s2->y_position), (s32) temp_s2->z_position, (s32) var_s0->unk0, (s32) var_s0->unk4, (s32) var_s0->unk8) < (((f32) var_s3->unk12 + var_s0->unkC) - 1.0f)) {
+                        if ((f32) camDistance3D((s32) temp_s2->x_position, (s32) ((f32) var_s3->unk10 + temp_s2->y_position), (s32) temp_s2->z_position, (s32) var_s0->unk0, (s32) var_s0->unk4, (s32) var_s0->unk8) < (((f32) var_s3->unk12 + var_s0->unkC) - 1.0f)) {
                             var_v1 = 1;
                         }
                         var_s0 = var_s0->unk10;
@@ -1016,8 +1016,8 @@ loop_13:
                         }
                     }
                     if ((temp_s2->control_state == 0x64) || (var_v1 != 0)) {
-                        if ((D_global_asm_807FBB64 & 0x10000) && (func_global_asm_806F5C30(temp_s2->unk58) != 0)) {
-                            func_global_asm_806F5F2C(temp_s2->unk58, 0x258, (s16) (s32) temp_s2->x_position, (s16) (s32) temp_s2->y_position, (s16) (s32) temp_s2->z_position);
+                        if ((D_global_asm_807FBB64 & 0x10000) && (actorTypeIsRespawnPickup(temp_s2->unk58) != 0)) {
+                            delayedSpawnQueueAddActor(temp_s2->unk58, 0x258, (s16) (s32) temp_s2->x_position, (s16) (s32) temp_s2->y_position, (s16) (s32) temp_s2->z_position);
                         }
                         temp_s4 = temp_s2->additional_actor_data;
                         if (temp_s4->unk1 != 0) {
@@ -1025,38 +1025,38 @@ loop_13:
                                 temp_v0_2 = temp_s2->unk58;
                                 switch ((u32) temp_v0_2) {
                                 case 0x7A:
-                                    func_global_asm_806F79E0(0x1D2, temp_s6 & 0xFF);
-                                    func_global_asm_806F54E0(temp_s6 & 0xFF, 0x1D2, 0);
+                                    playerStateHandleSoundEffects(0x1D2, temp_s6 & 0xFF);
+                                    gridCollectItem(temp_s6 & 0xFF, 0x1D2, 0);
                                     break;
                                 case 0x79:
-                                    func_global_asm_806F79E0(0x8E, temp_s6 & 0xFF);
+                                    playerStateHandleSoundEffects(0x8E, temp_s6 & 0xFF);
                                     PaaD->unk264 = 0;
                                     break;
                                 case 0x2F:
-                                    func_global_asm_806F79E0(0x57, temp_s6 & 0xFF);
-                                    func_global_asm_806F54E0(temp_s6 & 0xFF, 0x57, 0);
+                                    playerStateHandleSoundEffects(0x57, temp_s6 & 0xFF);
+                                    gridCollectItem(temp_s6 & 0xFF, 0x57, 0);
                                     break;
                                 case 0x77:
-                                    func_global_asm_806F79E0(0x1D0, temp_s6 & 0xFF);
+                                    playerStateHandleSoundEffects(0x1D0, temp_s6 & 0xFF);
                                     PaaD->unk264 = 1;
                                     break;
                                 case 0x78:
-                                    func_global_asm_806F79E0(0x1CF, temp_s6 & 0xFF);
+                                    playerStateHandleSoundEffects(0x1CF, temp_s6 & 0xFF);
                                     PaaD->unk264 = 2;
                                     break;
                                 case 0x33:
-                                    func_global_asm_806F79E0(0x8F, temp_s6 & 0xFF);
-                                    if ((func_global_asm_80714608(0) != 0) && (player->additional_actor_data->unk8C == 0)) {
-                                        func_global_asm_806F0D68(player);
-                                        func_global_asm_806CFF9C(player);
+                                    playerStateHandleSoundEffects(0x8F, temp_s6 & 0xFF);
+                                    if ((mpIsMatchType(0) != 0) && (player->additional_actor_data->unk8C == 0)) {
+                                        playerKongDrawGun(player);
+                                        playerResumeLocomotion(player);
                                     }
                                     break;
                                 case 0x34:
-                                    func_global_asm_806F79E0(0x56, temp_s6 & 0xFF);
+                                    playerStateHandleSoundEffects(0x56, temp_s6 & 0xFF);
                                     PaaD->unk264 = 3;
                                     break;
                                 case 0x76:
-                                    func_global_asm_806F79E0(0x1D1, temp_s6 & 0xFF);
+                                    playerStateHandleSoundEffects(0x1D1, temp_s6 & 0xFF);
                                     PaaD->unk264 = 4;
                                     break;
                                 }
@@ -1066,12 +1066,12 @@ loop_13:
                                 if ((temp_a0 != ACTOR_WATERMELON_SLICE) && (temp_a0 != ACTOR_BOSS_KEY) && (temp_a0 != ACTOR_CROWN)) {
                                     var_s5 = 0;
                                 }
-                                temp_v0_3 = func_global_asm_80632630((s32) var_s3->unk0, temp_s2->x_position, func_global_asm_806F7378(temp_a0) + temp_s2->y_position, temp_s2->z_position, 0.0f, 0U);
-                                temp_s0 = func_global_asm_8063D990(temp_v0_3);
-                                func_global_asm_80731410(*(&current_map + 2), temp_s0, temp_s4->unkA, func_global_asm_8073198C(temp_s4->unkA) & 0xFF);
-                                temp_s0_2 = func_global_asm_8063D990(temp_v0_3);
-                                func_global_asm_80632E74(*(&current_map + 2), temp_s0_2, &D_global_asm_807F6000[func_global_asm_80659470((s32) temp_v0_3)].unk8C);
-                                func_global_asm_806F50C8(temp_v0_3, var_s3->unk0, 0, 1U, 0U, (u8) var_s5);
+                                temp_v0_3 = modelSlotAppend((s32) var_s3->unk0, temp_s2->x_position, pickupModelYOffset(temp_a0) + temp_s2->y_position, temp_s2->z_position, 0.0f, 0U);
+                                temp_s0 = csModelSlotGetTableIndex(temp_v0_3);
+                                flagTempRegister(*(&current_map + 2), temp_s0, temp_s4->unkA, flagLookupValueById(temp_s4->unkA) & 0xFF);
+                                temp_s0_2 = csModelSlotGetTableIndex(temp_v0_3);
+                                modelFlagsApplyState(*(&current_map + 2), temp_s0_2, &D_global_asm_807F6000[hashTableLookup((s32) temp_v0_3)].unk8C);
+                                gridAddModelNode(temp_v0_3, var_s3->unk0, 0, 1U, 0U, (u8) var_s5);
                                 temp_s2->unk11C = NULL;
                             }
                             deleteActor(temp_s2);
@@ -1086,7 +1086,7 @@ loop_13:
 
 extern u8 D_global_asm_80745838;
 
-void func_global_asm_806F79E0(s16 arg0, u8 arg1) {
+void playerStateHandleSoundEffects(s16 arg0, u8 arg1) {
     s32 var_v0;
 
     switch (arg0) {
@@ -1115,7 +1115,7 @@ void func_global_asm_806F79E0(s16 arg0, u8 arg1) {
             break;
         case 0x90:
             playSong(MUSIC_18_GB_KEY_GET, 1.0f);
-            func_global_asm_80687C48();
+            effectShowBananaMedalIcon();
             if ((gPlayerPointer->y_position - gPlayerPointer->floor) < 100.0f) {
                 if (gPlayerPointer->control_state != 0x63) {
                     if (!(gPlayerPointer->unk6A & 4) || !((gPlayerPointer->unkAC - gPlayerPointer->y_position) > 20.0f)) {
@@ -1170,7 +1170,7 @@ void func_global_asm_806F79E0(s16 arg0, u8 arg1) {
         case 0x18D:
             playSong(MUSIC_18_GB_KEY_GET, 1.0f);
             setAction(0x42, 0, extra_player_info_pointer->unk1A4);
-            func_global_asm_80687CC8();
+            effectShowCrownIcon();
             break;
         case 0x1D1:
             playSound(0xAE, 0x7FFF, 63.0f, 1.0f, 5, 0);

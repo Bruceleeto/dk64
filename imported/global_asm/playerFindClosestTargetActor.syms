@@ -1,0 +1,11 @@
+# host src/global_asm/code_D78D0.c
+# their playerFindClosestTargetActor src/global/D5E10_player_states.c
+gActiveActorCount D_global_asm_807FBB34
+gActiveActors D_global_asm_807FB930
+gActivePlayerActor gCurrentPlayer
+gActivePlayerState extra_player_info_pointer
+gCurrentActor gCurrentActorPointer
+mathAngleBetweenPointsRad mathAngleBetweenPointsRad
+mathAngleDistance mathAngleDistance
+sqrtf sqrtf
+playerFindClosestTargetActor playerFindClosestTargetActor

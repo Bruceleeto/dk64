@@ -1,8 +1,8 @@
 #include "common.h"
 
 /*
-// See func_global_asm_8072881C() for details
-void func_global_asm_80688514(Actor *, s32);
+// See currentActorAnimTryIdleVariant() for details
+void animClearStartFrame(Actor *, s32);
 */
 
 typedef struct Struct80687D50 {
@@ -10,7 +10,7 @@ typedef struct Struct80687D50 {
     s16 *unk10;
 } Struct80687D50;
 
-void func_global_asm_80687D50(Actor *arg0, Struct80687D50 *arg1) {
+void animListInit(Actor *arg0, Struct80687D50 *arg1) {
     s16 *var_s3;
     s16 temp_s4;
     s16 i;
@@ -22,7 +22,7 @@ void func_global_asm_80687D50(Actor *arg0, Struct80687D50 *arg1) {
 
     if (arg0->unk158 != 0) {
         if ((current_map == MAP_MAIN_MENU) || (cc_number_of_players >= 2)) {
-            func_global_asm_80688638(&arg0->unk158);
+            animListFree(&arg0->unk158);
         } else {
             return;
         }
@@ -60,7 +60,7 @@ void func_global_asm_80687D50(Actor *arg0, Struct80687D50 *arg1) {
     *var_s7 = NULL;
 }
 
-Gfx *func_global_asm_80687EE0(Gfx *dl, Actor *arg1) {
+Gfx *animSetSegments(Gfx *dl, Actor *arg1) {
     GlobalASMStruct60 *current;
 
     current = arg1->unk158;
@@ -74,19 +74,19 @@ Gfx *func_global_asm_80687EE0(Gfx *dl, Actor *arg1) {
     return dl;
 }
 
-void func_global_asm_80687F7C(Actor *arg0) {
+void animListUpdate(Actor *arg0) {
     GlobalASMStruct60 *phi_s0;
 
     phi_s0 = arg0->unk158;
     while (phi_s0) {
         if (phi_s0->unk22 == 0) {
-            func_global_asm_80687FC8(phi_s0);
+            animNodeAdvanceTime(phi_s0);
         }
         phi_s0 = phi_s0->next;
     }
 }
 
-void func_global_asm_80687FC8(GlobalASMStruct60 *arg0) {
+void animNodeAdvanceTime(GlobalASMStruct60 *arg0) {
     s32 temp_f10;
     s32 temp_lo;
     s32 var_a3;
@@ -170,8 +170,8 @@ void func_global_asm_80687FC8(GlobalASMStruct60 *arg0) {
     }
 }
 
-s32 func_global_asm_806882DC(Actor *actor, s32 arg1, s16 arg2) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+s32 animGetNodeItem(Actor *actor, s32 arg1, s16 arg2) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (!temp_v0) {
         return 0;
@@ -179,40 +179,40 @@ s32 func_global_asm_806882DC(Actor *actor, s32 arg1, s16 arg2) {
     return temp_v0->unk0[arg2];
 }
 
-void func_global_asm_80688320(Actor *actor, s32 arg1, s16 arg2, void *arg3) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+void animSetNodeItem(Actor *actor, s32 arg1, s16 arg2, void *arg3) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if ((temp_v0) && (arg2 < temp_v0->unkA)) {
         temp_v0->unk0[arg2] = arg3;
     }
 }
 
-void func_global_asm_80688370(Actor* actor, s32 arg1, f32 arg2) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+void animSetSpeed(Actor* actor, s32 arg1, f32 arg2) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (temp_v0) {
         temp_v0->unk10 = arg2;
     }
 }
 
-void func_global_asm_8068839C(Actor *actor, s32 arg1, u8 arg2) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+void animSetDirection(Actor *actor, s32 arg1, u8 arg2) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (temp_v0) {
         temp_v0->unk20 = arg2;
     }
 }
 
-void func_global_asm_806883C8(Actor* actor, s32 arg1, u8 arg2) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+void animSetLoopMode(Actor* actor, s32 arg1, u8 arg2) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (temp_v0) {
         temp_v0->unk21 = arg2;
     }
 }
 
-void func_global_asm_806883F4(Actor* actor, s32 arg1, s16 arg2, f32 arg3) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+void animSetFrameAndSubframe(Actor* actor, s32 arg1, s16 arg2, f32 arg3) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (temp_v0) {
         temp_v0->unkC = arg2;
@@ -220,8 +220,8 @@ void func_global_asm_806883F4(Actor* actor, s32 arg1, s16 arg2, f32 arg3) {
     }
 }
 
-void func_global_asm_8068842C(Actor* actor, s32 arg1, s16 arg2) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+void animSetLoopLimit(Actor* actor, s32 arg1, s16 arg2) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (temp_v0) {
         temp_v0->unk18 = arg2;
@@ -230,48 +230,48 @@ void func_global_asm_8068842C(Actor* actor, s32 arg1, s16 arg2) {
     }
 }
 
-void func_global_asm_80688460(Actor* actor, s32 arg1, u8 arg2) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+void animSetFinished(Actor* actor, s32 arg1, u8 arg2) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (temp_v0) {
         temp_v0->unk22 = arg2;
     }
 }
 
-void func_global_asm_8068848C(Actor* actor, s32 arg1, s16 arg2) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+void animSetStartFrame(Actor* actor, s32 arg1, s16 arg2) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (temp_v0) {
         temp_v0->unk1C = arg2;
     }
 }
 
-void func_global_asm_806884B8(Actor* actor, s32 arg1, s16 arg2) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+void animSetEndFrame(Actor* actor, s32 arg1, s16 arg2) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (temp_v0) {
         temp_v0->unk1E = arg2;
     }
 }
 
-void func_global_asm_806884E4(Actor* actor, s32 arg1) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+void animResetEndFrame(Actor* actor, s32 arg1) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (temp_v0) {
         temp_v0->unk1E = temp_v0->unkA;
     }
 }
 
-void func_global_asm_80688514(Actor* actor, s32 arg1) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+void animClearStartFrame(Actor* actor, s32 arg1) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (temp_v0) {
         temp_v0->unk1C = 0;
     }
 }
 
-s32 func_global_asm_80688540(Actor* actor, s32 arg1) {
-    GlobalASMStruct60 *temp_v0 = func_global_asm_80688584(actor, arg1);
+s32 animIsPlaying(Actor* actor, s32 arg1) {
+    GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if (!temp_v0) {
         return FALSE;
@@ -280,7 +280,7 @@ s32 func_global_asm_80688540(Actor* actor, s32 arg1) {
     return temp_v0->unk22 == 0 ? TRUE : FALSE;
 }
 
-GlobalASMStruct60 *func_global_asm_80688584(Actor *arg0, s32 arg1) {
+GlobalASMStruct60 *animGetNodeByIndex(Actor *arg0, s32 arg1) {
     GlobalASMStruct60 *current = arg0->unk158;
     while (arg1) {
         if (current) {
@@ -293,7 +293,7 @@ GlobalASMStruct60 *func_global_asm_80688584(Actor *arg0, s32 arg1) {
     return current;
 }
 
-void func_global_asm_80688638(GlobalASMStruct60 **arg0) {
+void animListFree(GlobalASMStruct60 **arg0) {
     GlobalASMStruct60 *next;
     GlobalASMStruct60 *temp_s2;
     GlobalASMStruct60 *current;
@@ -304,7 +304,7 @@ void func_global_asm_80688638(GlobalASMStruct60 **arg0) {
         temp_s2 = current->unk4;
         for (i = 0; i < current->unkA; i++) {
             // TODO: Kinda janky
-            func_global_asm_8066B434(((s32*)&temp_s2->unk0)[i], 0x1E6, 0x2C);
+            assetFreeBuffer(((s32*)&temp_s2->unk0)[i], 0x1E6, 0x2C);
         }
         free(current->unk0);
         free(current->unk4);

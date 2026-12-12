@@ -1,0 +1,6 @@
+# host src/global_asm/propScripts.c
+# their csCmdPatternBufferMatch src/global/478F0_cutscene_cmds.c
+gModelSlots D_global_asm_807F6000
+hashTableLookup hashTableLookup
+heapAlloc malloc
+csCmdPatternBufferMatch csCmdPatternBufferMatch

@@ -1,9 +1,0 @@
-# host src/global_asm/code_201B0.c
-# their camUpdateEyePos src/global/201B0_camera.c
-camFloorSnap func_global_asm_8061B9B0
-camResolveWallCollision func_global_asm_80620B38
-gCamEyeBlendRate D_global_asm_807476A0 weak
-gGlobalCutsceneFlags D_global_asm_807FBB68
-mathCosF func_global_asm_80612790
-mathSinF func_global_asm_80612794
-camUpdateEyePos func_global_asm_806256D0

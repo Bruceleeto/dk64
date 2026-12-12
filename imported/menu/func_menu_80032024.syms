@@ -4,7 +4,7 @@ actorDespawn deleteActor
 actorGetNodePos getBonePosition
 actorSpawn spawnActor
 actorUpdateModelMatrix renderActor
-camProjectToScreen func_global_asm_80626F8C
+camProjectToScreen camProjectToScreen
 gCurrentActor gCurrentActorPointer
 gPrimaryPlayerActor gPlayerPointer
 gSelectorSplineY D_menu_8003378C weak

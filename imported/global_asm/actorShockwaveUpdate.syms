@@ -1,0 +1,24 @@
+# host src/global_asm/code_A2F10.c
+# their actorShockwaveUpdate src/global/A2F10.c
+actorCopyPoseAndScale moveAndScaleActorToAnother
+actorDespawn deleteActor
+actorGetNodePos getBonePosition
+actorIsTargetInCylinder actorIsTargetInCylinder
+actorSpawn spawnActor
+actorUpdateModelMatrix renderActor
+animGetNodeByIndex animGetNodeByIndex
+animIsPlaying animIsPlaying
+animSetFinished animSetFinished
+animSetLoopLimit animSetLoopLimit
+animSetSpeed animSetSpeed
+collisionCheckGroundAtPoint collisionCheckGroundAtPoint
+controllerAnimSetStateIfChanged controllerAnimSetStateIfChanged
+gCurrentActor gCurrentActorPointer
+gGameMode is_cutscene_active
+gGlobalCutsceneFlags D_global_asm_807FBB68
+gSpawnedActor gLastSpawnedActor
+lightAdd createLight
+lightSetFlags lightSetFlags
+playerStateQueueCallback setAction
+scriptSetActorRampTarget scriptSetActorRampTarget
+actorShockwaveUpdate actorShockwaveUpdate

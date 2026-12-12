@@ -9,7 +9,7 @@ extern u8 D_global_asm_807F5FEC;
 extern s32 D_global_asm_807F6C28;
 
 // getFieldOfView()
-f32 func_global_asm_8062A850(void) {
+f32 cameraStepAspectScale(void) {
     Maps *new_var3;
     s32 phi_v1;
     f32 phi_f0;
@@ -62,16 +62,16 @@ f32 func_global_asm_8062A850(void) {
 }
 
 // Close
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062A944)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062A944.s")
+#if !defined(NONMATCHING) || defined(NMOFF_frustumCalculateCornerRays)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/frustumCalculateCornerRays.s")
 #else
-// C: imported/global_asm/func_global_asm_8062A944.c (tools/import_fn.py)
+// C: imported/global_asm/frustumCalculateCornerRays.c (tools/import_fn.py)
 #endif
 
 extern f32 D_global_asm_807F5DF0[][3];
 
 /*
-void func_global_asm_8062A944(f32 arg0, f32 arg1, f32 arg2) {
+void frustumCalculateCornerRays(f32 arg0, f32 arg1, f32 arg2) {
     s32 i;
     Mtx spB0;
     Mtx sp70;
@@ -103,24 +103,24 @@ void func_global_asm_8062A944(f32 arg0, f32 arg1, f32 arg2) {
 }
 */
 
-void func_global_asm_8062FF10(f32 (*)[4], f32 (*)[4]);
+void matrix4Invert(f32 (*)[4], f32 (*)[4]);
 extern f32 D_global_asm_807F5E20[][3];
 
-void func_global_asm_8062AC68(void *arg0) {
+void frustumCornersTransformByInverse(void *arg0) {
     f32 sp98[4][4];
     f32 sp58[4][4];
     s32 i;
 
     guMtxL2F(sp98, arg0);
-    func_global_asm_8062FF10(sp58, sp98);
+    matrix4Invert(sp58, sp98);
     for (i = 0; i < 4; i++) {
         guMtxXFMF(sp58, D_global_asm_807F5DF0[i][0], D_global_asm_807F5DF0[i][1], D_global_asm_807F5DF0[i][2], &D_global_asm_807F5E20[i][0], &D_global_asm_807F5E20[i][1], &D_global_asm_807F5E20[i][2]);
     }
 }
 
-void func_global_asm_8062B220(GlobalASMStruct64 *);
+void planePolyCalcEquation(GlobalASMStruct64 *);
 
-void func_global_asm_8062AD28(f32 arg0, f32 arg1, f32 arg2, GlobalASMStruct64 *arg3, f32 *arg4) {
+void frustumOrientPolyNormals(f32 arg0, f32 arg1, f32 arg2, GlobalASMStruct64 *arg3, f32 *arg4) {
     s32 i;
     f32 sp78[5];
     f32 sp64[5];
@@ -194,16 +194,16 @@ void func_global_asm_8062AD28(f32 arg0, f32 arg1, f32 arg2, GlobalASMStruct64 *a
     sp78[4] = arg0;
 
     for (i = 0, var_s0 = arg3; i < 5; var_s0++, i++) {
-        func_global_asm_8062B220(var_s0);
+        planePolyCalcEquation(var_s0);
         temp_fv0 = (((var_s0->unk20 * sp78[i]) + (var_s0->unk28 * sp64[i])) + (var_s0->unk30 * sp50[i])) + (0,var_s0)->unk38;
         if (temp_fv0 < 0.0) {
-            func_global_asm_8062B194(var_s0);
-            func_global_asm_8062B220(var_s0);
+            polyFlipWinding(var_s0);
+            planePolyCalcEquation(var_s0);
         }
     }
 }
 
-void func_global_asm_8062B194(GlobalASMStruct64 *arg0) {
+void polyFlipWinding(GlobalASMStruct64 *arg0) {
     s16 temp1;
     s16 temp2;
     s16 temp3;
@@ -234,15 +234,15 @@ void func_global_asm_8062B194(GlobalASMStruct64 *arg0) {
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062B220)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062B220.s")
+#if !defined(NONMATCHING) || defined(NMOFF_planePolyCalcEquation)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/planePolyCalcEquation.s")
 #else
-// C: imported/global_asm/func_global_asm_8062B220.c (tools/import_fn.py)
+// C: imported/global_asm/planePolyCalcEquation.c (tools/import_fn.py)
 #endif
 
 /*
 // D'oh, temp variables I guess?
-void func_global_asm_8062B220(GlobalASMStruct64 *arg0) {
+void planePolyCalcEquation(GlobalASMStruct64 *arg0) {
     arg0->unk20 = ((arg0->unk4 - arg0->unkA) * arg0->unkE) + ((arg0->unk2 * (arg0->unkA - arg0->unk10)) + (arg0->unk8 * (arg0->unk10 - arg0->unk4)));
     arg0->unk28 = ((arg0->unk0 - arg0->unk6) * arg0->unk10) + ((arg0->unk4 * (arg0->unk6 - arg0->unkC)) + (arg0->unkA * (arg0->unkC - arg0->unk0)));
     arg0->unk30 = ((arg0->unk2 - arg0->unk8) * arg0->unkC) + ((arg0->unk0 * (arg0->unk8 - arg0->unkE)) + (arg0->unk6 * (arg0->unkE - arg0->unk2)));
@@ -310,19 +310,19 @@ struct Struct8062F420 {
     u8 unkC5;
 };
 
-void func_global_asm_8062B3C4(Struct8062F420 *arg0, s32 *arg1) {
+void mapNodeTreeInitSurfaceEffects(Struct8062F420 *arg0, s32 *arg1) {
     s32 i;
     do {
         if (!arg0) {
             break;
         }
         for (i = 0; i < arg0->unkC5; i++) {
-            func_global_asm_8063C3C0(arg0->unk70[i]);
+            mapSurfaceEffectInit(arg0->unk70[i]);
             if (*arg1 < arg0->unkAC[i] + 1) {
                 *arg1 = arg0->unkAC[i] + 1;
             }
         }
-        func_global_asm_8062B3C4(arg0->unk0, arg1);
+        mapNodeTreeInitSurfaceEffects(arg0->unk0, arg1);
         arg0 = arg0->unk4;
     } while (TRUE);
 }
@@ -341,7 +341,7 @@ extern GlobalASMStruct73 *D_global_asm_807F5FB8;
 extern s32 D_global_asm_807F5FBC;
 extern s8 D_global_asm_807F5FC0;
 
-void func_global_asm_8062B478(s32 arg0) {
+void mapOffsetSlotsInit(s32 arg0) {
     s32 i;
 
     if (arg0 == 0) {
@@ -360,32 +360,32 @@ void func_global_asm_8062B478(s32 arg0) {
     D_global_asm_807F5FC0 = 0;
 }
 
-void func_global_asm_8062B630(s16 arg0, u8 arg1) {
+void mapOffsetSlotSetEnabled(s16 arg0, u8 arg1) {
     D_global_asm_807F5FB8[arg0].unk8C = arg1;
 }
 
 // Matrix stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062B660)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062B660.s")
+#if !defined(NONMATCHING) || defined(NMOFF_mapOffsetSlotsUpdate)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/mapOffsetSlotsUpdate.s")
 #else
-// C: imported/global_asm/func_global_asm_8062B660.c (tools/import_fn.py)
+// C: imported/global_asm/mapOffsetSlotsUpdate.c (tools/import_fn.py)
 #endif
 
-f32 func_global_asm_8062B840(s8 arg0) {
+f32 mapOffsetSlotGetValue(s8 arg0) {
     return D_global_asm_807F5FB8[arg0].unk80;
 }
 
-void func_global_asm_8062B86C(s32 arg0, f32 arg1, f32 arg2) {
+void mapOffsetSlotSetTarget(s32 arg0, f32 arg1, f32 arg2) {
     D_global_asm_807F5FB8[arg0].unk84 = arg1;
     D_global_asm_807F5FB8[arg0].unk88 = arg2;
 }
 
-void func_global_asm_8062B8A4(s32 arg0, f32 arg1, f32 arg2) {
+void mapOffsetSlotAddTarget(s32 arg0, f32 arg1, f32 arg2) {
     D_global_asm_807F5FB8[arg0].unk84 += arg1;
     D_global_asm_807F5FB8[arg0].unk88 = arg2;
 }
 
-void func_global_asm_8062B8E4(f32 *arg0) {
+void mapOffsetSlotsGetTargets(f32 *arg0) {
     s32 temp_t0;
     s32 i;
 
@@ -395,7 +395,7 @@ void func_global_asm_8062B8E4(f32 *arg0) {
     }
 }
 
-void func_global_asm_8062BA0C(f32 *arg0) {
+void mapOffsetSlotsSetValues(f32 *arg0) {
     s32 i;
 
     for (i = 0; i < D_global_asm_807F5FBC; i++) {
@@ -420,7 +420,7 @@ typedef struct {
     s32 unk10;
 } Struct8062BA74_2;
 
-void *func_global_asm_8062BA74(Struct8062BA74_1 *arg0) {
+void *mapTreeCloneShape(Struct8062BA74_1 *arg0) {
     Struct8062BA74_2 *temp_v0;
 
     if (arg0 == NULL) {
@@ -430,8 +430,8 @@ void *func_global_asm_8062BA74(Struct8062BA74_1 *arg0) {
     temp_v0->unk4 = 0;
     temp_v0->unk8 = 0;
     temp_v0->unk1 = 3;
-    temp_v0->unkC = func_global_asm_8062BA74(arg0->unk0);
-    temp_v0->unk10 = func_global_asm_8062BA74(arg0->unk4);
+    temp_v0->unkC = mapTreeCloneShape(arg0->unk0);
+    temp_v0->unk10 = mapTreeCloneShape(arg0->unk4);
     return temp_v0;
 }
 
@@ -515,18 +515,18 @@ struct Struct8062BB2C_arg1 {
     Struct8062BB2C_arg1 *unk10;
 };
 
-void func_global_asm_8062BB2C(Struct8062BB2C_arg0 *arg0, Struct8062BB2C_arg1 *arg1, u8 arg2);
+void mapTreeUpdateModelNodes(Struct8062BB2C_arg0 *arg0, Struct8062BB2C_arg1 *arg1, u8 arg2);
 
-void func_global_asm_8062BAE4(void) {
-    func_global_asm_8063B4A4();
-    func_global_asm_8062BB2C(D_global_asm_807F5DE4, D_global_asm_807F5E60, 1);
-    func_global_asm_8063B758();
-    func_global_asm_80641A78();
+void mapUpdateModelNodes(void) {
+    modelPendingCountsReset();
+    mapTreeUpdateModelNodes(D_global_asm_807F5DE4, D_global_asm_807F5E60, 1);
+    modelPendingEntriesProcess();
+    csFreeTrackedModels();
 }
 
-void func_global_asm_8063B4C0(Chunk14*, u8);
+void modelPendingQueueInsert(Chunk14*, u8);
 
-void func_global_asm_8062BB2C(Struct8062BB2C_arg0 *arg0, Struct8062BB2C_arg1 *arg1, u8 arg2) {
+void mapTreeUpdateModelNodes(Struct8062BB2C_arg0 *arg0, Struct8062BB2C_arg1 *arg1, u8 arg2) {
     Struct8062BB2C_arg1_unk4 *next;
     Struct8062BB2C_arg1_unk4 *current;
 
@@ -534,19 +534,19 @@ void func_global_asm_8062BB2C(Struct8062BB2C_arg0 *arg0, Struct8062BB2C_arg1 *ar
         switch (arg1->unk1) {
             case 3:
                 // fake match
-                func_global_asm_8062BB2C(arg0->unk0, arg1->unkC, arg2 * 0);
-                func_global_asm_8062BB2C(arg0->unk4, arg1->unk10, 0);
+                mapTreeUpdateModelNodes(arg0->unk0, arg1->unkC, arg2 * 0);
+                mapTreeUpdateModelNodes(arg0->unk4, arg1->unk10, 0);
                 break;
             default:
                 switch (arg0->unkB8) {
                     case 2:
-                        func_global_asm_80652B04();
+                        mapChunkUpdateModelNodes();
                         break;
                     case 1:
                         current = arg1->unk4;
                         while (current != NULL) {
                             next = current->unk14;
-                            func_global_asm_8063B4C0(current, arg2);
+                            modelPendingQueueInsert(current, arg2);
                             current = next;
                         }
                         break;
@@ -555,20 +555,20 @@ void func_global_asm_8062BB2C(Struct8062BB2C_arg0 *arg0, Struct8062BB2C_arg1 *ar
                             case 1:
                             case 2:
                                 if (arg1->unk0 != 0) {
-                                    func_global_asm_8062BB2C(arg0->unk4, arg1->unk10, arg2);
-                                    func_global_asm_8062BB2C(arg0->unk0, arg1->unkC, 0);
+                                    mapTreeUpdateModelNodes(arg0->unk4, arg1->unk10, arg2);
+                                    mapTreeUpdateModelNodes(arg0->unk0, arg1->unkC, 0);
                                 } else {
-                                    func_global_asm_8062BB2C(arg0->unk0, arg1->unkC, arg2);
-                                    func_global_asm_8062BB2C(arg0->unk4, arg1->unk10, 0);
+                                    mapTreeUpdateModelNodes(arg0->unk0, arg1->unkC, arg2);
+                                    mapTreeUpdateModelNodes(arg0->unk4, arg1->unk10, 0);
                                 }
                                 break;
                             case 0:
                                 if (arg1->unk0 != 0) {
-                                    func_global_asm_8062BB2C(arg0->unk0, arg1->unkC, arg2);
-                                    func_global_asm_8062BB2C(arg0->unk4, arg1->unk10, arg2);
+                                    mapTreeUpdateModelNodes(arg0->unk0, arg1->unkC, arg2);
+                                    mapTreeUpdateModelNodes(arg0->unk4, arg1->unk10, arg2);
                                 } else {
-                                    func_global_asm_8062BB2C(arg0->unk4, arg1->unk10, arg2);
-                                    func_global_asm_8062BB2C(arg0->unk0, arg1->unkC, arg2);
+                                    mapTreeUpdateModelNodes(arg0->unk4, arg1->unk10, arg2);
+                                    mapTreeUpdateModelNodes(arg0->unk0, arg1->unkC, arg2);
                                 }
                                 break;
                         }
@@ -651,7 +651,7 @@ typedef struct {
     u8 unkB8;
 } Struct8062BDB0_arg1;
 
-u8 func_global_asm_8062BDB0(s32 arg0, Struct8062BDB0_arg1 *arg1, Struct8062BDB0_arg2 *arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6);
+u8 mapTreeTestModelFloor(s32 arg0, Struct8062BDB0_arg1 *arg1, Struct8062BDB0_arg2 *arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6);
 
 extern void *D_global_asm_807F5DE4;
 
@@ -674,22 +674,22 @@ struct Struct807F5FF4 {
 
 extern Struct807F5FF4 *D_global_asm_807F5FF4;
 
-u8 func_global_asm_8062BCC8(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
+u8 mapTestModelFloor(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     u8 var_s1;
     Struct807F5FF4 *var_s0;
 
-    var_s1 = func_global_asm_8062BDB0(arg0, D_global_asm_807F5DE4, D_global_asm_807F5E60, arg1, arg2, arg3, arg4);
+    var_s1 = mapTreeTestModelFloor(arg0, D_global_asm_807F5DE4, D_global_asm_807F5E60, arg1, arg2, arg3, arg4);
     var_s0 = D_global_asm_807F5FF4;
     while (var_s0 != NULL) {
         if (var_s0->unk24 == 1) {
-            var_s1 |= func_global_asm_80668E9C(arg0, var_s0->unk1E, arg1, arg2, arg3, arg4);
+            var_s1 |= collisionTestDynamicActorFloor(arg0, var_s0->unk1E, arg1, arg2, arg3, arg4);
         }
         var_s0 = var_s0->unk14;
     }
     return var_s1;
 }
 
-u8 func_global_asm_8062BDB0(s32 arg0, Struct8062BDB0_arg1 *arg1, Struct8062BDB0_arg2 *arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6) {
+u8 mapTreeTestModelFloor(s32 arg0, Struct8062BDB0_arg1 *arg1, Struct8062BDB0_arg2 *arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6) {
     u8 var_s1;
     u8 new_var;
     Struct8062BDB0_arg2_unk4 *var_s0;
@@ -697,36 +697,36 @@ u8 func_global_asm_8062BDB0(s32 arg0, Struct8062BDB0_arg1 *arg1, Struct8062BDB0_
     var_s1 = 0;
     switch (arg1->unkB8) {
         case 2:
-            return func_global_asm_80652BC8(arg0, arg3, arg4, arg5, arg6);
+            return mapChunkCheckActorCollision(arg0, arg3, arg4, arg5, arg6);
         case 1:
             var_s0 = arg2->unk4;
             if (var_s0 != NULL) {
                 do {
                     if (var_s0->unk24 == 1) {
-                        var_s1 |= func_global_asm_80668E9C(arg0, var_s0->unk1E, arg3, arg4, arg5, arg6);
+                        var_s1 |= collisionTestDynamicActorFloor(arg0, var_s0->unk1E, arg3, arg4, arg5, arg6);
                     }
                     var_s0 = var_s0->unk14;
                 } while (var_s0 != NULL);
             }
             return var_s1;
         case 0:
-            var_s1 |= func_global_asm_8062BDB0(arg0, arg1->unk0, arg2->unkC, arg3, arg4, arg5, arg6);
-            new_var = func_global_asm_8062BDB0(arg0, arg1->unk4, arg2->unk10, arg3, arg4, arg5, arg6);
+            var_s1 |= mapTreeTestModelFloor(arg0, arg1->unk0, arg2->unkC, arg3, arg4, arg5, arg6);
+            new_var = mapTreeTestModelFloor(arg0, arg1->unk4, arg2->unk10, arg3, arg4, arg5, arg6);
             return var_s1 | new_var;
     }
     return 0;
 }
 
-Gfx *func_global_asm_8062C29C(Gfx *dl, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9);
+Gfx *mapRenderPlayerView(Gfx *dl, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9);
 extern u8 D_global_asm_80750AB4;
 extern u8 D_global_asm_807F5FED;
 
-Gfx *func_global_asm_8062BF24(Gfx *dl, s32 arg1) {
+Gfx *playerViewsRender(Gfx *dl, s32 arg1) {
     Struct80750948* temp_v0_2;
     u8 temp_s4;
     s32 i;
 
-    func_global_asm_8062C1C0(arg1);
+    mapFrameBegin(arg1);
     gDPPipeSync(dl++);
     if (D_global_asm_807F5FED != 0) {
         gDPPipelineMode(dl++, G_PM_1PRIMITIVE);
@@ -736,7 +736,7 @@ Gfx *func_global_asm_8062BF24(Gfx *dl, s32 arg1) {
     for (i = 0; i < D_global_asm_80750AB4; i++) {
         if (character_change_array[i].does_player_exist) {
             cc_player_index = i;
-            dl = func_global_asm_8062C29C(dl,
+            dl = mapRenderPlayerView(dl,
                 character_change_array[i].unk21C,
                 character_change_array[i].unk220,
                 character_change_array[i].unk224,
@@ -744,14 +744,14 @@ Gfx *func_global_asm_8062BF24(Gfx *dl, s32 arg1) {
                 character_change_array[i].unk238,
                 character_change_array[i].unk23C,
                 character_change_array[i].unk28C,
-                character_change_array[i].unk280 * func_global_asm_8062A850(),
+                character_change_array[i].unk280 * cameraStepAspectScale(),
                 character_change_array[i].far
             );
             D_global_asm_807F5FEC = 0;
         }
         if ((character_change_array[i].does_player_exist == 0) || (character_change_array[i].unk2EA != 0)) {
             temp_s4 = character_change_array[i].playerPointer->shadow_opacity;
-            temp_v0_2 = func_global_asm_806C7C94(i);
+            temp_v0_2 = cameraFindViewportEntry(i);
             gSPDisplayList(dl++, &D_1000118);
             gSPTexture(dl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_OFF);
             gDPPipeSync(dl++);
@@ -766,36 +766,36 @@ Gfx *func_global_asm_8062BF24(Gfx *dl, s32 arg1) {
             gDPPipeSync(dl++);
         }
     }
-    func_global_asm_8062C22C();
+    mapFrameEnd();
     gDPPipeSync(dl++);
     return dl;
 }
 
-void func_global_asm_8062C1C0(s32 arg0) {
-    func_global_asm_8065EFF0();
-    func_global_asm_8062D3E4(D_global_asm_807F5FF4);
-    func_global_asm_8063039C();
+void mapFrameBegin(s32 arg0) {
+    lightFlushQueued();
+    mapDistributeEntries(D_global_asm_807F5FF4);
+    renderEntryListFreeTranslucent();
     if (D_global_asm_807F6C28 == 0) {
-        func_global_asm_8062EE48(0xFF);
+        mapChunkAnimateTextures(0xFF);
     }
-    func_global_asm_8065214C();
-    func_global_asm_8065A884();
-    func_global_asm_8065F614();
+    mapChunkResetFlags();
+    lightApplyToActors();
+    effectUpdateNodes();
     D_global_asm_807F5FEC = 1;
 }
 
-void func_global_asm_8062C22C(void) {
+void mapFrameEnd(void) {
     if (D_global_asm_807F6C28 != 0) {
-        func_global_asm_80655BF0();
-        func_global_asm_8062EFA0();
-        func_global_asm_80655AD0();
-        func_global_asm_80653FA4();
-        func_global_asm_80653B70(0);
+        mapChunkReleaseAndAdvance();
+        mapChunkFreeHiddenBuffers();
+        mapChunkFreeIdleBuffers();
+        mapChunkUpdateAssetStreaming();
+        mapChunkSetIndexOverride(0);
     }
-    func_global_asm_8063C450();
-    func_global_asm_8062B660();
-    func_global_asm_80636C00();
-    func_global_asm_806364C4();
+    mapSurfaceEffectsUpdate();
+    mapOffsetSlotsUpdate();
+    modelSlotsStepSegmentCommands();
+    displayListFreeQueueProcess();
 }
 
 typedef struct Struct8062CA70_arg1 Struct8062CA70_arg1;
@@ -835,11 +835,11 @@ struct Struct8062CA70_arg2 {
     Struct8062CA70_arg2 *unk10;
 };
 
-void func_global_asm_8062C99C(CharacterChange250 *, s32, s32, s32, s32);
-Gfx *func_global_asm_8062CA70(Gfx *, Struct8062CA70_arg1 *, Struct8062CA70_arg2 *, f32, f32, f32, s32);
-void func_global_asm_8062D620(s32, s32, s32, f32, f32, f32, s32, s32, s32);
-s32 *func_global_asm_8070835C(Gfx *, u8);
-s32 *func_global_asm_80722294(void *, Actor *, s16);
+void viewportSetFromRect(CharacterChange250 *, s32, s32, s32, s32);
+Gfx *mapTreeRender(Gfx *, Struct8062CA70_arg1 *, Struct8062CA70_arg2 *, f32, f32, f32, s32);
+void mapTreeFrameUpdate(s32, s32, s32, f32, f32, f32, s32, s32, s32);
+s32 *gfxDrawPlayerViewBackground(Gfx *, u8);
+s32 *actorBuildLightDisplayList(void *, Actor *, s16);
 extern void *D_global_asm_807F5DE8;
 extern void *D_global_asm_807F5DEC;
 extern s32 D_807F5E64;
@@ -855,9 +855,9 @@ extern s32 D_global_asm_807F5FF0;
 
 extern s32 D_global_asm_807F5E64;
 
-void func_global_asm_8062F420(Struct8062F420 *arg0, s32 arg1, s32 arg2);
+void mapTreeRelocate(Struct8062F420 *arg0, s32 arg1, s32 arg2);
 
-Gfx *func_global_asm_8062C29C(Gfx *dl, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
+Gfx *mapRenderPlayerView(Gfx *dl, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
     s32 pad[25];
     Gfx *temp_s3;
 
@@ -867,36 +867,36 @@ Gfx *func_global_asm_8062C29C(Gfx *dl, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f
     D_global_asm_807F5FB0 = arg8;
     D_global_asm_807F5FAC = arg9;
     D_global_asm_807F5FA8 = D_global_asm_807F5FAC;
-    D_global_asm_807F5FE0 = func_global_asm_80612D10(arg7 * 0.017453292f);
+    D_global_asm_807F5FE0 = cosApprox(arg7 * 0.017453292f);
     D_global_asm_807F5FE0 = (((D_global_asm_807F5FE0 - D_global_asm_807F5FDC) * 3.0) + D_global_asm_807F5FDC);
-    func_global_asm_8062DB70(arg1, arg2, arg3, arg4, arg5, arg6);
-    func_global_asm_8062A944(D_global_asm_807F5FB4, D_global_asm_807F5FB0, D_global_asm_807F5FA8);
-    func_global_asm_8062AC68(&character_change_array[cc_player_index].unk8[D_global_asm_807444FC]);
-    func_global_asm_8062AD28(arg1, arg2, arg3, &D_global_asm_807F5E68, &D_global_asm_807F5E20);
-    func_global_asm_8062D620(D_global_asm_807F5DE4, D_global_asm_807F5E60, D_global_asm_807F5FF0, arg1, arg2, arg3, 0, !D_global_asm_807F5FEC, (D_global_asm_80750AB4 >= 2));
+    planeFromTwoPoints(arg1, arg2, arg3, arg4, arg5, arg6);
+    frustumCalculateCornerRays(D_global_asm_807F5FB4, D_global_asm_807F5FB0, D_global_asm_807F5FA8);
+    frustumCornersTransformByInverse(&character_change_array[cc_player_index].unk8[D_global_asm_807444FC]);
+    frustumOrientPolyNormals(arg1, arg2, arg3, &D_global_asm_807F5E68, &D_global_asm_807F5E20);
+    mapTreeFrameUpdate(D_global_asm_807F5DE4, D_global_asm_807F5E60, D_global_asm_807F5FF0, arg1, arg2, arg3, 0, !D_global_asm_807F5FEC, (D_global_asm_80750AB4 >= 2));
     gSPSegment(dl++, 0x06, osVirtualToPhysical(D_global_asm_807F5DE8));
     gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
-    dl = func_global_asm_80722294(dl, character_change_array[cc_player_index].playerPointer, cc_player_index);
+    dl = actorBuildLightDisplayList(dl, character_change_array[cc_player_index].playerPointer, cc_player_index);
     gSPSegment(dl++, 0x05, osVirtualToPhysical(temp_s3));
     gDPSetHilite1Tile(temp_s3++, G_TX_RENDERTILE, &character_change_array[cc_player_index].unk1D0[D_global_asm_807444FC], 32, 32);
     gSPEndDisplayList(temp_s3++);
-    func_global_asm_8062C99C(&character_change_array[cc_player_index].unk250[D_global_asm_807444FC], character_change_array[cc_player_index].unk270[0], character_change_array[cc_player_index].unk270[1], character_change_array[cc_player_index].unk270[2], character_change_array[cc_player_index].unk270[3]);
+    viewportSetFromRect(&character_change_array[cc_player_index].unk250[D_global_asm_807444FC], character_change_array[cc_player_index].unk270[0], character_change_array[cc_player_index].unk270[1], character_change_array[cc_player_index].unk270[2], character_change_array[cc_player_index].unk270[3]);
     gSPPerspNormalize(dl++, character_change_array[cc_player_index].unk188);
     gSPViewport(dl++, osVirtualToPhysical(&character_change_array[cc_player_index].unk250[D_global_asm_807444FC]));
     gDPSetScissorFrac(dl++, G_SC_NON_INTERLACE, character_change_array[cc_player_index].unk270[0] * 4.0f, character_change_array[cc_player_index].unk270[1] * 4.0f, character_change_array[cc_player_index].unk270[2] * 4.0f, character_change_array[cc_player_index].unk270[3] * 4.0f);
     gSPLookAt(dl++, osVirtualToPhysical(&character_change_array[cc_player_index].unk190[D_global_asm_807444FC]));
-    func_global_asm_80658E58(character_change_array[cc_player_index].unk270[0], character_change_array[cc_player_index].unk270[1], character_change_array[cc_player_index].unk270[2], character_change_array[cc_player_index].unk270[3]);
-    dl = func_global_asm_8065919C(dl);
-    dl = func_global_asm_8070835C(dl, cc_player_index);
+    mapSetClipBounds(character_change_array[cc_player_index].unk270[0], character_change_array[cc_player_index].unk270[1], character_change_array[cc_player_index].unk270[2], character_change_array[cc_player_index].unk270[3]);
+    dl = fogApply(dl);
+    dl = gfxDrawPlayerViewBackground(dl, cc_player_index);
     gSPMatrix(dl++, osVirtualToPhysical(&character_change_array[cc_player_index].unk88[D_global_asm_807444FC]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gSPMatrix(dl++, osVirtualToPhysical(&character_change_array[cc_player_index].unk8[D_global_asm_807444FC]), G_MTX_NOPUSH | G_MTX_MUL | G_MTX_PROJECTION);
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    dl = func_global_asm_8062CA70(dl, D_global_asm_807F5DE4, D_global_asm_807F5E60, arg1, arg2, arg3, global_properties_bitfield);
+    dl = mapTreeRender(dl, D_global_asm_807F5DE4, D_global_asm_807F5E60, arg1, arg2, arg3, global_properties_bitfield);
     gDPPipeSync(dl++);
     return dl;
 }
 
-void func_global_asm_8062C99C(CharacterChange250 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void viewportSetFromRect(CharacterChange250 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     arg0->unk0 = (arg3 - arg1) * 2;
     arg0->unk2 = (arg4 - arg2) * 2;
     arg0->unk4 = 0x1FF;
@@ -911,26 +911,26 @@ extern s32 D_global_asm_807F5FF8;
 extern u8 D_global_asm_807F6009;
 
 // TODO: Might be a fake match?
-Gfx *func_global_asm_8062CA0C(Gfx *dl, f32 arg1, f32 arg2, f32 arg3) {
+Gfx *renderScreenSpaceEffects(Gfx *dl, f32 arg1, f32 arg2, f32 arg3) {
     D_global_asm_807F6009 = 0xFF;
-    return func_global_asm_80630B70(dl, D_global_asm_807F5FF8, arg1, arg2, arg3, 0x30030, -1, 0);
+    return renderEntryListBuildDisplayList(dl, D_global_asm_807F5FF8, arg1, arg2, arg3, 0x30030, -1, 0);
 }
 
 // Displaylist stuff, close
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062CA70)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062CA70.s")
+#if !defined(NONMATCHING) || defined(NMOFF_mapTreeRender)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/mapTreeRender.s")
 #else
-// C: imported/global_asm/func_global_asm_8062CA70.c (tools/import_fn.py)
+// C: imported/global_asm/mapTreeRender.c (tools/import_fn.py)
 #endif
 
-Gfx *func_global_asm_8062CEA8(Gfx *, Struct8062CA70_arg1 *, u8);
-Gfx *func_global_asm_8063A968(Gfx *, s32);
-Gfx *func_global_asm_80655DD0(Gfx *, void *, f32, f32, f32, s32);
-Gfx *func_global_asm_8065D994(Gfx *, s32);
+Gfx *mapViewDrawPass(Gfx *, Struct8062CA70_arg1 *, u8);
+Gfx *spriteListRender(Gfx *, s32);
+Gfx *mapChunksRender(Gfx *, void *, f32, f32, f32, s32);
+Gfx *billboardRenderQueued(Gfx *, s32);
 extern s32 D_global_asm_807F5FFC;
 
 /*
-Gfx *func_global_asm_8062CA70(Gfx *dl, Struct8062CA70_arg1 *arg1, Struct8062CA70_arg2 *arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6) {
+Gfx *mapTreeRender(Gfx *dl, Struct8062CA70_arg1 *arg1, Struct8062CA70_arg2 *arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6) {
     u8 temp;
 
     loop_1:
@@ -942,16 +942,16 @@ Gfx *func_global_asm_8062CA70(Gfx *dl, Struct8062CA70_arg1 *arg1, Struct8062CA70
     }
     switch (arg1->unkB8) {
         case 2:
-            dl = func_global_asm_80655DD0(dl, arg1, arg3, arg4, arg5, arg6);
+            dl = mapChunksRender(dl, arg1, arg3, arg4, arg5, arg6);
             break;
         case 1:
             D_807F5E64 += arg1->unk6E;
             if (arg6 & 0x10) {
                 gSPSegment(dl++, 0x06, osVirtualToPhysical(D_807F5DE8));
                 gSPSegment(dl++, 0x07, osVirtualToPhysical(D_807F5DEC));
-                dl = func_global_asm_8062CEA8(dl, arg1, 1);
-                dl = func_global_asm_806592B4(dl);
-                dl = func_global_asm_8062EDA8(dl, 0xFFU);
+                dl = mapViewDrawPass(dl, arg1, 1);
+                dl = fogRender(dl);
+                dl = mapChunkEmitSegmentCommands(dl, 0xFFU);
                 if (arg1->unk8 != -1) {
                     gSPDisplayList(dl++, osVirtualToPhysical(arg1->unk8));
                 }
@@ -967,19 +967,19 @@ Gfx *func_global_asm_8062CA70(Gfx *dl, Struct8062CA70_arg1 *arg1, Struct8062CA70
                 if (arg1->unk18 != -1) {
                     gSPDisplayList(dl++, osVirtualToPhysical(arg1->unk18));
                 }
-                dl = func_global_asm_8062CEA8(dl, arg1, 2);
+                dl = mapViewDrawPass(dl, arg1, 2);
             }
-            dl = func_global_asm_8063A968(dl, arg2->unk8);
-            dl = func_global_asm_8065D994(dl, -1);
+            dl = spriteListRender(dl, arg2->unk8);
+            dl = billboardRenderQueued(dl, -1);
             D_global_asm_807F6009 = 0xFF;
-            dl = func_global_asm_80630B70(dl, arg2->unk4, arg3, arg4, arg5, arg6, -1, 0);
+            dl = renderEntryListBuildDisplayList(dl, arg2->unk4, arg3, arg4, arg5, arg6, -1, 0);
             if (arg6 & 0x10) {
                 gSPSegment(dl++, 0x06, osVirtualToPhysical(D_807F5DE8));
                 gSPSegment(dl++, 0x07, osVirtualToPhysical(D_807F5DEC));
-                dl = func_global_asm_8062CEA8(dl, arg1, 3);
+                dl = mapViewDrawPass(dl, arg1, 3);
                 gDPPipeSync(dl++);
             }
-            dl = func_global_asm_80630B70(dl, D_global_asm_807F5FFC, arg3, arg4, arg5, arg6, -1, 0);
+            dl = renderEntryListBuildDisplayList(dl, D_global_asm_807F5FFC, arg3, arg4, arg5, arg6, -1, 0);
             break;
         case 0:
             switch (arg2->unk1) {
@@ -995,11 +995,11 @@ Gfx *func_global_asm_8062CA70(Gfx *dl, Struct8062CA70_arg1 *arg1, Struct8062CA70
                     goto loop_1;
                 case 0:
                     if (arg2->unk0 != 0) {
-                        dl = func_global_asm_8062CA70(dl, arg1->unk0, arg2->unkC, arg3, arg4, arg5, arg6);
+                        dl = mapTreeRender(dl, arg1->unk0, arg2->unkC, arg3, arg4, arg5, arg6);
                         arg1 = arg1->unk4;
                         arg2 = arg2->unk10;
                     } else {
-                        dl = func_global_asm_8062CA70(dl, arg1->unk4, arg2->unk10, arg3, arg4, arg5, arg6);
+                        dl = mapTreeRender(dl, arg1->unk4, arg2->unk10, arg3, arg4, arg5, arg6);
                         arg1 = arg1->unk0;
                         arg2 = arg2->unkC;
                     }
@@ -1011,13 +1011,13 @@ Gfx *func_global_asm_8062CA70(Gfx *dl, Struct8062CA70_arg1 *arg1, Struct8062CA70
 }
 */
 
-Gfx *func_global_asm_8062CEA8(Gfx *dl, Struct8062CA70_arg1 *arg1, u8 arg2) {
+Gfx *mapViewDrawPass(Gfx *dl, Struct8062CA70_arg1 *arg1, u8 arg2) {
     s32 i;
     u8 temp_v1;
 
     for (i = 0; i < arg1->unkC5; i++) {
-        if ((arg1->unkB9[i] == arg2) && (((arg1->unk88[i] == -1)) || (func_global_asm_80652EBC(arg1->unk88[i])))) {
-            dl = func_global_asm_8063C418(dl, arg1->unk70[i]);
+        if ((arg1->unkB9[i] == arg2) && (((arg1->unk88[i] == -1)) || (mapChunkIsActive(arg1->unk88[i])))) {
+            dl = mapSurfaceEffectDraw(dl, arg1->unk70[i]);
             gSPClearGeometryMode(dl++, G_CULL_BACK);
             temp_v1 = arg1->unkAC[i];
             if ((D_global_asm_807F5FB8[temp_v1].unk80 != 0.0) && (D_global_asm_807F5FB8[temp_v1].unk8C)) {
@@ -1051,13 +1051,13 @@ struct Struct8062D0CC_arg1 {
     Struct8062D0CC_arg1 *unk10;
 };
 
-u8 func_global_asm_8062D0CC(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1, PropModel *arg2, u8 arg3);
+u8 mapTreeSetDistanceOverride(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1, PropModel *arg2, u8 arg3);
 
-void func_global_asm_8062D094(PropModel *arg0, u8 arg1) {
-    func_global_asm_8062D0CC(D_global_asm_807F5DE4, D_global_asm_807F5E60, arg0, arg1);
+void mapSetDistanceOverride(PropModel *arg0, u8 arg1) {
+    mapTreeSetDistanceOverride(D_global_asm_807F5DE4, D_global_asm_807F5E60, arg0, arg1);
 }
 
-u8 func_global_asm_8062D0CC(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1, PropModel *arg2, u8 arg3) {
+u8 mapTreeSetDistanceOverride(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1, PropModel *arg2, u8 arg3) {
     u8 temp;
     s8 sp26;
 
@@ -1067,16 +1067,16 @@ u8 func_global_asm_8062D0CC(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1
     }
     switch (arg0->unkB8) {
         case 2:
-            func_global_asm_806524A0(arg2, arg3);
+            mapChunkMarkRenderEntry(arg2, arg3);
             return 1;
         case 1:
-            func_global_asm_806307CC(arg1->unk4, arg2, 0, arg3, &sp26);
+            renderEntrySetDistanceOverride(arg1->unk4, arg2, 0, arg3, &sp26);
             return sp26;
         case 0:
-            if (func_global_asm_8062D0CC(arg0->unk0, arg1->unkC, arg2, arg3) != 0) {
+            if (mapTreeSetDistanceOverride(arg0->unk0, arg1->unkC, arg2, arg3) != 0) {
                 return 1;
             }
-            return func_global_asm_8062D0CC(arg0->unk4, arg1->unk10, arg2, arg3);
+            return mapTreeSetDistanceOverride(arg0->unk4, arg1->unk10, arg2, arg3);
     }
 }
 
@@ -1098,15 +1098,15 @@ struct Struct8062D1E0_arg1 {
     s32 unk10;
 };
 
-void func_global_asm_8062D1E0(Struct8062D1E0_arg0 *arg0, Struct8062D1E0_arg1 *arg1);
+void mapTreeResolveNodeAssets(Struct8062D1E0_arg0 *arg0, Struct8062D1E0_arg1 *arg1);
 
-void func_global_asm_8062D1A8(void) {
+void mapResolveNodeAssets(void) {
     if (!gameIsInDKTVMode()) {
-        func_global_asm_8062D1E0(D_global_asm_807F5DE4, D_global_asm_807F5E60);
+        mapTreeResolveNodeAssets(D_global_asm_807F5DE4, D_global_asm_807F5E60);
     }
 }
 
-void func_global_asm_8062D1E0(Struct8062D1E0_arg0 *arg0, Struct8062D1E0_arg1 *arg1) {
+void mapTreeResolveNodeAssets(Struct8062D1E0_arg0 *arg0, Struct8062D1E0_arg1 *arg1) {
     do {
         if (!arg0) {
             break;
@@ -1115,13 +1115,13 @@ void func_global_asm_8062D1E0(Struct8062D1E0_arg0 *arg0, Struct8062D1E0_arg1 *ar
             default:
                 return;
             case 2:
-                func_global_asm_8065297C();
+                mapChunkResolveNodeAssets();
                 return;
             case 1:
-                func_global_asm_806323C0(arg1->unk4);
+                modelNodeListSyncFlags(arg1->unk4);
                 return;
             case 0:
-                func_global_asm_8062D1E0(arg0->unk0, arg1->unkC);
+                mapTreeResolveNodeAssets(arg0->unk0, arg1->unkC);
                 arg0 = arg0->next;
                 arg1 = arg1->unk10;
                 break;
@@ -1130,20 +1130,20 @@ void func_global_asm_8062D1E0(Struct8062D1E0_arg0 *arg0, Struct8062D1E0_arg1 *ar
 }
 
 // TODO: Any cleanup possible for this?
-void func_global_asm_8062D26C(Actor *arg0) {
+void renderEntryPurgeObject(Actor *arg0) {
     s32 sp1C;
 
-    func_global_asm_80630588(0, arg0, 1, ((u8*)&sp1C+3));
-    func_global_asm_8062D2AC(arg0, &sp1C, 1);
+    renderEntryRemove(0, arg0, 1, ((u8*)&sp1C+3));
+    mapPurgeNodeList(arg0, &sp1C, 1);
 }
 
-u8 func_global_asm_8062D2F0(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1, PropModel *arg2, s32 arg3, u8 arg4);
+u8 mapTreePurgeNodeList(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1, PropModel *arg2, s32 arg3, u8 arg4);
 
-u8 func_global_asm_8062D2AC(void *arg0, void *arg1, u8 arg2) {
-    return func_global_asm_8062D2F0(D_global_asm_807F5DE4, D_global_asm_807F5E60, arg0, arg1, arg2);
+u8 mapPurgeNodeList(void *arg0, void *arg1, u8 arg2) {
+    return mapTreePurgeNodeList(D_global_asm_807F5DE4, D_global_asm_807F5E60, arg0, arg1, arg2);
 }
 
-u8 func_global_asm_8062D2F0(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1, PropModel *arg2, s32 arg3, u8 arg4) {
+u8 mapTreePurgeNodeList(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1, PropModel *arg2, s32 arg3, u8 arg4) {
     u8 sp27;
 
     if (arg0 == NULL) {
@@ -1151,17 +1151,17 @@ u8 func_global_asm_8062D2F0(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1
     }
     switch (arg0->unkB8) {
         case 2:
-            return func_global_asm_80652594(arg2, arg3, arg4);
+            return mapChunkPurgeNodeList(arg2, arg3, arg4);
         case 1:
-            arg1->unk4 = func_global_asm_80630588(arg1->unk4, arg2, 0, &sp27);
+            arg1->unk4 = renderEntryRemove(arg1->unk4, arg2, 0, &sp27);
             return sp27;
         case 0:
-            if (func_global_asm_8062D2F0(arg0->unk0, arg1->unkC, arg2, arg3, arg4)) {
+            if (mapTreePurgeNodeList(arg0->unk0, arg1->unkC, arg2, arg3, arg4)) {
                 if (arg4 == 0) {
                     return TRUE;
                 }
             }
-            return func_global_asm_8062D2F0(arg0->unk4, arg1->unk10, arg2, arg3, arg4);
+            return mapTreePurgeNodeList(arg0->unk4, arg1->unk10, arg2, arg3, arg4);
     }
     return FALSE;
 }
@@ -1181,22 +1181,22 @@ typedef struct {
     s32 unk10;
 } Struct8062D414_arg1;
 
-void func_global_asm_8062D414(Struct8062D414_arg0 *arg0, Struct8062D414_arg1 *arg1, Chunk14 *arg2);
+void mapTreeDistributeEntries(Struct8062D414_arg0 *arg0, Struct8062D414_arg1 *arg1, Chunk14 *arg2);
 
-void func_global_asm_8062D3E4(void *arg0) {
-    func_global_asm_8062D414(D_global_asm_807F5DE4, D_global_asm_807F5E60, arg0);
+void mapDistributeEntries(void *arg0) {
+    mapTreeDistributeEntries(D_global_asm_807F5DE4, D_global_asm_807F5E60, arg0);
 }
 
 #ifdef TARGET_PC
 // real return type: x86 sets only the low bytes, so the wider type read junk
-u8 func_global_asm_8062E898(void *, void *, f32, f32, f32);
+u8 mapBspPlaneSideTest(void *, void *, f32, f32, f32);
 #else
-s32 func_global_asm_8062E898(void *, void *, f32, f32, f32);
+s32 mapBspPlaneSideTest(void *, void *, f32, f32, f32);
 #endif
-void func_global_asm_80652374(Chunk14 *);
+void mapChunkUpdateEntryNode(Chunk14 *);
 
 // Arg0 might be map model
-void func_global_asm_8062D414(Struct8062D414_arg0 *arg0, Struct8062D414_arg1 *arg1, Chunk14 *arg2) {
+void mapTreeDistributeEntries(Struct8062D414_arg0 *arg0, Struct8062D414_arg1 *arg1, Chunk14 *arg2) {
     s32 temp;
     Chunk14 *var_s1;
     Chunk14 *var_s2;
@@ -1208,45 +1208,45 @@ void func_global_asm_8062D414(Struct8062D414_arg0 *arg0, Struct8062D414_arg1 *ar
         switch (arg0->unkB8) {
             case 2:
                 while (arg2 != NULL) {
-                    func_global_asm_80652374(arg2);
+                    mapChunkUpdateEntryNode(arg2);
                     arg2 = arg2->next;
                 }
                 break;
             case 1:
                 while (arg2 != NULL) {
-                    arg1->unk4 = func_global_asm_806303C4(arg1->unk4, arg2->unk24, arg2->unk0, arg2->unk4, arg2->unk8, arg2->unkC, arg2->unk1C, arg2->unk1E, arg2->unk22, arg2->unk20, 0);
+                    arg1->unk4 = renderEntryAddOrUpdate(arg1->unk4, arg2->unk24, arg2->unk0, arg2->unk4, arg2->unk8, arg2->unkC, arg2->unk1C, arg2->unk1E, arg2->unk22, arg2->unk20, 0);
                     arg2 = arg2->next;
                 }
                 break;
             case 0:
                 while (arg2 != NULL) {
-                    if (func_global_asm_8062E898(arg0, &sp5A, arg2->unk4, arg2->unk8, arg2->unkC) != 0) {
-                        var_s2 = func_global_asm_806303C4(var_s2, arg2->unk24, arg2->unk0, arg2->unk4, arg2->unk8, arg2->unkC, arg2->unk1C, arg2->unk1E, arg2->unk22, arg2->unk20, 0);
+                    if (mapBspPlaneSideTest(arg0, &sp5A, arg2->unk4, arg2->unk8, arg2->unkC) != 0) {
+                        var_s2 = renderEntryAddOrUpdate(var_s2, arg2->unk24, arg2->unk0, arg2->unk4, arg2->unk8, arg2->unkC, arg2->unk1C, arg2->unk1E, arg2->unk22, arg2->unk20, 0);
                     } else {
-                        var_s1 = func_global_asm_806303C4(var_s1, arg2->unk24, arg2->unk0, arg2->unk4, arg2->unk8, arg2->unkC, arg2->unk1C, arg2->unk1E, arg2->unk22, arg2->unk20, 0);
+                        var_s1 = renderEntryAddOrUpdate(var_s1, arg2->unk24, arg2->unk0, arg2->unk4, arg2->unk8, arg2->unkC, arg2->unk1C, arg2->unk1E, arg2->unk22, arg2->unk20, 0);
                     }
                     arg2 = arg2->next;
                 }
-                func_global_asm_8062D414(arg0->unk0, arg1->unkC, var_s1);
-                func_global_asm_8062D414(arg0->unk4, arg1->unk10, var_s2);
-                func_global_asm_806306D0(var_s1);
-                func_global_asm_806306D0(var_s2);
+                mapTreeDistributeEntries(arg0->unk0, arg1->unkC, var_s1);
+                mapTreeDistributeEntries(arg0->unk4, arg1->unk10, var_s2);
+                renderEntryListFree(var_s1);
+                renderEntryListFree(var_s2);
                 break;
         }
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062D620)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062D620.s")
+#if !defined(NONMATCHING) || defined(NMOFF_mapTreeFrameUpdate)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/mapTreeFrameUpdate.s")
 #else
-// C: imported/global_asm/func_global_asm_8062D620.c (tools/import_fn.py)
+// C: imported/global_asm/mapTreeFrameUpdate.c (tools/import_fn.py)
 #endif
 
 typedef struct Struct8062DBDC {
     f64 unk0[8];
 } Struct8062DBDC;
 
-s32 func_global_asm_8062DBDC(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, Struct8062DBDC *arg10);
+s32 mapBspBoxInFrustum(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, Struct8062DBDC *arg10);
 extern f32 D_global_asm_807F5FA8;
 
 typedef struct {
@@ -1262,13 +1262,13 @@ typedef struct {
 
 // The node's box against the view (mapNodeBoxInFrustum). It was void, and its callers read the answer
 // the call left in the return register: x86 gcc kept it there, SH4 gcc didn't (the Rareware logo never spawned).
-s32 func_global_asm_8062DAF4(Struct8062DAF4 *arg0, f32 arg1, f32 arg2, f32 arg3) {
-    return func_global_asm_8062DBDC(arg0->unkA0, arg0->unkA2, arg0->unkA4, arg0->unkA6, arg0->unkA8, arg0->unkAA, arg1, arg2, arg3, D_global_asm_807F5FA8, &D_global_asm_807F5E68);
+s32 mapNodeBoxInFrustum(Struct8062DAF4 *arg0, f32 arg1, f32 arg2, f32 arg3) {
+    return mapBspBoxInFrustum(arg0->unkA0, arg0->unkA2, arg0->unkA4, arg0->unkA6, arg0->unkA8, arg0->unkAA, arg1, arg2, arg3, D_global_asm_807F5FA8, &D_global_asm_807F5E68);
 }
 
 extern f32 D_global_asm_807F5E50[4];
 
-void func_global_asm_8062DB70(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+void planeFromTwoPoints(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     D_global_asm_807F5E50[0] = arg3 - arg0;
     D_global_asm_807F5E50[1] = arg4 - arg1;
     D_global_asm_807F5E50[2] = arg5 - arg2;
@@ -1295,13 +1295,13 @@ typedef struct {
     s32 unk34[3];
 } Struct8062E1F8;
  
-f32 func_global_asm_8062E040(s16, s16, s16, s16, s16, s16, f32, f32, f32); /* extern */
-s32 func_global_asm_8062E1F8(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, Struct8062E1F8 *arg7);
+f32 boxMinCornerDistance(s16, s16, s16, s16, s16, s16, f32, f32, f32); /* extern */
+s32 clipPolyToBox(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, Struct8062E1F8 *arg7);
 extern f32 D_global_asm_807F5E50[];
 
 #define macro_8062DBDC_IF(a0, a1, a2) ((a0 * D_global_asm_807F5E50[0]) + (a1 * D_global_asm_807F5E50[1]) + (a2 * D_global_asm_807F5E50[2])) + D_global_asm_807F5E50[3]
 
-s32 func_global_asm_8062DBDC(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, Struct8062DBDC *arg10) {
+s32 mapBspBoxInFrustum(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, Struct8062DBDC *arg10) {
     s32 var_a0;
     s32 var_a1;
     s32 var_a2;
@@ -1347,19 +1347,19 @@ s32 func_global_asm_8062DBDC(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s
         }
     }
 
-    if (var_a2 == FALSE && func_global_asm_8062E040(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8) < arg9) {
+    if (var_a2 == FALSE && boxMinCornerDistance(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8) < arg9) {
         return TRUE;
     }
 
     for (i = 0; i < 5; i++) {
-        if (func_global_asm_8062E1F8(i, arg0, arg1, arg2, arg3, arg4, arg5, arg10)) {
+        if (clipPolyToBox(i, arg0, arg1, arg2, arg3, arg4, arg5, arg10)) {
             return TRUE;
         }
     }
     return FALSE;
 }
 
-f32 func_global_asm_8062E040(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, f32 arg6, f32 arg7, f32 arg8) {
+f32 boxMinCornerDistance(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, f32 arg6, f32 arg7, f32 arg8) {
     f32 sp3C;
     f32 sp30;
     f32 sp38;
@@ -1408,9 +1408,9 @@ typedef struct {
     s16 unk4;
 } Struct8062E67C;
 
-void func_global_asm_8062E3B4(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, u8 arg4, f64 arg6, u8 arg8);
+void clipPolyAgainstAxis(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, u8 arg4, f64 arg6, u8 arg8);
 
-s32 func_global_asm_8062E1F8(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, Struct8062E1F8 *arg7) {
+s32 clipPolyToBox(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, Struct8062E1F8 *arg7) {
     Struct8062E1F8 *temp_a0;
     s32 pad[1];
     f32 sp88[4][4];
@@ -1420,27 +1420,27 @@ s32 func_global_asm_8062E1F8(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s
     s32 pad2;
     // The line below is the same as temp_a0 = &arg7[arg0]; but written explicitly which fixes regalloc.
     temp_a0 = (Struct8062E1F8 *)((u8 *)arg7 + (arg0 * sizeof(Struct8062E1F8)));
-    func_global_asm_8062E3B4(temp_a0, &sp88, temp_a0->unk18, &sp3C, 0, arg1, 0);
+    clipPolyAgainstAxis(temp_a0, &sp88, temp_a0->unk18, &sp3C, 0, arg1, 0);
     if (sp3C == 0) {
         return FALSE;
     }
-    func_global_asm_8062E3B4(&sp88, &sp40, sp3C, &sp3C, 0, arg4, 1);
+    clipPolyAgainstAxis(&sp88, &sp40, sp3C, &sp3C, 0, arg4, 1);
     if (sp3C == 0) {
         return FALSE;
     }
-    func_global_asm_8062E3B4(&sp40, &sp88, sp3C, &sp3C, 1, arg2, 0);
+    clipPolyAgainstAxis(&sp40, &sp88, sp3C, &sp3C, 1, arg2, 0);
     if (sp3C == 0) {
         return FALSE;
     }
-    func_global_asm_8062E3B4(&sp88, &sp40, sp3C, &sp3C, 1, arg5, 1);
+    clipPolyAgainstAxis(&sp88, &sp40, sp3C, &sp3C, 1, arg5, 1);
     if (sp3C == 0) {
         return FALSE;
     }
-    func_global_asm_8062E3B4(&sp40, &sp88, sp3C, &sp3C, 2, arg3, 0);
+    clipPolyAgainstAxis(&sp40, &sp88, sp3C, &sp3C, 2, arg3, 0);
     if (sp3C == 0) {
         return FALSE;
     }
-    func_global_asm_8062E3B4(&sp88, &sp40, sp3C, &sp3C, 2, arg6, 1);
+    clipPolyAgainstAxis(&sp88, &sp40, sp3C, &sp3C, 2, arg6, 1);
     if (sp3C != 0) {
         return TRUE;
     }
@@ -1448,9 +1448,9 @@ s32 func_global_asm_8062E1F8(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s
 }
 
 
-void func_global_asm_8062E67C(Struct8062E67C *arg0, Struct8062E67C *arg1, u8 arg2, f64 arg4, Struct8062E67C *arg6);
+void clipEdgeIntersectAxis(Struct8062E67C *arg0, Struct8062E67C *arg1, u8 arg2, f64 arg4, Struct8062E67C *arg6);
 
-void func_global_asm_8062E3B4(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, u8 arg4, f64 arg6, u8 arg8) {
+void clipPolyAgainstAxis(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *arg3, u8 arg4, f64 arg6, u8 arg8) {
     s32 i;
     Struct8062E67C *prev;
     Struct8062E67C sp60;
@@ -1460,23 +1460,23 @@ void func_global_asm_8062E3B4(Struct8062E67C *arg0, f32 *arg1, s32 arg2, s32 *ar
     prev = &arg0[arg2 - 1];
     for (i = 0; i < arg2; i++) {
         cur = &arg0[i];
-        if (func_global_asm_8062E548((s16 *)cur, arg4, arg6, arg8)) {
-            if (func_global_asm_8062E548((s16 *)prev, arg4, arg6, arg8)) {
-                func_global_asm_8062E608(cur, arg3, (s32)arg1);
+        if (clipVertexTestAxis((s16 *)cur, arg4, arg6, arg8)) {
+            if (clipVertexTestAxis((s16 *)prev, arg4, arg6, arg8)) {
+                clipVertexAppend(cur, arg3, (s32)arg1);
             } else {
-                func_global_asm_8062E67C(prev, cur, arg4, arg6, &sp60);
-                func_global_asm_8062E608(&sp60, arg3, (s32)arg1);
-                func_global_asm_8062E608(cur, arg3, (s32)arg1);
+                clipEdgeIntersectAxis(prev, cur, arg4, arg6, &sp60);
+                clipVertexAppend(&sp60, arg3, (s32)arg1);
+                clipVertexAppend(cur, arg3, (s32)arg1);
             }
-        } else if (func_global_asm_8062E548((s16 *)prev, arg4, arg6, arg8)) {
-            func_global_asm_8062E67C(prev, cur, arg4, arg6, &sp60);
-            func_global_asm_8062E608(&sp60, arg3, (s32)arg1);
+        } else if (clipVertexTestAxis((s16 *)prev, arg4, arg6, arg8)) {
+            clipEdgeIntersectAxis(prev, cur, arg4, arg6, &sp60);
+            clipVertexAppend(&sp60, arg3, (s32)arg1);
         }
         prev = cur;
     }
 }
 
-s32 func_global_asm_8062E548(s16 *arg0, u8 arg1, f64 arg3, u8 arg4) {
+s32 clipVertexTestAxis(s16 *arg0, u8 arg1, f64 arg3, u8 arg4) {
     f64 phi_f0;
 
     switch (arg1) {
@@ -1505,7 +1505,7 @@ s32 func_global_asm_8062E548(s16 *arg0, u8 arg1, f64 arg3, u8 arg4) {
     return FALSE;
 }
 
-void func_global_asm_8062E608(void *arg0, s32 *arg1, s32 arg2) {
+void clipVertexAppend(void *arg0, s32 *arg1, s32 arg2) {
     // TODO: sizeof()?
     memcpy((*arg1 * 6) + arg2, arg0, 6);
     *arg1 += 1;
@@ -1514,7 +1514,7 @@ void func_global_asm_8062E608(void *arg0, s32 *arg1, s32 arg2) {
     }
 }
 
-void func_global_asm_8062E67C(Struct8062E67C *arg0, Struct8062E67C *arg1, u8 arg2, f64 arg4, Struct8062E67C *arg6) {
+void clipEdgeIntersectAxis(Struct8062E67C *arg0, Struct8062E67C *arg1, u8 arg2, f64 arg4, Struct8062E67C *arg6) {
     f32 temp_f0;
 
     switch (arg2) {
@@ -1539,16 +1539,16 @@ void func_global_asm_8062E67C(Struct8062E67C *arg0, Struct8062E67C *arg1, u8 arg
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062E898)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062E898.s")
+#if !defined(NONMATCHING) || defined(NMOFF_mapBspPlaneSideTest)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/mapBspPlaneSideTest.s")
 #else
-// C: imported/global_asm/func_global_asm_8062E898.c (tools/import_fn.py)
+// C: imported/global_asm/mapBspPlaneSideTest.c (tools/import_fn.py)
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062EBB8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062EBB8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_mapBspPlaneDistanceCheck)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/mapBspPlaneDistanceCheck.s")
 #else
-// C: imported/global_asm/func_global_asm_8062EBB8.c (tools/import_fn.py)
+// C: imported/global_asm/mapBspPlaneDistanceCheck.c (tools/import_fn.py)
 #endif
 
 typedef struct {
@@ -1560,7 +1560,7 @@ typedef struct {
 } Struct8062EBB8_arg0;
 
 /*
-s32 func_global_asm_8062EBB8(Struct8062EBB8_arg0 *arg0, f32 arg1, f32 arg2, f32 arg3) {
+s32 mapBspPlaneDistanceCheck(Struct8062EBB8_arg0 *arg0, f32 arg1, f32 arg2, f32 arg3) {
     s32 i;
     f64 temp_f0_2;
     f64 temp_f2_3;
@@ -1631,7 +1631,7 @@ typedef struct {
 extern u8 D_global_asm_807F5FC1;
 extern Struct807F5FC4 *D_global_asm_807F5FC4;
 
-Gfx *func_global_asm_8062EDA8(Gfx *dl, u8 arg1) {
+Gfx *mapChunkEmitSegmentCommands(Gfx *dl, u8 arg1) {
     s32 i;
     for (i = 0; i < D_global_asm_807F5FC1; i++) {
         if (arg1 == D_global_asm_807F5FC4[i].unk1) {
@@ -1641,7 +1641,7 @@ Gfx *func_global_asm_8062EDA8(Gfx *dl, u8 arg1) {
     return dl;
 }
 
-void func_global_asm_8062EE48(u8 arg0) {
+void mapChunkAnimateTextures(u8 arg0) {
     s32 i;
     s32 var_v1;
     void *temp_a0;
@@ -1664,7 +1664,7 @@ void func_global_asm_8062EE48(u8 arg0) {
             }
             if (var_v1) {
                 if (D_global_asm_807F5FC4[i].unk8 != NULL) {
-                    func_global_asm_8066B434(D_global_asm_807F5FC4[i].unk8, 0x7E3, 5);
+                    assetFreeBuffer(D_global_asm_807F5FC4[i].unk8, 0x7E3, 5);
                 }
                 D_global_asm_807F5FC4[i].unk8 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, D_global_asm_807F5FC4[i].unkC[D_global_asm_807F5FC4[i].unk5], 0, 0);
             }
@@ -1672,15 +1672,15 @@ void func_global_asm_8062EE48(u8 arg0) {
     }
 }
 
-void func_global_asm_8062EFA0(void) {
+void mapChunkFreeHiddenBuffers(void) {
     s32 i;
     void *temp_a0;
 
     for (i = 0; i < D_global_asm_807F5FC1; i++) {
-        if (func_global_asm_80652E58(D_global_asm_807F5FC4[i].unk1) == 0) {
+        if (mapChunkIsVisible(D_global_asm_807F5FC4[i].unk1) == 0) {
             temp_a0 = D_global_asm_807F5FC4[i].unk8;
             if (temp_a0 != NULL) {
-                func_global_asm_8066B434(temp_a0, 0x7FB, 5);
+                assetFreeBuffer(temp_a0, 0x7FB, 5);
                 D_global_asm_807F5FC4[i].unk8 = NULL;
             }
         }
@@ -1713,9 +1713,9 @@ extern s16 D_global_asm_807FD578;
 extern void *D_global_asm_807F5DE8;
 extern void *D_global_asm_807F5DEC;
 
-void func_global_asm_8062F3A0(Gfx *arg0, void *arg1);
+void displayListResolveTextureImages(Gfx *arg0, void *arg1);
 
-void func_global_asm_8062F050(MapGeometryHeader *arg0) {
+void mapHeaderLoad(MapGeometryHeader *arg0) {
     s32 sp54;
     s32 sp50;
     s32 sp4C;
@@ -1730,9 +1730,9 @@ void func_global_asm_8062F050(MapGeometryHeader *arg0) {
     
     sp28 = 0;
     D_global_asm_807F5DE0 = arg0;
-    D_global_asm_807F5FDC = func_global_asm_80612D10(0.7853981853);
-    func_global_asm_80659110(arg0->unk8 & 1);
-    func_global_asm_8065CDA0((arg0->unk8 >> 1) & 1);
+    D_global_asm_807F5FDC = cosApprox(0.7853981853);
+    fogSetParams(arg0->unk8 & 1);
+    renderSetSegment6Override((arg0->unk8 >> 1) & 1);
     D_global_asm_807444C4 = arg0->unkA;
     D_global_asm_807FB5E0 = arg0->unk14 * 8;
     D_global_asm_807FB5E4 = arg0->unk16 * 8;
@@ -1767,30 +1767,30 @@ void func_global_asm_8062F050(MapGeometryHeader *arg0) {
     D_global_asm_807F5DE4 = FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp54);
     D_global_asm_807F5DE8 = FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp4C);
     D_global_asm_807F5DEC = FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp50);
-    func_global_asm_80659DB0(1.0f, 1.0f, 1.0f, -1);
-    func_global_asm_8065996C(-1);
-    func_global_asm_8065E040(arg0->unkE << 0xA);
-    func_global_asm_8062F420(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp54), FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp54), FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp50));
-    func_global_asm_8062F3A0(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp50), FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp4C));
-    func_global_asm_8062F328(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp44));
-    func_global_asm_8063C390();
-    func_global_asm_8062B3C4(D_global_asm_807F5DE4, &sp28);
-    func_global_asm_8062B478(sp28);
-    D_global_asm_807F5E60 = func_global_asm_8062BA74(D_global_asm_807F5DE4);
-    func_global_asm_80650ECC(arg0);
-    func_global_asm_8066C958(arg0);
-    func_global_asm_80666090(arg0);
-    func_global_asm_8065F1C0(arg0);
-    func_global_asm_80662B90(arg0);
-    func_global_asm_806637C0(arg0);
-    func_global_asm_8062F318();
+    lightSetTargetColor(1.0f, 1.0f, 1.0f, -1);
+    lightCopyTargetColors(-1);
+    matrixCacheInit(arg0->unkE << 0xA);
+    mapTreeRelocate(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp54), FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp54), FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp50));
+    displayListResolveTextureImages(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp50), FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp4C));
+    mapRelocateOffsetTable(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp44));
+    mapSurfaceEffectsReset();
+    mapNodeTreeInitSurfaceEffects(D_global_asm_807F5DE4, &sp28);
+    mapOffsetSlotsInit(sp28);
+    D_global_asm_807F5E60 = mapTreeCloneShape(D_global_asm_807F5DE4);
+    mapChunksInitFromMapData(arg0);
+    collisionInitStaticCache(arg0);
+    collisionBuildCellTable(arg0);
+    effectWaterInitNodes(arg0);
+    actorTargetTableLoad(arg0);
+    triggerZoneInit(arg0);
+    renderEnableOnePrimitiveMode();
 }
 
-void func_global_asm_8062F318(void) {
+void renderEnableOnePrimitiveMode(void) {
     D_global_asm_807F5FED = 1;
 }
 
-void func_global_asm_8062F328(s32 arg0) {
+void mapRelocateOffsetTable(s32 arg0) {
     s32 i;
     s32 temp;
 
@@ -1802,12 +1802,12 @@ void func_global_asm_8062F328(s32 arg0) {
     }
 }
 
-s32 func_global_asm_8062F388(s32 *arg0) {
+s32 mapGetSoundEmitters(s32 *arg0) {
     *arg0 = D_global_asm_807F5FCC;
     return D_global_asm_807F5FC8;
 }
 
-void func_global_asm_8062F3A0(Gfx *arg0, void *arg1) {
+void displayListResolveTextureImages(Gfx *arg0, void *arg1) {
     unsigned int new_var; // type is unsigned int instead of u32 because arg0->words.w0 type is unsigned int
 
     while (arg0 != arg1) {
@@ -1825,7 +1825,7 @@ void func_global_asm_8062F3A0(Gfx *arg0, void *arg1) {
     }
 }
 
-void func_global_asm_8062F420(Struct8062F420 *arg0, s32 arg1, s32 arg2) {
+void mapTreeRelocate(Struct8062F420 *arg0, s32 arg1, s32 arg2) {
     s32 i;
 
 loop:
@@ -1837,7 +1837,7 @@ loop:
         case 0:
             arg0->unk0 = (void *)(((s32)arg0->unk0) + arg1);
             arg0->unk4 = (Struct8062F420 *)(((s32)arg0->unk4) + arg1);
-            func_global_asm_8062F420(arg0->unk0, arg1, arg2);
+            mapTreeRelocate(arg0->unk0, arg1, arg2);
             arg0 = arg0->unk4;
             goto loop;
 
@@ -1875,7 +1875,7 @@ loop:
     }
 }
 
-void func_global_asm_8062F538(f32 arg0[3][3], s32 arg1, s32 arg2, s32 arg3) {
+void matrix3SwapRows(f32 arg0[3][3], s32 arg1, s32 arg2, s32 arg3) {
     s32 i;
     f32 temp;
 
@@ -1905,7 +1905,7 @@ void func_global_asm_8062F538(f32 arg0[3][3], s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-s32 func_global_asm_8062F640(f32 arg0[3][3], f32 arg1[3][3], s32 arg2) {
+s32 matrix3InvertEliminateRest(f32 arg0[3][3], f32 arg1[3][3], s32 arg2) {
     s32 rowA;
     s32 rowB;
     s32 pivot2;
@@ -1986,11 +1986,11 @@ s32 func_global_asm_8062F640(f32 arg0[3][3], f32 arg1[3][3], s32 arg2) {
         }
     }
 
-    func_global_asm_8062F538(arg1, arg2, pivot1, pivot2);
+    matrix3SwapRows(arg1, arg2, pivot1, pivot2);
     return TRUE;
 }
 
-s32 func_global_asm_8062F998(f32 in[3][3], f32 out[3][3]) {
+s32 matrix3Invert(f32 in[3][3], f32 out[3][3]) {
     f32 absX;
     f32 absY;
     f32 absZ;
@@ -2059,21 +2059,21 @@ s32 func_global_asm_8062F998(f32 in[3][3], f32 out[3][3]) {
     }
 
     // Finish the next 2 columns
-    if (func_global_asm_8062F640(in, out, pivot) == 0) {
+    if (matrix3InvertEliminateRest(in, out, pivot) == 0) {
         return FALSE;
     }
 
     return TRUE;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062FBC8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062FBC8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_matrix4NormalizeProjective)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/matrix4NormalizeProjective.s")
 #else
-// C: imported/global_asm/func_global_asm_8062FBC8.c (tools/import_fn.py)
+// C: imported/global_asm/matrix4NormalizeProjective.c (tools/import_fn.py)
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062FF10)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/func_global_asm_8062FF10.s")
+#if !defined(NONMATCHING) || defined(NMOFF_matrix4Invert)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/matrix4Invert.s")
 #else
-// C: imported/global_asm/func_global_asm_8062FF10.c (tools/import_fn.py)
+// C: imported/global_asm/matrix4Invert.c (tools/import_fn.py)
 #endif

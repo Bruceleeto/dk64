@@ -35,7 +35,7 @@ static const u8 *D_bonus_8002D8B0[] = {
     D_bonus_8002DCA8,
 };
 
-void func_global_asm_80717404(Struct80717D84 *, s8 *); // TODO: Signature
+void effectConfettiPhysicsUpdate(Struct80717D84 *, s8 *); // TODO: Signature
 
 Gfx *func_bonus_800252A0(Gfx *dl, Actor *arg1) {
     AAD_bonus_800252A0 *aaD;
@@ -47,8 +47,8 @@ Gfx *func_bonus_800252A0(Gfx *dl, Actor *arg1) {
     gSPDisplayList(dl++, &D_1000118);
     gSPMatrix(dl++, &D_2000080, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    dl = func_global_asm_806FE078(dl, aaD->unk19, 8, 30.0f, 36.0f, 0.0f, 1.5f);
-    return func_global_asm_8068DC54(dl, 0x26, 0x32, &aaD->unk14, aaD->unk16, &aaD->unk18);
+    dl = textDrawAnimated(dl, aaD->unk19, 8, 30.0f, 36.0f, 0.0f, 1.5f);
+    return hudDrawRollingCounter(dl, 0x26, 0x32, &aaD->unk14, aaD->unk16, &aaD->unk18);
 }
 
 Actor* func_bonus_800253E4(s32 model, s16 x, s16 y, s16 z) {
@@ -71,16 +71,16 @@ void func_bonus_800254B0(s16 x, s16 y, s16 z, s16 count) {
     s16 i;
 
     for (i = 0; i < count; i++) {
-        func_global_asm_807149B8(1);
-        func_global_asm_8071498C(func_global_asm_80717404);
-        func_global_asm_80714950(1);
+        effectSetDepth(1);
+        effectSetCallback(effectConfettiPhysicsUpdate);
+        effectSetSpeed(1);
         drawSpriteAtPosition(D_global_asm_8074E880[RandClamp(1000) % 3], 0.3f, x, y, z);
     }
 }
 
 void func_bonus_8002563C(s32 arg0) {
     PlayerAdditionalActorData *PaaD = gPlayerPointer->PaaD;
-    func_global_asm_8061C464(PaaD->unk104, gPlayerPointer, 4, 0, 0xAA, 0, 0, 0, 0, 0, 0.09f);
+    camSetTarget(PaaD->unk104, gPlayerPointer, 4, 0, 0xAA, 0, 0, 0, 0, 0, 0.09f);
     gCurrentActorPointer->control_state = 3;
     gCurrentActorPointer->control_state_progress = 1;
     gCurrentActorPointer->unk168 = 0;
@@ -112,7 +112,7 @@ typedef struct HandleAAD {
     void *unk20;
 } HandleAAD;
 
-void func_global_asm_806A2A10(s32, s32, s32);
+void hudSpawnCountdownTimer(s32, s32, s32);
 void func_global_asm_80737924(s32);
 extern SoundState *D_global_asm_807457E4[];
 
@@ -130,8 +130,8 @@ void func_bonus_8002570C(void) {
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->x_position = 52.0f;
         gCurrentActorPointer->z_position = 18.0f;
-        aaD->unk19 = func_global_asm_806FDB8C(1, "HIT", 8, 0.0f, 0.0f, 0.0f);
-        func_global_asm_806FDAB8(aaD->unk19, 0.0f);
+        aaD->unk19 = gfxResourceCreate(1, "HIT", 8, 0.0f, 0.0f, 0.0f);
+        gfxResourceSetTimer(aaD->unk19, 0.0f);
         aaD->unk16 = 3;
         aaD->unk14 = 3;
         aaD->reels[0] = func_bonus_800253E4(0x90, -0x15, 1, 0x12);
@@ -139,7 +139,7 @@ void func_bonus_8002570C(void) {
         aaD->reels[2] = func_bonus_800253E4(0x92, 7, 1, 0x12);
         aaD->reels[3] = func_bonus_800253E4(0x93, 0x15, 1, 0x12);
         setAction(0x49, NULL, 0U);
-        func_global_asm_8061C6A8(sp4C->unk104, gPlayerPointer, 6, 0, 0xAA, 0, 0, 0, 0, 0, 1.0f);
+        camSetTargetScaled(sp4C->unk104, gPlayerPointer, 6, 0, 0xAA, 0, 0, 0, 0, 0, 1.0f);
         playCutscene(NULL, 1, 1);
         switch (current_map) {
             case MAP_BATTY_BARREL_BANDIT_EASY:
@@ -181,9 +181,9 @@ void func_bonus_8002570C(void) {
                     if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
                         gCurrentActorPointer->control_state = 3;
                         gCurrentActorPointer->control_state_progress = 0;
-                        func_global_asm_8071495C();
-                        func_global_asm_80714998(2U);
-                        func_global_asm_807149FC(-1);
+                        effectSetScreenSpace();
+                        effectSetFrameDelay(2U);
+                        effectSetDuration(-1);
                         aaD->unk20 = drawSpriteAtPosition(&D_global_asm_80720CF0, 1.0f, 40.0f, 200.0f, 5.0f);
                         break;
                     }
@@ -193,7 +193,7 @@ void func_bonus_8002570C(void) {
         case 3:
             switch (gCurrentActorPointer->control_state_progress) {
                 case 0:
-                    func_global_asm_806A2A10(0xDC, 0x2A, aaD->unk1C);
+                    hudSpawnCountdownTimer(0xDC, 0x2A, aaD->unk1C);
                     gCurrentActorPointer->control_state_progress = 1;
                 case 1:
                     if (aaD->reels[3]->control_state == 0) {
@@ -211,12 +211,12 @@ void func_bonus_8002570C(void) {
                     playSoundAtActorPosition(gCurrentActorPointer, 0x179, 0xFFU, 0x7F, 1U);
                     if (aaD->unk1A == 0) {
                         aaD->unk1A = 1U;
-                        func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+                        hudCountdownTimerStart(gCurrentActorPointer->unk11C);
                         playSong(MUSIC_8_BONUS_MINIGAMES, 1.0f);
                     }
                     break;
                 case 1:
-                    gCurrentActorPointer->z_rotation = (func_global_asm_80612794(aaD->unk10) * -1024.0f) + 1024.0f;
+                    gCurrentActorPointer->z_rotation = (mathSinF(aaD->unk10) * -1024.0f) + 1024.0f;
                     aaD->unk10 += aaD->unk12;
                     if (aaD->unk10 >= 0x800) {
                         aaD->unk12 = -0x40;
@@ -226,7 +226,7 @@ void func_bonus_8002570C(void) {
                             ((aaD->unk1D - aaD->unk1E) *
                             ((aaD->unk16 - 1) / (f32) div))));
                         gCurrentActorPointer->unk6E[0] = playSound(0x24D, 0x7FFFU, 64.0f, 1.0f, 0, 0);
-                        func_global_asm_8061C464(sp4C->unk104, gCurrentPlayer, 4, 0, 0x78, 0, 0, 0, 0, 0, 0.09f);
+                        camSetTarget(sp4C->unk104, gCurrentPlayer, 4, 0, 0x78, 0, 0, 0, 0, 0, 0.09f);
                     } else if (aaD->unk10 < 0x400) {
                         gCurrentActorPointer->control_state = 5;
                         gCurrentActorPointer->control_state_progress = 0;
@@ -262,7 +262,7 @@ void func_bonus_8002570C(void) {
                     (func_bonus_80025480(aaD, 0) == func_bonus_80025480(aaD, 1)) &&
                     (func_bonus_80025480(aaD, 1) == func_bonus_80025480(aaD, 2)) &&
                     (func_bonus_80025480(aaD, 2) == func_bonus_80025480(aaD, 3))) {
-                    func_global_asm_806FDAB8(aaD->unk19, MATH_PI_F);
+                    gfxResourceSetTimer(aaD->unk19, MATH_PI_F);
                     aaD->unk16--;
                     if (aaD->unk16 == 0) {
                         gPlayerPointer->control_state_progress = 1;
@@ -272,11 +272,11 @@ void func_bonus_8002570C(void) {
                         aaD->unk1A = 0U;
                         playCutscene(NULL, 0, 0x11);
                     } else {
-                        func_global_asm_8069D2AC(0U, 0, 0xB4, getTextString(0x1AU, 0xB, 1), 0U, 0x28U, 8U, 8U);
+                        textSpawnMarkerChecked(0U, 0, 0xB4, getTextString(0x1AU, 0xB, 1), 0U, 0x28U, 8U, 8U);
                         func_bonus_8002563C(aaD);
                     }
                 } else {
-                    func_global_asm_8069D2AC(0U, 0, 0xB4, getTextString(0x1AU, 0xC, 1), 0U, 0x28U, 8U, 8U);
+                    textSpawnMarkerChecked(0U, 0, 0xB4, getTextString(0x1AU, 0xC, 1), 0U, 0x28U, 8U, 8U);
                     func_bonus_8002563C(aaD);
                 }
             } else {
@@ -306,7 +306,7 @@ void func_bonus_8002570C(void) {
     }
     if (gCurrentActorPointer->control_state >= 8) {
         if (aaD->unk20) {
-            func_global_asm_80715908(aaD->unk20);
+            effectFreeAndUnlink(aaD->unk20);
             aaD->unk20 = NULL;
         }
     }
@@ -348,7 +348,7 @@ void func_bonus_800261B8(void) {
                     aaD->unk0->control_state = 5;
                     aaD->unk0->control_state_progress = 0;
                 }
-                gCurrentActorPointer->unk160 = func_global_asm_806118FC((aaD->unk4 - temp_t0) * 0.015625);
+                gCurrentActorPointer->unk160 = asinApprox((aaD->unk4 - temp_t0) * 0.015625);
                 gCurrentActorPointer->unk168 = (gCurrentActorPointer->z_rotation + temp_t0) & 0xFFF;
                 gCurrentActorPointer->unk15F = gCurrentActorPointer->unk168 / 683;
                 playSoundAtActorPosition(gCurrentActorPointer, 0x17A, 0xFF, 0x7F, 1);
@@ -360,7 +360,7 @@ void func_bonus_800261B8(void) {
             break;
         case 5:
             if (gCurrentActorPointer->unk160 < 6.2831854820251465) {
-                gCurrentActorPointer->z_rotation = (func_global_asm_80612D1C(gCurrentActorPointer->unk160) * 90.0) + gCurrentActorPointer->unk168;
+                gCurrentActorPointer->z_rotation = (sinApprox(gCurrentActorPointer->unk160) * 90.0) + gCurrentActorPointer->unk168;
                 gCurrentActorPointer->unk160 += 0.3;
             } else {
                 gCurrentActorPointer->z_rotation = gCurrentActorPointer->unk168;
@@ -373,23 +373,23 @@ void func_bonus_800261B8(void) {
 
 void func_bonus_800264E0(u8 arg0, u8 textIndex) {
     playSound(0x143, 0x7FFF, 63.0f, 1.0f, 0, 0);
-    func_global_asm_8069D2AC(0x81, 0, 0x78, getTextString(0x1A, textIndex, 1), 0, 0x28, 8, 8);
+    textSpawnMarkerChecked(0x81, 0, 0x78, getTextString(0x1A, textIndex, 1), 0, 0x28, 8, 8);
     gCurrentActorPointer->unk11C->control_state = 0;
     playSong(MUSIC_40_SUCCESS, 1.0f);
     setAction(0x44, NULL, 0);
     gCurrentActorPointer->control_state++;
     if (arg0) {
-        func_global_asm_80627948(gPlayerPointer, 5, 0x21, 5);
+        camStartPathNearWall(gPlayerPointer, 5, 0x21, 5);
     }
 }
 
 void func_bonus_800265C0(u8 arg0, u8 textIndex) {
     gCurrentActorPointer->unk11C->control_state = 0;
-    func_global_asm_8069D2AC(0x81, 0, 0x78, getTextString(0x1A, textIndex, 1), 0, 0x28, 8, 8);
+    textSpawnMarkerChecked(0x81, 0, 0x78, getTextString(0x1A, textIndex, 1), 0, 0x28, 8, 8);
     playSong(MUSIC_87_FAILURE_RACES_TRY_AGAIN, 1.0f);
     setAction(0x43, NULL, 0);
     gCurrentActorPointer->control_state++;
     if (arg0) {
-        func_global_asm_80627948(gPlayerPointer, 5, 0x21, 5);
+        camStartPathNearWall(gPlayerPointer, 5, 0x21, 5);
     }
 }

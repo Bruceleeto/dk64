@@ -1,6 +1,0 @@
-# host src/global_asm/code_55B20.c
-# their mapCellFindAtPoint src/global/55B20_map_chunk.c
-gMapCellBoxes D_global_asm_807F70B4
-gMapCellCount D_global_asm_807F70AC weak
-gMapCells D_global_asm_807F70B0
-mapCellFindAtPoint func_global_asm_80652FDC

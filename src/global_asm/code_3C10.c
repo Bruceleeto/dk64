@@ -211,7 +211,7 @@ extern u8 D_global_asm_8076AEF6;
 
 extern u16 D_global_asm_80744748[];
 
-s32 func_global_asm_805FEF10(s32 *arg0) {
+s32 playerGetActorTypeFlag(s32 *arg0) {
     s32 found;
     s32 i;
 
@@ -225,7 +225,7 @@ s32 func_global_asm_805FEF10(s32 *arg0) {
     return found;
 }
 
-s32 func_global_asm_805FEF74(Maps map) {
+s32 mapIsLobby(Maps map) {
     s32 lobbyIndex;
 
     for (lobbyIndex = 0; lobbyIndex < 9; lobbyIndex++) {
@@ -238,13 +238,13 @@ s32 func_global_asm_805FEF74(Maps map) {
 }
 
 // level_index_mapping lookup
-u8 func_global_asm_805FF000(u8 map) {
+u8 mapGetWorldIndex(u8 map) {
     return D_global_asm_807445E0[map];
 }
 
 // TODO: Yuk, get rid of temp variable if possible
 // getKongUnlockedFlagIndex(s32 actorBehaviour, s32 kongIndex);
-s32 func_global_asm_805FF018(s32 actorBehaviour, s32 kongIndex) {
+s32 mapGetConfigValue(s32 actorBehaviour, s32 kongIndex) {
     s32 temp;
     temp = D_global_asm_80744720[kongIndex];
     return temp;
@@ -260,46 +260,46 @@ u8 getLevelIndex(u8 map, u8 arg1) {
     _map = map;
     levelIndex = D_global_asm_807445E0[_map];
     if ((levelIndex == 0xD) || (levelIndex == 9)) {
-        if (func_global_asm_805FF800(&_map, &sp24)) {
+        if (mapFindPreviousSavedMap(&_map, &sp24)) {
             levelIndex = D_global_asm_807445E0[_map];
         }
     }
     if (arg1) {
-        if (func_global_asm_805FEF74(_map)) {
+        if (mapIsLobby(_map)) {
             levelIndex = 7;
         }
     }
     return levelIndex;
 }
 
-u8 func_global_asm_805FF0C8(void) {
+u8 mapHasCollectedSufficientItems(void) {
     s32 levelIndex = getLevelIndex(current_map, FALSE);
     return D_global_asm_807FC930[levelIndex] >= D_global_asm_807446C0[levelIndex];
 }
 
-void func_global_asm_805FF118(void) {
+void mapSlotArrayInit(void) {
     s32 i;
     for (i = 0; i < 18; i++) {
         D_global_asm_8076A160[i].unk0 = FALSE;
     }
 }
 
-void func_global_asm_805FF158(u8 arg0) {
+void screenSetTransitionFadeType(u8 arg0) {
     D_global_asm_80744824 = arg0;
 }
 
-void func_global_asm_805FF168(void) {
+void screenApplyTransitionFadeType(void) {
     loading_zone_transition_type = D_global_asm_80744824;
     D_global_asm_80744824 = 1;
 }
 
-void func_global_asm_805FF188(s16 map, u8 exit) {
+void mapSetPendingTransition(s16 map, u8 exit) {
     D_global_asm_80744828 = TRUE;
     D_global_asm_8076AEF4 = map;
     D_global_asm_8076AEF6 = exit;
 }
 
-void func_global_asm_805FF1B0(s32 player_index) {
+void mapExecuteDeathTransition(s32 player_index) {
     u16 pad;
     u16 new_map;
     s32 limit;
@@ -316,7 +316,7 @@ void func_global_asm_805FF1B0(s32 player_index) {
         new_exit = D_global_asm_8076AEF6; // Void Exit
     } else {
         found_special_void = FALSE;
-        if (func_global_asm_805FEF74(current_map) != 0) {
+        if (mapIsLobby(current_map) != 0) {
             new_map = current_map;
         } else {
             s32 level_index;
@@ -335,18 +335,18 @@ void func_global_asm_805FF1B0(s32 player_index) {
         }
     }
     if (!found_special_void) {
-        func_global_asm_805FFFC8();
+        mapSlotArrayResetAll();
     }
-    func_global_asm_805FF378(new_map, new_exit);
+    mapRequestTransition(new_map, new_exit);
     D_global_asm_80744828 = FALSE;
 }
 
-void func_global_asm_805FF2F4(void) {
+void mapExecuteVoidTransition(void) {
     Maps map;
     s32 exit;
 
     if (current_map != MAP_DK_ISLES_OVERWORLD) {
-        func_global_asm_805FFFC8();
+        mapSlotArrayResetAll();
         map = D_global_asm_80744734[getLevelIndex(current_map, FALSE)];
         exit = 1;
     } else {
@@ -354,29 +354,29 @@ void func_global_asm_805FF2F4(void) {
         exit = 0;
     }
     setFlag(TEMPFLAG_PLAYER_STUCK_CUTSCENE, TRUE, FLAG_TYPE_TEMPORARY);
-    func_global_asm_805FF378(map, exit);
+    mapRequestTransition(map, exit);
 }
 
-void func_global_asm_805FF378(Maps nextMap, s32 nextExit) {
-    func_global_asm_806F5378();
-    if (is_cutscene_active == 6 || !func_global_asm_80712798()) {
-        func_global_asm_80712F10(&nextMap, &nextExit);
+void mapRequestTransition(Maps nextMap, s32 nextExit) {
+    gridFreeAllActiveNodes();
+    if (is_cutscene_active == 6 || !menuIsTransitionActive()) {
+        menuCheckCutsceneTransition(&nextMap, &nextExit);
         if (nextMap != -1) {
             if (current_character_index[0] >= 6) {
-                current_character_index[0] = func_global_asm_806C8DE0(0);
+                current_character_index[0] = playerGetResolvedKongId(0);
             }
             D_global_asm_8076A0B1 |= 1;
             D_global_asm_8076AEF2 = current_map;
             next_map = nextMap;
             next_exit = nextExit;
             D_global_asm_8076A0B2 = 3;
-            func_global_asm_805FF168();
+            screenApplyTransitionFadeType();
             loading_zone_transition_speed = 1.0f;
             if (D_global_asm_807444F8 != 1 && loading_zone_transition_type == 1 && !(D_global_asm_807FBB68 & 2) && current_map != MAP_DK_RAP) {
                 playSong(MUSIC_44_DK_TRANSITION_CLOSING, 1.0f);
             }
-            func_global_asm_807313BC();
-            func_global_asm_805FF5A0(nextMap);
+            flagTempsPruneUnloadedMaps();
+            mapLoadSavedSlotSpawn(nextMap);
             if (D_global_asm_807FBB64 & 1) {
                 func_boss_8002920C();
             }
@@ -384,14 +384,14 @@ void func_global_asm_805FF378(Maps nextMap, s32 nextExit) {
     }
 }
 
-void func_global_asm_805FF4D8(Maps map, s32 exit) {
-    func_global_asm_806F5378();
+void mapRequestTransitionFast(Maps map, s32 exit) {
+    gridFreeAllActiveNodes();
     global_properties_bitfield |= 0x100;
     next_map = map;
     next_exit = exit;
     D_global_asm_8076AEF2 = current_map;
-    func_global_asm_807313BC();
-    func_global_asm_805FF5A0(map);
+    flagTempsPruneUnloadedMaps();
+    mapLoadSavedSlotSpawn(map);
 }
 
 typedef struct {
@@ -412,18 +412,18 @@ extern GlobalASMStruct42 D_global_asm_807447A0[]; // = {
     //{ 0xB9, 0x71, 0x01 },
 //};
 
-void func_global_asm_805FF544(void) {
+void mapCheckAutoTransition(void) {
     s32 i;
     for (i = 0; i < 8; i++) {
         if (current_map == D_global_asm_807447A0[i].race_map) {
-            func_global_asm_805FF378(D_global_asm_807447A0[i].container_map, D_global_asm_807447A0[i].container_exit);
+            mapRequestTransition(D_global_asm_807447A0[i].container_map, D_global_asm_807447A0[i].container_exit);
             return;
         }
     }
 }
 
-void func_global_asm_805FF5A0(Maps map) {
-    s32 index = func_global_asm_80600080(map);
+void mapLoadSavedSlotSpawn(Maps map) {
+    s32 index = mapFindSlotIndex(map);
 
     if (index != -1) {
         D_global_asm_8076AEE2 = D_global_asm_8076A160[index].unk2;
@@ -436,16 +436,16 @@ void func_global_asm_805FF5A0(Maps map) {
     }
 }
 
-void func_global_asm_805FF628(Maps map, s32 exit) {
-    func_global_asm_805FFEF8(current_map);
-    func_global_asm_805FF378(map, exit);
+void mapTransitionExitCurrent(Maps map, s32 exit) {
+    mapSlotFree(current_map);
+    mapRequestTransition(map, exit);
 }
 
-void func_global_asm_805FF660(u8 arg0) {
+void mapSetTransitionExtraCounter(u8 arg0) {
     D_global_asm_80744820 = arg0;
 }
 
-void func_global_asm_805FF670(void) {
+void mapSpawnPendingPickups(void) {
     f32 temp_f20;
     s16 spawn_x;
     s16 spawn_z;
@@ -453,12 +453,12 @@ void func_global_asm_805FF670(void) {
 
     if (D_global_asm_80744820 != 0) {
         playCutscene(gPlayerPointer, 2, 5);
-        func_global_asm_806F8BC4(1, 0, 0);
+        slotQueueUpdate(1, 0, 0);
         for (phi_s1 = 0; phi_s1 < D_global_asm_80744820; phi_s1++) {
             temp_f20 = (phi_s1 * 2) + 0x1E;
-            spawn_x = gPlayerPointer->x_position - (func_global_asm_80612794(gPlayerPointer->y_rotation) * temp_f20);
-            spawn_z = gPlayerPointer->z_position - (func_global_asm_80612790(gPlayerPointer->y_rotation) * temp_f20);
-            func_global_asm_806A5DF0(
+            spawn_x = gPlayerPointer->x_position - (mathSinF(gPlayerPointer->y_rotation) * temp_f20);
+            spawn_z = gPlayerPointer->z_position - (mathCosF(gPlayerPointer->y_rotation) * temp_f20);
+            actorSpawnNodeEntryScaled(
                 0x35,
                 spawn_x,
                 gPlayerPointer->y_position + 20.0f + (phi_s1 * 5),
@@ -473,7 +473,7 @@ void func_global_asm_805FF670(void) {
     }
 }
 
-s32 func_global_asm_805FF800(Maps *arg0, s32 *arg1) {
+s32 mapFindPreviousSavedMap(Maps *arg0, s32 *arg1) {
     s32 phi_v1 = FALSE;
     s32 i = 0;
 
@@ -491,30 +491,30 @@ s32 func_global_asm_805FF800(Maps *arg0, s32 *arg1) {
     return phi_v1;
 }
 
-void func_global_asm_805FF898(void) {
+void mapTransitionToPreviousOrExit(void) {
     Maps map;
     s32 exit;
 
-    if (func_global_asm_805FF800(&map, &exit)) {
-        func_global_asm_805FFEF8(current_map);
-        func_global_asm_805FF378(map, exit);
+    if (mapFindPreviousSavedMap(&map, &exit)) {
+        mapSlotFree(current_map);
+        mapRequestTransition(map, exit);
         return;
     }
     if (gameIsInSnidesBonusGameMode()) {
-        func_global_asm_805FF378(MAP_SNIDES_HQ, 0);
+        mapRequestTransition(MAP_SNIDES_HQ, 0);
     }
 }
 
-void func_global_asm_805FF8F8(void) {
+void mapTransitionToMenuOrPrevious(void) {
     if (gameIsInMysteryMenuMinigameMode()) {
-        func_global_asm_805FF378(MAP_MAIN_MENU, 0);
+        mapRequestTransition(MAP_MAIN_MENU, 0);
     } else {
-        func_global_asm_805FF898();
+        mapTransitionToPreviousOrExit();
     }
 }
 
 // arg0 likely map
-s32 func_global_asm_805FF938(s16 arg0) {
+s32 mapFindSlotByMap(s16 arg0) {
     s32 phi_v1 = FALSE;
     s32 i = 0;
 
@@ -528,10 +528,10 @@ s32 func_global_asm_805FF938(s16 arg0) {
     return phi_v1;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_805FF9AC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/func_global_asm_805FF9AC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_mapSaveSlotAndTransition)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/mapSaveSlotAndTransition.s")
 #else
-// C: imported/global_asm/func_global_asm_805FF9AC.c (tools/import_fn.py)
+// C: imported/global_asm/mapSaveSlotAndTransition.c (tools/import_fn.py)
 #endif
 
 extern u8 D_global_asm_80750ACC;
@@ -542,7 +542,7 @@ extern s32 D_global_asm_807F6C28;
 
 /*
 // Eh, made some progress...
-void func_global_asm_805FF9AC(Maps arg0, s32 arg1, s32 arg2, s16 arg3) {
+void mapSaveSlotAndTransition(Maps arg0, s32 arg1, s32 arg2, s16 arg3) {
     s32 sp50;
     s32 sp4C;
     f32 sp40;
@@ -568,7 +568,7 @@ void func_global_asm_805FF9AC(Maps arg0, s32 arg1, s32 arg2, s16 arg3) {
     if (var_v0) {
         var_s1 = &D_global_asm_8076A160[i];
         sp4C = i;
-        func_global_asm_805FFEF8(current_map);
+        mapSlotFree(current_map);
         goto block_17;
     }
     var_v0 = FALSE;
@@ -588,12 +588,12 @@ block_17:
         i = sp4C;
     }
     sp4C = i;
-    func_global_asm_806F5378();
-    func_global_asm_8063B8D8(&var_s1->unk18, &sp50);
-    func_global_asm_806115A8(&var_s1->unk18);
-    func_global_asm_8063BBB0(&var_s1->unk20, &var_s1->unk1C);
+    gridFreeAllActiveNodes();
+    modelSlotSerializeAll(&var_s1->unk18, &sp50);
+    heapRegisterSurvivor(&var_s1->unk18);
+    modelSlotsPackRecords(&var_s1->unk20, &var_s1->unk1C);
     if (var_s1->unk20 != 0) {
-        func_global_asm_806115A8(&var_s1->unk20);
+        heapRegisterSurvivor(&var_s1->unk20);
     }
     var_s1->unk2 = arg3;
     if (arg3 & 1) {
@@ -610,7 +610,7 @@ block_17:
     temp_f20 = 255.0;
     var_v0_3 = &D_global_asm_8076A160[sp4C];
     for (var_s0 = 0; var_s0 < D_global_asm_807F6C28; var_s0++) {
-        func_global_asm_80659620(&sp40, &sp3C, &sp38, var_s0);
+        lightGetColor(&sp40, &sp3C, &sp38, var_s0);
         var_v0_3->pad24[0] = sp40 * temp_f20;
         var_v0_3->pad24[1] = sp3C * temp_f20;
         var_v0_3->pad24[2] = sp38 * temp_f20;
@@ -625,12 +625,12 @@ block_17:
         D_global_asm_807FD570 = 0;
     }
     var_s1->unk0 = 1;
-    func_global_asm_805FF378(arg0, arg1);
+    mapRequestTransition(arg0, arg1);
 }
 */
 
 // arg0 likely map
-s32 func_global_asm_805FFE50(s32 arg0, s16 arg1, s16 arg2) {
+s32 mapSlotSetModelRecord(s32 arg0, s16 arg1, s16 arg2) {
     s32 i = 0;
     s32 phi_a3 = FALSE;
 
@@ -644,11 +644,11 @@ s32 func_global_asm_805FFE50(s32 arg0, s16 arg1, s16 arg2) {
     if (!phi_a3) {
         return FALSE;
     }
-    func_global_asm_8063BEC0(D_global_asm_8076A160[i].unk20, D_global_asm_8076A160[i].unk1C, arg1, arg2);
+    modelRecordFindAndSet(D_global_asm_8076A160[i].unk20, D_global_asm_8076A160[i].unk1C, arg1, arg2);
     return TRUE;
 }
 
-void func_global_asm_805FFEF8(Maps map) {
+void mapSlotFree(Maps map) {
     s32 phi_v1 = FALSE;
     s32 i = 0;
 
@@ -660,10 +660,10 @@ void func_global_asm_805FFEF8(Maps map) {
         }
     }
     if (phi_v1) {
-        func_global_asm_80611614(&D_global_asm_8076A160[i].unk18);
+        heapUnregisterSurvivor(&D_global_asm_8076A160[i].unk18);
         free(D_global_asm_8076A160[i].unk18);
         if (D_global_asm_8076A160[i].unk1C != 0) {
-            func_global_asm_80611614(&D_global_asm_8076A160[i].unk20);
+            heapUnregisterSurvivor(&D_global_asm_8076A160[i].unk20);
             free(D_global_asm_8076A160[i].unk20);
         }
         D_global_asm_8076A160[i].unk0 = FALSE;
@@ -671,14 +671,14 @@ void func_global_asm_805FFEF8(Maps map) {
     }
 }
 
-void func_global_asm_805FFFC8(void) {
+void mapSlotArrayResetAll(void) {
     s32 i;
     for (i = 0; i < 18; i++) {
         if (D_global_asm_8076A160[i].unk0) {
-            func_global_asm_80611614(&D_global_asm_8076A160[i].unk18);
+            heapUnregisterSurvivor(&D_global_asm_8076A160[i].unk18);
             free(D_global_asm_8076A160[i].unk18);
             if (D_global_asm_8076A160[i].unk1C != 0) {
-                func_global_asm_80611614(&D_global_asm_8076A160[i].unk20);
+                heapUnregisterSurvivor(&D_global_asm_8076A160[i].unk20);
                 free(D_global_asm_8076A160[i].unk20);
             }
             D_global_asm_8076A160[i].unk0 = FALSE;
@@ -686,12 +686,12 @@ void func_global_asm_805FFFC8(void) {
     }
 }
 
-void func_global_asm_80600044(s32 arg0) {
-    func_global_asm_805FFFC8();
-    func_global_asm_805FF378(D_global_asm_80744734[arg0], 1);
+void mapTransitionToWorldHub(s32 arg0) {
+    mapSlotArrayResetAll();
+    mapRequestTransition(D_global_asm_80744734[arg0], 1);
 }
 
-s32 func_global_asm_80600080(Maps map) {
+s32 mapFindSlotIndex(Maps map) {
     s32 i;
     for (i = 0; i < 18; i++) {
         if (D_global_asm_8076A160[i].unk0 && map == D_global_asm_8076A160[i].unk12) {
@@ -703,20 +703,20 @@ s32 func_global_asm_80600080(Maps map) {
 
 // matching, but D_global_asm_8076A160 needs .bss fixing
 // https://decomp.me/scratch/XElo0
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80600174)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/func_global_asm_80600174.s")
+#if !defined(NONMATCHING) || defined(NMOFF_mapFindSavedPositionSlot)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/mapFindSavedPositionSlot.s")
 #else
-// C: imported/global_asm/func_global_asm_80600174.c (tools/import_fn.py)
+// C: imported/global_asm/mapFindSavedPositionSlot.c (tools/import_fn.py)
 #endif
 
-int func_global_asm_80689C20(s32, s32, s32, f32, f32, f32);
-void func_global_asm_80631F58(void*, void*, void*);
-s16 func_global_asm_80600174(f32*, f32*, f32*);
+int actorListFindClosestTargetIndex(s32, s32, s32, f32, f32, f32);
+void modelAssetGetSubtables(void*, void*, void*);
+s16 mapFindSavedPositionSlot(f32*, f32*, f32*);
 
 /*
 static Struct8076A160 D_global_asm_8076A160[18];
 
-s16 func_global_asm_80600174(f32 *x, f32 *y, f32 *z) {
+s16 mapFindSavedPositionSlot(f32 *x, f32 *y, f32 *z) {
     s32 i;
     for (i = 0; i < ARRAY_COUNT(D_global_asm_8076A160); i++) {
         if (D_global_asm_8076A160[i].unk0) {
@@ -732,19 +732,19 @@ s16 func_global_asm_80600174(f32 *x, f32 *y, f32 *z) {
 }
 */
 
-s32 func_global_asm_80600340(s32 arg0, u8 arg1, s32 *arg2) {
+s32 mapFindClosestTargetNearSavedPos(s32 arg0, u8 arg1, s32 *arg2) {
     s32 sp3C;
     s32 sp38;
     f32 sp34;
     f32 sp30;
     f32 sp2C;
-    u8 temp_1 = func_global_asm_80600174(&sp34, &sp30, &sp2C);
+    u8 temp_1 = mapFindSavedPositionSlot(&sp34, &sp30, &sp2C);
     if (temp_1 == -1) {
         return -1;
     }
-    func_global_asm_80631F58(D_global_asm_8076A160[temp_1].unk18, &sp3C, &sp38);
+    modelAssetGetSubtables(D_global_asm_8076A160[temp_1].unk18, &sp3C, &sp38);
     *arg2 = D_global_asm_8076A160[temp_1].unk12;
-    return func_global_asm_80689C20(sp38, arg0, arg1, sp34, sp30, sp2C);
+    return actorListFindClosestTargetIndex(sp38, arg0, arg1, sp34, sp30, sp2C);
 }
 
 typedef struct global_asm_struct_2 {
@@ -756,16 +756,16 @@ typedef struct global_asm_struct_2 {
 extern GlobalASMStruct2 D_global_asm_8074482C[];
 extern GlobalASMStruct2 D_global_asm_80744834[];
 
-void func_global_asm_806003EC(s16 arg0) {
+void mapApplyLevelFlags(s16 arg0) {
     D_global_asm_807FBB64 = D_global_asm_8074482C[arg0].unk0;
     D_global_asm_807FBB68 = D_global_asm_8074482C[arg0].unk4;
 }
 
-s32 func_global_asm_8060042C(s16 arg0) {
+s32 mapGetOverlayBufferSize(s16 arg0) {
     return D_global_asm_80744834[arg0].unk0;
 }
 
-u8 func_global_asm_80600454(s16 arg0, u8 *arg1) {
+u8 mapTitleCheckShow(s16 arg0, u8 *arg1) {
     u8 i = 0;
     u8 hadSeenFirstTimeText = FALSE;
 
@@ -786,7 +786,7 @@ u8 func_global_asm_80600454(s16 arg0, u8 *arg1) {
 }
 
 // TODO: This is pretty ugly, can it be turned into a for loop while still matching?
-s32 func_global_asm_80600530(void) { // getLobbyIndex()
+s32 frameTimingGetMapIndex(void) { // getLobbyIndex()
     s32 foundLobby;
     s32 i;
 
@@ -814,7 +814,7 @@ extern s16 D_global_asm_8076AF00[];
 extern s32 D_global_asm_8076AF10;
 extern u8 D_global_asm_8076AF14;
 
-void func_global_asm_80600590(Maps map) {
+void frameTimingReset(Maps map) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -844,10 +844,10 @@ void func_global_asm_80600590(Maps map) {
 extern u8 D_global_asm_80745290;
 
 // close
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80600674)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/func_global_asm_80600674.s")
+#if !defined(NONMATCHING) || defined(NMOFF_frameTimingUpdate)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/frameTimingUpdate.s")
 #else
-void func_global_asm_80600674(void) {
+void frameTimingUpdate(void) {
     s32 max_boost = 1;
     s32 min_boost = 20;
     s32 newBoost;

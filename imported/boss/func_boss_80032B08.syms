@@ -2,8 +2,8 @@
 # their bossFollowerActorUpdate src/boss/DAA0_spawner_follower.c
 actorDespawn deleteActor
 actorUpdateModelMatrix renderActor
-controllerAnimSetStateIfChanged func_global_asm_80613C48
-controllerApplyMotionWindow func_global_asm_80614644
+controllerAnimSetStateIfChanged controllerAnimSetStateIfChanged
+controllerApplyMotionWindow controllerApplyMotionWindow
 gBossFollowerPitch D_boss_80035B2C weak
 gBossFollowerPlayerDistSq D_boss_80036DC4
 gBossFollowerRaisedMask D_boss_80035B28 weak
@@ -15,8 +15,8 @@ gBossSideYaw D_boss_80035B10 weak
 gBossSpawnerSpinFrame D_boss_80035B3C weak
 gCurrentActor gCurrentActorPointer
 gPrimaryPlayerActor gPlayerPointer
-projectileAimAndSpawn func_global_asm_80690A28
-projectileSetTargetCoords func_global_asm_806907F0
+projectileAimAndSpawn projectileAimAndSpawn
+projectileSetTargetCoords projectileSetTargetCoords
 sfxPlayOnFreeSlot playSound
 bossFollowerActorUpdate func_boss_80032B08
 @section .data D_boss_80035ACF+0x71

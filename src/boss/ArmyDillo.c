@@ -187,14 +187,14 @@ void func_boss_80024000(void) {
 
     for (i = 0; i < 6; i++) {
         sp48 = D_boss_8003598C;
-        func_global_asm_8067E2E4(gCurrentActorPointer, sp48.unk0[i], 3.0f);
+        tagBarrelSpawnNodeSmokePuffs(gCurrentActorPointer, sp48.unk0[i], 3.0f);
     }
     for (i = 0; i < 0xC; i++) {
-        func_global_asm_8071498C(func_global_asm_8071E864);
-        func_global_asm_80714950(i);
-        func_global_asm_807149B8(1);
+        effectSetCallback(effectDecelDriftFadeUpdate);
+        effectSetSpeed(i);
+        effectSetDepth(1);
         changeActorColor(0x8C, 0x8C, 0x8C, 0xFF);
-        func_global_asm_80714998(3);
+        effectSetFrameDelay(3);
         drawSpriteAtPosition(&D_global_asm_8071FFA0, 2.5f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position + 40.0f, gCurrentActorPointer->z_position);
     }
 }
@@ -218,9 +218,9 @@ void func_boss_8002413C(void) {
             gCurrentActorPointer->unk146 = 3;
         }
     }
-    func_global_asm_80724D28(1, 0xD);
-    func_global_asm_80724DB0(1, 5);
-    func_global_asm_80724CA4(1, 5);
+    actorAllocBoneOffsets(1, 0xD);
+    actorAllocBoneScales(1, 5);
+    actorAllocBoneRotations(1, 5);
     var_v0 = gCurrentActorPointer->animation_state->unk24;
     var_a0 = gCurrentActorPointer->animation_state->unk20;
     var_a1 = gCurrentActorPointer->animation_state->unk1C;
@@ -308,8 +308,8 @@ void func_boss_80024300(void) {
             var_a0->unkC = 99999.0f;
             var_a0++;
         } else {
-            var_a0->unk4 += 200.0f * func_global_asm_80612794(i * 0x190);
-            var_a0->unkC += 200.0f * func_global_asm_80612790(i * 0x190);
+            var_a0->unk4 += 200.0f * mathSinF(i * 0x190);
+            var_a0->unkC += 200.0f * mathCosF(i * 0x190);
             var_a0->unk8 += 100.0f;
             var_a0++;
         }
@@ -349,8 +349,8 @@ s32 func_boss_80024568(Struct8002450C *arg0, u8 arg1, f32 arg2, f32 arg3, f32 ar
             arg0->unk6[arg1] = 6;
             // fallthrough
         case 6:
-            unk24->unk4 += arg0->unk18[arg1] * func_global_asm_80612794(arg0->unkC[arg1]);
-            unk24->unkC += arg0->unk18[arg1] * func_global_asm_80612790(arg0->unkC[arg1]);
+            unk24->unk4 += arg0->unk18[arg1] * mathSinF(arg0->unkC[arg1]);
+            unk24->unkC += arg0->unk18[arg1] * mathCosF(arg0->unkC[arg1]);
             unk24->unk8 += arg0->unk2C[arg1];
             arg0->unk2C[arg1] -= 10.0f;
             if (arg0->unk2C[arg1] < -200.0f) {
@@ -359,8 +359,8 @@ s32 func_boss_80024568(Struct8002450C *arg0, u8 arg1, f32 arg2, f32 arg3, f32 ar
             if (unk24->unk8 < -300.0f) {
                 unk24->unk8 = -300.0f;
                 if (arg0->unk2C[arg1] > -50.0f) {
-                    func_global_asm_8067E2E4(gCurrentActorPointer, arg1 + 1, 1.5f);
-                    func_global_asm_8068A784(gCurrentActorPointer, arg1);
+                    tagBarrelSpawnNodeSmokePuffs(gCurrentActorPointer, arg1 + 1, 1.5f);
+                    actorClearSegmentFlag(gCurrentActorPointer, arg1);
                     arg0->unk6[arg1] = 0;
                     sp5F = TRUE;
                 } else {
@@ -374,16 +374,16 @@ s32 func_boss_80024568(Struct8002450C *arg0, u8 arg1, f32 arg2, f32 arg3, f32 ar
         case 1:
             switch (arg1) {
                 case 0:
-                    func_global_asm_80604CBC(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.0f, 0);
+                    sfxPlayActorSound(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.0f, 0);
                     break;
                 case 2:
-                    func_global_asm_80604CBC(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.1f, 0);
+                    sfxPlayActorSound(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.1f, 0);
                     break;
                 case 4:
-                    func_global_asm_80604CBC(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.3f, 0);
+                    sfxPlayActorSound(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.3f, 0);
                     break;
             }
-            func_global_asm_8068A764(gCurrentActorPointer, arg1);
+            actorSetSegmentFlag(gCurrentActorPointer, arg1);
             arg0->unk6[arg1] = 2;
             arg0->unk1[arg1] = 0;
             // fallthrough
@@ -397,7 +397,7 @@ s32 func_boss_80024568(Struct8002450C *arg0, u8 arg1, f32 arg2, f32 arg3, f32 ar
                 unk24->unkC = (-temp->unk2 * temp_f0) + temp->unk2;
             } else if (arg2 == arg0->unk1[arg1]) {
                 if ((arg1 == 0) || (arg1 == 2) || (arg1 == 4)) {
-                    func_global_asm_80605314(gCurrentActorPointer, 1);
+                    sfxStopSlotSound(gCurrentActorPointer, 1);
                 }
             } else if (arg3 == arg0->unk1[arg1]) {
                 switch (gCurrentActorPointer->control_state) {
@@ -423,10 +423,10 @@ s32 func_boss_80024568(Struct8002450C *arg0, u8 arg1, f32 arg2, f32 arg3, f32 ar
         case 3:
             switch (arg1) {
                 case 0:
-                    func_global_asm_80604CBC(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.0f, 0);
+                    sfxPlayActorSound(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.0f, 0);
                     break;
                 case 2:
-                    func_global_asm_80604CBC(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.1f, 0);
+                    sfxPlayActorSound(gCurrentActorPointer, 0x127, 0, 1, 1, 0xFF, 1.1f, 0);
                     break;
             }
             arg0->unk6[arg1] = 4;
@@ -446,10 +446,10 @@ s32 func_boss_80024568(Struct8002450C *arg0, u8 arg1, f32 arg2, f32 arg3, f32 ar
                 unk24->unk8 = (-temp->unk1 * temp_f0) + temp->unk1;
                 unk24->unkC = (-temp->unk2 * temp_f0) + temp->unk2;
             } else {
-                func_global_asm_8068A784(gCurrentActorPointer, arg1);
+                actorClearSegmentFlag(gCurrentActorPointer, arg1);
                 arg0->unk6[arg1] = 0;
                 if ((arg1 == 0) || (arg1 == 2)) {
-                    func_global_asm_80605314(gCurrentActorPointer, 1);
+                    sfxStopSlotSound(gCurrentActorPointer, 1);
                 }
                 sp5F = TRUE;
             }
@@ -464,9 +464,9 @@ void func_boss_80024EAC(void) {
     u16 sp2A;
 
     sp2A = gCurrentActorPointer->animation_state->unk64;
-    func_global_asm_806CC10C(D_global_asm_807FDC90->unk8, gCurrentActorPointer->y_rotation);
-    func_global_asm_8072AB74(0x45, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x16, 0);
-    temp_v0 = func_global_asm_806CC10C(D_global_asm_807FDC90->unk8, gCurrentActorPointer->y_rotation);
+    mathAngleSignedDistance(D_global_asm_807FDC90->unk8, gCurrentActorPointer->y_rotation);
+    actorMoveWithinZone(0x45, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x16, 0);
+    temp_v0 = mathAngleSignedDistance(D_global_asm_807FDC90->unk8, gCurrentActorPointer->y_rotation);
     if (temp_v0 > 0) {
         if (sp2A != 0x260) {
             playActorAnimation(gCurrentActorPointer, 0x260);
@@ -477,7 +477,7 @@ void func_boss_80024EAC(void) {
         }
     } else if (sp2A != 0x25A) {
         playActorAnimation(gCurrentActorPointer, 0x25A);
-        func_global_asm_80614D00(gCurrentActorPointer, 1.0f, 0.0f);
+        scriptSetActorRampTarget(gCurrentActorPointer, 1.0f, 0.0f);
     }
 }
 
@@ -502,7 +502,7 @@ void func_boss_80024FA8(s32 arg0, Struct8002450C *arg1, s32 arg2, u8 *arg3) {
             }
             if (phi_v0 != 0) {
                 gCurrentActorPointer->control_state_progress = 4;
-                func_global_asm_8068842C(gCurrentActorPointer, 1, 1);
+                animSetLoopLimit(gCurrentActorPointer, 1, 1);
             }
             return;
     }
@@ -525,38 +525,38 @@ void func_boss_800251A0(s32 arg0, Struct8002450C *arg1, s32 arg2, u8 *arg3) {
             }
             if (phi_v1 != 0) {
                 gCurrentActorPointer->control_state_progress = 4;
-                func_global_asm_8068842C(gCurrentActorPointer, 1, 1);
+                animSetLoopLimit(gCurrentActorPointer, 1, 1);
             }
             break;
     }
 }
 
 void func_boss_8002531C(void) {
-    func_global_asm_8066EA90(gCurrentActorPointer, 3);
-    func_global_asm_8066EA90(gCurrentActorPointer, 4);
-    func_global_asm_8066EA90(gCurrentActorPointer, 5);
+    actorClearNodeFlag(gCurrentActorPointer, 3);
+    actorClearNodeFlag(gCurrentActorPointer, 4);
+    actorClearNodeFlag(gCurrentActorPointer, 5);
 }
 
 void func_boss_80025364(void) {
-    func_global_asm_8066EA64(gCurrentActorPointer, 3);
-    func_global_asm_8066EA64(gCurrentActorPointer, 4);
-    func_global_asm_8066EA64(gCurrentActorPointer, 5);
+    actorSetNodeFlag(gCurrentActorPointer, 3);
+    actorSetNodeFlag(gCurrentActorPointer, 4);
+    actorSetNodeFlag(gCurrentActorPointer, 5);
 }
 
 void func_boss_800253AC(void) {
     f32 scale;
 
     scale = ((f32)((f32)(((MAX(gCurrentActorPointer->y_velocity, 0.0) / 150.0)) * 0.12) + 0.3) * 4.0f);
-    func_global_asm_807149B8(1);
-    func_global_asm_8071498C(func_global_asm_8071AF30);
-    func_global_asm_807149A8(1000);
-    func_global_asm_80714950((s32)gCurrentActorPointer);
-    func_global_asm_80714C08(&D_global_asm_80720120, scale, gCurrentActorPointer, 3, 0);
-    func_global_asm_807149B8(1);
-    func_global_asm_8071498C(func_global_asm_8071AF30);
-    func_global_asm_807149A8(1000);
-    func_global_asm_80714950((s32)gCurrentActorPointer);
-    func_global_asm_80714C08(&D_global_asm_80720120, scale, gCurrentActorPointer, 4, 0);
+    effectSetDepth(1);
+    effectSetCallback(effectFollowParentUpdate);
+    effectSetMaxDistance(1000);
+    effectSetSpeed((s32)gCurrentActorPointer);
+    effectCreateAtActorBone(&D_global_asm_80720120, scale, gCurrentActorPointer, 3, 0);
+    effectSetDepth(1);
+    effectSetCallback(effectFollowParentUpdate);
+    effectSetMaxDistance(1000);
+    effectSetSpeed((s32)gCurrentActorPointer);
+    effectCreateAtActorBone(&D_global_asm_80720120, scale, gCurrentActorPointer, 4, 0);
 }
 
 // Jumptable
@@ -575,8 +575,8 @@ void func_boss_80027770(void) {
         } else {
             boneIndex = ((RandClamp(32767) % 7) + 0x1D);
         }
-        func_global_asm_80714998(3);
+        effectSetFrameDelay(3);
         changeActorColor(0x50, 0x50, 0x50, 0xC8);
-        func_global_asm_8068588C(gCurrentActorPointer, boneIndex, 2.0f, 0.0f, 0.0f, 0.0f, -0x78);
+        effectSpawnBoneDefault(gCurrentActorPointer, boneIndex, 2.0f, 0.0f, 0.0f, 0.0f, -0x78);
     }
 }

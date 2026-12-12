@@ -12,17 +12,17 @@ struct DelayedCSData {
 extern DelayedCSData *D_global_asm_807452A0;
 extern u32 D_global_asm_8076A068[1];
 
-void func_global_asm_80600950(void) {
+void timerQueueInit(void) {
     D_global_asm_807452A0 = NULL;
 }
 
-void* func_global_asm_8060095C(s32 arg0, s32 *arg1, s32 *arg2) {
+void* timerQueueDecodePiCheck(s32 arg0, s32 *arg1, s32 *arg2) {
     *arg1 += 0x50505050;
     *arg2 += 0x50505050;
     return (void*)(arg0 + 0x3FFF00FF);
 }
 
-void func_global_asm_8060098C(void *func, s32 time_delta, s32 arg2, s32 arg3, s32 arg4) {
+void timerQueueAdd(void *func, s32 time_delta, s32 arg2, s32 arg3, s32 arg4) {
     DelayedCSData *next;
     DelayedCSData *local;
     DelayedCSData *sp3C;
@@ -39,7 +39,7 @@ void func_global_asm_8060098C(void *func, s32 time_delta, s32 arg2, s32 arg3, s3
     local = malloc(sizeof(DelayedCSData));
     sp28 = 0xC6F0AFA9;
     sp24 = 0x5FAFBA0C;
-    func_def = func_global_asm_8060095C(((s32)osPiReadIo + 0xC000FF01), &sp28, &sp24);
+    func_def = timerQueueDecodePiCheck(((s32)osPiReadIo + 0xC000FF01), &sp28, &sp24);
     func_def(sp24, &sp30);
     if (sp30 != sp28) {
         time_delta *= 2;
@@ -82,7 +82,7 @@ loop_5:
     }
 }
 
-void func_global_asm_80600B10(void) {
+void timerQueueUpdate(void) {
     s32 var_s1;
     DelayedCSData *var_s0;
 
@@ -100,7 +100,7 @@ void func_global_asm_80600B10(void) {
     D_global_asm_807452A0 = var_s0;
 }
 
-void func_global_asm_80600BBC(void *arg0) {
+void timerQueueCancel(void *arg0) {
     DelayedCSData *var_s0;
     DelayedCSData *var_s1;
 
@@ -122,7 +122,7 @@ void func_global_asm_80600BBC(void *arg0) {
     }
 }
 
-void func_global_asm_80600C68(void) {
+void timerQueuePurgeFlagged(void) {
     DelayedCSData *var_s0;
     DelayedCSData *var_s1;
     s32 var_s2;

@@ -45,7 +45,7 @@ typedef struct {
     u8 unk4C;
 } struct_unknown_mp_aad;
 
-void func_global_asm_806F54E0(u8, s32, s32);
+void gridCollectItem(u8, s32, s32);
 
 extern u8 D_multiplayer_80026F70;
 
@@ -172,7 +172,7 @@ Gfx *func_multiplayer_80024000(Gfx *dl, Actor *arg1) {
         var_f2 = D_global_asm_80744490 * 0.5;
         var_f12 = D_global_asm_80744494 * 0.5;
     }
-    dl = func_global_asm_805FD030(dl);
+    dl = gfxInit2DDisplayList(dl);
     gSPDisplayList(dl++, &D_1000118);
     gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gDPPipeSync(dl++);
@@ -184,7 +184,7 @@ Gfx *func_multiplayer_80024000(Gfx *dl, Actor *arg1) {
     }
     gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
-    return func_global_asm_8068E7B4(dl, var_f2, var_f12, aaD->unk8);
+    return renderTimerMinutesSecondsHUD(dl, var_f2, var_f12, aaD->unk8);
 }
 
 s32 func_multiplayer_800241F4(PlayerProgress *arg0, s32 playerIndex) {
@@ -214,11 +214,11 @@ s32 func_multiplayer_80024254(s32 playerIndex) {
     switch (D_global_asm_807552E4.unk4) {
         case 2:
         case 3:
-            var_v0 = func_global_asm_806F8AD4(1, playerIndex);
+            var_v0 = slotQueueGetValue(1, playerIndex);
             break;
         case 4:
         case 5:
-            var_v0 = func_global_asm_806F8AD4(7, playerIndex);
+            var_v0 = slotQueueGetValue(7, playerIndex);
             break;
         case 0:
         case 1:
@@ -248,7 +248,7 @@ void func_multiplayer_800242FC(void *aaD) {
         }
     }
     global_properties_bitfield |= 0x40001;
-    func_global_asm_80714638();
+    menuReturnToTitleWithMode3();
     D_global_asm_8076A105 = chosenPlayerIndex;
 }
 
@@ -476,8 +476,8 @@ Gfx *func_multiplayer_80024CA4(Gfx *dl, Actor *arg1) {
     f32 spC0;
 
     aaD = arg1->AAD_as_array[0];
-    spF0 = func_global_asm_806FD894(1);
-    spC0 = func_global_asm_806FD894(1);
+    spF0 = textGetFontHeight(1);
+    spC0 = textGetFontHeight(1);
     dl = func_multiplayer_800246EC(dl, aaD, 0.0f);
     gSPDisplayList(dl++, &D_1000118);
     gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
@@ -506,19 +506,19 @@ Gfx *func_multiplayer_80024CA4(Gfx *dl, Actor *arg1) {
             temp_f22 = temp_s4->unk4 + 4.0f;
             temp_f20 = (temp_s4->unkA - ((8.0f + spC0) * 0.5f));
             temp_f20 *= 8.0f;
-            temp_v0_3 = func_global_asm_806F8AD4(3, i);
+            temp_v0_3 = slotQueueGetValue(3, i);
             if (temp_v0_3) {
                 gDPSetPrimColor(dl++, 0, 0, 100, 30, 0, alpha);
                 _sprintf(&spCC, "%d", temp_v0_3);
             } else {
-                temp1 = func_global_asm_806F8AD4(2, i);
+                temp1 = slotQueueGetValue(2, i);
                 _sprintf(&spCC, "%d", temp1);
             }
             dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20, &spCC, 4);
             if (temp_v0_3) {
                 gDPSetPrimColor(dl++, 0, 0, 255, 255, 255, alpha);
             }
-            temp1 = func_global_asm_806F8AD4(4, i);
+            temp1 = slotQueueGetValue(4, i);
             _sprintf(&spCC, "%d", temp1);
             temp2 = getCenterOfString(1, &spCC);
             temp_f22 = temp_s4->unk8 - ((temp2 + 8) * 0.5f);
@@ -587,7 +587,7 @@ s32 func_multiplayer_80025404(void) {
     chosenPlayer = -1;
     for (i = 0; i < cc_number_of_players; i++) {
         PaaD = character_change_array[i].playerPointer->PaaD;
-        if (func_global_asm_806F8AD4(1, i) != 0) {
+        if (slotQueueGetValue(1, i) != 0) {
             temp_s3 = D_global_asm_807FC950[i].health + D_global_asm_807FC950[i].unk2FD;
             if (PaaD->unk260 == NULL) {
                 switch (current_character_index[i]) {
@@ -602,12 +602,12 @@ s32 func_multiplayer_80025404(void) {
                         boneIndex = 0xD;
                         break;
                 }
-                func_global_asm_807149B8(1);
-                func_global_asm_807149FC(-1);
-                func_global_asm_80714998(2);
+                effectSetDepth(1);
+                effectSetDuration(-1);
+                effectSetFrameDelay(2);
                 changeActorColor(0xFF, 0xFF, 0xFF, 0x7F);
-                func_global_asm_8071498C(func_global_asm_8071F3C0);
-                PaaD->unk260 = func_global_asm_80714C08(&D_global_asm_807207BC, 0.5f, character_change_array[i].playerPointer, boneIndex, 2);
+                effectSetCallback(effectScaleWithOwnerUpdate);
+                PaaD->unk260 = effectCreateAtActorBone(&D_global_asm_807207BC, 0.5f, character_change_array[i].playerPointer, boneIndex, 2);
                 D_global_asm_807FC950[i].unk2FA = temp_s3;
             }
             if (D_global_asm_807FC950[i].unk2FA < temp_s3) {
@@ -617,7 +617,7 @@ s32 func_multiplayer_80025404(void) {
         } else {
             temp_a0 = PaaD->unk260;
             if (temp_a0 != NULL) {
-                func_global_asm_80715908(temp_a0);
+                effectFreeAndUnlink(temp_a0);
                 PaaD->unk260 = NULL;
                 D_global_asm_807FC950[i].unk2FA = 0;
             }
@@ -637,10 +637,10 @@ s32 func_multiplayer_80025608(s32 objectType) {
     sp38 = 0;
     sp2E = 0;
     sp2C = 0;
-    return func_global_asm_8063254C(objectType, &sp38, &sp34, &sp30, &sp_1, &sp2E, &sp2C);
+    return modelSlotFindByType(objectType, &sp38, &sp34, &sp30, &sp_1, &sp2E, &sp2C);
 }
 
-void func_global_asm_806F5FE8(s32, s16, s16, s16, s32);
+void delayedSpawnQueueAddModel(s32, s16, s16, s16, s32);
 
 void func_multiplayer_80025654(MultiplayerStruct4 *arg0) {
     s32 temp_v0;
@@ -658,11 +658,11 @@ void func_multiplayer_80025654(MultiplayerStruct4 *arg0) {
     if (temp_v0 == -1) {
         if (
             (!arg0->unk4C) &&
-            (!func_global_asm_8067ADB4(0x7AU)) &&
+            (!actorFindByType(0x7AU)) &&
             (!func_multiplayer_80025608(0x1D2)) &&
-            (!func_global_asm_806F5EB4(0x1D2, 0, sp20->unk0, sp20->unk2, sp20->unk4))
+            (!delayedSpawnQueueContains(0x1D2, 0, sp20->unk0, sp20->unk2, sp20->unk4))
             ) {
-            func_global_asm_806F5FE8(0x1D2, sp20->unk0, sp20->unk2, sp20->unk4, 0xA);
+            delayedSpawnQueueAddModel(0x1D2, sp20->unk0, sp20->unk2, sp20->unk4, 0xA);
         }
     } else if ((D_global_asm_807552E4.unk4 == 5) && (func_multiplayer_80024254(temp_v0) >= D_global_asm_807552E4.unkC)) {
         func_multiplayer_800242FC(arg0);
@@ -711,13 +711,13 @@ void func_multiplayer_80025794(void) {
             for (j = 0; j < var_s7; j++) {
                 temp_s3 = (RandClamp(32767) % 3) + 1;
                 temp_s4 = func_multiplayer_800253C8();
-                mult = ((func_global_asm_806119FC() * 0.8) + 0.2) * temp_s5->unk6;
+                mult = ((randomFloat() * 0.8) + 0.2) * temp_s5->unk6;
                 var_s0 = (rand() >> 0xF) % 4096;
                 temp_f26 = temp_s5->unk0;
                 temp_f20 = temp_s5->unk2 - 0x17;
                 temp_f28 = temp_s5->unk4;
-                temp_f26 += (mult * func_global_asm_80612794(var_s0));
-                temp_f28 += (mult * func_global_asm_80612790(var_s0));
+                temp_f26 += (mult * mathSinF(var_s0));
+                temp_f28 += (mult * mathCosF(var_s0));
                 if (temp_s3 > 1) {
                     var_s0 = (rand() >> 0xF) % 4096;
                     mult = 15.0f;
@@ -728,9 +728,9 @@ void func_multiplayer_80025794(void) {
                     var_s0 = 0;
                 }
                 for (k = 0; k < temp_s3; k++) {
-                    var_f20 = (func_global_asm_80612794(var_s0) * mult) + temp_f26;
-                    var_f4 = (func_global_asm_80612790(var_s0) * mult) + temp_f28;
-                    func_global_asm_806F5F2C(0x7A, temp_s4, var_f20, temp_f20, var_f4);
+                    var_f20 = (mathSinF(var_s0) * mult) + temp_f26;
+                    var_f4 = (mathCosF(var_s0) * mult) + temp_f28;
+                    delayedSpawnQueueAddActor(0x7A, temp_s4, var_f20, temp_f20, var_f4);
                     var_s0 += var_f24;
                     var_s0 &= 0xFFF;
                 }
@@ -768,7 +768,7 @@ void func_multiplayer_80025B48(Struct80025B48 *arg0) {
             }
             arg0->unk18 = getSpawnerTiedActor(var_a2, 0);
             if (arg0->unk18 == NULL) {
-                arg0->unk18 = func_global_asm_807271F4(var_a2, 0, 0, 0, 0, 0, 0);
+                arg0->unk18 = spawnNodeSpawnById(var_a2, 0, 0, 0, 0, 0, 0);
             }
             if (arg0->unk18 != NULL) {
                 arg0->unk18->control_state = 0x36;
@@ -793,8 +793,8 @@ void func_multiplayer_80025CE8(s32 playerIndex) {
     PaaD = temp_s3->PaaD;
     switch (PaaD->unk264) {
         case 0:
-            func_global_asm_806D0468(temp_s3, 2);
-            func_global_asm_806F54E0(playerIndex, 0x8E, 0);
+            playerSetSizeMode(temp_s3, 2);
+            gridCollectItem(playerIndex, 0x8E, 0);
             break;
         case 1:
             for (i = 0; i < cc_number_of_players; i++) {
@@ -813,17 +813,17 @@ void func_multiplayer_80025CE8(s32 playerIndex) {
         case 2:
             PaaD->unk1F0 |= 0x20;
             PaaD->unk1F0 &= ~0x8000000;
-            func_global_asm_806F54E0(playerIndex, 0x8E, 0);
+            gridCollectItem(playerIndex, 0x8E, 0);
             break;
         case 3:
-            func_global_asm_806846B4(temp_s3->x_position, temp_s3->y_position, temp_s3->z_position, 0.1f, 0.1f, temp_s3, 1);
+            actorSpawnEffectChild(temp_s3->x_position, temp_s3->y_position, temp_s3->z_position, 0.1f, 0.1f, temp_s3, 1);
             break;
         case 4:
             temp_hi = (rand() >> 0xF) % 5;
             switch (temp_hi) {
                 case 0:
-                    func_global_asm_806D0468(temp_s3, 0);
-                    func_global_asm_806F54E0(playerIndex, 0x8E, 0);
+                    playerSetSizeMode(temp_s3, 0);
+                    gridCollectItem(playerIndex, 0x8E, 0);
                     break;
                 case 1:
                     PaaD->unk200 = 0x96;
@@ -835,10 +835,10 @@ void func_multiplayer_80025CE8(s32 playerIndex) {
                     PaaD->unk200 = 0x96;
                     break;
                 case 3:
-                    func_global_asm_806C9974(playerIndex, 0x40);
+                    playerAddHealthDelta(playerIndex, 0x40);
                     break;
                 case 4:
-                    func_global_asm_806846B4(temp_s3->x_position, temp_s3->y_position, temp_s3->z_position, 0.1f, 0.1f, temp_s3, 1);
+                    actorSpawnEffectChild(temp_s3->x_position, temp_s3->y_position, temp_s3->z_position, 0.1f, 0.1f, temp_s3, 1);
                     break;
             }
             break;
@@ -852,7 +852,7 @@ void func_multiplayer_80025F84(void) {
 
     temp_v0 = func_multiplayer_80025378();
     for (i = 0; i < 4 && temp_v0->unkC[i] != -1; i++) {
-        func_global_asm_8063DA40(temp_v0->unkC[i], 0);
+        csModelStateSetFirstByte(temp_v0->unkC[i], 0);
     }
 }
 
@@ -864,7 +864,7 @@ void func_multiplayer_80025FFC(Struct80025FFC *arg0) {
         for (i = 0; i < cc_number_of_players * 2; i++) {
             temp_a0 = arg0->unk50[i];
             if (temp_a0 != NULL) {
-                func_global_asm_80715908(temp_a0);
+                effectFreeAndUnlink(temp_a0);
             }
             arg0->unk50[i] = NULL;
         }
@@ -887,7 +887,7 @@ typedef struct Struct80026094_1 {
     s16 unkA;
 } Struct80026094_1;
 
-Struct80750948 *func_global_asm_806C7C94(u8);
+Struct80750948 *cameraFindViewportEntry(u8);
 Gfx *func_multiplayer_80025264(Gfx *, Actor *);
 void func_multiplayer_80025794(void);
 extern OSTime D_global_asm_807445B0;
@@ -910,9 +910,9 @@ void func_multiplayer_80026094(void) {
 	aad = gCurrentActorPointer->additional_actor_data;
 	if (!(gCurrentActorPointer->object_properties_bitfield & 0x10)) {
 		var_s2 = 0;
-		func_global_asm_806C9AE0();
+		playerResetSpawnGlobals();
 		for (i = 0; i < cc_number_of_players; i++) {
-			aad->unk20[i] = func_global_asm_806C7C94(i);
+			aad->unk20[i] = cameraFindViewportEntry(i);
 		}
 		D_global_asm_807552E4.unk8 = 1;
 		aad->unk0 = osGetTime();
@@ -929,22 +929,22 @@ void func_multiplayer_80026094(void) {
     		case 2:
     			if (var_s2) {
     				temp_t0 = func_multiplayer_80025378()->unk8;
-    				func_global_asm_806F5FE8(0x1D2, temp_t0->unk0, temp_t0->unk2, temp_t0->unk4, 0xA);
+    				delayedSpawnQueueAddModel(0x1D2, temp_t0->unk0, temp_t0->unk2, temp_t0->unk4, 0xA);
     			}
     			break;
     		case 4:
     			for (i = 0; i < cc_number_of_players; i++) {
     				changeCollectableCount(7, i, D_global_asm_807552E4.unkC);
     			}
-    			func_global_asm_806F833C(0);
+    			slotQueueInit(0);
     			break;
 		}
 
 		if ((D_global_asm_807552E4.unk0 == 0) && (current_map == MAP_KONG_BATTLE_BATTLE_ARENA)) {
-			func_global_asm_806F5FA0(0x24E, 0xD4, 0x205);
-			func_global_asm_806F5FA0(0x24E, 0xD4, 0x285);
-			func_global_asm_806F5FA0(0x212, 0xD4, 0x24E);
-			func_global_asm_806F5FA0(0x28E, 0xD4, 0x247);
+			delayedSpawnQueueAddRandomEffectPickup(0x24E, 0xD4, 0x205);
+			delayedSpawnQueueAddRandomEffectPickup(0x24E, 0xD4, 0x285);
+			delayedSpawnQueueAddRandomEffectPickup(0x212, 0xD4, 0x24E);
+			delayedSpawnQueueAddRandomEffectPickup(0x28E, 0xD4, 0x247);
 		}
 		aad->unk30 = malloc(0x40);
 		guScale(aad->unk30, 0.5f, 0.5f, 1.0f);
@@ -998,10 +998,10 @@ void func_multiplayer_80026094(void) {
                     continue;
                 }
                 temp_s0 = aad->unk20[j];
-                func_global_asm_8071495C();
-                func_global_asm_807149FC(-1);
-                func_global_asm_80714998(0);
-                func_global_asm_80714944(D_multiplayer_80027024[k].unk8);
+                effectSetScreenSpace();
+                effectSetDuration(-1);
+                effectSetFrameDelay(0);
+                effectSetStartFrame(D_multiplayer_80027024[k].unk8);
                 if (k == 0) {
                     var_f2 = temp_s0->unk4 + 0xB;
                 } else {
@@ -1017,7 +1017,7 @@ void func_multiplayer_80026094(void) {
 	aad->unk10 %= 180;
 	aad->unk40 = MAX(0x1F40, (aad->unk40 - 100));
 	aad->unk42 = MIN(aad->unk40, (aad->unk42 + 0x3E8));
-	func_global_asm_80737AC4(aad->unk3C, 8, aad->unk42);
+	n_alSndpPostEvent(aad->unk3C, 8, aad->unk42);
 	if (D_multiplayer_80026F70 & 0x80) {
 		aad->unk40 = 0x7FFF;
 		D_multiplayer_80026F70 &= 0xFF7F;
@@ -1061,11 +1061,11 @@ void func_multiplayer_800268DC(Actor *arg0, PlayerAdditionalActorData *arg1, Pla
     arg2->oranges = 0;
     arg2->homingAmmo = 0;
     arg1->unkD4 = 0x5A;
-    func_global_asm_806F0C18(arg0);
+    playerKongHolsterGun(arg0);
     arg0->object_properties_bitfield &= 0xDFFFFFFF;
     arg1->unk247 = -1;
     arg1->unk246 = 0;
-    if (func_global_asm_80714608(0) != 0) {
+    if (mpIsMatchType(0) != 0) {
         extra_player_info_pointer->unk21E = 0;
     }
     if ((D_global_asm_807552E4.unk4 == 3) || (D_global_asm_807552E4.unk4 == 5)) {
@@ -1090,14 +1090,14 @@ void func_multiplayer_800269C8(u8 playerIndex, s8 arg1) {
     temp_s1 = &D_global_asm_807FC950[playerIndex];
     temp_v1 = temp_s1->health + temp_s1->unk2FD + arg1;
     sp30 = temp_s1->unk2FA - temp_v1;
-    if ((func_global_asm_806F8AD4(1U, playerIndex) != 0) && ((temp_v1 <= 0) || (sp30 >= 2))) {
-        struct_unknown_mp_aad* aad = func_global_asm_8067ADB4(0x13E)->additional_actor_data;
+    if ((slotQueueGetValue(1U, playerIndex) != 0) && ((temp_v1 <= 0) || (sp30 >= 2))) {
+        struct_unknown_mp_aad* aad = actorFindByType(0x13E)->additional_actor_data;
         aad->unk4C = 1;
         changeCollectableCount(1, playerIndex, -10);
         if (D_global_asm_807552E4.unk4 == 5) {
             func_multiplayer_80025F84();
         }
-        func_global_asm_806A5DF0(0x7A, temp_s0->x_position, temp_s0->y_position, temp_s0->z_position, (s32) temp_s0->y_rotation, 1, -1, 0);
+        actorSpawnNodeEntryScaled(0x7A, temp_s0->x_position, temp_s0->y_position, temp_s0->z_position, (s32) temp_s0->y_rotation, 1, -1, 0);
         temp_s1->unk2FA = 0;
     }
 }
@@ -1166,9 +1166,9 @@ void func_multiplayer_80026D40(Actor *arg0, s32 playerIndex) {
         setAction(0x5B, NULL, playerIndex);
         arg0->noclip_byte = 1;
     } else {
-        func_global_asm_806C9434(func_multiplayer_80026BD8(playerIndex));
+        playerSyncInventoryOnSpawn(func_multiplayer_80026BD8(playerIndex));
         character_change_array[playerIndex].unk2DC.unk6 |= 1;
-        func_global_asm_806CFF9C(arg0);
+        playerResumeLocomotion(arg0);
     }
 }
 
@@ -1181,7 +1181,7 @@ void func_multiplayer_80026E20(u8 playerIndex, s8 arg1) {
 
     if ((PP->health + PP->unk2FD) > 0) {
         if (CC->unk2A0 != NULL) {
-            temp_v0 = func_global_asm_806C9FD8(CC->unk2A0);
+            temp_v0 = actorResolveKillCreditOwner(CC->unk2A0);
             if (temp_v0 != NULL) {
                 if (temp_v0->interactable == 1) {
                     PaaD = temp_v0->PaaD;

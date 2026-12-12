@@ -34,7 +34,7 @@ extern s32 D_global_asm_807FBB38;
 extern u16 *D_global_asm_807FBB58;
 extern s16 *D_global_asm_807FBB5C;
 
-void func_global_asm_80677D80(void) {
+void actorInit(void) {
     u16 i;
     s32 *new_var;
 
@@ -60,7 +60,7 @@ void func_global_asm_80677D80(void) {
         D_global_asm_807FB930[i].unk4 = 0;
     }
     D_global_asm_807FBB34 = 0;
-    func_global_asm_8067AE58();
+    actorTableClear();
     D_global_asm_807FBB38 = 0;
     D_global_asm_807FBE09 = 0;
     D_global_asm_807FBFD8 = 0;
@@ -75,10 +75,10 @@ void func_global_asm_80677EC8(s32 arg0) {
 Functions in this table (D_global_asm_8074DA30):
 All take 1 param and are tiny (some are empty bodies)
 func_global_asm_8067B2B0
-func_global_asm_8067B2C0
-func_global_asm_8067B2DC
-func_global_asm_8067B42C
-func_global_asm_8067B3F4
+actorInitFloorAttachment
+actorInitAnimAndCollision
+actorInitStaticMeshFlag
+actorInitCollisionFromModel
 func_global_asm_8067B2B8
 func_global_asm_8067B290
 func_global_asm_8067B298
@@ -101,10 +101,10 @@ typedef struct {
     Actor124 *unk1C;
 } Struct80677ED0;
 
-s32 func_global_asm_80677ED0(Struct80677ED0 *arg0) {
+s32 actorSpawnFromInfo(Struct80677ED0 *arg0) {
     s32 master_type;
 
-    if (func_global_asm_80678050(arg0->unk0)) {
+    if (actorAllocate(arg0->unk0)) {
         master_type = D_global_asm_8074D8D4[arg0->unk0];
         if (D_global_asm_8074DA30[master_type](&arg0->unk4)) {
             gLastSpawnedActor->x_position = arg0->unkC;
@@ -125,7 +125,7 @@ s32 func_global_asm_80677ED0(Struct80677ED0 *arg0) {
 s32 spawnActor(Actors actorIndex, s32 modelIndex) {
     s32 master_type;
 
-    if (func_global_asm_80678050(actorIndex)) {
+    if (actorAllocate(actorIndex)) {
         master_type = D_global_asm_8074D8D4[actorIndex];
         if (D_global_asm_8074DA30[master_type](&modelIndex)) {
             return TRUE;
@@ -134,30 +134,30 @@ s32 spawnActor(Actors actorIndex, s32 modelIndex) {
     return FALSE;
 }
 
-s32 func_global_asm_80678014(s32 arg0) {
-    if (func_global_asm_80678050(arg0)) {
-        func_global_asm_8067B2C0(0);
+s32 actorSpawnSkipTypeInit(s32 arg0) {
+    if (actorAllocate(arg0)) {
+        actorInitFloorAttachment(0);
         return TRUE;
     }
     return FALSE;
 }
 
 // doable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80678050)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/func_global_asm_80678050.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorAllocate)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/actorAllocate.s")
 #else
-// C: imported/global_asm/func_global_asm_80678050.c (tools/import_fn.py)
+// C: imported/global_asm/actorAllocate.c (tools/import_fn.py)
 #endif
 
 extern u16 D_global_asm_807FBB3E;
 extern u16 *D_global_asm_8074E218[];
 extern u16 D_global_asm_8074DA58[];
 
-void func_global_asm_8067AE90(Actor *arg0);
+void actorTableInsert(Actor *arg0);
 
 /*
 // initializeActor(behaviour)
-s32 func_global_asm_80678050(u16 arg0) {
+s32 actorAllocate(u16 arg0) {
     Actor *newActor;
     u16 var_a1;
     u16 var_a2;
@@ -182,7 +182,7 @@ s32 func_global_asm_80678050(u16 arg0) {
     var_a1 = (var_a1 + 7) & 0xFFF8;
     newActor = malloc((var_a2 + var_a1) & 0xFFFF);
     if (newActor != NULL) {
-        func_global_asm_80611690(newActor); // Something with the heap
+        heapClearBlock(newActor); // Something with the heap
         var_v0_2 = D_global_asm_8074E218[arg0];
         var_v1_2 = &newActor->additional_actor_data;
         var_a0 = &newActor + var_a1;
@@ -236,8 +236,8 @@ s32 func_global_asm_80678050(u16 arg0) {
         newActor->interactable = D_global_asm_8074D624[arg0];
         newActor->unk54 = D_global_asm_807FBB38;
         D_global_asm_807FBB38++;
-        func_global_asm_8067AE90(newActor); // Add to actor list
-        func_global_asm_806761D0(newActor); // Set initial health
+        actorTableInsert(newActor); // Add to actor list
+        actorInitHealth(newActor); // Set initial health
         D_global_asm_807FB930[D_global_asm_807FBB34].unk0 = newActor;
         D_global_asm_807FB930[D_global_asm_807FBB34].unk4 = 0;
         D_global_asm_807FBB3E = D_global_asm_807FBB34;
@@ -250,11 +250,11 @@ s32 func_global_asm_80678050(u16 arg0) {
 */
 
 s32 deleteActor(Actor *arg0) {
-    func_global_asm_806897F0(arg0);
-    return func_global_asm_806782E8(arg0);
+    actorListRemoveByActor(arg0);
+    return actorQueueOrDespawn(arg0);
 }
 
-s32 func_global_asm_806782E8(Actor *arg0) {
+s32 actorQueueOrDespawn(Actor *arg0) {
     s32 i;
 
     if (D_global_asm_807FBE09 != 0) {
@@ -272,32 +272,32 @@ s32 func_global_asm_806782E8(Actor *arg0) {
         D_global_asm_807FBE10[D_global_asm_807FBF10] = arg0;
         D_global_asm_807FBF10++;
     } else {
-        func_global_asm_806785D4(arg0);
+        actorFreeImmediate(arg0);
     }
     return TRUE;
 }
 
-void func_global_asm_806783BC(void) {
+void actorFlushDespawnQueue(void) {
     s32 *var_s1;
     s32 i;
 
     for (i = 0; i < D_global_asm_807FBF10; i++) {
-        func_global_asm_806785D4(D_global_asm_807FBE10[i]);
+        actorFreeImmediate(D_global_asm_807FBE10[i]);
     }
     D_global_asm_807FBF10 = 0;
 }
 
-void func_global_asm_80678428(Actor *arg0) {
+void actorRegisterActive(Actor *arg0) {
     D_global_asm_807FB930[D_global_asm_807FBB34].unk0 = arg0;
     D_global_asm_807FB930[D_global_asm_807FBB34].unk4 = 0;
     D_global_asm_807FBB34++;
 }
 
-void func_global_asm_80678458(Actor *arg0) {
+void actorDeregisterActive(Actor *arg0) {
     s16 i;
 
-    func_global_asm_80605314(arg0, 0);
-    func_global_asm_80605314(arg0, 1);
+    sfxStopSlotSound(arg0, 0);
+    sfxStopSlotSound(arg0, 1);
     // Absolutely baffling way to write this
     i = 0;
     while ((arg0 != D_global_asm_807FB930[i].unk0) && (i < D_global_asm_807FBB34)) {
@@ -308,11 +308,11 @@ void func_global_asm_80678458(Actor *arg0) {
         D_global_asm_807FB930[i].unk0 = D_global_asm_807FB930[D_global_asm_807FBB34].unk0;
         D_global_asm_807FB930[i].unk4 = D_global_asm_807FB930[D_global_asm_807FBB34].unk4;
     }
-    func_global_asm_8062D26C(arg0);
+    renderEntryPurgeObject(arg0);
     arg0->unk150 = NULL;
 }
 
-void func_global_asm_80678530(Actor *arg0) {
+void actorDespawnByOwner(Actor *arg0) {
     Actor *actor;
     s32 i;
 
@@ -326,18 +326,18 @@ void func_global_asm_80678530(Actor *arg0) {
         }
     }
     D_global_asm_807FBE09 = 0;
-    func_global_asm_806783BC();
+    actorFlushDespawnQueue();
 }
 
-void func_global_asm_806785D4(Actor *arg0) {
+void actorFreeImmediate(Actor *arg0) {
     s16 i;
     Actor *temp_v0;
 
     if (arg0->unk0) {
-        func_global_asm_806136B4(arg0);
+        controllerAnimFree(arg0);
     }
     if (arg0->unk11C) {
-        func_global_asm_80679200(arg0->unk11C, arg0, 0x80000, 0, 0, 0);
+        actorAppendCallback(arg0->unk11C, arg0, 0x80000, 0, 0, 0);
     }
     for (i = 0; i < D_global_asm_807FBB34; i++) {
         temp_v0 = D_global_asm_807FB930[i].unk0;
@@ -345,10 +345,10 @@ void func_global_asm_806785D4(Actor *arg0) {
             temp_v0->unk11C = NULL;
         }
     }
-    func_global_asm_8071586C(arg0);
-    func_global_asm_807233B4(arg0);
-    func_global_asm_80605314(arg0, 0);
-    func_global_asm_80605314(arg0, 1);
+    effectFreeByOwner(arg0);
+    pathPlaybackStopForActor(arg0);
+    sfxStopSlotSound(arg0, 0);
+    sfxStopSlotSound(arg0, 1);
     // Absolutely baffling way to write this
     i = 0;
     while (arg0 != D_global_asm_807FB930[i].unk0 && i < D_global_asm_807FBB34) {
@@ -361,8 +361,8 @@ void func_global_asm_806785D4(Actor *arg0) {
             D_global_asm_807FB930[i].unk4 = D_global_asm_807FB930[D_global_asm_807FBB34].unk4;
         }
     }
-    func_global_asm_8066E21C(arg0->ledge_info_pointer);
-    func_global_asm_8072F09C(arg0);
+    actorSub140Free(arg0->ledge_info_pointer);
+    proxPathRemoveOwner(arg0);
     if (arg0->unk118) {
         free(arg0->unk118);
     }
@@ -372,101 +372,101 @@ void func_global_asm_806785D4(Actor *arg0) {
     if (arg0->unk14C) {
         free(arg0->unk14C);
     }
-    func_global_asm_8062D26C(arg0);
+    renderEntryPurgeObject(arg0);
     if (arg0->unk58 != ACTOR_TEXT_BUBBLE) {
-        func_global_asm_8070DA74(arg0);
+        resQueueRemove(arg0);
     }
-    func_global_asm_8068C2F8(arg0);
-    func_global_asm_8067AEFC(arg0);
+    renderCallbacksDisableForActor(arg0);
+    actorTableRemove(arg0);
     free(arg0);
 }
 
-void func_global_asm_806787CC(void) {
-    func_global_asm_80689418();
+void actorUpdateSpawnsWrapper(void) {
+    actorListUpdateSpawns();
 }
 
-void func_global_asm_806787EC(void) {
-
-}
-
-void func_global_asm_806787F4(void) {
+void actorStub7CA80_00(void) {
 
 }
 
-void func_global_asm_806787FC(void) {
+void actorStub7CA80_01(void) {
 
 }
 
-void func_global_asm_80678804(void) {
+void actorStub7CA80_02(void) {
 
 }
 
-void func_global_asm_8067880C(void) {
+void actorStub7CA80_03(void) {
 
 }
 
-void func_global_asm_80678814(void) {
+void actorStub7CA80_04(void) {
 
 }
 
-void func_global_asm_8067881C(void) {
+void actorStub7CA80_05(void) {
+
+}
+
+void actorStub7CA80_06(void) {
 
 }
 
 // close, doable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80678824)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/func_global_asm_80678824.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorGlobalCallbacksReset)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/actorGlobalCallbacksReset.s")
 #else
-// C: imported/global_asm/func_global_asm_80678824.c (tools/import_fn.py)
+// C: imported/global_asm/actorGlobalCallbacksReset.c (tools/import_fn.py)
 #endif
 
 extern s16 D_global_asm_807FBF10;
 extern void* D_global_asm_807FBFE0[];
 
 /*
-void func_global_asm_80678824(void) {
+void actorGlobalCallbacksReset(void) {
     s32 i;
     D_global_asm_807FBE09 = 1;
     D_global_asm_807FBF10 = 0;
     for (i = 0; i < 4; i++) {
         D_global_asm_807FBFE0[i] = NULL;
     }
-    func_global_asm_8067889C(1); // updateLoadedActors()?
-    func_global_asm_8067889C(2); // updateLoadedActors()?
-    func_global_asm_806790F4(1);
-    func_global_asm_80678B04();
+    actorUpdateActiveList(1); // updateLoadedActors()?
+    actorUpdateActiveList(2); // updateLoadedActors()?
+    actorGlobalCallbacksDispatchAndFree(1);
+    actorUpdateLightingAndFog();
     D_global_asm_807FBE09 = 0;
-    func_global_asm_806783BC();
-    func_global_asm_80679334();
+    actorFlushDespawnQueue();
+    actorDelayedCallbacksTick();
 }
 */
 
 extern void (*D_global_asm_8074C0A0[])();
 extern u16 D_global_asm_807FBB3C;
 
-void func_global_asm_8067889C(u8 arg0) {
+void actorUpdateActiveList(u8 arg0) {
     for (D_global_asm_807FBB3C = 0; D_global_asm_807FBB3C < D_global_asm_807FBB34; D_global_asm_807FBB3C++) {
         D_global_asm_807FBE08 = 0;
         gCurrentActorPointer = D_global_asm_807FB930[D_global_asm_807FBB3C].unk0;
         if (((arg0 == 1) && ((gCurrentActorPointer->object_properties_bitfield & 0x100000) == 0)) || 
             ((arg0 == 2) && ((gCurrentActorPointer->object_properties_bitfield & 0x100000) != 0))
         ) {
-            func_global_asm_80678BBC(gCurrentActorPointer);
+            actorPreTick(gCurrentActorPointer);
             D_global_asm_8074C0A0[gCurrentActorPointer->unk58]();
-            func_global_asm_80678CC8(gCurrentActorPointer);
+            actorPostTick(gCurrentActorPointer);
         }
     }
 }
 
 // Jumptable, close
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806789E4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/func_global_asm_806789E4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorUpdateWhilePaused)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/actorUpdateWhilePaused.s")
 #else
-// C: imported/global_asm/func_global_asm_806789E4.c (tools/import_fn.py)
+// C: imported/global_asm/actorUpdateWhilePaused.c (tools/import_fn.py)
 #endif
 
 /*
-void func_global_asm_806789E4(void) {
+void actorUpdateWhilePaused(void) {
     s32 i;
     
     for (i = 0; i < 4; i++) {
@@ -475,36 +475,36 @@ void func_global_asm_806789E4(void) {
     for (D_global_asm_807FBB3C = 0 ; D_global_asm_807FBB3C < D_global_asm_807FBB34; D_global_asm_807FBB3C++) {
         gCurrentActorPointer = D_global_asm_807FB930[D_global_asm_807FBB3C].unk0;
         if (gCurrentActorPointer->unk64 & 2) {
-            func_global_asm_80678BBC(gCurrentActorPointer);
+            actorPreTick(gCurrentActorPointer);
             D_global_asm_8074C0A0[gCurrentActorPointer->unk58]();
-            func_global_asm_80678CC8(gCurrentActorPointer);
+            actorPostTick(gCurrentActorPointer);
         }
         if (gCurrentActorPointer->animation_state != NULL) {
-            func_global_asm_80614A64(gCurrentActorPointer);
+            actorCheckWorldBounds(gCurrentActorPointer);
         }
     }
-    func_global_asm_806790F4(1);
-    func_global_asm_80678B04();
+    actorGlobalCallbacksDispatchAndFree(1);
+    actorUpdateLightingAndFog();
 }
 */
 
-void func_global_asm_80678B04(void) {
+void actorUpdateLightingAndFog(void) {
     Actor *temp_s0;
     s32 i;
 
     for (i = 0; i < D_global_asm_807FBB34; i++) {
         temp_s0 = D_global_asm_807FB930[i].unk0;
         if (!(temp_s0->object_properties_bitfield & 0x08000000) && (temp_s0->object_properties_bitfield & 0x500) && (temp_s0->object_properties_bitfield & 0x4000)) {
-            func_global_asm_80614A64(temp_s0);
+            actorCheckWorldBounds(temp_s0);
         }
         temp_s0->object_properties_bitfield &= ~0x100;
     }
 }
 
-void func_global_asm_80678BBC(Actor *arg0) {
-    func_global_asm_806663F8();
+void actorPreTick(Actor *arg0) {
+    collisionClearFlags();
     if (arg0->interactable & 1) {
-        func_global_asm_8067B100(arg0);
+        playerSetActiveGlobals(arg0);
     }
     arg0->unk88 = arg0->x_position;
     arg0->unk8C = arg0->y_position;
@@ -514,62 +514,62 @@ void func_global_asm_80678BBC(Actor *arg0) {
     if (arg0->ledge_info_pointer) {
         arg0->ledge_info_pointer->unk68 = 0;
     }
-    func_global_asm_80678F64(arg0);
+    actorRiderListFree(arg0);
     if (arg0 == gCurrentPlayer) {
-        func_global_asm_80675EE0(arg0);
+        actorCollisionCheckBoundingBoxes(arg0);
     } else {
-        func_global_asm_806761EC(arg0);
+        actorInitDamage(arg0);
     }
-    func_global_asm_806794EC(arg0);
+    actorDispatchCallbacks(arg0);
     if (arg0 == gCurrentPlayer) {
-        func_global_asm_806EB194();
+        playerStateDispatchQueuedCallback();
     }
     if (arg0->noclip_byte & 4) {
-        func_global_asm_80672B1C(arg0);
+        actorUpdateMovementFlags(arg0);
     } else {
         if (arg0->ledge_info_pointer) {
             arg0->ledge_info_pointer->unk6C = 0;
         }
     }
     if (arg0->locked_to_pad) {
-        func_global_asm_80669A6C(arg0);
+        actorUpdateSubnodeRotationAndMtx(arg0);
     }
 }
 
-void func_global_asm_80678CC8(Actor *arg0) {
+void actorPostTick(Actor *arg0) {
     u32 temp_v0;
     u32 temp_v0_2;
 
     // TODO: Cleanup
-    if (*(s32*)(&D_global_asm_8074DA30[D_global_asm_8074D8D4[arg0->unk58]]) == (s32)&func_global_asm_8067B3F4) {
+    if (*(s32*)(&D_global_asm_8074DA30[D_global_asm_8074D8D4[arg0->unk58]]) == (s32)&actorInitCollisionFromModel) {
         guTranslateF(&arg0->unkC, arg0->x_position, arg0->y_position, arg0->z_position);
     }
-    func_global_asm_80665FB4(arg0);
-    func_global_asm_80678E6C(arg0);
+    actorUpdatePositionAndSub140(arg0);
+    actorUpdateArcBounds(arg0);
     if (!(arg0->object_properties_bitfield & 0x8000000)) {
         arg0->object_properties_bitfield &= ~0x200;
-        if (arg0->animation_state && ((func_global_asm_8061421C(arg0), temp_v0_2 = arg0->object_properties_bitfield, ((temp_v0_2 & 0x500) != 0)) || (arg0->unk156 != 0)) && ((temp_v0_2 & 0x4000) == 0)) {
-            func_global_asm_80614A64(arg0);
+        if (arg0->animation_state && ((controllerStepMotionWindows(arg0), temp_v0_2 = arg0->object_properties_bitfield, ((temp_v0_2 & 0x500) != 0)) || (arg0->unk156 != 0)) && ((temp_v0_2 & 0x4000) == 0)) {
+            actorCheckWorldBounds(arg0);
         }
     }
-    func_global_asm_80678E14(arg0);
-    func_global_asm_8066EBF4(arg0);
-    func_global_asm_806790F4(0);
-    func_global_asm_8067A1DC(arg0);
-    func_global_asm_80679178(arg0);
-    func_global_asm_80685D84(arg0);
-    func_global_asm_80687F7C(arg0);
+    actorUpdatePeakHeight(arg0);
+    actorUpdateModelMatrices(arg0);
+    actorGlobalCallbacksDispatchAndFree(0);
+    actorDispatchCollisionResults(arg0);
+    actorFreeCallbackList(arg0);
+    actorUpdateEffects(arg0);
+    animListUpdate(arg0);
     arg0->object_properties_bitfield |= 0x10;
 }
 
-void func_global_asm_80678DD8(Actor *arg0) {
-    func_global_asm_8061421C(arg0);
+void actorCheckBoundsAndMotion(Actor *arg0) {
+    controllerStepMotionWindows(arg0);
     if (arg0->object_properties_bitfield & 0x500) {
-        func_global_asm_80614A64(arg0);
+        actorCheckWorldBounds(arg0);
     }
 }
 
-void func_global_asm_80678E14(Actor *arg0) {
+void actorUpdatePeakHeight(Actor *arg0) {
     if (arg0->unk8C < arg0->y_position) {
         arg0->unk9C = arg0->y_position;
         return;
@@ -583,7 +583,7 @@ void func_global_asm_80678E14(Actor *arg0) {
     }
 }
 
-void func_global_asm_80678E6C(Actor *arg0) {
+void actorUpdateArcBounds(Actor *arg0) {
     u8 sp27;
 
     if ((arg0->noclip_byte & 4) && (D_global_asm_807FBE08 == 0)) {
@@ -591,7 +591,7 @@ void func_global_asm_80678E6C(Actor *arg0) {
             arg0->unkFC = 0;
             arg0->unkFD = 0;
         }
-        arg0->unkFC |= func_global_asm_8066F250(arg0, &arg0->unkF4, &arg0->unkF6, &sp27);
+        arg0->unkFC |= actorClearTargetAngle(arg0, &arg0->unkF4, &arg0->unkF6, &sp27);
         sp27 |= D_global_asm_807FBC55;
         if (sp27 != 0) {
             if (!(arg0->unk6A & 0x10)) {
@@ -614,7 +614,7 @@ void func_global_asm_80678E6C(Actor *arg0) {
 
 // This matched without a temp before, now it needs one
 // This compiler owns
-void func_global_asm_80678F64(Actor *arg0) {
+void actorRiderListFree(Actor *arg0) {
     Actor114* temp = arg0->unk114;
     if (temp) {
         free(temp);
@@ -622,7 +622,7 @@ void func_global_asm_80678F64(Actor *arg0) {
     }
 }
 
-void func_global_asm_80678F9C(Actor *arg0, s32 arg1) {
+void actorRiderListAdd(Actor *arg0, s32 arg1) {
     if (arg0->unk114 == NULL) {
         arg0->unk114 = malloc(sizeof(Actor114));
         arg0->unk114->unk10 = 0;
@@ -633,7 +633,7 @@ void func_global_asm_80678F9C(Actor *arg0, s32 arg1) {
     }
 }
 
-s32 func_global_asm_80679010(Actor *arg0, Actor *arg1) {
+s32 actorRiderListContains(Actor *arg0, Actor *arg1) {
     Actor114 *temp_v0;
     s32 i;
 
@@ -650,7 +650,7 @@ s32 func_global_asm_80679010(Actor *arg0, Actor *arg1) {
 }
 
 // Several different types of structs are passed into this function
-void func_global_asm_80679064(void *arg0) {
+void actorRegisterGlobalCallback(void *arg0) {
     s32 i = 0;
     s32 found = FALSE;
 
@@ -674,7 +674,7 @@ typedef struct {
     s32 unk8;
 } struct_807FBFE0;
 
-void func_global_asm_806790F4(u8 arg0) {
+void actorGlobalCallbacksDispatchAndFree(u8 arg0) {
     struct_807FBFE0 *temp_v0;
     s32 i = 0;
 
@@ -691,7 +691,7 @@ void func_global_asm_806790F4(u8 arg0) {
 // This matched without a temp before, now it needs one
 // This compiler owns
 // resolveActorCollisions()?
-void func_global_asm_80679178(Actor *arg0) {
+void actorFreeCallbackList(Actor *arg0) {
     ActorCollision *nextCollision; // TODO: Can we get rid of this somehow?
     ActorCollision *currentCollision;
     ActorCollision *temp;
@@ -711,23 +711,23 @@ void func_global_asm_80679178(Actor *arg0) {
     }
 }
 
-void func_global_asm_806791DC(Actor *arg0, s32 arg1) {
+void actorCallbackMaskEnable(Actor *arg0, s32 arg1) {
     arg0->unk138 |= arg1;
 }
 
-void func_global_asm_806791EC(Actor *arg0, s32 arg1) {
+void actorCallbackMaskDisable(Actor *arg0, s32 arg1) {
     arg0->unk138 &= ~arg1;
 }
 
 // TODO: Clean this up
-void func_global_asm_80679200(Actor *arg0, Actor *arg1, s32 arg2, u8 arg3, s32 arg4, void *arg5) {
+void actorAppendCallback(Actor *arg0, Actor *arg1, s32 arg2, u8 arg3, s32 arg4, void *arg5) {
     s32 pad;
     ActorCollision **var_v1;
     ActorCollision *var_t0;
     ActorCollision *current;
 
     var_t0 = NULL;
-    if (func_global_asm_8067AF44(arg0)) {
+    if (actorTableContains(arg0)) {
         current = arg0->collision_queue_pointer;
         var_v1 = &arg0->collision_queue_pointer;
         while (current) {
@@ -735,7 +735,7 @@ void func_global_asm_80679200(Actor *arg0, Actor *arg1, s32 arg2, u8 arg3, s32 a
             var_t0 = current;
             current = current->next;
         }
-        *var_v1 = func_global_asm_80679490(arg1, arg2, arg3, arg4, arg5);
+        *var_v1 = actorAllocCallbackNode(arg1, arg2, arg3, arg4, arg5);
         (*var_v1)->prev = var_t0;
     }
 }
@@ -749,17 +749,17 @@ typedef struct {
 extern Struct807FBF18 D_global_asm_807FBF18[];
 extern s16 D_global_asm_807FBFD8;
 
-void func_global_asm_80679290(Actor *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void actorQueueDelayedCallback(Actor *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4, s32 arg5, s32 arg6) {
     if (D_global_asm_807FBFD8 == 0x10) {
         raiseException(0xF, 0, 0, 0);
     }
-    D_global_asm_807FBF18[D_global_asm_807FBFD8].unk0 = func_global_asm_80679490(arg1, arg2, arg3, arg4, arg5);
+    D_global_asm_807FBF18[D_global_asm_807FBFD8].unk0 = actorAllocCallbackNode(arg1, arg2, arg3, arg4, arg5);
     D_global_asm_807FBF18[D_global_asm_807FBFD8].unk4 = arg0;
     D_global_asm_807FBF18[D_global_asm_807FBFD8].unk8 = arg6;
     D_global_asm_807FBFD8++;
 }
 
-void func_global_asm_80679334(void) {
+void actorDelayedCallbacksTick(void) {
     Struct807FBF18 *var_s0;
     Actor *temp_s2;
     ActorCollision *new_var3;
@@ -777,7 +777,7 @@ void func_global_asm_80679334(void) {
         D_global_asm_807FBF18[i].unk8--;
         if (D_global_asm_807FBF18[i].unk8 == 0) {
             temp_s2 = D_global_asm_807FBF18[i].unk4;
-            if (func_global_asm_8067AF44(temp_s2)) {
+            if (actorTableContains(temp_s2)) {
                 var_v0 = temp_s2->collision_queue_pointer;
                 var_a0 = &temp_s2->collision_queue_pointer;
                 var_a1 = NULL;
@@ -819,7 +819,7 @@ void func_global_asm_80679334(void) {
     } while (found);
 }
 
-ActorCollision *func_global_asm_80679490(Actor * arg0, s32 arg1, u8 arg2, s32 arg3, void *arg4) {
+ActorCollision *actorAllocCallbackNode(Actor * arg0, s32 arg1, u8 arg2, s32 arg3, void *arg4) {
     ActorCollision *temp_v0 = malloc(sizeof(ActorCollision));
     temp_v0->unk0 = arg1;
     temp_v0->unk4 = arg2;
@@ -831,15 +831,15 @@ ActorCollision *func_global_asm_80679490(Actor * arg0, s32 arg1, u8 arg2, s32 ar
 }
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806794EC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/func_global_asm_806794EC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorDispatchCallbacks)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/actorDispatchCallbacks.s")
 #else
-// C: imported/global_asm/func_global_asm_806794EC.c (tools/import_fn.py)
+// C: imported/global_asm/actorDispatchCallbacks.c (tools/import_fn.py)
 #endif
 
 extern u8 D_global_asm_807FBB85;
 
-void func_global_asm_80679DC4(Actor *arg0, Actor *arg1, u8 arg2) {
+void playerHandleDamageReaction(Actor *arg0, Actor *arg1, u8 arg2) {
     s32 sp3C;
     s32 var_a2;
     u16 pad;
@@ -856,7 +856,7 @@ void func_global_asm_80679DC4(Actor *arg0, Actor *arg1, u8 arg2) {
                 sp3C = 0x30;
             }
             if ((arg1 != NULL) && (arg1->unk58 == ACTOR_PROJECTILE_SPIDER)) {
-                func_global_asm_80686CF8(arg0);
+                effectSpawnBurstParticleCluster(arg0);
                 switch (arg1->control_state_progress) {
                     case 1:
                         var_a2 = FALSE;
@@ -866,27 +866,27 @@ void func_global_asm_80679DC4(Actor *arg0, Actor *arg1, u8 arg2) {
                         sp3C = 0x27;
                         break;
                     case 3:
-                        temp = func_global_asm_8071F758;
-                        func_global_asm_807149FC(0xF0);
-                        func_global_asm_807149B8(1);
-                        func_global_asm_8071498C(temp);
-                        func_global_asm_80714C08(&D_global_asm_80720E2C, 0.4f, arg0, 1, 2);
-                        func_global_asm_807149FC(0xF0);
-                        func_global_asm_807149B8(1);
-                        func_global_asm_8071498C(temp);
-                        func_global_asm_80714C08(&D_global_asm_80720E2C, 0.38f, arg0, 5, 2);
-                        func_global_asm_807149FC(0xF0);
-                        func_global_asm_807149B8(1);
-                        func_global_asm_8071498C(temp);
-                        func_global_asm_80714C08(&D_global_asm_80720E2C, 0.3f, arg0, 6, 2);
+                        temp = effectPulseSpinUpdate;
+                        effectSetDuration(0xF0);
+                        effectSetDepth(1);
+                        effectSetCallback(temp);
+                        effectCreateAtActorBone(&D_global_asm_80720E2C, 0.4f, arg0, 1, 2);
+                        effectSetDuration(0xF0);
+                        effectSetDepth(1);
+                        effectSetCallback(temp);
+                        effectCreateAtActorBone(&D_global_asm_80720E2C, 0.38f, arg0, 5, 2);
+                        effectSetDuration(0xF0);
+                        effectSetDepth(1);
+                        effectSetCallback(temp);
+                        effectCreateAtActorBone(&D_global_asm_80720E2C, 0.3f, arg0, 6, 2);
                         var_a2 = FALSE;
                         extra_player_info_pointer->unk1F0 |= 0x08000000;
                         break;
                 }
                 extra_player_info_pointer->unk200 = 0xF0;
             } else if ((arg1 != NULL) && ((((arg1->interactable & 1))) || (arg1->interactable & 4) || (arg1->interactable & 2))) {
-                if (func_global_asm_80714608(0)) {
-                    if (func_global_asm_806D0DE4(arg0, arg1)) {
+                if (mpIsMatchType(0)) {
+                    if (playerIsSmallerThanAttacker(arg0, arg1)) {
                         sp3C = 0x31;
                     } else {
                         var_v0 = 1;
@@ -921,7 +921,7 @@ struct Struct8067A09C {
     Struct8067A09C *unk18; // Doubly linked list
 };
 
-Struct8067A09C *func_global_asm_8067A09C(Struct8067A09C *arg0) {
+Struct8067A09C *actorCallbackListSort(Struct8067A09C *arg0) {
     s32 found;
     Struct8067A09C *temp;
     Struct8067A09C *current;
@@ -966,7 +966,7 @@ Struct8067A09C *func_global_asm_8067A09C(Struct8067A09C *arg0) {
     return var_v1;
 }
 
-void func_global_asm_8067A170(Actor* arg0, u8 arg1) {
+void actorCollisionEventsCancel(Actor* arg0, u8 arg1) {
     s32 i;
 
     for (i = 0; i < D_global_asm_807FBB70.unk201; i++) {
@@ -977,10 +977,10 @@ void func_global_asm_8067A170(Actor* arg0, u8 arg1) {
 }
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8067A1DC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/func_global_asm_8067A1DC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorDispatchCollisionResults)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/actorDispatchCollisionResults.s")
 #else
-// C: imported/global_asm/func_global_asm_8067A1DC.c (tools/import_fn.py)
+// C: imported/global_asm/actorDispatchCollisionResults.c (tools/import_fn.py)
 #endif
 
 // TODO: What type is this actually?
@@ -1071,36 +1071,36 @@ typedef struct {
     s16 unkE;
 } GlobalASMStruct34;
 
-void func_global_asm_8067A69C(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
+void actorAppendMoveTarget2D(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
     GlobalASMStruct38 *temp_v0 = malloc(sizeof(GlobalASMStruct38));
     temp_v0->unk0 = arg2;
     temp_v0->unk4 = arg3;
     temp_v0->unk8 = arg4;
     temp_v0->unk9 = arg5;
-    func_global_asm_80679200(arg1, arg0, 0x10, 0, 1, temp_v0);
+    actorAppendCallback(arg1, arg0, 0x10, 0, 1, temp_v0);
 }
 
-void func_global_asm_8067A70C(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 arg6) {
+void actorAppendMoveTarget3D(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 arg6) {
     GlobalASMStruct26 *temp_v0 = malloc(0x10);
     temp_v0->unk0 = arg2;
     temp_v0->unk4 = arg3;
     temp_v0->unk8 = arg4;
     temp_v0->unkC = arg5;
     temp_v0->unkD = arg6;
-    func_global_asm_80679200(arg1, arg0, 0x20, 0, 1, temp_v0);
+    actorAppendCallback(arg1, arg0, 0x20, 0, 1, temp_v0);
 }
 
-void func_global_asm_8067A784(Actor *arg0, Actor *arg1, s16 arg2, f32 arg3, s16 arg4) {
+void actorAppendLaunch(Actor *arg0, Actor *arg1, s16 arg2, f32 arg3, s16 arg4) {
     GlobalASMStruct27 *temp_v0;
 
     temp_v0 = malloc(sizeof(GlobalASMStruct27));
     temp_v0->unk0 = arg2;
     temp_v0->unk4 = arg3;
     temp_v0->unk8 = arg4;
-    func_global_asm_80679200(arg1, arg0, 0x4000, 0, 1, temp_v0);
+    actorAppendCallback(arg1, arg0, 0x4000, 0, 1, temp_v0);
 }
 
-void func_global_asm_8067A7EC(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, u8 arg6) {
+void actorAppendRiderPoint(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, u8 arg6) {
     GlobalASMStruct28 *temp_v0;
 
     temp_v0 = malloc(sizeof(GlobalASMStruct28));
@@ -1109,10 +1109,10 @@ void func_global_asm_8067A7EC(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 
     temp_v0->unk8 = arg4;
     temp_v0->unkC = arg5;
     temp_v0->unk10 = arg6;
-    func_global_asm_80679200(arg1, arg0, 1, 0, 1, temp_v0);
+    actorAppendCallback(arg1, arg0, 1, 0, 1, temp_v0);
 }
 
-void func_global_asm_8067A864(Actor *arg0, Actor *arg1, s16 arg2, s16 arg3, void *arg4, void *arg5, s32 arg6, s32 arg7, s32 arg8) {
+void actorAppendSurfaceHit(Actor *arg0, Actor *arg1, s16 arg2, s16 arg3, void *arg4, void *arg5, s32 arg6, s32 arg7, s32 arg8) {
     GlobalASMStruct29 *temp_v0;
 
     temp_v0 = malloc(0x40);
@@ -1123,10 +1123,10 @@ void func_global_asm_8067A864(Actor *arg0, Actor *arg1, s16 arg2, s16 arg3, void
     temp_v0->unk34 = arg6;
     temp_v0->unk38 = arg7;
     temp_v0->unk3C = arg8;
-    func_global_asm_80679200(arg1, arg0, 0x10000, 0, 1, temp_v0);
+    actorAppendCallback(arg1, arg0, 0x10000, 0, 1, temp_v0);
 }
 
-void func_global_asm_8067A908(Actor *arg0, Actor *arg1, void *arg2, void *arg3, s32 arg4, s32 arg5, s32 arg6) {
+void actorAppendCollisionHit(Actor *arg0, Actor *arg1, void *arg2, void *arg3, s32 arg4, s32 arg5, s32 arg6) {
     GlobalASMStruct29 *temp_v0; // TODO: What type is this actually? It's probably not the same struct as above since there's 0x40 vs 0x3C in the malloc call
 
     temp_v0 = malloc(0x3C);
@@ -1135,59 +1135,59 @@ void func_global_asm_8067A908(Actor *arg0, Actor *arg1, void *arg2, void *arg3, 
     temp_v0->unk30 = arg4;
     temp_v0->unk34 = arg5;
     temp_v0->unk38 = arg6;
-    func_global_asm_80679200(arg1, arg0, 0x20000, 0, 1, temp_v0);
+    actorAppendCallback(arg1, arg0, 0x20000, 0, 1, temp_v0);
 }
 
-void func_global_asm_8067A99C(Actor *arg0, Actor *arg1, s32 arg2) {
+void actorAppendCallbackS32(Actor *arg0, Actor *arg1, s32 arg2) {
     GlobalASMStruct30 *temp_v0; // TODO: What type is this actually?
 
     temp_v0 = malloc(4);
     temp_v0->unk0 = arg2;
-    func_global_asm_80679200(arg1, arg0, 0x40000, 0, 1, temp_v0);
+    actorAppendCallback(arg1, arg0, 0x40000, 0, 1, temp_v0);
 }
 
-void func_global_asm_8067A9F0(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4) {
+void actorAppendCallbackVec3f(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4) {
     GlobalASMStruct31 *temp_v0;
 
     temp_v0 = malloc(sizeof(GlobalASMStruct31));
     temp_v0->unk0 = arg2;
     temp_v0->unk4 = arg3;
     temp_v0->unk8 = arg4;
-    func_global_asm_80679200(arg1, arg0, 0x100000, 0, 1, temp_v0);
+    actorAppendCallback(arg1, arg0, 0x100000, 0, 1, temp_v0);
 }
 
-void func_global_asm_8067AA58(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3) {
+void actorAppendCallbackVec2f(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3) {
     GlobalASMStruct32 *temp_v0;
 
     temp_v0 = malloc(sizeof(GlobalASMStruct32));
     temp_v0->unk0 = arg2;
     temp_v0->unk4 = arg3;
-    func_global_asm_80679200(arg1, arg0, 0x200000, 0, 1, temp_v0);
+    actorAppendCallback(arg1, arg0, 0x200000, 0, 1, temp_v0);
 }
 
-void func_global_asm_8067AAB8(Actor* arg0, Actor *arg1, s16 arg2, f32 arg3, s16 arg4) {
+void actorAppendPlayerLaunch(Actor* arg0, Actor *arg1, s16 arg2, f32 arg3, s16 arg4) {
     GlobalASMStruct33 *temp_v0;
 
     temp_v0 = malloc(sizeof(GlobalASMStruct33));
     temp_v0->unk4 = arg3;
     temp_v0->unk8 = arg4;
     temp_v0->unk0 = arg2;
-    func_global_asm_80679200(arg1, arg0, 0x400, 0, 1, temp_v0);
+    actorAppendCallback(arg1, arg0, 0x400, 0, 1, temp_v0);
 }
 
-void func_global_asm_8067AB20(Actor *arg0, Actor *arg1, s32 arg2, u8 arg3, void *arg4, u8 arg5) {
+void actorAppendCallbackMemcpy8(Actor *arg0, Actor *arg1, s32 arg2, u8 arg3, void *arg4, u8 arg5) {
     void *sp2C;
 
     sp2C = malloc(8);
     memcpy(sp2C, arg4, 8);
     if (arg5 == 0) {
-        func_global_asm_80679200(arg1, arg0, arg2, arg3, 1, sp2C);
+        actorAppendCallback(arg1, arg0, arg2, arg3, 1, sp2C);
         return;
     }
-    func_global_asm_80679290(arg1, arg0, arg2, arg3, 1, sp2C, 1);
+    actorQueueDelayedCallback(arg1, arg0, arg2, arg3, 1, sp2C, 1);
 }
 
-void func_global_asm_8067ABC0(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, f32 arg5, f32 arg6, f32 arg7) {
+void actorAppendEvent(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, f32 arg5, f32 arg6, f32 arg7) {
     GlobalASMStruct34 *temp_v0;
 
     temp_v0 = malloc(sizeof(GlobalASMStruct34));
@@ -1196,10 +1196,10 @@ void func_global_asm_8067ABC0(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 a
     temp_v0->unk8 = arg7;
     temp_v0->unkC = arg3;
     temp_v0->unkE = arg4;
-    func_global_asm_80679200(arg1, arg0, 0x800000, arg2, 1, temp_v0);
+    actorAppendCallback(arg1, arg0, 0x800000, arg2, 1, temp_v0);
 }
 
-void func_global_asm_8067AC38(void) {
+void actorGlobalStateClearEvents(void) {
     D_global_asm_807FBB70.unkE5 = 0;
     D_global_asm_807FBB70.unk15 = 0;
     D_global_asm_807FBB70.unk16 = 0;
@@ -1229,15 +1229,15 @@ void func_global_asm_8067AC38(void) {
     D_global_asm_807FBB70.unkF4 = 0.0f;
 }
 
-void func_global_asm_8067ACB4(Actor *arg0) {
+void actorUpdatePrevContactFlags(Actor *arg0) {
     arg0->unk6C = arg0->unk6A;
 }
 
-u16 func_global_asm_8067ACC0(u16 index) {
+u16 actorLookupClass(u16 index) {
     return D_global_asm_8074D624[index];
 }
 
-s32 func_global_asm_8067ACDC(Actor *arg0, u16 arg1, s32 (*arg2)(Actor *)) {
+s32 actorCountOwnedByClass(Actor *arg0, u16 arg1, s32 (*arg2)(Actor *)) {
     Actor *temp_a0;
     s32 i;
     u16 count = 0;
@@ -1250,7 +1250,7 @@ s32 func_global_asm_8067ACDC(Actor *arg0, u16 arg1, s32 (*arg2)(Actor *)) {
     return count;
 }
 
-Actor *func_global_asm_8067ADB4(u16 arg0) {
+Actor *actorFindByType(u16 arg0) {
     s32 i;
     Actor *temp;
     for (i = 0; i < D_global_asm_807FBB34; i++) {
@@ -1262,7 +1262,7 @@ Actor *func_global_asm_8067ADB4(u16 arg0) {
     return NULL;
 }
 
-s32 func_global_asm_8067AE0C(Actor *arg0) {
+s32 actorIsActive(Actor *arg0) {
     s32 i;
     Actor *temp;
 
@@ -1277,7 +1277,7 @@ s32 func_global_asm_8067AE0C(Actor *arg0) {
     return FALSE;
 }
 
-void func_global_asm_8067AE58(void) { // clearActorList()
+void actorTableClear(void) { // clearActorList()
     s32 i;
     for (i = 0; i < 256; i++) {
         actor_list[i] = -1;
@@ -1285,34 +1285,34 @@ void func_global_asm_8067AE58(void) { // clearActorList()
     actor_count = 0;
 }
 
-void func_global_asm_8067AE90(Actor *arg0) { // addActorToList()
+void actorTableInsert(Actor *arg0) { // addActorToList()
     if (actor_count < 256) {
         actor_list[actor_count] = arg0;
         actor_count++;
     } else {
         raiseException(0x13, arg0->unk58, 0, 0);
     }
-    func_global_asm_8067B01C();
+    actorTableSort();
 }
 
-void func_global_asm_8067AEFC(Actor *arg0) {
+void actorTableRemove(Actor *arg0) {
     s16 temp_v0;
 
-    temp_v0 = func_global_asm_8067AF74(arg0);
+    temp_v0 = actorTableBinarySearch(arg0);
     if (temp_v0 != -1) {
         actor_list[temp_v0] = -1;
-        func_global_asm_8067B01C();
+        actorTableSort();
     }
 }
 
-s32 func_global_asm_8067AF44(Actor *arg0) {
-    if (func_global_asm_8067AF74(arg0) != -1) {
+s32 actorTableContains(Actor *arg0) {
+    if (actorTableBinarySearch(arg0) != -1) {
         return TRUE;
     }
     return FALSE;
 }
 
-s16 func_global_asm_8067AF74(Actor *arg0) {
+s16 actorTableBinarySearch(Actor *arg0) {
     s16 earlyIndex;
     s16 lateIndex;
     s16 combinedIndex;
@@ -1342,7 +1342,7 @@ s16 func_global_asm_8067AF74(Actor *arg0) {
     return -1;
 }
 
-void func_global_asm_8067B01C(void) {
+void actorTableSort(void) {
     Actor *temp_a1;
     s16 i;
     s16 newSlot;
@@ -1373,7 +1373,7 @@ extern u16 D_global_asm_807ECDF0; // Button input bitfield
 
 extern const Struct8075C410 D_global_asm_8075C410[];
 
-void func_global_asm_8067B100(Actor *player) {
+void playerSetActiveGlobals(Actor *player) {
     u8 character;
     extra_player_info_pointer = player->PaaD;
     cc_player_index = extra_player_info_pointer->unk1A4;
@@ -1386,7 +1386,7 @@ void func_global_asm_8067B100(Actor *player) {
     character_change_array[cc_player_index].unk2C1 = 0;
 }
 
-u8 func_global_asm_8067B1E0(Actor *arg0) {
+u8 playerFindIndexByActor(Actor *arg0) {
     s32 i;
     for (i = 0; i < cc_number_of_players; i++) {
         if (character_change_array[i].does_player_exist && (arg0 == character_change_array[i].playerPointer)) {
@@ -1408,7 +1408,7 @@ void moveAndScaleActorToAnother(Actor *destination, Actor *source, f32 scale) {
     }
 }
 
-void func_global_asm_8067B280(void) {
+void actorTypeAEUpdate(void) {
 
 }
 
@@ -1440,32 +1440,32 @@ void func_global_asm_8067B2B8(s32 arg0) {
 
 }
 
-s32 func_global_asm_8067B2C0(s32 arg0) {
+s32 actorInitFloorAttachment(s32 arg0) {
     gLastSpawnedActor->noclip_byte = 1;
     return 1;
 }
 
 // TODO: arg0 is probably not an actor spawner, it just so happened to have a u16 at unk2 for the match
-s32 func_global_asm_8067B2DC(ActorSpawner *arg0) {
+s32 actorInitAnimAndCollision(ActorSpawner *arg0) {
 #ifdef TARGET_PC
     // arg0 points at an s32 model index; unk2 is its low half on big-endian.
-    if (func_global_asm_806134B4(gLastSpawnedActor, (u16)*(s32 *)arg0, arg0)) {
+    if (controllerAnimInit(gLastSpawnedActor, (u16)*(s32 *)arg0, arg0)) {
 #else
-    if (func_global_asm_806134B4(gLastSpawnedActor, arg0->unk2, arg0)) {
+    if (controllerAnimInit(gLastSpawnedActor, arg0->unk2, arg0)) {
 #endif
-        gLastSpawnedActor->ledge_info_pointer = func_global_asm_80665F24(gLastSpawnedActor);
+        gLastSpawnedActor->ledge_info_pointer = actorSub140CreateFromModel(gLastSpawnedActor);
         gLastSpawnedActor->unk15E = gLastSpawnedActor->ledge_info_pointer->unkC * 0.15 * 0.5;
         return TRUE;
     }
     return FALSE;
 }
 
-s32 func_global_asm_8067B3F4(s32 arg0) {
-    gLastSpawnedActor->ledge_info_pointer = func_global_asm_80665F24(gLastSpawnedActor);
+s32 actorInitCollisionFromModel(s32 arg0) {
+    gLastSpawnedActor->ledge_info_pointer = actorSub140CreateFromModel(gLastSpawnedActor);
     return 1;
 }
 
-s32 func_global_asm_8067B42C(s32 arg0) {
+s32 actorInitStaticMeshFlag(s32 arg0) {
     gLastSpawnedActor->object_properties_bitfield |= 0x2000;
     return 1;
 }

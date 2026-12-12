@@ -18,44 +18,44 @@ extern u8 *D_global_asm_807FD7F4; // Array of 43 u8's
 extern Struct80754A18 *D_global_asm_80754A18[7];
 extern Struct80754A34 D_global_asm_80754A34[];
 
-s32 func_global_asm_806FB490(u8, s32, s32, s16, s32, s8 *, s32);
+s32 textBlitGlyph(u8, s32, s32, s16, s32, s8 *, s32);
 
 void func_global_asm_806FB480(void) {
 
 }
 
-void func_global_asm_806FB488(void) {
+void textBlitNoop100180(void) {
 
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806FB490)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/func_global_asm_806FB490.s")
+#if !defined(NONMATCHING) || defined(NMOFF_textBlitGlyph)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/textBlitGlyph.s")
 #else
-// C: imported/global_asm/func_global_asm_806FB490.c (tools/import_fn.py)
+// C: imported/global_asm/textBlitGlyph.c (tools/import_fn.py)
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806FB714)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/func_global_asm_806FB714.s")
+#if !defined(NONMATCHING) || defined(NMOFF_textBlitString)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/textBlitString.s")
 #else
-// C: imported/global_asm/func_global_asm_806FB714.c (tools/import_fn.py)
+// C: imported/global_asm/textBlitString.c (tools/import_fn.py)
 #endif
 
-void func_global_asm_806FB8B0(s32 arg0) {
+void textBlitDash(s32 arg0) {
     s8 sp2F;
 
     sp2F = 0;
-    func_global_asm_806FBB9C(2);
-    func_global_asm_806FB490(D_global_asm_80754A18[0]->character[0x5F].width, arg0, D_global_asm_807FD7F0[2], D_global_asm_80754A18[0]->character[0x5F].x_start, 2, &sp2F, 0x30);
+    textFontLoadSheet(2);
+    textBlitGlyph(D_global_asm_80754A18[0]->character[0x5F].width, arg0, D_global_asm_807FD7F0[2], D_global_asm_80754A18[0]->character[0x5F].x_start, 2, &sp2F, 0x30);
 }
 
-s8 func_global_asm_806FB914(s16, u8 *);
+s8 textMapCharToGlyph(s16, u8 *);
 
 // Jumptable, doable, string processing
 // Matches outside of rodata
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806FB914)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/func_global_asm_806FB914.s")
+#if !defined(NONMATCHING) || defined(NMOFF_textMapCharToGlyph)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/textMapCharToGlyph.s")
 #else
-// C: imported/global_asm/func_global_asm_806FB914.c (tools/import_fn.py)
+// C: imported/global_asm/textMapCharToGlyph.c (tools/import_fn.py)
 #endif
 
 typedef struct {
@@ -78,7 +78,7 @@ extern Struct806FB914_0 D_global_asm_80754A64;
 extern Struct806FB914_2 D_global_asm_80754AA0;
 
 /*
-s8 func_global_asm_806FB914(s16 arg0, u8 *arg1) {
+s8 textMapCharToGlyph(s16 arg0, u8 *arg1) {
     s8 ret;
     Struct806FB914_0 spA4;
     Struct806FB914_2 sp74;
@@ -137,12 +137,12 @@ s8 func_global_asm_806FB914(s16 arg0, u8 *arg1) {
 }
 */
 
-void func_global_asm_806FBB58(void) {
+void textFontInitTables(void) {
     D_global_asm_807FD7F0 = malloc(sizeof(s32) * 43);
-    func_global_asm_80611690(D_global_asm_807FD7F4 = malloc(sizeof(u8) * 43));
+    heapClearBlock(D_global_asm_807FD7F4 = malloc(sizeof(u8) * 43));
 }
 
-void *func_global_asm_806FBB9C(s16 textureIndex) {
+void *textFontLoadSheet(s16 textureIndex) {
     if (!D_global_asm_807FD7F4[textureIndex]) {
         // Texture
         D_global_asm_807FD7F0[textureIndex] = getPointerTableFile(TABLE_14_TEXTURES_HUD, textureIndex, 1, 1);
@@ -153,7 +153,7 @@ void *func_global_asm_806FBB9C(s16 textureIndex) {
     return D_global_asm_807FD7F0[textureIndex];
 }
 
-void func_global_asm_806FBC34(void) {
+void textFontAgeSheets(void) {
     s16 i, k, j;
 
     i = 0;
@@ -161,7 +161,7 @@ void func_global_asm_806FBC34(void) {
         for (k = 0; k < D_global_asm_80754A34[j].file_count; k++) {
             if (D_global_asm_807FD7F4[i++]) {
                 if (--D_global_asm_807FD7F4[i - 1] == 0) {
-                    func_global_asm_8066B434(D_global_asm_807FD7F0[i - 1], 0x156, 0x23);
+                    assetFreeBuffer(D_global_asm_807FD7F0[i - 1], 0x156, 0x23);
                 }
             }
         }
@@ -182,7 +182,7 @@ s32 getCenterOfString(s16 renderStyle, u8 *string) {
         if (ch == ' ') {
             len += D_global_asm_80754A34[renderStyle].kerning_space;
         } else {
-            func_global_asm_806FB914(renderStyle, &ch);
+            textMapCharToGlyph(renderStyle, &ch);
             len += D_global_asm_80754A18[renderStyle]->character[ch].width;
         }
         len += D_global_asm_80754A34[renderStyle].kerning_character;
@@ -191,7 +191,7 @@ s32 getCenterOfString(s16 renderStyle, u8 *string) {
     return len;
 }
 
-s16 func_global_asm_806FBEAC(u8 *string) {
+s16 textCountNonSpace(u8 *string) {
     s16 count;
 
     count = 0;
@@ -203,11 +203,11 @@ s16 func_global_asm_806FBEAC(u8 *string) {
     return count;
 }
 
-Gfx *func_global_asm_806FBEF0(Gfx *dl, u8 arg1, s16 arg2) {
+Gfx *textLoadFontSheetGfx(Gfx *dl, u8 arg1, s16 arg2) {
     s16 textureIndex;
 
     textureIndex = (D_global_asm_80754A34[arg1].width + arg2) - 1;
-    func_global_asm_806FBB9C(textureIndex);
+    textFontLoadSheet(textureIndex);
     switch (arg1) {
         case 6:
             gDPLoadTextureBlock(dl++, OS_PHYSICAL_TO_K0(D_global_asm_807FD7F0[textureIndex]),
@@ -281,20 +281,20 @@ Gfx *func_global_asm_806FBEF0(Gfx *dl, u8 arg1, s16 arg2) {
 #endif
 
 // Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806FCC88)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/func_global_asm_806FCC88.s")
+#if !defined(NONMATCHING) || defined(NMOFF_textObjectDrawFlat)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/textObjectDrawFlat.s")
 #else
-// C: imported/global_asm/func_global_asm_806FCC88.c (tools/import_fn.py)
+// C: imported/global_asm/textObjectDrawFlat.c (tools/import_fn.py)
 #endif
 
 // Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806FD094)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/func_global_asm_806FD094.s")
+#if !defined(NONMATCHING) || defined(NMOFF_textObjectDrawRotated)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/textObjectDrawRotated.s")
 #else
-// C: imported/global_asm/func_global_asm_806FD094.c (tools/import_fn.py)
+// C: imported/global_asm/textObjectDrawRotated.c (tools/import_fn.py)
 #endif
 
-Gfx* func_global_asm_806FD490(Gfx* dl, u8 arg1, s16 x, s16 y, u8* arg4) {
+Gfx* textDrawString(Gfx* dl, u8 arg1, s16 x, s16 y, u8* arg4) {
     u8 sp7F;
     u8 var_s7;
  
@@ -308,10 +308,10 @@ Gfx* func_global_asm_806FD490(Gfx* dl, u8 arg1, s16 x, s16 y, u8* arg4) {
     gSPMatrix(dl++, &D_2000080, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gDPSetTexturePersp(dl++, G_TP_NONE);
-    dl = func_global_asm_806FBEF0(dl, arg1, 1);
+    dl = textLoadFontSheetGfx(dl, arg1, 1);
     while ((sp7F = *arg4++)) {
         if (sp7F != ' ') {
-            func_global_asm_806FB914(arg1, &sp7F);
+            textMapCharToGlyph(arg1, &sp7F);
             gSPTextureRectangle(dl++,
                 x * 4,
                 y * 4,
@@ -340,7 +340,7 @@ Gfx* func_global_asm_806FD490(Gfx* dl, u8 arg1, s16 x, s16 y, u8* arg4) {
     return dl;
 }
 
-s16 func_global_asm_806FD7A8(s16 arg0, u8 arg1) {
+s16 textGetCharAdvance(s16 arg0, u8 arg1) {
     s16 var_v1;
 
     if (arg0 & 0x80) {
@@ -349,14 +349,14 @@ s16 func_global_asm_806FD7A8(s16 arg0, u8 arg1) {
     } else if (arg1 == ' ') {
         var_v1 = D_global_asm_80754A34[arg0].kerning_space;
     } else {
-        func_global_asm_806FB914((s16)(s32)arg0, &arg1);
+        textMapCharToGlyph((s16)(s32)arg0, &arg1);
         var_v1 = D_global_asm_80754A18[arg0]->character[arg1].width;
     }
     var_v1 += D_global_asm_80754A34[arg0].kerning_character;
     return var_v1;
 }
 
-u8 func_global_asm_806FD894(s16 arg0) {
+u8 textGetFontHeight(s16 arg0) {
     if (arg0 & 0x80) {
         arg0 ^= 0x80;
     }

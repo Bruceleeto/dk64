@@ -430,7 +430,7 @@ void func_menu_80027E10(void) {
             phi_a0 = 4;
             break;
     }
-    func_global_asm_80737C20(phi_a0);
+    configureCSPOutputMode(phi_a0);
 }
 
 void func_menu_80027E60(Actor *arg0, s32 arg1) {
@@ -448,7 +448,7 @@ void func_menu_80027E60(Actor *arg0, s32 arg1) {
         MaaD->unk16 = -1;
         MaaD->unk0 = 1.0f;
         func_menu_80030340(arg0, 0, NULL, 0);
-        func_global_asm_8061D4E4(D_global_asm_807F5D10);
+        camEndPath(D_global_asm_807F5D10);
         playSound(0x2C9, 0x7FFF, 63.0f, 1.25f, 0, 0);
         opening_cutscene_transition = 0;
     }
@@ -540,10 +540,10 @@ void func_menu_80027FAC(Actor *arg0, s32 arg1) {
                     MaaD->unk13 = 9;
                     break;
             }
-            if (func_global_asm_8061CB50()) {
-                func_global_asm_8061D4E4(D_global_asm_807F5D10);
+            if (camIsCutsceneActive()) {
+                camEndPath(D_global_asm_807F5D10);
             }
-            func_global_asm_80726E60(0x40, 0x3C);
+            spawnNodesSetActorStateByFlag(0x40, 0x3C);
             if (is_raining) {
                 sp4F = -1;
             }
@@ -588,8 +588,8 @@ void func_menu_80027FAC(Actor *arg0, s32 arg1) {
                     menu_cutscene_index += 2;
                 } else {
                     i = 0;
-                    max = func_global_asm_806119FC() * 10.0f;
-                    menu_cutscene_timer = (func_global_asm_806119A0() & 0x7F) + 300;
+                    max = randomFloat() * 10.0f;
+                    menu_cutscene_timer = (randomLcgNext() & 0x7F) + 300;
                     menu_cutscene_index = 0;
                     if (max >= 0xB) {
                         max = 0;
@@ -617,7 +617,7 @@ void func_menu_80027FAC(Actor *arg0, s32 arg1) {
         }
     }
     if (sp4F) {
-        func_global_asm_8072E7DC(0xC, &sp50);
+        actorFindActiveByType(0xC, &sp50);
         if (sp4F < 0) {
             is_raining = 0;
             var_v0_2 = 2;
@@ -625,7 +625,7 @@ void func_menu_80027FAC(Actor *arg0, s32 arg1) {
             is_raining = 1;
             var_v0_2 = 1;
         }
-        func_global_asm_8067AB20(D_global_asm_807F5D10, sp50, 0x01000000, var_v0_2, &sp54, 0);
+        actorAppendCallbackMemcpy8(D_global_asm_807F5D10, sp50, 0x01000000, var_v0_2, &sp54, 0);
     }
     if (is_night) {
         var_f16 = 0.0f;
@@ -642,8 +642,8 @@ void func_menu_80027FAC(Actor *arg0, s32 arg1) {
         }
     }
     foreground_shading_intensity += ((var_f16 - foreground_shading_intensity) * 0.01);
-    func_global_asm_80659670((foreground_shading_intensity * 0.83) + 0.17, (foreground_shading_intensity * 0.8) + 0.2, (foreground_shading_intensity * 0.6) + 0.4, -1);
-    func_global_asm_80708574(day_night_transition);
+    lightSetColor((foreground_shading_intensity * 0.83) + 0.17, (foreground_shading_intensity * 0.8) + 0.2, (foreground_shading_intensity * 0.6) + 0.4, -1);
+    gfxSetBackgroundBlend(day_night_transition);
 }
 
 extern char **label_string_pointer_array;
@@ -666,7 +666,7 @@ Gfx *func_menu_800286C8(Actor *arg0, Gfx *dl) {
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
     spD0 = func_menu_800317E8(aaD, 160.0f, 20.0f, &spC4, &spC0, 5, 1, 0.3f);
     sp38 = malloc(sizeof(Mtx));
-    func_global_asm_8061134C(sp38);
+    heapFreeDeferred(sp38);
     guScaleF(sp7C, 0.7f, 0.7f, 1.0f);
     guTranslateF(sp3C, spC4 * 4.0, spC0 * 4.0, 0);
     guMtxCatF(sp7C, sp3C, sp7C);
@@ -685,7 +685,7 @@ void func_menu_80028834(Actor *arg0, s32 arg1) {
     inputs_enabled_timer = 0;
     gPlayerPointer->control_state = 0x85;
     gPlayerPointer->control_state_progress = 0;
-    D_global_asm_80745844 = func_global_asm_8060C6B8(0x1E, 0, 0, 0);
+    D_global_asm_80745844 = eepromGetField(0x1E, 0, 0, 0);
     func_menu_80027E10();
     MaaD->unk17 = D_8076A0D0[1];
     func_menu_80030894(MaaD, &D_global_asm_80720C34, 160, 210, 0.75f, 2, 0);
@@ -838,15 +838,15 @@ void func_menu_8002907C(void) {
 }
 
 void func_menu_8002FC1C(Actor *, MenuAdditionalActorData *, s32);
-void func_global_asm_8060AA58(u8);
+void controllerSetActiveMask(u8);
 
 void func_menu_80029114(Actor *arg0, s32 arg1) {
     MenuAdditionalActorData *MaaD = arg0->MaaD;
 
     if ((MaaD->unk0 == 0.0f) && (MaaD->unk4 == 0.0f)) {
         if (arg1 & 1) {
-            func_global_asm_8060AA58(1);
-            func_global_asm_807144B8(D_menu_80033F48);
+            controllerSetActiveMask(1);
+            menuStartGameFromSave(D_menu_80033F48);
         } else if ((arg1 & 2) != 0) {
             playSound(0x2C9, 0x7FFF, 63.0f, 1.0f, 0, 0);
             MaaD->unk16 = 0;
@@ -912,7 +912,7 @@ Gfx *func_menu_800291CC(Actor *arg0, Gfx *dl) {
     temp_s0 += 0x8C;
     _sprintf(&spA4, "%03d:%02d", D_menu_80033810, D_menu_80033814);
     dl = printStyledText(dl, 1, 0x280, temp_s0, &spA4, 0x81U);
-    temp_f2 = func_global_asm_80612794((object_timer * 0x78) & 0xFFF);
+    temp_f2 = mathSinF((object_timer * 0x78) & 0xFFF);
     temp_f2 = (temp_f2 * 0.1f) + 0.5f;
     temp_f22 = temp_s0 + 40.0f;
     spD0 = 85.0f * 4.0f;
@@ -951,7 +951,7 @@ extern s32 D_menu_8003380C;
 extern s32 D_menu_80033810;
 extern f32 D_menu_80033F4C;
 extern s8 D_menu_80033F51;
-extern void func_global_asm_80671880(void);
+extern void actorUpdateCollisionSpheres(void);
 
 #define INSTRUCTION_OBSFUSCATE 0x1EFF0
 
@@ -972,7 +972,7 @@ void func_menu_800297B8(Actor *arg0, s32 arg1) {
     func_menu_80030894(MaaD, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2U, 0);
     func_menu_80030894(MaaD, &D_global_asm_8072052C, 0x76, 0x91, 0.6f, 2U, 9);
     D_menu_80033F4C = 1600.0f;
-    func_global_asm_8060DC3C(D_menu_80033F48, 0);
+    eepromLoadPlayerData(D_menu_80033F48, 0);
     D_menu_80033804[0] = 1;
     for (i = 1; i < 5; i++) {
         temp = isFlagSet(D_global_asm_807505B0[i - 1], 0U);
@@ -986,7 +986,7 @@ void func_menu_800297B8(Actor *arg0, s32 arg1) {
     temp2 = func_menu_800297A8(0x0109082B - INSTRUCTION_OBSFUSCATE);
     if (sp64 != temp2) {
         // stub func
-        *(s32*)func_global_asm_80671880 = 0x03E00008;
+        *(s32*)actorUpdateCollisionSpheres = 0x03E00008;
     }
     D_menu_8003380C = 0;
     for (j = 0; j < 5; j++) {
@@ -1093,12 +1093,12 @@ void func_menu_80029EF8(Actor *arg0, s32 arg1) {
     if ((MaaD->unk0 == 0.0f) && (MaaD->unk4 == 0.0f)) {
         if (arg1 & 1) {
             if ((arg1 & 8) && (D_menu_80033FAC != 0)) {
-                func_global_asm_8071495C();
+                effectSetScreenSpace();
                 drawSpriteAtPosition(&D_global_asm_8071FBC8, 10.3f, 240.0f, 120.0f, -10.0f);
-                func_global_asm_8071495C();
+                effectSetScreenSpace();
                 drawSpriteAtPosition(&D_global_asm_8071FE08, 10.3f, 240.0f, 120.0f, -10.0f);
                 playSound(0xF6, 0x7FFF, 63.0f, 1.0f, 0, 0);
-                func_global_asm_8060C830(D_menu_80033F48, 1);
+                eepromSetCurrentSlot(D_menu_80033F48, 1);
                 MaaD->unk16 = 0;
                 MaaD->unk13 = 2;
             } else if ((arg1 & 4) && (D_menu_80033FAC != 0)) {
@@ -1231,8 +1231,8 @@ Gfx *func_menu_8002A638(Actor* arg0, Gfx* dl) {
     for (i = 0; i < 0x1000; i += 0x800) {
         temp_v0_2 = i - (MaaD->unk17 * 0x800);
         temp_v0_2 -= (s32) (MaaD->unk4 * 2048.0);
-        sp174 = 160.0 - (func_global_asm_80612794(temp_v0_2) * 50.0);
-        sp170 = 120.0 - (func_global_asm_80612790(temp_v0_2) * 50.0);
+        sp174 = 160.0 - (mathSinF(temp_v0_2) * 50.0);
+        sp170 = 120.0 - (mathCosF(temp_v0_2) * 50.0);
         func_menu_800317E8(MaaD, sp174, sp170, &sp174, &sp170, 2, 0, 1.5f);
         sp174 += 12.0;
         sp174 *= 4.0f;
@@ -1649,20 +1649,20 @@ void func_menu_8002CB18(void) {
     aaD1 = gCurrentActorPointer->additional_actor_data;
     aad2 = aaD1->controller->additional_actor_data;
     delete_actor = FALSE;
-    func_global_asm_806BF920();
+    actorKongChainUpdate();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->animation_state->scale[0] *= 2.0f;
         gCurrentActorPointer->animation_state->scale[1] *= 2.0f;
         gCurrentActorPointer->animation_state->scale[2] *= 2.0f;
         playActorAnimation(gCurrentActorPointer, D_menu_800338B4[aaD1->unk8][gCurrentActorPointer->control_state_progress & 0xF]);
-        func_global_asm_806F0C18(gCurrentActorPointer);
+        playerKongHolsterGun(gCurrentActorPointer);
         gCurrentActorPointer->object_properties_bitfield |= 0x1000;
         aaD1->unk4 = D_global_asm_8076A100[gCurrentActorPointer->control_state & 0xF];
-        func_global_asm_8068A4C8(gCurrentActorPointer, gCurrentActorPointer->control_state_progress + 2, D_global_asm_8076A100[gCurrentActorPointer->control_state & 0xF]);
+        actorConfigApplyAnimFrameByType(gCurrentActorPointer, gCurrentActorPointer->control_state_progress + 2, D_global_asm_8076A100[gCurrentActorPointer->control_state & 0xF]);
     }
     if (!(gCurrentActorPointer->control_state & 0x80)) {
         if (aaD1->unk4 != D_global_asm_8076A100[gCurrentActorPointer->control_state]) {
-            func_global_asm_8068A4C8(gCurrentActorPointer, gCurrentActorPointer->control_state_progress + 2, D_global_asm_8076A100[var_t0]);
+            actorConfigApplyAnimFrameByType(gCurrentActorPointer, gCurrentActorPointer->control_state_progress + 2, D_global_asm_8076A100[var_t0]);
             aaD1->unk4 = D_global_asm_8076A100[gCurrentActorPointer->control_state];
         }
         temp_t7 = D_global_asm_8076A0E4[gCurrentActorPointer->control_state] & 0x7F;
@@ -1710,7 +1710,7 @@ extern s8 D_global_asm_80745844;
 extern Struct80757044 D_global_asm_80744548[];
 extern Struct80757044 D_global_asm_80744568[];
 
-void func_global_asm_8060A398(s32);
+void seqUpdateVolume(s32);
 
 void func_menu_8002CFA4(Actor *arg0, s32 arg1) {
     MenuAdditionalActorData *MaaD = arg0->MaaD;
@@ -1752,10 +1752,10 @@ void func_menu_8002CFA4(Actor *arg0, s32 arg1) {
                             D_global_asm_8074583C = 0;
                         }
                     }
-                    func_global_asm_80737B58(0, ((D_global_asm_8074583C * 0x61A8) / 40));
-                    func_global_asm_80737B58(1, ((D_global_asm_8074583C * 0x61A8) / 40));
-                    func_global_asm_80737B58(2, ((D_global_asm_8074583C * 0x61A8) / 40));
-                    func_global_asm_80737B58(3, ((D_global_asm_8074583C * 0x61A8) / 40));
+                    n_alSndpSetGroupVol(0, ((D_global_asm_8074583C * 0x61A8) / 40));
+                    n_alSndpSetGroupVol(1, ((D_global_asm_8074583C * 0x61A8) / 40));
+                    n_alSndpSetGroupVol(2, ((D_global_asm_8074583C * 0x61A8) / 40));
+                    n_alSndpSetGroupVol(3, ((D_global_asm_8074583C * 0x61A8) / 40));
                     break;
                 case 2:
                     if (arg1 & 0x10) {
@@ -1769,29 +1769,29 @@ void func_menu_8002CFA4(Actor *arg0, s32 arg1) {
                             D_global_asm_80745840 = 0;
                         }
                     }
-                    func_global_asm_8060A398(0);
-                    func_global_asm_8060A398(2);
+                    seqUpdateVolume(0);
+                    seqUpdateVolume(2);
                     break;
                 case 3:
                     if (arg1 & 0x100) {
                         D_global_asm_80745844 = 0;
                         D_global_asm_8074583C = 0x28;
                         D_global_asm_80745840 = 0x28;
-                        func_global_asm_80737B58(0, ((D_global_asm_8074583C * 0x61A8) / 40));
-                        func_global_asm_80737B58(1, ((D_global_asm_8074583C * 0x61A8) / 40));
-                        func_global_asm_80737B58(2, ((D_global_asm_8074583C * 0x61A8) / 40));
-                        func_global_asm_80737B58(3, ((D_global_asm_8074583C * 0x61A8) / 40));
-                        func_global_asm_8060A398(0);
-                        func_global_asm_8060A398(2);
+                        n_alSndpSetGroupVol(0, ((D_global_asm_8074583C * 0x61A8) / 40));
+                        n_alSndpSetGroupVol(1, ((D_global_asm_8074583C * 0x61A8) / 40));
+                        n_alSndpSetGroupVol(2, ((D_global_asm_8074583C * 0x61A8) / 40));
+                        n_alSndpSetGroupVol(3, ((D_global_asm_8074583C * 0x61A8) / 40));
+                        seqUpdateVolume(0);
+                        seqUpdateVolume(2);
                         sp23 = 1;
                         func_menu_80027E10();
                     }
                     break;
             }
             if (arg1 & 2) {
-                if (func_global_asm_8060C6B8(0x1E, 0, 0, 0) != D_global_asm_80745844) {
-                    func_global_asm_8060C648(0x1E, 0, 0, 0, D_global_asm_80745844);
-                    func_global_asm_8060DEA8();
+                if (eepromGetField(0x1E, 0, 0, 0) != D_global_asm_80745844) {
+                    eepromSetField(0x1E, 0, 0, 0, D_global_asm_80745844);
+                    eepromRequestSaveRecords();
                 }
                 playSound(0x2C9, 0x7FFF, 63.0f, 1.0f, 0, 0);
                 MaaD->unk16 = 0;
@@ -1902,7 +1902,7 @@ void func_menu_8002D8AC(Actor *arg0, s32 arg1) {
                     break;
                 case 2:
                     if (arg1 & 0x100) {
-                        func_global_asm_8060C8AC(0xFF);
+                        eepromInitConfigs(0xFF);
                         playSound(0x23C, 0x7FFF, 63.0f, 1.0f, 0, 0);
                     }
                     break;
@@ -1924,17 +1924,17 @@ void func_menu_8002D8AC(Actor *arg0, s32 arg1) {
                     D_global_asm_807550C8 &= 3;
                     if (optionChanged) {
                         for (i = 0; i < 101; i++) {
-                            func_global_asm_8061134C((label_string_pointer_array[i]));
+                            heapFreeDeferred((label_string_pointer_array[i]));
                         }
-                        func_global_asm_8061134C(label_string_pointer_array);
+                        heapFreeDeferred(label_string_pointer_array);
                         func_menu_800324CC();
                     }
                     break;
             }
             if (arg1 & 2) {
-                func_global_asm_8060C648(0x1F, 0, 0, 0, D_global_asm_807550C8);
-                func_global_asm_8060C648(0x20, 0, 0, 0, D_global_asm_80744530);
-                func_global_asm_8060DEA8();
+                eepromSetField(0x1F, 0, 0, 0, D_global_asm_807550C8);
+                eepromSetField(0x20, 0, 0, 0, D_global_asm_80744530);
+                eepromRequestSaveRecords();
                 playSound(0x2C9, 0x7FFF, 63.0f, 1.0f, 0, 0);
                 aaD->unk16 = 0;
                 aaD->unk13 = 1;
@@ -2051,12 +2051,12 @@ void func_menu_8002DFA8(Actor *arg0, s32 arg1) {
                     switch (screen) {
                     case 0:
                         if (sp39 != 0xD) {
-                            func_global_asm_80712634(
+                            menuTransitionRequestTypeB(
                                 D_menu_80033900[sp39].map,
                                 D_menu_80033900[sp39].cutscene);
                         } else {
                             // End Sequence
-                            func_global_asm_807127F4(1);
+                            menuTransitionToCreditsOrMap28(1);
                         }
                         D_global_asm_80744514 = 3;
                         break;
@@ -2075,7 +2075,7 @@ void func_menu_8002DFA8(Actor *arg0, s32 arg1) {
                                 D_menu_800339A8 = 1;
                                 break;
                             default:
-                                func_global_asm_807126B0(
+                                menuSetupPlayerInventory(
                                     D_menu_80033978[sp39].map, 0,
                                     D_menu_80033978[sp39].kong, 3, 3, 1, 3);
                                     D_global_asm_80744514 = 5;
@@ -2083,7 +2083,7 @@ void func_menu_8002DFA8(Actor *arg0, s32 arg1) {
                         }
                         break;
                     case 2:
-                        func_global_asm_807126B0(
+                        menuSetupPlayerInventory(
                             D_menu_80033938[sp39].warp.map,
                             0,
                             D_menu_80033938[sp39].warp.kong,
@@ -2284,15 +2284,15 @@ void func_menu_8002E8B8(Actor *arg0, s32 arg1) {
 void func_menu_8002ECE8(void) {
     s32 i;
     for (i = 0; i < 5; i++) {
-        D_global_asm_80744548[i].score = func_global_asm_8060C6B8(0x19, 0, i, 0);
-        D_global_asm_80744548[i].initials[0] = func_global_asm_8060C6B8(0x16, 0, i, 0);
-        D_global_asm_80744548[i].initials[1] = func_global_asm_8060C6B8(0x17, 0, i, 0);
-        D_global_asm_80744548[i].initials[2] = func_global_asm_8060C6B8(0x18, 0, i, 0);
+        D_global_asm_80744548[i].score = eepromGetField(0x19, 0, i, 0);
+        D_global_asm_80744548[i].initials[0] = eepromGetField(0x16, 0, i, 0);
+        D_global_asm_80744548[i].initials[1] = eepromGetField(0x17, 0, i, 0);
+        D_global_asm_80744548[i].initials[2] = eepromGetField(0x18, 0, i, 0);
         D_global_asm_80744548[i].pad = 0;
-        D_global_asm_80744568[i].score = func_global_asm_8060C6B8(0x1D, 0, i, 0);
-        D_global_asm_80744568[i].initials[0] = func_global_asm_8060C6B8(0x1A, 0, i, 0);
-        D_global_asm_80744568[i].initials[1] = func_global_asm_8060C6B8(0x1B, 0, i, 0);
-        D_global_asm_80744568[i].initials[2] = func_global_asm_8060C6B8(0x1C, 0, i, 0);
+        D_global_asm_80744568[i].score = eepromGetField(0x1D, 0, i, 0);
+        D_global_asm_80744568[i].initials[0] = eepromGetField(0x1A, 0, i, 0);
+        D_global_asm_80744568[i].initials[1] = eepromGetField(0x1B, 0, i, 0);
+        D_global_asm_80744568[i].initials[2] = eepromGetField(0x1C, 0, i, 0);
         D_global_asm_80744568[i].pad = 0;
     }
 }
@@ -2300,16 +2300,16 @@ void func_menu_8002ECE8(void) {
 void func_menu_8002EE18(void) {
     s32 i;
     for (i = 0; i < 5; i++) {
-        func_global_asm_8060C648(0x19, 0, i, 0, D_global_asm_80744548[i].score);
-        func_global_asm_8060C648(0x16, 0, i, 0, D_global_asm_80744548[i].initials[0]);
-        func_global_asm_8060C648(0x17, 0, i, 0, D_global_asm_80744548[i].initials[1]);
-        func_global_asm_8060C648(0x18, 0, i, 0, D_global_asm_80744548[i].initials[2]);
-        func_global_asm_8060C648(0x1D, 0, i, 0, D_global_asm_80744568[i].score);
-        func_global_asm_8060C648(0x1A, 0, i, 0, D_global_asm_80744568[i].initials[0]);
-        func_global_asm_8060C648(0x1B, 0, i, 0, D_global_asm_80744568[i].initials[1]);
-        func_global_asm_8060C648(0x1C, 0, i, 0, D_global_asm_80744568[i].initials[2]);
+        eepromSetField(0x19, 0, i, 0, D_global_asm_80744548[i].score);
+        eepromSetField(0x16, 0, i, 0, D_global_asm_80744548[i].initials[0]);
+        eepromSetField(0x17, 0, i, 0, D_global_asm_80744548[i].initials[1]);
+        eepromSetField(0x18, 0, i, 0, D_global_asm_80744548[i].initials[2]);
+        eepromSetField(0x1D, 0, i, 0, D_global_asm_80744568[i].score);
+        eepromSetField(0x1A, 0, i, 0, D_global_asm_80744568[i].initials[0]);
+        eepromSetField(0x1B, 0, i, 0, D_global_asm_80744568[i].initials[1]);
+        eepromSetField(0x1C, 0, i, 0, D_global_asm_80744568[i].initials[2]);
     }
-    func_global_asm_8060DEA8();
+    eepromRequestSaveRecords();
 }
 
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002EF68)
@@ -2338,7 +2338,7 @@ void func_menu_8002EF68(Actor *arg0, s32 arg1) {
     if (MaaD->unk0 == 0.0f) {
         if (D_menu_80033F60 < 0) {
             if (arg1 & 1) {
-                func_global_asm_807126B0(D_menu_800339B8[D_menu_800339A8].map, 0, D_menu_800339B8[D_menu_800339A8].kong, 3, 3, 1, 3);
+                menuSetupPlayerInventory(D_menu_800339B8[D_menu_800339A8].map, 0, D_menu_800339B8[D_menu_800339A8].kong, 3, 3, 1, 3);
                 D_global_asm_80744514 = D_menu_800339A8 + 6;
             }
             if (arg1 & 2) {
@@ -2696,7 +2696,7 @@ void func_menu_8002FEBC(void) {
             gPlayerPointer->control_state_progress = 0;
             playActorAnimation(gPlayerPointer, 0x347);
             gPlayerPointer->control_state_progress = 6;
-            func_global_asm_8061B650(D_global_asm_807F5D10);
+            camSetHoldMode(D_global_asm_807F5D10);
             menu_icon_transition_scale = 1.0f;
             PaaD->unk23C = 0x50;
         }
@@ -2739,8 +2739,8 @@ void func_menu_8002FEBC(void) {
         D_menu_80033F30 = 0;
         func_menu_80030340(gCurrentActorPointer, 0, NULL, 0);
         D_global_asm_80744514 = 0;
-        func_global_asm_8060AA58(0xFF);
-        func_global_asm_8060CB9C();
+        controllerSetActiveMask(0xFF);
+        eepromRequestValidateSlots();
     }
     func_menu_80030340(gCurrentActorPointer, 2, NULL, 0);
     addActorToTextOverlayRenderArray(func_menu_80030258, gCurrentActorPointer, 3U);
@@ -2824,7 +2824,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 2:
             D_8076A0D0[aaD->unk12] = aaD->unk17;
-            func_global_asm_80659670(1.0f, 1.0f, 1.0f, 0);
+            lightSetColor(1.0f, 1.0f, 1.0f, 0);
             break;
     }
     switch (aaD->unk12) {
@@ -2991,12 +2991,12 @@ void func_menu_80030894(MenuAdditionalActorData *arg0, void *sprite, s32 x, s32 
     f32 d;
     f32 temp_f2;
 
-    func_global_asm_80714998(arg5);
-    func_global_asm_8071495C();
-    func_global_asm_807149FC(-1);
-    func_global_asm_80714950((s32)arg0);
-    func_global_asm_8071498C(func_menu_80030C14);
-    func_global_asm_80714A28(1);
+    effectSetFrameDelay(arg5);
+    effectSetScreenSpace();
+    effectSetDuration(-1);
+    effectSetSpeed((s32)arg0);
+    effectSetCallback(func_menu_80030C14);
+    effectSetFlags(1);
     sp3C = drawSpriteAtPosition(sprite, scale, x, y, -10.0f);
     temp_v0 = malloc(sizeof(Struct80717D84_80030894));
     sp3C->unk384 = temp_v0;
@@ -3063,10 +3063,10 @@ void func_menu_80030A90(Struct80717D84 *arg0, s32 arg1) {
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(0x10);
         var_v0 = arg0->unk384;
-        sp72 = func_global_asm_806119A0() * 0x10;
-        var_v0->unk0 = func_global_asm_80612794(sp72) * 60.0f;
-        var_v0->unk4 = func_global_asm_80612790(sp72) * 60.0f;
-        var_v0->unk8 = func_global_asm_806119FC() * 3.141f;
+        sp72 = randomLcgNext() * 0x10;
+        var_v0->unk0 = mathSinF(sp72) * 60.0f;
+        var_v0->unk4 = mathCosF(sp72) * 60.0f;
+        var_v0->unk8 = randomFloat() * 3.141f;
         arg0->unk340 += (var_v0->unk0 * 3.0f);
         arg0->unk344 += (var_v0->unk4 * 3.0f);
         if (var_v0->unk0 > 0.0f) {
@@ -3201,7 +3201,7 @@ void func_menu_80031B08(void) {
             gCurrentActorPointer->y_rotation = 0x800;
             gCurrentActorPointer->control_state_progress = 1;
             playActorAnimation(gCurrentActorPointer, 0x346);
-            func_global_asm_8061B650(D_global_asm_807F5D10);
+            camSetHoldMode(D_global_asm_807F5D10);
             dk_screen_transition_height = -35.0f;
             break;
         case 1:
@@ -3244,13 +3244,13 @@ void func_menu_80031B08(void) {
                 aaD->unk23C = 0x3E8;
             }
             if (aaD->unk23C == 8) {
-                func_global_asm_8071495C();
+                effectSetScreenSpace();
                 drawSpriteAtPosition(&D_global_asm_8071FE08, 8.3f, 160.0f, 120.0f, -10.0f);
                 playSound(0x23, 0x7FFF, 63.0f, 1.0f, 0, 0);
                 playSound(0x17, 0x7FFF, 63.0f, 1.0f, 0, 0);
                 for (i = 0; i != 5; i++) {
-                    func_global_asm_8071498C(func_menu_80030A90);
-                    func_global_asm_8071495C();
+                    effectSetCallback(func_menu_80030A90);
+                    effectSetScreenSpace();
                     drawSpriteAtPosition(&D_global_asm_8071FE64, 1.8f, 160.0f, 120.0f, -10.0f);
                 }
             }
@@ -3329,7 +3329,7 @@ void func_menu_80032024(void) {
             MaaD->unk8 = gCurrentActorPointer->z_position;
             gCurrentActorPointer->y_rotation = 0;
             gCurrentActorPointer->z_rotation = 0x400;
-            func_global_asm_80626F8C(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, &sp54, &sp50, 0, 1.0f, 0);
+            camProjectToScreen(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, &sp54, &sp50, 0, 1.0f, 0);
             sp50 -= 120.0f;
             if (sp50 < -35.0f && sp50 > -75.0f) {
                 D_menu_8003378C[0] = sp50;
@@ -3351,7 +3351,7 @@ void func_menu_80032024(void) {
 */
 
 s32 func_menu_800322D0(s32 fileIndex) {
-    return !func_global_asm_8060C6B8(0xD, 0, 0, fileIndex);
+    return !eepromGetField(0xD, 0, 0, fileIndex);
 }
 
 extern s16 D_global_asm_807FC828[];
@@ -3360,7 +3360,7 @@ extern s16 D_global_asm_807FC828[];
 s32 func_menu_80032304(void) {
     f32 completionPercentage;
 
-    func_global_asm_806ABE3C();
+    hudPauseMenuRefreshTotals();
     completionPercentage = 0.0f;
     completionPercentage += ((f32)D_global_asm_807FC828[0] * 0.4);
     completionPercentage += ((f32)D_global_asm_807FC828[2] * 0.25);

@@ -1,4 +1,4 @@
 # m2c drafts that compile but break the game; tools/m2c_draft.py promote leaves them off.
 # Written by tools/nmbisect.py --demote. Remove a line once the draft is fixed by hand.
-func_global_asm_80656B98  breaks the boot test
-func_global_asm_80653FA4  breaks the boot test
+mapChunkEmitLayerDisplayLists  breaks the boot test
+mapChunkUpdateAssetStreaming  breaks the boot test

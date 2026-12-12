@@ -79,7 +79,7 @@ GlobalASMStruct67 D_global_asm_807557A0[] = {
     {0, 0x000C, 0, 0, 0x15, 0, NULL},
     {0, 0x000C, 0, 0, 0x16, 0, NULL},
     {0, 0x000C, 0, 0, 0x17, 0, NULL},
-    {0, 0x000F, 0, 0, 0x01, 0, func_global_asm_8072E5B0},
+    {0, 0x000F, 0, 0, 0x01, 0, playerIsAirborne},
     {0, 0x000C, 0, 0, 0x18, 0, NULL},
     {0, 0x000C, 0, 0, 0x00, 0, NULL},
     {0, 0x000C, 0, 0, 0x19, 0, NULL},
@@ -100,15 +100,15 @@ extern s16 D_global_asm_807FDCB8;
 extern s16 D_global_asm_807FDCBA;
 extern s16 D_global_asm_807FDCBC;
 
-u8 func_global_asm_8072EA90(TriggerData *);
+u8 volumeTriggerUpdate(TriggerData *);
 
-u8 func_global_asm_8072E5B0(void) {
+u8 playerIsAirborne(void) {
     return !(gPlayerPointer->unk6A & 1)
         && !(gPlayerPointer->locked_to_pad == 1)
         && !(gPlayerPointer->control_state == 0x63); // Rocketbarrel
 }
 
-void func_global_asm_8072E5FC(TriggerFile *arg0) {
+void volumeTriggerTableLoad(TriggerFile *arg0) {
     TriggerRawItem *var_s2;
     TriggerData *var_v1;
     s16 i;
@@ -135,7 +135,7 @@ void func_global_asm_8072E5FC(TriggerFile *arg0) {
 }
 
 // TODO: This stack is super sus, fake match?
-void func_global_asm_8072E740(Maps map) {
+void volumeTriggerTableInit(Maps map) {
     s32 i;
     void *loadingZones;
     s32 temp;
@@ -145,17 +145,17 @@ void func_global_asm_8072E740(Maps map) {
 
     // Loading zones
     loadingZones = getPointerTableFile(TABLE_18_TRIGGERS, map, 1, 0);
-    func_global_asm_8072E5FC(loadingZones);
+    volumeTriggerTableLoad(loadingZones);
     if (loadingZones) {
-        func_global_asm_8066B434(loadingZones, 0xC1, 0x3D);
+        assetFreeBuffer(loadingZones, 0xC1, 0x3D);
     }
     for (i = 0; i < temp2; i++) {
-        func_global_asm_8072E7DC(D_global_asm_807557A0[i].unk2, &sp30);
+        actorFindActiveByType(D_global_asm_807557A0[i].unk2, &sp30);
         D_global_asm_807557A0[i].unk8 = sp30;
     }
 }
 
-s32 func_global_asm_8072E7DC(s16 arg0, Actor **arg1) {
+s32 actorFindActiveByType(s16 arg0, Actor **arg1) {
     s32 pad;
     s32 targ_actor;
     Actor *temp_a1;
@@ -176,7 +176,7 @@ s32 func_global_asm_8072E7DC(s16 arg0, Actor **arg1) {
     return found;
 }
 
-void func_global_asm_8072E868(void) {
+void volumeTriggerUpdateAll(void) {
     s32 pad[2];
     s32 j;
     GlobalASMStruct35 *var_s0;
@@ -196,21 +196,21 @@ void func_global_asm_8072E868(void) {
             default:
                 break;
             case 1:
-                func_global_asm_8072EC94(temp_v0->unk0, 1);
+                volumeTriggerSetEnabled(temp_v0->unk0, 1);
                 break;
             case 2:
-                func_global_asm_8072EC94(temp_v0->unk0, 0);
+                volumeTriggerSetEnabled(temp_v0->unk0, 0);
                 break;
         }
     }
     var_s2 = D_global_asm_80755A14->data;
     for (j = 0; j < D_global_asm_80755A14->count; j++) {
-        if (func_global_asm_8072EA90(var_s2)) {
+        if (volumeTriggerUpdate(var_s2)) {
             for (k = 0; k < var_s2->raw.unkE; k++) {
                 temp_v0_3 = D_global_asm_807557A0[var_s2->raw.data[k].type].unkC;
                 if (temp_v0_3) {
 #ifdef TARGET_PC
-                    // trigger checks return u8 (func_global_asm_8072E5B0); x86 sets only the low byte
+                    // trigger checks return u8 (playerIsAirborne); x86 sets only the low byte
                     if (!(u8)temp_v0_3()) {
 #else
                     if (!temp_v0_3()) {
@@ -223,7 +223,7 @@ void func_global_asm_8072E868(void) {
                 } else {
                     var_v1 = FALSE;
                 }
-                func_global_asm_8067AB20(
+                actorAppendCallbackMemcpy8(
                     gCurrentActorPointer,
                     D_global_asm_807557A0[var_s2->raw.data[k].type].unk8,
                     0x01000000,
@@ -239,7 +239,7 @@ void func_global_asm_8072E868(void) {
     }
 }
 
-u8 func_global_asm_8072EA90(TriggerData *arg0) {
+u8 volumeTriggerUpdate(TriggerData *arg0) {
     u8 var_t3;
     u8 playerIndex;
     s32 pad;
@@ -282,7 +282,7 @@ u8 func_global_asm_8072EA90(TriggerData *arg0) {
             break;
     }
     if (var_t4 != 0) {
-        if (func_global_asm_807318AC(D_global_asm_8076A0AA, arg0->raw.unkA) == 0) {
+        if (flagTryTriggerOnce(D_global_asm_8076A0AA, arg0->raw.unkA) == 0) {
             var_t4 = 0;
         }
     }
@@ -294,7 +294,7 @@ u8 func_global_asm_8072EA90(TriggerData *arg0) {
     return var_t4;
 }
 
-void func_global_asm_8072EC94(s32 arg0, u8 arg1) {
+void volumeTriggerSetEnabled(s32 arg0, u8 arg1) {
     s32 i;
     s32 found;
     TriggerData *var_v1;
@@ -310,7 +310,7 @@ void func_global_asm_8072EC94(s32 arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_8072ECFC(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void volumeTriggerSetPosition(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
     s32 i;
     s32 found;
     TriggerData *var_v1;

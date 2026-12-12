@@ -1,3 +1,0 @@
-# host src/global_asm/code_55B20.c
-# their mapNodeTriangleContainsPoint src/global/55B20_map_chunk.c
-mapNodeTriangleContainsPoint func_global_asm_80653804

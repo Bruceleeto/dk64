@@ -10,7 +10,7 @@ typedef struct {
     u8 unk1;
 } Actor178_806B6600;
 
-void func_global_asm_806B6600(u8 arg0) {
+void actorUpdatePulseIntensity(u8 arg0) {
     Actor178_806B6600 *a178;
     u16 temp_f0;
     AnimationStateUnk1C *temp_t0;
@@ -57,7 +57,7 @@ void func_global_asm_806B6600(u8 arg0) {
     temp_t0[0].unk6 = 0;
 }
 
-void func_global_asm_806B6958(void) {
+void behaviourPulseEnemyDeathChaserUpdate(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         D_global_asm_807FDC90->unk35 *= 2;
@@ -73,23 +73,23 @@ void func_global_asm_806B6958(void) {
         D_global_asm_807FDC90->unk1E--;
     }
     if (D_global_asm_807FBB70.unk200 == 4) {
-        func_global_asm_80724C2C(-150);
+        actorKnockbackFromAttacker(-150);
     }
     if ((D_global_asm_807FDC90->unk2C == 0) || (D_global_asm_807FBB70.unk200 == 9) || (D_global_asm_807FBB70.unk15 != 0)) {
         playSoundAtActorPosition(gCurrentActorPointer, 0x3B2, 0xFF, 0x7F, 0x1E);
         playSoundAtActorPosition(gCurrentActorPointer, 0x3B7, 0xFF, 0x7F, 0x1E);
-        func_global_asm_806850D0();
+        effectSpawnRing();
         deleteActor(gCurrentActorPointer);
     }
     if (gCurrentActorPointer->control_state == 0x23) {
-        func_global_asm_8072AB74(0x23, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x200, 0);
+        actorMoveWithinZone(0x23, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x200, 0);
     } else {
-        func_global_asm_8072B7CC(0x237);
+        behaviourUpdateContactAndState(0x237);
     }
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806B6C88(s16 arg0, s16 arg1) {
+void behaviourPulseEnemySpawnDeathChaser(s16 arg0, s16 arg1) {
     if (spawnActor(ACTOR_KLAPTRAP_SKELETON, 0x24)) {
         gLastSpawnedActor->control_state = 0x23;
         playActorAnimation(gLastSpawnedActor, 0x237);
@@ -104,21 +104,21 @@ void func_global_asm_806B6C88(s16 arg0, s16 arg1) {
         gLastSpawnedActor->y_acceleration = D_global_asm_807502E8;
         gLastSpawnedActor->terminal_velocity = D_global_asm_807502E0;
         gLastSpawnedActor->unkB8 = 0.0f;
-        func_global_asm_8072B324(gCurrentActorPointer, arg0 * 1.25);
+        actorSetTargetSpeed(gCurrentActorPointer, arg0 * 1.25);
         memcpy(gLastSpawnedActor->additional_actor_data,
                gCurrentActorPointer->additional_actor_data,
                0x3C);
     }
 }
 
-void func_global_asm_8072C918(s32, s16, s16);
+void enemyAggroStateUpdate(s32, s16, s16);
 
 typedef struct KlaptrapAAD178 {
     u8 pad0[2];
     s16 unk2;
 } KlaptrapAAD178;
 
-void func_global_asm_806B6DB0(s32 arg0) {
+void behaviourPulseEnemyUpdate(s32 arg0) {
     KlaptrapAAD178 *aad178; // 34
     s16 var_a2; // 32
     u8 sp31; // 31
@@ -137,14 +137,14 @@ void func_global_asm_806B6DB0(s32 arg0) {
     
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         D_global_asm_807FDC98->animation_speed = 1.0f;
-        func_global_asm_80724CA4(2, 2);
+        actorAllocBoneRotations(2, 2);
         gCurrentActorPointer->unkB8 = D_global_asm_807FDC9C->unkC;
     }
     if ((D_global_asm_807FBB70.unk200 == 9) || (D_global_asm_807FBB70.unk15 != 0)) {
         if (gCurrentActorPointer->control_state != 0x37) {
             temp = D_global_asm_807FBB70.unk1FC;
             gCurrentActorPointer->y_velocity = 200.0f;
-            func_global_asm_8072D714(temp, 0x236);
+            behaviourCalculateDamageForce(temp, 0x236);
             if ((temp && (temp->unk58 == ACTOR_PROJECTILE_ORANGE)) || ((current_map == MAP_AZTEC_TINY_TEMPLE) && (D_global_asm_807FDC9C->unk13 < 0x11))) {
                 D_global_asm_807FDC90->unk1A |= 1;
             }
@@ -157,7 +157,7 @@ void func_global_asm_806B6DB0(s32 arg0) {
         } else {
             aad178->unk2 = -0x8C;
         }
-        func_global_asm_8072B59C(0x14U, 0xA, 0x235);
+        actorSetBehaviourState(0x14U, 0xA, 0x235);
     }
     switch (gCurrentActorPointer->control_state) {
         case 0x14:
@@ -172,21 +172,21 @@ void func_global_asm_806B6DB0(s32 arg0) {
                         aad178->unk2 += (-aad178->unk2 * 0.01);
                         D_global_asm_807FDC90->unk2C--;
                         if (!(object_timer & 3)) {
-                            func_global_asm_8072DAA4();
+                            behaviourSpawnDropParticle();
                         }
                     } else {
                         gCurrentActorPointer->control_state_progress = 2;
                     }
                     break;
                 case 2:
-                    func_global_asm_80605314(gCurrentActorPointer, 0U);
-                    func_global_asm_8072B59C(1U, D_global_asm_807FDC9C->unkC, 0x232);
+                    sfxStopSlotSound(gCurrentActorPointer, 0U);
+                    actorSetBehaviourState(1U, D_global_asm_807FDC9C->unkC, 0x232);
                     gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
                     break;
             }
-            func_global_asm_80724E48(5U);
-            func_global_asm_806B6600(0U);
-            func_global_asm_8072AB74(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x300U, 0.0f);
+            actorTrackBoneTowardTarget(5U);
+            actorUpdatePulseIntensity(0U);
+            actorMoveWithinZone(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x300U, 0.0f);
             break;
         case 0x1:
             if (RandChance(0.006)) {
@@ -195,59 +195,59 @@ void func_global_asm_806B6DB0(s32 arg0) {
             }
         case 0x10:
         case 0x23:
-            func_global_asm_8072881C(0, &D_global_asm_807FDC90->unk28);
-            func_global_asm_80724E48(gCurrentActorPointer->control_state == 1 ? 2 : 0);
-            func_global_asm_806B6600(sp31);
-            func_global_asm_8072AB74(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x400U, 0.0f);
+            currentActorAnimTryIdleVariant(0, &D_global_asm_807FDC90->unk28);
+            actorTrackBoneTowardTarget(gCurrentActorPointer->control_state == 1 ? 2 : 0);
+            actorUpdatePulseIntensity(sp31);
+            actorMoveWithinZone(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x400U, 0.0f);
             break;
         case 0x2:
         case 0x3:
         case 0x7:
         case 0x35:
-            func_global_asm_8072881C(0, &D_global_asm_807FDC90->unk28);
-            func_global_asm_80724E48(gCurrentActorPointer->control_state == 0x35 ? 2 : 3);
-            func_global_asm_806B6600(0U);
-            func_global_asm_8072AB74(gCurrentActorPointer->control_state, D_global_asm_807FDC90->unkA, D_global_asm_807FDC90->unkE, 0x400U, 0.0f);
+            currentActorAnimTryIdleVariant(0, &D_global_asm_807FDC90->unk28);
+            actorTrackBoneTowardTarget(gCurrentActorPointer->control_state == 0x35 ? 2 : 3);
+            actorUpdatePulseIntensity(0U);
+            actorMoveWithinZone(gCurrentActorPointer->control_state, D_global_asm_807FDC90->unkA, D_global_asm_807FDC90->unkE, 0x400U, 0.0f);
             break;
         case 0x11:
-            func_global_asm_8072881C(0, &D_global_asm_807FDC90->unk28);
-            func_global_asm_806B6600(0U);
-            func_global_asm_8072AB74(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 2U, 0.0f);
+            currentActorAnimTryIdleVariant(0, &D_global_asm_807FDC90->unk28);
+            actorUpdatePulseIntensity(0U);
+            actorMoveWithinZone(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 2U, 0.0f);
             switch (gCurrentActorPointer->control_state_progress) {
                 case 1:
                     break;
                 case 0:
-                    func_global_asm_8072B324(gCurrentActorPointer, 0);
+                    actorSetTargetSpeed(gCurrentActorPointer, 0);
                     playActorAnimation(gCurrentActorPointer, 0x234);
                     gCurrentActorPointer->control_state_progress++;
                     break;
                 case 2:
-                    func_global_asm_8072B59C(1U, D_global_asm_807FDC9C->unkC, 0x232);
+                    actorSetBehaviourState(1U, D_global_asm_807FDC9C->unkC, 0x232);
                     break;
             }
             break;
         case 0x37:
             switch (gCurrentActorPointer->control_state_progress) {
                 case 0:
-                    func_global_asm_8072AB74(0x37U, 0.0f, 0.0f, 0x20U, 0.0f);
+                    actorMoveWithinZone(0x37U, 0.0f, 0.0f, 0x20U, 0.0f);
                     break;
                 case 1:
-                    func_global_asm_806A5C60(gCurrentActorPointer);
+                    sfxSpawnTableNodes(gCurrentActorPointer);
                     gCurrentActorPointer->y_velocity = 100.0f;
                     gCurrentActorPointer->control_state_progress++;
                 case 2:
-                    func_global_asm_8072AB74(0x37U, 0.0f, 0.0f, 0x20U, 0.0f);
+                    actorMoveWithinZone(0x37U, 0.0f, 0.0f, 0x20U, 0.0f);
                     break;
                 case 3:
                     if (D_global_asm_807FDC90->unk1A & 1) {
                         gCurrentActorPointer->control_state_progress++;
                     } else {
-                        func_global_asm_806B6C88(D_global_asm_807FDC9C->unkD, func_global_asm_80665DE0(D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position));
+                        behaviourPulseEnemySpawnDeathChaser(D_global_asm_807FDC9C->unkD, mathAngleBetweenPoints2D(D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position));
                         gCurrentActorPointer->control_state_progress = 5;
                     }
                     break;
                 case 4:
-                    func_global_asm_8072DC7C(5U);
+                    behaviourFadeOutWithinZone(5U);
                     break;
                 case 5:
                     gCurrentActorPointer->control_state = 0x40;
@@ -257,7 +257,7 @@ void func_global_asm_806B6DB0(s32 arg0) {
         case 0x16:
             D_global_asm_807FDC90->unk1A |= 1;
         default:
-            func_global_asm_8072B7CC(0x232);
+            behaviourUpdateContactAndState(0x232);
             break;
     }
     switch (gCurrentActorPointer->control_state) {
@@ -266,31 +266,31 @@ void func_global_asm_806B6DB0(s32 arg0) {
             break;
         case 0x2:
         case 0x3:
-            func_global_asm_8072D13C(gCurrentActorPointer->control_state, 1);
+            patrolPathStep(gCurrentActorPointer->control_state, 1);
         default:
-            func_global_asm_8072C918(arg0, 0x232, 0x233);
+            enemyAggroStateUpdate(arg0, 0x232, 0x233);
             break;
     }
     renderActor(gCurrentActorPointer, 0U);
 }
 
-void func_global_asm_806B75F4(void) {
+void behaviourPulseEnemyVulnerableUpdate(void) {
     initializeCharacterSpawnerActor();
-    func_global_asm_806B6DB0(10000);
+    behaviourPulseEnemyUpdate(10000);
 }
 
-void func_global_asm_806B761C(void) {
+void behaviourPulseEnemyExplosiveOnlyUpdate(void) {
     initializeCharacterSpawnerActor();
     if (D_global_asm_807FBD70 == 4) {
-        func_global_asm_80724C2C(-100);
+        actorKnockbackFromAttacker(-100);
     }
-    func_global_asm_806B6DB0(10000);
+    behaviourPulseEnemyUpdate(10000);
 }
 
-void func_global_asm_806B7660(void) {
+void behaviourPulseEnemyProjectileOnlyUpdate(void) {
     initializeCharacterSpawnerActor();
     if (D_global_asm_807FBD70 == 4) {
-        func_global_asm_80724C2C(-100);
+        actorKnockbackFromAttacker(-100);
     }
-    func_global_asm_806B6DB0(10000);
+    behaviourPulseEnemyUpdate(10000);
 }

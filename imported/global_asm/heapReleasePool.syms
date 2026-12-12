@@ -1,0 +1,7 @@
+# host src/global_asm/heap.c
+# their heapReleasePool src/global/15050_heap.c
+gHeapBlockPoolCount D_global_asm_807F0A50
+gHeapPoolCount D_global_asm_807F0A28
+gHeapPools D_global_asm_807F0988
+heapSortPools heapSortPools
+heapReleasePool heapReleasePool

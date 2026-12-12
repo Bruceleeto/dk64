@@ -25,25 +25,25 @@ extern s16 D_global_asm_807F7EFA;
 extern s16 D_global_asm_807F7EFC;
 extern s16 D_global_asm_807F7EFE;
 
-void func_global_asm_806595F0(u8 arg0) {
+void lightSetFlags(u8 arg0) {
     D_global_asm_807F7EF8 = arg0;
 }
 
-void func_global_asm_80659600(s16 arg0) {
+void lightSetTargetId(s16 arg0) {
     D_global_asm_807F7EFA = arg0;
 }
 
-void func_global_asm_80659610(s16 arg0) {
+void lightSetRadius(s16 arg0) {
     D_global_asm_807F7EFC = arg0;
 }
 
-void func_global_asm_80659620(f32 *arg0, f32 *arg1, f32 *arg2, s16 arg3) {
+void lightGetColor(f32 *arg0, f32 *arg1, f32 *arg2, s16 arg3) {
     *arg0 = D_global_asm_8076A0B4[arg3];
     *arg1 = D_global_asm_8076A0B8[arg3];
     *arg2 = D_global_asm_8076A0BC[arg3];
 }
 
-void func_global_asm_80659670(f32 arg0, f32 arg1, f32 arg2, s16 arg3) {
+void lightSetColor(f32 arg0, f32 arg1, f32 arg2, s16 arg3) {
     u8 var_v1;
     s32 iChunk;
 
@@ -67,7 +67,7 @@ void func_global_asm_80659670(f32 arg0, f32 arg1, f32 arg2, s16 arg3) {
     }
 }
 
-void func_global_asm_8065996C(s16 arg0) {
+void lightCopyTargetColors(s16 arg0) {
     u8 max;
     s32 i;
 
@@ -87,7 +87,7 @@ void func_global_asm_8065996C(s16 arg0) {
     }
 }
 
-void func_global_asm_80659DB0(f32 arg0, f32 arg1, f32 arg2, s16 arg3) {
+void lightSetTargetColor(f32 arg0, f32 arg1, f32 arg2, s16 arg3) {
     u8 phi_v1;
     u8 iChunk;
 
@@ -109,7 +109,7 @@ void func_global_asm_80659DB0(f32 arg0, f32 arg1, f32 arg2, s16 arg3) {
     }
 }
 
-void func_global_asm_80659F7C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4) {
+void lightLerpColors(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4) {
     s32 i;
     u8 var_v1;
 
@@ -129,9 +129,9 @@ void func_global_asm_80659F7C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4) 
     }
 }
 
-void func_global_asm_8065A570(void) {
-    D_global_asm_807F7ECC = func_global_asm_80612D10(0.4363323152f);
-    D_global_asm_807F7ED0 = func_global_asm_80612D10(1.134464025f);
+void lightInitGlobals(void) {
+    D_global_asm_807F7ECC = cosApprox(0.4363323152f);
+    D_global_asm_807F7ED0 = cosApprox(1.134464025f);
     D_global_asm_807F7ED4 = 1.0f / (D_global_asm_807F7ECC - D_global_asm_807F7ED0);
     D_global_asm_807F7ED8 = D_global_asm_807F7ECC;
     D_global_asm_807F7EDC = D_global_asm_807F7ED0;
@@ -145,23 +145,23 @@ void func_global_asm_8065A570(void) {
     D_global_asm_807F7EFE = 600;
 }
 
-void func_global_asm_8065A648(void) {
+void lightClearCount(void) {
     D_global_asm_80748300 = 0;
 }
 
-void func_global_asm_8065A654(void) {
+void lightClearActiveCount(void) {
     D_global_asm_807F7EC8 = 0;
 }
 
-void func_global_asm_8065A660(f32 arg0, f32 arg1) {
+void lightSetFovAngles(f32 arg0, f32 arg1) {
     D_global_asm_807F7EE4 = arg0;
     D_global_asm_807F7EE8 = arg1;
-    D_global_asm_807F7ED8 = func_global_asm_80612D10(arg0 * (MATH_PI_F / 180.0f));
-    D_global_asm_807F7EDC = func_global_asm_80612D10(arg1 * (MATH_PI_F / 180.0f));
+    D_global_asm_807F7ED8 = cosApprox(arg0 * (MATH_PI_F / 180.0f));
+    D_global_asm_807F7EDC = cosApprox(arg1 * (MATH_PI_F / 180.0f));
     D_global_asm_807F7EE0 = 1.0f / (D_global_asm_807F7ED8 - D_global_asm_807F7EDC);
 }
 
-void func_global_asm_8065A6F8(u16 arg0) {
+void lightSetDistanceThreshold(u16 arg0) {
     D_global_asm_807F7EFE = arg0;
 }
 
@@ -248,24 +248,24 @@ typedef struct {
     s16 unk32;
 } Struct8065C240;
 
-s32 func_global_asm_8065C240(Struct8065C240 *);
+s32 lightCheckPlayerDistance(Struct8065C240 *);
 extern s32 D_global_asm_80748304;
 extern s32 D_global_asm_80748308;
 
 // Huge, close considering size
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8065A884)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_5E2F0/func_global_asm_8065A884.s")
+#if !defined(NONMATCHING) || defined(NMOFF_lightApplyToActors)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_5E2F0/lightApplyToActors.s")
 #else
 // Shadow draw shared by both light paths (a macro in Donkey-Kong-64-Recompiled).
 #define drawShadow8065A884(m) \
     temp_res = ac->shadow_opacity / 255.0; \
-    func_global_asm_8065D254(ac, \
+    billboardSubmit(ac, \
     0x3C9, 0x40, 0x40, \
     spC0 * ac->unk16E, spC4 * ac->unk16F, \
     1, 0x64, \
     (temp_res * D_global_asm_80748304 * (m)), \
     var_s3 + 0xC00, var_f24 * (m))
-void func_global_asm_8065A884(void) {
+void lightApplyToActors(void) {
     s32 i;
     Struct807F7500* light;
     s32 sp14C;
@@ -302,7 +302,7 @@ void func_global_asm_8065A884(void) {
     }
     for (i = 0; (i < D_global_asm_80748300) && (cc_number_of_players < 3); i++) {
         light = &D_global_asm_807F7500[i];
-        if ((func_global_asm_8065C240(light)) && (sp14C < 0xC)) {
+        if ((lightCheckPlayerDistance(light)) && (sp14C < 0xC)) {
             sp14C += 1;
             for (j = 0; j < D_global_asm_807FBB34; j++) {
                 ac = D_global_asm_807FB930[j].unk0;
@@ -371,7 +371,7 @@ void func_global_asm_8065A884(void) {
                                         var_f24 = 0.1f;
                                     }
                                     var_f24 = (ac->unk15E * 0.4f) / var_f24;
-                                    var_s3 = func_global_asm_80665DE0(
+                                    var_s3 = mathAngleBetweenPoints2D(
                                         light->unk18, light->unk20,
                                         ac->position.f[0], ac->position.f[2]
                                     );
@@ -383,7 +383,7 @@ void func_global_asm_8065A884(void) {
                                         spC4 = 0.15f;
                                     }
                                     temp_res = ac->shadow_opacity / 255.0;
-                                    func_global_asm_8065D254(ac,
+                                    billboardSubmit(ac,
                                         0x3C9, 0x40, 0x40,
                                         spC0 * ac->unk16E, spC4 * ac->unk16F,
                                         1, 0x64,
@@ -419,7 +419,7 @@ void func_global_asm_8065A884(void) {
                                     var_f24 = 0.1f;
                                 }
                                 var_f24 = (ac->unk15E * 0.4f) / var_f24;
-                                var_s3 = func_global_asm_80665DE0(light->unk18, light->unk20, ac->position.f[0], ac->position.f[2]);
+                                var_s3 = mathAngleBetweenPoints2D(light->unk18, light->unk20, ac->position.f[0], ac->position.f[2]);
                                 if (var_f24 > 10.0f) {
                                     var_f24 = 10.0f;
                                 }
@@ -479,7 +479,7 @@ void func_global_asm_8065A884(void) {
                     spC4 = 0.15f;
                 }
                 temp_res = ac->shadow_opacity / 255.0;
-                func_global_asm_8065D254(ac,
+                billboardSubmit(ac,
                     0x3C9, 0x40, 0x40,
                     spC0 * ac->unk16E, spC4 * ac->unk16F,
                     1, 0x64,
@@ -493,7 +493,7 @@ void func_global_asm_8065A884(void) {
 
 
 /*
-void func_global_asm_8065A884(void) {
+void lightApplyToActors(void) {
     s32 i; // 154
     s32 j;
     s32 sp14C;
@@ -528,7 +528,7 @@ void func_global_asm_8065A884(void) {
         spC8[i] = FALSE;
     }
     for (i = 0; (i < D_global_asm_80748300) && (cc_number_of_players < 3); i++) {
-        if ((func_global_asm_8065C240(&D_global_asm_807F7500[i])) && (sp14C < 0xC)) {
+        if ((lightCheckPlayerDistance(&D_global_asm_807F7500[i])) && (sp14C < 0xC)) {
             sp14C++;
             for (j = 0; j < D_global_asm_807FBB34; j++) {
                 temp_s0 = D_global_asm_807FB930[j].unk0;
@@ -587,7 +587,7 @@ void func_global_asm_8065A884(void) {
                                     var_f24_3 = 0.1f;
                                 }
                                 var_f24_3 = (temp_s0->unk15E * 0.4f) / var_f24_3;
-                                var_s3 = func_global_asm_80665DE0(
+                                var_s3 = mathAngleBetweenPoints2D(
                                     D_global_asm_807F7500[i].unk18,
                                     D_global_asm_807F7500[i].unk20,
                                     temp_s0->x_position,
@@ -602,7 +602,7 @@ void func_global_asm_8065A884(void) {
                                 v = temp_s0->shadow_opacity / 255.0;
                                 v = D_global_asm_80748304 * v;
                                 v *= var_f22_3;
-                                func_global_asm_8065D254(
+                                billboardSubmit(
                                     temp_s0,
                                     0x3C9,
                                     0x40,
@@ -642,7 +642,7 @@ void func_global_asm_8065A884(void) {
                                 var_f24_3 = 0.1f;
                             }
                             var_f24_3 = (temp_s0->unk15E * 0.4f) / var_f24_3;
-                            var_s3 = func_global_asm_80665DE0(D_global_asm_807F7500[i].unk18, D_global_asm_807F7500[i].unk20, temp_s0->x_position, temp_s0->z_position);
+                            var_s3 = mathAngleBetweenPoints2D(D_global_asm_807F7500[i].unk18, D_global_asm_807F7500[i].unk20, temp_s0->x_position, temp_s0->z_position);
                             if (var_f24_3 > 10.0f) {
                                 var_f24_3 = 10.0f;
                             }
@@ -668,7 +668,7 @@ void func_global_asm_8065A884(void) {
                             if ((temp_s0->object_properties_bitfield & 0x01000000) && (temp_s0->object_properties_bitfield & 4)) {
                                 v = temp_s0->shadow_opacity / 255.0;
                                 v = D_global_asm_80748304 * v;
-                                func_global_asm_8065D254(
+                                billboardSubmit(
                                     temp_s0,
                                     0x3C9,
                                     0x40,
@@ -694,7 +694,7 @@ void func_global_asm_8065A884(void) {
                                     D_global_asm_807F7500[i].unk38 * temp_f0_11, 0U);
                                 if ((temp_s0->object_properties_bitfield & 0x01000000) && (temp_s0->object_properties_bitfield & 4)) {
                                     v = D_global_asm_80748304 * temp_f0_11 * (f32) (temp_s0->shadow_opacity / 255.0);
-                                    func_global_asm_8065D254(
+                                    billboardSubmit(
                                         temp_s0, 0x3C9, 0x40, 0x40, 
                                         spC0 * temp_s0->unk16E, 
                                         spC4 * temp_s0->unk16F, 
@@ -721,7 +721,7 @@ void func_global_asm_8065A884(void) {
                     spC4 = 0.15f;
                 }
                 v = D_global_asm_80748308 * (f32) (temp_s0->shadow_opacity / 255.0);
-                func_global_asm_8065D254(
+                billboardSubmit(
                     temp_s0, 0x3C9, 0x40, 0x40, 
                     spC0 * temp_s0->unk16E, 
                     spC4 * temp_s0->unk16F,
@@ -760,12 +760,12 @@ typedef struct {
 extern Struct807F78C0 D_global_asm_807F78C0[];
 extern Struct807F78C0 D_global_asm_807F7BC8[];
 extern s16 D_global_asm_807F7BC0;
-s32 func_global_asm_8065BF18(Struct807F7500 *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, s32 argA);
+s32 lightCheckVolumeBounds(Struct807F7500 *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, s32 argA);
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8065BAA0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_5E2F0/func_global_asm_8065BAA0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_lightCollectVolumesInBounds)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_5E2F0/lightCollectVolumesInBounds.s")
 #else
-s16 func_global_asm_8065BAA0(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s32 arg9, s8 *argA) {
+s16 lightCollectVolumesInBounds(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s32 arg9, s8 *argA) {
     f32 dz;
     f32 dy;
     f32 dx;
@@ -775,7 +775,7 @@ s16 func_global_asm_8065BAA0(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4, s
     *argA = FALSE;
     D_global_asm_807F7BC0 = 0;
     for (i = 0; i < D_global_asm_80748300; i++) {
-        if (func_global_asm_8065BF18(&D_global_asm_807F7500[i], arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9)) {
+        if (lightCheckVolumeBounds(&D_global_asm_807F7500[i], arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9)) {
             if (D_global_asm_807F7BC0 < 0xC) {
                 if (D_global_asm_807F7500[i].unk3A & 1) {
                     *argA = TRUE;
@@ -816,7 +816,7 @@ s16 func_global_asm_8065BAA0(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4, s
                         D_global_asm_807F78C0[D_global_asm_807F7BC0].unk24 = 1.0f / (((D_global_asm_807F7500[i].unk14 * 1.3f) * 3.0f) - D_global_asm_807F78C0[D_global_asm_807F7BC0].unk28);
                         break;
                 }
-                func_global_asm_8065BE74(D_global_asm_807F7BC0);
+                lightAddDedupEntry(D_global_asm_807F7BC0);
                 D_global_asm_807F7BC0++;
             }
         }
@@ -826,7 +826,7 @@ s16 func_global_asm_8065BAA0(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4, s
 #endif
 
 
-void func_global_asm_8065BE74(s16 arg0) {
+void lightAddDedupEntry(s16 arg0) {
     s32 i;
     u8 temp2;
 
@@ -843,15 +843,15 @@ void func_global_asm_8065BE74(s16 arg0) {
 }
 
 // Matrix stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8065BF18)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_5E2F0/func_global_asm_8065BF18.s")
+#if !defined(NONMATCHING) || defined(NMOFF_lightCheckVolumeBounds)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_5E2F0/lightCheckVolumeBounds.s")
 #else
-// C: imported/global_asm/func_global_asm_8065BF18.c (tools/import_fn.py)
+// C: imported/global_asm/lightCheckVolumeBounds.c (tools/import_fn.py)
 #endif
 
 extern u8 D_global_asm_80750AB4;
 
-s32 func_global_asm_8065C240(Struct8065C240 *arg0) {
+s32 lightCheckPlayerDistance(Struct8065C240 *arg0) {
     f32 dz, dy, dx;
     s32 i;
 
@@ -869,14 +869,14 @@ s32 func_global_asm_8065C240(Struct8065C240 *arg0) {
 }
 
 // TODO: Decent progress made
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8065C334)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_5E2F0/func_global_asm_8065C334.s")
+#if !defined(NONMATCHING) || defined(NMOFF_lightSampleColorAtPosition)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_5E2F0/lightSampleColorAtPosition.s")
 #else
-// C: imported/global_asm/func_global_asm_8065C334.c (tools/import_fn.py)
+// C: imported/global_asm/lightSampleColorAtPosition.c (tools/import_fn.py)
 #endif
 
 /*
-void func_global_asm_8065C334(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s8 *arg4, s8 *arg5, s8 *arg6, s16 arg7) {
+void lightSampleColorAtPosition(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s8 *arg4, s8 *arg5, s8 *arg6, s16 arg7) {
     f32 sp64;
     f32 sp5C;
     f32 temp_f0;
@@ -905,7 +905,7 @@ void func_global_asm_8065C334(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s8 *arg4, 
     s32 temp_v1;
     s32 i;
 
-    if (func_global_asm_80651B64(arg7) == 0) {
+    if (mapChunkIsInUse(arg7) == 0) {
         *arg6 = 0xFF;
         *arg5 = 0xFF;
         *arg4 = 0xFF;

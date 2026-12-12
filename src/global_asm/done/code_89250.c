@@ -1,6 +1,6 @@
 #include "common.h"
 
-int func_global_asm_807197B4(); // TODO: Signature
+int effectWobbleScaleUpdate(); // TODO: Signature
 
 extern u8 D_global_asm_80750AD0;
 
@@ -16,29 +16,29 @@ typedef struct {
     s8 unk6;
 } AAD_global_asm_80685708;
 
-void func_global_asm_80684550(Actor *actor, u8 boneIndex, f32 scale) {
-    func_global_asm_807149B8(1);
-    func_global_asm_8071498C(func_global_asm_8071AF30);
-    func_global_asm_80714950((s32)actor);
-    func_global_asm_80714A28(4);
-    func_global_asm_80714C08(&D_global_asm_80720120, scale, gCurrentActorPointer, boneIndex, 0);
+void effectSpawnActorBone(Actor *actor, u8 boneIndex, f32 scale) {
+    effectSetDepth(1);
+    effectSetCallback(effectFollowParentUpdate);
+    effectSetSpeed((s32)actor);
+    effectSetFlags(4);
+    effectCreateAtActorBone(&D_global_asm_80720120, scale, gCurrentActorPointer, boneIndex, 0);
 }
 
-void func_global_asm_806845B8(u8 arg0, u8 arg1) {
+void effectSpawnRandomBoneDebris(u8 arg0, u8 arg1) {
     f32 scale;
     u8 boneIndex;
 
     if ((object_timer & 3) == 0) {
         scale = gCurrentActorPointer->animation_state->scale_y / 0.15;
         boneIndex = (RandClamp(0x7FFF) % ((arg1 - arg0) + 1)) + arg0;
-        func_global_asm_80714998(3);
+        effectSetFrameDelay(3);
         changeActorColor(0xE6, 0xE6, 0xE6, 0xE6);
-        func_global_asm_8068588C(gCurrentActorPointer, boneIndex, scale, 0.0f, 0.0f, 0.0f, -0x78);
+        effectSpawnBoneDefault(gCurrentActorPointer, boneIndex, scale, 0.0f, 0.0f, 0.0f, -0x78);
     }
 }
 
 // spawnShockwave(xPosition, yPosition, zPosition, xzScale, yScale, parentActor, arg6)
-void func_global_asm_806846B4(f32 xPosition, f32 yPosition, f32 zPosition, f32 xzScale, f32 yScale, Actor *arg5, u8 arg6) {
+void actorSpawnEffectChild(f32 xPosition, f32 yPosition, f32 zPosition, f32 xzScale, f32 yScale, Actor *arg5, u8 arg6) {
     s32 modelIndex;
 
     modelIndex = 0xAD;
@@ -86,41 +86,41 @@ void func_global_asm_806846B4(f32 xPosition, f32 yPosition, f32 zPosition, f32 x
     }
 }
 
-void func_global_asm_80684850(u8 arg0) {
+void effectSpawnSmoke(u8 arg0) {
     if ((object_timer & 0x1F) == 0) {
-        func_global_asm_80714998(2);
-        func_global_asm_807149B8(1);
-        func_global_asm_807149FC(0x3C);
-        func_global_asm_8071498C(func_global_asm_807197B4);
+        effectSetFrameDelay(2);
+        effectSetDepth(1);
+        effectSetDuration(0x3C);
+        effectSetCallback(effectWobbleScaleUpdate);
         if (arg0) {
-            func_global_asm_80714C08(&D_global_asm_8071FF58, 0.05f, gCurrentActorPointer, arg0, 0);
+            effectCreateAtActorBone(&D_global_asm_8071FF58, 0.05f, gCurrentActorPointer, arg0, 0);
             return;
         }
         drawSpriteAtPosition(&D_global_asm_8071FF58, 0.05f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
     }
 }
 
-void func_global_asm_80684900(u8 arg0) {
+void effectSpawnBurst(u8 arg0) {
     if (arg0 != 0) {
-        func_global_asm_80714950(RandClamp(10) + 0x8008);
+        effectSetSpeed(RandClamp(10) + 0x8008);
     } else {
-        func_global_asm_80714950(RandClamp(8) + 6);
+        effectSetSpeed(RandClamp(8) + 6);
     }
-    func_global_asm_807149FC(2);
-    func_global_asm_8071498C(func_global_asm_80717930);
-    func_global_asm_807149B8(1);
-    func_global_asm_80714A28(4);
-    func_global_asm_80714C08(&D_global_asm_8072139C, (RandClamp(50) / 80.0) + 0.1, gCurrentActorPointer, 8, 0);
+    effectSetDuration(2);
+    effectSetCallback(effectOrbitRiseUpdate);
+    effectSetDepth(1);
+    effectSetFlags(4);
+    effectCreateAtActorBone(&D_global_asm_8072139C, (RandClamp(50) / 80.0) + 0.1, gCurrentActorPointer, 8, 0);
 }
 
-void func_global_asm_80684A00(s16 boneIndex, s8 arg1) {
+void effectSpawnBoneDebris(s16 boneIndex, s8 arg1) {
     f32 x, y, z, scale;
 
     scale = gCurrentActorPointer->animation_state->scale_y / 0.15;
     getBonePosition(gCurrentActorPointer, boneIndex, &x, &y, &z);
-    func_global_asm_80714950((RandClamp(100) + 400) * arg1);
-    func_global_asm_8071498C(func_global_asm_80717D4C);
-    func_global_asm_807149B8(1);
+    effectSetSpeed((RandClamp(100) + 400) * arg1);
+    effectSetCallback(effectSinkBySpeedUpdate);
+    effectSetDepth(1);
     drawSpriteAtPosition(D_global_asm_8074E880[RandClamp(1000) % 3],
         scale * 0.8,
         RandClamp(20) + (x - 10.0f),
@@ -129,16 +129,16 @@ void func_global_asm_80684A00(s16 boneIndex, s8 arg1) {
     );
 }
 
-void func_global_asm_80684BB0(s16 boneIndex, s16 arg1, s16 arg2) {
+void effectSpawnBoneDebrisScaled(s16 boneIndex, s16 arg1, s16 arg2) {
     f32 x, y, z;
     f32 scale;
 
     scale = gCurrentActorPointer->animation_state->scale_y / 0.15;
     getBonePosition(gCurrentActorPointer, boneIndex, &x, &y, &z);
-    func_global_asm_80714950(arg1 + (arg2 << 0x10));
-    func_global_asm_8071498C(func_global_asm_8071F2F8);
-    func_global_asm_807149B8(1);
-    func_global_asm_807149FC(MAX(2.0, arg2 * 0.02));
+    effectSetSpeed(arg1 + (arg2 << 0x10));
+    effectSetCallback(effectRiseWithGravityUpdate);
+    effectSetDepth(1);
+    effectSetDuration(MAX(2.0, arg2 * 0.02));
     drawSpriteAtPosition(
         D_global_asm_8074E880[RandClamp(1000) % 3],
         scale * 0.8,
@@ -148,23 +148,23 @@ void func_global_asm_80684BB0(s16 boneIndex, s16 arg1, s16 arg2) {
     );
 }
 
-void func_global_asm_80684D98(u8 arg0) {
+void effectSpawnAuraBurst(u8 arg0) {
     f32 randomX;
     f32 randomZ;
     f32 randomY;
     s32 i;
 
-    if (((func_global_asm_806119A0() / 10000U) % arg0) == 0) {
+    if (((randomLcgNext() / 10000U) % arg0) == 0) {
         if (D_global_asm_80750AD0 == 0) {
             for (i = 0; i < 4; i++) {
-                randomX = (f32)((func_global_asm_806119A0() / 10000U) % 200) / 10.0 - 5.0;
-                randomY = (f32)((func_global_asm_806119A0() / 10000U) % 200) / 10.0 - 5.0;
-                randomZ = (f32)((func_global_asm_806119A0() / 10000U) % 200) / 10.0 - 5.0;
-                func_global_asm_807149B8(1);
-                func_global_asm_80714950(1);
-                func_global_asm_807149FC(-1);
-                func_global_asm_8071498C(func_global_asm_80718BF4);
-                func_global_asm_80714A28(4);
+                randomX = (f32)((randomLcgNext() / 10000U) % 200) / 10.0 - 5.0;
+                randomY = (f32)((randomLcgNext() / 10000U) % 200) / 10.0 - 5.0;
+                randomZ = (f32)((randomLcgNext() / 10000U) % 200) / 10.0 - 5.0;
+                effectSetDepth(1);
+                effectSetSpeed(1);
+                effectSetDuration(-1);
+                effectSetCallback(effectWobbleRiseUpdate);
+                effectSetFlags(4);
                 drawSpriteAtPosition(
                     &D_global_asm_8071FC40,
                     0.0f,
@@ -177,29 +177,29 @@ void func_global_asm_80684D98(u8 arg0) {
     }
 }
 
-void func_global_asm_80685020(u8 arg0, u8 arg1) {
+void effectSpawnSparks(u8 arg0, u8 arg1) {
     if ((arg0 & object_timer) == 0) {
-        func_global_asm_8071498C(func_global_asm_80718BF4);
-        func_global_asm_807149B8(1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_80714A28(4);
+        effectSetCallback(effectWobbleRiseUpdate);
+        effectSetDepth(1);
+        effectSetDuration(-1);
+        effectSetFlags(4);
         if (arg1) {
-            func_global_asm_80714C08(&D_global_asm_8071FC40, 0, gCurrentActorPointer, arg1, 0);
+            effectCreateAtActorBone(&D_global_asm_8071FC40, 0, gCurrentActorPointer, arg1, 0);
             return;
         }
         drawSpriteAtPosition(&D_global_asm_8071FC40, 0, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
     }
 }
 
-int func_global_asm_8071910C(); // TODO: Signature
+int effectTumbleBounceUpdate(); // TODO: Signature
 
-void func_global_asm_806850D0(void) {
+void effectSpawnRing(void) {
     f32 scale;
     s32 temp_s0;
 
     scale = gCurrentActorPointer->animation_state->scale_y / 0.15;
-    func_global_asm_807149B8(0);
-    func_global_asm_807149FC(1);
+    effectSetDepth(0);
+    effectSetDuration(1);
     drawSpriteAtPosition(&D_global_asm_8071FE08,
         scale * 0.75,
         gCurrentActorPointer->x_position,
@@ -207,11 +207,11 @@ void func_global_asm_806850D0(void) {
         gCurrentActorPointer->z_position
     );
     for (temp_s0 = 0; temp_s0 < 7; temp_s0++) {
-        func_global_asm_807149B8(1);
-        func_global_asm_807149FC(0xA);
-        func_global_asm_8071498C(func_global_asm_8071910C);
-        func_global_asm_80714998(2);
-        func_global_asm_80714950(0);
+        effectSetDepth(1);
+        effectSetDuration(0xA);
+        effectSetCallback(effectTumbleBounceUpdate);
+        effectSetFrameDelay(2);
+        effectSetSpeed(0);
         drawSpriteAtPosition(&D_global_asm_8072073C,
             scale * 0.15,
             gCurrentActorPointer->x_position,
@@ -221,24 +221,24 @@ void func_global_asm_806850D0(void) {
     }
 }
 
-void func_global_asm_80685210(f32 arg0, s16 arg1, s16 arg2) {
+void effectSpawnSpeedDustAtBone(f32 arg0, s16 arg1, s16 arg2) {
     if ((((u32)object_timer % 3) == 0) && (arg1 < gCurrentActorPointer->unkB8)) {
-        func_global_asm_80714998(2);
-        func_global_asm_807149B8(1);
-        func_global_asm_8071498C(func_global_asm_80717D4C);
-        func_global_asm_80714950(-0x32);
-        func_global_asm_80714A28(4);
-        func_global_asm_80714C08(&D_global_asm_8071FF18, arg0, gCurrentActorPointer, arg2, 0);
+        effectSetFrameDelay(2);
+        effectSetDepth(1);
+        effectSetCallback(effectSinkBySpeedUpdate);
+        effectSetSpeed(-0x32);
+        effectSetFlags(4);
+        effectCreateAtActorBone(&D_global_asm_8071FF18, arg0, gCurrentActorPointer, arg2, 0);
     }
 }
 
-void func_global_asm_806852C4(f32 scale, f32 x, f32 y, f32 z) {
+void effectSpawnOctagonRing(f32 scale, f32 x, f32 y, f32 z) {
     s16 i;
 
     for (i = 0; i < 8; i++) {
-        func_global_asm_8071498C(func_global_asm_80719A0C);
-        func_global_asm_80714950(i);
-        func_global_asm_807149B8(1);
+        effectSetCallback(effectDecelerateDriftUpdate);
+        effectSetSpeed(i);
+        effectSetDepth(1);
         changeActorColor(0xFF, 0xFF, 0xFF, 0xC8);
         drawSpriteAtPosition(&D_global_asm_8071FFA0, scale, x, y, z);
     }
@@ -257,7 +257,7 @@ typedef struct {
     u8 unk6;
 } AAD_global_asm_80685390;
 
-void func_global_asm_80685390(void) {
+void actorScaleGrowthUpdate(void) {
     AAD_global_asm_80685390 *aaD;
     Struct8074E88C sp20;
 
@@ -273,12 +273,12 @@ void func_global_asm_80685390(void) {
             if (aaD->unk4 > 3.0f) {
                 gCurrentActorPointer->control_state = 1;
                 aaD->unk4 = 0;
-                func_global_asm_8068842C(gCurrentActorPointer, 0, 1);
-                func_global_asm_80688370(gCurrentActorPointer, 0, 0.5f);
+                animSetLoopLimit(gCurrentActorPointer, 0, 1);
+                animSetSpeed(gCurrentActorPointer, 0, 0.5f);
             }
             break;
         case 1:
-            if (func_global_asm_80688540(gCurrentActorPointer, 0) == 0) {
+            if (animIsPlaying(gCurrentActorPointer, 0) == 0) {
                 deleteActor(gCurrentActorPointer);
             }
             break;
@@ -286,30 +286,30 @@ void func_global_asm_80685390(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_80685520(f32 scale, u8 arg1, f32 x, f32 y, f32 z) {
+void effectSpawnMultiTierRing(f32 scale, u8 arg1, f32 x, f32 y, f32 z) {
     s32 temp_s0;
     s32 i;
 
     if (D_global_asm_80750AD0 == 0) {
         if (arg1 > 0) {
-            func_global_asm_806852C4(scale, x, y, z);
+            effectSpawnOctagonRing(scale, x, y, z);
         }
         if (arg1 >= 2) {
             for (i = 0; i < 8; i++) {
-                func_global_asm_8071498C(func_global_asm_80719B88);
-                func_global_asm_80714950(i);
-                func_global_asm_807149B8(1);
-                func_global_asm_807149FC(-1);
+                effectSetCallback(timedEffectCountdownTick);
+                effectSetSpeed(i);
+                effectSetDepth(1);
+                effectSetDuration(-1);
                 changeActorColor(0xFF, 0xFF, 0xFF, 0xFF);
                 drawSpriteAtPosition(&D_global_asm_8071FF40, scale * 0.5, x, y, z);
             }
         }
         if (arg1 >= 3) {
             for (i = 0; i < 9; i++) {
-                func_global_asm_8071498C(func_global_asm_80719C00);
-                func_global_asm_80714950(i);
-                func_global_asm_807149B8(1);
-                func_global_asm_807149FC(-1);
+                effectSetCallback(effectSpiralRiseUpdate);
+                effectSetSpeed(i);
+                effectSetDepth(1);
+                effectSetDuration(-1);
                 changeActorColor(0xFF, 0xFF, 0xFF, 0xFF);
                 drawSpriteAtPosition(D_global_asm_8074E880[i % 3], scale, x, y, z);
             }
@@ -317,7 +317,7 @@ void func_global_asm_80685520(f32 scale, u8 arg1, f32 x, f32 y, f32 z) {
     }
 }
 
-void func_global_asm_80685708(Actor *arg0, u8 arg1) {
+void effectSpawnMultiTierRingWithActor(Actor *arg0, u8 arg1) {
     AAD_global_asm_80685708* aaD;
     Struct8074E898 sp34;
     f32 p1 = (arg0->animation_state->scale_y / 0.15);
@@ -325,7 +325,7 @@ void func_global_asm_80685708(Actor *arg0, u8 arg1) {
 
     sp34 = D_global_asm_8074E898;
     if (arg1) {
-        func_global_asm_80685520(p1 * 0.36, arg1, arg0->x_position, arg0->y_position + 4.0f, arg0->z_position);
+        effectSpawnMultiTierRing(p1 * 0.36, arg1, arg0->x_position, arg0->y_position + 4.0f, arg0->z_position);
         spawnActor(ACTOR_SHOCKWAVE_SLAM, sp34.unk0[arg1]);
         moveAndScaleActorToAnother(gLastSpawnedActor, arg0, arg0->animation_state->scale_y * 0.5f);
         aaD = gLastSpawnedActor->additional_actor_data;
@@ -333,42 +333,42 @@ void func_global_asm_80685708(Actor *arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_8068581C(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6) {
-    func_global_asm_80714998(2);
+void effectSpawnBoneWhite(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6) {
+    effectSetFrameDelay(2);
     changeActorColor(0xFF, 0xFF, 0xFF, 0xC8);
-    func_global_asm_8068588C(actor, boneIndex, scale, x, y, z, arg6);
+    effectSpawnBoneDefault(actor, boneIndex, scale, x, y, z, arg6);
 }
 
-void func_global_asm_8068588C(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6) {
-    func_global_asm_807149B8(1);
-    func_global_asm_806858E8(actor, boneIndex, scale, x, y, z, arg6);
+void effectSpawnBoneDefault(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6) {
+    effectSetDepth(1);
+    effectSpawnBone(actor, boneIndex, scale, x, y, z, arg6);
 }
 
-void func_global_asm_806858E8(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6) {
+void effectSpawnBone(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6) {
     if (actor != NULL) {
         if (boneIndex != 0) {
             getBonePosition(actor, boneIndex, &x, &y, &z);
         }
     }
-    func_global_asm_8071498C(func_global_asm_80718080);
-    func_global_asm_80714950(arg6);
+    effectSetCallback(effectShrinkAndVelocityUpdate);
+    effectSetSpeed(arg6);
     drawSpriteAtPosition(&D_global_asm_8071FFA0, scale, x, y + 5.0f, z)->unk338 = actor;
 }
 
-void func_global_asm_80685984(f32 scale, f32 x, f32 y, f32 z) {
+void effectSpawnScatter(f32 scale, f32 x, f32 y, f32 z) {
     s32 pad;
 
     if (RandClamp(100) >= 0x33) {
-        func_global_asm_80714998(2);
-        func_global_asm_80714950(RandClamp(360));
-        func_global_asm_807149B8(1);
+        effectSetFrameDelay(2);
+        effectSetSpeed(RandClamp(360));
+        effectSetDepth(1);
         changeActorColor(0x9B, 0x9B, 0x9B, 0xC8);
-        func_global_asm_8071498C(func_global_asm_80719EF4);
+        effectSetCallback(effectSpriteMotionUpdate);
         drawSpriteAtPosition(&D_global_asm_8071FFA0, scale, (RandClamp(100000) % 10) + (x - 5.0f), y, (RandClamp(100000) % 10) + (z - 5.0f));
     }
 }
 
-void func_global_asm_80685B44(void *sprite, u8 arg1, f32 scale, u8 arg3, u8 arg4, s16 arg5, s16 x, s16 y, s16 z) {
+void effectSpawnScatterRandom(void *sprite, u8 arg1, f32 scale, u8 arg3, u8 arg4, s16 arg5, s16 x, s16 y, s16 z) {
     s8 randomZOffset;
     s8 randomXOffset;
     s16 i;
@@ -376,44 +376,44 @@ void func_global_asm_80685B44(void *sprite, u8 arg1, f32 scale, u8 arg3, u8 arg4
     for (i = 0; i < arg3; i++) {
         randomXOffset = (RandClamp(32767) % (arg4 * 2)) + -arg4;
         randomZOffset = (RandClamp(32767) % (arg4 * 2)) + -arg4;
-        func_global_asm_80714950(-arg5 - RandClamp(80));
-        func_global_asm_8071498C(func_global_asm_807180F4);
-        func_global_asm_807149B8(1);
-        func_global_asm_80714998(2);
+        effectSetSpeed(-arg5 - RandClamp(80));
+        effectSetCallback(effectSinkZSpinUpdate);
+        effectSetDepth(1);
+        effectSetFrameDelay(2);
         if (arg1) {
-            func_global_asm_8071496C(arg1);
+            effectSetStartDelay(arg1);
         }
         drawSpriteAtPosition(sprite, scale, x + randomXOffset, y, z + randomZOffset);
     }
 }
 
-void func_global_asm_80685D84(Actor *actor) {
+void actorUpdateEffects(Actor *actor) {
     if (!(actor->unk64 & 4)) {
         if ((actor->object_properties_bitfield & 0x10) && ((actor->unk6A ^ actor->unk6C) & 4)) {
-            func_global_asm_80686390(actor, 0, actor->x_position, actor->unkAC, actor->z_position);
+            effectSpawnDebrisParticles(actor, 0, actor->x_position, actor->unkAC, actor->z_position);
         }
         if (actor->unk6A & 4) {
-            func_global_asm_80685F60(actor);
+            effectActorCheckGroundScaleSpawn(actor);
         }
     }
-    if ((actor->unk68 & 0x40) && func_global_asm_80665AAC(actor) && (!(actor->unk6A & 0x800)) && actor->floor <= actor->y_position) {
-        func_global_asm_806A081C(actor);
+    if ((actor->unk68 & 0x40) && actorFloorIsReflective(actor) && (!(actor->unk6A & 0x800)) && actor->floor <= actor->y_position) {
+        actorSpawnAttachedTo(actor);
     }
     if (actor->unk68 & 0x80) {
-        func_global_asm_80663844(actor);
+        triggerZoneCheckEntry(actor);
     }
 }
 
-void func_global_asm_80685E78(Actor *arg0) {
+void effectSpawnActorScale(Actor *arg0) {
     s32 pad;
     f32 scale;
 
     scale = arg0->animation_state != NULL ? arg0->animation_state->scale_y / 0.15 : 1.0;
-    func_global_asm_80714998(3);
-    func_global_asm_807149B8(1);
-    func_global_asm_807149FC(1);
-    func_global_asm_8071498C(func_global_asm_807184F4);
-    func_global_asm_80714A28(4);
+    effectSetFrameDelay(3);
+    effectSetDepth(1);
+    effectSetDuration(1);
+    effectSetCallback(effectGroundDecalSpinUpdate);
+    effectSetFlags(4);
     changeActorColor(0xC8, 0xFF, 0xFF, 0xC8);
     drawSpriteAtPosition(&D_global_asm_8071FED0, scale * 0.6, arg0->x_position, arg0->unkAC, arg0->z_position)->unk338 = arg0;
 }
@@ -421,7 +421,7 @@ void func_global_asm_80685E78(Actor *arg0) {
 extern s16 D_global_asm_80753A08[];
 extern s16 D_global_asm_80753A18[];
 
-void func_global_asm_80685F60(Actor *actor) {
+void effectActorCheckGroundScaleSpawn(Actor *actor) {
     f32 phi_f0;
     u8 phi_v1;
 
@@ -444,18 +444,18 @@ void func_global_asm_80685F60(Actor *actor) {
                 }
             }
             if (phi_v1) {
-                func_global_asm_80714950(1);
+                effectSetSpeed(1);
             } else if ((actor->unkB8 == 0.0) && (((object_timer % 24U) == 0) || (actor->unkBC != 0.0))) {
                 phi_v1 = 1;
             }
             if (phi_v1) {
-                func_global_asm_80685E78(actor);
+                effectSpawnActorScale(actor);
             }
         }
     }
 }
 
-void func_global_asm_8068613C(Actor *arg0) {
+void effectSpawnBurstParticles(Actor *arg0) {
     f32 scale;
     u8 count;
     u8 i;
@@ -463,35 +463,35 @@ void func_global_asm_8068613C(Actor *arg0) {
     scale = arg0->animation_state != NULL ?  arg0->animation_state->scale_y / 0.15 : 1.0;
     if (arg0->unk58 == ACTOR_BOSS_PROJECTILE_FIREBALL) {
         scale *= 2;
-        func_global_asm_8068588C(arg0, 0, 4.0f, arg0->x_position, arg0->y_position, arg0->z_position, -0x96);
+        effectSpawnBoneDefault(arg0, 0, 4.0f, arg0->x_position, arg0->y_position, arg0->z_position, -0x96);
         deleteActor(arg0);
     }
     playSoundAtActorPosition(arg0, 0xC, 0xFF, 0x7F, 1);
-    func_global_asm_807149B8(1);
-    func_global_asm_807149FC(1);
+    effectSetDepth(1);
+    effectSetDuration(1);
     changeActorColor(0xFF, 0xFF, 0xFF, 0xFF);
     drawSpriteAtPosition(&D_global_asm_8071FC0C, scale * 0.65, arg0->x_position, arg0->unkAC + 15.0f, arg0->z_position);
     if (D_global_asm_80750AD0 == 0) {
-        count = (func_global_asm_806119A0() & 3) + 4;
+        count = (randomLcgNext() & 3) + 4;
         for (i = 0; i < count; i++) {
-            func_global_asm_807149B8(1);
-            func_global_asm_807149FC(-1);
-            func_global_asm_8071498C(func_global_asm_8071DB74);
-            func_global_asm_80714A28(4);
+            effectSetDepth(1);
+            effectSetDuration(-1);
+            effectSetCallback(effectFloorFallUpdate);
+            effectSetFlags(4);
             drawSpriteAtPosition(&D_global_asm_80720B58, scale * 0.1, arg0->x_position, arg0->unkAC, arg0->z_position);
         }
     }
 }
 
-void func_global_asm_80686340(void) {
-    func_global_asm_807149B8(1);
-    func_global_asm_807149FC(0x14);
-    func_global_asm_8071498C(func_global_asm_8071827C);
+void particleInitDefaultState(void) {
+    effectSetDepth(1);
+    effectSetDuration(0x14);
+    effectSetCallback(effectFadeOutMatrixUpdate);
     changeActorColor(0xFF, 0xFF, 0xFF, 0xC8);
-    func_global_asm_80714A28(4);
+    effectSetFlags(4);
 }
 
-void func_global_asm_80686390(Actor *actor, f32 arg1, f32 x, f32 y, f32 z) {
+void effectSpawnDebrisParticles(Actor *actor, f32 arg1, f32 x, f32 y, f32 z) {
     f32 var_f0;
     f32 scale;
     s32 pad;
@@ -512,13 +512,13 @@ void func_global_asm_80686390(Actor *actor, f32 arg1, f32 x, f32 y, f32 z) {
             } else if (var_f0 < 20.0f) {
                 playSoundAtActorPosition(actor, 0xF, 0xFF, 0x7F, 1);
             } else {
-                func_global_asm_8068613C(actor);
+                effectSpawnBurstParticles(actor);
             }
         }
     } else {
         scale = arg1;
     }
-    func_global_asm_80686340();
+    particleInitDefaultState();
     drawSpriteAtPosition(
         &D_global_asm_8071FBF4,
         scale * 0.3,
@@ -526,8 +526,8 @@ void func_global_asm_80686390(Actor *actor, f32 arg1, f32 x, f32 y, f32 z) {
         y,
         z
     );
-    func_global_asm_80686340();
-    func_global_asm_8071496C(2);
+    particleInitDefaultState();
+    effectSetStartDelay(2);
     drawSpriteAtPosition(
         &D_global_asm_8071FBF4,
         scale * 0.05,
@@ -535,8 +535,8 @@ void func_global_asm_80686390(Actor *actor, f32 arg1, f32 x, f32 y, f32 z) {
         y,
         z + RandClamp((u8)(30.0f * scale)) - (u8)(15.0f * scale)
     );
-    func_global_asm_80686340();
-    func_global_asm_8071496C(4);
+    particleInitDefaultState();
+    effectSetStartDelay(4);
     drawSpriteAtPosition(
         &D_global_asm_8071FBF4,
         scale * 0.05,
@@ -546,48 +546,48 @@ void func_global_asm_80686390(Actor *actor, f32 arg1, f32 x, f32 y, f32 z) {
     );
 }
 
-void func_global_asm_8068696C(Actor *actor) {
+void effectSpawnActorOrbitParticles(Actor *actor) {
     s32 i;
     for (i = 0; i < 0x10; i++) {
-        func_global_asm_807149B8(1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_80714950((s32)actor);
-        func_global_asm_8071498C(func_global_asm_8071DC90);
+        effectSetDepth(1);
+        effectSetDuration(-1);
+        effectSetSpeed((s32)actor);
+        effectSetCallback(effectActorOrbitFollowUpdate);
         drawSpriteAtPosition(D_global_asm_8074E880[i % 3], 0.7f, actor->x_position, actor->y_position, actor->z_position);
     }
 }
 
-void func_global_asm_80686A5C(Actor *actor, f32 arg1, f32 arg2, s32 arg3) {
+void effectSpawnRingBursts(Actor *actor, f32 arg1, f32 arg2, s32 arg3) {
     s32 i;
     for (i = 0; i < 3; i++) {
-        func_global_asm_807149B8(1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_80714950((s32)actor);
-        func_global_asm_8071498C(func_global_asm_8071E1C8);
-        func_global_asm_8071E110(drawSpriteAtPosition(D_global_asm_8074E880[i], 0.7f, actor->x_position, actor->y_position, actor->z_position), 1, (i * 1365.3334f), arg1, arg2, arg3);
+        effectSetDepth(1);
+        effectSetDuration(-1);
+        effectSetSpeed((s32)actor);
+        effectSetCallback(effectArcAroundActorUpdate);
+        effectArcMotionInit(drawSpriteAtPosition(D_global_asm_8074E880[i], 0.7f, actor->x_position, actor->y_position, actor->z_position), 1, (i * 1365.3334f), arg1, arg2, arg3);
     }
     for (i = 0; i < 3; i++) {
-        func_global_asm_807149B8(1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_80714950((s32)actor);
-        func_global_asm_8071498C(func_global_asm_8071E1C8);
-        func_global_asm_8071E110(drawSpriteAtPosition(D_global_asm_8074E880[i], 0.7f, actor->x_position, actor->y_position, actor->z_position), 0, (i * 1365.3334f), arg1, arg2, arg3);
+        effectSetDepth(1);
+        effectSetDuration(-1);
+        effectSetSpeed((s32)actor);
+        effectSetCallback(effectArcAroundActorUpdate);
+        effectArcMotionInit(drawSpriteAtPosition(D_global_asm_8074E880[i], 0.7f, actor->x_position, actor->y_position, actor->z_position), 0, (i * 1365.3334f), arg1, arg2, arg3);
     }
 }
 
-void func_global_asm_80686CF8(Actor *actor) {
+void effectSpawnBurstParticleCluster(Actor *actor) {
     s32 i;
 
     for (i = 0; i < 0x1E; i++) {
-        func_global_asm_807149B8(1);
-        func_global_asm_807149FC(1);
-        func_global_asm_8071498C(func_global_asm_8071EA24);
-        func_global_asm_8071496C(i / 7);
+        effectSetDepth(1);
+        effectSetDuration(1);
+        effectSetCallback(effectBurstParticleUpdate);
+        effectSetStartDelay(i / 7);
         drawSpriteAtPosition(D_global_asm_8074E880[i % 3], 1.4f, actor->x_position, actor->y_position + 10.0f, actor->z_position);
     }
 }
 
-void func_global_asm_80686E40(f32 x, f32 y, f32 z, s32 arg3) {
+void effectSpawnParticleRingAtPosition(f32 x, f32 y, f32 z, s32 arg3) {
     s32 i;
     s32 var_s4;
     s32 var_s5;
@@ -603,16 +603,16 @@ void func_global_asm_80686E40(f32 x, f32 y, f32 z, s32 arg3) {
         var_s4 = 2;
     }
     for (i = 0; i < var_s5; i++) {
-        func_global_asm_807149B8(1);
-        func_global_asm_807149FC(1);
-        func_global_asm_8071498C(func_global_asm_80717930);
-        func_global_asm_8071496C(i >> var_s4);
-        func_global_asm_80714950(arg3);
+        effectSetDepth(1);
+        effectSetDuration(1);
+        effectSetCallback(effectOrbitRiseUpdate);
+        effectSetStartDelay(i >> var_s4);
+        effectSetSpeed(arg3);
         drawSpriteAtPosition(D_global_asm_8074E880[i % 3], 0.5f, x, y, z);
     }
 }
 
-void func_global_asm_80686F90(u8 arg0, s16 arg1, s16 arg2) {
+void effectSpawnChildAtNode(u8 arg0, s16 arg1, s16 arg2) {
     spawnActor(ACTOR_BOSS_DOGADON_LIGHTBEAM, 0xC0);
     if (arg0) {
         getBonePosition(gCurrentActorPointer, arg0, &gLastSpawnedActor->x_position, &gLastSpawnedActor->y_position, &gLastSpawnedActor->z_position);
@@ -626,7 +626,7 @@ void func_global_asm_80686F90(u8 arg0, s16 arg1, s16 arg2) {
     gLastSpawnedActor->animation_state->scale_y *= 0.01;
 }
 
-void func_global_asm_80687080(void) {
+void effectActorGrowthTick(void) {
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->object_properties_bitfield &= ~0x8000;
         gCurrentActorPointer->object_properties_bitfield |= 0x800000;
@@ -648,7 +648,7 @@ void func_global_asm_80687080(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806871DC(u8 arg0) {
+void effectSpawnActorBoneEffects(u8 arg0) {
     s16 var_s4;
     u8 boneIndex;
     u8 var_s2;
@@ -668,42 +668,42 @@ void func_global_asm_806871DC(u8 arg0) {
                     break;
                 }
             case 1:
-                func_global_asm_80714998(1);
+                effectSetFrameDelay(1);
                 changeActorColor(0xB4, 0xB4, 0xB4, 0xC8);
-                func_global_asm_8068588C(gCurrentActorPointer, boneIndex, 2.0f, 0.0f, 0.0f, 0.0f, -0x78);
+                effectSpawnBoneDefault(gCurrentActorPointer, boneIndex, 2.0f, 0.0f, 0.0f, 0.0f, -0x78);
                 break;
             case 2:
                 if (boneIndex < 0xA) {
                     break;
                 }
             case 0:
-                func_global_asm_807149B8(1);
-                func_global_asm_8071498C(func_global_asm_80717D4C);
-                func_global_asm_80714950(-1000);
+                effectSetDepth(1);
+                effectSetCallback(effectSinkBySpeedUpdate);
+                effectSetSpeed(-1000);
                 changeActorColor(0xFF, 0xD7, 0x58, 0xFF);
-                func_global_asm_80714C08(&D_global_asm_80720120, (RandClamp(100) / 30.0) + 1.0, gCurrentActorPointer, boneIndex, 0);
+                effectCreateAtActorBone(&D_global_asm_80720120, (RandClamp(100) / 30.0) + 1.0, gCurrentActorPointer, boneIndex, 0);
                 break;
         }
         var_s2++;
     }
 }
 
-void func_global_asm_80687400(void) {
+void effectScreenCenterFlash(void) {
     playSound(0x2D4, 0x7FFF, 63.0f, 1.0f, 0, 0);
-    func_global_asm_807149FC(0xC8);
-    func_global_asm_8071495C();
-    func_global_asm_8071498C(func_global_asm_8071EFDC);
+    effectSetDuration(0xC8);
+    effectSetScreenSpace();
+    effectSetCallback(effectGrowFadeUpdate);
     drawSpriteAtPosition(&D_global_asm_80721158, 1.0f, 160.0f, 120.0f, -10.0f);
 }
 
-void func_global_asm_80687474(Actor *arg0, f32 arg1) {
+void actorSpawnAttachment(Actor *arg0, f32 arg1) {
     spawnActor(ACTOR_SHOCKWAVE_MAD_JACK, 0x5D);
     gLastSpawnedActor->object_properties_bitfield |= 0x400;
     playActorAnimation(gLastSpawnedActor, 0x334);
     moveAndScaleActorToAnother(gLastSpawnedActor, arg0, arg0->animation_state->scale_y * arg1);
 }
 
-void func_global_asm_806874EC(void) {
+void effectSpawnKongRing(void) {
     f32 temp_f20;
     f32 x, y, z;
     f32 temp_f22;
@@ -733,23 +733,23 @@ void func_global_asm_806874EC(void) {
     for (i = 0; i != 0x40; i++) {
         var_s1 += (RandClamp(1024));
         var_s1 &= 0xFFF;
-        func_global_asm_80714998(2);
-        func_global_asm_807149B8(1);
-        func_global_asm_8071498C(func_global_asm_80717D4C);
-        func_global_asm_80714950(((RandClamp(32767) % 51) + 0x64) * temp_f28);
-        func_global_asm_8071496C(i * 0.33333334f);
-        func_global_asm_80714A28(0x20);
-        temp_f20 = (func_global_asm_80612794(var_s1) * temp_f22) + x;
-        drawSpriteAtPosition(D_global_asm_8074E880[((i % 3))], temp_f28 * 0.3f, temp_f20, y, (func_global_asm_80612790(var_s1) * temp_f22) + z);
+        effectSetFrameDelay(2);
+        effectSetDepth(1);
+        effectSetCallback(effectSinkBySpeedUpdate);
+        effectSetSpeed(((RandClamp(32767) % 51) + 0x64) * temp_f28);
+        effectSetStartDelay(i * 0.33333334f);
+        effectSetFlags(0x20);
+        temp_f20 = (mathSinF(var_s1) * temp_f22) + x;
+        drawSpriteAtPosition(D_global_asm_8074E880[((i % 3))], temp_f28 * 0.3f, temp_f20, y, (mathCosF(var_s1) * temp_f22) + z);
     }
 }
 
-void func_global_asm_806877C8(u8 arg0) {
-    func_global_asm_807149B8(1);
-    func_global_asm_80714C08(&D_global_asm_8072006C, 1.0f, gCurrentActorPointer, arg0, 0);
+void effectSpawnBoneSparkAttached(u8 arg0) {
+    effectSetDepth(1);
+    effectCreateAtActorBone(&D_global_asm_8072006C, 1.0f, gCurrentActorPointer, arg0, 0);
 }
 
-void func_global_asm_8068780C(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
+void effectSpawnJointBeam(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     f32 x1, y1, z1;
     f32 x2, y2, z2;
     f32 sp5C;
@@ -766,44 +766,44 @@ void func_global_asm_8068780C(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
     boneIndex2 = (RandClamp(32767) % ((arg3 - arg2) + 1)) + arg2;
     getBonePosition(gCurrentActorPointer, boneIndex1, &x1, &y1, &z1);
     getBonePosition(gCurrentActorPointer, boneIndex2, &x2, &y2, &z2);
-    func_global_asm_80626F8C(x1, y1, z1, &sp58, &sp54, 0, 1.0f, 0);
-    func_global_asm_80626F8C(x2, y2, z2, &sp50, &sp4C, 0, 1.0f, 0);
-    sp5C = ((func_global_asm_80665DE0(sp50, sp4C, sp58, sp54) * 0x168) / 4096) + 0x5A;
+    camProjectToScreen(x1, y1, z1, &sp58, &sp54, 0, 1.0f, 0);
+    camProjectToScreen(x2, y2, z2, &sp50, &sp4C, 0, 1.0f, 0);
+    sp5C = ((mathAngleBetweenPoints2D(sp50, sp4C, sp58, sp54) * 0x168) / 4096) + 0x5A;
     if (sp5C < 270.0f) {
         sp5C += 180.0f;
     }
     sp48 = sqrtf(((sp58 - sp50) * (sp58 - sp50)) + ((sp54 - sp4C) * (sp54 - sp4C)));
-    func_global_asm_807149B8(1);
-    func_global_asm_807149FC(1);
-    func_global_asm_80714950(sp5C);
-    func_global_asm_8071498C(func_global_asm_8071E028);
+    effectSetDepth(1);
+    effectSetDuration(1);
+    effectSetSpeed(sp5C);
+    effectSetCallback(effectBeamRotateUpdate);
     drawSpriteAtPosition(&D_global_asm_80720B24, sp48 * 0.008, (x1 + x2) * 0.5, (y1 + y2) * 0.5, (z1 + z2) * 0.5);
     if (RandClamp(1000) & 1) {
-        func_global_asm_806595F0(1);
+        lightSetFlags(1);
         createLight(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0.0f, 0.0f, 0.0f, 150.0f, 0, 0x96, 0x64, 0xFF);
     }
     if ((gCurrentActorPointer->unk58 == ACTOR_BOSS_ARMY_DILLO) && (RandChance(0.1))) {
         s16 temp;
-        func_global_asm_806877C8(((RandClamp(32767) % 10) + 0xD));
+        effectSpawnBoneSparkAttached(((RandClamp(32767) % 10) + 0xD));
         temp = RandChance(0.5) ? 0x8A : 0xA1;
         playSoundAtPosition(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, temp, 0xFF, 0x7F, 0x28, 0, 0.3f, 0);
     }
 }
 
-void func_global_asm_80687C48(void) {
+void effectShowBananaMedalIcon(void) {
     playSound(0xF2, 0x7FFF, 63.0f, 1.0f, 0, 0);
     playSong(MUSIC_151_BANANA_MEDAL_GET, 1.0f);
-    func_global_asm_807149FC(0xC8);
-    func_global_asm_8071495C();
-    func_global_asm_8071498C(func_global_asm_8071EFDC);
+    effectSetDuration(0xC8);
+    effectSetScreenSpace();
+    effectSetCallback(effectGrowFadeUpdate);
     drawSpriteAtPosition(&D_global_asm_80720558, 1.0f, 160.0f, 120.0f, -10.0f);
 }
 
-void func_global_asm_80687CC8(void) {
+void effectShowCrownIcon(void) {
     playSound(0xF2, 0x7FFF, 63.0f, 1.0f, 0, 0);
     playSong(MUSIC_151_BANANA_MEDAL_GET, 1.0f);
-    func_global_asm_807149FC(0xC8);
-    func_global_asm_8071495C();
-    func_global_asm_8071498C(func_global_asm_8071EFDC);
+    effectSetDuration(0xC8);
+    effectSetScreenSpace();
+    effectSetCallback(effectGrowFadeUpdate);
     drawSpriteAtPosition(&D_global_asm_807210EC, 1.0f, 160.0f, 120.0f, -10.0f);
 }
