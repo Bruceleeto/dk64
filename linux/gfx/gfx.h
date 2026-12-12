@@ -88,6 +88,11 @@ void gfxBackendBeginTask(void);
 void gfxBackendEndTask(void);
 void gfxBackendSetColorImage(u32 addr, u32 width, u32 siz);
 void gfxBackendDrawTriangles(const GfxState *st, const GfxVtx *v, u32 count);
+/* A strip (gfx_native.h's NAT_STRIP): triangle k is v[k], v[k+1], v[k+2], the first two swapped when k is odd. The
+ * backend culls (st->geometry's G_CULL_FRONT/BACK) and returns 0, having drawn nothing, if it can't take it whole
+ * (it crosses the scissor): gfx.c then draws its triangles. Only called if gGfxBackendStrips (the Dreamcast). */
+extern const int gGfxBackendStrips;
+int gfxBackendDrawStrip(const GfxState *st, const GfxVtx *v, u32 count);
 /* screen-space rectangle in N64 pixels (lrx/lry exclusive) */
 void gfxBackendFillRect(const GfxState *st, float ulx, float uly, float lrx, float lry);
 void gfxBackendTexRect(const GfxState *st, int tile, float ulx, float uly, float lrx, float lry,

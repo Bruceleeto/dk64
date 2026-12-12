@@ -364,6 +364,7 @@ void natCapture(const GfxState *st, const GfxVtx *v, u32 count) {
     if (sCapCur->nb != 0 && memcmp(&c[-1].st, &c->st, sizeof c->st) == 0 && c[-1].key[0] == c->key[0] &&
         c[-1].key[1] == c->key[1]) {
         memcpy(&sCapCur->v[sCapCur->nv], v, count * sizeof *v);
+        gfxCanonTris(&sCapCur->v[sCapCur->nv], count);
         sCapCur->nv += count;
         c[-1].count += count;
         return;
@@ -372,6 +373,7 @@ void natCapture(const GfxState *st, const GfxVtx *v, u32 count) {
     c->first = sCapCur->nv;
     c->count = count;
     memcpy(&sCapCur->v[sCapCur->nv], v, count * sizeof *v);
+    gfxCanonTris(&sCapCur->v[sCapCur->nv], count);
     sCapCur->nv += count;
 }
 
@@ -478,6 +480,64 @@ static void startState(GfxState *st, float ts[2], int ones) {
     memset(gGfxTmem, ones ? 0xFF : 0, sizeof gGfxTmem);
     ts[0] = ones ? 0.5f : 1.0f;
     ts[1] = ones ? 0.25f : 1.0f;
+}
+
+// the triangles waiting to become strips, in their order
+static u8 sTri[4096][3];
+static u32 sNTri;
+
+static void putOp(u32 w0, u32 w1) {
+    sOut.ops = grow(sOut.ops, &sOut.capOps, sOut.nOps + 1, sizeof(Op));
+    sOut.ops[sOut.nOps].w0 = w0;
+    sOut.ops[sOut.nOps].w1 = w1;
+    sOut.nOps++;
+}
+
+// the waiting triangles as strips, their order kept: each strip starts with the corner rotation that carries it
+// furthest
+static void flushStrips(void) {
+    u32 i = 0;
+    while (i < sNTri) {
+        u8 best[4096 + 2];
+        u32 bestN = 0, bestEnd = i, r;
+        for (r = 0; r < 3; r++) {
+            u8 st[4096 + 2];
+            u32 n = 3, k = i + 1;
+            st[0] = sTri[i][r];
+            st[1] = sTri[i][(r + 1) % 3];
+            st[2] = sTri[i][(r + 2) % 3];
+            for (; k < sNTri; k++) {
+                // triangle n - 2 of the strip: its first two corners, swapped when odd, are the last two
+                u8 a = (n - 2) % 2 == 0 ? st[n - 2] : st[n - 1], b = (n - 2) % 2 == 0 ? st[n - 1] : st[n - 2];
+                u32 q;
+                int found = -1;
+                for (q = 0; q < 3; q++) {
+                    if (sTri[k][q] == a && sTri[k][(q + 1) % 3] == b) {
+                        found = (int)q;
+                    }
+                }
+                if (found < 0) {
+                    break;
+                }
+                st[n++] = sTri[k][(found + 2) % 3];
+            }
+            if (k > bestEnd) {
+                bestEnd = k;
+                bestN = n;
+                memcpy(best, st, n);
+            }
+        }
+        putOp(((u32)NAT_STRIP << 24) | bestN, 0);
+        for (r = 0; r < bestN; r += 8) {
+            u32 w[2] = { 0, 0 }, q;
+            for (q = 0; q < 8 && r + q < bestN; q++) {
+                w[q / 4] |= (u32)best[r + q] << (8 * (q % 4));
+            }
+            putOp(w[0], w[1]);
+        }
+        i = bestEnd;
+    }
+    sNTri = 0;
 }
 
 static int countTris(const Run *r) {
@@ -697,9 +757,20 @@ static void natOne(u32 offset, const u32 *seg) {
             }
             lastState = o.w1;
         }
-        sOut.ops = grow(sOut.ops, &sOut.capOps, sOut.nOps + 1, sizeof(Op));
-        sOut.ops[sOut.nOps++] = o;
+        if ((o.w0 >> 24) == NAT_TRI) {
+            if (sNTri == 4096) {
+                flushStrips();
+            }
+            sTri[sNTri][0] = (u8)(o.w0 >> 16);
+            sTri[sNTri][1] = (u8)(o.w0 >> 8);
+            sTri[sNTri][2] = (u8)o.w0;
+            sNTri++;
+            continue;
+        }
+        flushStrips();
+        putOp(o.w0, o.w1);
     }
+    flushStrips();
     sOut.lists = grow(sOut.lists, &sOut.capLists, sOut.nLists + 1, sizeof(OutList));
     l = &sOut.lists[sOut.nLists].list;
     memset(l, 0, sizeof *l);
