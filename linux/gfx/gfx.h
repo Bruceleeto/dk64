@@ -7,6 +7,7 @@ typedef struct {
     u8 fmt, siz, palette, cms, cmt, masks, maskt, shifts, shiftt;
     u16 line, tmem;
     u16 uls, ult, lrs, lrt; /* 10.2 */
+    u32 natKey[2];          /* converted lists (gfx_native.c): the texture's key, lo/hi; 0 = hash TMEM */
 } GfxTile;
 
 typedef struct {
@@ -53,6 +54,30 @@ int gfxTmemDecode(const GfxState *st, int t, GfxTexImage *out);
 /* the size and key gfxTmemDecode would return, without decoding (rgba NULL); 0 if empty */
 int gfxTmemKey(const GfxState *st, int t, GfxTexImage *out);
 u32 gfxTileWidth(const GfxTile *t);
+/* whether the combiner can read the tile after texTile (TEXEL1 in either cycle; in the second cycle TEXEL0 too,
+ * conservatively): when it can't, that tile's texture doesn't matter */
+static inline int gfxUsesTile1(const GfxState *st) {
+    u32 h = st->combineHi, l = st->combineLo, i;
+    u32 c0[8] = { h >> 20 & 15, l >> 28 & 15, h >> 15 & 31, l >> 15 & 7, h >> 12 & 7, l >> 12 & 7, h >> 9 & 7, l >> 9 & 7 };
+    u32 c1[8] = { h >> 5 & 15, l >> 24 & 15, h & 31, l >> 6 & 7, l >> 21 & 7, l >> 3 & 7, l >> 18 & 7, l & 7 };
+    for (i = 0; i < 8; i++) {
+        if (c0[i] == 2 || (i == 2 && c0[i] == 9)) {
+            return 1;
+        }
+    }
+    if (((st->otherH >> 20) & 3) == 1) {
+        for (i = 0; i < 8; i++) {
+            if (c1[i] == 1 || c1[i] == 2 || (i == 2 && (c1[i] == 8 || c1[i] == 9))) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* gfx_native.c: texels for a converted list's texture key (Linux reads them from the Dreamcast's texture pack);
+ * returns 0 when it has none */
+int gfxNatTexels(u64 key, u32 w, u32 h, u8 *rgba);
 u32 gfxTileHeight(const GfxTile *t);
 
 /* backend (gfx_gl.c or gfx_null.c) */

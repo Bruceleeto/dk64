@@ -95,7 +95,13 @@ u8 modelSlotStepAnimations(s16 arg0) {
 void modelAnimEntryBuildNodeMatrices(Struct807FDB00 *arg0);
 
 void modelAnimEntryStep(s32 arg0) {
+#ifdef TARGET_PC
+    void modelAnimEntryAdvance(s32);
+    // The N64 left arg0 in a0 for this call; the SH4 doesn't keep it in r4 (house in Training Grounds never rose).
+    modelAnimEntryAdvance(arg0);
+#else
     modelAnimEntryAdvance();
+#endif
     modelAnimEntryBuildNodeMatrices((Struct807FDB00 *) arg0);
 }
 

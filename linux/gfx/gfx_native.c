@@ -1,0 +1,232 @@
+/* Converted display lists (gfx_native.h): which model files the game has loaded, their blocks of the pack,
+ * and the list a G_DL lands on. Shared by the Linux and Dreamcast builds. */
+#include "gfx_native.h"
+#include <stdio.h>
+
+#ifndef PC_NAT_PATH
+#define PC_NAT_PATH "build/models.bin"
+#endif
+#ifndef PC_TEX_PATH
+#define PC_TEX_PATH "build/textures.bin"
+#endif
+
+#ifdef DREAMCAST
+int gGfxNative = 1; /* the point of it: no list decoding or TMEM loads where a converted list exists */
+#else
+int gGfxNative; /* --native, --native-check */
+#endif
+
+typedef struct {
+    u32 tableFile, offset, size;
+} NatDir;
+
+static FILE *sFile;
+static NatDir *sDir;
+static u32 sDirCount;
+static int sTried;
+
+#define NAT_SLOTS 16
+static struct {
+    u8 *buf;
+    u32 size, age;
+    NatBlock *block;
+} sSlot[NAT_SLOTS];
+static u32 sAge;
+
+static void natOpen(void) {
+    u32 head[4];
+    sTried = 1;
+    if ((sFile = fopen(PC_NAT_PATH, "rb")) == NULL) {
+        printf("PORT: no converted lists (%s)\n", PC_NAT_PATH);
+        return;
+    }
+    if (fread(head, 4, 4, sFile) != 4 || memcmp(head, "DKNM", 4) != 0 || head[1] != NAT_VERSION ||
+        head[2] != sizeof(GfxState) || (sDir = malloc(head[3] * sizeof *sDir)) == NULL ||
+        fread(sDir, sizeof *sDir, head[3], sFile) != head[3]) {
+        printf("PORT: %s is not a version %d pack for this build: rebuild it\n", PC_NAT_PATH, NAT_VERSION);
+        fclose(sFile);
+        sFile = NULL;
+        return;
+    }
+    sDirCount = head[3];
+}
+
+static void slotFree(int i) {
+    free(sSlot[i].block);
+    sSlot[i].buf = NULL;
+    sSlot[i].block = NULL;
+}
+
+/* getPointerTableFile: every file the game loads, so a file that reuses another's memory drops it */
+void portNatFileLoaded(s32 table, s32 index, void *buf, u32 size) {
+    u8 *p = buf;
+    u32 key = (u32)table << 16 | (u32)index, lo = 0, hi, i, oldest = 0;
+    NatBlock *b;
+    if (!gGfxNative || buf == NULL) {
+        return;
+    }
+    for (i = 0; i < NAT_SLOTS; i++) {
+        if (sSlot[i].buf != NULL && sSlot[i].buf < p + size && p < sSlot[i].buf + sSlot[i].size) {
+            slotFree((int)i);
+        }
+    }
+    if (!sTried) {
+        natOpen();
+    }
+    if (sFile == NULL) {
+        return;
+    }
+    for (hi = sDirCount; lo < hi;) {
+        u32 mid = (lo + hi) / 2;
+        if (sDir[mid].tableFile < key) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    if (lo == sDirCount || sDir[lo].tableFile != key) {
+        return;
+    }
+    if ((b = malloc(sDir[lo].size)) == NULL) {
+        return;
+    }
+    if (fseek(sFile, (long)sDir[lo].offset, SEEK_SET) != 0 || fread(b, 1, sDir[lo].size, sFile) != sDir[lo].size) {
+        free(b);
+        return;
+    }
+    for (i = 0; i < NAT_SLOTS; i++) {
+        if (sSlot[i].buf == NULL) {
+            oldest = i;
+            break;
+        }
+        if (sSlot[i].age < sSlot[oldest].age) {
+            oldest = i;
+        }
+    }
+    if (sSlot[oldest].buf != NULL) {
+        slotFree((int)oldest);
+    }
+    sSlot[oldest].buf = p;
+    sSlot[oldest].size = size;
+    sSlot[oldest].age = ++sAge;
+    sSlot[oldest].block = b;
+}
+
+const NatList *gfxNatFind(u32 host, const u32 *seg, const NatBlock **block) {
+    int i;
+    for (i = 0; i < NAT_SLOTS; i++) {
+        const NatBlock *b = sSlot[i].block;
+        const NatList *lists, *l;
+        u32 off = host - (u32)sSlot[i].buf, lo = 0, hi, k;
+        const u32 *at = (const u32 *)host;
+        if (b == NULL || host < (u32)sSlot[i].buf || off >= sSlot[i].size) {
+            continue;
+        }
+        lists = (const NatList *)((const u8 *)b + b->listOff);
+        for (hi = b->listCount; lo < hi;) {
+            u32 mid = (lo + hi) / 2;
+            if (lists[mid].offset < off) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        if (lo == b->listCount || lists[lo].offset != off) {
+            return NULL;
+        }
+        l = &lists[lo];
+        if (at[0] != l->check[0] || (l->check[1] != 0 && at[1] != l->check[1])) {
+            return NULL;
+        }
+        for (k = 0; k < 2; k++) {
+            if (l->reqSeg[k] != 0xFF && seg[l->reqSeg[k]] != (u32)sSlot[i].buf + l->reqRel[k]) {
+                return NULL;
+            }
+        }
+        *block = b;
+        return l;
+    }
+    return NULL;
+}
+
+/* ---------------------------------------------------------------- textures by key (Linux)
+ * The Dreamcast's pre-converted textures, decoded back: on the Dreamcast, gfx_pvr.c looks a key up in the
+ * same pack before it asks for texels, so this only serves Linux. */
+
+typedef struct {
+    u32 keyLo, keyHi;
+    u16 w, h, pw, ph;
+    u32 flags, offset;
+} TexEntry;
+
+static FILE *sTexFile;
+static TexEntry *sTex;
+static u32 sTexCount;
+static int sTexTried;
+
+#define TWIDTAB(x) ((x & 1) | ((x & 2) << 1) | ((x & 4) << 2) | ((x & 8) << 3) | ((x & 16) << 4) | \
+                    ((x & 32) << 5) | ((x & 64) << 6) | ((x & 128) << 7) | ((x & 256) << 8) | ((x & 512) << 9))
+#define TWIDOUT(x, y) (TWIDTAB((y)) | (TWIDTAB((x)) << 1))
+
+int __attribute__((weak)) gfxNatTexels(u64 key, u32 w, u32 h, u8 *rgba) {
+    static u16 *tw;
+    u32 lo = 0, hi, x, y, min, mask;
+    const TexEntry *e;
+    if (!sTexTried) {
+        u32 head[4]; /* 'DKTX', version, count, pad */
+        sTexTried = 1;
+        if ((sTexFile = fopen(PC_TEX_PATH, "rb")) == NULL || fread(head, 4, 4, sTexFile) != 4 ||
+            memcmp(head, "DKTX", 4) != 0 || (sTex = malloc(head[2] * sizeof *sTex)) == NULL ||
+            fread(sTex, sizeof *sTex, head[2], sTexFile) != head[2]) {
+            printf("PORT: no texture pack (%s) for the converted lists\n", PC_TEX_PATH);
+            return 0;
+        }
+        sTexCount = head[2];
+    }
+    for (hi = sTexCount; lo < hi;) {
+        u32 mid = (lo + hi) / 2;
+        u64 k = ((u64)sTex[mid].keyHi << 32) | sTex[mid].keyLo;
+        int c = k != key ? (k < key ? -1 : 1) : sTex[mid].w != w ? (sTex[mid].w < w ? -1 : 1)
+                                                                  : sTex[mid].h != h ? (sTex[mid].h < h ? -1 : 1) : 0;
+        if (c == 0) {
+            lo = mid;
+            break;
+        }
+        if (c < 0) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    if (lo >= sTexCount || (((u64)sTex[lo].keyHi << 32) | sTex[lo].keyLo) != key || sTex[lo].w != w || sTex[lo].h != h) {
+        return 0;
+    }
+    e = &sTex[lo];
+    if (tw == NULL && (tw = malloc(1024 * 1024 * 2)) == NULL) {
+        return 0;
+    }
+    if (fseek(sTexFile, (long)e->offset, SEEK_SET) != 0 ||
+        fread(tw, 2, (size_t)e->pw * e->ph, sTexFile) != (size_t)e->pw * e->ph) {
+        return 0;
+    }
+    min = e->pw < e->ph ? e->pw : e->ph;
+    mask = min - 1;
+    for (y = 0; y < h; y++) {
+        for (x = 0; x < w; x++) {
+            u16 p = tw[TWIDOUT(x & mask, y & mask) + (x / min + y / min) * min * min];
+            u8 *o = &rgba[(y * w + x) * 4];
+            if (e->flags & 1) {
+                o[0] = (u8)((p >> 11) << 3 | (p >> 13));
+                o[1] = (u8)(((p >> 5) & 63) << 2 | ((p >> 9) & 3));
+                o[2] = (u8)((p & 31) << 3 | ((p >> 2) & 7));
+                o[3] = 255;
+            } else {
+                o[3] = (u8)((p >> 12) * 17);
+                o[0] = (u8)(((p >> 8) & 15) * 17);
+                o[1] = (u8)(((p >> 4) & 15) * 17);
+                o[2] = (u8)((p & 15) * 17);
+            }
+        }
+    }
+    return 1;
+}

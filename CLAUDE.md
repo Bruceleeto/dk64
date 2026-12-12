@@ -291,6 +291,19 @@ time and lives in `build/` or `pc/`:
     `gfxDrawRotatedTiledBackground`: pieces change every frame). Those are decoded at run time.
   - To check coverage, log keys in `gfx_gl.c` (the `t0` tile, as the DC looks up) over several maps and
     diff them against `texwalk.txt`. Remove the logging after.
+- `build/models.bin` / `pc/models.bin` (both ports; the Dreamcast uses it by default, Linux with `--native`): converted
+  display lists, made by the same `pc_texwalk` run (`tools/pc_natconv.c`, format in `linux/gfx/gfx_native.h`).
+  - Each map list (table 1) is run twice, from all-clear and all-set state. Kept: vertex loads, triangles and top-level
+    `G_CULLDL`s. Each run of state commands and texture loads becomes one state record: the bits both runs agree on,
+    over a mask. Textures are named by key (`GfxTile.natKey`), so a replay loads no TMEM. Vertices are read live
+    through the segments, so the game's chunk lighting still shows.
+  - Not converted (they stay interpreted): matrices, `G_MOVEWORD`/`G_MOVEMEM`, rectangles, `G_BRANCH_Z`,
+    `G_MODIFYVTX`, textures through a segment outside the file (texture animations), and a `G_CULLDL` inside a
+    sub-list. The interpreter calls that list's sub-lists, and those are converted on their own.
+  - Replay happens at `G_DL` (`natRunOrCheck` in `gfx.c`). `getPointerTableFile` registers each loaded file
+    (`portNatFileLoaded`). A list matches by its file offset, its first command and the segments it needs.
+  - Checks: the tool replays every list from both starting states and must draw exactly what the list did.
+    `./dk64 --native-check` runs both at run time and prints `converted list at file offset ... differs`.
 
 ## Using Donkey-Kong-64-Recompiled (`../Donkey-Kong-64-Recompiled`)
 

@@ -1,0 +1,579 @@
+// Converted display lists (linux/gfx/gfx_native.h): pc_texwalk's second pass, over the same model files.
+//
+// Each list is run through the renderer twice, from two opposite starting states (every state bit and TMEM
+// byte clear, then every one set), recording what it does. Vertex loads, triangles and G_CULLDLs are kept
+// as they are. The state at each load and triangle becomes a record of the bits that came out the same in
+// both runs (the list decided them) over a mask; the rest the list inherits. A tile's texture becomes its
+// key when both runs agree on it.
+//
+// A list stays with the interpreter (not converted) when it does something a replay can't: matrices,
+// segments, lights or viewport (G_MTX, G_MOVEWORD, G_MOVEMEM), rectangles, G_BRANCH_Z, G_MODIFYVTX, a
+// texture or sub-list through a segment that doesn't point into its own file (texture animations bind
+// those per frame), or anything at a host address.
+//
+// Every converted list is replayed here from both starting states and must draw exactly what the list drew.
+#include "gfx_native.h"
+#include <PR/mbi.h>
+
+void pc_fatal(const char *fmt, ...);
+extern u8 gGfxTmem[4096];
+
+int gNatCapturing;
+
+// ---------------------------------------------------------------- recording one run
+
+typedef struct {
+    GfxState st;
+    float ts[2];
+} Snap;
+
+typedef struct {
+    u32 w0, w1;
+} Op;
+
+typedef struct {
+    Op *op;
+    u32 nOp, capOp;
+    Snap *snap;
+    u32 nSnap, capSnap;
+} Run;
+
+static Run sRun[2], *sCur;
+static const u8 *sFile;
+static u32 sFileSize;
+static const u32 *sSeg;
+static const char *sReject;
+static int sDirty;
+static u8 sReqSeg[2];
+static u32 sReqRel[2];
+static u32 sSub[256], sNSub; // sub-lists the list calls, converted on their own after it
+
+static void *grow(void *p, u32 *cap, u32 need, u32 size) {
+    if (need > *cap) {
+        *cap = need * 2 + 16;
+        if ((p = realloc(p, (size_t)*cap * size)) == NULL) {
+            pc_fatal("out of memory");
+        }
+    }
+    return p;
+}
+
+static void emit(u32 w0, u32 w1) {
+    sCur->op = grow(sCur->op, &sCur->capOp, sCur->nOp + 1, sizeof(Op));
+    sCur->op[sCur->nOp].w0 = w0;
+    sCur->op[sCur->nOp].w1 = w1;
+    sCur->nOp++;
+}
+
+static void snap(void) {
+    Snap *s;
+    GfxTexImage img;
+    int t;
+    if (!sDirty) {
+        return;
+    }
+    sDirty = 0;
+    sCur->snap = grow(sCur->snap, &sCur->capSnap, sCur->nSnap + 1, sizeof(Snap));
+    s = &sCur->snap[sCur->nSnap];
+    s->st = gGfx;
+    for (t = 0; t < 8; t++) {
+        GfxTile *tile = &s->st.tiles[t];
+        tile->natKey[0] = tile->natKey[1] = 0;
+        if (gfxTmemKey(&gGfx, t, &img)) {
+            tile->natKey[0] = (u32)img.key;
+            tile->natKey[1] = (u32)(img.key >> 32);
+        }
+    }
+    gfxToolTexScale(s->ts);
+    emit((u32)NAT_STATE << 24, sCur->nSnap++);
+}
+
+// an address the list reaches its own file through: segmented, and that segment must point where it did here
+static int fileAddr(u32 a, const char *what) {
+    u32 s = (a >> 24) & 0xF, k;
+    u32 base = sSeg[s];
+    if (a >= 0x10000000 || base < (u32)sFile || base >= (u32)sFile + sFileSize) {
+        sReject = what;
+        return 0;
+    }
+    for (k = 0; k < 2; k++) {
+        if (sReqSeg[k] == s) {
+            return 1;
+        }
+        if (sReqSeg[k] == 0xFF) {
+            sReqSeg[k] = (u8)s;
+            sReqRel[k] = base - (u32)sFile;
+            return 1;
+        }
+    }
+    sReject = "more than two segments into its file";
+    return 0;
+}
+
+static void hook(u32 w0, u32 w1, int depth) {
+    u8 op = w0 >> 24;
+    if (sReject != NULL) {
+        return;
+    }
+    switch (op) {
+    case G_NOOP:
+    case G_SPNOOP:
+    case G_RDPLOADSYNC:
+    case G_RDPPIPESYNC:
+    case G_RDPTILESYNC:
+    case G_RDPFULLSYNC:
+        break;
+    case G_VTX:
+        if (w1 >= 0x10000000) {
+            sReject = "vertices at a host address";
+            break;
+        }
+        snap();
+        emit(((u32)NAT_VTX << 24) | (w0 & 0x00FFFFFF), w1);
+        break;
+    case G_TRI1:
+        snap();
+        emit(((u32)NAT_TRI << 24) | ((w0 >> 1) & 0x7F7F7F), 0);
+        break;
+    case G_TRI2:
+    case G_QUAD:
+        snap();
+        emit(((u32)NAT_TRI << 24) | ((w0 >> 1) & 0x7F7F7F), 0);
+        emit(((u32)NAT_TRI << 24) | ((w1 >> 1) & 0x7F7F7F), 0);
+        break;
+    case G_CULLDL:
+        if (depth != 0) {
+            // ends only its sub-list, which a flat replay can't do: the list stays with the interpreter, which
+            // calls its sub-lists, and those are converted
+            sReject = "a G_CULLDL in a sub-list";
+            break;
+        }
+        emit(((u32)NAT_CULL << 24) | (w0 & 0x00FFFFFF), w1);
+        break;
+    case G_DL:
+        if (fileAddr(w1, "a sub-list outside its file") && sNSub < 256) {
+            sSub[sNSub++] = sSeg[(w1 >> 24) & 0xF] + (w1 & 0x00FFFFFF) - (u32)sFile;
+        }
+        break;
+    case G_SETTIMG:
+        sDirty = 1;
+        if (w1 < 0x10000000) {
+            fileAddr(w1, "a texture through a segment (animated)");
+        }
+        break;
+    case G_ENDDL:
+        if (depth == 0) {
+            sDirty = 1;
+            snap();
+        }
+        break;
+    case G_GEOMETRYMODE:
+    case G_SETOTHERMODE_H:
+    case G_SETOTHERMODE_L:
+    case G_RDPSETOTHERMODE:
+    case G_TEXTURE:
+    case G_SETSCISSOR:
+    case G_SETPRIMDEPTH:
+    case G_SETTILE:
+    case G_SETTILESIZE:
+    case G_LOADBLOCK:
+    case G_LOADTILE:
+    case G_LOADTLUT:
+    case G_SETCOMBINE:
+    case G_SETENVCOLOR:
+    case G_SETPRIMCOLOR:
+    case G_SETBLENDCOLOR:
+    case G_SETFOGCOLOR:
+    case G_SETFILLCOLOR:
+        sDirty = 1;
+        break;
+    case G_BRANCH_Z:
+        sReject = "G_BRANCH_Z";
+        break;
+    case G_MTX:
+    case G_POPMTX:
+        sReject = "a matrix";
+        break;
+    case G_MOVEWORD:
+        sReject = "G_MOVEWORD";
+        break;
+    case G_MOVEMEM:
+        sReject = "G_MOVEMEM";
+        break;
+    case G_MODIFYVTX:
+        sReject = "G_MODIFYVTX";
+        break;
+    case G_TEXRECT:
+    case G_TEXRECTFLIP:
+    case G_FILLRECT:
+        sReject = "a rectangle";
+        break;
+    case G_RDPHALF_1:
+    case G_RDPHALF_2:
+        break;
+    default:
+        sReject = "another command";
+        break;
+    }
+}
+
+// ---------------------------------------------------------------- the self-check's captures
+
+typedef struct {
+    GfxState st;
+    u64 key[2];
+    u32 first, count;
+} CapBatch;
+
+typedef struct {
+    CapBatch *b;
+    u32 nb, capB;
+    GfxVtx *v;
+    u32 nv, capV;
+} Cap;
+
+static Cap sCap[2], *sCapCur;
+
+// pc_texwalk's backend, while gNatCapturing
+void natCapture(const GfxState *st, const GfxVtx *v, u32 count) {
+    CapBatch *c;
+    GfxTexImage img;
+    int i;
+    sCapCur->b = grow(sCapCur->b, &sCapCur->capB, sCapCur->nb + 1, sizeof(CapBatch));
+    sCapCur->v = grow(sCapCur->v, &sCapCur->capV, sCapCur->nv + count, sizeof(GfxVtx));
+    c = &sCapCur->b[sCapCur->nb];
+    c->st = *st;
+    for (i = 0; i < 8; i++) {
+        c->st.tiles[i].natKey[0] = c->st.tiles[i].natKey[1] = 0;
+    }
+    for (i = 0; i < 2; i++) {
+        c->key[i] = st->texOn && (i == 0 || gfxUsesTile1(st)) && gfxTmemKey(st, (st->texTile + i) & 7, &img)
+                        ? img.key : 0;
+    }
+    // a batch drawn as the last one was is the same draw (a texture load ends a batch, a replay doesn't load)
+    if (sCapCur->nb != 0 && memcmp(&c[-1].st, &c->st, sizeof c->st) == 0 && c[-1].key[0] == c->key[0] &&
+        c[-1].key[1] == c->key[1]) {
+        memcpy(&sCapCur->v[sCapCur->nv], v, count * sizeof *v);
+        sCapCur->nv += count;
+        c[-1].count += count;
+        return;
+    }
+    sCapCur->nb++;
+    c->first = sCapCur->nv;
+    c->count = count;
+    memcpy(&sCapCur->v[sCapCur->nv], v, count * sizeof *v);
+    sCapCur->nv += count;
+}
+
+static int capSame(const Cap *a, const Cap *b) {
+    u32 i;
+    if (a->nb != b->nb) {
+        return 0;
+    }
+    for (i = 0; i < a->nb; i++) {
+        const CapBatch *x = &a->b[i], *y = &b->b[i];
+        if (memcmp(&x->st, &y->st, sizeof x->st) != 0 || x->key[0] != y->key[0] || x->key[1] != y->key[1] ||
+            x->count != y->count || memcmp(&a->v[x->first], &b->v[y->first], x->count * sizeof(GfxVtx)) != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// ---------------------------------------------------------------- the pack being made
+
+typedef struct {
+    NatList list;
+    u32 tris;
+} OutList;
+
+static struct {
+    int table;
+    u32 index;
+    OutList *lists;
+    u32 nLists, capLists;
+    Op *ops;
+    u32 nOps, capOps;
+    NatState *states;
+    u32 nStates, capStates;
+} sOut;
+
+typedef struct {
+    u32 tableFile;
+    u8 *block;
+    u32 size;
+} OutFile;
+
+static OutFile *sFiles;
+static u32 sNFiles, sCapFiles;
+
+static struct {
+    u32 lists, converted, tris, trisConverted;
+    const char *why[32];
+    u32 whyLists[32], whyTris[32];
+    u32 nWhy;
+} sStat;
+
+static void reject(const char *why, u32 tris) {
+    u32 i;
+    for (i = 0; i < sStat.nWhy && strcmp(sStat.why[i], why) != 0; i++) {
+    }
+    if (i == sStat.nWhy && sStat.nWhy < 32) {
+        sStat.why[sStat.nWhy++] = why;
+    }
+    if (i < 32) {
+        sStat.whyLists[i]++;
+        sStat.whyTris[i] += tris;
+    }
+}
+
+static u32 *sDone, sNDone, sCapDone; // lists of this file already tried
+
+void natBeginFile(int table, u32 index, const u8 *native, u32 size) {
+    sNDone = 0;
+    sOut.table = table;
+    sOut.index = index;
+    sOut.nLists = sOut.nOps = sOut.nStates = 0;
+    sFile = native;
+    sFileSize = size;
+}
+
+static u32 stateIndex(const NatState *ns) {
+    u32 i;
+    for (i = sOut.nStates; i-- > 0;) {
+        if (memcmp(&sOut.states[i], ns, sizeof *ns) == 0) {
+            return i;
+        }
+    }
+    sOut.states = grow(sOut.states, &sOut.capStates, sOut.nStates + 1, sizeof(NatState));
+    sOut.states[sOut.nStates] = *ns;
+    return sOut.nStates++;
+}
+
+static void startState(GfxState *st, float ts[2], int ones) {
+    memset(st, ones ? 0xFF : 0, sizeof *st);
+    for (int t = 0; t < 8; t++) {
+        st->tiles[t].natKey[0] = st->tiles[t].natKey[1] = 0; // not RDP state: the interpreter never sets them
+    }
+    memset(gGfxTmem, ones ? 0xFF : 0, sizeof gGfxTmem);
+    ts[0] = ones ? 0.5f : 1.0f;
+    ts[1] = ones ? 0.25f : 1.0f;
+}
+
+static int countTris(const Run *r) {
+    u32 i, n = 0;
+    for (i = 0; i < r->nOp; i++) {
+        n += (r->op[i].w0 >> 24) == NAT_TRI;
+    }
+    return (int)n;
+}
+
+static void natOne(u32 offset, const u32 *seg);
+
+void natList(u32 offset, const u32 *seg) {
+    u32 sub[256], n, i;
+    natOne(offset, seg);
+    n = sNSub;
+    memcpy(sub, sSub, n * 4);
+    for (i = 0; i < n; i++) {
+        natList(sub[i], seg);
+    }
+}
+
+static void natOne(u32 offset, const u32 *seg) {
+    u32 i, k, firstOp, firstState, tris;
+    GfxState start;
+    float ts[2];
+    u32 host = (u32)sFile + offset;
+    NatList *l;
+    NatBlock blk;
+    u32 lastState = 0xFFFFFFFF;
+
+    sNSub = 0;
+    for (i = 0; i < sOut.nLists; i++) {
+        if (sOut.lists[i].list.offset == offset) {
+            return;
+        }
+    }
+    for (i = 0; i < sNDone; i++) {
+        if (sDone[i] == offset) {
+            return; // tried already (not converted)
+        }
+    }
+    sDone = grow(sDone, &sCapDone, sNDone + 1, 4);
+    sDone[sNDone++] = offset;
+    sSeg = seg;
+    sReqSeg[0] = sReqSeg[1] = 0xFF;
+    sReqRel[0] = sReqRel[1] = 0;
+    sReject = NULL;
+    gGfxToolCmd = hook;
+    gNatCapturing = 1;
+    for (k = 0; k < 2; k++) {
+        sCur = &sRun[k];
+        sCur->nOp = sCur->nSnap = 0;
+        sCapCur = &sCap[k];
+        sCapCur->nb = sCapCur->nv = 0;
+        sDirty = 1;
+        startState(&start, ts, (int)k);
+        gfxRunListForConvert(host, seg, &start, ts);
+    }
+    gGfxToolCmd = NULL;
+    tris = (u32)countTris(&sRun[0]);
+    sStat.lists++;
+    sStat.tris += tris;
+    if (sReject == NULL && (sRun[0].nOp != sRun[1].nOp || sRun[0].nSnap != sRun[1].nSnap)) {
+        sReject = "runs differ";
+    }
+    for (i = 0; sReject == NULL && i < sRun[0].nOp; i++) {
+        if (sRun[0].op[i].w0 != sRun[1].op[i].w0 || sRun[0].op[i].w1 != sRun[1].op[i].w1) {
+            sReject = "runs differ";
+        }
+    }
+    if (sReject != NULL) {
+        gNatCapturing = 0;
+        reject(sReject, tris);
+        return;
+    }
+
+    // the ops, each state merged from the two runs
+    firstOp = sOut.nOps;
+    firstState = sOut.nStates;
+    for (i = 0; i < sRun[0].nOp; i++) {
+        Op o = sRun[0].op[i];
+        if ((o.w0 >> 24) == NAT_STATE) {
+            const Snap *a = &sRun[0].snap[o.w1], *b = &sRun[1].snap[o.w1];
+            NatState ns;
+            const u8 *x = (const u8 *)&a->st, *y = (const u8 *)&b->st;
+            u8 *m = (u8 *)&ns.mask, *v = (u8 *)&ns.value;
+            int t;
+            u32 j;
+            for (j = 0; j < sizeof(GfxState); j++) {
+                m[j] = (u8)~(x[j] ^ y[j]);
+                v[j] = (u8)(x[j] & m[j]);
+            }
+            for (t = 0; t < 8; t++) {
+                const GfxTile *ta = &a->st.tiles[t], *tb = &b->st.tiles[t];
+                int same = (ta->natKey[0] | ta->natKey[1]) != 0 && ta->natKey[0] == tb->natKey[0] &&
+                           ta->natKey[1] == tb->natKey[1];
+                ns.value.tiles[t].natKey[0] = same ? ta->natKey[0] : 0;
+                ns.value.tiles[t].natKey[1] = same ? ta->natKey[1] : 0;
+                ns.mask.tiles[t].natKey[0] = ns.mask.tiles[t].natKey[1] = same ? 0xFFFFFFFF : 0;
+            }
+            ns.texScaleSet = a->ts[0] == b->ts[0] && a->ts[1] == b->ts[1];
+            ns.texScale[0] = ns.texScaleSet ? a->ts[0] : 0;
+            ns.texScale[1] = ns.texScaleSet ? a->ts[1] : 0;
+            o.w1 = stateIndex(&ns);
+            if (o.w1 == lastState) {
+                continue; // the same as the last one
+            }
+            lastState = o.w1;
+        }
+        sOut.ops = grow(sOut.ops, &sOut.capOps, sOut.nOps + 1, sizeof(Op));
+        sOut.ops[sOut.nOps++] = o;
+    }
+    sOut.lists = grow(sOut.lists, &sOut.capLists, sOut.nLists + 1, sizeof(OutList));
+    l = &sOut.lists[sOut.nLists].list;
+    memset(l, 0, sizeof *l);
+    l->offset = offset;
+    l->op = firstOp;
+    l->opCount = sOut.nOps - firstOp;
+    for (k = 0; k < 2; k++) {
+        l->reqSeg[k] = sReqSeg[k];
+        l->reqRel[k] = sReqRel[k];
+    }
+    l->check[0] = ((const u32 *)host)[0];
+    l->check[1] = (((const u32 *)host)[0] >> 24) == G_SETTIMG ? 0 : ((const u32 *)host)[1];
+
+    // replayed from both starting states, it must draw what the list did
+    blk.listCount = 1;
+    blk.listOff = 0;
+    blk.opOff = (u32)((u8 *)sOut.ops - (u8 *)&blk);
+    blk.stateOff = (u32)((u8 *)sOut.states - (u8 *)&blk);
+    for (k = 0; k < 2; k++) {
+        Cap replay = { 0 };
+        sCapCur = &replay;
+        startState(&start, ts, (int)k);
+        gfxNatRunForTool(&blk, l, seg, &start, ts);
+        if (!capSame(&sCap[k], &replay)) {
+            sReject = k ? "self-check (from the set state)" : "self-check (from the clear state)";
+        }
+        free(replay.b);
+        free(replay.v);
+    }
+    gNatCapturing = 0;
+    if (sReject != NULL) {
+        sOut.nOps = firstOp;
+        sOut.nStates = firstState;
+        reject(sReject, tris);
+        return;
+    }
+    sOut.lists[sOut.nLists].tris = tris;
+    sOut.nLists++;
+    sStat.converted++;
+    sStat.trisConverted += tris;
+}
+
+static int byOffset(const void *a, const void *b) {
+    u32 x = ((const OutList *)a)->list.offset, y = ((const OutList *)b)->list.offset;
+    return x < y ? -1 : x > y;
+}
+
+void natEndFile(void) {
+    NatBlock *b;
+    NatList *lists;
+    u32 size, i;
+    if (sOut.nLists == 0) {
+        return;
+    }
+    qsort(sOut.lists, sOut.nLists, sizeof(OutList), byOffset);
+    size = sizeof(NatBlock) + sOut.nLists * sizeof(NatList) + sOut.nOps * 8 + sOut.nStates * sizeof(NatState);
+    b = calloc(1, size);
+    b->listCount = sOut.nLists;
+    b->listOff = sizeof(NatBlock);
+    b->opOff = b->listOff + sOut.nLists * sizeof(NatList);
+    b->stateCount = sOut.nStates;
+    b->stateOff = b->opOff + sOut.nOps * 8;
+    lists = (NatList *)((u8 *)b + b->listOff);
+    for (i = 0; i < sOut.nLists; i++) {
+        lists[i] = sOut.lists[i].list;
+    }
+    memcpy((u8 *)b + b->opOff, sOut.ops, sOut.nOps * 8);
+    memcpy((u8 *)b + b->stateOff, sOut.states, sOut.nStates * sizeof(NatState));
+    sFiles = grow(sFiles, &sCapFiles, sNFiles + 1, sizeof(OutFile));
+    sFiles[sNFiles].tableFile = (u32)sOut.table << 16 | sOut.index;
+    sFiles[sNFiles].block = (u8 *)b;
+    sFiles[sNFiles].size = size;
+    sNFiles++;
+}
+
+void natWrite(const char *path) {
+    FILE *f = fopen(path, "wb");
+    u32 head[4] = { 0 }, off, i;
+    memcpy(head, "DKNM", 4);
+    head[1] = NAT_VERSION;
+    head[2] = sizeof(GfxState);
+    head[3] = sNFiles;
+    if (f == NULL) {
+        pc_fatal("can't write %s", path);
+    }
+    fwrite(head, 4, 4, f);
+    off = 16 + sNFiles * 12;
+    for (i = 0; i < sNFiles; i++) {
+        u32 d[3] = { sFiles[i].tableFile, off, sFiles[i].size };
+        fwrite(d, 4, 3, f);
+        off += (sFiles[i].size + 31) & ~31u;
+    }
+    for (i = 0; i < sNFiles; i++) {
+        static const u8 zero[32];
+        fwrite(sFiles[i].block, 1, sFiles[i].size, f);
+        fwrite(zero, 1, ((sFiles[i].size + 31) & ~31u) - sFiles[i].size, f);
+    }
+    if (fclose(f) != 0) {
+        pc_fatal("can't write %s", path);
+    }
+    printf("pc_natconv: %u of %u lists converted (%u of %u triangles), %u files\n", sStat.converted, sStat.lists,
+           sStat.trisConverted, sStat.tris, sNFiles);
+    for (i = 0; i < sStat.nWhy; i++) {
+        printf("  not converted: %5u lists, %7u triangles: %s\n", sStat.whyLists[i], sStat.whyTris[i], sStat.why[i]);
+    }
+}

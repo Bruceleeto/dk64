@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "pc.h"
+extern int gGfxNative; // linux/gfx/gfx_native.c
 
 // Where the ROM is: Makefile.dc sets it to /pc/ or /cd/ (DC_ROM_MOUNT).
 #ifndef PC_PACK_PATH
@@ -133,6 +134,10 @@ int main(int argc, char **argv) {
             pcBootMap = strtol(argv[++i], NULL, 0); // e.g. 0x07: start save slot 0 straight in that map
         } else if (!__builtin_strcmp(argv[i], "--interp") && i + 1 < argc) {
             portGfxSetInterp(strtol(argv[++i], NULL, 0)); // 0 = 30 fps as on the N64; 1-3 = 60/120/240 by interpolation
+        } else if (!__builtin_strcmp(argv[i], "--native")) {
+            gGfxNative = 1; // draw converted display lists (build/models.bin) where there are some
+        } else if (!__builtin_strcmp(argv[i], "--native-check")) {
+            gGfxNative = 2; // ... and run each list too, drawing that, and report where they differ
         } else if (!__builtin_strcmp(argv[i], "--fast")) {
             fast = 1; // no 60 Hz pacing: run VIs back to back (testing)
         } else if (!__builtin_strcmp(argv[i], "--headless")) {

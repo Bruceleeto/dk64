@@ -1864,7 +1864,13 @@ void actorTouchSub140Timestamp(Actor *actor) {
 void actorUpdateMovementFlags(Actor *actor) {
     if (actor->noclip_byte & 8) {
         if (actor->ledge_info_pointer->unk6C) {
+#ifdef TARGET_PC
+            // On MIPS the actor is still in a0 here; the port must pass it.
+            s32 actorResolveModelSlotCollision(Actor *);
+            actor->unkFC |= actorResolveModelSlotCollision(actor);
+#else
             actor->unkFC |= actorResolveModelSlotCollision();
+#endif
         } else {
             actor->ledge_info_pointer->unk60 = 0;
         }
