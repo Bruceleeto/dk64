@@ -33,6 +33,7 @@ void natBeginFile(int table, u32 index, const u8 *native, u32 size);
 void natList(u32 offset, const u32 *seg);
 void natEndFile(void);
 void natReplaceSegment6Commands(u32 *dl, u32 *end);
+void natSection(int seg, const void *on, const void *off);
 void natWrite(const char *path);
 static int sConvert; // the second pass: convert the lists instead of running them
 #define PC_TEXTURE_TAIL 0x400 // port/port.h: zeros after each texture file the game loads
@@ -1152,6 +1153,51 @@ static void convertModel2(const u8 *b, u32 size, u8 *n) {
     natList(dl1, sSeg);
 }
 
+// Table 5, actor models, as controllerAnimStateLoadAsset prepares them and renderActorDisplayList draws them:
+// segment 3 the vertices (0x28), 4 the bone matrices (G_MTX, run live), 7-15 the optional sections
+// (controllerBuildSubcommandList; renderEmitSegmentNodes points each at the section or at its marker)
+static void convertActor(const u8 *b, u32 size, u8 *n) {
+    u32 base, arr, dl0, pc, i, cnt;
+    if (size < 0x28) {
+        return;
+    }
+    base = be32(b, 0);
+    arr = be32(b, 4) - base + 0x28;
+    cnt = b[0x21];
+    if (cnt == 0 || arr + 4 * cnt > size) {
+        return;
+    }
+    dl0 = be32(b, arr) - base + 0x28;
+    if (dl0 >= arr || dl0 < 0x28) {
+        return;
+    }
+    resolveTextures((u32 *)(n + dl0), (u32 *)(n + arr));
+    natReplaceSegment6Commands((u32 *)(n + dl0), (u32 *)(n + arr));
+    for (pc = dl0; pc + 8 <= arr; pc += 8) {
+        const u32 *w = (const u32 *)(n + pc);
+        if ((w[0] >> 24) == G_DL && ((w[0] >> 16) & 0xFF) == G_DL_NOPUSH) {
+            u32 seg = (w[1] << 4) >> 28, m;
+            for (m = dl0; m + 8 <= arr; m += 8) {
+                const u32 *c = (const u32 *)(n + m);
+                if ((c[0] >> 24) == 0 && c[1] == seg) {
+                    break;
+                }
+            }
+            if (seg >= 7 && m + 8 <= arr && (w[1] & 0x00FFFFFF) == 0) {
+                natSection((int)seg, w + 2, n + m);
+            }
+        }
+    }
+    segReset();
+    sSeg[3] = (u32)(n + 0x28);
+    for (i = 0; i < cnt; i++) {
+        u32 at = be32(b, arr + 4 * i) - base + 0x28;
+        if (at >= dl0 && at < arr) {
+            natList(at, sSeg);
+        }
+    }
+}
+
 static void walkTable(int table) {
     u32 k, size;
     char name[32];
@@ -1175,12 +1221,14 @@ static void walkTable(int table) {
         }
         native = loadModel(table, k, raw, size);
         if (sConvert) {
-            if (table == 1 || table == 4) {
+            if (table == 1 || table == 4 || table == 5) {
                 natBeginFile(table, k, native, size);
                 if (table == 1) {
                     walkMap(k, raw, size, native);
-                } else {
+                } else if (table == 4) {
                     convertModel2(raw, size, native);
+                } else {
+                    convertActor(raw, size, native);
                 }
                 natEndFile();
             }
@@ -1265,6 +1313,7 @@ int main(int argc, char **argv) {
         sConvert = 1;
         walkTable(1);
         walkTable(4);
+        walkTable(5);
         natWrite(argv[5]);
     }
     return 0;

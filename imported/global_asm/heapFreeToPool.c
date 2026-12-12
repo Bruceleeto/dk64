@@ -83,8 +83,8 @@ void heapFreeToPool(HeapBlock *block) {
 
 #ifdef TARGET_PC
     {
-        void portNatMemFreed(void *p); // linux/gfx/gfx_native.c: a loaded file's converted lists go with it
-        portNatMemFreed(block + 1);
+        void portNatForget(void *p); // linux/gfx/gfx_native.c: a loaded file's converted lists go with it
+        portNatForget(block + 1);
     }
 #endif
 

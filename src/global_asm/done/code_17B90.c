@@ -63,6 +63,9 @@ void *controllerAnimStateLoadAsset(Actor *arg0, s32 arg1, u8 arg2) {
     animListInit(arg0, temp_v0);
     if (arg2 & 1) {
         gfxSwapGeometryModeCullBits(*temp_v0->unk4, temp_v0->unk4);
+#ifdef TARGET_PC
+        portNatForget(*temp_v0->unk4); // mirrored: its list is no longer the converted one
+#endif
     }
     return temp_v0;
 }
@@ -189,6 +192,9 @@ void controllerSetCommand(Actor *arg0, s32 arg1, Struct80613358 *arg2) {
     if ((arg2->unk0 == dst->unk0) && (arg2->unk4 == dst->unk4)) {
         return;
     }
+#ifdef TARGET_PC
+    portNatForget(base); // the list changes: the converted one no longer matches
+#endif
     memcpy(dst, arg2, 8);
 }
 
