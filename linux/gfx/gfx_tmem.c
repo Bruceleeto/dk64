@@ -253,11 +253,31 @@ static int tileLayout(const GfxState *st, int ti, TileLayout *l, u64 *key) {
         k = hashSpan(k, l->base, span, 0xFFF, 0);
     }
     {
-        u32 params[6] = { t->fmt, t->siz, l->w, l->h, l->stride, t->palette | (l->tt << 8) };
+        /* palette and TLUT mode only change the texels of CI textures; elsewhere they're leftovers of other draws */
+        u32 params[6] = { t->fmt, t->siz, l->w, l->h, l->stride, t->fmt == G_IM_FMT_CI ? t->palette | (l->tt << 8) : 0 };
         k = hashBytes(k, (const u8 *)params, sizeof params);
     }
-    if (t->fmt == G_IM_FMT_CI) {
-        k = hashBytes(k, &gGfxTmem[0x800], 0x800); /* all 256 quadricated entries */
+    if (t->fmt == G_IM_FMT_CI && l->tt != G_TT_NONE) {
+        /* only the palette entries the texels can reach: the rest of the palette area holds whatever earlier
+         * draws loaded, and the key has to be the same whatever came before (tools/pc_texwalk.c computes
+         * it at build time for the Dreamcast) */
+        u32 first = 0, count = 256, i;
+        if (t->siz == G_IM_SIZ_4b) {
+            first = (u32)t->palette << 4;
+            count = 16;
+        } else {
+            u32 n = span, max = 0;
+            for (i = 0; i < n && max < 255; i++) {
+                u32 b = gGfxTmem[(l->base + i) & 0xFFF];
+                if (b > max) {
+                    max = b;
+                }
+            }
+            count = max + 1;
+        }
+        for (i = first; i < first + count; i++) {
+            k = hashBytes(k, &gGfxTmem[0x800 + i * 8], 2); /* tlutColor reads the first copy */
+        }
     }
     *key = k;
     return 1;

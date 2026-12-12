@@ -2,7 +2,8 @@
 #   make -f Makefile.pc -j8          # build ./dk64
 #   make -f Makefile.pc clean
 # Needs asm/data/ (run `make` once: splat extracts it from baserom.us.z64).
-# The game reads assets from baserom.us.z64 at run time.
+# The game reads its assets from build/assets.bin, which tools/pc_pack.py makes from baserom.us.z64
+# (./dk64 baserom.us.z64 reads the ROM instead).
 
 CC      := gcc
 BUILD   := build/pc
@@ -41,7 +42,38 @@ DATA_DIR  := $(BUILD)/data
 O_FILES := $(addprefix $(BUILD)/,$(SRC_FILES:.c=.o) $(IMPORTED:.c=.o))
 
 .PHONY: all clean
-all: $(TARGET)
+all: $(TARGET) build/assets.bin
+
+# the asset pack: tools/pc_pack.py unpacks every pointer-table file (version 1), then pc_packswap runs
+# them through the port's swappers (port/endian), so the game loads them ready to use
+SWAP_OBJS := $(addprefix $(BUILD)/,$(patsubst %.c,%.o,$(filter-out port/endian/audio_swap.c,$(wildcard port/endian/*.c))))
+$(BUILD)/pc_packswap: tools/pc_packswap.c $(SWAP_OBJS)
+	$(CC) -m32 -O2 -w -o $@ $^
+
+$(BUILD)/assets.v1.bin: baserom.us.z64 tools/pc_pack.py
+	@mkdir -p $(dir $@)
+	python3 tools/pc_pack.py $< $@
+build/assets.bin: $(BUILD)/assets.v1.bin $(BUILD)/pc_packswap
+	$(BUILD)/pc_packswap $< $@
+
+# the Dreamcast's pre-converted textures (Makefile.dc copies them to pc/): pc_texwalk runs the renderer's
+# own display-list code over every model in the pack and keeps each texture a draw looks up; pc_textures
+# converts them as gfx_pvr.c's texUpload does. $(BUILD)/texwalk.txt says where each one came from.
+$(BUILD)/tools/pc_texwalk.o: tools/pc_texwalk.c linux/gfx/gfx.h
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_LINUX) -I linux/gfx -c -o $@ $<
+$(BUILD)/pc_texwalk: $(BUILD)/tools/pc_texwalk.o $(BUILD)/linux/gfx/gfx.o $(BUILD)/linux/gfx/gfx_tmem.o $(SWAP_OBJS)
+	$(CC) -m32 -no-pie -Wl,-Ttext-segment=0x40000000 -Wl,--wrap=gfxTmemLoadBlock -Wl,--wrap=gfxTmemLoadTile \
+		-o $@ $^ -lm
+$(BUILD)/pc_textures: tools/pc_textures.c
+	$(CC) -O2 -w -o $@ $<
+$(BUILD)/overlays.bin: baserom.us.z64 tools/pc_pack.py
+	@mkdir -p $(dir $@)
+	python3 tools/pc_pack.py --overlays $< $@
+build/textures.bin: $(BUILD)/assets.v1.bin $(BUILD)/overlays.bin $(BUILD)/pc_texwalk $(BUILD)/pc_textures
+	$(BUILD)/pc_texwalk $< $(BUILD)/overlays.bin $(BUILD)/texwalk.bin $(BUILD)/texwalk.txt
+	$(BUILD)/pc_textures $@ $(BUILD)/texwalk.bin
+	rm -f $(BUILD)/texwalk.bin
 
 # Data and symbol pins, generated from splat's asm/data/, laid out by the C's types.
 $(DATA_DIR)/.stamp: tools/pc_data.py $(shell find asm/data -name '*.s') $(wildcard undefined_syms*.txt) \

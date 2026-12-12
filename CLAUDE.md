@@ -157,7 +157,7 @@ new bindings are needed.
 
 ```sh
 make -f Makefile.pc -j$(nproc)          # ./dk64: 32-bit, no-PIE, text at 0x40000000
-./dk64 [--headless] [--seconds N]        # reads baserom.us.z64
+./dk64 [--headless] [--seconds N] [--map M]   # reads build/assets.bin (./dk64 baserom.us.z64: the ROM)
 SDL_VIDEODRIVER=offscreen ./dk64 ...     # GL without a window
 gdb -q -batch -ex run -ex bt --args ./dk64   # core dumps are off; catch crashes this way
 make -f Makefile.pc clean
@@ -246,8 +246,41 @@ SDL_AUDIODRIVER=dummy ./testcast dk64.elf   # silent, for test runs
 Same code as the Linux port: only the renderer, audio output and input differ
 (`dreamcast/null.c` for now). A bug on the Dreamcast should reproduce on Linux.
 `testcast` serves the `pc/` folder beside the ELF as `/pc` (dcload), so the game
-reads `/pc/baserom.us.z64`: put a copy of the ROM in `pc/` (git-ignored). Look for
-`dcload: /pc/ is ./pc` in its log. `-headless-seconds N` runs without a window.
+reads `/pc/assets.bin` (and `/pc/textures.bin`); `make -f Makefile.dc` puts them there
+(`pc/` is git-ignored). Look for `dcload: /pc/ is ./pc` in its log. `-headless-seconds N`
+runs without a window.
+
+## Asset packs (both ports; like DKR's assets.bin)
+
+The game doesn't read the ROM at runtime. Everything is made from `baserom.us.z64` at build
+time and lives in `build/` or `pc/`:
+- `build/assets.bin` (`Makefile.pc`; `Makefile.dc` copies it to `pc/`):
+  - `tools/pc_pack.py` unpacks every file of the 32 pointer tables (ROM 0x101C50). It pads
+    files to table 26's sizes, which is what the game allocates.
+  - `tools/pc_packswap.c` (host, linked with `port/endian`) runs each file through the game's
+    own swappers. It marks swapped files ready (top bit of the size); the 2 files a swapper
+    rejects stay unmarked and are swapped at load time.
+  - `pc_pack_file()` (`linux/reimpl.c`) serves `getPointerTableFile`, the boot image
+    (`code_450.c`) and songs (`code_6710.c`); none of them inflates anything.
+  - Raw ROM reads (audio past 0x188AF00, table directories, collision cells streamed from
+    uncompressed tables, anti-tamper words) are served from raw ranges in the pack. A read
+    outside them stops with its address: add the range in `pc_pack.py`.
+- `pc/textures.bin` (Dreamcast only), built offline from the ROM (`make -f Makefile.pc build/textures.bin`):
+  - `tools/pc_texwalk.c` runs the Linux renderer (`gfxRunListForTool`, draw-all mode: no clipping, culling,
+    `G_CULLDL`, and both `G_BRANCH_Z` paths) over every map (table 1), object model (4) and actor (5), and
+    emulates the texture loads of code-drawn sites (fonts, sprites, effects, water/env, menu, critters, ...)
+    from `build/pc/overlays.bin` (`pc_pack.py --overlays`). It writes each unique texture under the
+    renderer's cache key, plus `build/pc/texwalk.txt` (key, size, format, source file, model).
+  - Things it must do as the game does, or keys won't match: run every cell list of a chunk layer (each ends
+    with its own `G_ENDDL`); object texture animations (header 0x6C), ground sprites (0x28) and quads (0x70);
+    CI textures under every TLUT mode (lists inherit it); `PC_TEXTURE_TAIL` zeros after texture files
+    (`port/port.h`, also in `getPointerTableFile`), since some loads read past a file's end.
+  - `tools/pc_textures.c` converts them exactly as `texUpload` in `gfx_pvr.c` does. On a miss the DC
+    decodes as before. Rebuild the pack after changing `texUpload`, the decoder or the key (`tileLayout`).
+  - Not packable: framebuffer copies and the scrolling 320x240 background (14:0x2D/0x2E,
+    `gfxDrawRotatedTiledBackground`: pieces change every frame). Those are decoded at run time.
+  - To check coverage, log keys in `gfx_gl.c` (the `t0` tile, as the DC looks up) over several maps and
+    diff them against `texwalk.txt`. Remove the logging after.
 
 ## Using Donkey-Kong-64-Recompiled (`../Donkey-Kong-64-Recompiled`)
 

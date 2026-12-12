@@ -1,6 +1,6 @@
 # Dreamcast port (KallistiOS), on the same code as the Linux port (Makefile.pc): the game C, the
 # TARGET_PC fixes, linux/reimpl.c and linux/main.c, the asset swappers and the audio HLE. Only the
-# SDL/GL pieces differ: dreamcast/gfx_pvr.c draws, dreamcast/null.c stands in for audio output and input.
+# SDL/GL pieces differ: dreamcast/gfx_pvr.c draws, dreamcast/null.c stands in for audio output, dreamcast/input.c reads the controller.
 #   source /opt/toolchains/dc/kos/environ.sh
 #   make -f Makefile.dc -j8          # build dk64.elf
 #   make -f Makefile.dc clean
@@ -31,7 +31,8 @@ BASE_CFLAGS := -ml -m4-single -O2 -g -MMD -MP -w -fno-builtin -fno-common -fno-s
 CFLAGS          := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) $(INCLUDES)
 CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) -I imported/include \
                    $(INCLUDES)
-# Where linux/main.c opens the ROM: /pc (dcload's host folder) or /cd (the disc).
+# Where linux/main.c opens the asset pack (and the ROM, without one): /pc (dcload's host folder,
+# pc/ beside dk64.elf) or /cd (the disc).
 DC_ROM_MOUNT ?= /pc
 ifneq ($(DC_ROM_MOUNT),/pc)
 ifneq ($(DC_ROM_MOUNT),/cd)
@@ -41,7 +42,7 @@ endif
 # linux/ and dreamcast/ use KallistiOS's headers.
 CFLAGS_HOST     := $(BASE_CFLAGS) -std=gnu11 -D__DREAMCAST__ -D_arch_dreamcast -D_arch_sub_pristine \
                    -DTARGET_PC -DLINUX -DDREAMCAST -D_LANGUAGE_C -DF3DEX_GBI_2 $(KOS_INC_PATHS) \
-                   -DPC_ROM_PATH='"$(DC_ROM_MOUNT)/baserom.us.z64"' \
+                   -DPC_ROM_PATH='"$(DC_ROM_MOUNT)/baserom.us.z64"' -DPC_PACK_PATH='"$(DC_ROM_MOUNT)/assets.bin"' -DPC_TEX_PATH='"$(DC_ROM_MOUNT)/textures.bin"' \
                    -I include -I include/2.0L
 # The link goes through kos-cc, which adds KallistiOS's startup, linker script and libraries.
 KOS_LINK := $(KOS_BASE)/utils/build_wrappers/kos-cc
@@ -52,7 +53,7 @@ LIBULTRA_KEEP := createmesgqueue createthread destroythread getthreadid getthrea
                  resetglobalintmask setglobalintmask virtualtophysical
 # Shared with Makefile.pc: everything but the GL renderer backend (gfx_gl.c, gfx_fb.c, gfx_combiner.c;
 # dreamcast/gfx_pvr.c draws instead), linux/audio/output.c and linux/input.c.
-SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c dreamcast/null.c \
+SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c dreamcast/null.c dreamcast/input.c \
              linux/gfx/gfx.c linux/gfx/gfx_tmem.c dreamcast/gfx_pvr.c \
              $(wildcard port/*/*.c) \
              $(filter-out src/dk64_boot/ll.c src/global_asm/code_15010.hasm.c \
@@ -66,7 +67,15 @@ DATA_DIR  := $(BUILD)/data
 O_FILES := $(addprefix $(BUILD)/,$(SRC_FILES:.c=.o) $(IMPORTED:.c=.o))
 
 .PHONY: all clean
-all: $(TARGET)
+all: $(TARGET) pc/assets.bin pc/textures.bin
+
+# the asset pack and pre-converted textures, made by Makefile.pc, where testcast's /pc finds them
+.PHONY: assets-pack
+assets-pack:
+	env -u CC -u CFLAGS -u LDFLAGS $(MAKE) -f Makefile.pc build/assets.bin build/textures.bin
+pc/assets.bin pc/textures.bin: pc/%: assets-pack
+	mkdir -p pc
+	cmp -s build/$* $@ || cp build/$* $@
 
 # Data and symbol pins, as for the PC (tools/pc_data.py writes plain gas that the SH4 assembler
 # takes too). sh-elf C symbols carry a leading underscore, so the data's get one.

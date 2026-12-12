@@ -7,6 +7,9 @@
 #include "pc.h"
 
 // Where the ROM is: Makefile.dc sets it to /pc/ or /cd/ (DC_ROM_MOUNT).
+#ifndef PC_PACK_PATH
+#define PC_PACK_PATH "build/assets.bin" // tools/pc_pack.py
+#endif
 #ifndef PC_ROM_PATH
 #define PC_ROM_PATH "baserom.us.z64"
 #endif
@@ -139,7 +142,7 @@ int main(int argc, char **argv) {
             rom = argv[i];
         }
     }
-    pc_rom_open(rom);
+    pc_rom_open(rom == PC_ROM_PATH ? PC_PACK_PATH : NULL, rom); // a ROM named on the command line: no pack
     if (!sHeadless) {
         portGfxInit();
     }

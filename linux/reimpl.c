@@ -274,44 +274,137 @@ void osWritebackDCacheAll(void) {
 
 // ---------------------------------------------------------------- PI (ROM)
 
-// The ROM stays in its file and each "DMA" reads the piece it asks for, as DKR's Dreamcast port does
-// (the 32 MB ROM doesn't fit in a Dreamcast's RAM). Linux reads it the same way. Only one game thread
+// Assets come from the pack tools/pc_pack.py makes from the ROM at build time (build/assets.bin), as DKR's
+// port reads its assets.bin: every pointer-table file already unpacked (pc_pack_file, used by
+// getPointerTableFile, and already byte-swapped by tools/pc_packswap.c), and the ROM ranges the game still reads raw (audio, the table directories, the
+// uncompressed tables' files). Without a pack the ROM itself is read. Either way the file stays on disk
+// and each "DMA" reads the piece it asks for (the Dreamcast's RAM can't hold either). Only one game thread
 // runs at a time, so the file position needs no lock.
 static FILE *sRomFile;
 static u32 sRomSize;
+static int sPack;          // sRomFile is the pack
+static u32 *sPackRaw;      // (rom start, rom end, pack offset) x sPackRawCount, sorted
+static u32 sPackRawCount;
+static u32 *sPackFiles;    // (pack offset, size) per file, for every table in turn
+static u32 sPackTable[32][2]; // per table: file count, first entry in sPackFiles
 OSPiHandle *__osCurrentHandle[2];
 
-void pc_rom_open(const char *path) {
-    long size;
-
-    sRomFile = fopen(path, "rb");
-    if (sRomFile == NULL) {
-        pc_fatal("can't open %s", path);
-    }
-    if (fseek(sRomFile, 0, SEEK_END) != 0 || (size = ftell(sRomFile)) <= 0) {
-        pc_fatal("can't read %s", path);
-    }
-    sRomSize = (u32)size;
-}
-
-void pc_rom_read(void *dst, u32 devAddr, u32 size) {
-    u32 off = devAddr & 0x0FFFFFFF;
+static void fileRead(void *dst, u32 off, u32 size) {
     u32 done = 0;
 
-    if (off + size > sRomSize) {
-        pc_fatal("ROM read 0x%X+0x%X past the end", off, size);
-    }
     if (fseek(sRomFile, off, SEEK_SET) != 0) {
-        pc_fatal("ROM seek to 0x%X failed", off);
+        pc_fatal("seek to 0x%X failed", off);
     }
     // Bounded reads, as KallistiOS's /pc (dcload) wants them.
     while (done < size) {
         u32 count = size - done > 0x8000 ? 0x8000 : size - done;
 
         if (fread((u8 *)dst + done, 1, count, sRomFile) != count) {
-            pc_fatal("ROM read at 0x%X failed", off + done);
+            pc_fatal("read at 0x%X failed", off + done);
         }
         done += count;
+    }
+}
+
+static int packOpen(const char *path) {
+    u32 head[4], fileIdx[64], n, i, first, total;
+
+    sRomFile = fopen(path, "rb");
+    if (sRomFile == NULL) {
+        return 0;
+    }
+    if (fread(head, 4, 4, sRomFile) != 4 || __builtin_memcmp(head, "DKPK", 4) != 0 || head[1] != 2) {
+        pc_fatal("%s isn't a version 2 asset pack: rebuild it (make -f Makefile.pc build/assets.bin)", path);
+    }
+    fileRead(fileIdx, head[2], sizeof fileIdx);
+    first = fileIdx[1];
+    total = 0;
+    for (i = 0; i < 32; i++) {
+        sPackTable[i][0] = fileIdx[i * 2];
+        sPackTable[i][1] = total;
+        total += fileIdx[i * 2];
+    }
+    sPackFiles = malloc(total * 8);
+    fileRead(sPackFiles, first, total * 8);
+    fileRead(&n, head[3], 4);
+    sPackRawCount = n;
+    sPackRaw = malloc(n * 12);
+    fileRead(sPackRaw, head[3] + 4, n * 12);
+    sPack = 1;
+    return 1;
+}
+
+// Opens the asset pack, or the ROM when there is none.
+void pc_rom_open(const char *pack, const char *rom) {
+    long size;
+
+    if (pack != NULL && packOpen(pack)) {
+        return;
+    }
+    sRomFile = fopen(rom, "rb");
+    if (sRomFile == NULL) {
+        pc_fatal("can't open %s or %s", pack != NULL ? pack : "(no pack)", rom);
+    }
+    if (fseek(sRomFile, 0, SEEK_END) != 0 || (size = ftell(sRomFile)) <= 0) {
+        pc_fatal("can't read %s", rom);
+    }
+    sRomSize = (u32)size;
+}
+
+// Copies pointer-table file `index` of `table`, unpacked, to dst (at most cap bytes). Returns its size,
+// or -1 when there's no pack (the game then reads and inflates it from the ROM). *ready (if given) says
+// whether tools/pc_packswap.c already byte-swapped it; if not, the game's loader swaps it.
+s32 pc_pack_file(s32 table, s32 index, void *dst, u32 cap, s32 *ready) {
+    const u32 *e;
+    u32 size;
+
+    if (!sPack) {
+        return -1;
+    }
+    if (table < 0 || table >= 32 || index < 0 || (u32)index >= sPackTable[table][0]) {
+        pc_fatal("asset %d/%d isn't in the pack", (int)table, (int)index);
+    }
+    e = &sPackFiles[(sPackTable[table][1] + index) * 2];
+    size = e[1] & 0x7FFFFFFF;
+    if (ready != NULL) {
+        *ready = (e[1] >> 31) != 0;
+    }
+    fileRead(dst, e[0], size < cap ? size : cap);
+    return (s32)size;
+}
+
+void pc_rom_read(void *dst, u32 devAddr, u32 size) {
+    u32 off = devAddr & 0x0FFFFFFF;
+
+    if (!sPack) {
+        if (off + size > sRomSize) {
+            pc_fatal("ROM read 0x%X+0x%X past the end", off, size);
+        }
+        fileRead(dst, off, size);
+        return;
+    }
+    // ROM ranges in the pack: the last one starting at or before off, then the ones after it
+    while (size != 0) {
+        u32 lo = 0, hi = sPackRawCount, n;
+        const u32 *r;
+
+        while (hi - lo > 1) {
+            u32 mid = (lo + hi) / 2;
+            if (sPackRaw[mid * 3] <= off) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        r = &sPackRaw[lo * 3];
+        if (sPackRawCount == 0 || off < r[0] || off >= r[1]) {
+            pc_fatal("ROM read at 0x%X isn't in the asset pack", off);
+        }
+        n = r[1] - off < size ? r[1] - off : size;
+        fileRead(dst, r[2] + (off - r[0]), n);
+        dst = (u8 *)dst + n;
+        off += n;
+        size -= n;
     }
 }
 s32 osPiRawStartDma(s32 direction, u32 devAddr, void *dramAddr, u32 size) {
