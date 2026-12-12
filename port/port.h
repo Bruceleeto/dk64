@@ -6,7 +6,7 @@
 void portAssetSwap(s32 table, s32 index, void *buffer, u32 size);
 s32 pc_pack_file(s32 table, s32 index, void *dst, u32 cap, s32 *ready); // linux/reimpl.c: -1 without a pack
 void portNatFileLoaded(s32 table, s32 index, void *buf, u32 size); // linux/gfx/gfx_native.c
-void portNatMemFreed(void *p);                                   // linux/gfx/gfx_native.c
+void portNatForget(void *p);                                   // linux/gfx/gfx_native.c
 // zeros after each texture file the game loads (code_6AF80.c getPointerTableFile; tools/pc_texwalk.c matches it)
 #define PC_TEXTURE_TAIL 0x400
 void portAssetQueued(s32 slot, s32 table, s32 index, void *buffer, u32 size);

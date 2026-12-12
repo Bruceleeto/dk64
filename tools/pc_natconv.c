@@ -40,7 +40,7 @@ typedef struct {
     u32 nSnap, capSnap;
 } Run;
 
-static Run sRun[2], *sCur;
+static Run sRun[4], *sCur; // 0, 1: from the clear and set states; 2, 3: the same with every section skipped
 static const u8 *sFile;
 static u32 sFileSize;
 static const u32 *sSeg;
@@ -49,7 +49,9 @@ static int sDirty;
 static u8 sReqSeg[2];
 static u32 sReqRel[2];
 static u32 sSub[256], sNSub; // sub-lists the list calls, converted on their own after it
-static int sObject;          // an object model (table 4): its render modes were patched into segment-6 calls
+static int sObject;          // an object or actor model: its render modes were patched into segment-6 calls
+static int sActor;           // an actor model (table 5): it may have optional sections
+static u32 sSecOn[16], sSecOff[16]; // per segment: where a section's branch goes to draw it and to skip it
 
 // Segment 6 while converting: six render modes as renderSetSegment6AndFog's tables have them (each a
 // G_SETOTHERMODE_L of bits 3-31, then G_ENDDL), all bits clear in the first run and all set in the second, so
@@ -148,6 +150,16 @@ static int fileAddr(u32 a, const char *what) {
 static void hook(u32 w0, u32 w1, int depth) {
     u8 op = w0 >> 24;
     if (sReject != NULL) {
+        return;
+    }
+    if (sActor && (w0 >> 24) == 0 && w1 >= 7 && w1 < 16 && sSecOn[w1] != 0) {
+        emit((u32)NAT_MARK << 24, w1);
+        sDirty = 1;
+        return;
+    }
+    if (sActor && op == G_DL && ((w0 >> 16) & 0xFF) == G_DL_NOPUSH && w1 < 0x10000000 && sSecOn[(w1 >> 24) & 0xF]) {
+        emit(((u32)NAT_SECTION << 24) | (w0 & 0x00FFFFFF), w1);
+        sDirty = 1;
         return;
     }
     switch (op) {
@@ -275,7 +287,7 @@ typedef struct {
     u32 nv, capV;
 } Cap;
 
-static Cap sCap[2], *sCapCur;
+static Cap sCap[4], *sCapCur;
 
 // pc_texwalk's backend, while gNatCapturing
 void natCapture(const GfxState *st, const GfxVtx *v, u32 count) {
@@ -372,11 +384,20 @@ static void reject(const char *why, u32 tris) {
 
 static u32 *sDone, sNDone, sCapDone; // lists of this file already tried
 
+// an actor's optional section through segment seg: drawn, its branch goes to on; skipped, to off (its marker)
+void natSection(int seg, const void *on, const void *off) {
+    sSecOn[seg] = (u32)on;
+    sSecOff[seg] = (u32)off;
+}
+
 void natBeginFile(int table, u32 index, const u8 *native, u32 size) {
     sNDone = 0;
     sOut.table = table;
     sOut.index = index;
-    sObject = table == 4;
+    sObject = table == 4 || table == 5;
+    sActor = table == 5;
+    memset(sSecOn, 0, sizeof sSecOn);
+    memset(sSecOff, 0, sizeof sSecOff);
     sOut.nLists = sOut.nOps = sOut.nStates = 0;
     sFile = native;
     sFileSize = size;
@@ -414,6 +435,48 @@ static int countTris(const Run *r) {
 
 static void natOne(u32 offset, const u32 *seg);
 
+static void sectionsForRun(u32 *segs, int drawn) {
+    int i;
+    for (i = 7; i < 16; i++) {
+        if (sSecOn[i] != 0) {
+            segs[i] = drawn ? sSecOn[i] : sSecOff[i];
+        }
+    }
+}
+
+// match[i]: the op of the runs that skip every section (2, 3) that op i of the runs that draw them (0, 1) is,
+// or ~0 inside a section; the two must be the same list outside them
+static int alignSections(u32 *match) {
+    u32 i, j = 0;
+    int in = 0;
+    for (i = 0; i < sRun[0].nOp; i++) {
+        const Op *a = &sRun[0].op[i];
+        u32 c = a->w0 >> 24;
+        if (in) {
+            match[i] = 0xFFFFFFFF;
+            if (c == NAT_MARK && a->w1 == (u32)in) {
+                in = 0;
+            } else {
+                continue;
+            }
+        }
+        if (j >= sRun[2].nOp) {
+            return 0;
+        }
+        {
+            const Op *b = &sRun[2].op[j], *b1 = &sRun[3].op[j];
+            if ((b->w0 >> 24) != c || b1->w0 != b->w0 || b1->w1 != b->w1 || (c != NAT_STATE && b->w1 != a->w1)) {
+                return 0;
+            }
+        }
+        match[i] = j++;
+        if (c == NAT_SECTION) {
+            in = (int)((a->w1 >> 24) & 0xF);
+        }
+    }
+    return j == sRun[2].nOp;
+}
+
 void natList(u32 offset, const u32 *seg) {
     u32 sub[256], n, i;
     natOne(offset, seg);
@@ -432,7 +495,8 @@ static void natOne(u32 offset, const u32 *seg) {
     NatList *l;
     NatBlock blk;
     u32 lastState = 0xFFFFFFFF;
-    u32 segs[16];
+    u32 segs[16], runs, *match = NULL;
+    int hasSec = 0;
 
     memcpy(segs, seg, sizeof segs);
     if (sObject) {
@@ -458,14 +522,19 @@ static void natOne(u32 offset, const u32 *seg) {
     sReject = NULL;
     gGfxToolCmd = hook;
     gNatCapturing = 1;
-    for (k = 0; k < 2; k++) {
+    for (i = 7; i < 16; i++) {
+        hasSec |= sSecOn[i] != 0;
+    }
+    runs = hasSec ? 4 : 2;
+    for (k = 0; k < runs; k++) {
         sCur = &sRun[k];
         sCur->nOp = sCur->nSnap = 0;
         sCapCur = &sCap[k];
         sCapCur->nb = sCapCur->nv = 0;
         sDirty = 1;
-        startState(&start, ts, (int)k);
-        seg6ForRun((int)k);
+        startState(&start, ts, (int)(k & 1));
+        seg6ForRun((int)(k & 1));
+        sectionsForRun(segs, k < 2);
         gfxRunListForConvert(host, seg, &start, ts);
     }
     gGfxToolCmd = NULL;
@@ -480,37 +549,67 @@ static void natOne(u32 offset, const u32 *seg) {
             sReject = "runs differ";
         }
     }
+    if (sReject == NULL && hasSec) {
+        static u32 *sMatch, sCapMatch;
+        sMatch = grow(sMatch, &sCapMatch, sRun[0].nOp + 1, 4);
+        match = sMatch;
+    }
+    if (sReject == NULL && hasSec && (sRun[2].nOp != sRun[3].nOp || !alignSections(match))) {
+        sReject = "sections differ";
+    }
     if (sReject != NULL) {
         gNatCapturing = 0;
         reject(sReject, tris);
         return;
     }
 
-    // the ops, each state merged from the two runs
+    // the ops, each state merged from the two runs (four with sections: a state after a section keeps only
+    // what it is whether the section was drawn or not)
     firstOp = sOut.nOps;
     firstState = sOut.nStates;
     for (i = 0; i < sRun[0].nOp; i++) {
         Op o = sRun[0].op[i];
+        if ((o.w0 >> 24) == NAT_SECTION || (o.w0 >> 24) == NAT_MARK) {
+            lastState = 0xFFFFFFFF; // a state either side of one is needed whichever way it goes
+        }
         if ((o.w0 >> 24) == NAT_STATE) {
-            const Snap *a = &sRun[0].snap[o.w1], *b = &sRun[1].snap[o.w1];
+            const Snap *sn[4];
             NatState ns;
-            const u8 *x = (const u8 *)&a->st, *y = (const u8 *)&b->st;
             u8 *m = (u8 *)&ns.mask, *v = (u8 *)&ns.value;
-            int t;
+            int t, ns4 = 2, r;
             u32 j;
+            sn[0] = &sRun[0].snap[o.w1];
+            sn[1] = &sRun[1].snap[o.w1];
+            if (hasSec && match[i] != 0xFFFFFFFF) {
+                sn[2] = &sRun[2].snap[sRun[2].op[match[i]].w1];
+                sn[3] = &sRun[3].snap[sRun[3].op[match[i]].w1];
+                ns4 = 4;
+            }
             for (j = 0; j < sizeof(GfxState); j++) {
-                m[j] = (u8)~(x[j] ^ y[j]);
-                v[j] = (u8)(x[j] & m[j]);
+                const u8 x = ((const u8 *)&sn[0]->st)[j];
+                u8 same = 0xFF;
+                for (r = 1; r < ns4; r++) {
+                    same &= (u8)~(x ^ ((const u8 *)&sn[r]->st)[j]);
+                }
+                m[j] = same;
+                v[j] = (u8)(x & same);
             }
             for (t = 0; t < 8; t++) {
-                const GfxTile *ta = &a->st.tiles[t], *tb = &b->st.tiles[t];
-                int same = (ta->natKey[0] | ta->natKey[1]) != 0 && ta->natKey[0] == tb->natKey[0] &&
-                           ta->natKey[1] == tb->natKey[1];
+                const GfxTile *ta = &sn[0]->st.tiles[t];
+                int same = (ta->natKey[0] | ta->natKey[1]) != 0;
+                for (r = 1; r < ns4; r++) {
+                    same &= ta->natKey[0] == sn[r]->st.tiles[t].natKey[0] &&
+                            ta->natKey[1] == sn[r]->st.tiles[t].natKey[1];
+                }
                 ns.value.tiles[t].natKey[0] = same ? ta->natKey[0] : 0;
                 ns.value.tiles[t].natKey[1] = same ? ta->natKey[1] : 0;
                 ns.mask.tiles[t].natKey[0] = ns.mask.tiles[t].natKey[1] = same ? 0xFFFFFFFF : 0;
             }
-            ns.texScaleSet = a->ts[0] == b->ts[0] && a->ts[1] == b->ts[1];
+            const Snap *a = sn[0];
+            ns.texScaleSet = 1;
+            for (r = 1; r < ns4; r++) {
+                ns.texScaleSet &= a->ts[0] == sn[r]->ts[0] && a->ts[1] == sn[r]->ts[1];
+            }
             ns.texScale[0] = ns.texScaleSet ? a->ts[0] : 0;
             ns.texScale[1] = ns.texScaleSet ? a->ts[1] : 0;
             o.w1 = stateIndex(&ns);
@@ -551,14 +650,17 @@ static void natOne(u32 offset, const u32 *seg) {
     blk.listOff = 0;
     blk.opOff = (u32)((u8 *)sOut.ops - (u8 *)&blk);
     blk.stateOff = (u32)((u8 *)sOut.states - (u8 *)&blk);
-    for (k = 0; k < 2; k++) {
+    for (k = 0; k < runs; k++) {
         Cap replay = { 0 };
         sCapCur = &replay;
-        startState(&start, ts, (int)k);
-        seg6ForRun((int)k);
+        startState(&start, ts, (int)(k & 1));
+        seg6ForRun((int)(k & 1));
+        sectionsForRun(segs, k < 2);
         gfxNatRunForTool(&blk, l, seg, &start, ts);
         if (!capSame(&sCap[k], &replay)) {
-            sReject = k ? "self-check (from the set state)" : "self-check (from the clear state)";
+            sReject = k >= 2 ? "self-check (sections skipped)"
+                      : k    ? "self-check (from the set state)"
+                             : "self-check (from the clear state)";
         }
         free(replay.b);
         free(replay.v);

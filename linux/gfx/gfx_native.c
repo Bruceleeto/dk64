@@ -81,8 +81,9 @@ static void slotsDropRange(const u8 *p, u32 size) {
     }
 }
 
-/* heapFreeToPool: freed memory may be reused for anything, a display list included */
-void portNatMemFreed(void *p) {
+/* memory whose lists no longer are what was converted: freed (heapFreeToPool: it may be reused for anything), or
+ * an actor model the game patches (controllerSetCommand, gfxSwapGeometryModeCullBits) */
+void portNatForget(void *p) {
     u32 i;
     if (sSlots == 0 || p == NULL) {
         return;

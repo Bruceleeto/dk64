@@ -1372,6 +1372,16 @@ static void natRun(const NatBlock *b, const NatList *l) {
         case NAT_CALL:
             runDl(w1, 1);
             break;
+        case NAT_SECTION: {
+            const u32 *to = (const u32 *)gfxHost(w1);
+            u32 seg = (w1 >> 24) & 0xF;
+            if ((to[0] >> 24) == 0 && to[1] == seg) {
+                while (i + 1 < l->opCount && !((op[2] >> 24) == NAT_MARK && op[3] == seg)) {
+                    i++, op += 2; /* skipped: on at its marker */
+                }
+            }
+            break;
+        }
         }
     }
 }

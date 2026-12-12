@@ -17,7 +17,7 @@
 #define PORT_GFX_NATIVE_H
 #include "gfx.h"
 
-#define NAT_VERSION 4
+#define NAT_VERSION 5
 
 enum {
     NAT_VTX = 1,   /* w0, w1: the G_VTX */
@@ -28,6 +28,10 @@ enum {
     NAT_POPMTX = 6, /* w0, w1: the G_POPMTX */
     NAT_CALL = 7,   /* w0, w1: a G_DL through segment 6, run by the interpreter: the render mode for the object's
                        alpha (renderSetSegment6AndFog), patched into object lists by renderReplaceSegment6Commands */
+    NAT_SECTION = 8, /* w0, w1: an actor's optional section, a G_DL (no push) through segment 7-15, which points
+                        either just after it (drawn) or at its marker, a G_NOOP with w1 = the segment (skipped:
+                        replay goes on at the NAT_MARK); renderEmitSegmentNodes picks one per actor */
+    NAT_MARK = 9,    /* w1: the segment; where a skipped section goes on */
 };
 
 typedef struct {
