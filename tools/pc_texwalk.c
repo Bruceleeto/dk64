@@ -32,6 +32,7 @@ void natCapture(const GfxState *st, const GfxVtx *v, u32 count);
 void natBeginFile(int table, u32 index, const u8 *native, u32 size);
 void natList(u32 offset, const u32 *seg);
 void natEndFile(void);
+void natReplaceSegment6Commands(u32 *dl, u32 *end);
 void natWrite(const char *path);
 static int sConvert; // the second pass: convert the lists instead of running them
 #define PC_TEXTURE_TAIL 0x400 // port/port.h: zeros after each texture file the game loads
@@ -1127,6 +1128,30 @@ static void codeTextures(void) {
     block(14, 0x44, G_IM_FMT_IA, G_IM_SIZ_8b, 64, 64, G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 6, 6);
 }
 
+// table 4 as renderModelAnimatedSlot draws it (modelSlotInitFromAsset): segment 10 at list A, 8 at the
+// vertices, then G_DL to list A and list B, both in the file. With texture animations it draws per-frame
+// copies of the lists instead, so those objects aren't converted.
+static void convertModel2(const u8 *b, u32 size, u8 *n) {
+    u32 dl0, dl1, vtx, ta;
+    if (size < 0x74 || b[0x1C] != 1) {
+        return;
+    }
+    dl0 = be32(b, 0x40);
+    dl1 = be32(b, 0x44);
+    vtx = be32(b, 0x48);
+    ta = be32(b, 0x6C);
+    if (dl0 >= dl1 || dl1 > vtx || vtx > size || (ta + 4 <= size && be32(b, ta) != 0)) {
+        return;
+    }
+    resolveTextures((u32 *)(n + dl0), (u32 *)(n + vtx));
+    natReplaceSegment6Commands((u32 *)(n + dl0), (u32 *)(n + vtx));
+    segReset();
+    sSeg[10] = (u32)(n + dl0);
+    sSeg[8] = (u32)(n + vtx);
+    natList(dl0, sSeg);
+    natList(dl1, sSeg);
+}
+
 static void walkTable(int table) {
     u32 k, size;
     char name[32];
@@ -1150,9 +1175,13 @@ static void walkTable(int table) {
         }
         native = loadModel(table, k, raw, size);
         if (sConvert) {
-            if (table == 1) {
+            if (table == 1 || table == 4) {
                 natBeginFile(table, k, native, size);
-                walkMap(k, raw, size, native);
+                if (table == 1) {
+                    walkMap(k, raw, size, native);
+                } else {
+                    convertModel2(raw, size, native);
+                }
                 natEndFile();
             }
         } else if (table == 1) {
@@ -1235,6 +1264,7 @@ int main(int argc, char **argv) {
     if (argc == 6) {
         sConvert = 1;
         walkTable(1);
+        walkTable(4);
         natWrite(argv[5]);
     }
     return 0;

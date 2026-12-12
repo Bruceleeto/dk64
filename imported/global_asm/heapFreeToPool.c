@@ -81,6 +81,13 @@ void heapFreeToPool(HeapBlock *block) {
     HeapPool *pool;
     HeapBlock *cur;
 
+#ifdef TARGET_PC
+    {
+        void portNatMemFreed(void *p); // linux/gfx/gfx_native.c: a loaded file's converted lists go with it
+        portNatMemFreed(block + 1);
+    }
+#endif
+
     for (i = 0; i < gHeapPoolCount; i++) {
         off = (s32)block - (s32)gHeapPools[i].start;
         if (off >= 0 && (u32)off < (u32)gHeapPools[i].size) {

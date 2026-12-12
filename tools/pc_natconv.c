@@ -6,8 +6,10 @@
 // both runs (the list decided them) over a mask; the rest the list inherits. A tile's texture becomes its
 // key when both runs agree on it.
 //
-// A list stays with the interpreter (not converted) when it does something a replay can't: matrices,
-// segments, lights or viewport (G_MTX, G_MOVEWORD, G_MOVEMEM), rectangles, G_BRANCH_Z, G_MODIFYVTX, a
+// Matrices (G_MTX, G_POPMTX) are kept as they are and run by the interpreter, so they stay live.
+//
+// A list stays with the interpreter (not converted) when it does something a replay can't: segments, lights
+// or viewport (G_MOVEWORD, G_MOVEMEM), rectangles, G_BRANCH_Z, G_MODIFYVTX, a
 // texture or sub-list through a segment that doesn't point into its own file (texture animations bind
 // those per frame), or anything at a host address.
 //
@@ -47,6 +49,39 @@ static int sDirty;
 static u8 sReqSeg[2];
 static u32 sReqRel[2];
 static u32 sSub[256], sNSub; // sub-lists the list calls, converted on their own after it
+static int sObject;          // an object model (table 4): its render modes were patched into segment-6 calls
+
+// Segment 6 while converting: six render modes as renderSetSegment6AndFog's tables have them (each a
+// G_SETOTHERMODE_L of bits 3-31, then G_ENDDL), all bits clear in the first run and all set in the second, so
+// the state records after a call leave the render mode to it.
+static u32 sSeg6[6 * 4];
+
+static void seg6ForRun(int ones) {
+    int i;
+    for (i = 0; i < 6; i++) {
+        sSeg6[i * 4 + 0] = 0xE200001C;
+        sSeg6[i * 4 + 1] = ones ? 0xFFFFFFF8 : 0;
+        sSeg6[i * 4 + 2] = 0xDF000000;
+        sSeg6[i * 4 + 3] = 0;
+    }
+}
+
+// renderReplaceSegment6Commands (code_61AA0.c), which modelSlotReplaceSegment6Commands runs over both lists of
+// every kind-1 object when its slot is set up: each of these render modes (D_global_asm_80748310) becomes a
+// call to the same entry of segment 6
+void natReplaceSegment6Commands(u32 *dl, u32 *end) {
+    static const u32 modes[6] = { 0x00552078, 0x0C192078, 0x0C193078, 0x0C192038, 0x0C1849D8, 0x00552048 };
+    int i;
+    for (; dl < end; dl += 2) {
+        for (i = 0; i < 6; i++) {
+            if (dl[0] == 0xE200001C && dl[1] == modes[i]) {
+                dl[0] = (u32)G_DL << 24;
+                dl[1] = 0x06000000 + (u32)i * 0x10;
+                break;
+            }
+        }
+    }
+}
 
 static void *grow(void *p, u32 *cap, u32 need, u32 size) {
     if (need > *cap) {
@@ -151,6 +186,12 @@ static void hook(u32 w0, u32 w1, int depth) {
         emit(((u32)NAT_CULL << 24) | (w0 & 0x00FFFFFF), w1);
         break;
     case G_DL:
+        if (sObject && w1 < 0x10000000 && ((w1 >> 24) & 0xF) == 6) {
+            // the render mode for the object's alpha: called live, and what it sets is left to it (sSeg6)
+            emit(((u32)NAT_CALL << 24) | (w0 & 0x00FFFFFF), w1);
+            sDirty = 1;
+            break;
+        }
         if (fileAddr(w1, "a sub-list outside its file") && sNSub < 256) {
             sSub[sNSub++] = sSeg[(w1 >> 24) & 0xF] + (w1 & 0x00FFFFFF) - (u32)sFile;
         }
@@ -191,8 +232,10 @@ static void hook(u32 w0, u32 w1, int depth) {
         sReject = "G_BRANCH_Z";
         break;
     case G_MTX:
+        emit(((u32)NAT_MTX << 24) | (w0 & 0x00FFFFFF), w1);
+        break;
     case G_POPMTX:
-        sReject = "a matrix";
+        emit(((u32)NAT_POPMTX << 24) | (w0 & 0x00FFFFFF), w1);
         break;
     case G_MOVEWORD:
         sReject = "G_MOVEWORD";
@@ -333,6 +376,7 @@ void natBeginFile(int table, u32 index, const u8 *native, u32 size) {
     sNDone = 0;
     sOut.table = table;
     sOut.index = index;
+    sObject = table == 4;
     sOut.nLists = sOut.nOps = sOut.nStates = 0;
     sFile = native;
     sFileSize = size;
@@ -388,7 +432,13 @@ static void natOne(u32 offset, const u32 *seg) {
     NatList *l;
     NatBlock blk;
     u32 lastState = 0xFFFFFFFF;
+    u32 segs[16];
 
+    memcpy(segs, seg, sizeof segs);
+    if (sObject) {
+        segs[6] = (u32)sSeg6; // object lists only: renderReplaceSegment6Commands patches nothing else
+    }
+    seg = segs;
     sNSub = 0;
     for (i = 0; i < sOut.nLists; i++) {
         if (sOut.lists[i].list.offset == offset) {
@@ -415,6 +465,7 @@ static void natOne(u32 offset, const u32 *seg) {
         sCapCur->nb = sCapCur->nv = 0;
         sDirty = 1;
         startState(&start, ts, (int)k);
+        seg6ForRun((int)k);
         gfxRunListForConvert(host, seg, &start, ts);
     }
     gGfxToolCmd = NULL;
@@ -481,6 +532,17 @@ static void natOne(u32 offset, const u32 *seg) {
         l->reqSeg[k] = sReqSeg[k];
         l->reqRel[k] = sReqRel[k];
     }
+    l->texAt = 0xFFFF;
+    for (i = 0; i < 0xFFFF && host + i * 8 + 8 <= (u32)sFile + sFileSize; i++) {
+        u32 c = ((const u32 *)host)[i * 2] >> 24;
+        if (c == G_SETTIMG) {
+            l->texAt = (u16)i;
+            break;
+        }
+        if (c == G_ENDDL || (c == G_DL && ((((const u32 *)host)[i * 2] >> 16) & 0xFF) == G_DL_NOPUSH)) {
+            break;
+        }
+    }
     l->check[0] = ((const u32 *)host)[0];
     l->check[1] = (((const u32 *)host)[0] >> 24) == G_SETTIMG ? 0 : ((const u32 *)host)[1];
 
@@ -493,6 +555,7 @@ static void natOne(u32 offset, const u32 *seg) {
         Cap replay = { 0 };
         sCapCur = &replay;
         startState(&start, ts, (int)k);
+        seg6ForRun((int)k);
         gfxNatRunForTool(&blk, l, seg, &start, ts);
         if (!capSame(&sCap[k], &replay)) {
             sReject = k ? "self-check (from the set state)" : "self-check (from the clear state)";
