@@ -238,6 +238,10 @@ static int tileLayout(const GfxState *st, int ti, TileLayout *l, u64 *key) {
     if (l->stride == 0) {
         l->stride = rgba32 ? l->w * 2 : (l->w * texelBytesX2(t->siz) + 1) / 2; /* RGBA32: bytes per half */
     }
+    if (t->natKey[0] | t->natKey[1]) { /* a converted list's texture: TMEM was never loaded */
+        *key = ((u64)t->natKey[1] << 32) | t->natKey[0];
+        return 1;
+    }
     /* sampling wraps at the end of TMEM (TMEM_AT below), so the key covers the wrapped span */
     span = l->stride * l->h;
     if (rgba32) {
@@ -313,6 +317,9 @@ int gfxTmemDecode(const GfxState *st, int ti, GfxTexImage *out) {
         sDecoded = malloc(1024 * 1024 * 4);
     }
     out->rgba = sDecoded;
+    if (t->natKey[0] | t->natKey[1]) {
+        return gfxNatTexels(out->key, w, h, sDecoded);
+    }
     for (y = 0; y < h; y++) {
         u32 rowAddr = base + y * stride;
         u32 xr = (y & 1) ? 4 : 0; /* sampling undoes the odd-line swap */

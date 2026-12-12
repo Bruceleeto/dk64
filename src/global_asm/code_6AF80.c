@@ -1442,6 +1442,7 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
         if (!temp) {
             portAssetSwap(pointerTableIndex, fileIndex, var_v0, var_a1);
         }
+        portNatFileLoaded(pointerTableIndex, fileIndex, var_v0, var_a1); // converted display lists
     } else
 #endif
     if (arg2 != 0) {

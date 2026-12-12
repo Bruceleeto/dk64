@@ -1,6 +1,7 @@
 /* F3DEX2 + RDP display-list interpreter (Fast3D-style HLE): CPU vertex transform and lighting,
  * triangles batched per RDP state and handed to the backend. Runs on the host context. */
 #include "gfx.h"
+#include "gfx_native.h"
 #include <math.h>
 #include <stdarg.h>
 
@@ -127,9 +128,31 @@ u8 *gfxHost(u32 a) {
     return (u8 *)host;
 }
 
+/* gGfxNative 2: the batches of a converted list and of the list itself, to compare */
+typedef struct {
+    GfxState st;
+    u64 key[2];
+    u32 first, count;
+} CapBatch;
+static struct {
+    int on, forward;
+    u32 base; /* the first batch of the run being captured: merges stay within a run */
+    CapBatch *b;
+    u32 nb, capB;
+    GfxVtx *v;
+    u32 nv, capV;
+} sCap;
+
+static void capture(const GfxState *st, const GfxVtx *v, u32 count);
+
 static void flush(void) {
     if (sBatchCount != 0) {
-        gfxBackendDrawTriangles(&sBatchState, sBatch, sBatchCount);
+        if (sCap.on) {
+            capture(&sBatchState, sBatch, sBatchCount);
+        }
+        if (!sCap.on || sCap.forward) {
+            gfxBackendDrawTriangles(&sBatchState, sBatch, sBatchCount);
+        }
         sBatchCount = 0;
     }
 }
@@ -910,6 +933,7 @@ static void matrix(u32 w0, u32 w1) {
 static void setTile(u32 w0, u32 w1) {
     GfxTile *t = &gGfx.tiles[(w1 >> 24) & 7];
     stateChanging();
+    t->natKey[0] = t->natKey[1] = 0;
     t->fmt = (w0 >> 21) & 7;
     t->siz = (w0 >> 19) & 3;
     t->line = (w0 >> 9) & 0x1FF;
@@ -926,6 +950,7 @@ static void setTile(u32 w0, u32 w1) {
 static void setTileSize(u32 w0, u32 w1) {
     GfxTile *t = &gGfx.tiles[(w1 >> 24) & 7];
     stateChanging();
+    t->natKey[0] = t->natKey[1] = 0;
     t->uls = (w0 >> 12) & 0xFFF;
     t->ult = w0 & 0xFFF;
     t->lrs = (w1 >> 12) & 0xFFF;
@@ -987,6 +1012,26 @@ static int cullDl(int v0, int v1) {
     return all != 0;
 }
 
+/* TMEM changed: textures a converted list named by key are no longer what TMEM holds */
+static void natKeysClear(void) {
+    int i;
+    for (i = 0; i < 8; i++) {
+        gGfx.tiles[i].natKey[0] = gGfx.tiles[i].natKey[1] = 0;
+    }
+}
+
+static void cmdVtx(u32 w0, u32 w1) {
+    int n = (w0 >> 12) & 0xFF;
+    int end = (w0 >> 1) & 0x7F;
+    if (sInterp.pass == INTERP_RECORD) {
+        interpRecordVertices((u32)gfxHost(w1));
+    }
+    loadVertices(w1, n, end - n);
+}
+
+void (*gGfxToolCmd)(u32 w0, u32 w1, int depth);
+static int natRunOrCheck(u32 host);
+
 static void runDl(u32 addr, int depth) {
     const u32 *cmd = (const u32 *)gfxHost(addr);
     if (depth > MAX_DL_DEPTH) {
@@ -1003,6 +1048,9 @@ static void runDl(u32 addr, int depth) {
         sDlStack[depth] = (u32)cmd;
         sDlDepth = depth;
         cmd += 2;
+        if (sDrawAll && gGfxToolCmd != NULL) {
+            gGfxToolCmd(w0, w1, depth);
+        }
         switch (op) {
         case G_NOOP:
             if (w1 == PORT_GFX_BLANK_SIDES) {
@@ -1023,15 +1071,9 @@ static void runDl(u32 addr, int depth) {
         case G_SPECIAL_2:
         case G_SPECIAL_3:
             break;
-        case G_VTX: {
-            int n = (w0 >> 12) & 0xFF;
-            int end = (w0 >> 1) & 0x7F;
-            if (sInterp.pass == INTERP_RECORD) {
-                interpRecordVertices((u32)gfxHost(w1));
-            }
-            loadVertices(w1, n, end - n);
+        case G_VTX:
+            cmdVtx(w0, w1);
             break;
-        }
         case G_MODIFYVTX: {
             int where = (w0 >> 16) & 0xFF;
             int vi = (w0 & 0xFFFF) / 2;
@@ -1120,7 +1162,11 @@ static void runDl(u32 addr, int depth) {
             if (inLowRdram(gfxHost(w1))) {
                 break; /* would execute whatever RDRAM holds there */
             }
-            if (((w0 >> 16) & 0xFF) == G_DL_PUSH) {
+            if (gGfxNative && !sDrawAll && natRunOrCheck((u32)gfxHost(w1))) {
+                if (((w0 >> 16) & 0xFF) != G_DL_PUSH) {
+                    return; /* a branch: the converted list ended where this one does */
+                }
+            } else if (((w0 >> 16) & 0xFF) == G_DL_PUSH) {
                 runDl(w1, depth + 1);
             } else {
                 cmd = (const u32 *)gfxHost(w1);
@@ -1174,18 +1220,21 @@ static void runDl(u32 addr, int depth) {
             break;
         case G_LOADBLOCK:
             flush();
+            natKeysClear();
             probeLoad(1, w0, w1);
             gfxTmemLoadBlock(&gGfx, R.timg, R.timgSiz, R.timgWidth, (w1 >> 24) & 7, (w0 >> 12) & 0xFFF, w0 & 0xFFF,
                              (w1 >> 12) & 0xFFF, w1 & 0xFFF);
             break;
         case G_LOADTILE:
             flush();
+            natKeysClear();
             probeLoad(2, w0, w1);
             gfxTmemLoadTile(&gGfx, R.timg, R.timgSiz, R.timgWidth, (w1 >> 24) & 7, (w0 >> 12) & 0xFFF, w0 & 0xFFF,
                             (w1 >> 12) & 0xFFF, w1 & 0xFFF);
             break;
         case G_LOADTLUT:
             flush();
+            natKeysClear();
             probeLoad(3, w0, w1);
             gfxTmemLoadTlut(&gGfx, R.timg, R.timgSiz, R.timgWidth, (w1 >> 24) & 7, (w0 >> 12) & 0xFFF, w0 & 0xFFF,
                             (w1 >> 12) & 0xFFF, w1 & 0xFFF);
@@ -1272,6 +1321,200 @@ void gfxRunListForTool(u32 dl, const u32 *seg) {
     runDl(dl, 0);
     flush();
     sDrawAll = 0;
+}
+
+/* ---------------------------------------------------------------- converted lists (gfx_native.h) */
+
+static void natApply(const NatState *ns) {
+    u8 *g = (u8 *)&gGfx;
+    const u8 *v = (const u8 *)&ns->value, *m = (const u8 *)&ns->mask;
+    u32 i;
+    stateChanging();
+    for (i = 0; i < sizeof gGfx; i++) {
+        g[i] = (u8)((g[i] & ~m[i]) | (v[i] & m[i]));
+    }
+    if (ns->texScaleSet) {
+        R.texScaleS = ns->texScale[0];
+        R.texScaleT = ns->texScale[1];
+    }
+}
+
+static void natRun(const NatBlock *b, const NatList *l) {
+    const u32 *op = (const u32 *)((const u8 *)b + b->opOff) + l->op * 2;
+    const NatState *states = (const NatState *)((const u8 *)b + b->stateOff);
+    u32 i;
+    for (i = 0; i < l->opCount; i++, op += 2) {
+        u32 w0 = op[0], w1 = op[1];
+        switch (w0 >> 24) {
+        case NAT_VTX:
+            cmdVtx(w0, w1);
+            break;
+        case NAT_TRI:
+            triangle((w0 >> 16) & 0xFF, (w0 >> 8) & 0xFF, w0 & 0xFF);
+            break;
+        case NAT_CULL:
+            if (!sDrawAll && interpBranch(cullDl((w0 & 0xFFFF) / 2, (w1 & 0xFFFF) / 2))) {
+                return;
+            }
+            break;
+        case NAT_STATE:
+            natApply(&states[w1]);
+            break;
+        }
+    }
+}
+
+static void capture(const GfxState *st, const GfxVtx *v, u32 count) {
+    CapBatch *c;
+    GfxTexImage img;
+    int i;
+    if (sCap.nb == sCap.capB) {
+        sCap.capB = sCap.capB ? sCap.capB * 2 : 64;
+        sCap.b = realloc(sCap.b, sCap.capB * sizeof *sCap.b);
+    }
+    while (sCap.nv + count > sCap.capV) {
+        sCap.capV = sCap.capV ? sCap.capV * 2 : 4096;
+        sCap.v = realloc(sCap.v, sCap.capV * sizeof *sCap.v);
+    }
+    c = &sCap.b[sCap.nb];
+    c->st = *st;
+    for (i = 0; i < 8; i++) {
+        c->st.tiles[i].natKey[0] = c->st.tiles[i].natKey[1] = 0;
+    }
+    for (i = 0; i < 2; i++) {
+        c->key[i] = st->texOn && (i == 0 || gfxUsesTile1(st)) && gfxTmemKey(st, (st->texTile + i) & 7, &img)
+                        ? img.key : 0;
+    }
+    /* a batch drawn as the last one was is the same draw (a texture load ends a batch, a replay doesn't load) */
+    if (sCap.nb > sCap.base && memcmp(&c[-1].st, &c->st, sizeof c->st) == 0 && c[-1].key[0] == c->key[0] &&
+        c[-1].key[1] == c->key[1]) {
+        memcpy(&sCap.v[sCap.nv], v, count * sizeof *v);
+        sCap.nv += count;
+        c[-1].count += count;
+        return;
+    }
+    sCap.nb++;
+    c->first = sCap.nv;
+    c->count = count;
+    memcpy(&sCap.v[sCap.nv], v, count * sizeof *v);
+    sCap.nv += count;
+}
+
+/* the first difference between the converted list's batches [0, na) and the list's [na, nb); NULL if none */
+static const char *capDiff(u32 na) {
+    static char why[96];
+    u32 nb = sCap.nb - na, i, j;
+    if (nb != na) {
+        snprintf(why, sizeof why, "%u batches instead of %u", na, nb);
+        return why;
+    }
+    for (i = 0; i < na; i++) {
+        const CapBatch *a = &sCap.b[i], *b = &sCap.b[na + i];
+        GfxState sa = a->st, sb = b->st;
+        for (j = 0; j < 8; j++) {
+            sa.tiles[j].natKey[0] = sa.tiles[j].natKey[1] = sb.tiles[j].natKey[0] = sb.tiles[j].natKey[1] = 0;
+        }
+        if (memcmp(&sa, &sb, sizeof sa) != 0) {
+            const u8 *x = (const u8 *)&sa, *y = (const u8 *)&sb;
+            for (j = 0; x[j] == y[j]; j++) {
+            }
+            snprintf(why, sizeof why, "batch %u: state byte 0x%x is %02x, not %02x", i, j, x[j], y[j]);
+            return why;
+        }
+        if (a->key[0] != b->key[0] || a->key[1] != b->key[1]) {
+            snprintf(why, sizeof why, "batch %u: texture %016llx, not %016llx", i, (unsigned long long)a->key[0],
+                     (unsigned long long)b->key[0]);
+            return why;
+        }
+        if (a->count != b->count || memcmp(&sCap.v[a->first], &sCap.v[b->first], a->count * sizeof(GfxVtx)) != 0) {
+            snprintf(why, sizeof why, "batch %u: vertices differ (%u, %u)", i, a->count, b->count);
+            return why;
+        }
+    }
+    return NULL;
+}
+
+/* G_DL to host: replay its converted list if there is one (returns 1). gGfxNative 2 also runs the list itself,
+ * draws what it drew and reports where the two differ. */
+static int natRunOrCheck(u32 host) {
+    static GfxState g0;
+    static __typeof__(R) r0;
+    const NatBlock *b;
+    const NatList *l = gfxNatFind(host, R.seg, &b);
+    const char *why;
+    u32 na;
+    if (l == NULL) {
+        return 0;
+    }
+    if (gGfxNative < 2) {
+        natRun(b, l);
+        return 1;
+    }
+    flush();
+    g0 = gGfx;
+    r0 = R;
+    sCap.on = 1;
+    sCap.forward = 0;
+    sCap.nb = sCap.nv = sCap.base = 0;
+    natRun(b, l);
+    flush();
+    na = sCap.base = sCap.nb;
+    gGfx = g0;
+    R = r0;
+    stateChanging();
+    sCap.forward = 1;
+    runDl(host, sDlDepth + 1);
+    flush();
+    sCap.on = 0;
+    if ((why = capDiff(na)) != NULL) {
+        static u32 reported[256];
+        static int nReported;
+        int i;
+        for (i = 0; i < nReported && reported[i] != l->offset; i++) {
+        }
+        if (i == nReported && nReported < 256) {
+            reported[nReported++] = l->offset;
+            printf("PORT: converted list at file offset 0x%x differs: %s\n", l->offset, why);
+        }
+    }
+    return 1;
+}
+
+/* tools/pc_natconv.c */
+void gfxRunListForConvert(u32 dl, const u32 *seg, const GfxState *start, const float texScale[2]) {
+    int i;
+    resetRsp();
+    for (i = 0; i < 16; i++) {
+        R.seg[i] = seg[i];
+    }
+    gGfx = *start;
+    R.texScaleS = texScale[0];
+    R.texScaleT = texScale[1];
+    sDrawAll = 1;
+    runDl(dl, 0);
+    flush();
+    sDrawAll = 0;
+}
+
+void gfxNatRunForTool(const NatBlock *b, const NatList *l, const u32 *seg, const GfxState *start,
+                      const float texScale[2]) {
+    int i;
+    resetRsp();
+    for (i = 0; i < 16; i++) {
+        R.seg[i] = seg[i];
+    }
+    gGfx = *start;
+    R.texScaleS = texScale[0];
+    R.texScaleT = texScale[1];
+    sDrawAll = 1;
+    natRun(b, l);
+    flush();
+    sDrawAll = 0;
+}
+
+void gfxToolTexScale(float *texScale) {
+    texScale[0] = R.texScaleS;
+    texScale[1] = R.texScaleT;
 }
 
 /* in-between image m: the pending task's list again from the RDP state and TMEM it started with, every matrix

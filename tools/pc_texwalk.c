@@ -16,7 +16,9 @@
 // Layouts are read from the unswapped files (big-endian, as in the ROM); each model is then swapped
 // by the game's own swapper (portAssetSwap) and run.
 //
-// usage: pc_texwalk PACK.v1 OVERLAYS.bin OUT.bin SOURCES.txt
+// With MODELS.bin, a second pass over the maps converts their display lists (tools/pc_natconv.c).
+//
+// usage: pc_texwalk PACK.v1 OVERLAYS.bin OUT.bin SOURCES.txt [MODELS.bin]
 //   OUT.bin: u64 key, u32 width, u32 height, RGBA8 texels per texture (tools/pc_textures.c's input)
 //   SOURCES.txt: per texture, the table and file it was loaded from and its format (to check)
 #include "gfx.h"
@@ -24,6 +26,14 @@
 #include <setjmp.h>
 
 void gfxRunListForTool(u32 dl, const u32 *seg);
+// tools/pc_natconv.c
+extern int gNatCapturing;
+void natCapture(const GfxState *st, const GfxVtx *v, u32 count);
+void natBeginFile(int table, u32 index, const u8 *native, u32 size);
+void natList(u32 offset, const u32 *seg);
+void natEndFile(void);
+void natWrite(const char *path);
+static int sConvert; // the second pass: convert the lists instead of running them
 #define PC_TEXTURE_TAIL 0x400 // port/port.h: zeros after each texture file the game loads
 void portAssetSwap(s32 table, s32 index, void *buffer, u32 size);
 extern int gPortAssetStrict;
@@ -258,8 +268,13 @@ static void lookUp(const GfxState *st, int tile) {
 // ---------------------------------------------------------------- backend: look the textures up, draw nothing
 
 void gfxBackendDrawTriangles(const GfxState *st, const GfxVtx *v, u32 count) {
-    (void)v;
-    (void)count;
+    if (gNatCapturing) {
+        natCapture(st, v, count);
+        return;
+    }
+    if (sConvert) {
+        return;
+    }
     if (st->texOn) {
         lookUp(st, st->texTile); // as gfx_pvr.c: TEXEL0's tile
     }
@@ -421,13 +436,20 @@ static void walkMap(u32 k, const u8 *b, u32 size, u8 *n) {
         }
     }
 
+    if (sConvert) {
+        frames = 1;
+    }
     for (f = 0; f < frames; f++) {
         bindAnims(b, ao, anims, 0xFF, f);
         sSeg[7] = (u32)(n + dlb);
         sSeg[6] = (u32)(n + vtx);
         for (c = 0; c < nLists; c++) {
             if ((u32)lists[c] < dlEnd - dlb) {
-                run((u32)(n + dlb + lists[c]));
+                if (sConvert) {
+                    natList(dlb + lists[c], sSeg);
+                } else {
+                    run((u32)(n + dlb + lists[c]));
+                }
             }
         }
         // chunks: layer L list offset/size at 0xC + 8L of the 0x34-byte records; vertices at 0x2C from vtxBase
@@ -448,13 +470,28 @@ static void walkMap(u32 k, const u8 *b, u32 size, u8 *n) {
                 // G_ENDDL: run them all, not just the first
                 {
                     u32 from = dlb + d, at;
+                    if (sConvert) {
+                        // what the game calls: the layer's start (most chunks) or each cell's list, past its
+                        // 00000000 0000000N marker (mapChunkBuildCellTable)
+                        natList(from, sSeg);
+                    }
                     for (at = from; at < dlb + d + len; at += 8) {
                         if (n[at + 3] == G_ENDDL) { // native words: the opcode is the top byte
-                            run(slice(n, from, at + 8));
+                            if (sConvert) {
+                                if (at + 8 < dlb + d + len && *(u32 *)(n + at + 8) == 0) {
+                                    natList(at + 16, sSeg);
+                                }
+                            } else {
+                                run(slice(n, from, at + 8));
+                            }
                             from = at + 8;
                         }
                     }
-                    if (from < dlb + d + len) {
+                    if (sConvert) {
+                        if (*(u32 *)(n + dlb + d) == 0) {
+                            natList(dlb + d + 8, sSeg);
+                        }
+                    } else if (from < dlb + d + len) {
                         run(slice(n, from, dlb + d + len));
                     }
                 }
@@ -1112,7 +1149,13 @@ static void walkTable(int table) {
             continue;
         }
         native = loadModel(table, k, raw, size);
-        if (table == 1) {
+        if (sConvert) {
+            if (table == 1) {
+                natBeginFile(table, k, native, size);
+                walkMap(k, raw, size, native);
+                natEndFile();
+            }
+        } else if (table == 1) {
             walkMap(k, raw, size, native);
         } else if (table == 4) {
             walkModel2(raw, size, native);
@@ -1148,8 +1191,8 @@ static u8 *readAll(const char *path, long *lenOut) {
 
 int main(int argc, char **argv) {
     u32 t, i, total = 0;
-    if (argc != 5) {
-        pc_fatal("usage: pc_texwalk PACK.v1 OVERLAYS.bin OUT.bin SOURCES.txt");
+    if (argc != 5 && argc != 6) {
+        pc_fatal("usage: pc_texwalk PACK.v1 OVERLAYS.bin OUT.bin SOURCES.txt [MODELS.bin]");
     }
     sOvl = readAll(argv[2], NULL);
     if (memcmp(sOvl, "DKOV", 4) != 0) {
@@ -1189,5 +1232,10 @@ int main(int argc, char **argv) {
     }
     printf("pc_texwalk: %u models (%u rejected), %u lookups, %u textures\n", sModels, sModelsFailed, sLookups,
            sTextures);
+    if (argc == 6) {
+        sConvert = 1;
+        walkTable(1);
+        natWrite(argv[5]);
+    }
     return 0;
 }
