@@ -1032,6 +1032,13 @@ static void cmdVtx(u32 w0, u32 w1) {
 void (*gGfxToolCmd)(u32 w0, u32 w1, int depth);
 static int natRunOrCheck(u32 host);
 
+static void popMatrix(u32 w1) {
+    u32 n = w1 / 64;
+    R.mvDepth = (int)n > R.mvDepth ? 0 : R.mvDepth - (int)n;
+    R.mvpDirty = 1;
+    R.lightsDirty = 1;
+}
+
 static void runDl(u32 addr, int depth) {
     const u32 *cmd = (const u32 *)gfxHost(addr);
     if (depth > MAX_DL_DEPTH) {
@@ -1138,13 +1145,9 @@ static void runDl(u32 addr, int depth) {
             if ((w1 >> 16) == 0xFFFF) R.texScaleS = 1.0f;
             if ((w1 & 0xFFFF) == 0xFFFF) R.texScaleT = 1.0f;
             break;
-        case G_POPMTX: {
-            u32 n = w1 / 64;
-            R.mvDepth = (int)n > R.mvDepth ? 0 : R.mvDepth - (int)n;
-            R.mvpDirty = 1;
-            R.lightsDirty = 1;
+        case G_POPMTX:
+            popMatrix(w1);
             break;
-        }
         case G_GEOMETRYMODE:
             stateChanging();
             gGfx.geometry = (gGfx.geometry & (w0 | 0xFF000000u)) | w1;
@@ -1359,6 +1362,15 @@ static void natRun(const NatBlock *b, const NatList *l) {
             break;
         case NAT_STATE:
             natApply(&states[w1]);
+            break;
+        case NAT_MTX:
+            matrix(((u32)G_MTX << 24) | (w0 & 0x00FFFFFF), w1);
+            break;
+        case NAT_POPMTX:
+            popMatrix(w1);
+            break;
+        case NAT_CALL:
+            runDl(w1, 1);
             break;
         }
     }

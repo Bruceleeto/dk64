@@ -17,13 +17,17 @@
 #define PORT_GFX_NATIVE_H
 #include "gfx.h"
 
-#define NAT_VERSION 1
+#define NAT_VERSION 4
 
 enum {
     NAT_VTX = 1,   /* w0, w1: the G_VTX */
     NAT_TRI = 2,   /* w0: slots a << 16 | b << 8 | c */
     NAT_CULL = 3,  /* w0, w1: the G_CULLDL */
     NAT_STATE = 4, /* w1: state record */
+    NAT_MTX = 5,   /* w0, w1: the G_MTX (run by the interpreter: matrices stay live) */
+    NAT_POPMTX = 6, /* w0, w1: the G_POPMTX */
+    NAT_CALL = 7,   /* w0, w1: a G_DL through segment 6, run by the interpreter: the render mode for the object's
+                       alpha (renderSetSegment6AndFog), patched into object lists by renderReplaceSegment6Commands */
 };
 
 typedef struct {
@@ -36,7 +40,8 @@ typedef struct {
     u32 offset;      /* in the model file */
     u32 op, opCount; /* first op (8 bytes each) and count */
     u8 reqSeg[2];    /* segments the list addresses the file through (0xFF: none) ... */
-    u16 pad;
+    u16 texAt;       /* the list's first G_SETTIMG, in commands from its start (0xFFFF: none): still a texture id
+                        there means the game never resolved the list's textures, so it draws what it did */
     u32 reqRel[2];   /* ... and where in the file they must point */
     u32 check[2];    /* the list's first command, checked against the file the game loaded */
 } NatList;

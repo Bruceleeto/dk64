@@ -25,13 +25,15 @@ static NatDir *sDir;
 static u32 sDirCount;
 static int sTried;
 
-#define NAT_SLOTS 16
-static struct {
+/* The loaded files that have converted lists, sorted by address (a G_DL is looked up by binary search) */
+#define NAT_SLOTS 256
+typedef struct {
     u8 *buf;
     u32 size, age;
     NatBlock *block;
-} sSlot[NAT_SLOTS];
-static u32 sAge;
+} NatSlot;
+static NatSlot sSlot[NAT_SLOTS];
+static u32 sSlots, sAge;
 
 static void natOpen(void) {
     u32 head[4];
@@ -51,25 +53,55 @@ static void natOpen(void) {
     sDirCount = head[3];
 }
 
-static void slotFree(int i) {
+static void slotRemove(u32 i) {
     free(sSlot[i].block);
-    sSlot[i].buf = NULL;
-    sSlot[i].block = NULL;
+    memmove(&sSlot[i], &sSlot[i + 1], (sSlots - i - 1) * sizeof *sSlot);
+    sSlots--;
+}
+
+/* the first slot whose buffer ends after p */
+static u32 slotFirstEndingAfter(const u8 *p) {
+    u32 lo = 0, hi = sSlots;
+    while (lo < hi) {
+        u32 mid = (lo + hi) / 2;
+        if (sSlot[mid].buf + sSlot[mid].size <= p) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return lo;
+}
+
+/* drops the slots of files overlapping [p, p + size): memory that has been freed or loaded over */
+static void slotsDropRange(const u8 *p, u32 size) {
+    u32 i = slotFirstEndingAfter(p);
+    while (i < sSlots && sSlot[i].buf < p + size) {
+        slotRemove(i);
+    }
+}
+
+/* heapFreeToPool: freed memory may be reused for anything, a display list included */
+void portNatMemFreed(void *p) {
+    u32 i;
+    if (sSlots == 0 || p == NULL) {
+        return;
+    }
+    i = slotFirstEndingAfter(p);
+    if (i < sSlots && sSlot[i].buf <= (u8 *)p) {
+        slotRemove(i);
+    }
 }
 
 /* getPointerTableFile: every file the game loads, so a file that reuses another's memory drops it */
 void portNatFileLoaded(s32 table, s32 index, void *buf, u32 size) {
     u8 *p = buf;
-    u32 key = (u32)table << 16 | (u32)index, lo = 0, hi, i, oldest = 0;
+    u32 key = (u32)table << 16 | (u32)index, lo = 0, hi, i;
     NatBlock *b;
     if (!gGfxNative || buf == NULL) {
         return;
     }
-    for (i = 0; i < NAT_SLOTS; i++) {
-        if (sSlot[i].buf != NULL && sSlot[i].buf < p + size && p < sSlot[i].buf + sSlot[i].size) {
-            slotFree((int)i);
-        }
-    }
+    slotsDropRange(p, size);
     if (!sTried) {
         natOpen();
     }
@@ -94,59 +126,60 @@ void portNatFileLoaded(s32 table, s32 index, void *buf, u32 size) {
         free(b);
         return;
     }
-    for (i = 0; i < NAT_SLOTS; i++) {
-        if (sSlot[i].buf == NULL) {
-            oldest = i;
-            break;
+    if (sSlots == NAT_SLOTS) {
+        u32 oldest = 0;
+        for (i = 1; i < sSlots; i++) {
+            if (sSlot[i].age < sSlot[oldest].age) {
+                oldest = i;
+            }
         }
-        if (sSlot[i].age < sSlot[oldest].age) {
-            oldest = i;
-        }
+        slotRemove(oldest);
     }
-    if (sSlot[oldest].buf != NULL) {
-        slotFree((int)oldest);
-    }
-    sSlot[oldest].buf = p;
-    sSlot[oldest].size = size;
-    sSlot[oldest].age = ++sAge;
-    sSlot[oldest].block = b;
+    i = slotFirstEndingAfter(p);
+    memmove(&sSlot[i + 1], &sSlot[i], (sSlots - i) * sizeof *sSlot);
+    sSlots++;
+    sSlot[i].buf = p;
+    sSlot[i].size = size;
+    sSlot[i].age = ++sAge;
+    sSlot[i].block = b;
 }
 
 const NatList *gfxNatFind(u32 host, const u32 *seg, const NatBlock **block) {
-    int i;
-    for (i = 0; i < NAT_SLOTS; i++) {
-        const NatBlock *b = sSlot[i].block;
-        const NatList *lists, *l;
-        u32 off = host - (u32)sSlot[i].buf, lo = 0, hi, k;
-        const u32 *at = (const u32 *)host;
-        if (b == NULL || host < (u32)sSlot[i].buf || off >= sSlot[i].size) {
-            continue;
-        }
-        lists = (const NatList *)((const u8 *)b + b->listOff);
-        for (hi = b->listCount; lo < hi;) {
-            u32 mid = (lo + hi) / 2;
-            if (lists[mid].offset < off) {
-                lo = mid + 1;
-            } else {
-                hi = mid;
-            }
-        }
-        if (lo == b->listCount || lists[lo].offset != off) {
-            return NULL;
-        }
-        l = &lists[lo];
-        if (at[0] != l->check[0] || (l->check[1] != 0 && at[1] != l->check[1])) {
-            return NULL;
-        }
-        for (k = 0; k < 2; k++) {
-            if (l->reqSeg[k] != 0xFF && seg[l->reqSeg[k]] != (u32)sSlot[i].buf + l->reqRel[k]) {
-                return NULL;
-            }
-        }
-        *block = b;
-        return l;
+    u32 i = slotFirstEndingAfter((const u8 *)host), off, lo = 0, hi, k;
+    const NatBlock *b;
+    const NatList *lists, *l;
+    const u32 *at = (const u32 *)host;
+    if (i == sSlots || host < (u32)sSlot[i].buf) {
+        return NULL;
     }
-    return NULL;
+    b = sSlot[i].block;
+    off = host - (u32)sSlot[i].buf;
+    lists = (const NatList *)((const u8 *)b + b->listOff);
+    for (hi = b->listCount; lo < hi;) {
+        u32 mid = (lo + hi) / 2;
+        if (lists[mid].offset < off) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    if (lo == b->listCount || lists[lo].offset != off) {
+        return NULL;
+    }
+    l = &lists[lo];
+    if (at[0] != l->check[0] || (l->check[1] != 0 && at[1] != l->check[1])) {
+        return NULL;
+    }
+    if (l->texAt != 0xFFFF && at[l->texAt * 2 + 1] < 0x10000) {
+        return NULL; // an unresolved texture id (renderModelAnimatedSlot resolves only objects with a slot)
+    }
+    for (k = 0; k < 2; k++) {
+        if (l->reqSeg[k] != 0xFF && seg[l->reqSeg[k]] != (u32)sSlot[i].buf + l->reqRel[k]) {
+            return NULL;
+        }
+    }
+    *block = b;
+    return l;
 }
 
 /* ---------------------------------------------------------------- textures by key (Linux)
@@ -230,3 +263,4 @@ int __attribute__((weak)) gfxNatTexels(u64 key, u32 w, u32 h, u8 *rgba) {
     }
     return 1;
 }
+

@@ -293,17 +293,25 @@ time and lives in `build/` or `pc/`:
     diff them against `texwalk.txt`. Remove the logging after.
 - `build/models.bin` / `pc/models.bin` (both ports; the Dreamcast uses it by default, Linux with `--native`): converted
   display lists, made by the same `pc_texwalk` run (`tools/pc_natconv.c`, format in `linux/gfx/gfx_native.h`).
-  - Each map list (table 1) is run twice, from all-clear and all-set state. Kept: vertex loads, triangles and top-level
-    `G_CULLDL`s. Each run of state commands and texture loads becomes one state record: the bits both runs agree on,
-    over a mask. Textures are named by key (`GfxTile.natKey`), so a replay loads no TMEM. Vertices are read live
-    through the segments, so the game's chunk lighting still shows.
-  - Not converted (they stay interpreted): matrices, `G_MOVEWORD`/`G_MOVEMEM`, rectangles, `G_BRANCH_Z`,
-    `G_MODIFYVTX`, textures through a segment outside the file (texture animations), and a `G_CULLDL` inside a
-    sub-list. The interpreter calls that list's sub-lists, and those are converted on their own.
+  - Each map list (table 1) and object model list (table 4, both lists of a kind-1 object) is run twice, from
+    all-clear and all-set state. Kept: vertex loads, triangles, top-level `G_CULLDL`s and matrices (`G_MTX`/`G_POPMTX`,
+    run live by the interpreter). Each run of state commands and texture loads becomes one state record: the bits both
+    runs agree on, over a mask. Textures are named by key (`GfxTile.natKey`), so a replay loads no TMEM. Vertices are
+    read live through the segments, so the game's chunk lighting still shows.
+  - Objects: the game patches six render-mode commands in object lists into calls to segment 6
+    (`renderReplaceSegment6Commands`), which `renderSetSegment6AndFog` points at the mode for the object's alpha. The
+    converter applies the same patch, keeps those calls (`NAT_CALL`, run live), and leaves the render mode after them
+    to the call. Objects with texture animations draw per-frame copies of their lists and aren't converted.
+  - Not converted (they stay interpreted): `G_MOVEWORD`/`G_MOVEMEM`, rectangles, `G_BRANCH_Z`, `G_MODIFYVTX`, textures
+    through a segment outside the file (texture animations), and a `G_CULLDL` inside a sub-list. The interpreter calls
+    that list's sub-lists, and those are converted on their own.
   - Replay happens at `G_DL` (`natRunOrCheck` in `gfx.c`). `getPointerTableFile` registers each loaded file
-    (`portNatFileLoaded`). A list matches by its file offset, its first command and the segments it needs.
+    (`portNatFileLoaded`), `heapFreeToPool` unregisters it (`portNatMemFreed`), so freed memory never matches. A list
+    matches by its file offset, its first command and the segments it needs. A list whose first texture is still a raw
+    id (the game never resolved it: objects without a slot) falls back to the interpreter, which draws what the game does.
   - Checks: the tool replays every list from both starting states and must draw exactly what the list did.
-    `./dk64 --native-check` runs both at run time and prints `converted list at file offset ... differs`.
+    `./dk64 --native-check` runs both at run time and prints `converted list at file offset ... differs`. It needs
+    rendering on: `--headless` draws nothing, so use `SDL_VIDEODRIVER=offscreen` without it.
 
 ## Using Donkey-Kong-64-Recompiled (`../Donkey-Kong-64-Recompiled`)
 
