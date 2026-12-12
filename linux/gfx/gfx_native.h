@@ -17,7 +17,8 @@
 #define PORT_GFX_NATIVE_H
 #include "gfx.h"
 
-#define NAT_VERSION 5
+#define NAT_VERSION 6
+#define NAT_LIVE_MAX 64 /* commands in one NAT_LIVE */
 
 enum {
     NAT_VTX = 1,   /* w0, w1: the G_VTX */
@@ -32,6 +33,9 @@ enum {
                         either just after it (drawn) or at its marker, a G_NOOP with w1 = the segment (skipped:
                         replay goes on at the NAT_MARK); renderEmitSegmentNodes picks one per actor */
     NAT_MARK = 9,    /* w1: the segment; where a skipped section goes on */
+    NAT_LIVE = 10,   /* w0: count, w1: file offset: commands run by the interpreter from the loaded file, the
+                        state commands before a draw whose texture comes through a segment outside the file
+                        (animated: eyes, water); the state after them leaves that texture to TMEM */
 };
 
 typedef struct {
@@ -61,8 +65,9 @@ extern int gGfxNative; /* 0 off, 1 replay converted lists, 2 also run the list a
 
 /* gfx.c: the converter's view of the interpreter */
 extern void (*gGfxToolCmd)(u32 w0, u32 w1, int depth); /* every command, before it runs, in draw-all mode */
+extern u32 gGfxToolCmdAddr;                            /* ... and where it is */
 void gfxRunListForConvert(u32 dl, const u32 *seg, const GfxState *start, const float texScale[2]);
-void gfxNatRunForTool(const NatBlock *b, const NatList *l, const u32 *seg, const GfxState *start,
+void gfxNatRunForTool(const NatBlock *b, const NatList *l, u32 base, const u32 *seg, const GfxState *start,
                       const float texScale[2]);
 void gfxToolTexScale(float *texScale);
 

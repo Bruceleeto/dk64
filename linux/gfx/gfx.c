@@ -1030,6 +1030,7 @@ static void cmdVtx(u32 w0, u32 w1) {
 }
 
 void (*gGfxToolCmd)(u32 w0, u32 w1, int depth);
+u32 gGfxToolCmdAddr;
 static int natRunOrCheck(u32 host);
 
 static void popMatrix(u32 w1) {
@@ -1056,6 +1057,7 @@ static void runDl(u32 addr, int depth) {
         sDlDepth = depth;
         cmd += 2;
         if (sDrawAll && gGfxToolCmd != NULL) {
+            gGfxToolCmdAddr = sCurCmd;
             gGfxToolCmd(w0, w1, depth);
         }
         switch (op) {
@@ -1342,7 +1344,7 @@ static void natApply(const NatState *ns) {
     }
 }
 
-static void natRun(const NatBlock *b, const NatList *l) {
+static void natRun(const NatBlock *b, const NatList *l, u32 base) {
     const u32 *op = (const u32 *)((const u8 *)b + b->opOff) + l->op * 2;
     const NatState *states = (const NatState *)((const u8 *)b + b->stateOff);
     u32 i;
@@ -1372,6 +1374,15 @@ static void natRun(const NatBlock *b, const NatList *l) {
         case NAT_CALL:
             runDl(w1, 1);
             break;
+        case NAT_LIVE: {
+            static u32 live[2 * (NAT_LIVE_MAX + 1)];
+            u32 n = w0 & 0xFFFF;
+            memcpy(live, (const u32 *)(base + w1), n * 8);
+            live[n * 2] = (u32)G_ENDDL << 24;
+            live[n * 2 + 1] = 0;
+            runDl((u32)live, 1);
+            break;
+        }
         case NAT_SECTION: {
             const u32 *to = (const u32 *)gfxHost(w1);
             u32 seg = (w1 >> 24) & 0xF;
@@ -1461,6 +1472,7 @@ static const char *capDiff(u32 na) {
 static int natRunOrCheck(u32 host) {
     static GfxState g0;
     static __typeof__(R) r0;
+    static __typeof__(gGfxTmem) tmem0;
     const NatBlock *b;
     const NatList *l = gfxNatFind(host, R.seg, &b);
     const char *why;
@@ -1469,20 +1481,22 @@ static int natRunOrCheck(u32 host) {
         return 0;
     }
     if (gGfxNative < 2) {
-        natRun(b, l);
+        natRun(b, l, host - l->offset);
         return 1;
     }
     flush();
     g0 = gGfx;
     r0 = R;
+    memcpy(tmem0, gGfxTmem, sizeof tmem0); /* a live texture load in the replay mustn't feed the list's own run */
     sCap.on = 1;
     sCap.forward = 0;
     sCap.nb = sCap.nv = sCap.base = 0;
-    natRun(b, l);
+    natRun(b, l, host - l->offset);
     flush();
     na = sCap.base = sCap.nb;
     gGfx = g0;
     R = r0;
+    memcpy(gGfxTmem, tmem0, sizeof tmem0);
     stateChanging();
     sCap.forward = 1;
     runDl(host, sDlDepth + 1);
@@ -1518,7 +1532,7 @@ void gfxRunListForConvert(u32 dl, const u32 *seg, const GfxState *start, const f
     sDrawAll = 0;
 }
 
-void gfxNatRunForTool(const NatBlock *b, const NatList *l, const u32 *seg, const GfxState *start,
+void gfxNatRunForTool(const NatBlock *b, const NatList *l, u32 base, const u32 *seg, const GfxState *start,
                       const float texScale[2]) {
     int i;
     resetRsp();
@@ -1529,7 +1543,7 @@ void gfxNatRunForTool(const NatBlock *b, const NatList *l, const u32 *seg, const
     R.texScaleS = texScale[0];
     R.texScaleT = texScale[1];
     sDrawAll = 1;
-    natRun(b, l);
+    natRun(b, l, base);
     flush();
     sDrawAll = 0;
 }
