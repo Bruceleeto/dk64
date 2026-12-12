@@ -109,6 +109,13 @@ void func_global_asm_805FB7E4(void) {
     }
     osWritebackDCacheAll();
     temp_s0 = &D_global_asm_80744470[1][0x6400];
+#ifdef TARGET_PC
+    // the image is file 94 of table 14 (looked up by hand below): the asset pack has it unpacked
+    if (pc_pack_file(14, 94, D_global_asm_80744470[1], 0x6400 * 2, NULL) >= 0) {
+        sp4C = D_global_asm_80744470[1];
+    } else
+#endif
+    {
     func_global_asm_805FB750(0x38, 0x10, temp_s0);
     func_global_asm_805FB750(BE32(temp_s0[0]) + 0x178, 0x10, temp_s0);
     func_global_asm_805FB750(BE32(temp_s0[0]), BE32(temp_s0[1]) - BE32(temp_s0[0]), temp_s0);
@@ -116,6 +123,7 @@ void func_global_asm_805FB7E4(void) {
     sp38 = D_global_asm_80744470[1];
     sp4C = D_global_asm_80744470[1];
     func_dk64_boot_800024E0(&sp3C, &sp38, &D_global_asm_80744470[1][0xAF00]);
+    }
     var_v1 = &D_global_asm_80744470[0][0x7840];
     for (y = 0; y < 0x30; y++) {
         for (x = 0; x < 0xC0; x++) {

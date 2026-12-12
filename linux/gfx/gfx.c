@@ -454,6 +454,8 @@ static void probeTriangle(const RspVtx *v0, const RspVtx *v1, const RspVtx *v2) 
 
 #undef PP
 
+static int sDrawAll; /* gfxRunListForTool */
+
 static void triangle(int a, int b, int c) {
     RspVtx *v0, *v1, *v2;
     if (a >= MAX_VTX || b >= MAX_VTX || c >= MAX_VTX) {
@@ -463,10 +465,11 @@ static void triangle(int a, int b, int c) {
     v0 = &R.vtx[a];
     v1 = &R.vtx[b];
     v2 = &R.vtx[c];
-    if (v0->clip & v1->clip & v2->clip) {
+    if (sDrawAll) {
+        /* gfxRunListForTool: every triangle reaches the backend */
+    } else if (v0->clip & v1->clip & v2->clip) {
         return;
-    }
-    if (gGfx.geometry & G_CULL_BOTH) {
+    } else if (gGfx.geometry & G_CULL_BOTH) {
         /* winding in clip space projected (w-signs handled by the cross product of x/w, y/w) */
         float dx1 = v1->x / v1->w - v0->x / v0->w, dy1 = v1->y / v1->w - v0->y / v0->w;
         float dx2 = v2->x / v2->w - v0->x / v0->w, dy2 = v2->y / v2->w - v0->y / v0->w;
@@ -1055,12 +1058,18 @@ static void runDl(u32 addr, int depth) {
             break;
         }
         case G_CULLDL:
-            if (interpBranch(cullDl((w0 & 0xFFFF) / 2, (w1 & 0xFFFF) / 2))) {
+            if (!sDrawAll && interpBranch(cullDl((w0 & 0xFFFF) / 2, (w1 & 0xFFFF) / 2))) {
                 return;
             }
             break;
         case G_BRANCH_Z: {
             int vi = (w0 & 0xFFF) / 2;
+            if (sDrawAll) { /* the texture walker: both levels of detail */
+                if (!inLowRdram(gfxHost(R.rdpHalf1))) {
+                    runDl(R.rdpHalf1, depth + 1);
+                }
+                break;
+            }
             if (interpBranch(vi < MAX_VTX && R.vtx[vi].sz <= (float)(s32)w1) && !inLowRdram(gfxHost(R.rdpHalf1))) {
                 cmd = (const u32 *)gfxHost(R.rdpHalf1);
             }
@@ -1249,6 +1258,20 @@ static void resetRsp(void) {
     R.texScaleS = R.texScaleT = 1.0f;
     stateChanging();
     gGfx.texOn = 0;
+}
+
+/* tools/pc_texwalk.c (the Dreamcast's texture pack): one display list from a fresh RSP state, with the
+ * segment table preset; no task, no frame */
+void gfxRunListForTool(u32 dl, const u32 *seg) {
+    int i;
+    resetRsp();
+    for (i = 0; i < 16; i++) {
+        R.seg[i] = seg[i];
+    }
+    sDrawAll = 1;
+    runDl(dl, 0);
+    flush();
+    sDrawAll = 0;
 }
 
 /* in-between image m: the pending task's list again from the RDP state and TMEM it started with, every matrix

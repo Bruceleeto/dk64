@@ -4,6 +4,9 @@
 
 // Called by the asset loader (code_6AF80.c) once per freshly loaded file.
 void portAssetSwap(s32 table, s32 index, void *buffer, u32 size);
+s32 pc_pack_file(s32 table, s32 index, void *dst, u32 cap, s32 *ready); // linux/reimpl.c: -1 without a pack
+// zeros after each texture file the game loads (code_6AF80.c getPointerTableFile; tools/pc_texwalk.c matches it)
+#define PC_TEXTURE_TAIL 0x400
 void portAssetQueued(s32 slot, s32 table, s32 index, void *buffer, u32 size);
 void portAssetDrained(s32 slot);
 void portSwapCollisionTris(void *tris, u32 size);

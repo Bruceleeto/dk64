@@ -1415,11 +1415,35 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
     } else {
         var_a1 = sp4C;
     }
+#ifdef TARGET_PC
+    // texture files get PC_TEXTURE_TAIL zeros after them: a load at an image's bottom edge reads one row past
+    // it (the menu's option lights, text box tiles), and zeros there make those texels, and the Dreamcast's
+    // texture keys, the same every time (tools/pc_texwalk.c pads its copies the same way)
+    if (pointerTableIndex == 7 || pointerTableIndex == 14 || pointerTableIndex == 25) {
+        s32 i;
+        if (D_global_asm_807F9678 == 0) {
+            var_v0 = malloc(var_a1 + PC_TEXTURE_TAIL);
+        } else {
+            var_v0 = func_global_asm_806111BC(D_global_asm_807F9678, var_a1 + PC_TEXTURE_TAIL);
+        }
+        for (i = 0; var_v0 != NULL && i < PC_TEXTURE_TAIL; i++) {
+            ((u8 *)var_v0)[var_a1 + i] = 0;
+        }
+    } else
+#endif
     if (D_global_asm_807F9678 == 0) {
         var_v0 = malloc(var_a1);
     } else {
         var_v0 = func_global_asm_806111BC(D_global_asm_807F9678, var_a1);
     }
+#ifdef TARGET_PC
+    // the asset pack has the file unpacked and (nearly always) swapped: no ROM read, no inflate, nothing to queue
+    if (pc_pack_file(pointerTableIndex, fileIndex, var_v0, var_a1, &temp) >= 0) {
+        if (!temp) {
+            portAssetSwap(pointerTableIndex, fileIndex, var_v0, var_a1);
+        }
+    } else
+#endif
     if (arg2 != 0) {
         if (D_global_asm_80748E18[pointerTableIndex] != 0) {
             sp40 = malloc(sp4C);

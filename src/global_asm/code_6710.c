@@ -1634,6 +1634,9 @@ extern u8 D_global_asm_80770560[];
 extern f32 D_global_asm_80770568[];
 extern u8 D_global_asm_80770598[];
 extern ALCSeq D_global_asm_8076BF48[];
+#ifdef TARGET_PC
+extern s32 D_global_asm_807452B0[]; // each song buffer's size (code_5A50.c)
+#endif
 
 void func_global_asm_8060A1B0(s32 arg0, u8 arg1, f32 arg2) {
     u32 i;
@@ -1651,6 +1654,11 @@ void func_global_asm_8060A1B0(s32 arg0, u8 arg1, f32 arg2) {
     D_global_asm_80770598[arg0] = 0;
     D_global_asm_80770568[arg0] = arg2;
     D_global_asm_80770560[arg0] = arg1;
+#ifdef TARGET_PC
+    // the song is file arg1 of table 0 (looked up by hand below): the asset pack has it unpacked
+    if (pc_pack_file(0, arg1, D_global_asm_8076BF38[arg0], D_global_asm_807452B0[arg0], NULL) < 0)
+#endif
+    {
     temp_s0 = malloc(0x8000);
     temp_a0 = gOverlayTable[11].rom_code_start + D_global_asm_8076D200[arg1];
     temp_a1 = D_global_asm_8076D200[arg1 + 1] - D_global_asm_8076D200[arg1];
@@ -1661,6 +1669,7 @@ void func_global_asm_8060A1B0(s32 arg0, u8 arg1, f32 arg2) {
         temp_a0,
         D_global_asm_8076BF38[arg0], &temp_a1, 0x80U, 0U, 1U, temp_s0);
     free(temp_s0);
+    }
 #ifdef TARGET_PC
     portSwapSeqHeader(D_global_asm_8076BF38[arg0]);
 #endif

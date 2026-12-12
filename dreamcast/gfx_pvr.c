@@ -14,6 +14,7 @@
 #include <dc/pvr.h>
 #include <dc/video.h>
 #include <malloc.h>
+#include <stdio.h>
 #include <math.h>
 
 #define SCREEN_W 640.0f
@@ -148,15 +149,101 @@ static TexEntry *texUpload(const GfxTexImage *img, u32 slot) {
     return e;
 }
 
+// ---------------------------------------------------------------- pre-converted textures
+
+// tools/pc_textures.c converts captured textures as texUpload does (rebuild pc/textures.bin when texUpload
+// changes): on a miss, one found there is copied to video memory as it is, with no decode or twiddle
+#ifndef PC_TEX_PATH
+#define PC_TEX_PATH "/pc/textures.bin"
+#endif
+
+typedef struct {
+    u32 keyLo, keyHi;
+    u16 w, h, pw, ph;
+    u32 flags, offset;
+} PackTex;
+
+static FILE *sPackFile;
+static PackTex *sPackTex;
+static u32 sPackTexCount;
+static u16 *sPackBuf; // one texture's texels on their way to video memory
+
+static void packOpen(void) {
+    u32 head[4];
+    sPackFile = fopen(PC_TEX_PATH, "rb");
+    if (sPackFile == NULL) {
+        return;
+    }
+    if (fread(head, 4, 4, sPackFile) != 4 || memcmp(head, "DKTX", 4) != 0 || head[1] != 1 ||
+        (sPackTex = malloc(head[2] * sizeof *sPackTex)) == NULL ||
+        fread(sPackTex, sizeof *sPackTex, head[2], sPackFile) != head[2] ||
+        (sPackBuf = memalign(32, 1024 * 1024 * 2)) == NULL) {
+        fclose(sPackFile);
+        sPackFile = NULL;
+        return;
+    }
+    sPackTexCount = head[2];
+}
+
+static const PackTex *packFind(u64 key, u32 w, u32 h) {
+    u32 lo = 0, hi = sPackTexCount;
+    while (lo < hi) {
+        u32 mid = (lo + hi) / 2;
+        const PackTex *p = &sPackTex[mid];
+        u64 k = ((u64)p->keyHi << 32) | p->keyLo;
+        int c = k != key ? (k < key ? -1 : 1) : p->w != w ? (p->w < w ? -1 : 1) : p->h != h ? (p->h < h ? -1 : 1) : 0;
+        if (c == 0) {
+            return p;
+        }
+        if (c < 0) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return NULL;
+}
+
+static TexEntry *texFromPack(const GfxTexImage *img, u32 slot) {
+    const PackTex *p = sPackFile != NULL ? packFind(img->key, img->width, img->height) : NULL;
+    u32 bytes;
+    pvr_ptr_t vram;
+    TexEntry *e;
+    if (p == NULL) {
+        return NULL;
+    }
+    bytes = (u32)p->pw * p->ph * 2;
+    vram = pvr_mem_malloc(bytes);
+    if (vram == NULL) {
+        sTexFlush = 1;
+        return NULL;
+    }
+    if (fseek(sPackFile, p->offset, SEEK_SET) != 0 || fread(sPackBuf, 1, bytes, sPackFile) != bytes) {
+        pvr_mem_free(vram);
+        return NULL;
+    }
+    pvr_txr_load(sPackBuf, vram, bytes);
+    e = &sTex[sTexCount];
+    e->key = img->key;
+    e->w = img->width;
+    e->h = img->height;
+    e->vram = vram;
+    e->pw = p->pw;
+    e->ph = p->ph;
+    e->fmt = (p->flags & 1 ? PVR_TXRFMT_RGB565 : PVR_TXRFMT_ARGB4444) | PVR_TXRFMT_TWIDDLED;
+    sTexHash[slot] = (u16)(++sTexCount);
+    return e;
+}
+
 // the tile's texture in video memory, decoded and uploaded on a miss; NULL when empty or out of room
 static TexEntry *texFor(const GfxState *st, int tile) {
     GfxTexImage img;
+    TexEntry *e;
     u32 slot;
     if (!gfxTmemKey(st, tile & 7, &img)) {
         return NULL;
     }
     for (slot = texSlot(img.key, img.width, img.height);; slot = (slot + 1) & (TEX_SLOTS - 1)) {
-        TexEntry *e;
         if (sTexHash[slot] == 0) {
             break;
         }
@@ -168,6 +255,9 @@ static TexEntry *texFor(const GfxState *st, int tile) {
     if (sTexCount == TEX_MAX) {
         sTexFlush = 1;
         return NULL;
+    }
+    if ((e = texFromPack(&img, slot)) != NULL) {
+        return e;
     }
     if (!gfxTmemDecode(st, tile & 7, &img)) {
         return NULL;
@@ -381,6 +471,98 @@ typedef struct {
     u32 base, offset;
 } ScrVtx;
 
+// ---------------------------------------------------------------- scissor
+// The PVR clips only to whole 32-pixel tiles, so the game's scissor (G_SETSCISSOR: letterbox bars, the DK TV frame,
+// split screens) is done here, on screen-space polygons and rectangles. Screen pixels; x1/y1 exclusive.
+static float sClip[4];
+static int sClipOn;
+
+static void setClip(const GfxState *st) {
+    s32 x0 = st->scissor[0], y0 = st->scissor[1], x1 = st->scissor[2], y1 = st->scissor[3];
+    sClipOn = x1 > x0 && y1 > y0;
+    sClip[0] = x0 * sScaleX;
+    sClip[1] = y0 * sScaleY;
+    sClip[2] = x1 * sScaleX;
+    sClip[3] = y1 * sScaleY;
+}
+
+static u32 lerpArgb(u32 a, u32 b, float f) {
+    u32 o = 0;
+    int sh;
+    for (sh = 0; sh < 32; sh += 8) {
+        float ca = (float)((a >> sh) & 0xFF), cb = (float)((b >> sh) & 0xFF);
+        o |= (u32)(ca + (cb - ca) * f + 0.5f) << sh;
+    }
+    return o;
+}
+
+// z is 1/w: it and u*z, v*z are linear on screen, so u and v stay perspective-correct
+static void lerpScr(ScrVtx *o, const ScrVtx *a, const ScrVtx *b, float f) {
+    float z = a->z + (b->z - a->z) * f;
+    o->x = a->x + (b->x - a->x) * f;
+    o->y = a->y + (b->y - a->y) * f;
+    if (z != 0.0f) {
+        o->u = (a->u * a->z + (b->u * b->z - a->u * a->z) * f) / z;
+        o->v = (a->v * a->z + (b->v * b->z - a->v * a->z) * f) / z;
+    } else {
+        o->u = a->u + (b->u - a->u) * f;
+        o->v = a->v + (b->v - a->v) * f;
+    }
+    o->z = z;
+    o->base = lerpArgb(a->base, b->base, f);
+    o->offset = lerpArgb(a->offset, b->offset, f);
+}
+
+// one edge: keep the side where sign * (coord - lim) >= 0
+static int clipEdge(const ScrVtx *in, int n, ScrVtx *out, int axisY, float lim, float sign) {
+    int i, m = 0;
+    for (i = 0; i < n; i++) {
+        const ScrVtx *a = &in[i], *b = &in[(i + 1) % n];
+        float da = sign * ((axisY ? a->y : a->x) - lim), db = sign * ((axisY ? b->y : b->x) - lim);
+        if (da >= 0.0f) {
+            out[m++] = *a;
+        }
+        if ((da >= 0.0f) != (db >= 0.0f)) {
+            lerpScr(&out[m++], a, b, da / (da - db));
+        }
+    }
+    return m;
+}
+
+// a convex polygon (up to 4 vertices) against the scissor; out holds up to 8; returns the vertex count
+static int clipScissor(const ScrVtx *in, int n, ScrVtx *out) {
+    ScrVtx t[8];
+    int i, inside = 1;
+    if (!sClipOn) {
+        memcpy(out, in, n * sizeof *in);
+        return n;
+    }
+    for (i = 0; i < n; i++) {
+        if (in[i].x < sClip[0] || in[i].x > sClip[2] || in[i].y < sClip[1] || in[i].y > sClip[3]) {
+            inside = 0;
+        }
+    }
+    if (inside) {
+        memcpy(out, in, n * sizeof *in);
+        return n;
+    }
+    n = clipEdge(in, n, t, 0, sClip[0], 1.0f);
+    n = clipEdge(t, n, out, 0, sClip[2], -1.0f);
+    n = clipEdge(out, n, t, 1, sClip[1], 1.0f);
+    return clipEdge(t, n, out, 1, sClip[3], -1.0f);
+}
+
+static void submitVertex(const ScrVtx *s, int last);
+
+// a convex polygon as one strip: 0 1 n-1 2 n-2 ...
+static void submitPoly(const ScrVtx *p, int n) {
+    int lo = 1, hi = n - 1, k;
+    submitVertex(&p[0], 0);
+    for (k = 1; k < n; k++) {
+        submitVertex(&p[(k & 1) ? lo++ : hi--], k == n - 1);
+    }
+}
+
 static void submitVertex(const ScrVtx *s, int last) {
     pvr_vertex_t *v = sListFull ? NULL : blkNext();
     if (v == NULL) {
@@ -478,13 +660,14 @@ void gfxBackendDrawTriangles(const GfxState *st, const GfxVtx *v, u32 count) {
         return;
     }
     beginScene();
+    setClip(st);
     drawMode(st, 0, &m);
     if (st->texOn) {
         t = texForDraw(st, st->texTile, &tile, uvScale);
     }
     for (i = 0; i + 2 < count; i += 3) {
         ClipVtx in[3], poly[4];
-        ScrVtx s[4];
+        ScrVtx s[4], c[8];
         int n, k, tex = 0, spec = 0, useTex;
         for (k = 0; k < 3; k++) {
             const GfxVtx *g = &v[i + k];
@@ -523,22 +706,15 @@ void gfxBackendDrawTriangles(const GfxState *st, const GfxVtx *v, u32 count) {
             }
             spec = 0;
         }
+        if ((n = clipScissor(s, n, c)) < 3) {
+            continue;
+        }
         if (tex != hdrTex || spec != hdrSpec) {
             submitHeader(&m, tex ? t : NULL, tile, spec);
             hdrTex = tex;
             hdrSpec = spec;
         }
-        // a strip: 0 1 2 (3)
-        if (n == 3) {
-            submitVertex(&s[0], 0);
-            submitVertex(&s[1], 0);
-            submitVertex(&s[2], 1);
-        } else {
-            submitVertex(&s[0], 0);
-            submitVertex(&s[1], 0);
-            submitVertex(&s[3], 0);
-            submitVertex(&s[2], 1);
-        }
+        submitPoly(c, n);
     }
 }
 
@@ -549,14 +725,33 @@ static void quad(const DrawMode *m, const TexEntry *t, const GfxTile *tile, floa
                  const float *u, const float *v, u32 base, u32 offset, float z) {
     ScrVtx s[4];
     int k;
-    float xs[4] = { ulx, lrx, ulx, lrx }, ys[4] = { uly, uly, lry, lry };
+    float x0 = ulx * sScaleX, y0 = uly * sScaleY, x1 = lrx * sScaleX, y1 = lry * sScaleY;
+    float cx0 = x0, cy0 = y0, cx1 = x1, cy1 = y1, xs[4], ys[4], fx[4], fy[4];
+    if (sClipOn) {
+        cx0 = x0 > sClip[0] ? x0 : sClip[0];
+        cy0 = y0 > sClip[1] ? y0 : sClip[1];
+        cx1 = x1 < sClip[2] ? x1 : sClip[2];
+        cy1 = y1 < sClip[3] ? y1 : sClip[3];
+        if (cx1 <= cx0 || cy1 <= cy0) {
+            return;
+        }
+    }
+    xs[0] = xs[2] = cx0;
+    xs[1] = xs[3] = cx1;
+    ys[0] = ys[1] = cy0;
+    ys[2] = ys[3] = cy1;
+    for (k = 0; k < 4; k++) {
+        fx[k] = x1 > x0 ? (xs[k] - x0) / (x1 - x0) : 0.0f;
+        fy[k] = y1 > y0 ? (ys[k] - y0) / (y1 - y0) : 0.0f;
+    }
     submitHeader(m, t, tile, offset != 0);
     for (k = 0; k < 4; k++) {
-        s[k].x = xs[k] * sScaleX;
-        s[k].y = ys[k] * sScaleY;
+        // the corners' u, v (ul ur ll lr) at the clipped corner
+        s[k].x = xs[k];
+        s[k].y = ys[k];
         s[k].z = z;
-        s[k].u = u != NULL ? u[k] : 0.0f;
-        s[k].v = v != NULL ? v[k] : 0.0f;
+        s[k].u = u != NULL ? (u[0] + (u[1] - u[0]) * fx[k]) + ((u[2] + (u[3] - u[2]) * fx[k]) - (u[0] + (u[1] - u[0]) * fx[k])) * fy[k] : 0.0f;
+        s[k].v = v != NULL ? (v[0] + (v[1] - v[0]) * fx[k]) + ((v[2] + (v[3] - v[2]) * fx[k]) - (v[0] + (v[1] - v[0]) * fx[k])) * fy[k] : 0.0f;
         s[k].base = base;
         s[k].offset = offset;
         submitVertex(&s[k], k == 3);
@@ -569,6 +764,7 @@ void gfxBackendFillRect(const GfxState *st, float ulx, float uly, float lrx, flo
     static const float zero[4] = { 0, 0, 0, 0 };
     u32 base, offset;
     int useTex;
+    setClip(st);
     if (sTargetDepth) {
         if (cyc == 3 && sInScene) {
             // a depth clear mid-frame: an invisible full-screen quad that writes the far depth
@@ -614,6 +810,7 @@ void gfxBackendTexRect(const GfxState *st, int tile, float ulx, float uly, float
         return;
     }
     beginScene();
+    setClip(st);
     drawMode(st, 1, &m);
     e = texForDraw(st, tile, &ti, uvScale);
     if (cyc == 2) {
@@ -671,6 +868,7 @@ void gfxBackendInit(void) {
     vid_set_mode(DM_640x480, PM_RGB565);
     pvr_init(&params);
     pvr_set_bg_color(0.0f, 0.0f, 0.0f);
+    packOpen();
     // punch-through draws texels with alpha >= this (KOS names the register, PVR_PT_ALPHA_REF, but has no setter)
     *(volatile u32 *)(0xA05F8000 + PVR_PT_ALPHA_REF) = 0x80;
     sReady = 1;
