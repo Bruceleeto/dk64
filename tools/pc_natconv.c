@@ -52,6 +52,18 @@ static u32 sSub[256], sNSub; // sub-lists the list calls, converted on their own
 static int sObject;          // an object or actor model: its render modes were patched into segment-6 calls
 static int sActor;           // an actor model (table 5): it may have optional sections
 static u32 sSecOn[16], sSecOff[16]; // per segment: where a section's branch goes to draw it and to skip it
+// the state commands since the last op, which become a NAT_LIVE when one loads a texture through a segment
+// outside the file: where they start in the list (0: not yet), whether one is in a sub-list, and whether one did
+static u32 sLiveStart;
+static int sLiveBad, sLive;
+// segments outside the file point at these, all clear in the first run and all set in the second, so a texture
+// read through one differs between the runs and the state after it leaves it to TMEM; each starts with G_ENDDL
+static u32 sDummy[2][0x4000];
+// Segment 5 of an actor: the player view's highlight list (mapRenderPlayerView: gDPSetHilite1Tile, so a
+// G_SETTILESIZE of the render tile, then G_ENDDL), all clear in the first run and all set in the second. A call
+// to it makes its state run live, and the tile size after it is left to it.
+static const u32 sSeg5[2][4] = { { 0xF2000000, 0x00000000, 0xDF000000, 0 }, { 0xF2FFFFFF, 0x00FFFFFF, 0xDF000000, 0 } };
+static int sInCall; // in the segment 5 or 6 list: its commands run as part of the call
 
 // Segment 6 while converting: six render modes as renderSetSegment6AndFog's tables have them (each a
 // G_SETOTHERMODE_L of bits 3-31, then G_ENDDL), all bits clear in the first run and all set in the second, so
@@ -96,6 +108,14 @@ static void *grow(void *p, u32 *cap, u32 need, u32 size) {
 }
 
 static void emit(u32 w0, u32 w1) {
+    u32 c = w0 >> 24;
+    if (sLive && c != NAT_STATE && c != NAT_LIVE && sReject == NULL) {
+        sReject = "a texture through a segment (animated)"; // its load isn't just before a draw
+    }
+    if (c != NAT_LIVE) {
+        sLiveStart = 0;
+        sLiveBad = sLive = 0;
+    }
     sCur->op = grow(sCur->op, &sCur->capOp, sCur->nOp + 1, sizeof(Op));
     sCur->op[sCur->nOp].w0 = w0;
     sCur->op[sCur->nOp].w1 = w1;
@@ -122,6 +142,17 @@ static void snap(void) {
         }
     }
     gfxToolTexScale(s->ts);
+    if (sLive) {
+        u32 n = (gGfxToolCmdAddr - sLiveStart) / 8;
+        if (sLiveBad || sLiveStart == 0 || n == 0 || n > NAT_LIVE_MAX || sLiveStart < (u32)sFile ||
+            sLiveStart >= (u32)sFile + sFileSize) {
+            if (sReject == NULL) {
+                sReject = "a texture through a segment (animated)";
+            }
+        } else {
+            emit(((u32)NAT_LIVE << 24) | n, sLiveStart - (u32)sFile);
+        }
+    }
     emit((u32)NAT_STATE << 24, sCur->nSnap++);
 }
 
@@ -152,9 +183,22 @@ static void hook(u32 w0, u32 w1, int depth) {
     if (sReject != NULL) {
         return;
     }
+    if (depth != 0) {
+        if (!sInCall) {
+            sLiveBad = 1;
+        } else if (op == G_ENDDL) {
+            sInCall = 0;
+        }
+    } else if (sLiveStart == 0) {
+        sLiveStart = gGfxToolCmdAddr;
+    }
     if (sActor && (w0 >> 24) == 0 && w1 >= 7 && w1 < 16 && sSecOn[w1] != 0) {
         emit((u32)NAT_MARK << 24, w1);
         sDirty = 1;
+        return;
+    }
+    if (sActor && op == G_DL && ((w0 >> 16) & 0xFF) != G_DL_NOPUSH && w1 == 0x05000000) {
+        sLive = sInCall = sDirty = 1; // the highlight: the commands before the next draw run live, this call too
         return;
     }
     if (sActor && op == G_DL && ((w0 >> 16) & 0xFF) == G_DL_NOPUSH && w1 < 0x10000000 && sSecOn[(w1 >> 24) & 0xF]) {
@@ -200,8 +244,10 @@ static void hook(u32 w0, u32 w1, int depth) {
     case G_DL:
         if (sObject && w1 < 0x10000000 && ((w1 >> 24) & 0xF) == 6) {
             // the render mode for the object's alpha: called live, and what it sets is left to it (sSeg6)
-            emit(((u32)NAT_CALL << 24) | (w0 & 0x00FFFFFF), w1);
-            sDirty = 1;
+            if (!sLive) {
+                emit(((u32)NAT_CALL << 24) | (w0 & 0x00FFFFFF), w1);
+            }
+            sDirty = sInCall = 1;
             break;
         }
         if (fileAddr(w1, "a sub-list outside its file") && sNSub < 256) {
@@ -211,7 +257,12 @@ static void hook(u32 w0, u32 w1, int depth) {
     case G_SETTIMG:
         sDirty = 1;
         if (w1 < 0x10000000) {
-            fileAddr(w1, "a texture through a segment (animated)");
+            u32 base = sSeg[(w1 >> 24) & 0xF];
+            if (base == (u32)sDummy[0] || base == (u32)sDummy[1]) {
+                sLive = 1; // loaded live, as the game points the segment
+            } else {
+                fileAddr(w1, "a texture through a segment (animated)");
+            }
         }
         break;
     case G_ENDDL:
@@ -244,10 +295,14 @@ static void hook(u32 w0, u32 w1, int depth) {
         sReject = "G_BRANCH_Z";
         break;
     case G_MTX:
-        emit(((u32)NAT_MTX << 24) | (w0 & 0x00FFFFFF), w1);
+        if (!sLive) { // in a live run it runs with the rest
+            emit(((u32)NAT_MTX << 24) | (w0 & 0x00FFFFFF), w1);
+        }
         break;
     case G_POPMTX:
-        emit(((u32)NAT_POPMTX << 24) | (w0 & 0x00FFFFFF), w1);
+        if (!sLive) {
+            emit(((u32)NAT_POPMTX << 24) | (w0 & 0x00FFFFFF), w1);
+        }
         break;
     case G_MOVEWORD:
         sReject = "G_MOVEWORD";
@@ -435,6 +490,18 @@ static int countTris(const Run *r) {
 
 static void natOne(u32 offset, const u32 *seg);
 
+static void dummiesForRun(u32 *segs, const int *outside, int ones) {
+    int i;
+    if (sActor) {
+        segs[5] = (u32)sSeg5[ones];
+    }
+    for (i = 0; i < 16; i++) {
+        if (outside[i]) {
+            segs[i] = (u32)sDummy[ones];
+        }
+    }
+}
+
 static void sectionsForRun(u32 *segs, int drawn) {
     int i;
     for (i = 7; i < 16; i++) {
@@ -496,11 +563,20 @@ static void natOne(u32 offset, const u32 *seg) {
     NatBlock blk;
     u32 lastState = 0xFFFFFFFF;
     u32 segs[16], runs, *match = NULL;
+    int outside[16];
     int hasSec = 0;
 
     memcpy(segs, seg, sizeof segs);
     if (sObject) {
         segs[6] = (u32)sSeg6; // object lists only: renderReplaceSegment6Commands patches nothing else
+    }
+    if (sDummy[1][0] == 0) {
+        memset(sDummy[1], 0xFF, sizeof sDummy[1]);
+        sDummy[0][0] = sDummy[1][0] = (u32)G_ENDDL << 24;
+        sDummy[1][1] = 0;
+    }
+    for (i = 0; i < 16; i++) {
+        outside[i] = !(sObject && i == 6) && !(sActor && i == 5) && sSecOn[i] == 0 && (segs[i] < (u32)sFile || segs[i] >= (u32)sFile + sFileSize);
     }
     seg = segs;
     sNSub = 0;
@@ -535,6 +611,9 @@ static void natOne(u32 offset, const u32 *seg) {
         startState(&start, ts, (int)(k & 1));
         seg6ForRun((int)(k & 1));
         sectionsForRun(segs, k < 2);
+        dummiesForRun(segs, outside, (int)(k & 1));
+        sLiveStart = 0;
+        sLiveBad = sLive = sInCall = 0;
         gfxRunListForConvert(host, seg, &start, ts);
     }
     gGfxToolCmd = NULL;
@@ -656,7 +735,8 @@ static void natOne(u32 offset, const u32 *seg) {
         startState(&start, ts, (int)(k & 1));
         seg6ForRun((int)(k & 1));
         sectionsForRun(segs, k < 2);
-        gfxNatRunForTool(&blk, l, seg, &start, ts);
+        dummiesForRun(segs, outside, (int)(k & 1));
+        gfxNatRunForTool(&blk, l, (u32)sFile, seg, &start, ts);
         if (!capSame(&sCap[k], &replay)) {
             sReject = k >= 2 ? "self-check (sections skipped)"
                       : k    ? "self-check (from the set state)"

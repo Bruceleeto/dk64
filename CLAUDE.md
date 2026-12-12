@@ -307,18 +307,22 @@ time and lives in `build/` or `pc/`:
     after it or at its marker, a `G_NOOP` with w1 = the segment) become `NAT_SECTION`/`NAT_MARK`. The converter runs
     such a list four times (both starting states, sections drawn and skipped) and keeps after a section only the state
     both ways agree on. A mirrored model (`gfxSwapGeometryModeCullBits`) or one an animation patches
-    (`controllerSetCommand`) is dropped (`portNatForget`) and interpreted. Not converted yet: actors with animated
-    textures (eyes and mouths through a segment: the Kongs and most characters).
-  - Not converted (they stay interpreted): `G_MOVEWORD`/`G_MOVEMEM`, rectangles, `G_BRANCH_Z`, `G_MODIFYVTX`, textures
-    through a segment outside the file (texture animations), and a `G_CULLDL` inside a sub-list. The interpreter calls
+    (`controllerSetCommand`) is dropped (`portNatForget`) and interpreted.
+  - Live texture loads (`NAT_LIVE`): a texture through a segment outside the file (eyes, mouths, water) or a call to an
+    actor's segment 5 (the highlight's tile size, `mapRenderPlayerView`) makes the state commands before the next draw
+    run live from the loaded file, matrices and segment-6 calls included. In the tool, segments outside the file point
+    at buffers that are all clear in one run and all set in the other, so the state after a live run leaves those
+    textures to TMEM (`natKey` 0).
+  - Not converted (they stay interpreted): `G_MOVEWORD`/`G_MOVEMEM`, rectangles, `G_BRANCH_Z`, `G_MODIFYVTX`, other
+    calls outside the file, a live run that crosses a sub-list, and a `G_CULLDL` inside a sub-list. The interpreter calls
     that list's sub-lists, and those are converted on their own.
   - Replay happens at `G_DL` (`natRunOrCheck` in `gfx.c`). `getPointerTableFile` registers each loaded file
     (`portNatFileLoaded`), `heapFreeToPool` unregisters it (`portNatForget`), so freed memory never matches. A list
     matches by its file offset, its first command and the segments it needs. A list whose first texture is still a raw
     id (the game never resolved it: objects without a slot) falls back to the interpreter, which draws what the game does.
   - Checks: the tool replays every list from both starting states and must draw exactly what the list did.
-    `./dk64 --native-check` runs both at run time and prints `converted list at file offset ... differs`. It needs
-    rendering on: `--headless` draws nothing, so use `SDL_VIDEODRIVER=offscreen` without it.
+    `./dk64 --native-check` runs both at run time (restoring TMEM between them) and prints `converted list at file
+    offset ... differs`. It needs rendering on: `--headless` draws nothing, so use `SDL_VIDEODRIVER=offscreen` without it.
 
 ## Using Donkey-Kong-64-Recompiled (`../Donkey-Kong-64-Recompiled`)
 
