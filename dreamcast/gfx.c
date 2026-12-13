@@ -11,10 +11,6 @@
 #include <string.h>
 
 #include <sh4zam/shz_sh4zam.h>
-#include <enDjinn/enj_font.h>
-#include <enDjinn/enj_qfont.h>
-#include <enDjinn/enj_state.h>
-#include <enDjinn/enj_render.h>
 
 // ---------------------------------------------------------------------------
 // State mirrored from the gfx.h setters
@@ -26,8 +22,6 @@
 #ifndef DKR_FSAA
 #define DKR_FSAA 0
 #endif
-// FSAA starts as the build's DKR_FSAA and can change at a scene load
-// (pc_fsaa_set): the render width follows it.
 static DKR_HOT int sRenderW = DC_SCREEN_W << DKR_FSAA;
 #define DC_RENDER_W sRenderW
 #ifndef DKR_CUTOUT_1555
@@ -47,6 +41,8 @@ void gfx_set_cutout_mode(int use1555, int bleed) {
     sCutoutBleed = bleed;
 }
 #define DC_SCREEN_H 480
+#define FPS_TEX_W 128 // the frame-rate text's texture
+#define FPS_TEX_H 32
 
 #define MAX_TEXTURES 1024
 
@@ -72,7 +68,7 @@ typedef struct {
 static DcTexture sTextures[MAX_TEXTURES];
 
 static int sPvrReady;
-static int sFpsFont; // enDjinn's quick font is in video memory, for the frame rate
+static pvr_ptr_t sFpsTex; // the frame-rate text, drawn by the BIOS font when it changes
 static DKR_HOT int sInScene;
 
 // N64 framebuffer size the game draws in, and how we stretch it to fill the DC
@@ -108,10 +104,10 @@ static float sScisX0, sScisY0, sScisX1, sScisY1;
 static DKR_HOT int sScisDirty = 1;
 
 // The lists. The PVR renders OP, then PT, then TR, whatever order they were
-// submitted in, and only one list can be open at a time. enDjinn owns them: a draw
-// goes into its list's bin when the game makes it (dreamcast/native_state.c), and
-// each bin is one pass over the frame, written straight to the TA, when the scene
-// goes out (enj_render_scene).
+// submitted in, and only one list can be open at a time. A draw goes into its
+// list's bin when the game makes it (dreamcast/native_state.c), and each bin is one
+// pass over the frame, written straight to the TA, when the scene goes out
+// (gfx_frame_queue).
 //
 //   OP  opaque surfaces: everything the RDP draws without blending. The PVR
 //       resolves visibility here before it shades, so hidden surfaces are free.
@@ -198,7 +194,6 @@ static DKR_HOT int sNatMirror; // the viewport is mirrored: clockwise culling be
 
 static DKR_HOT void* pvr_ta_sq_addr;
 
-static void gfx_frame_hooks_set(void);
 
 /** The background plane's distance, after every start of the PVR, which resets it. */
 static void gfx_far_plane_set(void) {
@@ -207,46 +202,8 @@ static void gfx_far_plane_set(void) {
 
 static int sWindowW = 320; // the width gfx_window_init was given, for sScaleX
 
-static void header_cache_clear(void);
-extern void pc_textures_vram_lost(void); // dreamcast/main.c
-extern void pc_scrawl_vram_lost(void);   // dreamcast/scrawl.c
-extern void pc_swirl_vram_lost(void);    // dreamcast/swirl.c
-static unsigned int sFogTableRgb;        // defined with the fog table, below
-
-/**
- * enDjinn restarted the PVR (pc_fsaa_set): every block of video memory is gone.
- * Forget them without freeing; the texture caches reload what is drawn next.
- */
-static void gfx_vram_lost(void *data) {
-    int i;
-
-    (void) data;
-    for (i = 0; i < MAX_TEXTURES; i++) {
-        sTextures[i].data = NULL;
-    }
-    sPendingFreeCount = 0;
-    sBoundTex = 0;
-    header_cache_clear();
-    gfx_far_plane_set();
-    sRenderW = DC_SCREEN_W * enj_video_xscale();
-    sScaleX = (float) DC_RENDER_W / (float) sWindowW;
-    *((volatile unsigned int *) DKR_PT_ALPHA_REF_ADDR) = PT_ALPHA_REF_VALUE;
-    sFogTableRgb = 0xFFFFFFFFu; // pvr_init set the fog registers itself
-    pc_textures_vram_lost();
-    pc_scrawl_vram_lost();
-    pc_swirl_vram_lost();
-}
-
 int pc_fsaa_on(void) {
-    return enj_video_fsaa();
-}
-
-/** Switch FSAA, between scenes: enDjinn restarts the PVR and gfx_vram_lost follows. */
-void pc_fsaa_set(int on) {
-    if (sPvrReady && enj_video_fsaa() != (on ? 1 : 0)) {
-        enj_video_set_fsaa(on);
-        printf("gfx: FSAA %s, %d bytes of video memory free\n", on ? "on" : "off", (int) pvr_mem_available());
-    }
+    return DKR_FSAA;
 }
 
 void gfx_window_init(int width, int height, int scale) {
@@ -279,26 +236,11 @@ void gfx_window_init(int width, int height, int scale) {
     // A 24-bit framebuffer instead of the default RGB565: no banding in skies,
     // fog and fades. The packed format costs 307 KB more video memory for each
     // of the two buffers than 16-bit does; RGB0888 would cost twice that.
-    // enDjinn sets the video mode and starts the PVR, and can restart it to
-    // switch FSAA (pc_fsaa_set) and reads the controllers; AICAflow keeps the
-    // AICA.
-    {
-        enj_state_t *state;
-
-        enj_state_init_defaults();
-        state = enj_state_get();
-        state->video.display_mode = DM_640x480;
-        state->video.pixel_mode = PM_RGB888P;
-        state->video.pvr_params = params;
-        state->flags.soft_reset_enabled = 0;
-        state->flags.no_snd_init = 1;
-        if (enj_state_startup() != 0) {
-            return;
-        }
-        enj_video_set_reset_callback(gfx_vram_lost, NULL);
-        gfx_frame_hooks_set();
-        gfx_far_plane_set();
+    vid_set_mode(DM_640x480, PM_RGB888P);
+    if (pvr_init(&params) != 0) {
+        return;
     }
+    gfx_far_plane_set();
     printf("gfx: 24-bit framebuffer, %d bytes of video memory free\n", (int) pvr_mem_available());
 
     // Set after pvr_init so it cannot be clobbered by it.
@@ -306,12 +248,7 @@ void gfx_window_init(int width, int height, int scale) {
 
     pvr_ta_sq_addr = (void *)SQ_MASK_DEST(PVR_TA_INPUT);
 
-    // enDjinn's quick font for the frame-rate readout, in front of everything;
-    // enj_state_startup has loaded it.
-    if (enj_qfont_get_header() != NULL) {
-        enj_font_zvalue_set(1000.0f);
-        sFpsFont = 1;
-    }
+    sFpsTex = pvr_mem_malloc(FPS_TEX_W * FPS_TEX_H * 2);
 
     sPvrReady = 1;
 }
@@ -511,8 +448,8 @@ unsigned int gfx_create_texture(const void *rgba, int width, int height, int cmS
 }
 
 /**
- * Takes over a texture already in video memory, loaded from a pvrtex DcTx file
- * by enDjinn (enj_texture_load_blob). format is that file's texture control
+ * Takes over a texture already in video memory, loaded from a pvrtex DcTx file.
+ * format is that file's texture control
  * bits: pixel format, twiddled or not, VQ; mipmapped says whether it has
  * mipmaps. kind is 0 opaque, 1 cutout, 2 translucent.
  */
@@ -1785,18 +1722,88 @@ static void fps_tick(void) {
 #endif
 }
 
+// The frame's lists. Each holds its records in the order the game made them; the scene
+// goes out as one pass over each (gfx_frame_queue).
+typedef struct {
+    void (*draw)(void *data);
+    void *data;
+} GfxItem;
+
+typedef struct {
+    GfxItem *items;
+    int count, cap;
+} GfxList;
+
+static GfxList sLists[PVR_LIST_PT_POLY + 1];
+
+void gfx_list_add(pvr_list_t list, void (*draw)(void *data), void *data) {
+    GfxList *l = &sLists[list];
+
+    if (l->count == l->cap) {
+        int cap = l->cap ? l->cap * 2 : 1024;
+        GfxItem *items = realloc(l->items, cap * sizeof(GfxItem));
+
+        if (items == NULL) {
+            return;
+        }
+        l->items = items;
+        l->cap = cap;
+    }
+    l->items[l->count].draw = draw;
+    l->items[l->count].data = data;
+    l->count++;
+}
+
+void gfx_lists_clear(void) {
+    int i;
+
+    for (i = 0; i <= PVR_LIST_PT_POLY; i++) {
+        sLists[i].count = 0;
+    }
+}
+
 /** The frame rate in the top-right corner, white over a black shadow. */
 static void fps_draw(void) {
+    static char sShown[16];
+    static uint16_t sPixels[FPS_TEX_W * FPS_TEX_H] __attribute__((aligned(32)));
     char text[16];
     int fps10 = (int) (sFps * 10.0f + 0.5f);
-    int x;
+    float x0, y0 = 8.0f, x1, y1 = 8.0f + FPS_TEX_H;
+    pvr_poly_cxt_t cxt;
+    pvr_poly_hdr_t hdr;
+    pvr_vertex_t v;
 
+    if (sFpsTex == NULL) {
+        return;
+    }
     snprintf(text, sizeof(text), "%d.%d fps", fps10 / 10, fps10 % 10);
-    x = DC_SCREEN_W - 12 - enj_font_string_width(text, enj_qfont_get_header());
-    enj_qfont_color_set(0, 0, 0);
-    enj_qfont_write(text, x + 1, 9, PVR_LIST_PT_POLY);
-    enj_qfont_color_set(255, 255, 255);
-    enj_qfont_write(text, x, 8, PVR_LIST_PT_POLY);
+    if (strcmp(text, sShown) != 0) {
+        strcpy(sShown, text);
+        memset(sPixels, 0, sizeof(sPixels));
+        bfont_draw_str_ex(sPixels + FPS_TEX_W + 1, FPS_TEX_W, 0xF000, 0, 16, false, text);
+        bfont_draw_str_ex(sPixels, FPS_TEX_W, 0xFFFF, 0, 16, false, text);
+        pvr_txr_load(sPixels, sFpsTex, sizeof(sPixels));
+    }
+    x1 = (float) DC_RENDER_W - 12.0f;
+    x0 = x1 - (float) (FPS_TEX_W << DKR_FSAA);
+    pvr_poly_cxt_txr(&cxt, PVR_LIST_PT_POLY, PVR_TXRFMT_ARGB4444 | PVR_TXRFMT_NONTWIDDLED, FPS_TEX_W, FPS_TEX_H,
+                     sFpsTex, PVR_FILTER_NONE);
+    cxt.depth.comparison = PVR_DEPTHCMP_ALWAYS;
+    pvr_poly_compile(&hdr, &cxt);
+    pvr_prim(&hdr, sizeof(hdr));
+    v.argb = 0xFFFFFFFF;
+    v.oargb = 0;
+    v.z = 1000.0f;
+    v.flags = PVR_CMD_VERTEX;
+    v.x = x0; v.y = y1; v.u = 0.0f; v.v = 1.0f;
+    pvr_prim(&v, sizeof(v));
+    v.x = x0; v.y = y0; v.u = 0.0f; v.v = 0.0f;
+    pvr_prim(&v, sizeof(v));
+    v.x = x1; v.y = y1; v.u = 1.0f; v.v = 1.0f;
+    pvr_prim(&v, sizeof(v));
+    v.flags = PVR_CMD_VERTEX_EOL;
+    v.x = x1; v.y = y0; v.u = 1.0f; v.v = 0.0f;
+    pvr_prim(&v, sizeof(v));
 }
 
 /** After the scene is submitted. */
@@ -1808,46 +1815,41 @@ static void frame_done(void) {
     }
 }
 
-// enDjinn's render lists submit the scene: the game's draws are in them by now,
-// and these are the frame's own steps around them.
-static void scene_begin(void *data) {
-    (void) data;
-    sInScene = 1;
-    pc_frame_begin();
-}
-
-static void list_begin(pvr_list_t list, void *data) {
-    (void) data;
-    gfx_list_begin(list);
-    pc_frame_list_begin(list);
-}
-
-static void lists_done(void *data) {
-    (void) data;
-    pc_frame_lists_done();
-    fog_registers_set(); // the lists have set the frame's fog
-}
-
-static void fps_item(void *data) {
-    (void) data;
-    fps_draw();
-}
-
-static void gfx_frame_hooks_set(void) {
-    static const enj_render_hooks_t hooks = { scene_begin, list_begin, lists_done, NULL };
-
-    enj_render_hooks_set(&hooks);
-}
-
-/** The frame is complete: its draws are in enDjinn's lists, the frame rate goes last. */
+/** The frame is complete: its draws are in the lists. Each list is one pass, then the frame rate goes last. */
 void gfx_frame_queue(void) {
+    int list, i;
+
     if (!sPvrReady) {
         return;
     }
     fps_tick();
-    if (gShowFps && sFpsFont) {
-        enj_render_list_add(PVR_LIST_PT_POLY, fps_item, NULL);
+    pvr_wait_ready();
+    pvr_scene_begin();
+    sInScene = 1;
+    pc_frame_begin();
+    for (list = PVR_LIST_OP_POLY; list <= PVR_LIST_PT_POLY; list++) {
+        GfxList *l = &sLists[list];
+        int fps = list == PVR_LIST_PT_POLY && gShowFps;
+
+        // only the lists pvr_init gave bins (no modifier volumes)
+        if (list == PVR_LIST_OP_MOD || list == PVR_LIST_TR_MOD || (l->count == 0 && !fps)) {
+            continue;
+        }
+        pvr_list_begin(list);
+        gfx_list_begin(list);
+        pc_frame_list_begin(list);
+        for (i = 0; i < l->count; i++) {
+            l->items[i].draw(l->items[i].data);
+        }
+        if (fps) {
+            fps_draw();
+        }
+        pvr_list_finish();
     }
+    pc_frame_lists_done();
+    fog_registers_set(); // the lists have set the frame's fog
+    pvr_scene_finish();
+    gfx_lists_clear();
 }
 
 void gfx_frame_submitted(void) {

@@ -1966,7 +1966,7 @@ void pc_nat_list_begin(pvr_list_t list) {
     pc_nat_run_viewport(NULL, &sView);
 }
 
-/** One record of a list, enDjinn calling, with what it needs. */
+/** One record of a list, the frame's pass calling, with what it needs. */
 void pc_nat_item(void *data) {
     const NatRec *rec = data;
 
