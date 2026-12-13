@@ -116,8 +116,8 @@ $(BUILD)/linux/%.o: linux/%.c
 	$(CC) $(CFLAGS_HOST) -c -o $@ $<
 
 # DKR's renderer: as DKR builds it (gnu23, sh4zam's fsrra/fsca).
-CFLAGS_DC := $(filter-out -std=gnu11,$(CFLAGS_HOST)) -std=gnu23 -mfsrra -mfsca -DSHZ_BACKEND=SHZ_SH4 -DDC_PROF=$(DC_PROF)
 DC_PROF ?= 0
+CFLAGS_DC := $(filter-out -std=gnu11,$(CFLAGS_HOST)) -std=gnu23 -mfsrra -mfsca -DSHZ_BACKEND=SHZ_SH4 -DDC_PROF=$(DC_PROF)
 $(BUILD)/dreamcast/%.o: dreamcast/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS_DC) -c -o $@ $<

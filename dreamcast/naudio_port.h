@@ -1,6 +1,6 @@
-// What port/endian and the audio HLE need from the port: logging, big-endian reads, game memory.
-#ifndef GFX_PORT_INTERNAL_H
-#define GFX_PORT_INTERNAL_H
+// What the audio HLE (linux/audio/naudio.c) needs from the port: logging, big-endian reads, game memory.
+#ifndef NAUDIO_PORT_H
+#define NAUDIO_PORT_H
 
 #include <stdio.h>
 #include <stdlib.h>

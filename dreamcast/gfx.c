@@ -194,6 +194,17 @@ static DKR_HOT int sNatMirror; // the viewport is mirrored: clockwise culling be
 
 static DKR_HOT void* pvr_ta_sq_addr;
 
+/** 32 bytes (a header) to the TA. On the PC build (Makefile.pvr) gpu_pvr takes them through its direct-render buffer. */
+static inline void ta_put32(const void *src) {
+#ifdef _arch_dreamcast
+    shz_sq_memcpy32_1(pvr_ta_sq_addr, src);
+#else
+    void *d = pvr_dr_target();
+    memcpy(d, src, 32);
+    pvr_dr_commit(d);
+#endif
+}
+
 
 /** The background plane's distance, after every start of the PVR, which resets it. */
 static void gfx_far_plane_set(void) {
@@ -244,7 +255,11 @@ void gfx_window_init(int width, int height, int scale) {
     printf("gfx: 24-bit framebuffer, %d bytes of video memory free\n", (int) pvr_mem_available());
 
     // Set after pvr_init so it cannot be clobbered by it.
+#ifdef _arch_dreamcast
     *((volatile unsigned int *) DKR_PT_ALPHA_REF_ADDR) = PT_ALPHA_REF_VALUE;
+#else
+    PVR_SET(DKR_PT_ALPHA_REF_ADDR & 0xFFFF, PT_ALPHA_REF_VALUE);
+#endif
 
     pvr_ta_sq_addr = (void *)SQ_MASK_DEST(PVR_TA_INPUT);
 
@@ -1501,7 +1516,7 @@ void gfx_draw_tris(const GfxTriVert *verts, int count) {
 
     scissor_send();
     compile_header_for(sRoute == ROUTE_OP ? PVR_LIST_OP_POLY : sRoute == ROUTE_PT ? PVR_LIST_PT_POLY : PVR_LIST_TR_POLY, &hdr);
-    shz_sq_memcpy32_1(pvr_ta_sq_addr, &hdr);
+    ta_put32(&hdr);
 
     // GL_TRIANGLES -> one 3-vertex PVR strip per triangle (3rd vertex EOL).
     for (i = 0; i + 3 <= count; i += 3) {
@@ -1552,7 +1567,7 @@ DKR_NAT_CODE void gfx_nat_header(const void *hdr) {
         }
         hdr = &scissored;
     }
-    shz_sq_memcpy32_1(pvr_ta_sq_addr, hdr);
+    ta_put32(hdr);
 }
 
 int gfx_list_translucent(void) {
@@ -1656,7 +1671,7 @@ int gfx_native(const pvr_poly_hdr_t *hdr, const pvr_vertex_t *verts, int count) 
         return 0;
     }
     if (hdr) {
-        shz_sq_memcpy32_1(pvr_ta_sq_addr, hdr);
+        ta_put32(hdr);
     }
 #if DKR_FILL_PROF
     sFillTrKind = FILL_TR_OVERLAY;
