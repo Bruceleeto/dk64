@@ -478,6 +478,21 @@ static void texEvict(u32 age) {
     }
 }
 
+// The game freed a heap block: textures read from it (or with their palette in it) go too, as DKR's
+// pc_gfx_invalidate_range does. Without this, video memory only ever filled up.
+void portGfxFreed(void *p, s32 size) {
+    u32 lo = (u32)p, hi = lo + (u32)size;
+    int i;
+    for (i = 0; i < TEX_CACHE; i++) {
+        TexEntry *e = &sTex[i];
+        if (e->handle != 0 && (((u32)e->src >= lo && (u32)e->src < hi) || ((u32)e->pal >= lo && (u32)e->pal < hi))) {
+            gfx_delete_texture(e->handle);
+            e->handle = 0;
+            e->src = NULL;
+        }
+    }
+}
+
 // A load replaces what TMEM held where it lands: the older loads it overlaps are forgotten.
 static void loadOverwrites(Load *list, int n, const Load *l) {
     u32 end = l->tmem + (l->words ? l->words : 1);
@@ -524,10 +539,17 @@ static u16 palEntry(int i) {
     return (u16)((p[0] << 8) | p[1]);
 }
 
+// A texture can start at any byte (a load from inside a file): the SH4 faults on a misaligned word read.
+static u32 load32(const u8 *p) {
+    u32 v;
+    shz_memcpy1(&v, p, 4);
+    return v;
+}
+
 static u32 hashBytes(const u8 *p, u32 n) {
     u32 h = 2166136261u, i;
     for (i = 0; i + 4 <= n; i += 4) {
-        h = (h ^ *(const u32 *)(p + i)) * 16777619u;
+        h = (h ^ load32(p + i)) * 16777619u;
     }
     return h;
 }
@@ -540,9 +562,9 @@ static u32 hashSample(const u8 *p, u32 n) {
     }
     step = (n / 32) & ~3u;
     for (i = 0; i < 32; i++) {
-        h = (h ^ *(const u32 *)(p + i * step)) * 16777619u;
+        h = (h ^ load32(p + i * step)) * 16777619u;
     }
-    return (h ^ *(const u32 *)(p + ((n - 4) & ~3u))) * 16777619u;
+    return (h ^ load32(p + ((n - 4) & ~3u))) * 16777619u;
 }
 
 static u32 textureFor(int ti, int *w, int *h) {
