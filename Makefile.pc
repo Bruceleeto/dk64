@@ -21,7 +21,8 @@ CFLAGS          := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES)
 CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) -I imported/include \
                    $(INCLUDES)
 # linux/ uses the host's headers.
-CFLAGS_LINUX    := $(BASE_CFLAGS) -std=gnu11 -DTARGET_PC -DLINUX -D_LANGUAGE_C -DF3DEX_GBI_2 -I include -I include/2.0L
+CFLAGS_LINUX    := $(BASE_CFLAGS) -std=gnu11 -DTARGET_PC -DLINUX -D_LANGUAGE_C -DF3DEX_GBI_2 -I include -I include/2.0L \
+                   -I lib/sh4zam/include
 LIBS := -m32 -no-pie -Wl,-Ttext-segment=0x40000000 -lm -lSDL2 -lGL
 
 # libultra: the thread/message/timer and gu C is kept; whatever touches N64
@@ -39,7 +40,11 @@ SRC_FILES := $(wildcard linux/*.c linux/gfx/*.c linux/audio/*.c) $(wildcard port
 IMPORTED  := $(shell find imported -name '*.c')
 DATA_DIR  := $(BUILD)/data
 
-O_FILES := $(addprefix $(BUILD)/,$(SRC_FILES:.c=.o) $(IMPORTED:.c=.o))
+# sh4zam (lib/sh4zam, a submodule): the renderer's maths, its generic C back-end here (the Dreamcast's is the SH4's)
+SHZ_SRC  := $(wildcard lib/sh4zam/source/sw/*.c)
+SHZ_OBJS := $(addprefix $(BUILD)/,$(SHZ_SRC:.c=.o))
+
+O_FILES := $(addprefix $(BUILD)/,$(SRC_FILES:.c=.o) $(IMPORTED:.c=.o)) $(SHZ_OBJS)
 
 .PHONY: all clean
 all: $(TARGET) build/assets.bin
@@ -63,7 +68,7 @@ $(BUILD)/tools/%.o: tools/%.c linux/gfx/gfx.h linux/gfx/gfx_native.h
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS_LINUX) -I linux/gfx -c -o $@ $<
 $(BUILD)/pc_texwalk: $(BUILD)/tools/pc_texwalk.o $(BUILD)/tools/pc_natconv.o $(BUILD)/linux/gfx/gfx.o \
-                     $(BUILD)/linux/gfx/gfx_tmem.o $(BUILD)/linux/gfx/gfx_native.o $(SWAP_OBJS)
+                     $(BUILD)/linux/gfx/gfx_tmem.o $(BUILD)/linux/gfx/gfx_native.o $(SWAP_OBJS) $(SHZ_OBJS)
 	$(CC) -m32 -no-pie -Wl,-Ttext-segment=0x40000000 -Wl,--wrap=gfxTmemLoadBlock -Wl,--wrap=gfxTmemLoadTile \
 		-o $@ $^ -lm
 $(BUILD)/pc_textures: tools/pc_textures.c
@@ -98,6 +103,10 @@ $(BUILD)/port/%.o: port/%.c
 $(BUILD)/linux/audio/%.o: linux/audio/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS_LINUX) -c -o $@ $<
+
+$(BUILD)/lib/sh4zam/%.o: lib/sh4zam/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(BASE_CFLAGS) -std=gnu2x -I lib/sh4zam/include -c -o $@ $<
 
 $(BUILD)/linux/gfx/%.o: linux/gfx/%.c
 	@mkdir -p $(dir $@)

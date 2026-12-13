@@ -5,15 +5,15 @@
 // - One PVR scene per graphics task, drawn into the screen. Images the game draws offscreen (the colour
 //   image isn't screen-sized) are skipped, and so are CPU reads and writes of the frame (the photo, wipes, blur).
 // - Three lists, as DKR does: solid polygons go to the opaque list, alpha-tested cut-outs to punch-through and
-//   blended ones to translucent. Each is saved during the task and sent at its end in that order (DK64 mixes
-//   them throughout a frame). Autosort is off: within a list polygons draw in the game's order.
+//   blended ones to translucent. The opaque list is open for the whole task and written straight to the TA through
+//   the store queues (direct rendering); the other two are saved and sent at the task's end (DK64 mixes them
+//   throughout a frame). Autosort is off: within a list polygons draw in the game's order.
 // - The colour combiner becomes per-vertex colours: (a - b) * c + d is worked out per vertex as K * texel + L
 //   (PVR base and offset colours). Exact for the usual modes (shade, prim, texture times shade or prim).
 // - No fog, scissor, mipmaps or frame interpolation.
 #include "gfx.h"
 #include "profile.h"
-#include <dc/pvr.h>
-#include <dc/video.h>
+#include <kos.h>
 #include <malloc.h>
 #include <stdio.h>
 #include <math.h>
@@ -37,7 +37,7 @@ static const pvr_list_t sListId[L_COUNT] = { PVR_LIST_OP_POLY, PVR_LIST_PT_POLY,
 static u8 *sBlk[L_COUNT];          // 32-byte blocks (a header or a vertex), 32-aligned
 static u32 sBlkCount[L_COUNT], sBlkCap[L_COUNT];
 static int sList;           // the list the current header went to
-static int sListFull;       // a block didn't fit: drop the rest of that polygon strip
+static int sListFull;       // a block didn't fit: drop the rest of that polygon strip (saved lists only)
 static int sCulling = PVR_CULLING_NONE;   // the next header's (strips only)
 static pvr_poly_hdr_t sHdrLast[3];        // the last header sent to each list this scene
 static int sHdrValid[3];
@@ -60,6 +60,32 @@ static void *blkNext(void) {
         sBlkCap[l] = cap;
     }
     return sBlk[l] + 32 * sBlkCount[l]++;
+}
+
+// The next 32 bytes of the current list, and done with them: the opaque list's go straight to the TA (pvr_dr), the
+// others' to their saved list. Out of room in a saved list: the strip ends at the last vertex saved, the rest is
+// dropped (into sSink).
+static pvr_vertex_t sSink __attribute__((aligned(32)));
+
+static inline void *blkOut(void) {
+    void *b;
+    if (sList == L_OP) {
+        return pvr_dr_target();
+    }
+    if (!sListFull && (b = blkNext()) != NULL) {
+        return b;
+    }
+    if (!sListFull && sBlkCount[sList] > 0) {
+        ((pvr_vertex_t *)(sBlk[sList] + 32 * (sBlkCount[sList] - 1)))->flags = PVR_CMD_VERTEX_EOL;
+    }
+    sListFull = 1;
+    return &sSink;
+}
+
+static inline void blkDone(void *b) {
+    if (sList == L_OP) {
+        pvr_dr_commit(b);
+    }
 }
 
 // ---------------------------------------------------------------- textures
@@ -513,31 +539,42 @@ static void beginScene(void) {
         texFlush(); // the last scene is drawn, so nothing uses the textures now
     }
     pvr_scene_begin();
+    pvr_list_begin(PVR_LIST_OP_POLY); // open until the task ends: its polygons go straight to the TA
     sBlkCount[L_OP] = sBlkCount[L_PT] = sBlkCount[L_TR] = 0;
     sHdrValid[L_OP] = sHdrValid[L_PT] = sHdrValid[L_TR] = 0;
+    sListFull = 0;
     sInScene = 1;
 }
 
 // a header for the current list, unless it's the one that list was sent last
 static void sendHeader(int l, const pvr_poly_hdr_t *hdr) {
-    pvr_poly_hdr_t *h;
+    const u32 *a = (const u32 *)hdr;
+    u32 *h;
     sList = l;
-    if (sHdrValid[l] && !sListFull) {
-        const u32 *a = (const u32 *)hdr, *b = (const u32 *)&sHdrLast[l];
+    if (sHdrValid[l]) {
+        const u32 *b = (const u32 *)&sHdrLast[l];
         if (a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3] && a[4] == b[4] && a[5] == b[5] &&
             a[6] == b[6] && a[7] == b[7]) {
             return;
         }
     }
-    h = blkNext();
-    sListFull = h == NULL;
+    if (l != L_OP && sListFull) {
+        return;
+    }
+    h = blkOut();
     sHdrSent++;
     PROF_COUNT(Headers, 1);
-    if (h != NULL) {
-        memcpy(h, hdr, sizeof *hdr);
-        memcpy(&sHdrLast[l], hdr, sizeof *hdr);
-        sHdrValid[l] = 1;
-    }
+    h[0] = a[0];
+    h[1] = a[1];
+    h[2] = a[2];
+    h[3] = a[3];
+    h[4] = a[4];
+    h[5] = a[5];
+    h[6] = a[6];
+    h[7] = a[7];
+    blkDone(h);
+    memcpy(&sHdrLast[l], hdr, sizeof *hdr);
+    sHdrValid[l] = 1;
 }
 
 static int headerList(const DrawMode *m) {
@@ -592,13 +629,26 @@ typedef struct {
 static float sClip[4];
 static int sClipOn;
 
+// a scissor over the whole screen is left to the PVR, which clips to it anyway
 static void setClip(const GfxState *st) {
+    static s32 last[4] = { -1, -1, -1, -1 };
+    static float lastSx, lastSy;
     s32 x0 = st->scissor[0], y0 = st->scissor[1], x1 = st->scissor[2], y1 = st->scissor[3];
-    sClipOn = x1 > x0 && y1 > y0;
+    if (x0 == last[0] && y0 == last[1] && x1 == last[2] && y1 == last[3] && sScaleX == lastSx && sScaleY == lastSy) {
+        return;
+    }
+    last[0] = x0;
+    last[1] = y0;
+    last[2] = x1;
+    last[3] = y1;
+    lastSx = sScaleX;
+    lastSy = sScaleY;
     sClip[0] = x0 * sScaleX;
     sClip[1] = y0 * sScaleY;
     sClip[2] = x1 * sScaleX;
     sClip[3] = y1 * sScaleY;
+    sClipOn = x1 > x0 && y1 > y0 &&
+              !(sClip[0] <= 0.0f && sClip[1] <= 0.0f && sClip[2] >= SCREEN_W && sClip[3] >= SCREEN_H);
 }
 
 static u32 lerpArgb(u32 a, u32 b, float f) {
@@ -679,15 +729,7 @@ static void submitPoly(const ScrVtx *p, int n) {
 }
 
 static void submitVertex(const ScrVtx *s, int last) {
-    pvr_vertex_t *v = sListFull ? NULL : blkNext();
-    if (v == NULL) {
-        // out of room mid-strip: end the strip at the last vertex saved
-        if (!sListFull && sBlkCount[sList] > 0) {
-            ((pvr_vertex_t *)(sBlk[sList] + 32 * (sBlkCount[sList] - 1)))->flags = PVR_CMD_VERTEX_EOL;
-        }
-        sListFull = 1;
-        return;
-    }
+    pvr_vertex_t *v = blkOut();
     v->flags = last ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX;
     v->x = s->x;
     v->y = s->y;
@@ -696,6 +738,7 @@ static void submitVertex(const ScrVtx *s, int last) {
     v->v = s->v;
     v->argb = s->base;
     v->oargb = s->offset;
+    blkDone(v);
 }
 
 // ---------------------------------------------------------------- triangles
@@ -853,13 +896,19 @@ typedef struct {
 } ColForm;
 
 typedef struct {
+    // what a corner reads first, in reach of a short displacement
+    float uMul, vMul, uAdd, vAdd;
+    u32 colAnd, colOr;     // COL_SHADE: base = shade & colAnd | colOr
+    u32 cBase, cOff;       // COL_CONST
+    u8 colKind;            // COL_*: how a corner's colours come from its shade
+    u8 tex, spec;          // the strips show the texture; with an offset colour
+    u8 fogAlpha, culling, list, liveTex;
     u32 stateId, texGen, tmemGen;
     DrawMode m;
     TexEntry *t;
     const GfxTile *tile;
-    float uvScale[4], uMul, vMul, uAdd, vAdd;
+    float uvScale[4];
     ColForm f;
-    u8 fogAlpha, culling, list, liveTex;
     u8 hdrOk;              // which of hdr[] are compiled: bit tex * 2 + spec
     pvr_poly_hdr_t hdr[4]; // [tex * 2 + spec]
 } StateBake;
@@ -916,6 +965,39 @@ static void colForm(const GfxState *st, ColForm *f) {
     }
 }
 
+enum { COL_SLOW, COL_SHADE, COL_CONST };
+
+static void cornerColors(const GfxState *st, const StateBake *e, const float s[4], int tex, u32 *base, u32 *offset);
+
+// what the strips under this state show, and how their corners' colours come (stateBake, and when the texture changes)
+static void stateColors(const GfxState *st, StateBake *e) {
+    const ColForm *f = &e->f;
+    int c, j, shade = f->linear, flat = f->linear;
+    e->tex = f->anyK && e->t != NULL;
+    e->spec = e->tex && f->anyL;
+    for (c = 0; c < 4; c++) {
+        for (j = 0; j < 4; j++) {
+            float one = j == c ? 1.0f : 0.0f;
+            flat &= f->dk[c][j] == 0.0f && f->dl[c][j] == 0.0f;
+            // with the texture: K is the shade, L nothing; without: the PVR's colour is K + L, the shade
+            shade &= e->tex ? f->dk[c][j] == one && f->dl[c][j] == 0.0f : f->dk[c][j] + f->dl[c][j] == one;
+        }
+        shade &= e->tex ? f->k0[c] == 0.0f && f->l0[c] == 0.0f : f->k0[c] + f->l0[c] == 0.0f;
+    }
+    if (flat) {
+        static const float zero[4] = { 0, 0, 0, 0 };
+        sFogAlpha = e->fogAlpha;
+        cornerColors(st, e, zero, e->tex, &e->cBase, &e->cOff);
+        e->colKind = COL_CONST;
+    } else if (shade && e->fogAlpha != 2) {
+        e->colKind = COL_SHADE;
+        e->colAnd = e->fogAlpha ? 0x00FFFFFFu : 0xFFFFFFFFu;
+        e->colOr = e->fogAlpha ? (u32)st->fog[3] << 24 : 0;
+    } else {
+        e->colKind = COL_SLOW;
+    }
+}
+
 static void stateTexture(const GfxState *st, StateBake *e) {
     TexEntry *t = texForDraw(st, st->texTile, &e->tile, e->uvScale);
     if (t != e->t) {
@@ -938,6 +1020,7 @@ static StateBake *stateBake(const GfxState *st, u32 stateId) {
     if (e->stateId == stateId && e->texGen == sTexGen) {
         if (e->liveTex && e->tmemGen != gGfxTmemGen) {
             stateTexture(st, e); // TMEM's texture: it can change without the state changing
+            stateColors(st, e);
         }
         sFogAlpha = e->fogAlpha;
         return e;
@@ -962,6 +1045,8 @@ static StateBake *stateBake(const GfxState *st, u32 stateId) {
     e->culling = (st->geometry & G_CULL_BACK) ? PVR_CULLING_CW : (st->geometry & G_CULL_FRONT) ? PVR_CULLING_CCW
                                                                                               : PVR_CULLING_NONE;
     colForm(st, &e->f);
+    stateColors(st, e);
+    sFogAlpha = e->fogAlpha;
     return e;
 }
 
@@ -1007,38 +1092,64 @@ static void cornerColors(const GfxState *st, const StateBake *e, const float s[4
     }
 }
 
-// n blocks of the current list, one after another; NULL when it's full
-static void *blkTake(u32 n) {
-    int l = sList;
-    if (sBlkCount[l] + n > sBlkCap[l]) {
-        u32 cap = sBlkCap[l] ? sBlkCap[l] : 4096;
-        u8 *b;
-        while (cap < sBlkCount[l] + n) {
-            cap *= 2;
-        }
-        if (cap > BLK_MAX || (b = memalign(32, cap * 32)) == NULL) {
-            return NULL;
-        }
-        if (sBlk[l] != NULL) {
-            memcpy(b, sBlk[l], sBlkCount[l] * 32);
-            free(sBlk[l]);
-        }
-        sBlk[l] = b;
-        sBlkCap[l] = cap;
+static u32 sSlowOffset; // cornerSlow's offset colour
+
+// a corner's base colour (its offset in sSlowOffset) through the combiner: what COL_SHADE and COL_CONST don't cover
+static u32 __attribute__((noinline)) cornerSlow(const GfxState *st, const StateBake *e, u32 argb) {
+    float sh[4] = { ((argb >> 16) & 0xFF) * (1.0f / 255.0f), ((argb >> 8) & 0xFF) * (1.0f / 255.0f),
+                    (argb & 0xFF) * (1.0f / 255.0f), (argb >> 24) * (1.0f / 255.0f) };
+    u32 base;
+    cornerColors(st, e, sh, e->tex, &base, &sSlowOffset);
+    return base;
+}
+
+// a PVR vertex in eight stores, from its end (as DKR's nat_vertex_put: the SH-4 has no displacement for fmov)
+static inline void vertexPut(pvr_vertex_t *vt, u32 flags, float x, float y, float z, float u, float v, u32 argb,
+                             u32 oargb) {
+    u8 *top = (u8 *)vt + 32;
+    __asm__ __volatile__("mov.l %[oargb], @-%[p]\n\t"
+                         "mov.l %[argb], @-%[p]\n\t"
+                         "fmov.s %[v], @-%[p]\n\t"
+                         "fmov.s %[u], @-%[p]\n\t"
+                         "fmov.s %[z], @-%[p]\n\t"
+                         "fmov.s %[y], @-%[p]\n\t"
+                         "fmov.s %[x], @-%[p]\n\t"
+                         "mov.l %[flags], @-%[p]"
+                         : [p] "+r"(top), "+m"(*vt)
+                         : [oargb] "r"(oargb), [argb] "r"(argb), [v] "f"(v), [u] "f"(u), [z] "f"(z), [y] "f"(y),
+                           [x] "f"(x), [flags] "r"(flags));
+}
+
+// one corner, as the PVR takes it, into the current list
+static inline void cornerOut(const GfxState *st, const StateBake *e, const GfxPoint *q, u32 flags) {
+    u32 base, offset;
+    pvr_vertex_t *o;
+    if (e->colKind == COL_SHADE) {
+        base = (q->argb & e->colAnd) | e->colOr;
+        offset = 0;
+    } else if (e->colKind == COL_CONST) {
+        base = e->cBase;
+        offset = e->cOff;
+    } else {
+        base = cornerSlow(st, e, q->argb);
+        offset = sSlowOffset;
     }
-    sBlkCount[l] += n;
-    return sBlk[l] + 32 * (sBlkCount[l] - n);
+    o = blkOut();
+    vertexPut(o, flags, q->x, q->y, q->z, q->u * e->uMul + e->uAdd, q->v * e->vMul + e->vAdd, base, offset);
+    blkDone(o);
+}
+
+static inline int outsideClip(const GfxPoint *q) {
+    return q->x < sClip[0] || q->x > sClip[2] || q->y < sClip[1] || q->y > sClip[3];
 }
 
 // the strips of a batch: corners index pt (bad: behind the near plane or outside the scissor). Each strip goes out
 // as runs of good triangles, each one PVR strip; a run starting at an odd triangle repeats its first corner, so that
 // the PVR's alternating winding lines up with the strip's. The bad triangles go to skip[], for the caller.
-static u32 emitStrips(StateBake *e, int tex, int spec, const pvr_vertex_t *pt, const u8 *bad, const u16 *corner,
-                      u32 nc, u32 *skip) {
+static u32 emitStrips(const GfxState *st, StateBake *e, const GfxPoint *pt, const u8 *bad, const u16 *corner, u32 nc,
+                      u32 *skip) {
     u32 k, ns = 0, start;
-    sendHeader(e->list, stateHeader(e, tex, spec));
-    // each strip: runs of good triangles, each one PVR strip; one starting at an odd triangle repeats its first
-    // corner, so that the PVR's alternating winding lines up with the strip's
+    sendHeader(e->list, stateHeader(e, e->tex, e->spec));
     for (start = 0; start < nc;) {
         u32 end = start, n, run = 0xFFFFFFFF;
         while (end < nc && !(corner[end] & GFX_CORNER_END)) {
@@ -1052,17 +1163,12 @@ static u32 emitStrips(StateBake *e, int tex, int spec, const pvr_vertex_t *pt, c
                 run = k;
             } else if (!good && run != 0xFFFFFFFF) {
                 u32 first = (run & 1) ? run - 1 : run, last = k + 1, j; // triangles run .. k - 1
-                pvr_vertex_t *pv = sListFull ? NULL : blkTake(last + 1 - first);
-                if (pv == NULL) {
-                    if (!sListFull && sBlkCount[sList] > 0) {
-                        ((pvr_vertex_t *)(sBlk[sList] + 32 * (sBlkCount[sList] - 1)))->flags = PVR_CMD_VERTEX_EOL;
-                    }
-                    sListFull = 1;
+                if (sListFull && e->list != L_OP) {
                     return ns;
                 }
-                for (j = first; j <= last; j++, pv++) {
-                    *pv = pt[corner[start + (j < run ? run : j)] & 0x7FFF];
-                    pv->flags = j == last ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX;
+                for (j = first; j <= last; j++) {
+                    cornerOut(st, e, &pt[corner[start + (j < run ? run : j)] & 0x7FFF],
+                              j == last ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX);
                 }
                 PROF_COUNT(StripPvrVertices, last + 1 - first);
                 run = 0xFFFFFFFF;
@@ -1076,26 +1182,27 @@ static u32 emitStrips(StateBake *e, int tex, int spec, const pvr_vertex_t *pt, c
     return ns;
 }
 
+static u32 packArgb(float r, float g, float b, float a) {
+    return ((u32)(int)(clamp01(a) * 255.0f + 0.5f) << 24) | ((u32)(int)(clamp01(r) * 255.0f + 0.5f) << 16) |
+           ((u32)(int)(clamp01(g) * 255.0f + 0.5f) << 8) | (u32)(int)(clamp01(b) * 255.0f + 0.5f);
+}
+
 u32 gfxBackendDrawBatch(const GfxState *st, u32 stateId, const GfxVtx *v, u32 nv, const u16 *corner, u32 nc,
                         u32 *skip) {
-    static pvr_vertex_t pt[GFX_BATCH_VERTS] __attribute__((aligned(32)));
+    static GfxPoint pt[GFX_BATCH_VERTS];
     static u8 bad[GFX_BATCH_VERTS];
     StateBake *e;
     u32 k, ns;
-    int tex, spec;
     if (!sTargetOn || nv > GFX_BATCH_VERTS) {
         return 0;
     }
     beginScene();
     setClip(st);
     e = stateBake(st, stateId);
-    tex = e->f.anyK && e->t != NULL;
-    spec = tex && e->f.anyL;
     unsigned prof = PROF_ENTER(BatchVertsPvr);
-    // each vertex once, as the PVR takes it; one behind the near plane or outside the scissor is bad
     for (k = 0; k < nv; k++) {
         const GfxVtx *c = &v[k];
-        pvr_vertex_t *o = &pt[k];
+        GfxPoint *o = &pt[k];
         float iw;
         if (c->z + c->w < 0.0f) {
             bad[k] = 1;
@@ -1105,18 +1212,23 @@ u32 gfxBackendDrawBatch(const GfxState *st, u32 stateId, const GfxVtx *v, u32 nv
         o->x = (c->x * iw + 1.0f) * 0.5f * SCREEN_W;
         o->y = (1.0f - c->y * iw) * 0.5f * SCREEN_H;
         o->z = iw;
-        o->u = c->s * e->uMul + e->uAdd;
-        o->v = c->t * e->vMul + e->vAdd;
-        {
-            float sh[4] = { c->r, c->g, c->b, c->a };
-            cornerColors(st, e, sh, tex, &o->argb, &o->oargb);
-        }
-        bad[k] = sClipOn && (o->x < sClip[0] || o->x > sClip[2] || o->y < sClip[1] || o->y > sClip[3]);
+        o->u = c->s;
+        o->v = c->t;
+        o->argb = packArgb(c->r, c->g, c->b, c->a);
+        bad[k] = sClipOn && outsideClip(o);
     }
     PROF_ENTER(BatchCorners);
-    ns = emitStrips(e, tex, spec, pt, bad, corner, nc, skip);
+    ns = emitStrips(st, e, pt, bad, corner, nc, skip);
     PROF_LEAVE(prof);
     return ns;
+}
+
+// N64 pixels of the colour image to the PVR's (gfx.c puts its vertices there)
+void gfxBackendScreenMap(u32 cimgWidth, float *ax, float *bx, float *ay) {
+    float fbW = (float)(int)(cimgWidth ? cimgWidth : 320);
+    *ax = SCREEN_W / (fbW * gGfxTargetWide);
+    *bx = 0.5f * SCREEN_W * (1.0f - 1.0f / gGfxTargetWide);
+    *ay = SCREEN_H / (fbW * 0.75f);
 }
 
 // One triangle as it comes, as OoT's port draws: its header only when the state changed since the last one sent,
@@ -1125,135 +1237,86 @@ int gGfxBackendDirect = 1;
 
 int gfxBackendTri(const GfxState *st, u32 stateId, const GfxPoint *a, const GfxPoint *b, const GfxPoint *c) {
     static StateBake *e;
-    static u32 lastId, lastTexGen, lastSent = 0xFFFFFFFF, lastWidth;
-    static float lastWide, ax, bx, ay;
-    static int tex, spec, list;
-    const GfxPoint *p[3] = { a, b, c };
-    pvr_vertex_t *o;
-    int k;
+    static u32 lastId, lastTexGen, lastSent = 0xFFFFFFFF;
     if (!sTargetOn) {
         return 0;
     }
-    unsigned prof = PROF_ENTER(TriDirect);
     beginScene();
     setClip(st);
     if (stateId != lastId || sTexGen != lastTexGen || e == NULL || (e->liveTex && e->tmemGen != gGfxTmemGen)) {
         e = stateBake(st, stateId);
         lastId = stateId;
         lastTexGen = sTexGen;
-        tex = e->f.anyK && e->t != NULL;
-        spec = tex && e->f.anyL;
-        list = e->list;
         lastSent = 0xFFFFFFFF;
     } else {
         sFogAlpha = e->fogAlpha;
     }
-    if (st->cimgWidth != lastWidth || gGfxTargetWide != lastWide) {
-        float fbW = (float)(int)(st->cimgWidth ? st->cimgWidth : 320);
-        lastWidth = st->cimgWidth;
-        lastWide = gGfxTargetWide;
-        ax = SCREEN_W / (fbW * gGfxTargetWide);
-        bx = 0.5f * SCREEN_W * (1.0f - 1.0f / gGfxTargetWide);
-        ay = SCREEN_H / (fbW * 0.75f);
+    if (sClipOn && (outsideClip(a) || outsideClip(b) || outsideClip(c))) {
+        return 0;
     }
-    if (sClipOn) {
-        for (k = 0; k < 3; k++) {
-            float x = p[k]->sx * ax + bx, y = p[k]->sy * ay;
-            if (x < sClip[0] || x > sClip[2] || y < sClip[1] || y > sClip[3]) {
-                PROF_LEAVE(prof);
-                return 0;
-            }
-        }
-    }
-    if (lastSent != sHdrSent || sList != list || sListFull) {
-        sendHeader(list, stateHeader(e, tex, spec));
+    if (lastSent != sHdrSent || sList != e->list) {
+        sendHeader(e->list, stateHeader(e, e->tex, e->spec));
         lastSent = sHdrSent;
     }
-    if (sListFull || (o = blkTake(3)) == NULL) {
-        sListFull = 1;
-        PROF_LEAVE(prof);
+    if (sListFull && e->list != L_OP) {
         return 1;
     }
-    for (k = 0; k < 3; k++, o++) {
-        const GfxPoint *q = p[k];
-        o->flags = k == 2 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX;
-        o->x = q->sx * ax + bx;
-        o->y = q->sy * ay;
-        o->z = q->iw;
-        o->u = q->s * e->uMul + e->uAdd;
-        o->v = q->t * e->vMul + e->vAdd;
-        cornerColors(st, e, &q->r, tex, &o->argb, &o->oargb);
+    if (e->list == L_OP && e->colKind == COL_SHADE) {
+        // the usual case, its values in registers: three stores to the TA through the store queues
+        const GfxPoint *q[3] = { a, b, c };
+        float um = e->uMul, vm = e->vMul, ua = e->uAdd, va = e->vAdd;
+        u32 cand = e->colAnd, cor = e->colOr, sq = pvr_dr_addr;
+        int k;
+        for (k = 0; k < 3; k++) {
+            const GfxPoint *r = q[k];
+            pvr_vertex_t *o;
+            sq ^= 32;
+            o = (pvr_vertex_t *)sq;
+            vertexPut(o, k == 2 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX, r->x, r->y, r->z, r->u * um + ua, r->v * vm + va,
+                      (r->argb & cand) | cor, 0);
+            pvr_dr_commit(o);
+        }
+        pvr_dr_addr = sq;
+    } else {
+        cornerOut(st, e, a, PVR_CMD_VERTEX);
+        cornerOut(st, e, b, PVR_CMD_VERTEX);
+        cornerOut(st, e, c, PVR_CMD_VERTEX_EOL);
     }
     PROF_COUNT(TrisDirect, 1);
-    PROF_LEAVE(prof);
     return 1;
 }
 
-// A converted list's strips straight from its vertices, as DKR's and the DMS engine's models: each vertex the corners
-// use is turned into a PVR vertex once (screen position from the RSP's, the state's texture coordinates and colour
-// formula), then the strips are copies of them.
+// A converted list's strips straight from its vertices, as DKR's models: each corner is written to the PVR from its
+// vertex (screen position as the RSP left it, the state's texture coordinates and colours).
 int gGfxBackendPoints = 1;
 
 u32 gfxBackendDrawPoints(const GfxState *st, u32 stateId, const GfxPoint *p, u32 np, const u16 *corner, u32 nc,
                          u32 *skip) {
-    static pvr_vertex_t pt[GFX_BATCH_VERTS] __attribute__((aligned(32)));
     static u8 bad[GFX_BATCH_VERTS];
-    static u32 stamp[GFX_BATCH_VERTS], serial;
     StateBake *e;
-    u32 k, ns, clipAll = 0xFF;
-    int tex, spec;
-    float fbW, ax, bx, ay;
+    u32 k, ns, clipAll = GFX_CLIP_OUT;
     if (!sTargetOn || np > GFX_BATCH_VERTS) {
         return 0;
     }
-    if (++serial == 0) {
-        memset(stamp, 0, sizeof stamp);
-        serial = 1;
+    for (k = 0; k < nc; k++) {
+        if ((corner[k] & 0x7FFF) >= np) {
+            return 0; // not this list's: models.bin is wrong
+        }
     }
     beginScene();
     setClip(st);
     e = stateBake(st, stateId);
-    tex = e->f.anyK && e->t != NULL;
-    spec = tex && e->f.anyL;
-    // N64 pixels of the colour image to the PVR's, as gfx.c's vtxOut and the strips above come to
-    fbW = (float)(int)(st->cimgWidth ? st->cimgWidth : 320);
-    ax = SCREEN_W / (fbW * gGfxTargetWide);
-    bx = 0.5f * SCREEN_W * (1.0f - 1.0f / gGfxTargetWide);
-    ay = SCREEN_H / (fbW * 0.75f);
     unsigned prof = PROF_ENTER(BatchVertsPvr);
-    for (k = 0; k < nc; k++) {
-        u32 q = corner[k] & 0x7FFF;
-        const GfxPoint *c;
-        pvr_vertex_t *o;
-        if (q >= np) {
-            PROF_LEAVE(prof);
-            return 0; // not this list's: models.bin is wrong
-        }
-        if (stamp[q] == serial) {
-            continue;
-        }
-        stamp[q] = serial;
-        c = &p[q];
-        o = &pt[q];
-        clipAll &= c->clip;
-        if ((c->clip & 16) || c->w <= 0.0f) {
-            bad[q] = 1;
-            continue;
-        }
-        o->x = c->sx * ax + bx;
-        o->y = c->sy * ay;
-        o->z = c->iw;
-        o->u = c->s * e->uMul + e->uAdd;
-        o->v = c->t * e->vMul + e->vAdd;
-        cornerColors(st, e, &c->r, tex, &o->argb, &o->oargb);
-        bad[q] = sClipOn && (o->x < sClip[0] || o->x > sClip[2] || o->y < sClip[1] || o->y > sClip[3]);
+    for (k = 0; k < np; k++) {
+        clipAll &= p[k].clip;
+        bad[k] = (p[k].clip & GFX_CLIP_NODIRECT) || (sClipOn && outsideClip(&p[k]));
     }
     if (clipAll != 0) {
         PROF_LEAVE(prof);
         return 0; // all off one side of the view
     }
     PROF_ENTER(BatchCorners);
-    ns = emitStrips(e, tex, spec, pt, bad, corner, nc, skip);
+    ns = emitStrips(st, e, p, bad, corner, nc, skip);
     PROF_LEAVE(prof);
     return ns;
 }
@@ -1405,7 +1468,6 @@ void gfxBackendInit(void) {
     if (sReady) {
         return;
     }
-    vid_set_mode(DM_640x480, PM_RGB565);
     pvr_init(&params);
     pvr_set_bg_color(0.0f, 0.0f, 0.0f);
     profOverlayInit();
@@ -1423,7 +1485,8 @@ void gfxBackendBeginTask(void) {
 void gfxBackendEndTask(void) {
     if (sInScene) {
         int l;
-        for (l = 0; l < L_COUNT; l++) {
+        pvr_list_finish(); // the opaque list, sent as it was drawn
+        for (l = L_PT; l < L_COUNT; l++) {
             int overlay = l == L_TR && profOverlayVisible(); // the profiler, over everything
             if (sBlkCount[l] != 0 || overlay) {
                 pvr_list_begin(sListId[l]);
@@ -1436,7 +1499,6 @@ void gfxBackendEndTask(void) {
                 pvr_list_finish();
             }
         }
-        PROF_VALUE(BlocksOpaque, sBlkCount[L_OP]);
         PROF_VALUE(BlocksPunch, sBlkCount[L_PT]);
         PROF_VALUE(BlocksTrans, sBlkCount[L_TR]);
         pvr_scene_finish();

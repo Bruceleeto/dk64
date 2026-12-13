@@ -108,16 +108,24 @@ void gfxBackendDrawTriangles(const GfxState *st, const GfxVtx *v, u32 count);
 #define GFX_SKIP_ODD 0x80000000u
 #define GFX_BATCH_VERTS 2304 /* vertices in one call */
 extern int gGfxBackendStrips; /* not const: a const weak 0 is folded into gfx.c, and the backend's 1 never seen */
-/* a vertex after the RSP: clip space, lit colour, texture coordinates, screen position */
+/* A vertex after the RSP, 32 bytes: what the Dreamcast sends for it (x, y, z, u, v, argb), and its outcode. */
 typedef struct {
-    float x, y, z, w;      /* clip space */
-    float r, g, b, a;      /* 0..1 */
-    float s, t;            /* texels (render tile scale applied) */
-    u8 clip;               /* outcode: 1/2 x, 4/8 y, 16 near, 32 far */
-    float sx, sy, sz;      /* screen position (N64 pixels) for G_BRANCH_Z / MODIFYVTX */
-    float iw;              /* 1 / w (0 if w is) */
-    s16 ob[3];             /* object-space position, for the debug probe */
+    float x, y, z;         /* screen position in the backend's pixels (gfxBackendScreenMap), z = 1/w */
+    float u, v;            /* texels (render tile scale applied) */
+    u32 argb;              /* shade, 8 bits a channel (alpha the fog factor with G_FOG) */
+    u32 clip;              /* outcode: 1/2 x, 4/8 y, 16 near, 32 far; GFX_CLIP_NODIRECT */
+    float w;               /* clip space w */
 } GfxPoint;
+#define GFX_CLIP_OUT 63          /* the outcode bits */
+#define GFX_CLIP_NODIRECT 64     /* behind the near plane or w <= 0: x, y and z can't be drawn as they are */
+/* what only near-plane clipping, G_BRANCH_Z and the debug probe read, kept apart */
+typedef struct {
+    float x, y, z;         /* clip space (w is the point's) */
+    float sz;              /* N64 screen depth, for G_BRANCH_Z */
+    s16 ob[3];             /* object-space position, for the debug probe */
+} GfxPointCold;
+/* N64 pixels of a colour image cimgWidth wide to the backend's: x * ax + bx, y * ay (Linux: N64 pixels) */
+void gfxBackendScreenMap(u32 cimgWidth, float *ax, float *bx, float *ay);
 
 /* the backend draws a converted list's strips straight from its vertices (gGfxBackendPoints): corners are indices
  * into p (GFX_CORNER_END on a strip's last); returns the triangles it left to the caller, as gfxBackendDrawBatch */
