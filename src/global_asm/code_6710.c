@@ -147,6 +147,22 @@ void audioCheckAiLength(s32 arg0);
 void seqUpdateVolumeFades(void);
 s32 audioBuildTask(void *arg0, void *arg1);
 
+#ifdef DK64_AICAFLOW
+#include "dreamcast/audio_aicaflow.h"
+void audioAfxTask(void *arg0);
+
+// The sequence player's index, as the AICAflow runtime knows the four.
+int dk64AfxPlayer(void *seqp) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if ((void *)D_global_asm_8076BF20[i] == seqp) {
+            return i;
+        }
+    }
+    return -1;
+}
+#endif
+
 void audioThreadMain(s32 arg0) {
     s32 temp_v0;
     s32 sp58;
@@ -158,6 +174,9 @@ void audioThreadMain(s32 arg0) {
     var_s0 = 0;
     var_s6 = 1;
     schedAddClient((Struct131B0_2 *)&D_global_asm_80767A40, (Struct131B0_1 *)&D_global_asm_8076D4C0, (s32)&D_global_asm_8076D698, 2, 2);
+#ifdef DK64_AICAFLOW
+    dk64_afx_init();
+#endif
     osSendMesg(&D_global_asm_8076D698, (OSMesg)(5), 0);
     while (!found) {
         osRecvMesg(&D_global_asm_8076D698, (void **)&sp58, 1);
@@ -166,13 +185,22 @@ void audioThreadMain(s32 arg0) {
                 if (*((s32 *) D_global_asm_80767A40.unk264)) {
                     osSendMesg((OSMesgQueue *)&D_global_asm_80767A40, (OSMesg)(0x29E), 1);
                 }
+#ifdef DK64_AICAFLOW
+                // The AICA plays everything. The scheduler still gets an (empty) audio task: it arms the
+                // timer that sends this thread its next 5 only while one is queued, and paces frames by it.
+                dk64_afx_update();
+                audioAfxTask((void *)D_global_asm_8076D4D0.unk8[D_global_asm_807452C0 % 3]);
+#else
                 audioBuildTask((void *)D_global_asm_8076D4D0.unk8[D_global_asm_807452C0 % 3], (void *)var_s0);
+#endif
                 temp_v0 = var_s6 != 0;
                 var_s6 = 0;
                 var_s0 = D_global_asm_8076D4D0.unk8[(D_global_asm_807452C0 + 1) % 3];
                 if (!temp_v0) {
                     osRecvMesg(&D_global_asm_8076D6D0, (void **)&sp58, 1);
+#ifndef DK64_AICAFLOW
                     audioCheckAiLength(var_s0);
+#endif
                 }
                 seqUpdateVolumeFades();
                 break;
@@ -284,6 +312,32 @@ s32 audioBuildTask(void *arg0v, void *lastInfov) {
     D_global_asm_807452C8 ^= 1;
     return 1;
 }
+
+#ifdef DK64_AICAFLOW
+// audioBuildTask's task with no commands: nothing to mix, but the scheduler runs and completes it as before.
+void audioAfxTask(void *arg0v) {
+    AudioFrameTask *arg0 = arg0v;
+
+    arg0->unk8 = 0;
+    arg0->unk5C = &D_global_asm_8076D6D0;
+    arg0->unk60 = &arg0->unk68;
+    arg0->unk10 = 1;
+    arg0->unk58 = &D_global_asm_8076D4C0;
+    arg0->unk48 = ((Acmd **) &D_global_asm_8076D4D0)[D_global_asm_807452C8];
+    arg0->unk4C = 0;
+    arg0->unk18 = M_AUDTASK;
+    arg0->unk20 = D_805FB000;
+    arg0->unk24 = D_805FB0D0 - D_805FB000;
+    arg0->unk1C = 0;
+    arg0->unk28 = D_global_asm_80741310;
+    arg0->unk30 = D_global_asm_80760590;
+    arg0->unk34 = SP_UCODE_DATA_SIZE;
+    arg0->unk50 = 0;
+    arg0->unk54 = 0x400;
+    osSendMesg((OSMesgQueue *) schedGetCmdQueue((s32) &D_global_asm_80767A40), &arg0->unk8, OS_MESG_NOBLOCK);
+    D_global_asm_807452C8 ^= 1;
+}
+#endif
 #endif
 
 extern s32 D_global_asm_807454E8;
@@ -1654,6 +1708,12 @@ void seqLoadAndPlay(s32 arg0, u8 arg1, f32 arg2) {
     D_global_asm_80770598[arg0] = 0;
     D_global_asm_80770568[arg0] = arg2;
     D_global_asm_80770560[arg0] = arg1;
+#ifdef DK64_AICAFLOW
+    // The song was converted for the AICA (tools/dc_aicaflow.py): no sequence to load.
+    dk64_afx_music_play(arg0, arg1);
+    seqUpdateVolume(arg0);
+    return;
+#endif
 #ifdef TARGET_PC
     // the song is file arg1 of table 0 (looked up by hand below): the asset pack has it unpacked
     if (pc_pack_file(0, arg1, D_global_asm_8076BF38[arg0], D_global_asm_807452B0[arg0], NULL) < 0)

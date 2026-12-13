@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef DK64_AICAFLOW
+#include "dreamcast/audio_aicaflow.h"
+#endif
 
 typedef struct {
     u8 unk0[0x48 - 0x0];
@@ -7,6 +10,10 @@ typedef struct {
 
 void func_global_asm_80738320(Struct80738320 *arg0, s32 arg1) {
     ALEvent sp18;
+#ifdef DK64_AICAFLOW
+    dk64_afx_music_tempo_set(dk64AfxPlayer(arg0), arg1 & 0xFFFFFF);
+    return;
+#endif
 
     sp18.type = AL_SEQP_META_EVT;
     sp18.msg.meta.unk4 = 0xFF;

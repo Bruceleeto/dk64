@@ -631,10 +631,55 @@ void __n_freeState(SoundState *arg0) {
     }
 }
 
+#ifdef DK64_AICAFLOW
+// The Dreamcast plays sounds through AICAflow (dreamcast/audio_aicaflow.c): no events, no voices. A state
+// still stands for each sound, so handles, priorities and the game's reads behave as before.
+#include "dreamcast/audio_aicaflow.h"
+
+// The N64 voice's volume: the state's volume times its group's, both out of 0x7FFF (the sound's own
+// envelope and sample volume are in the converted sound).
+static unsigned sndpAfxGain(struct sndstate *state) {
+    s32 group = D_global_asm_807FF0E4[state->sound->keyMap->keyMin & 0x1F];
+    s32 vol = state->vol;
+    if (group <= 0 || vol <= 0) {
+        return 0;
+    }
+    return (unsigned)(((u64)vol * (u64)group * 255u) / (0x7FFFu * 0x7FFFu));
+}
+
+static void sndpAfxControls(struct sndstate *state) {
+    dk64_afx_sfx_controls(state, sndpAfxGain(state), state->pitch, state->pan, state->fxmix);
+}
+
+void sndp_aicaflow_started(void *owner) {
+    struct sndstate *state = owner;
+    state->state = AL_PLAYING;
+    sndpAfxControls(state);
+}
+
+void sndp_aicaflow_complete(void *owner) {
+    __n_freeState(owner);
+}
+
+static void sndpAfxStop(struct sndstate *state) {
+    if (state->state != AL_PLAYING && state->state != AL_STATE4) {
+        return;
+    }
+    if (dk64_afx_sfx_stop(state)) {
+        __n_freeState((SoundState *)state);
+    } else {
+        state->state = AL_STOPPING;
+    }
+}
+#endif
+
 // sndSetPriority
 void func_global_asm_807375E0(Struct_807375E0 *arg0, u8 arg1) {
     if (arg0 != 0) {
         arg0->unk40 = (s16)arg1;
+#ifdef DK64_AICAFLOW
+        dk64_afx_sfx_priority(arg0, arg1);
+#endif
     }
 }
 
@@ -647,6 +692,56 @@ u8 func_global_asm_80737608(Struct_807375E0 *arg0) {
     }
 }
 
+#ifdef DK64_AICAFLOW
+// A sound and the ones it chains to are one converted sound (tools/dc_aicaflow.py); the handle is the state
+// of the chain's last part, as on the N64.
+struct sndstate *func_global_asm_80737638(ALBank *arg0, s16 soundnum, u16 vol, ALPan pan, f32 pitch, u8 fxmix, struct sndstate **handleptr)
+{
+    struct sndstate *state = NULL;
+    ALSound *sound;
+    s32 next = (u16)soundnum;
+    s32 abspan;
+    s32 result;
+    s32 links;
+
+    if (soundnum != 0) {
+        for (links = 0; next != 0 && links < 64; links++) {
+            ALKeyMap *keymap;
+            sound = arg0->instArray[0]->soundArray[next - 1];
+            keymap = sound->keyMap;
+            next = keymap->velocityMin + (keymap->keyMin & 0xC0) * 4 + ((keymap->keyMin & 0x20) << 5);
+        }
+        state = (struct sndstate *)__n_allocState(arg0, sound);
+        if (state != NULL) {
+            abspan = pan + state->pan - AL_PAN_CENTER;
+            state->pan = MIN(MAX(abspan, 0), 127);
+            state->vol = (u32)(vol * state->vol) >> 15;
+            state->pitch *= pitch;
+            state->fxmix = fxmix;
+            state->soundnum = (u16)soundnum;
+            state->flags |= SNDSTATEFLAG_01;
+            state->unk30 = handleptr;
+            if (handleptr != NULL) {
+                *handleptr = state;
+            }
+            result = dk64_afx_sfx_play((u16)soundnum, state, state->priority);
+            if (result == 0) {
+                state->state = AL_PLAYING;
+                sndpAfxControls(state);
+            } else if (result > 0) {
+                state->state = AL_STATE4;
+            } else {
+                __n_freeState((SoundState *)state); // clears *handleptr
+                state = NULL;
+            }
+        }
+    }
+    if (handleptr != NULL) {
+        *handleptr = state;
+    }
+    return state;
+}
+#else
 struct sndstate *func_global_asm_80737638(ALBank *arg0, s16 soundnum, u16 vol, ALPan pan, f32 pitch, u8 fxmix, struct sndstate **handleptr)
 {
 	struct sndstate *state;
@@ -727,7 +822,29 @@ struct sndstate *func_global_asm_80737638(ALBank *arg0, s16 soundnum, u16 vol, A
 	return state2;
 }
 
-#if defined(NONMATCHING) || defined(__GNUC__)
+#endif
+
+#ifdef DK64_AICAFLOW
+void func_global_asm_80737924(SoundState *arg0) {
+    if (arg0 != NULL) {
+        arg0->status &= ~0x10;
+        sndpAfxStop((struct sndstate *)arg0);
+    }
+}
+
+void __n_sndpStopByFlags(u8 arg0) {
+    SoundState *state;
+    SoundState *next;
+
+    for (state = D_global_asm_807563C0; state != NULL; state = next) {
+        next = (SoundState *)state->node.next;
+        if ((state->status & arg0) == arg0) {
+            state->status &= ~0x10;
+            sndpAfxStop((struct sndstate *)state);
+        }
+    }
+}
+#elif defined(NONMATCHING) || defined(__GNUC__)
 // The original built the event from two loose locals that IDO happened to place
 // 4 bytes apart (type, then state); gcc doesn't, so the event got a garbage state.
 void func_global_asm_80737924(SoundState *arg0) {
@@ -807,6 +924,39 @@ void n_alSndpStopSustained(void) {
     __n_sndpStopByFlags(3);
 }
 
+#ifdef DK64_AICAFLOW
+void n_alSndpPostEvent(s32 arg0, s16 arg1, s32 arg2) {
+    struct sndstate *state = (struct sndstate *)(uintptr_t)arg0;
+
+    if (state == NULL) {
+        return;
+    }
+    switch (arg1) {
+        case AL_SNDP_PAN_EVT:
+            state->pan = arg2;
+            dk64_afx_sfx_pan(state, state->pan);
+            break;
+        case AL_SNDP_VOL_EVT:
+            state->vol = arg2;
+            dk64_afx_sfx_gain(state, sndpAfxGain(state));
+            break;
+        case AL_SNDP_PITCH_EVT:
+            state->pitch = *(f32 *)&arg2;
+            dk64_afx_sfx_pitch(state, state->pitch);
+            break;
+        case AL_SNDP_FX_EVT:
+            state->fxmix = arg2;
+            dk64_afx_sfx_fx(state, state->fxmix);
+            break;
+        case AL_SNDP_STOP_EVT:
+        case AL_SNDP_0400_EVT:
+            sndpAfxStop(state);
+            break;
+        default:
+            break;
+    }
+}
+#else
 void n_alSndpPostEvent(s32 arg0, s16 arg1, s32 arg2) {
     ALEvent sp18;
 
@@ -818,6 +968,7 @@ void n_alSndpPostEvent(s32 arg0, s16 arg1, s32 arg2) {
         alEvtqPostEvent(&D_global_asm_807563CC->evtq, &sp18, 0);
     }
 }
+#endif
 
 u16 n_alSndpGetGroupVol(u8 arg0) {
     return D_global_asm_807FF0E4[arg0];
@@ -830,6 +981,14 @@ void n_alSndpSetGroupVol(u8 arg0, u16 arg1) {
 
     sp2C = D_global_asm_807563C0;
     D_global_asm_807FF0E4[arg0] = arg1;
+#ifdef DK64_AICAFLOW
+    for (; sp2C != NULL; sp2C = (SoundState *)sp2C->node.next) {
+        if ((sp2C->sound->keyMap->keyMin & 0x1F) == arg0) {
+            dk64_afx_sfx_gain(sp2C, sndpAfxGain((struct sndstate *)sp2C));
+        }
+    }
+    return;
+#endif
     for (sp28 = 0; sp2C; sp28++, sp2C = (SoundState *)sp2C->node.next) {
         if ((sp2C->sound->keyMap->keyMin & 0x1F) == arg0) {
             sp18.type = 0x800;

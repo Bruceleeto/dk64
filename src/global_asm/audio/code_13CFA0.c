@@ -1,8 +1,16 @@
 #include "common.h"
+#ifdef DK64_AICAFLOW
+#include "dreamcast/audio_aicaflow.h"
+#endif
 
 void func_global_asm_807382A0(ALSeqPlayer *seqp, s32 ticks, u8 status, u8 byte1, u8 byte2) {
     ALEvent evt;
     ALMicroTime deltaTIme;
+#ifdef DK64_AICAFLOW
+    // Sent now: the game only sends these with no delay.
+    dk64_afx_music_midi(dk64AfxPlayer(seqp), status, byte1, byte2);
+    return;
+#endif
 
     evt.type = AL_SEQP_MIDI_EVT;
     evt.msg.midi.ticks = 0;
