@@ -1,7 +1,7 @@
 // The game's side of the native renderer: what the game sets and draws, called
 // directly from its code (dreamcast/nat_gbi.h). Colours, matrices and modes are
 // kept here as plain state. A draw reads them once, leaves a record with what it
-// came to, and goes straight into the bin of its list: enDjinn's render list, which
+// came to, and goes straight into the bin of its list: the frame's render list, which
 // keeps it in the game's order among that list's draws. Nothing reaches the TA
 // here: a list is run through when the scene goes out, after the game's whole frame
 // (dreamcast/native.c), because a fade is known only at its end and goes into every
@@ -18,7 +18,6 @@
 #include <structs.h>
 #include <f3ddkr.h>
 #include <kos.h>
-#include <enDjinn/enj_render.h>
 #include "../src/textures_sprites.h"
 #include "cover.h"
 #include "prof.h"
@@ -65,7 +64,7 @@ static s32 sReplayCount;
 
 /** A frame starts over, and what was queued for one that was dropped is gone. */
 void pc_nat_frame_reset(void) {
-    enj_render_lists_clear();
+    gfx_lists_clear();
     sRecCount = 0;
     sDeferredCount = 0;
     sDeferring = FALSE;
@@ -113,7 +112,7 @@ NatRec *pc_nat_record(s32 kind) {
 static void nat_queue(s32 list, NatRec *rec) {
     static const pvr_list_t sLists[3] = { PVR_LIST_OP_POLY, PVR_LIST_PT_POLY, PVR_LIST_TR_POLY };
 
-    enj_render_list_add(sLists[list], pc_nat_item, rec);
+    gfx_list_add(sLists[list], pc_nat_item, rec);
 #if NAT_FRAME_REPLAY
     if (sReplayCount < NAT_REPLAY) {
         sReplay[sReplayCount].rec = rec;

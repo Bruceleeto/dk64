@@ -233,9 +233,10 @@ void gfx_set_scissor(float x0, float y0, float x1, float y1);
 // Drops back to drawing over the whole framebuffer.
 void gfx_disable_scissor(void);
 
-// The frame is enDjinn's: the game's draws go into its render lists as they are
-// made, and gfx_window_init sets the hooks around them. gfx_frame_queue closes the
-// frame, and gfx_frame_submitted (enDjinn's post-render callback) finishes it.
+// The game's draws go into the frame's lists as they are made (gfx_list_add).
+// gfx_frame_queue submits the scene, a pass over each list, and gfx_frame_submitted finishes it.
+void gfx_list_add(pvr_list_t list, void (*draw)(void *data), void *data);
+void gfx_lists_clear(void);
 void gfx_list_begin(pvr_list_t list);
 int gfx_list_translucent(void);
 int gfx_prof_list_skipped(void); // PROF_SKIP: leave the list that is open out

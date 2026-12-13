@@ -1,6 +1,6 @@
 # Dreamcast port (KallistiOS): the game C with its TARGET_PC fixes, the OS layer (linux/reimpl.c, linux/main.c),
-# the asset swappers and the audio HLE. DKR's Dreamcast renderer draws (dreamcast/gfx.c, on enDjinn, which owns
-# the PVR); dreamcast/null.c stands in for audio output, dreamcast/input.c reads the controller.
+# the asset swappers and the audio HLE. DKR's Dreamcast renderer draws (dreamcast/gfx.c);
+# dreamcast/null.c stands in for audio output, dreamcast/input.c reads the controller.
 #   source /opt/toolchains/dc/kos/environ.sh
 #   make -f Makefile.dc -j8          # build dk64.elf
 #   make -f Makefile.dc clean
@@ -52,12 +52,9 @@ LIBULTRA_KEEP := createmesgqueue createthread destroythread getthreadid getthrea
                  recvmesg sendmesg seteventmesg setthreadpri startthread stopthread thread \
                  yieldthread getcurrfaultthread gettime settime settimer timerintr \
                  resetglobalintmask setglobalintmask virtualtophysical
-# enDjinn (third_party/enDjinn): video, the PVR's lists, controllers, its quick font.
-ENJ_DIR   := third_party/enDjinn
-ENJ_SRC   := $(filter-out %/enj_sound.c,$(wildcard $(ENJ_DIR)/code/*.c))
 # DKR's renderer and the port's hooks on it. native.c and native_state.c join once DK64 feeds them.
 DC_SRC    := dreamcast/gfx.c dreamcast/port_gfx.c dreamcast/null.c dreamcast/input.c
-SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c $(DC_SRC) $(ENJ_SRC) \
+SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c $(DC_SRC) \
              $(wildcard port/*/*.c) \
              $(filter-out src/dk64_boot/ll.c src/global_asm/code_15010.hasm.c \
                           src/dk64_boot/os/% src/dk64_boot/io/%, \
@@ -118,15 +115,11 @@ $(BUILD)/linux/%.o: linux/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS_HOST) -c -o $@ $<
 
-# DKR's renderer and enDjinn: as DKR builds them (gnu23, sh4zam's fsrra/fsca).
-CFLAGS_ENJ := $(filter-out -std=gnu11,$(CFLAGS_HOST)) -std=gnu23 -mfsrra -mfsca -I $(ENJ_DIR)/include -I$(KOS_BASE)/utils \
-              -DENJ_CBASEPATH='"$(DC_ROM_MOUNT)/"' -DENJ_INJECT_QFONT=1 -DSHZ_BACKEND=SHZ_SH4
+# DKR's renderer: as DKR builds it (gnu23, sh4zam's fsrra/fsca).
+CFLAGS_DC := $(filter-out -std=gnu11,$(CFLAGS_HOST)) -std=gnu23 -mfsrra -mfsca -DSHZ_BACKEND=SHZ_SH4
 $(BUILD)/dreamcast/%.o: dreamcast/%.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS_ENJ) -c -o $@ $<
-$(BUILD)/$(ENJ_DIR)/%.o: $(ENJ_DIR)/%.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS_ENJ) -c -o $@ $<
+	$(CC) $(CFLAGS_DC) -c -o $@ $<
 
 # Warp menu map names, from the Maps enum.
 $(BUILD)/warp_maps.h: tools/pc_warp_maps.py include/enums.h
