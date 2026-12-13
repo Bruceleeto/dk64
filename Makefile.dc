@@ -53,7 +53,7 @@ LIBULTRA_KEEP := createmesgqueue createthread destroythread getthreadid getthrea
                  yieldthread getcurrfaultthread gettime settime settimer timerintr \
                  resetglobalintmask setglobalintmask virtualtophysical
 # DKR's renderer and the port's hooks on it. native.c and native_state.c join once DK64 feeds them.
-DC_SRC    := dreamcast/gfx.c dreamcast/dl.c dreamcast/dl_xf.c dreamcast/port_gfx.c dreamcast/null.c dreamcast/input.c
+DC_SRC    := dreamcast/gfx.c dreamcast/dl.c dreamcast/port_gfx.c dreamcast/null.c dreamcast/input.c
 SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c $(DC_SRC) \
              $(wildcard port/*/*.c) \
              $(filter-out src/dk64_boot/ll.c src/global_asm/code_15010.hasm.c \
@@ -124,7 +124,7 @@ $(BUILD)/dreamcast/%.o: dreamcast/%.c
 # the display-list walk speaks the N64's headers
 $(BUILD)/dreamcast/dl.o: dreamcast/dl.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS_HOST) -mfsrra -mfsca -I include/2.0L/PR -c -o $@ $<
+	$(CC) $(CFLAGS_HOST) -mfsrra -mfsca -DSHZ_BACKEND=SHZ_SH4 -I include/2.0L/PR -c -o $@ $<
 
 # Warp menu map names, from the Maps enum.
 $(BUILD)/warp_maps.h: tools/pc_warp_maps.py include/enums.h

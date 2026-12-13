@@ -43,7 +43,7 @@ SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c $(wil
                           $(shell find src -name '*.c')) \
              $(LIBULTRA_KEEP:%=src/dk64_boot/os/%.c) \
              src/dk64_boot/io/crc.c src/dk64_boot/io/vitbl.c
-DC_FILES  := dreamcast/gfx.c dreamcast/dl.c dreamcast/dl_xf.c dreamcast/port_gfx.c dreamcast/null.c \
+DC_FILES  := dreamcast/gfx.c dreamcast/dl.c dreamcast/port_gfx.c dreamcast/null.c \
              dreamcast/host/host.c third_party/gpu_pvr/kos_fog.c
 IMPORTED  := $(shell find imported -name '*.c')
 DATA_DIR  := $(BUILD)/data
@@ -80,7 +80,7 @@ $(BUILD)/linux/%.o: linux/%.c
 	$(CC) $(CFLAGS_LINUX) -c -o $@ $<
 $(BUILD)/dreamcast/dl.o: dreamcast/dl.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS_LINUX) -I include/2.0L/PR -c -o $@ $<
+	$(CC) $(CFLAGS_LINUX) -I include/2.0L/PR -I lib/sh4zam/include -c -o $@ $<
 $(BUILD)/dreamcast/%.o: dreamcast/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS_DC) -c -o $@ $<

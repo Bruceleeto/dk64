@@ -81,9 +81,15 @@ extern "C" {
 /* byte string operations */
 
 
+#ifdef TARGET_PC /* the ports' libc has them: declared as its <strings.h> does */
+extern void     bcopy(const void *, void *, size_t);
+extern int      bcmp(const void *, const void *, size_t);
+extern void     bzero(void *, size_t);
+#else
 extern void     bcopy(const void *, void *, int);
 extern int      bcmp(const void *, const void *, int);
 extern void     bzero(void *, int);
+#endif
 
 /* Printf */
 
