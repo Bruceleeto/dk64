@@ -1,5 +1,11 @@
 # DK64 decomp → native port
 
+> **Branches.** The Linux port (`Makefile.pc`, `linux/gfx/`, the SDL/GL renderer and the `pc_texwalk`
+> texture/model packs) last works on **`main`** and **`dreamcast`**. On **`dreamcast2`** it is removed:
+> the Dreamcast build there draws with DKR's renderer (`dreamcast/gfx.c`, copied from
+> `../Diddy-Kong-Racing/dreamcast`) fed by `dreamcast/dl.c`, a display-list walker. The Linux sections
+> below describe `main`/`dreamcast`. For Linux, or for comparing against Linux, check out one of those.
+
 Goal: a Dreamcast port of Donkey Kong 64, verified on Linux first. Byte-matching is
 being abandoned; the bar is now "behaves identically", not "assembles identically".
 
