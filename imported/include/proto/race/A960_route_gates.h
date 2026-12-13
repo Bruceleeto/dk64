@@ -5,10 +5,10 @@
 #include "actor.h"
 #include "race.h"
 #ifndef PROTO_SKIP_raceGetRoute
-struct RaceRoute *raceGetRoute(u8);
+struct RaceRoute *func_race_8002E960(u8);
 #endif
 #ifndef PROTO_SKIP_raceGetWaypoint
-struct RaceWaypoint *raceGetWaypoint(u8);
+struct RaceWaypoint *func_race_8002E9AC(u8);
 #endif
 #ifndef PROTO_SKIP_raceLoadRouteData
 void raceLoadRouteData(u8 *);
@@ -35,7 +35,7 @@ u8 raceCheckGateCrossed(struct RaceWaypoint *);
 u8 raceIsFacingWaypoint(struct RaceWaypoint *);
 #endif
 #ifndef PROTO_SKIP_raceGetNormalDistanceToWaypoint
-f32 raceGetNormalDistanceToWaypoint(struct RaceWaypoint *, f32, f32);
+f32 func_race_8002F304(struct RaceWaypoint *, f32, f32);
 #endif
 #ifndef PROTO_SKIP_raceActivateNextGate
 void raceActivateNextGate(RaceParticipant *, struct RaceRoute *);
@@ -47,12 +47,12 @@ void raceAdvanceActiveGate(RaceParticipant *, struct RaceRoute *);
 void raceUpdateLapAndWaypointTracker(RaceParticipant *);
 #endif
 #ifndef PROTO_SKIP_raceGetPathDistanceBetweenTrackers
-f32 raceGetPathDistanceBetweenTrackers(struct RaceRoute *, RaceParticipant *, RaceParticipant *);
+f32 func_race_8002F784(struct RaceRoute *, RaceParticipant *, RaceParticipant *);
 #endif
 #ifndef PROTO_SKIP_raceGetProgressPercent
-f32 raceGetProgressPercent(struct RaceRoute *, RaceParticipant *, RaceParticipant *);
+f32 func_race_8002F90C(struct RaceRoute *, RaceParticipant *, RaceParticipant *);
 #endif
 #ifndef PROTO_SKIP_raceUpdateWaypointActivation
-void raceUpdateWaypointActivation(RaceParticipant *);
+void func_race_8002F950(RaceParticipant *);
 #endif
 #endif

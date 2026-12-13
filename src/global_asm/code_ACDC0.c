@@ -57,7 +57,7 @@ s32 hudFindLevelSlot(s8 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_hudPauseMenuUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_ACDC0/hudPauseMenuUpdate.s")
 #else
-// C: imported/global_asm/hudPauseMenuUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/hudPauseMenuUpdate.c
 #endif
 
 extern s32 *D_global_asm_807FC7E8;
@@ -1178,7 +1178,7 @@ void hudPauseMenuSpawnIcon(PauseAAD *arg0, SpriteData *arg1, s32 arg2, s32 arg3,
 #if !defined(NONMATCHING) || defined(NMOFF_hudPauseMenuAddCounter)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_ACDC0/hudPauseMenuAddCounter.s")
 #else
-// C: imported/global_asm/hudPauseMenuAddCounter.c (tools/import_fn.py)
+// C: imported/global_asm/hudPauseMenuAddCounter.c
 #endif
 
 /*
@@ -1266,7 +1266,7 @@ void hudPauseMenuAddCounter(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, 
 #if !defined(NONMATCHING) || defined(NMOFF_hudDrawItemLabel)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_ACDC0/hudDrawItemLabel.s")
 #else
-// C: imported/global_asm/hudDrawItemLabel.c (tools/import_fn.py)
+// C: imported/global_asm/hudDrawItemLabel.c
 #endif
 
 Gfx *printText(Gfx *dl, s16 x, s16 y, f32 scale, char *string) {
@@ -1675,7 +1675,7 @@ Gfx *hudDrawTwoOptionMenu(Gfx* dl, Actor *arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_hudTwoOptionMenuUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_ACDC0/hudTwoOptionMenuUpdate.s")
 #else
-// C: imported/global_asm/hudTwoOptionMenuUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/hudTwoOptionMenuUpdate.c
 #endif
 
 extern s8 D_global_asm_8076A105;

@@ -317,7 +317,7 @@ void billboardSetVertex(GlobalASMStruct66 *arg0, s16 arg1, s16 arg2, s16 arg3, s
 #if !defined(NONMATCHING) || defined(NMOFF_billboardRenderQueued)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_61AA0/billboardRenderQueued.s")
 #else
-// C: imported/global_asm/billboardRenderQueued.c (tools/import_fn.py)
+// C: imported/global_asm/billboardRenderQueued.c
 #endif
 
 void matrixCacheInit(s32 arg0) {
@@ -358,7 +358,7 @@ void matrixCacheResetStats(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_matrixCacheLookup)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_61AA0/matrixCacheLookup.s")
 #else
-// C: imported/global_asm/matrixCacheLookup.c (tools/import_fn.py)
+// C: imported/global_asm/matrixCacheLookup.c
 #endif
 
 extern f32 *D_global_asm_8076A0B4;

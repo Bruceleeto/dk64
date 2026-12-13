@@ -103,7 +103,7 @@ u8 camCueTimerIsRunning(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_camCueTimerTick)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camCueTimerTick.s")
 #else
-// C: imported/global_asm/camCueTimerTick.c (tools/import_fn.py)
+// C: imported/global_asm/camCueTimerTick.c
 #endif
 
 typedef struct {
@@ -223,7 +223,7 @@ void camSortFloorHits(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_camFloorSnap)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camFloorSnap.s")
 #else
-// C: imported/global_asm/camFloorSnap.c (tools/import_fn.py)
+// C: imported/global_asm/camFloorSnap.c
 #endif
 
 typedef struct {
@@ -441,7 +441,7 @@ void camSetTargetScaled(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s
 #if !defined(NONMATCHING) || defined(NMOFF_camPathGetLength)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camPathGetLength.s")
 #else
-// C: imported/global_asm/camPathGetLength.c (tools/import_fn.py)
+// C: imported/global_asm/camPathGetLength.c
 #endif
 
 /*
@@ -932,7 +932,7 @@ void camUpdateFollowTargetDistance(Actor* arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_camEndPath)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camEndPath.s")
 #else
-// C: imported/global_asm/camEndPath.c (tools/import_fn.py)
+// C: imported/global_asm/camEndPath.c
 #endif
 
 extern OSTime D_global_asm_807476C8; // TODO: Not 100% on datatype, needs to be static and initialized to 0.
@@ -1491,7 +1491,7 @@ void camResetAllPlayers(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_camResetPlayer)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camResetPlayer.s")
 #else
-// C: imported/global_asm/camResetPlayer.c (tools/import_fn.py)
+// C: imported/global_asm/camResetPlayer.c
 #endif
 
 
@@ -1655,7 +1655,7 @@ void camSetZoneWeight(u8 arg0, u8 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_camEvaluateZones)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camEvaluateZones.s")
 #else
-// C: imported/global_asm/camEvaluateZones.c (tools/import_fn.py)
+// C: imported/global_asm/camEvaluateZones.c
 #endif
 
 #ifdef TARGET_PC
@@ -1779,7 +1779,7 @@ void camFindClearYaw(Actor* arg0, f32 arg1, s16 arg2, u8 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_camResolveWallCollision)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camResolveWallCollision.s")
 #else
-// C: imported/global_asm/camResolveWallCollision.c (tools/import_fn.py)
+// C: imported/global_asm/camResolveWallCollision.c
 #endif
 
 extern f32 D_global_asm_807476A8;
@@ -1852,14 +1852,14 @@ u8 camShouldAutoRotate(s32 arg0, PlayerAdditionalActorData *arg1, Actor *arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_camComputeFollowPos)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camComputeFollowPos.s")
 #else
-// C: imported/global_asm/camComputeFollowPos.c (tools/import_fn.py)
+// C: imported/global_asm/camComputeFollowPos.c
 #endif
 
 // rodata
 #if !defined(NONMATCHING) || defined(NMOFF_camComputeFocusPos)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camComputeFocusPos.s")
 #else
-// C: imported/global_asm/camComputeFocusPos.c (tools/import_fn.py)
+// C: imported/global_asm/camComputeFocusPos.c
 #endif
 
 typedef struct {
@@ -2039,7 +2039,7 @@ void camSetFollowMode(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_camComputeTargetEyePos)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camComputeTargetEyePos.s")
 #else
-// C: imported/global_asm/camComputeTargetEyePos.c (tools/import_fn.py)
+// C: imported/global_asm/camComputeTargetEyePos.c
 #endif
 
 typedef struct {
@@ -2114,19 +2114,19 @@ f32 camAngleLerpRad(f32 arg0, f32 arg1, f32 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_camComputeEyeFocus)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camComputeEyeFocus.s")
 #else
-// C: imported/global_asm/camComputeEyeFocus.c (tools/import_fn.py)
+// C: imported/global_asm/camComputeEyeFocus.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_camTurnYawToward)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camTurnYawToward.s")
 #else
-// C: imported/global_asm/camTurnYawToward.c (tools/import_fn.py)
+// C: imported/global_asm/camTurnYawToward.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_camUpdateFollowBlend)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camUpdateFollowBlend.s")
 #else
-// C: imported/global_asm/camUpdateFollowBlend.c (tools/import_fn.py)
+// C: imported/global_asm/camUpdateFollowBlend.c
 #endif
 
 f32 camApproachFloat(f32 arg0, f32 arg1, f32 arg2) {
@@ -2147,13 +2147,13 @@ f32 camApproachFloat(f32 arg0, f32 arg1, f32 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_camUpdateFollow)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camUpdateFollow.s")
 #else
-// C: imported/global_asm/camUpdateFollow.c (tools/import_fn.py)
+// C: imported/global_asm/camUpdateFollow.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_camUpdateEyePos)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camUpdateEyePos.s")
 #else
-// C: imported/global_asm/camUpdateEyePos.c (tools/import_fn.py)
+// C: imported/global_asm/camUpdateEyePos.c
 #endif
 
 extern f32 D_global_asm_807476A4;
@@ -2224,7 +2224,7 @@ void camGetZoneBounds(s16 *arg0, s16 *arg1, s16 *arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_camInitZones)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camInitZones.s")
 #else
-// C: imported/global_asm/camInitZones.c (tools/import_fn.py)
+// C: imported/global_asm/camInitZones.c
 #endif
 
 typedef struct {
@@ -2308,7 +2308,7 @@ void camLoadPathTable(s32 arg0, Struct806261EC_arg1 *arg1, u8 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_camInit)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camInit.s")
 #else
-// C: imported/global_asm/camInit.c (tools/import_fn.py)
+// C: imported/global_asm/camInit.c
 #endif
 
 void camInitZones();
@@ -2393,7 +2393,7 @@ void *camCopyPathPayload(u8 *src, void *dest, u16 size) {
 #if !defined(NONMATCHING) || defined(NMOFF_camLoadPathData)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camLoadPathData.s")
 #else
-// C: imported/global_asm/camLoadPathData.c (tools/import_fn.py)
+// C: imported/global_asm/camLoadPathData.c
 #endif
 
 s32 camDistance3D(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
@@ -2405,13 +2405,13 @@ s32 camDistance3D(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
 #if !defined(NONMATCHING) || defined(NMOFF_camClampEyeAngle)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camClampEyeAngle.s")
 #else
-// C: imported/global_asm/camClampEyeAngle.c (tools/import_fn.py)
+// C: imported/global_asm/camClampEyeAngle.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_camProjectToScreen)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camProjectToScreen.s")
 #else
-// C: imported/global_asm/camProjectToScreen.c (tools/import_fn.py)
+// C: imported/global_asm/camProjectToScreen.c
 #endif
 
 // The unused argument is w, a float: callers pass one. Typed s32 it took the same slot on MIPS and x86,

@@ -1,4 +1,0 @@
-# host src/global_asm/code_63EC0.c
-# their effectBuildGdlTexture32x32RGBA src/global/63EC0_effect_water.c
-gWaterTypeTable D_global_asm_80748A90 weak
-effectBuildGdlTexture32x32RGBA effectBuildGdlTexture32x32RGBA

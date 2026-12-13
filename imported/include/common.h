@@ -90,32 +90,32 @@ typedef struct TargetVec3f {
 } TargetVec3f;
 
 // Per-track point arrays from the map header (mapHeaderLoad): entry i is the first point of track i and
-// entry i + 1 ends it, so gMinecartTrackPoints[i + 1] - gMinecartTrackPoints[i] counts the points.
-extern TargetVec3f **gMinecartTrackPoints;
+// entry i + 1 ends it, so D_global_asm_807F5FD4[i + 1] - D_global_asm_807F5FD4[i] counts the points.
+extern TargetVec3f **D_global_asm_807F5FD4;
 
 // A 3D float vector passed and returned by value (vec3f* helpers, 17540.c).
 typedef struct Vec3f {
     f32 x, y, z;
 } Vec3f;
 
-extern u32 gGlobalPauseFlags;
-extern u32 gGlobalOverlayFlags; // per-map overlay/mode flag bits (3C10 copies overlayFlags from the map table entry)
-extern u32 gFrameCounter;
-extern u32 gGameFrameCounter; // advances like gFrameCounter except while gGlobalPauseFlags & 2 (450.c)
+extern u32 global_properties_bitfield;
+extern u32 D_global_asm_807FBB64; // per-map overlay/mode flag bits (3C10 copies overlayFlags from the map table entry)
+extern u32 object_timer;
+extern u32 D_global_asm_8076A068; // advances like object_timer except while global_properties_bitfield & 2 (450.c)
 
-// Controller pads, defined in F600.c: current and previous frame (F600 copies 58 -> 60 each frame and derives gButtonsPressed).
-extern OSContPad gContPadCur;
-extern OSContPad gContPadPrev;
+// Controller pads, defined in F600.c: current and previous frame (F600 copies 58 -> 60 each frame and derives newly_pressed_input_copy).
+extern OSContPad D_global_asm_807ECD58;
+extern OSContPad D_global_asm_807ECD60;
 // Set while a controller read started by controllerStartRead (F600.c) is pending; the EEPROM thread polls it.
-extern u8 gContReadPending;
+extern u8 D_global_asm_807ECD08;
 // Per-pad buttons newly pressed this frame, written by controllerUpdate (F600.c); single player uses [0].
-extern u16 gPadPressedButtons[];
+extern u16 newly_pressed_input[];
 
 // Buttons newly pressed this frame: set in cur and clear in prev.
 #define BUTTONS_PRESSED(cur, prev) (((cur) ^ (prev)) & (cur))
 
 // RDP output buffer allocated by loadOverlay (15050) and handed to every gfx task (schedSubmitGfxTask, 14CF0).
-extern u8 *gRdpOutputBuffer;
-extern s32 gRdpOutputBufferSize;
+extern u8 *D_global_asm_807F05A4;
+extern s32 D_global_asm_807F0984;
 
 #endif

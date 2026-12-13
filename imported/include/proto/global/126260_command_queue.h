@@ -20,7 +20,7 @@ void commandStateInit(void);
 void lightEasePlayerTarget(s16, s16, s16, s16);
 #endif
 #ifndef PROTO_SKIP_commandQueuePush
-void commandQueuePush(Actor *, s16, s16, s16, u8, u8, u8, u8, u8);
+void addActorRecolor(Actor *, s16, s16, s16, u8, u8, u8, u8, u8);
 #endif
 #ifndef PROTO_SKIP_commandApplyToLight
 s32 commandApplyToLight(u8, struct Command *, f32, f32, f32, s16);

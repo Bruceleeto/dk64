@@ -82,7 +82,7 @@ void spawnNodesSetRespawnHold(u8);
 void spawnNodeActivateAndSetState(s16, u8, u16);
 #endif
 #ifndef PROTO_SKIP_spawnNodeActivate
-Actor *spawnNodeActivate(s16, u16);
+Actor *getSpawnerTiedActor(s16, u16);
 #endif
 #ifndef PROTO_SKIP_spawnNodeIdForActor
 u8 spawnNodeIdForActor(Actor *);

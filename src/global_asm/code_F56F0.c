@@ -674,13 +674,13 @@ void playerWeaponAimTarget(Actor *arg0, AnimationStateUnk1C *arg1, s32 *arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerWeaponSpawnProjectile)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F56F0/playerWeaponSpawnProjectile.s")
 #else
-// C: imported/global_asm/playerWeaponSpawnProjectile.c (tools/import_fn.py)
+// C: imported/global_asm/playerWeaponSpawnProjectile.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_kongChainUpdateDiddy)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F56F0/kongChainUpdateDiddy.s")
 #else
-// C: imported/global_asm/kongChainUpdateDiddy.c (tools/import_fn.py)
+// C: imported/global_asm/kongChainUpdateDiddy.c
 #endif
 
 void playerWeaponCrosshairUpdate(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
@@ -1128,7 +1128,7 @@ void timerDecrementOrSetFlag(u16 *arg0, s16 *arg1, u8 *arg2, u16 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerStateWaypointAimUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F56F0/playerStateWaypointAimUpdate.s")
 #else
-// C: imported/global_asm/playerStateWaypointAimUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/playerStateWaypointAimUpdate.c
 #endif
 
 typedef struct AutowalkInternal {

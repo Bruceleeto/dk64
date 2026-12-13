@@ -7,13 +7,13 @@
 void jetpacInitGrid(void);
 #endif
 #ifndef PROTO_SKIP_jetpacGridAddSprite
-void jetpacGridAddSprite(TextureDescriptor *, s32, s32, u8 *, s32);
+void func_jetpac_800254B8(TextureDescriptor *, s32, s32, u8 *, s32);
 #endif
 #ifndef PROTO_SKIP_jetpacInitRdp
 void jetpacInitRdp(Gfx **);
 #endif
 #ifndef PROTO_SKIP_jetpacGridAddTiledSprite
-void jetpacGridAddTiledSprite(TextureDescriptor *, s32, s32, u8 *, s32);
+void func_jetpac_80025700(TextureDescriptor *, s32, s32, u8 *, s32);
 #endif
 #ifndef PROTO_SKIP_jetpacGridDraw
 void jetpacGridDraw(Gfx **);

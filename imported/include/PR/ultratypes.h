@@ -86,4 +86,11 @@ typedef unsigned long   size_t;
 #define NULL    0
 #endif
 
+#ifdef TARGET_PC
+/* The ports keep the libc's malloc, free and rand: the game's own go by the names include/port_libc.h gives them. */
+#define malloc dk64_malloc
+#define free dk64_free
+#define rand dk64_rand
+#endif
+
 #endif  /* _ULTRATYPES_H_ */

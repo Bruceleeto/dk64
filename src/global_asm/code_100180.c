@@ -31,13 +31,13 @@ void textBlitNoop100180(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_textBlitGlyph)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/textBlitGlyph.s")
 #else
-// C: imported/global_asm/textBlitGlyph.c (tools/import_fn.py)
+// C: imported/global_asm/textBlitGlyph.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_textBlitString)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/textBlitString.s")
 #else
-// C: imported/global_asm/textBlitString.c (tools/import_fn.py)
+// C: imported/global_asm/textBlitString.c
 #endif
 
 void textBlitDash(s32 arg0) {
@@ -55,7 +55,7 @@ s8 textMapCharToGlyph(s16, u8 *);
 #if !defined(NONMATCHING) || defined(NMOFF_textMapCharToGlyph)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/textMapCharToGlyph.s")
 #else
-// C: imported/global_asm/textMapCharToGlyph.c (tools/import_fn.py)
+// C: imported/global_asm/textMapCharToGlyph.c
 #endif
 
 typedef struct {
@@ -277,21 +277,21 @@ Gfx *textLoadFontSheetGfx(Gfx *dl, u8 arg1, s16 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_printStyledText)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/printStyledText.s")
 #else
-// C: imported/global_asm/printStyledText.c (tools/import_fn.py)
+// C: imported/global_asm/printStyledText.c
 #endif
 
 // Displaylist stuff
 #if !defined(NONMATCHING) || defined(NMOFF_textObjectDrawFlat)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/textObjectDrawFlat.s")
 #else
-// C: imported/global_asm/textObjectDrawFlat.c (tools/import_fn.py)
+// C: imported/global_asm/textObjectDrawFlat.c
 #endif
 
 // Displaylist stuff
 #if !defined(NONMATCHING) || defined(NMOFF_textObjectDrawRotated)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_100180/textObjectDrawRotated.s")
 #else
-// C: imported/global_asm/textObjectDrawRotated.c (tools/import_fn.py)
+// C: imported/global_asm/textObjectDrawRotated.c
 #endif
 
 Gfx* textDrawString(Gfx* dl, u8 arg1, s16 x, s16 y, u8* arg4) {

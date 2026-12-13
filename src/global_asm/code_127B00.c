@@ -100,7 +100,7 @@ s32 pathExists(u8 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_pathPlaybackStart)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_127B00/pathPlaybackStart.s")
 #else
-// C: imported/global_asm/pathPlaybackStart.c (tools/import_fn.py)
+// C: imported/global_asm/pathPlaybackStart.c
 #endif
 
 void pathPlaybackSetSpeed(s32 arg0, u8 arg1) {
@@ -162,7 +162,7 @@ void pathPlaybackFree(s32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_pathPlaybackAdvance)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_127B00/pathPlaybackAdvance.s")
 #else
-// C: imported/global_asm/pathPlaybackAdvance.c (tools/import_fn.py)
+// C: imported/global_asm/pathPlaybackAdvance.c
 #endif
 
 f32 splineEvalCubic(f64, f32, f32, f32, f32);

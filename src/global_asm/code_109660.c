@@ -404,14 +404,14 @@ Gfx *gfxDrawSkySprite(Gfx *dl, s16 arg1, s16 arg2, u8 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_gfxWrapRectSpan)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_109660/gfxWrapRectSpan.s")
 #else
-// C: imported/global_asm/gfxWrapRectSpan.c (tools/import_fn.py)
+// C: imported/global_asm/gfxWrapRectSpan.c
 #endif
 
 // Jumptable, doable
 #if !defined(NONMATCHING) || defined(NMOFF_gfxGetBackgroundTint)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_109660/gfxGetBackgroundTint.s")
 #else
-// C: imported/global_asm/gfxGetBackgroundTint.c (tools/import_fn.py)
+// C: imported/global_asm/gfxGetBackgroundTint.c
 #endif
 
 extern Struct80754F58 D_global_asm_80754F58[];

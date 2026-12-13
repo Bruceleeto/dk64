@@ -1,6 +1,0 @@
-# host src/global_asm/propScripts.c
-# their csCmdStepSequenceProgress src/global/478F0_cutscene_cmds.c
-csModelStateTrySetByte csModelStateTrySetByte
-heapAlloc malloc
-sStepSequenceModelMap D_global_asm_80748180 weak
-csCmdStepSequenceProgress csCmdStepSequenceProgress

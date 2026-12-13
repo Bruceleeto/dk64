@@ -620,7 +620,7 @@ void actorTrackBoneTowardTarget(u8 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_lineSegmentIntersect2D)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/lineSegmentIntersect2D.s")
 #else
-// C: imported/global_asm/lineSegmentIntersect2D.c (tools/import_fn.py)
+// C: imported/global_asm/lineSegmentIntersect2D.c
 #endif
 
 u8 rectContainsPoint2D(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
@@ -675,7 +675,7 @@ u8 segmentIntersectsCircle2D(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s
 #if !defined(NONMATCHING) || defined(NMOFF_zoneFindBestReachablePoint)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/zoneFindBestReachablePoint.s")
 #else
-// C: imported/global_asm/zoneFindBestReachablePoint.c (tools/import_fn.py)
+// C: imported/global_asm/zoneFindBestReachablePoint.c
 #endif
 
 s32 zoneCanReachPoint(Actor *actor, s16 x, s16 y, s16 z, FenceStruct *arg4) {
@@ -736,7 +736,7 @@ s32 zoneCanReachPoint(Actor *actor, s16 x, s16 y, s16 z, FenceStruct *arg4) {
 #if !defined(NONMATCHING) || defined(NMOFF_zoneCheckActorInside)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/zoneCheckActorInside.s")
 #else
-// C: imported/global_asm/zoneCheckActorInside.c (tools/import_fn.py)
+// C: imported/global_asm/zoneCheckActorInside.c
 #endif
 
 void actorSetPositionFromPoint(Actor *arg0, CharacterSpawner *arg1) {
@@ -1521,7 +1521,7 @@ void currentActorAnimSetFrame(u8 arg0, u8 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_zoneEntrySpawnEffect)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1295B0/zoneEntrySpawnEffect.s")
 #else
-// C: imported/global_asm/zoneEntrySpawnEffect.c (tools/import_fn.py)
+// C: imported/global_asm/zoneEntrySpawnEffect.c
 #endif
 
 void spawnNodeSignalActor(u8 spawn_trigger) {

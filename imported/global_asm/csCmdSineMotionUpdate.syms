@@ -1,9 +1,0 @@
-# host src/global_asm/propScripts.c
-# their csCmdSineMotionUpdate src/global/478F0_cutscene_cmds.c
-effectNodeSetTargetAndStep effectNodeSetTargetAndStep
-heapAlloc malloc
-mathSinF mathSinF
-sfxPlayOnFreeSlot playSound
-sfxSlotAllocateSource sfxSlotAllocateSource
-sfxSlotFreeSource sfxSlotFreeSource
-csCmdSineMotionUpdate csCmdSineMotionUpdate

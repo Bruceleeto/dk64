@@ -430,7 +430,7 @@ void playerStateEnterState3C(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerStateEnterWaterFromAir)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/playerStateEnterWaterFromAir.s")
 #else
-// C: imported/global_asm/playerStateEnterWaterFromAir.c (tools/import_fn.py)
+// C: imported/global_asm/playerStateEnterWaterFromAir.c
 #endif
 
 extern s16 D_global_asm_807538D8[];
@@ -1233,7 +1233,7 @@ void playerStateDamageCheck3(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerTakeDamage)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/playerTakeDamage.s")
 #else
-// C: imported/global_asm/playerTakeDamage.c (tools/import_fn.py)
+// C: imported/global_asm/playerTakeDamage.c
 #endif
 
 void playerStateEnterDamageReaction(void) {
@@ -1521,7 +1521,7 @@ void playerStateEnterPulseForm(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerStateSetFlagsByActorType)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_EFDC0/playerStateSetFlagsByActorType.s")
 #else
-// C: imported/global_asm/playerStateSetFlagsByActorType.c (tools/import_fn.py --loose: their build verified, registers differ)
+// C: imported/global_asm/playerStateSetFlagsByActorType.c
 #endif
 
 /*

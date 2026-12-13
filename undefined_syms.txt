@@ -59,3 +59,14 @@ D_global_asm_8072142C = 0x8072142C;
    so it must follow global_asm when the code grows. */
 D_global_asm_807FF100 = global_asm_BSS_END;
 D_arcade_8004BC88 = 0x8004BC88; /* in code_0's .bss; splat stops pinning it once arcade has bss_size */
+/* Names the imported C (imported/) uses for places inside one of our data labels. */
+gDiddyChainAnimWeights = D_global_asm_80752D4E + 0xA2;
+gMainThreadStack = D_global_asm_80761684 + 0x4;
+gPlayerLightBlue = D_global_asm_80755390 + 0x2F8;
+gPlayerLightGreen = D_global_asm_80755390 + 0x2FC;
+gPlayerLightHeight = D_global_asm_80755390 + 0x2F0;
+gPlayerLightRed = D_global_asm_80755390 + 0x2F4;
+gShopCrankySlamTextIds = D_menu_80033A50 + 0x28;
+sPufftossStateScripts = D_boss_80035994 + 0x8C;
+sSfxVoiceDefaults = D_global_asm_8074627C + 0x2C;
+sWispWanderHomes = D_global_asm_80755390 + 0x2C0;

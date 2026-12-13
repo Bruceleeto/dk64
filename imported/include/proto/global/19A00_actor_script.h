@@ -13,16 +13,16 @@ void scriptSetRampValue(Actor *, f32, f32);
 void actorScriptExecute(Actor *);
 #endif
 #ifndef PROTO_SKIP_actorScriptStartByIndex
-void actorScriptStartByIndex(Actor *, s32);
+void playAnimation(Actor *, s32);
 #endif
 #ifndef PROTO_SKIP_actorScriptStart
-void actorScriptStart(Actor *, s32);
+void playActorAnimation(Actor *, s32);
 #endif
 #ifndef PROTO_SKIP_scriptReadU8
-void scriptReadU8(void *);
+void getAnimationArg8(void *);
 #endif
 #ifndef PROTO_SKIP_scriptReadU16
-void scriptReadU16(void *);
+void getAnimationArg16(void *);
 #endif
 #ifndef PROTO_SKIP_scriptReadU24
 void scriptReadU24(void *);

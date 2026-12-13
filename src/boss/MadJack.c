@@ -313,7 +313,7 @@ void func_boss_80033A80(s8 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_boss_80033AF0)
 #pragma GLOBAL_ASM("asm/nonmatchings/boss/MadJack/func_boss_80033AF0.s")
 #else
-// C: imported/boss/func_boss_80033AF0.c (tools/import_fn.py)
+// C: imported/boss/func_boss_80033AF0.c
 #endif
 
 u8 func_boss_80027BA8(u8 *, s32, s32, Actor**);

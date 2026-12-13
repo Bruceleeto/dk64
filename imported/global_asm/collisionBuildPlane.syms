@@ -1,6 +1,0 @@
-# host src/global_asm/code_70FD0.c
-# their collisionBuildPlane src/global/70FD0_collision_geometry.c
-__ll_mul __ll_mul
-__ll_to_f __ll_to_f
-sqrtf sqrtf
-collisionBuildPlane collisionBuildPlane

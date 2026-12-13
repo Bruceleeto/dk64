@@ -1,6 +1,0 @@
-# host src/global_asm/code_910A0.c
-# their renderHitCounterHUD src/global/90D80_render_callbacks.c
-D_1000118 D_1000118
-_sprintf _sprintf
-textDrawStringVtx printStyledText
-renderHitCounterHUD renderHitCounterHUD

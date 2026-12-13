@@ -184,7 +184,7 @@ void actorUpdateCollisionSpheres(Actor *, u8);
 void actorUpdateNodePositions(ActorSub140 *, u8);
 #endif
 #ifndef PROTO_SKIP_actorGetNodePos
-s32 actorGetNodePos(Actor *, s32, f32 *, f32 *, f32 *);
+s32 getBonePosition(Actor *, s32, f32 *, f32 *, f32 *);
 #endif
 #ifndef PROTO_SKIP_actorGetSubNodePos
 void actorGetSubNodePos(Actor *, s32, f32 *, f32 *, f32 *);

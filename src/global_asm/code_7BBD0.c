@@ -74,7 +74,7 @@ u8 actorCheckCollisionsAgainstActiveActors(Actor *arg0, s16 *arg1, s16 *arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorCollisionReflectAndPush)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7BBD0/actorCollisionReflectAndPush.s")
 #else
-// C: imported/global_asm/actorCollisionReflectAndPush.c (tools/import_fn.py)
+// C: imported/global_asm/actorCollisionReflectAndPush.c
 #endif
 
 typedef struct {
@@ -259,7 +259,7 @@ void actorGetMatrix(LedgeInfo *arg0, f32 (*arg1)[4], s8 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorCollisionResolveSurfaceHit)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7BBD0/actorCollisionResolveSurfaceHit.s")
 #else
-// C: imported/global_asm/actorCollisionResolveSurfaceHit.c (tools/import_fn.py)
+// C: imported/global_asm/actorCollisionResolveSurfaceHit.c
 #endif
 
 s32 actorIsTargetWithinAngle(s16 arg0, s16 arg1) {

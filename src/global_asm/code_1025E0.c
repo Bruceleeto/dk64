@@ -131,7 +131,7 @@ void mathRadianEaseToward(f32 *arg0, f32 *arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_textDrawAnimated)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1025E0/textDrawAnimated.s")
 #else
-// C: imported/global_asm/textDrawAnimated.c (tools/import_fn.py)
+// C: imported/global_asm/textDrawAnimated.c
 #endif
 
 Gfx *textObjectDrawFlat(Gfx *, Struct80754AD0 *);

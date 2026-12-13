@@ -153,7 +153,7 @@ void fbBuildTileTable(s32 arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_meshBlobParse)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_10E1D0/meshBlobParse.s")
 #else
-// C: imported/global_asm/meshBlobParse.c (tools/import_fn.py)
+// C: imported/global_asm/meshBlobParse.c
 #endif
 
 typedef struct {
@@ -296,7 +296,7 @@ void meshDrawTextured(Gfx ** dl_ptr, Struct80709BC4* arg1, u16 *arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_meshApplyAnimation)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_10E1D0/meshApplyAnimation.s")
 #else
-// C: imported/global_asm/meshApplyAnimation.c (tools/import_fn.py)
+// C: imported/global_asm/meshApplyAnimation.c
 #endif
 
 extern s16 D_global_asm_80744490;

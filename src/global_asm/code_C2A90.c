@@ -449,7 +449,7 @@ void actorTargetCourseHostUpdate(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_appleWormUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_C2A90/appleWormUpdate.s")
 #else
-// C: imported/global_asm/appleWormUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/appleWormUpdate.c
 #endif
 
 void actorKongChainUpdate(void) {
@@ -1526,7 +1526,7 @@ void actorSpawnParticlesAlongNodeRanges(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorScriptedUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_C2A90/actorScriptedUpdate.s")
 #else
-// C: imported/global_asm/actorScriptedUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/actorScriptedUpdate.c
 #endif
 
 void actorNpcFlagCountQuestUpdate(void) {

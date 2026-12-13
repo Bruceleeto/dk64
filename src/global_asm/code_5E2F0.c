@@ -846,7 +846,7 @@ void lightAddDedupEntry(s16 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_lightCheckVolumeBounds)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_5E2F0/lightCheckVolumeBounds.s")
 #else
-// C: imported/global_asm/lightCheckVolumeBounds.c (tools/import_fn.py)
+// C: imported/global_asm/lightCheckVolumeBounds.c
 #endif
 
 extern u8 D_global_asm_80750AB4;
@@ -872,7 +872,7 @@ s32 lightCheckPlayerDistance(Struct8065C240 *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_lightSampleColorAtPosition)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_5E2F0/lightSampleColorAtPosition.s")
 #else
-// C: imported/global_asm/lightSampleColorAtPosition.c (tools/import_fn.py)
+// C: imported/global_asm/lightSampleColorAtPosition.c
 #endif
 
 /*

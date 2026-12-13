@@ -866,7 +866,7 @@ void func_menu_80029114(Actor *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_800291CC)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_800291CC.s")
 #else
-// C: imported/menu/func_menu_800291CC.c (tools/import_fn.py)
+// C: imported/menu/func_menu_800291CC.c
 #endif
 
 extern f32 D_menu_80033F4C;
@@ -1125,7 +1125,7 @@ void func_menu_80029EF8(Actor *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002A088)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002A088.s")
 #else
-// C: imported/menu/func_menu_8002A088.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002A088.c
 #endif
 
 /*
@@ -1373,7 +1373,7 @@ s32 func_menu_8002AD50(s32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002ADC8)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002ADC8.s")
 #else
-// C: imported/menu/func_menu_8002ADC8.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002ADC8.c
 #endif
 
 extern s8 D_menu_80033FAD;
@@ -1580,7 +1580,7 @@ void func_menu_8002C584(Actor *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002C634)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002C634.s")
 #else
-// C: imported/menu/func_menu_8002C634.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002C634.c
 #endif
 
 extern u8 D_menu_80033F20[];
@@ -1632,7 +1632,7 @@ void func_menu_8002C91C(Actor *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002CB18)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002CB18.s")
 #else
-// C: imported/menu/func_menu_8002CB18.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002CB18.c
 #endif
 
 extern u8 D_menu_80033F24[];
@@ -2320,7 +2320,7 @@ void func_menu_8002EE18(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002EF68)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002EF68.s")
 #else
-// C: imported/menu/func_menu_8002EF68.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002EF68.c
 #endif
 
 extern s8 D_menu_80033F60;
@@ -2530,7 +2530,7 @@ void func_menu_8002F8EC(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002F980)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002F980.s")
 #else
-// C: imported/menu/func_menu_8002F980.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002F980.c
 #endif
 
 typedef struct {
@@ -3092,13 +3092,13 @@ void func_menu_80030A90(Struct80717D84 *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_80030C14)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_80030C14.s")
 #else
-// C: imported/menu/func_menu_80030C14.c (tools/import_fn.py)
+// C: imported/menu/func_menu_80030C14.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8003155C)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8003155C.s")
 #else
-// C: imported/menu/func_menu_8003155C.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8003155C.c
 #endif
 
 s32 func_menu_800317E8(MenuAdditionalActorData *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, s32 arg5, s8 arg6, f32 arg7) {
@@ -3291,7 +3291,7 @@ void func_menu_80031B08(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_80032024)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_80032024.s")
 #else
-// C: imported/menu/func_menu_80032024.c (tools/import_fn.py)
+// C: imported/menu/func_menu_80032024.c
 #endif
 
 /*

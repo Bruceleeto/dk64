@@ -160,7 +160,7 @@ void actorLongBridgeUpdate(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorSagWaveUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_9DD70/actorSagWaveUpdate.s")
 #else
-// C: imported/global_asm/actorSagWaveUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/actorSagWaveUpdate.c
 #endif
 
 typedef struct {
@@ -233,7 +233,7 @@ s32 actorBridgeCheckCollapse(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorSagSingleUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_9DD70/actorSagSingleUpdate.s")
 #else
-// C: imported/global_asm/actorSagSingleUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/actorSagSingleUpdate.c
 #endif
 
 typedef struct {
@@ -586,7 +586,7 @@ s32 actorHasCallbackTargetThisFrame(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_carryObjectUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_9DD70/carryObjectUpdate.s")
 #else
-// C: imported/global_asm/carryObjectUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/carryObjectUpdate.c
 #endif
 
 extern s16 D_global_asm_807502D0;
@@ -1120,7 +1120,7 @@ Gfx *renderAppendScaledMatrix(Gfx *dl, Actor *arg1, s16 xOffset, f32 scale) {
 #if !defined(NONMATCHING) || defined(NMOFF_textMarkerRenderString)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_9DD70/textMarkerRenderString.s")
 #else
-// C: imported/global_asm/textMarkerRenderString.c (tools/import_fn.py)
+// C: imported/global_asm/textMarkerRenderString.c
 #endif
 
 typedef struct {

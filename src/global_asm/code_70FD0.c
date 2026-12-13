@@ -251,7 +251,7 @@ void dynamicBufferFree(Prop_unk28 *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_collisionInitStaticCache)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/collisionInitStaticCache.s")
 #else
-// C: imported/global_asm/collisionInitStaticCache.c (tools/import_fn.py)
+// C: imported/global_asm/collisionInitStaticCache.c
 #endif
 
 void func_dk64_boot_800024E0(s32 **, s32 **, void *);
@@ -506,7 +506,7 @@ s8 collisionTriangleSlopeClass(Struct8066D250 *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_collisionTriangleNormalYaw)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/collisionTriangleNormalYaw.s")
 #else
-// C: imported/global_asm/collisionTriangleNormalYaw.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTriangleNormalYaw.c
 #endif
 
 typedef struct {
@@ -644,7 +644,7 @@ s32 collisionBuildStaticTri(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg1
 #if !defined(NONMATCHING) || defined(NMOFF_collisionBuildPlane)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/collisionBuildPlane.s")
 #else
-// C: imported/global_asm/collisionBuildPlane.c (tools/import_fn.py)
+// C: imported/global_asm/collisionBuildPlane.c
 #endif
 
 void actorSub140Free(LedgeInfo *ledgeInfo) {
@@ -679,7 +679,7 @@ void actorSub140Free(LedgeInfo *ledgeInfo) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorSub140CreateFromData)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorSub140CreateFromData.s")
 #else
-// C: imported/global_asm/actorSub140CreateFromData.c (tools/import_fn.py)
+// C: imported/global_asm/actorSub140CreateFromData.c
 #endif
 
 void actorSetNodeValue(Actor *arg0, s32 arg1, u16 arg2) {
@@ -944,7 +944,7 @@ void actorUpdateModelMatrices(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorSub140BuildBoxes)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorSub140BuildBoxes.s")
 #else
-// C: imported/global_asm/actorSub140BuildBoxes.c (tools/import_fn.py)
+// C: imported/global_asm/actorSub140BuildBoxes.c
 #endif
 
 typedef struct {
@@ -1149,13 +1149,13 @@ void actorQueueCollisionCallbacks(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorCollideModelSlots)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorCollideModelSlots.s")
 #else
-// C: imported/global_asm/actorCollideModelSlots.c (tools/import_fn.py)
+// C: imported/global_asm/actorCollideModelSlots.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_actorBuildCollisionHit)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorBuildCollisionHit.s")
 #else
-// C: imported/global_asm/actorBuildCollisionHit.c (tools/import_fn.py)
+// C: imported/global_asm/actorBuildCollisionHit.c
 #endif
 
 // 64 bit stuff
@@ -1212,21 +1212,21 @@ s32 actorGetCollisionThreshold(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_modelSlotUpdateFacingTrigger)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/modelSlotUpdateFacingTrigger.s")
 #else
-// C: imported/global_asm/modelSlotUpdateFacingTrigger.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotUpdateFacingTrigger.c
 #endif
 
 // Jumptable
 #if !defined(NONMATCHING) || defined(NMOFF_actorResolveModelSlotCollision)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorResolveModelSlotCollision.s")
 #else
-// C: imported/global_asm/actorResolveModelSlotCollision.c (tools/import_fn.py)
+// C: imported/global_asm/actorResolveModelSlotCollision.c
 #endif
 
 // Another matrix on the stack
 #if !defined(NONMATCHING) || defined(NMOFF_actorCalcPlaneContactPoint)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorCalcPlaneContactPoint.s")
 #else
-// C: imported/global_asm/actorCalcPlaneContactPoint.c (tools/import_fn.py)
+// C: imported/global_asm/actorCalcPlaneContactPoint.c
 #endif
 
 void actorSetTargetAngleBounds(LedgeInfo *arg0) {
@@ -1417,7 +1417,7 @@ void actorUpdateSubActorOffsets(Actor *arg0, u8 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorComputeBoxNormal)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorComputeBoxNormal.s")
 #else
-// C: imported/global_asm/actorComputeBoxNormal.c (tools/import_fn.py)
+// C: imported/global_asm/actorComputeBoxNormal.c
 #endif
 
 s32 actorGetPlayerThreshold(Actor *arg0) {
@@ -1442,14 +1442,14 @@ s32 actorGetPlayerThreshold(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorUpdateCollisionSpheres)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorUpdateCollisionSpheres.s")
 #else
-// C: imported/global_asm/actorUpdateCollisionSpheres.c (tools/import_fn.py)
+// C: imported/global_asm/actorUpdateCollisionSpheres.c
 #endif
 
 // close, doable
 #if !defined(NONMATCHING) || defined(NMOFF_actorUpdateNodePositions)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorUpdateNodePositions.s")
 #else
-// C: imported/global_asm/actorUpdateNodePositions.c (tools/import_fn.py)
+// C: imported/global_asm/actorUpdateNodePositions.c
 #endif
 
 typedef struct  {

@@ -1,5 +1,0 @@
-# host src/race/code_A960.c
-# their raceGetPathDistanceBetweenTrackers src/race/A960_route_gates.c
-raceGetNormalDistanceToWaypoint func_race_8002F304
-raceGetWaypoint func_race_8002E9AC
-raceGetPathDistanceBetweenTrackers func_race_8002F784

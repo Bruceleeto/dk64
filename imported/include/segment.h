@@ -27,6 +27,6 @@ typedef struct SegmentTableEntry {
     /* 0x14 */ u32 bssEnd;
 } SegmentTableEntry; // size = 0x18
 
-extern SegmentTableEntry gSegmentTable[18];
+extern SegmentTableEntry gOverlayTable[18];
 
 #endif

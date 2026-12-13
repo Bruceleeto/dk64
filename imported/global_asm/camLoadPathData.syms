@@ -1,8 +1,0 @@
-# host src/global_asm/code_201B0.c
-# their camLoadPathData src/global/201B0_camera.c
-camCopyPathPayload camCopyPathPayload
-camCopyVec3s camCopyVec3s
-heapAlloc malloc
-heapClearBlock heapClearBlock
-mapChunkFindByPosition mapChunkFindByPosition
-camLoadPathData camLoadPathData

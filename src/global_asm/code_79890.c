@@ -5,7 +5,7 @@ s32 matrix4Invert(f32 (*out)[4], f32 (*mtx)[4]);
 #if !defined(NONMATCHING) || defined(NMOFF_actorCollisionGetNodeHitPoint)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_79890/actorCollisionGetNodeHitPoint.s")
 #else
-// C: imported/global_asm/actorCollisionGetNodeHitPoint.c (tools/import_fn.py)
+// C: imported/global_asm/actorCollisionGetNodeHitPoint.c
 #endif
 
 typedef struct Struct80675478_node {

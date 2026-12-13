@@ -1,6 +1,0 @@
-# host src/global_asm/code_54150.c
-# their modelSlotAllocAnimBuffers src/global/54150_model_anim.c
-guMtxIdent guMtxIdent
-heapAlloc malloc
-memcpy memcpy
-modelSlotAllocAnimBuffers modelSlotAllocAnimBuffers

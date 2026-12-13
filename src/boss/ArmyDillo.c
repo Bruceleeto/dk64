@@ -563,7 +563,7 @@ void func_boss_800253AC(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_boss_800254D0)
 #pragma GLOBAL_ASM("asm/nonmatchings/boss/ArmyDillo/func_boss_800254D0.s")
 #else
-// C: imported/boss/func_boss_800254D0.c (tools/import_fn.py)
+// C: imported/boss/func_boss_800254D0.c
 #endif
 
 void func_boss_80027770(void) {

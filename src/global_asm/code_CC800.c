@@ -240,7 +240,7 @@ void cameraSetViewportYRange(s16 arg0, s16 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_kongChainInit)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_CC800/kongChainInit.s")
 #else
-// C: imported/global_asm/kongChainInit.c (tools/import_fn.py)
+// C: imported/global_asm/kongChainInit.c
 #endif
 
 extern f32 D_global_asm_80753578[];

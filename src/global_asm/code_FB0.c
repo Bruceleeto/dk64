@@ -12,7 +12,7 @@ OSTime D_global_asm_807445B8 = 0;
 #if !defined(NONMATCHING) || defined(NMOFF_gfxSubmitFrame)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_FB0/gfxSubmitFrame.s")
 #else
-// C: imported/global_asm/gfxSubmitFrame.c (tools/import_fn.py)
+// C: imported/global_asm/gfxSubmitFrame.c
 #endif
 
 extern s32 *D_global_asm_8076A048;

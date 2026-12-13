@@ -1,4 +1,0 @@
-# host src/global_asm/code_36880.c
-# their modelQuadBuildOutput src/global/36880_model_slot.c
-heapAlloc malloc
-modelQuadBuildOutput modelQuadBuildOutput

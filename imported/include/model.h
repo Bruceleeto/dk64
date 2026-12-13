@@ -48,7 +48,7 @@ typedef struct ModelAssetHeader {
     /* 0x70 */ s32 quadsOff; // offset of the texture / quad table (modelSlotLinkTexAnimTextures, modelQuadBuildOutput)
 } ModelAssetHeader;
 
-// One placed model of the map's model asset (assetLoad table 9: an s32 count, then count records;
+// One placed model of the map's model asset (getPointerTableFile table 9: an s32 count, then count records;
 // modelAssetGetSubtables, 36880.c).
 typedef struct {
     /* 0x00 */ f32 x;
@@ -115,7 +115,7 @@ typedef struct ModelData {
 typedef struct ModelTriBuffer {
     /* 0x00 */ CollisionTriF *tri_start;
     /* 0x04 */ CollisionTriF *tri_end; // one past the last built triangle
-    /* 0x08 */ u32 timestamp; // gFrameCounter at the last build
+    /* 0x08 */ u32 timestamp; // object_timer at the last build
     /* 0x0C */ CollisionBoundingBox bbox;
     /* 0x24 */ u8 flags; // 1 = built (tri_start owned), 2 = model data flag 4, 4 = has triangles
     /* 0x25 */ u8 disabledPartIds[2];
@@ -136,7 +136,7 @@ enum RenderObjKind {
     RENDER_OBJ_EFFECT_GRID = 5
 };
 
-// One placed map model (gModelSlots[], indexed by hashTableLookup()); 0x90 bytes.
+// One placed map model (D_global_asm_807F6000[], indexed by hashTableLookup()); 0x90 bytes.
 typedef struct ModelSlot {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;

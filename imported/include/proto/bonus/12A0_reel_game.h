@@ -29,9 +29,9 @@ void bonusReelGameUpdate(void);
 void bonusReelUpdate(void);
 #endif
 #ifndef PROTO_SKIP_bonusEndWin
-void bonusEndWin(u8, u8);
+void func_bonus_800264E0(u8, u8);
 #endif
 #ifndef PROTO_SKIP_bonusEndLose
-void bonusEndLose(u8, u8);
+void func_bonus_800265C0(u8, u8);
 #endif
 #endif

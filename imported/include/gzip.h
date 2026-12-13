@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-// gzip 1.2.4 decompressor state (upstream gzip.h) shared by boot/30E0 (gunzip, get_method,
+// gzip 1.2.4 decompressor state (upstream gzip.h) shared by boot/30E0 (func_dk64_boot_800024E0, get_method,
 // clear_bufs) and boot/1CC0 (inflate). Counts are unsigned as upstream declares them.
 struct huft;
 

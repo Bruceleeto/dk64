@@ -43,7 +43,7 @@ void lightSetFovAngles(f32, f32);
 void lightSetDistanceThreshold(s16);
 #endif
 #ifndef PROTO_SKIP_lightAdd
-void lightAdd(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8);
+void createLight(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8);
 #endif
 #ifndef PROTO_SKIP_lightApplyToActors
 void lightApplyToActors(void);

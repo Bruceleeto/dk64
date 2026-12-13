@@ -1,6 +1,0 @@
-# host src/global_asm/code_63EC0.c
-# their effectWaterBuildMeshGdl src/global/63EC0_effect_water.c
-gWaterMeshTriCount D_global_asm_807F93EC
-gWaterTypeTable D_global_asm_80748A90 weak
-osVirtualToPhysical osVirtualToPhysical
-effectWaterBuildMeshGdl effectWaterBuildMeshGdl

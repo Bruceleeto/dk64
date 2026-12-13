@@ -1,8 +1,0 @@
-# host src/critter/code_0.c
-# their critterUpdateZoneProximity src/critter/0_groups.c
-critterPlayerZone D_critter_80029BA4 weak
-gActivePlayerActor gCurrentPlayer
-gCurrentPlayerIndex cc_player_index
-gGfxBufferIndex D_global_asm_807444FC
-gPlayerSlots character_change_array
-critterUpdateZoneProximity func_critter_8002601C

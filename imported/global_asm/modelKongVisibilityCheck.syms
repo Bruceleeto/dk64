@@ -1,7 +1,0 @@
-# host src/global_asm/code_36880.c
-# their modelKongVisibilityCheck src/global/36880_model_slot.c
-gCurrentPlayerIndex cc_player_index
-gPlayerCharacterId current_character_index
-gPlayerInventoryTable D_global_asm_807FC950
-gPlayerSlots character_change_array
-modelKongVisibilityCheck modelKongVisibilityCheck

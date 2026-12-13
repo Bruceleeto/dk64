@@ -665,7 +665,7 @@ void effectSpawnSprite(Struct806F9744_arg0 *arg0, s32 arg1, f32 arg2, f32 arg3, 
 #if !defined(NONMATCHING) || defined(NMOFF_slotQueueSpawnNodes)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/slotQueueSpawnNodes.s")
 #else
-// C: imported/global_asm/slotQueueSpawnNodes.c (tools/import_fn.py)
+// C: imported/global_asm/slotQueueSpawnNodes.c
 #endif
 
 void effectSpriteUpdatePosition(Struct806F9AF0_arg0 *arg0, s8 *arg1) {
@@ -949,7 +949,7 @@ s32 slotQueueGetCountStep(s32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_slotQueueStateMoveToTarget)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/slotQueueStateMoveToTarget.s")
 #else
-// C: imported/global_asm/slotQueueStateMoveToTarget.c (tools/import_fn.py)
+// C: imported/global_asm/slotQueueStateMoveToTarget.c
 #endif
 
 Gfx *slotQueueStateFadeOut(s32 arg0, Gfx *dl) {

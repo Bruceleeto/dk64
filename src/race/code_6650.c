@@ -85,7 +85,7 @@ typedef struct {
 } Struct8002FC70;
 
 // .data
-IMPORTED_DATA Struct8002FC70 D_race_8002FC70[] = {
+Struct8002FC70 D_race_8002FC70[] = {
     { -1000.0f, 0.7f },
     { -100.0f,  1.1f },
     { -70.0f,   1.1f },
@@ -94,7 +94,7 @@ IMPORTED_DATA Struct8002FC70 D_race_8002FC70[] = {
     { 150.0f,   2.0f },
 };
 
-IMPORTED_DATA f32 D_race_8002FCA0[] = {
+f32 D_race_8002FCA0[] = {
     0.7f,
     1.1f,
     2.0f,
@@ -360,7 +360,7 @@ void func_race_8002AE9C(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_race_8002B180)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_6650/func_race_8002B180.s")
 #else
-// C: imported/race/func_race_8002B180.c (tools/import_fn.py)
+// C: imported/race/func_race_8002B180.c
 #endif
 
 f32 func_race_8002E1C8(void *, f32, void *, void *);

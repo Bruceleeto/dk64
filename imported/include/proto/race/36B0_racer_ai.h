@@ -8,43 +8,43 @@
 s32 raceGetWaypointDiff(s32, RacePathState *, RacePathState *);
 #endif
 #ifndef PROTO_SKIP_raceGetWaypointSegmentFraction
-f32 raceGetWaypointSegmentFraction(s32, Actor *, RacePathState *);
+f32 func_race_80027710(s32, Actor *, RacePathState *);
 #endif
 #ifndef PROTO_SKIP_raceGetPathDistance
 f32 raceGetPathDistance(s32, u16, u16);
 #endif
 #ifndef PROTO_SKIP_raceGetPathDistanceBetweenRacers
-f32 raceGetPathDistanceBetweenRacers(Actor *, RacePathState *, Actor *, RacePathState *);
+f32 func_race_80027920(Actor *, RacePathState *, Actor *, RacePathState *);
 #endif
 #ifndef PROTO_SKIP_raceChangeLaneRelative
-void raceChangeLaneRelative(RacePathState *, s8);
+void func_race_80027AF8(RacePathState *, s8);
 #endif
 #ifndef PROTO_SKIP_raceChangeLaneRandom
-void raceChangeLaneRandom(RacePathState *);
+void func_race_80027B30(RacePathState *);
 #endif
 #ifndef PROTO_SKIP_raceGetCompletionFraction
-f32 raceGetCompletionFraction(RacePathState *, RaceParticipant *, RaceParticipant *);
+f32 func_race_80027BD0(RacePathState *, RaceParticipant *, RaceParticipant *);
 #endif
 #ifndef PROTO_SKIP_raceTriggerBoostParticles
-void raceTriggerBoostParticles(void);
+void func_race_80027C60(void);
 #endif
 #ifndef PROTO_SKIP_raceAiUpdateSpeedAndLane
-void raceAiUpdateSpeedAndLane(void);
+void func_race_80027CE8(void);
 #endif
 #ifndef PROTO_SKIP_raceHandleCollisionRumble
-void raceHandleCollisionRumble(RacePathState *);
+void func_race_800280E8(RacePathState *);
 #endif
 #ifndef PROTO_SKIP_racePlayTireScreechSfx
-void racePlayTireScreechSfx(void);
+void func_race_800282D8(void);
 #endif
 #ifndef PROTO_SKIP_raceUpdateOpponentEnginePitch
-void raceUpdateOpponentEnginePitch(f32);
+void func_race_800283D4(f32);
 #endif
 #ifndef PROTO_SKIP_raceOpponentCarBehaviorUpdate
-void raceOpponentCarBehaviorUpdate(void);
+void func_race_80028440(void);
 #endif
 #ifndef PROTO_SKIP_raceCameraBehaviorUpdate
-void raceCameraBehaviorUpdate(void);
+void func_race_80028AD0(void);
 #endif
 #ifndef PROTO_SKIP_raceFindNearestWaypoint
 void raceFindNearestWaypoint(RacePathState *);

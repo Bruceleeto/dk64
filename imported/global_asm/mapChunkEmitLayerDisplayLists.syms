@@ -1,6 +1,0 @@
-# host src/global_asm/code_55B20.c
-# their mapChunkEmitLayerDisplayLists src/global/55B20_map_chunk.c
-gMapCells D_global_asm_807F70B0
-gMapChunks chunk_array_pointer
-osVirtualToPhysical osVirtualToPhysical
-mapChunkEmitLayerDisplayLists mapChunkEmitLayerDisplayLists

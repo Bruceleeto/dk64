@@ -23,7 +23,7 @@ enum TextAnimMode {
     TEXT_ANIM_WORLD_DEPTH = 10
 };
 
-// Per-font metrics table entry (gTextFonts[font]); 6 bytes.
+// Per-font metrics table entry (D_global_asm_80754A34[font]); 6 bytes.
 typedef struct TextFontInfo {
     /* 0x0 */ u8 firstSheet;
     /* 0x1 */ u8 lineCount;
@@ -67,6 +67,6 @@ typedef struct TextObject {
 
 // Number printed into the current text string (`%d` in textLayoutAppendRows), set by shops, menus and race intros.
 // race/52B0.c keeps its own s16 extern: there a u16 store of 10 shares the constant with an index multiply.
-extern u16 gTextNumberArg;
+extern u16 D_global_asm_80750AC8;
 
 #endif

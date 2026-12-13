@@ -94,7 +94,7 @@ void controllerAnimSetStateIfChanged(Actor *arg0, s16 arg1, f32 arg2, f32 arg3) 
 #if !defined(NONMATCHING) || defined(NMOFF_controllerAnimSetState)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_18750/controllerAnimSetState.s")
 #else
-// C: imported/global_asm/controllerAnimSetState.c (tools/import_fn.py)
+// C: imported/global_asm/controllerAnimSetState.c
 #endif
 
 void controllerAnimSetFromTable(Actor *arg0, u16 arg1, f32 arg2, u8 arg3) {
@@ -195,13 +195,13 @@ void *controllerAnimCacheGetOrLoad(s32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_controllerStepMotionWindows)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_18750/controllerStepMotionWindows.s")
 #else
-// C: imported/global_asm/controllerStepMotionWindows.c (tools/import_fn.py)
+// C: imported/global_asm/controllerStepMotionWindows.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_controllerApplyMotionWindow)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_18750/controllerApplyMotionWindow.s")
 #else
-// C: imported/global_asm/controllerApplyMotionWindow.c (tools/import_fn.py)
+// C: imported/global_asm/controllerApplyMotionWindow.c
 #endif
 
 f32 actorGetAnimProgress(Actor *arg0) {
@@ -1329,7 +1329,7 @@ s32 scriptOpOrComponentFlags(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_scriptOpPlaySoundAndShake)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_18750/scriptOpPlaySoundAndShake.s")
 #else
-// C: imported/global_asm/scriptOpPlaySoundAndShake.c (tools/import_fn.py --loose: their build verified, registers differ)
+// C: imported/global_asm/scriptOpPlaySoundAndShake.c
 #endif
 
 /*
@@ -1506,7 +1506,7 @@ s32 scriptOpPlayPositionalSoundAtNode(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_scriptOpPlayDistanceVolumeSound)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_18750/scriptOpPlayDistanceVolumeSound.s")
 #else
-// C: imported/global_asm/scriptOpPlayDistanceVolumeSound.c (tools/import_fn.py)
+// C: imported/global_asm/scriptOpPlayDistanceVolumeSound.c
 #endif
 
 /*
@@ -1534,7 +1534,7 @@ s32 scriptOpPlayDistanceVolumeSound(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_sfxPlayScriptActorSoundForPlayer)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_18750/sfxPlayScriptActorSoundForPlayer.s")
 #else
-// C: imported/global_asm/sfxPlayScriptActorSoundForPlayer.c (tools/import_fn.py)
+// C: imported/global_asm/sfxPlayScriptActorSoundForPlayer.c
 #endif
 
 void sfxPlayAtPositionForPlayer(f32, f32, s16, s32, s16, s32, s32, s32, s32, f32); /* extern */

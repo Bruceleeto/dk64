@@ -27,7 +27,7 @@ void gridRebuildNodeLists(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_gridBuildNodeLists)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F9450/gridBuildNodeLists.s")
 #else
-// C: imported/global_asm/gridBuildNodeLists.c (tools/import_fn.py)
+// C: imported/global_asm/gridBuildNodeLists.c
 #endif
 
 void gridSetNodeBounds(u8 playerIndex, f32 x, f32 y, f32 z, f32 arg4) {
@@ -825,7 +825,7 @@ s32 gridCheckNodeCondition(s16 arg0, u8 arg1, u16 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_gridUpdatePlayerNodes)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F9450/gridUpdatePlayerNodes.s")
 #else
-// C: imported/global_asm/gridUpdatePlayerNodes.c (tools/import_fn.py)
+// C: imported/global_asm/gridUpdatePlayerNodes.c
 #endif
 
 // TODO: Odd syntax, cleanup possible?
@@ -947,7 +947,7 @@ f32 pickupModelYOffset(s32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_gridCollectActorsInRange)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F9450/gridCollectActorsInRange.s")
 #else
-// C: imported/global_asm/gridCollectActorsInRange.c (tools/import_fn.py)
+// C: imported/global_asm/gridCollectActorsInRange.c
 #endif
 
 typedef struct Struct806FD73A0_0 Struct806FD73A0_0;

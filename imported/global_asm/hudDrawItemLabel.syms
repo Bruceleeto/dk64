@@ -1,9 +1,0 @@
-# host src/global_asm/code_ACDC0.c
-# their hudDrawItemLabel src/global/ACDC0_pause_menu.c
-hudDrawScaledText printText
-sPauseLevelLabelHalfWidth D_global_asm_807FC808
-sPauseLevelNames D_global_asm_807FC7E8
-sPauseLevelOrder D_global_asm_80750560 weak
-sPauseMenuStrings D_global_asm_807FC7E0
-textGetStringWidth getCenterOfString
-hudDrawItemLabel hudDrawItemLabel

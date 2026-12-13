@@ -11,7 +11,7 @@ extern u8 D_global_asm_807FD9D5;  //fy
 #if !defined(NONMATCHING) || defined(NMOFF_dlAppendTextureLoad)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1135F0/dlAppendTextureLoad.s")
 #else
-// C: imported/global_asm/dlAppendTextureLoad.c (tools/import_fn.py)
+// C: imported/global_asm/dlAppendTextureLoad.c
 #endif
 
 /*
@@ -94,7 +94,7 @@ void dlSetTextureScaleAndFlip(s16 arg0, s16 arg1, u8 arg2, u8 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_dlAppendTextureRectangle)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1135F0/dlAppendTextureRectangle.s")
 #else
-// C: imported/global_asm/dlAppendTextureRectangle.c (tools/import_fn.py)
+// C: imported/global_asm/dlAppendTextureRectangle.c
 #endif
 
 /*

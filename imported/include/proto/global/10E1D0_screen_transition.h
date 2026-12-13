@@ -39,7 +39,7 @@ void transitionInit(void);
 void transitionMaskFramebuffer(u16 *);
 #endif
 #ifndef PROTO_SKIP_transitionSetState
-void transitionSetState(u8);
+void setIntroStoryPlaying(u8);
 #endif
 #ifndef PROTO_SKIP_transitionGetState
 u8 transitionGetState(void);

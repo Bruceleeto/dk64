@@ -501,7 +501,7 @@ void func_race_8002F490(Struct8002F490 *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_race_8002F784)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_A960/func_race_8002F784.s")
 #else
-// C: imported/race/func_race_8002F784.c (tools/import_fn.py)
+// C: imported/race/func_race_8002F784.c
 #endif
 
 typedef struct {

@@ -13,7 +13,7 @@ static Struct80744464 D_global_asm_80744464 = {
 #if !defined(NONMATCHING) || defined(NMOFF_globalInit)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_0/globalInit.s")
 #else
-// C: imported/global_asm/globalInit.c (tools/import_fn.py)
+// C: imported/global_asm/globalInit.c
 #endif
 
 void mainThreadHalt(OSMesgQueue *, s32);

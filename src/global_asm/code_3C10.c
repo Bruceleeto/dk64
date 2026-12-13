@@ -533,7 +533,7 @@ s32 mapFindSlotByMap(s16 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapSaveSlotAndTransition)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/mapSaveSlotAndTransition.s")
 #else
-// C: imported/global_asm/mapSaveSlotAndTransition.c (tools/import_fn.py)
+// C: imported/global_asm/mapSaveSlotAndTransition.c
 #endif
 
 extern u8 D_global_asm_80750ACC;
@@ -708,7 +708,7 @@ s32 mapFindSlotIndex(Maps map) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapFindSavedPositionSlot)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_3C10/mapFindSavedPositionSlot.s")
 #else
-// C: imported/global_asm/mapFindSavedPositionSlot.c (tools/import_fn.py)
+// C: imported/global_asm/mapFindSavedPositionSlot.c
 #endif
 
 int actorListFindClosestTargetIndex(s32, s32, s32, f32, f32, f32);

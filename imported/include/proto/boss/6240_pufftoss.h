@@ -4,21 +4,21 @@
 #include "common.h"
 #include "actor.h"
 #ifndef PROTO_SKIP_bossPufftossBobStep
-void bossPufftossBobStep(void);
+void func_boss_8002A240(void);
 #endif
 #ifndef PROTO_SKIP_bossPufftossNotifyLaser
-void bossPufftossNotifyLaser(u8);
+void func_boss_8002A41C(u8);
 #endif
 #ifndef PROTO_SKIP_bossPufftossSpawnGlow
-void bossPufftossSpawnGlow(u8, f32);
+void func_boss_8002A55C(u8, f32);
 #endif
 #ifndef PROTO_SKIP_bossSpawnSparkles
-void bossSpawnSparkles(void);
+void func_boss_8002A5CC(void);
 #endif
 #ifndef PROTO_SKIP_bossClampPosition
-void bossClampPosition(Zone *);
+void func_boss_8002A8B8(Zone *);
 #endif
 #ifndef PROTO_SKIP_bossPufftossStep
-void bossPufftossStep(void);
+void func_boss_8002A92C(void);
 #endif
 #endif

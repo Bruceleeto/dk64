@@ -645,7 +645,7 @@ void func_bonus_800277F8(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_bonus_80027F14)
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_80027F14.s")
 #else
-// C: imported/bonus/func_bonus_80027F14.c (tools/import_fn.py)
+// C: imported/bonus/func_bonus_80027F14.c
 #endif
 
 extern u8 D_global_asm_807FBB85;
@@ -748,7 +748,7 @@ void func_bonus_80028648(ARG0_80028648 *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_bonus_8002881C)
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002881C.s")
 #else
-// C: imported/bonus/func_bonus_8002881C.c (tools/import_fn.py)
+// C: imported/bonus/func_bonus_8002881C.c
 #endif
 
 extern f32 D_bonus_8002DD5C;
@@ -915,7 +915,7 @@ void func_bonus_8002881C(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_bonus_80028E3C)
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_80028E3C.s")
 #else
-// C: imported/bonus/func_bonus_80028E3C.c (tools/import_fn.py)
+// C: imported/bonus/func_bonus_80028E3C.c
 #endif
 
 
@@ -1539,7 +1539,7 @@ void func_bonus_8002A010(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_bonus_8002A398)
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002A398.s")
 #else
-// C: imported/bonus/func_bonus_8002A398.c (tools/import_fn.py)
+// C: imported/bonus/func_bonus_8002A398.c
 #endif
 
 typedef struct {
@@ -1894,7 +1894,7 @@ void func_bonus_8002AED8(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_bonus_8002B920)
 #pragma GLOBAL_ASM("asm/nonmatchings/bonus/code_2690/func_bonus_8002B920.s")
 #else
-// C: imported/bonus/func_bonus_8002B920.c (tools/import_fn.py)
+// C: imported/bonus/func_bonus_8002B920.c
 #endif
 
 extern f32 D_bonus_8002DE40;

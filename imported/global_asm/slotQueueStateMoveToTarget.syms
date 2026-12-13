@@ -1,8 +1,0 @@
-# host src/global_asm/hud.c
-# their slotQueueStateMoveToTarget src/global/FCCD0_slot_queue.c
-gSlotQueue D_global_asm_80754280 weak
-slotQueueCancel slotQueueCancel
-slotQueueGetCountStep slotQueueGetCountStep
-slotQueueNodeUpdate slotQueueNodeUpdate
-slotQueueStaggerNodeDelays slotQueueStaggerNodeDelays
-slotQueueStateMoveToTarget slotQueueStateMoveToTarget

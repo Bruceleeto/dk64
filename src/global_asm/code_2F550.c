@@ -74,7 +74,7 @@ f32 cameraStepAspectScale(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_frustumCalculateCornerRays)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/frustumCalculateCornerRays.s")
 #else
-// C: imported/global_asm/frustumCalculateCornerRays.c (tools/import_fn.py)
+// C: imported/global_asm/frustumCalculateCornerRays.c
 #endif
 
 extern f32 D_global_asm_807F5DF0[][3];
@@ -246,7 +246,7 @@ void polyFlipWinding(GlobalASMStruct64 *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_planePolyCalcEquation)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/planePolyCalcEquation.s")
 #else
-// C: imported/global_asm/planePolyCalcEquation.c (tools/import_fn.py)
+// C: imported/global_asm/planePolyCalcEquation.c
 #endif
 
 /*
@@ -377,7 +377,7 @@ void mapOffsetSlotSetEnabled(s16 arg0, u8 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapOffsetSlotsUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/mapOffsetSlotsUpdate.s")
 #else
-// C: imported/global_asm/mapOffsetSlotsUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/mapOffsetSlotsUpdate.c
 #endif
 
 f32 mapOffsetSlotGetValue(s8 arg0) {
@@ -929,7 +929,7 @@ Gfx *renderScreenSpaceEffects(Gfx *dl, f32 arg1, f32 arg2, f32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapTreeRender)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/mapTreeRender.s")
 #else
-// C: imported/global_asm/mapTreeRender.c (tools/import_fn.py)
+// C: imported/global_asm/mapTreeRender.c
 #endif
 
 Gfx *mapViewDrawPass(Gfx *, Struct8062CA70_arg1 *, u8);
@@ -1248,7 +1248,7 @@ void mapTreeDistributeEntries(Struct8062D414_arg0 *arg0, Struct8062D414_arg1 *ar
 #if !defined(NONMATCHING) || defined(NMOFF_mapTreeFrameUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/mapTreeFrameUpdate.s")
 #else
-// C: imported/global_asm/mapTreeFrameUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/mapTreeFrameUpdate.c
 #endif
 
 typedef struct Struct8062DBDC {
@@ -1551,13 +1551,13 @@ void clipEdgeIntersectAxis(Struct8062E67C *arg0, Struct8062E67C *arg1, u8 arg2, 
 #if !defined(NONMATCHING) || defined(NMOFF_mapBspPlaneSideTest)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/mapBspPlaneSideTest.s")
 #else
-// C: imported/global_asm/mapBspPlaneSideTest.c (tools/import_fn.py)
+// C: imported/global_asm/mapBspPlaneSideTest.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_mapBspPlaneDistanceCheck)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/mapBspPlaneDistanceCheck.s")
 #else
-// C: imported/global_asm/mapBspPlaneDistanceCheck.c (tools/import_fn.py)
+// C: imported/global_asm/mapBspPlaneDistanceCheck.c
 #endif
 
 typedef struct {
@@ -2078,11 +2078,11 @@ s32 matrix3Invert(f32 in[3][3], f32 out[3][3]) {
 #if !defined(NONMATCHING) || defined(NMOFF_matrix4NormalizeProjective)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/matrix4NormalizeProjective.s")
 #else
-// C: imported/global_asm/matrix4NormalizeProjective.c (tools/import_fn.py)
+// C: imported/global_asm/matrix4NormalizeProjective.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_matrix4Invert)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2F550/matrix4Invert.s")
 #else
-// C: imported/global_asm/matrix4Invert.c (tools/import_fn.py)
+// C: imported/global_asm/matrix4Invert.c
 #endif

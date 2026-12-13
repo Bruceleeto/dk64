@@ -121,7 +121,7 @@ void controllerGetReadData(OSContPad *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_controllerUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F600/controllerUpdate.s")
 #else
-// C: imported/global_asm/controllerUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/controllerUpdate.c
 #endif
 
 //Matches outside of bss nonsense

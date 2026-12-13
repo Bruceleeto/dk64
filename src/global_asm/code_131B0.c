@@ -745,5 +745,5 @@ void schedSendMesgTimed(OSMesgQueue *arg0, OSMesg arg1, s32 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_schedDlDebugDump)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_131B0/schedDlDebugDump.s")
 #else
-// C: imported/global_asm/schedDlDebugDump.c (tools/import_fn.py)
+// C: imported/global_asm/schedDlDebugDump.c
 #endif

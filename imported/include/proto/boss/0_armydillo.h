@@ -4,45 +4,45 @@
 #include "common.h"
 struct BossPieceAnim;
 #ifndef PROTO_SKIP_bossArmydilloSpawnSmoke
-void bossArmydilloSpawnSmoke(void);
+void func_boss_80024000(void);
 #endif
 #ifndef PROTO_SKIP_bossArmydilloInitArena
-void bossArmydilloInitArena(void);
+void func_boss_8002413C(void);
 #endif
 #ifndef PROTO_SKIP_bossArmydilloDebrisUpdate
-void bossArmydilloDebrisUpdate(void);
+void func_boss_80024300(void);
 #endif
 #ifndef PROTO_SKIP_bossPieceSetState
-void bossPieceSetState(struct BossPieceAnim *, u8, u8);
+void func_boss_8002450C(struct BossPieceAnim *, u8, u8);
 #endif
 #ifndef PROTO_SKIP_bossPieceSetAngle
-void bossPieceSetAngle(u8, s16);
+void func_boss_80024524(u8, s16);
 #endif
 #ifndef PROTO_SKIP_bossPieceStep
-u8 bossPieceStep(struct BossPieceAnim *, u8, f32, f32, f32);
+u8 func_boss_80024568(struct BossPieceAnim *, u8, f32, f32, f32);
 #endif
 #ifndef PROTO_SKIP_bossArmydilloAimTowardTarget
-void bossArmydilloAimTowardTarget(void);
+void func_boss_80024EAC(void);
 #endif
 #ifndef PROTO_SKIP_bossArmydilloOpenCannons
-void bossArmydilloOpenCannons(void *, struct BossPieceAnim *, const u8 *, u8 *);
+void func_boss_80024FA8(void *, struct BossPieceAnim *, const u8 *, u8 *);
 #endif
 #ifndef PROTO_SKIP_bossPieceListStep
-void bossPieceListStep(void *, struct BossPieceAnim *, const u8 *, u8 *);
+void func_boss_800251A0(void *, struct BossPieceAnim *, const u8 *, u8 *);
 #endif
 #ifndef PROTO_SKIP_bossArmydilloHideCannons
-void bossArmydilloHideCannons(void);
+void func_boss_8002531C(void);
 #endif
 #ifndef PROTO_SKIP_bossArmydilloShowCannons
-void bossArmydilloShowCannons(void);
+void func_boss_80025364(void);
 #endif
 #ifndef PROTO_SKIP_bossArmydilloSpawnExhaustSmoke
-void bossArmydilloSpawnExhaustSmoke(void);
+void func_boss_800253AC(void);
 #endif
 #ifndef PROTO_SKIP_bossArmydilloStep
-void bossArmydilloStep(void);
+void func_boss_800254D0(void);
 #endif
 #ifndef PROTO_SKIP_bossArmydilloDebrisFall
-void bossArmydilloDebrisFall(void);
+void func_boss_80027770(void);
 #endif
 #endif

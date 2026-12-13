@@ -323,7 +323,7 @@ static Gfx D_critter_80029B88[] = {
 
 static CritterController *D_critter_80029BA0 = NULL;
 
-IMPORTED_DATA CritterStruct5 *D_critter_80029BA4 = NULL;
+CritterStruct5 *D_critter_80029BA4 = NULL;
 
 static s32 D_critter_80029BA8 = 0;
 
@@ -408,7 +408,7 @@ typedef struct {
 
 static D_80029F74 D_critter_80029F74 = {{0x007C, 0x007D, 0x007E, 0x007F}};
 
-IMPORTED_DATA f32 D_critter_80029F7C = 2.0f;
+f32 D_critter_80029F7C = 2.0f;
 
 extern u8 D_global_asm_80770DC9;
 extern s32 D_global_asm_807F6C28;
@@ -959,7 +959,7 @@ void func_critter_80025F8C(CritterStruct7 *arg0, CritterStruct7 *arg1, s32 arg2)
 #if !defined(NONMATCHING) || defined(NMOFF_func_critter_8002601C)
 #pragma GLOBAL_ASM("asm/nonmatchings/critter/code_0/func_critter_8002601C.s")
 #else
-// C: imported/critter/func_critter_8002601C.c (tools/import_fn.py)
+// C: imported/critter/func_critter_8002601C.c
 #endif
 
 extern CritterStruct5 *D_critter_80029BA4;
@@ -1395,7 +1395,7 @@ void func_critter_8002708C(CritterController *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_critter_80027118)
 #pragma GLOBAL_ASM("asm/nonmatchings/critter/code_0/func_critter_80027118.s")
 #else
-// C: imported/critter/func_critter_80027118.c (tools/import_fn.py)
+// C: imported/critter/func_critter_80027118.c
 #endif
 
 /*

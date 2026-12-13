@@ -1,5 +1,0 @@
-# host src/global_asm/code_1295B0.c
-# their zoneCheckActorInside src/global/1295B0_spawn_nodes.c
-collisionComputeArcYawBounds collisionComputeArcYawBounds
-gBehaviourExtraState D_global_asm_807FDC9C
-zoneCheckActorInside zoneCheckActorInside

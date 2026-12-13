@@ -11,16 +11,16 @@ void minecartTriggerLoss(u8, u8);
 void minecartTriggerWin(u8, u8);
 #endif
 #ifndef PROTO_SKIP_minecartSpawnWheelEffect
-void minecartSpawnWheelEffect(struct MinecartCart *, u8, u8);
+void func_minecart_800241A0(struct MinecartCart *, u8, u8);
 #endif
 #ifndef PROTO_SKIP_minecartStepSpeedToTarget
 void minecartStepSpeedToTarget(struct MinecartCart *);
 #endif
 #ifndef PROTO_SKIP_minecartPlayerCartUpdate
-void minecartPlayerCartUpdate(u8, u8 *, s16, u8);
+void func_minecart_8002430C(u8, u8 *, s16, u8);
 #endif
 #ifndef PROTO_SKIP_minecartUpdateHeadlight
-void minecartUpdateHeadlight(void);
+void func_minecart_80024768(void);
 #endif
 #ifndef PROTO_SKIP_minecartUpdateHeadlightAndSpeed
 void minecartUpdateHeadlightAndSpeed(void);
@@ -29,7 +29,7 @@ void minecartUpdateHeadlightAndSpeed(void);
 void minecartUpdatePhysics(void);
 #endif
 #ifndef PROTO_SKIP_minecartReverseTrackBehaviour
-void minecartReverseTrackBehaviour(void);
+void func_minecart_80024B00(void);
 #endif
 #ifndef PROTO_SKIP_minecartApplyJunction
 void minecartApplyJunction(struct MinecartCart *, struct MinecartElem **, u8, u8);
@@ -38,9 +38,9 @@ void minecartApplyJunction(struct MinecartCart *, struct MinecartElem **, u8, u8
 void minecartPlayerCartJunctionBehaviour(void);
 #endif
 #ifndef PROTO_SKIP_minecartRampTiltRate
-void minecartRampTiltRate(struct MinecartCart *);
+void func_minecart_8002538C(struct MinecartCart *);
 #endif
 #ifndef PROTO_SKIP_minecartFollowTrack
-void minecartFollowTrack(struct MinecartCart *, s16, u8);
+void func_minecart_800253C0(struct MinecartCart *, s16, u8);
 #endif
 #endif

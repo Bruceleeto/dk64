@@ -6,7 +6,7 @@
 #include "boss.h"
 struct BossB_Struct_800278F4;
 #ifndef PROTO_SKIP_bossInitScriptData
-void bossInitScriptData(const u8 *);
+void func_boss_80027840(const u8 *);
 #endif
 #ifndef PROTO_SKIP_bossLerpCoords
 void bossLerpCoords(struct BossB_Struct_800278F4 *, f32, s16, s16);
@@ -18,13 +18,13 @@ void bossPickRandomWaypoint(BossScriptState *, const u8 *);
 void bossPickFarthestWaypoint(BossScriptState *, const u8 *);
 #endif
 #ifndef PROTO_SKIP_bossScriptStep
-u8 bossScriptStep(const u8 *, u16, f32);
+u8 func_boss_80027BA8(const u8 *, u16, f32);
 #endif
 #ifndef PROTO_SKIP_bossClearMinigame
 void bossClearMinigame(void);
 #endif
 #ifndef PROTO_SKIP_bossSpawnParticleRing
-void bossSpawnParticleRing(u16, s16, s16, s16, s16, u8);
+void func_boss_80028478(u16, s16, s16, s16, s16, u8);
 #endif
 #ifndef PROTO_SKIP_bossStartCountdownTimer
 void bossStartCountdownTimer(void);

@@ -91,7 +91,7 @@ u8 collisionGetFloorSource(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_collisionFindFloorAtPoint)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionFindFloorAtPoint.s")
 #else
-// C: imported/global_asm/collisionFindFloorAtPoint.c (tools/import_fn.py)
+// C: imported/global_asm/collisionFindFloorAtPoint.c
 #endif
 
 u8 collisionGetHitStatus(void) {
@@ -384,14 +384,14 @@ u8 collisionTestSubmeshBoundary(f32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_collisionTestGridMeshHeight)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionTestGridMeshHeight.s")
 #else
-// C: imported/global_asm/collisionTestGridMeshHeight.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTestGridMeshHeight.c
 #endif
 
 // rodata
 #if !defined(NONMATCHING) || defined(NMOFF_collisionTriangleHeightAtXZ)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionTriangleHeightAtXZ.s")
 #else
-// C: imported/global_asm/collisionTriangleHeightAtXZ.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTriangleHeightAtXZ.c
 #endif
 
 /*
@@ -439,7 +439,7 @@ f32 collisionTriangleHeightAtXZ(void *arg0, f32 arg1, f32 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_collisionTestStaticMeshFloor)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionTestStaticMeshFloor.s")
 #else
-// C: imported/global_asm/collisionTestStaticMeshFloor.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTestStaticMeshFloor.c
 #endif
 
 extern f64 D_global_asm_80758F68;
@@ -666,7 +666,7 @@ s32 collisionCheckTriangleXZBoundsS16(Struct8066893C *arg0, s32 arg1, s32 arg2) 
 #if !defined(NONMATCHING) || defined(NMOFF_collisionPointInTriangleXZS16)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionPointInTriangleXZS16.s")
 #else
-// C: imported/global_asm/collisionPointInTriangleXZS16.c (tools/import_fn.py)
+// C: imported/global_asm/collisionPointInTriangleXZS16.c
 #endif
 
 /*
@@ -744,7 +744,7 @@ u8 collisionPointInTriangleXZS16(Struct8066893C *arg0, f32 arg1, f32 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_collisionTestDynamicActorFloor)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionTestDynamicActorFloor.s")
 #else
-// C: imported/global_asm/collisionTestDynamicActorFloor.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTestDynamicActorFloor.c
 #endif
 
 typedef struct {
@@ -1010,7 +1010,7 @@ s32 collisionCheckTriangleBoundingBoxXZ(GlobalASMStruct80 *arg0, f32 arg1, f32 a
 #if !defined(NONMATCHING) || defined(NMOFF_collisionCheckTriangleContainsPointXZ)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionCheckTriangleContainsPointXZ.s")
 #else
-// C: imported/global_asm/collisionCheckTriangleContainsPointXZ.c (tools/import_fn.py)
+// C: imported/global_asm/collisionCheckTriangleContainsPointXZ.c
 #endif
 
 typedef struct Struct80669E04 {
@@ -1090,7 +1090,7 @@ u8 collisionCheckTriangleContainsPointXZ(Struct80669E04 *arg0, f32 arg1, f32 arg
 #if !defined(NONMATCHING) || defined(NMOFF_collisionTestActorBoxFloor)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionTestActorBoxFloor.s")
 #else
-// C: imported/global_asm/collisionTestActorBoxFloor.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTestActorBoxFloor.c
 #endif
 
 s32 collisionCheckBoxTriangleWinding(Struct8066AC10 *);
@@ -1205,7 +1205,7 @@ s32 collisionCheckBoxTriangleBoundsXZ(Struct8066AC10 *arg0, f32 arg1, f32 arg2) 
 #if !defined(NONMATCHING) || defined(NMOFF_collisionCheckBoxTriangleContainsPointXZ)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionCheckBoxTriangleContainsPointXZ.s")
 #else
-// C: imported/global_asm/collisionCheckBoxTriangleContainsPointXZ.c (tools/import_fn.py)
+// C: imported/global_asm/collisionCheckBoxTriangleContainsPointXZ.c
 #endif
 
 typedef struct {
@@ -1939,7 +1939,7 @@ void assetRefBstFlatten(GlobalASMStruct40 *arg0, Struct8066BFF0 *arg1, s32 *arg2
 #if !defined(NONMATCHING) || defined(NMOFF_assetRefBstSortFlatItems)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/assetRefBstSortFlatItems.s")
 #else
-// C: imported/global_asm/assetRefBstSortFlatItems.c (tools/import_fn.py)
+// C: imported/global_asm/assetRefBstSortFlatItems.c
 #endif
 
 u32 assetRefBucketIndex(u32 arg0) {

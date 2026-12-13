@@ -36,7 +36,7 @@ Gfx *renderRotatedQuad(Gfx *dl, s32 arg1, s16 x, s16 y, s16 arg4) {
 #if !defined(NONMATCHING) || defined(NMOFF_displayImage)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_910A0/displayImage.s")
 #else
-// C: imported/global_asm/displayImage.c (tools/import_fn.py)
+// C: imported/global_asm/displayImage.c
 #endif
 
 // Displaylist stuff, doable
@@ -119,7 +119,7 @@ void renderBonusTargetMarker(Gfx *dl, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_renderHitCounterHUD)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_910A0/renderHitCounterHUD.s")
 #else
-// C: imported/global_asm/renderHitCounterHUD.c (tools/import_fn.py)
+// C: imported/global_asm/renderHitCounterHUD.c
 #endif
 
 typedef struct {

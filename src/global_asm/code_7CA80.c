@@ -151,7 +151,7 @@ s32 actorSpawnSkipTypeInit(s32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorAllocate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/actorAllocate.s")
 #else
-// C: imported/global_asm/actorAllocate.c (tools/import_fn.py)
+// C: imported/global_asm/actorAllocate.c
 #endif
 
 extern u16 D_global_asm_807FBB3E;
@@ -422,7 +422,7 @@ void actorStub7CA80_06(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorGlobalCallbacksReset)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/actorGlobalCallbacksReset.s")
 #else
-// C: imported/global_asm/actorGlobalCallbacksReset.c (tools/import_fn.py)
+// C: imported/global_asm/actorGlobalCallbacksReset.c
 #endif
 
 extern s16 D_global_asm_807FBF10;
@@ -467,7 +467,7 @@ void actorUpdateActiveList(u8 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorUpdateWhilePaused)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/actorUpdateWhilePaused.s")
 #else
-// C: imported/global_asm/actorUpdateWhilePaused.c (tools/import_fn.py)
+// C: imported/global_asm/actorUpdateWhilePaused.c
 #endif
 
 /*
@@ -839,7 +839,7 @@ ActorCollision *actorAllocCallbackNode(Actor * arg0, s32 arg1, u8 arg2, s32 arg3
 #if !defined(NONMATCHING) || defined(NMOFF_actorDispatchCallbacks)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/actorDispatchCallbacks.s")
 #else
-// C: imported/global_asm/actorDispatchCallbacks.c (tools/import_fn.py)
+// C: imported/global_asm/actorDispatchCallbacks.c
 #endif
 
 extern u8 D_global_asm_807FBB85;
@@ -985,7 +985,7 @@ void actorCollisionEventsCancel(Actor* arg0, u8 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorDispatchCollisionResults)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7CA80/actorDispatchCollisionResults.s")
 #else
-// C: imported/global_asm/actorDispatchCollisionResults.c (tools/import_fn.py)
+// C: imported/global_asm/actorDispatchCollisionResults.c
 #endif
 
 // TODO: What type is this actually?

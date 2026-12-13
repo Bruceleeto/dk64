@@ -37,7 +37,7 @@ void func_jetpac_80027010(JetpacPlayerStruct *arg0);
 #if !defined(NONMATCHING) || defined(NMOFF_func_jetpac_80025700)
 #pragma GLOBAL_ASM("asm/nonmatchings/jetpac/code_15D4/func_jetpac_80025700.s")
 #else
-// C: imported/jetpac/func_jetpac_80025700.c (tools/import_fn.py)
+// C: imported/jetpac/func_jetpac_80025700.c
 #endif
 
 void func_jetpac_800254B8(uSprite *, s32, s32, rgba*, s32);

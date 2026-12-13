@@ -78,7 +78,7 @@ void actorNodeRingSpawnRings(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorNodeRingUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_C1E70/actorNodeRingUpdate.s")
 #else
-// C: imported/global_asm/actorNodeRingUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/actorNodeRingUpdate.c
 #endif
 
 extern s8 D_global_asm_807506B4;

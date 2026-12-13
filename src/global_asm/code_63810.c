@@ -25,7 +25,7 @@ extern s32 D_global_asm_807FBB68;
 #if !defined(NONMATCHING) || defined(NMOFF_lightQueueKeyframed)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63810/lightQueueKeyframed.s")
 #else
-// C: imported/global_asm/lightQueueKeyframed.c (tools/import_fn.py)
+// C: imported/global_asm/lightQueueKeyframed.c
 #endif
 
 void lightFlushQueued(void) {

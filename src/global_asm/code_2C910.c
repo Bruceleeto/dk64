@@ -100,7 +100,7 @@ Actor *actorFromSpawnNodeOrDefault(s16 spawn_trigger) {
 #if !defined(NONMATCHING) || defined(NMOFF_camPathCommandDispatch)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2C910/camPathCommandDispatch.s")
 #else
-// C: imported/global_asm/camPathCommandDispatch.c (tools/import_fn.py)
+// C: imported/global_asm/camPathCommandDispatch.c
 #endif
 
 void func_critter_80028EE8(u8, s32, s16, u8, u16, u16, u8, u8);

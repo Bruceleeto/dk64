@@ -59,7 +59,7 @@ build/assets.bin:
 
 # Data and symbol pins, generated from splat's asm/data/, laid out by the C's types.
 $(DATA_DIR)/.stamp: tools/pc_data.py $(shell find asm/data -name '*.s') $(wildcard undefined_syms*.txt) \
-		$(shell find include src imported -name '*.[ch]' -o -name '*.syms')
+		$(shell find include src imported -name '*.[ch]')
 	@rm -rf $(DATA_DIR)
 	python3 tools/pc_data.py $(DATA_DIR)
 	@touch $@
@@ -96,11 +96,10 @@ $(BUILD)/warp_maps.h: tools/pc_warp_maps.py include/enums.h
 $(BUILD)/linux/warp.o: $(BUILD)/warp_maps.h
 $(BUILD)/linux/warp.o: CFLAGS_LINUX += -I $(BUILD)
 
-# Imported functions come with another repo's names: rename them to ours.
-$(BUILD)/imported/%.o: imported/%.c imported/%.syms
+# Single functions from the decomp_dk64 repo, built with its headers (imported/include).
+$(BUILD)/imported/%.o: imported/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS_IMPORTED) -c -o $@ $<
-	IMPORT_PORT=1 IMPORT_OBJCOPY=objcopy python3 tools/import_fn.py obj imported/$*.syms $@
 $(BUILD)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c -o $@ $<

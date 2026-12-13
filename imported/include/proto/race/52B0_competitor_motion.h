@@ -17,15 +17,15 @@ void raceInitCompetitorsAndManager(void);
 void raceCompetitorMotionUpdate(void);
 #endif
 #ifndef PROTO_SKIP_raceRacerSteerTowardWaypoint
-f32 raceRacerSteerTowardWaypoint(void);
+f32 func_race_8002978C(void);
 #endif
 #ifndef PROTO_SKIP_raceAdjustRubberbandTargetSpeed
-void raceAdjustRubberbandTargetSpeed(Actor *, RaceParticipant *, f32, f32, f32);
+void func_race_80029F88(Actor *, RaceParticipant *, f32, f32, f32);
 #endif
 #ifndef PROTO_SKIP_raceGetFinishCutsceneCam
-s32 raceGetFinishCutsceneCam(RaceParticipant *, RaceParticipant *);
+s32 func_race_8002A080(RaceParticipant *, RaceParticipant *);
 #endif
 #ifndef PROTO_SKIP_raceOpponentRacerBehaviorUpdate
-void raceOpponentRacerBehaviorUpdate(void);
+void func_race_8002A0AC(void);
 #endif
 #endif

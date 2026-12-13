@@ -966,7 +966,7 @@ void modelSlotUpdateTailKey(s32 arg0, u8 arg1, u8 arg2, u8 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_modelSlotBuildTriangleBuffer)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotBuildTriangleBuffer.s")
 #else
-// C: imported/global_asm/modelSlotBuildTriangleBuffer.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotBuildTriangleBuffer.c
 #endif
 
 void bboxExpandFromTriangle(f32 *arg0, f32 *arg1) {
@@ -1172,7 +1172,7 @@ void modelSlotLinkTexAnimTextures(Prop_unk24 *arg0, Prop *arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_modelSlotInitTexAnimNodes)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotInitTexAnimNodes.s")
 #else
-// C: imported/global_asm/modelSlotInitTexAnimNodes.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotInitTexAnimNodes.c
 #endif
 
 void modelSlotSetNodeScrollSpeed(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
@@ -1385,7 +1385,7 @@ s32 dlLengthToEndDL(Gfx *dl) {
 #if !defined(NONMATCHING) || defined(NMOFF_modelQuadBuildOutput)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelQuadBuildOutput.s")
 #else
-// C: imported/global_asm/modelQuadBuildOutput.c (tools/import_fn.py)
+// C: imported/global_asm/modelQuadBuildOutput.c
 #endif
 
 typedef struct {
@@ -1534,7 +1534,7 @@ void modelSlotGetTransformVectors(s32 arg0, f32 *x, f32 *y, f32 *z, f32 *xRot, f
 #if !defined(NONMATCHING) || defined(NMOFF_modelSlotTransformBoundsAndNodes)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotTransformBoundsAndNodes.s")
 #else
-// C: imported/global_asm/modelSlotTransformBoundsAndNodes.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotTransformBoundsAndNodes.c
 #endif
 
 s32 activeActorBoxOverlapTest(f32 x1, f32 y1, f32 z1, s16 x2, s16 y2, s16 z2, u16 arg6) {
@@ -2099,7 +2099,7 @@ void modelSlotsStepSegmentCommands(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_modelSlotResolveAssetTextures)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotResolveAssetTextures.s")
 #else
-// C: imported/global_asm/modelSlotResolveAssetTextures.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotResolveAssetTextures.c
 #endif
 
 s32 dlResolveNodeTextures(Gfx *arg0, Gfx *arg1, GlobalASMStruct35 *arg2, u8 arg3) {
@@ -2142,21 +2142,21 @@ s32 dlResolveNodeTextures(Gfx *arg0, Gfx *arg1, GlobalASMStruct35 *arg2, u8 arg3
 #if !defined(NONMATCHING) || defined(NMOFF_renderModelAnimatedSlot)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/renderModelAnimatedSlot.s")
 #else
-// C: imported/global_asm/renderModelAnimatedSlot.c (tools/import_fn.py)
+// C: imported/global_asm/renderModelAnimatedSlot.c
 #endif
 
 // Displaylist stuff
 #if !defined(NONMATCHING) || defined(NMOFF_renderModelQuadGfx)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/renderModelQuadGfx.s")
 #else
-// C: imported/global_asm/renderModelQuadGfx.c (tools/import_fn.py)
+// C: imported/global_asm/renderModelQuadGfx.c
 #endif
 
 // Jumptable
 #if !defined(NONMATCHING) || defined(NMOFF_modelKongVisibilityCheck)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelKongVisibilityCheck.s")
 #else
-// C: imported/global_asm/modelKongVisibilityCheck.c (tools/import_fn.py)
+// C: imported/global_asm/modelKongVisibilityCheck.c
 #endif
 
 void modelSlotSetTranslucent(s32 propIndex, u8 arg1, u8 arg2) {
@@ -2177,7 +2177,7 @@ void modelSlotSetTranslucent(s32 propIndex, u8 arg1, u8 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_texAnimUpdateNodes)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/texAnimUpdateNodes.s")
 #else
-// C: imported/global_asm/texAnimUpdateNodes.c (tools/import_fn.py)
+// C: imported/global_asm/texAnimUpdateNodes.c
 #endif
 
 typedef struct {
@@ -2344,13 +2344,13 @@ s32 texAnimNodeAdvance(PropModel50_B8 *arg0, s32 *arg1, s32 *arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_modelCalcFacingAngles)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelCalcFacingAngles.s")
 #else
-// C: imported/global_asm/modelCalcFacingAngles.c (tools/import_fn.py)
+// C: imported/global_asm/modelCalcFacingAngles.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_spriteListBuildDisplayChain)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/spriteListBuildDisplayChain.s")
 #else
-// C: imported/global_asm/spriteListBuildDisplayChain.c (tools/import_fn.py)
+// C: imported/global_asm/spriteListBuildDisplayChain.c
 #endif
 
 typedef struct Struct8063A848 {
@@ -2418,7 +2418,7 @@ void modelSlotSetScaleXZ(s16 arg0, u8 arg1, f32 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_spriteListRender)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/spriteListRender.s")
 #else
-// C: imported/global_asm/spriteListRender.c (tools/import_fn.py)
+// C: imported/global_asm/spriteListRender.c
 #endif
 
 void modelPendingCountsReset(void) {
@@ -2431,7 +2431,7 @@ void modelPendingCountsReset(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_modelPendingQueueInsert)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelPendingQueueInsert.s")
 #else
-// C: imported/global_asm/modelPendingQueueInsert.c (tools/import_fn.py)
+// C: imported/global_asm/modelPendingQueueInsert.c
 #endif
 
 typedef struct {
@@ -2567,7 +2567,7 @@ void modelSlotSerializeAll(s32 **arg0, s32 *arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_modelSlotsPackRecords)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotsPackRecords.s")
 #else
-// C: imported/global_asm/modelSlotsPackRecords.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotsPackRecords.c
 #endif
 
 typedef struct {
@@ -2605,7 +2605,7 @@ void modelRecordFindAndSet(Struct8063BEC0_arg0 *arg0, s32 arg1, s16 arg2, s16 ar
 #if !defined(NONMATCHING) || defined(NMOFF_modelSlotsApplyRecords)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/modelSlotsApplyRecords.s")
 #else
-// C: imported/global_asm/modelSlotsApplyRecords.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotsApplyRecords.c
 #endif
 
 void modelSlotOrFlags(s32 arg0, u8 arg1) {
@@ -2730,7 +2730,7 @@ void envTextureInitAsset565(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_envTextureDrawMipChain)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/envTextureDrawMipChain.s")
 #else
-// C: imported/global_asm/envTextureDrawMipChain.c (tools/import_fn.py)
+// C: imported/global_asm/envTextureDrawMipChain.c
 #endif
 
 void envTextureUpdateScroll78(void) {
@@ -2751,7 +2751,7 @@ void envTextureInitAsset3B7(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_envTextureDrawDualScroll)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_36880/envTextureDrawDualScroll.s")
 #else
-// C: imported/global_asm/envTextureDrawDualScroll.c (tools/import_fn.py)
+// C: imported/global_asm/envTextureDrawDualScroll.c
 #endif
 
 void envTextureUpdateScroll80(void) {

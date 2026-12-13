@@ -2036,7 +2036,7 @@ void playerStateSwimExit(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerStateSurfaceTreadWater)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/playerStateSurfaceTreadWater.s")
 #else
-// C: imported/global_asm/playerStateSurfaceTreadWater.c (tools/import_fn.py)
+// C: imported/global_asm/playerStateSurfaceTreadWater.c
 #endif
 
 extern s16 D_global_asm_80753A78[];
@@ -2226,7 +2226,7 @@ void playerStateLaunched(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerStateDamageFallTumble)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/playerStateDamageFallTumble.s")
 #else
-// C: imported/global_asm/playerStateDamageFallTumble.c (tools/import_fn.py)
+// C: imported/global_asm/playerStateDamageFallTumble.c
 #endif
 
 extern f32 D_global_asm_80753CD0[];
@@ -2413,7 +2413,7 @@ void playerStateCutsceneIdle(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerStateTransformSparkles)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/playerStateTransformSparkles.s")
 #else
-// C: imported/global_asm/playerStateTransformSparkles.c (tools/import_fn.py)
+// C: imported/global_asm/playerStateTransformSparkles.c
 #endif
 
 int effectOrbitXZUpdate();
@@ -3301,7 +3301,7 @@ void playerStateSwingHang(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerStateSwingLeap)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/playerStateSwingLeap.s")
 #else
-// C: imported/global_asm/playerStateSwingLeap.c (tools/import_fn.py)
+// C: imported/global_asm/playerStateSwingLeap.c
 #endif
 
 /*
@@ -3402,7 +3402,7 @@ void playerStateSwingLeap(Actor **arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerFindClosestTargetActor)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/playerFindClosestTargetActor.s")
 #else
-// C: imported/global_asm/playerFindClosestTargetActor.c (tools/import_fn.py)
+// C: imported/global_asm/playerFindClosestTargetActor.c
 #endif
 
 /*
@@ -3627,7 +3627,7 @@ void playerStateMapPathJumpOff(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerStateLedgeHang)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/playerStateLedgeHang.s")
 #else
-// C: imported/global_asm/playerStateLedgeHang.c (tools/import_fn.py)
+// C: imported/global_asm/playerStateLedgeHang.c
 #endif
 
 extern f32 D_global_asm_80753D70[];
@@ -3778,7 +3778,7 @@ void playerStateLedgeHang(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerStateLedgeClimb)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_D78D0/playerStateLedgeClimb.s")
 #else
-// C: imported/global_asm/playerStateLedgeClimb.c (tools/import_fn.py)
+// C: imported/global_asm/playerStateLedgeClimb.c
 #endif
 
 /*

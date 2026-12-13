@@ -14,7 +14,7 @@ Gfx *bonusRenderCrosshair(Gfx *, Actor *);
 Gfx *bonusRenderTargetGameHud(Gfx *, Actor *);
 #endif
 #ifndef PROTO_SKIP_bonusRenderTurtleTroubleHud
-Gfx *bonusRenderTurtleTroubleHud(Gfx *, Actor *);
+Gfx *func_bonus_80026CF0(Gfx *, Actor *);
 #endif
 #ifndef PROTO_SKIP_bonusSpawnTarget
 void bonusSpawnTarget(s16, s16, s16, u8, struct BonusTargetGameState *);
@@ -23,37 +23,37 @@ void bonusSpawnTarget(s16, s16, s16, u8, struct BonusTargetGameState *);
 void bonusDespawnTarget(struct BonusTargetState *, struct BonusTargetGameState *);
 #endif
 #ifndef PROTO_SKIP_bonusResetAmmo
-void bonusResetAmmo(struct BonusShooterState *);
+void func_bonus_8002733C(struct BonusShooterState *);
 #endif
 #ifndef PROTO_SKIP_bonusFireProjectile
 void bonusFireProjectile(f32, f32, f32);
 #endif
 #ifndef PROTO_SKIP_bonusAimAndFire
-u8 bonusAimAndFire(f32, f32, f32);
+u8 func_bonus_80027548(f32, f32, f32);
 #endif
 #ifndef PROTO_SKIP_bonusTargetGameUpdate
 void bonusTargetGameUpdate(void);
 #endif
 #ifndef PROTO_SKIP_bonusTurtleTroubleGameUpdate
-void bonusTurtleTroubleGameUpdate(void);
+void func_bonus_80027F14(void);
 #endif
 #ifndef PROTO_SKIP_bonusTargetUpdate
 void bonusTargetUpdate(void);
 #endif
 #ifndef PROTO_SKIP_bonusTurtleTroubleSpawnSnakes
-void bonusTurtleTroubleSpawnSnakes(struct TurtleTroubleGameState *);
+void func_bonus_80028648(struct TurtleTroubleGameState *);
 #endif
 #ifndef PROTO_SKIP_bonusTurtleTroubleSnakeUpdate
-void bonusTurtleTroubleSnakeUpdate(void);
+void func_bonus_8002881C(void);
 #endif
 #ifndef PROTO_SKIP_bonusTurtleTroubleTurtleUpdate
-void bonusTurtleTroubleTurtleUpdate(void);
+void func_bonus_80028E3C(void);
 #endif
 #ifndef PROTO_SKIP_bonusLightFlashGameUpdate
 void bonusLightFlashGameUpdate(void);
 #endif
 #ifndef PROTO_SKIP_bonusRenderMiniGameHud
-Gfx *bonusRenderMiniGameHud(Gfx *, Actor *);
+Gfx *func_bonus_80029B9C(Gfx *, Actor *);
 #endif
 #ifndef PROTO_SKIP_bonusLightFlashSpawnTargets
 void bonusLightFlashSpawnTargets(void *);
@@ -62,7 +62,7 @@ void bonusLightFlashSpawnTargets(void *);
 void bonusLightFlashTargetUpdate(void);
 #endif
 #ifndef PROTO_SKIP_bonusPerilPathPanicGameUpdate
-void bonusPerilPathPanicGameUpdate(void);
+void func_bonus_8002A398(void);
 #endif
 #ifndef PROTO_SKIP_bonusPerilPathPanicKlaptrapUpdate
 void bonusPerilPathPanicKlaptrapUpdate(void);
@@ -74,7 +74,7 @@ void bonusPerilPathPanicFairyUpdate(void);
 void bonusBigBugBashGameUpdate(void);
 #endif
 #ifndef PROTO_SKIP_bonusBigBugBashFlyUpdate
-void bonusBigBugBashFlyUpdate(void);
+void func_bonus_8002B920(void);
 #endif
 #ifndef PROTO_SKIP_bonusBigBugBashSwatterShadowUpdate
 void bonusBigBugBashSwatterShadowUpdate(void);

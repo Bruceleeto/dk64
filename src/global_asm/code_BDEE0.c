@@ -441,7 +441,7 @@ void behaviourArmadilloStepPatrol(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_behaviourRockingWalk)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_BDEE0/behaviourRockingWalk.s")
 #else
-// C: imported/global_asm/behaviourRockingWalk.c (tools/import_fn.py)
+// C: imported/global_asm/behaviourRockingWalk.c
 #endif
 
 void behaviourFairyUpdate(void) {

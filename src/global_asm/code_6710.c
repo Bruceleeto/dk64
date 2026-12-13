@@ -300,7 +300,7 @@ void audioCheckAiLength(s32 arg0)
 #if !defined(NONMATCHING) || defined(NMOFF_audioDmaCallback)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/audioDmaCallback.s")
 #else
-// C: imported/global_asm/audioDmaCallback.c (tools/import_fn.py)
+// C: imported/global_asm/audioDmaCallback.c
 #endif
 
 typedef struct {
@@ -686,7 +686,7 @@ void sfxSetChannelTempo(s32 arg0, f32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_sfxCalcDistanceVolumePan)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxCalcDistanceVolumePan.s")
 #else
-// C: imported/global_asm/sfxCalcDistanceVolumePan.c (tools/import_fn.py)
+// C: imported/global_asm/sfxCalcDistanceVolumePan.c
 #endif
 
 extern f32 D_global_asm_80770DDC;
@@ -798,7 +798,7 @@ f32 sfxUpdateDistanceVolumeAndPan(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4
 #if !defined(NONMATCHING) || defined(NMOFF_sfxUpdateLevelAmbient)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxUpdateLevelAmbient.s")
 #else
-// C: imported/global_asm/sfxUpdateLevelAmbient.c (tools/import_fn.py)
+// C: imported/global_asm/sfxUpdateLevelAmbient.c
 #endif
 
 typedef struct MusicCylData {
@@ -1324,13 +1324,13 @@ void sfxPlayActorSound(Actor *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5
 #if !defined(NONMATCHING) || defined(NMOFF_sfxSlotAllocateActor)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxSlotAllocateActor.s")
 #else
-// C: imported/global_asm/sfxSlotAllocateActor.c (tools/import_fn.py)
+// C: imported/global_asm/sfxSlotAllocateActor.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_sfxSlotAllocateSource)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxSlotAllocateSource.s")
 #else
-// C: imported/global_asm/sfxSlotAllocateSource.c (tools/import_fn.py)
+// C: imported/global_asm/sfxSlotAllocateSource.c
 #endif
 
 void sfxStopSlotSound(Actor *arg0, u8 arg1) {
@@ -1437,7 +1437,7 @@ void audioResetAll(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_sfxUpdateSourceGroups)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxUpdateSourceGroups.s")
 #else
-// C: imported/global_asm/sfxUpdateSourceGroups.c (tools/import_fn.py)
+// C: imported/global_asm/sfxUpdateSourceGroups.c
 #endif
 
 void playSoundAtActorPosition(Actor *arg0, s16 arg1, u8 arg2, s16 arg3, u8 arg4) {
@@ -1465,7 +1465,7 @@ void sfxPlayFromActorDirect(Actor *arg0, s16 arg1, u8 arg2, f32 arg3, u8 arg4, u
 #if !defined(NONMATCHING) || defined(NMOFF_playSoundAtPosition)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/playSoundAtPosition.s")
 #else
-// C: imported/global_asm/playSoundAtPosition.c (tools/import_fn.py)
+// C: imported/global_asm/playSoundAtPosition.c
 #endif
 
 void func_global_asm_807375E0(N_ALVoice *, u8);
@@ -1623,7 +1623,7 @@ void sfxPlayAtPosition(f32 arg0, f32 arg1, f32 arg2, s16 arg3, u8 arg4, f32 arg5
 #if !defined(NONMATCHING) || defined(NMOFF_sfxPlayAtPositionForPlayer)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxPlayAtPositionForPlayer.s")
 #else
-// C: imported/global_asm/sfxPlayAtPositionForPlayer.c (tools/import_fn.py)
+// C: imported/global_asm/sfxPlayAtPositionForPlayer.c
 #endif
 
 void resetCSPChannelStates(ALSeqPlayer*);

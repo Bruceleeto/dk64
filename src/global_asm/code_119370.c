@@ -346,7 +346,7 @@ Struct80717D84 *effectCreate(void *sprite, f32 scale, f32 x, f32 y, f32 z, Actor
 #if !defined(NONMATCHING) || defined(NMOFF_effectBuildGridVertices)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_119370/effectBuildGridVertices.s")
 #else
-// C: imported/global_asm/effectBuildGridVertices.c (tools/import_fn.py)
+// C: imported/global_asm/effectBuildGridVertices.c
 #endif
 
 /*
@@ -423,7 +423,7 @@ void effectBuildGridVertices(Struct80717D84 *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_effectUpdateAll)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_119370/effectUpdateAll.s")
 #else
-// C: imported/global_asm/effectUpdateAll.c (tools/import_fn.py)
+// C: imported/global_asm/effectUpdateAll.c
 #endif
 
 void effectFreeAndUnlink(Struct80717D84 *arg0);

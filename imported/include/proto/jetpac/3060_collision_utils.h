@@ -13,7 +13,7 @@ void jetpacWrapSpanX(f32, f32, f32 *, f32 *, f32 *, f32 *);
 f32 jetpacRandFloat(void);
 #endif
 #ifndef PROTO_SKIP_jetpacCheckAabbOverlapWrapped
-int jetpacCheckAabbOverlapWrapped(f32, f32, f32, f32, f32, f32, f32, f32);
+int func_jetpac_80027250(f32, f32, f32, f32, f32, f32, f32, f32);
 #endif
 #ifndef PROTO_SKIP_jetpacIsOverRocket
 int jetpacIsOverRocket(f32);

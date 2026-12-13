@@ -4,7 +4,7 @@
 #if !defined(NONMATCHING) || defined(NMOFF_actorBoneChainSwingUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_9CE20/actorBoneChainSwingUpdate.s")
 #else
-// C: imported/global_asm/actorBoneChainSwingUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/actorBoneChainSwingUpdate.c
 #endif
 
 void proxPathSetSegment(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, u8 arg8, s16 arg9, s16 argA, s16 argB, s16 argC);

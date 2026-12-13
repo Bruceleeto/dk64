@@ -50,7 +50,7 @@ void effectSetMaxDistance(s16);
 void effectSetDepth(u8);
 #endif
 #ifndef PROTO_SKIP_effectSetColor
-void effectSetColor(u8, u8, u8, u8);
+void changeActorColor(u8, u8, u8, u8);
 #endif
 #ifndef PROTO_SKIP_effectSetDuration
 void effectSetDuration(s32);
@@ -80,7 +80,7 @@ void effectCreateAtModelNode(EffectGridAsset *, f32, s32, s32, u8);
 EffectNode *effectCreateAtActorBone(EffectGridAsset *, f32, Actor *, s32, u8);
 #endif
 #ifndef PROTO_SKIP_effectCreateAtPosition
-EffectNode *effectCreateAtPosition(EffectGridAsset *, f32, f32, f32, f32);
+EffectNode *drawSpriteAtPosition(EffectGridAsset *, f32, f32, f32, f32);
 #endif
 #ifndef PROTO_SKIP_effectCreate
 EffectNode *effectCreate(EffectGridAsset *, f32, f32, f32, f32, Actor *, s32, s32, u8);
