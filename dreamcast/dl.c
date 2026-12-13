@@ -29,6 +29,8 @@ void gfx_set_depth_offset(int enable);
 void gfx_set_alpha_test(float ref);
 void gfx_set_place(int place, int layer);
 void gfx_disable_scissor(void);
+void gfx_set_scissor(float x0, float y0, float x1, float y1);
+void gfx_set_fog_depth(float c0, float c1, float maxW);
 void gfx_draw_tris(const GfxTriVert *verts, int count);
 int gfx_texture_opaque(unsigned int handle);
 void pvr_set_bg_color(float r, float g, float b);
@@ -52,8 +54,16 @@ extern char __executable_start[];
 typedef struct {
     u32 tex;      // gfx handle, 0 untextured
     u32 first, count;
-    u8 depthTest, depthWrite, decal, alphaTest, place, point;
+    u8 depthTest, depthWrite, decal, alphaTest, place, point, fog;
+    s8 scissor;   // index into sScissors, or -1 for the whole screen
 } Batch;
+
+// The frame's scissor rectangles (320x240 pixels), as batches use them.
+#define MAX_SCISSORS 64
+static float sScissors[MAX_SCISSORS][4];
+static int sScissorCount;
+// The PVR has one fog colour and table a frame: the last fogged batch's.
+static u8 sFogRgba[4];
 
 static GfxTriVert *sVerts;
 static u32 sVertCount;
@@ -68,7 +78,13 @@ static void batchDraw(void *data) {
     gfx_bind_texture(b->tex);
     gfx_set_texture_filter(b->point);
     gfx_set_texenv_modulate();
-    gfx_set_fog(0, NULL);
+    gfx_set_fog(b->fog, sFogRgba);
+    if (b->scissor >= 0) {
+        const float *r = sScissors[b->scissor];
+        gfx_set_scissor(r[0], r[1], r[2], r[3]);
+    } else {
+        gfx_disable_scissor();
+    }
     gfx_set_depth_test(b->depthTest);
     gfx_set_depth_write(b->depthWrite);
     gfx_set_depth_offset(b->decal);
@@ -133,6 +149,9 @@ static struct {
     Vert vtx[64];
     u32 geometry, otherH, otherL, combine0, combine1;
     u32 prim, env, fill, fog;
+    s16 fogMul, fogOff;   // G_MW_FOG: the RSP's fog factor is fogMul * z/w + fogOff (0..255)
+    float scissor[4];     // G_SETSCISSOR, in the colour image's pixels
+    int scissorIndex;     // in sScissors, -1 while it covers the screen, -2 when not yet recorded
     u32 rdpHalf1, rdpHalf2;
     u16 texScaleS, texScaleT;
     u8 texTile, texOn;
@@ -604,6 +623,52 @@ static int blended(void) {
     return (l & FORCE_BL) && a == 0 && b == 0;
 }
 
+// The scissor as the renderer takes it (320x240 pixels), recorded once per G_SETSCISSOR.
+static int scissorIndex(void) {
+    float r[4];
+    int i;
+
+    if (R.scissorIndex != -2) {
+        return R.scissorIndex;
+    }
+    for (i = 0; i < 4; i++) {
+        r[i] = R.scissor[i] * R.fbScale;
+    }
+    if (r[0] <= 0.0f && r[1] <= 0.0f && r[2] >= 320.0f && r[3] >= 240.0f) {
+        R.scissorIndex = -1;
+    } else if (sScissorCount < MAX_SCISSORS) {
+        __builtin_memcpy(sScissors[sScissorCount], r, sizeof(r));
+        R.scissorIndex = sScissorCount++;
+    } else {
+        R.scissorIndex = -1;
+    }
+    return R.scissorIndex;
+}
+
+// A fogged batch sets the frame's fog: its colour, and where it lies in w. The RSP's factor is
+// fogMul * z/w + fogOff. The game's projection has the camera in it, but z is still a * w + b: its column is the
+// w column times a plus a constant, so z/w = a + b / w.
+static void fogFrame(void) {
+    const float (*m)[4] = R.proj;
+    float a = 0.0f, b, far, best = 0.0f;
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        float d = m[i][3] < 0.0f ? -m[i][3] : m[i][3];
+        if (d > best) {
+            best = d;
+            a = m[i][2] / m[i][3];
+        }
+    }
+    b = m[3][2] - a * m[3][3];
+    far = (1.0f - a) != 0.0f ? b / (1.0f - a) : 0.0f; // w where z/w reaches 1
+    if (far <= 0.0f) {
+        far = 10000.0f;
+    }
+    sFogRgba[0] = R.fog >> 24, sFogRgba[1] = R.fog >> 16, sFogRgba[2] = R.fog >> 8, sFogRgba[3] = R.fog;
+    gfx_set_fog_depth(R.fogOff + R.fogMul * a, R.fogMul * b, far);
+}
+
 static Batch *batchOpen(int textured, int is2d) {
     Batch *b;
     u32 tex = 0;
@@ -633,6 +698,11 @@ static Batch *batchOpen(int textured, int is2d) {
     b->decal = (R.otherL & ZMODE_DEC) == ZMODE_DEC;
     b->alphaTest = list == LIST_PT;
     b->point = ((R.otherH >> G_MDSFT_TEXTFILT) & 3) == 0;
+    b->fog = !is2d && (R.geometry & G_FOG) && ((R.otherL >> 30) & 3) == G_BL_CLR_FOG;
+    if (b->fog) {
+        fogFrame();
+    }
+    b->scissor = scissorIndex();
     b->place = GFX_PLACE_NONE;
     if (!depthTest) {
         if (!R.seenDepth) {
@@ -941,6 +1011,10 @@ static void run(const u32 *cmd) {
                 int index = (w0 >> 16) & 0xFF, offset = w0 & 0xFFFF;
                 if (index == G_MW_SEGMENT) {
                     R.seg[(offset / 4) & 0xF] = w1;
+                } else if (index == G_MW_FOG) {
+                    R.fogMul = (s16)(w1 >> 16);
+                    R.fogOff = (s16)(w1 & 0xFFFF);
+                    dirty();
                 } else if (index == G_MW_NUMLIGHT) {
                     R.numLights = w1 / 24;
                     if (R.numLights > 7) R.numLights = 7;
@@ -1007,6 +1081,14 @@ static void run(const u32 *cmd) {
                 break;
             case G_SETFOGCOLOR:
                 R.fog = w1;
+                break;
+            case G_SETSCISSOR:
+                R.scissor[0] = ((w0 >> 12) & 0xFFF) / 4.0f;
+                R.scissor[1] = (w0 & 0xFFF) / 4.0f;
+                R.scissor[2] = ((w1 >> 12) & 0xFFF) / 4.0f;
+                R.scissor[3] = (w1 & 0xFFF) / 4.0f;
+                R.scissorIndex = -2;
+                dirty();
                 break;
             case G_SETFILLCOLOR:
                 R.fill = w1;
@@ -1171,6 +1253,10 @@ void portGfxRunTask(OSTask *task) {
     R.seenDepth = 0;
     R.cimg = R.zimg = NULL;
     R.fbScale = 1.0f;
+    R.scissor[0] = R.scissor[1] = 0.0f;
+    R.scissor[2] = 320.0f, R.scissor[3] = 240.0f;
+    R.scissorIndex = -1;
+    sScissorCount = 0;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
             R.mv[0][i][j] = R.proj[i][j] = i == j;
