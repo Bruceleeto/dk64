@@ -1,6 +1,7 @@
 #ifndef __FUNCTIONS_H__
 #define __FUNCTIONS_H__
 
+#include "port_libc.h"
 #include <ultra64.h>
 #include "common.h"
 #include "enums.h"
@@ -74,13 +75,19 @@ u32 _strcspn(const u8 *str, const u8 *src);
 // TODO: func_dk64_boot_80002CE8 has no documented signature
 u8 *_strpbrk(const u8 *dest, const u8 *breakset);
 u8 *_strtok(u8 *str, const u8 *delim);
+#ifndef TARGET_PC // the ports use their libc's (port_libc.h)
 void *memset(void *dest, s32 val, u32 len);
+#endif
 u8 *_strchr(const u8 *str, s32 c);
+#ifndef TARGET_PC
 u32 strlen(const u8 *str);
+#endif
 u8 *_strstr(const u8 *str, const u8 *substr);
 
 // dk64_boot/dk64_boot_3C00.c
+#ifndef TARGET_PC
 void *memcpy(void *dest, void *src, u32 n);
+#endif
 
 // dk64_boot/dk64_boot_3D20.c
 // TODO: func_dk64_boot_80003120 has no documented signature

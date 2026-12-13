@@ -12,13 +12,12 @@ TARGET  := dk64pvr
 
 DEFINES := -DTARGET_PC -DLINUX -D_LANGUAGE_C -D_FINALROM -DNDEBUG -DNONMATCHING -DAVOID_UB \
            -DF3DEX_GBI_2 -DN_MICRO -D_MIPS_SZLONG=32 -D_MIPS_SZINT=32 -DVERSION=0
-LIBC_CLASH := malloc free memcpy memset rand strlen vsprintf
-DEFINES += $(foreach f,$(LIBC_CLASH),-D$(f)=dk64_$(f))
-INCLUDES := -I . -I include -I include/2.0L -I include/2.0L/PR -I include/libc
+# The real libc headers, as DKR and OoT have them (include/port_libc.h); include/libc is the N64 build's.
+INCLUDES := -I . -I include -I include/2.0L -I include/2.0L/PR
 BASE_CFLAGS := -m32 -fno-pie -Os -g -MMD -MP -w -fno-builtin -fno-common -fno-strict-aliasing \
                -fsigned-char -msse2 -mfpmath=sse -ffp-contract=off -malign-data=abi -fwrapv -fno-aggressive-loop-optimizations
-CFLAGS          := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) $(INCLUDES)
-CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) -I imported/include $(INCLUDES)
+CFLAGS          := $(BASE_CFLAGS) -std=gnu89 $(DEFINES) $(INCLUDES)
+CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 $(DEFINES) -I imported/include $(INCLUDES)
 CFLAGS_LINUX    := $(BASE_CFLAGS) -std=gnu11 -DTARGET_PC -DLINUX -D_LANGUAGE_C -DF3DEX_GBI_2 -I include -I include/2.0L \
                    -I dreamcast
 
@@ -67,7 +66,6 @@ $(DATA_DIR)/.stamp: tools/pc_data.py $(shell find asm/data -name '*.s') $(wildca
 $(DATA_DIR)/data.o: $(DATA_DIR)/.stamp
 	@for f in $$(find $(DATA_DIR) -name '*.s'); do as --32 -o $${f%.s}.o $$f || exit 1; done
 	ld -m elf_i386 -r -o $@ $$(find $(DATA_DIR) -name '*.o' ! -name data.o)
-	objcopy $(foreach f,$(LIBC_CLASH),--redefine-sym $(f)=dk64_$(f)) $@
 
 $(TARGET): $(O_FILES) $(DATA_DIR)/data.o $(GPU_PVR_LIB)
 	$(CXX) -o $@ $(O_FILES) $(DATA_DIR)/data.o $(DATA_DIR)/pins.ld $(GPU_PVR_LIB) $(LIBS)
@@ -102,8 +100,7 @@ $(BUILD)/linux/warp.o: CFLAGS_LINUX += -I $(BUILD)
 $(BUILD)/imported/%.o: imported/%.c imported/%.syms
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS_IMPORTED) -c -o $@ $<
-	IMPORT_OBJCOPY=objcopy python3 tools/import_fn.py obj imported/$*.syms $@
-	objcopy $(foreach f,$(LIBC_CLASH),--redefine-sym $(f)=dk64_$(f)) $@
+	IMPORT_PORT=1 IMPORT_OBJCOPY=objcopy python3 tools/import_fn.py obj imported/$*.syms $@
 $(BUILD)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c -o $@ $<

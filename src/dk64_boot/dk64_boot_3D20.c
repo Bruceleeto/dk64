@@ -63,6 +63,7 @@ int _sprintf(char *str, const char *format, ...) {
 #define isdigit(c) ((c >= '0') && (c <= '9'))
 
 // Returns the total number of characters written.
+#ifndef TARGET_PC // the ports use their libc's (port_libc.h)
 int vsprintf(u8* s, u8* format, va_list args) {
     /* Pointer into the format string.  */
     u8 *f;
@@ -750,3 +751,4 @@ int vsprintf(u8* s, u8* format, va_list args) {
     *s = '\0';
     return done;
 }
+#endif

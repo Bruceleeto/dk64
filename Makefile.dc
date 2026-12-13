@@ -20,16 +20,15 @@ TARGET  := dk64.elf
 # The same defines as Makefile.pc (LINUX: host pointers, identity KSEG0 macros), plus DREAMCAST.
 DEFINES := -DTARGET_PC -DLINUX -DDREAMCAST -D_LANGUAGE_C -D_FINALROM -DNDEBUG -DNONMATCHING -DAVOID_UB \
            -DF3DEX_GBI_2 -DN_MICRO -D_MIPS_SZLONG=32 -D_MIPS_SZINT=32 -DVERSION=0
-LIBC_CLASH := malloc free memcpy memset rand strlen vsprintf
-DEFINES += $(foreach f,$(LIBC_CLASH),-D$(f)=dk64_$(f))
-INCLUDES := -I . -I include -I include/2.0L -I include/2.0L/PR -I include/libc
+# The real libc headers, as DKR and OoT have them (include/port_libc.h); include/libc is the N64 build's.
+INCLUDES := -I . -I include -I include/2.0L -I include/2.0L/PR $(KOS_INC_PATHS) -I$(KOS_PORTS)/include
 # KOS's own CFLAGS add -ffast-math and LTO, which the game code mustn't have: Makefile.pc's
 # behaviour flags, for the SH4.
 BASE_CFLAGS := -ml -m4-single -O2 -g -MMD -MP -w -fno-builtin -fno-common -fno-strict-aliasing \
                -fsigned-char -ffp-contract=off -fwrapv -fno-aggressive-loop-optimizations \
                -fno-PIC -fno-PIE -matomic-model=soft-gusa -ftls-model=local-exec
-CFLAGS          := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) $(INCLUDES)
-CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) -I imported/include \
+CFLAGS          := $(BASE_CFLAGS) -std=gnu89 -D_arch_dreamcast $(DEFINES) $(INCLUDES)
+CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -D_arch_dreamcast $(DEFINES) -I imported/include \
                    $(INCLUDES)
 # Where linux/main.c opens the asset pack (and the ROM, without one): /pc (dcload's host folder,
 # pc/ beside dk64.elf) or /cd (the disc).
@@ -96,7 +95,6 @@ $(DATA_DIR)/data.o: $(DATA_DIR)/.stamp
 	@for f in $$(find $(DATA_DIR) -name '*.s'); do $(AS) -little -o $${f%.s}.o $$f || exit 1; done
 	$(LD) -EL -r -o $@ $$(find $(DATA_DIR) -name '*.o' ! -name data.o)
 	$(OBJCOPY) --prefix-symbols=_ $@
-	$(OBJCOPY) $(foreach f,$(LIBC_CLASH),--redefine-sym _$(f)=_dk64_$(f)) $@
 $(DATA_DIR)/pins_dc.ld: $(DATA_DIR)/.stamp Makefile.dc
 	sed -E 's/PROVIDE\(([A-Za-z_])/PROVIDE(_\1/; s/= ([A-Za-z_])/= _\1/' $(DATA_DIR)/pins.ld > $@
 	@# The C names __executable_start and _end (gfx, naudio.c): KallistiOS's linker script defines
@@ -137,8 +135,7 @@ $(BUILD)/linux/warp.o: CFLAGS_HOST += -I $(BUILD)
 $(BUILD)/imported/%.o: imported/%.c imported/%.syms
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS_IMPORTED) -c -o $@ $<
-	IMPORT_OBJCOPY=$(OBJCOPY) IMPORT_SYM_PREFIX=_ python3 tools/import_fn.py obj imported/$*.syms $@
-	$(OBJCOPY) $(foreach f,$(LIBC_CLASH),--redefine-sym _$(f)=_dk64_$(f)) $@
+	IMPORT_PORT=1 IMPORT_OBJCOPY=$(OBJCOPY) IMPORT_SYM_PREFIX=_ python3 tools/import_fn.py obj imported/$*.syms $@
 $(BUILD)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c -o $@ $<
