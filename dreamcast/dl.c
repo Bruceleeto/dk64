@@ -2,6 +2,7 @@
 // Dreamcast renderer (dreamcast/gfx.c). Vertices are lit and projected here, textures are decoded straight from
 // game RAM (no TMEM), and each batch goes into its PVR list's bin (gfx_list_add), drawn when the scene goes out.
 // gfx.c's API is declared below in plain C types (its header brings KOS's).
+#include <string.h>
 #include <ultra64.h>
 #include <PR/gbi.h>
 #include <sh4zam/shz_sh4zam.h>
@@ -210,7 +211,7 @@ static void mtxMul(float out[4][4], float a[4][4], float b[4][4]) {
             t[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j] + a[i][3] * b[3][j];
         }
     }
-    __builtin_memcpy(out, t, sizeof(t));
+    shz_memcpy(out, t, sizeof(t));
 }
 
 static void mtxLoad(float out[4][4], const u8 *p) {
@@ -571,7 +572,8 @@ static u32 textureFor(int ti, int *w, int *h) {
     const Tile *t = &R.tile[ti];
     const Load *l = findLoad(R.loads, 8, t->tmem);
     int tw = ((t->lrs - t->uls) >> 2) + 1, th = ((t->lrt - t->ult) >> 2) + 1;
-    u32 rowBytes = t->line * 8, bytes, key, hash, slot, i;
+    // A 32-bit texture's rows are split across TMEM's two halves, so its tile line counts half of each.
+    u32 rowBytes = t->line * (t->siz == G_IM_SIZ_32b ? 16 : 8), bytes, key, hash, slot, i;
     int tlutType = (R.otherH >> G_MDSFT_TEXTLUT) & 3;
     const u8 *pal = NULL;
     TexEntry *e;
@@ -708,7 +710,7 @@ static int scissorIndex(void) {
     if (r[0] <= 0.0f && r[1] <= 0.0f && r[2] >= 320.0f && r[3] >= 240.0f) {
         R.scissorIndex = -1;
     } else if (sScissorCount < MAX_SCISSORS) {
-        __builtin_memcpy(sScissors[sScissorCount], r, sizeof(r));
+        shz_memcpy(sScissors[sScissorCount], r, sizeof(r));
         R.scissorIndex = sScissorCount++;
     } else {
         R.scissorIndex = -1;
@@ -795,7 +797,7 @@ static void emit(Batch *b, const GfxTriVert *t) {
         sFull = 1;
         return;
     }
-    __builtin_memcpy(&sVerts[sVertCount], t, 3 * sizeof(GfxTriVert));
+    shz_memcpy(&sVerts[sVertCount], t, 3 * sizeof(GfxTriVert));
     sVertCount += 3;
     b->count += 3;
 }
@@ -935,7 +937,7 @@ static void rect(float x0, float y0, float x1, float y1, float s0, float t0, flo
     u32 save = R.geometry;
 
     R.geometry &= ~G_SHADE;
-    __builtin_memset(&c, 0, sizeof(c));
+    memset(&c, 0, sizeof(c));
     combine(&c, &v[0]);
     R.geometry = save;
     b = batchOpen(textured, 1);
@@ -1052,17 +1054,17 @@ static void run(const u32 *cmd) {
                 mtxLoad(m, p);
                 if (param & G_MTX_PROJECTION) {
                     if (param & G_MTX_LOAD) {
-                        __builtin_memcpy(R.proj, m, sizeof(m));
+                        shz_memcpy(R.proj, m, sizeof(m));
                     } else {
                         mtxMul(R.proj, m, R.proj);
                     }
                 } else {
                     if ((param & G_MTX_PUSH) && R.mvDepth < 9) {
-                        __builtin_memcpy(R.mv[R.mvDepth + 1], R.mv[R.mvDepth], sizeof(m));
+                        shz_memcpy(R.mv[R.mvDepth + 1], R.mv[R.mvDepth], sizeof(m));
                         R.mvDepth++;
                     }
                     if (param & G_MTX_LOAD) {
-                        __builtin_memcpy(R.mv[R.mvDepth], m, sizeof(m));
+                        shz_memcpy(R.mv[R.mvDepth], m, sizeof(m));
                     } else {
                         mtxMul(R.mv[R.mvDepth], m, R.mv[R.mvDepth]);
                     }

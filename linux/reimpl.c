@@ -3,6 +3,7 @@
 // host pthread, and a baton passed between them lets only one run at a time, the one libultra
 // schedules. The host main() is the idle thread (priority 0): it runs only when every game thread is
 // blocked, and then plays the part of the interrupts (linux/main.c).
+#include <string.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -318,7 +319,7 @@ static int packOpen(const char *path) {
     if (sRomFile == NULL) {
         return 0;
     }
-    if (fread(head, 4, 4, sRomFile) != 4 || __builtin_memcmp(head, "DKPK", 4) != 0 || head[1] != 2) {
+    if (fread(head, 4, 4, sRomFile) != 4 || memcmp(head, "DKPK", 4) != 0 || head[1] != 2) {
         pc_fatal("%s isn't a version 2 asset pack: rebuild it (make -f Makefile.pc build/assets.bin)", path);
     }
     fileRead(fileIdx, head[2], sizeof fileIdx);
@@ -529,7 +530,7 @@ u32 D_A4500004;
 
 s32 osContInit(OSMesgQueue *mq, u8 *bitpattern, OSContStatus *status) {
     *bitpattern = 1;
-    __builtin_memset(status, 0, sizeof(OSContStatus) * 4);
+    memset(status, 0, sizeof(OSContStatus) * 4);
     status[0].type = CONT_TYPE_NORMAL;
     status[1].errno = status[2].errno = status[3].errno = CONT_NO_RESPONSE_ERROR;
     return 0;
@@ -544,7 +545,7 @@ s32 osContStartReadData(OSMesgQueue *mq) {
 void osContGetReadData(OSContPad *pads) {
     s32 i;
 
-    __builtin_memset(pads, 0, sizeof(OSContPad) * 4);
+    memset(pads, 0, sizeof(OSContPad) * 4);
     pc_input_host(&pads[0].button, &pads[0].stick_x, &pads[0].stick_y);
     for (i = 1; i < 4; i++) {
         pads[i].errno = CONT_NO_RESPONSE_ERROR;
@@ -556,11 +557,11 @@ s32 osEepromProbe(OSMesgQueue *mq) {
     return EEPROM_TYPE_16K;
 }
 s32 osEepromRead(OSMesgQueue *mq, u8 address, u8 *buffer) {
-    __builtin_memcpy(buffer, sEeprom + address * 8, 8);
+    memcpy(buffer, sEeprom + address * 8, 8);
     return 0;
 }
 s32 osEepromWrite(OSMesgQueue *mq, u8 address, u8 *buffer) {
-    __builtin_memcpy(sEeprom + address * 8, buffer, 8);
+    memcpy(sEeprom + address * 8, buffer, 8);
     return 0;
 }
 s32 osMotorInit(OSMesgQueue *mq, OSPfs *pfs, int channel) {

@@ -9,6 +9,7 @@
 // cache is 8 KB and direct-mapped: they stay small, and have no branch on what
 // a chunk is. Anything out of the ordinary (a corner behind the near plane, a
 // fade drawn into the frame, a texture that animates) has its own path out of line.
+#include <string.h>
 #include "dkr_asset_mount.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -239,7 +240,7 @@ void pc_nat_level_load(s32 modelId) {
         return;
     }
     sLevel = (NatLevelHeader *) block;
-    if (__builtin_memcmp(sLevel->magic, "DNML", 4) != 0 || sLevel->modelSize != (u32) gCurrentLevelModel->modelSize) {
+    if (memcmp(sLevel->magic, "DNML", 4) != 0 || sLevel->modelSize != (u32) gCurrentLevelModel->modelSize) {
         printf("native: level model %ld is not the one in the pack\n", (long) modelId);
         free(block);
         sLevel = NULL;
@@ -782,7 +783,7 @@ void pc_nat_model_load(ObjectModel *model, s32 modelId) {
     if (block == NULL) {
         return;
     }
-    if (__builtin_memcmp(block, "DNMO", 4) != 0 || ((NatModelHeader *) block)->fileSize != (u32) model->fileSize ||
+    if (memcmp(block, "DNMO", 4) != 0 || ((NatModelHeader *) block)->fileSize != (u32) model->fileSize ||
         ((NatModelHeader *) block)->numChunks != (u32) model->numberOfBatches) {
         free(block);
         return;

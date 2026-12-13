@@ -5,7 +5,7 @@
 #include <ultra64.h>
 #include "port.h"
 
-#define memcpy __builtin_memcpy
+#include <string.h>
 
 void pc_fatal(const char *fmt, ...) __attribute__((noreturn));
 void pc_log(const char *fmt, ...);

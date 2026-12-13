@@ -1,5 +1,6 @@
 // Linux port entry. Headless for now: runs the game threads and prints a status
 // line per second (as tools/boottest.py does in ares).
+#include <string.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -151,15 +152,15 @@ int main(int argc, char **argv) {
     rom = sRomPath;
 #endif
     for (i = 1; i < argc; i++) {
-        if (!__builtin_strcmp(argv[i], "--seconds") && i + 1 < argc) {
+        if (!strcmp(argv[i], "--seconds") && i + 1 < argc) {
             seconds = atoi(argv[++i]);
-        } else if (!__builtin_strcmp(argv[i], "--map") && i + 1 < argc) {
+        } else if (!strcmp(argv[i], "--map") && i + 1 < argc) {
             pcBootMap = strtol(argv[++i], NULL, 0); // e.g. 0x07: start save slot 0 straight in that map
-        } else if (!__builtin_strcmp(argv[i], "--interp") && i + 1 < argc) {
+        } else if (!strcmp(argv[i], "--interp") && i + 1 < argc) {
             portGfxSetInterp(strtol(argv[++i], NULL, 0)); // 0 = 30 fps as on the N64; 1-3 = 60/120/240 by interpolation
-        } else if (!__builtin_strcmp(argv[i], "--fast")) {
+        } else if (!strcmp(argv[i], "--fast")) {
             fast = 1; // no 60 Hz pacing: run VIs back to back (testing)
-        } else if (!__builtin_strcmp(argv[i], "--headless")) {
+        } else if (!strcmp(argv[i], "--headless")) {
             sHeadless = 1;
             gPcHeadless = 1;
         } else {
@@ -171,7 +172,7 @@ int main(int argc, char **argv) {
     if (!sHeadless) {
         portGfxInit();
     }
-    __builtin_memset(&idle, 0, sizeof(idle));
+    memset(&idle, 0, sizeof(idle));
     idle.priority = OS_PRIORITY_IDLE;
     pc_thread_adopt(&idle);
     osInitialize();
