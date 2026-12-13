@@ -41,6 +41,7 @@ static int sListFull;       // a block didn't fit: drop the rest of that polygon
 static int sCulling = PVR_CULLING_NONE;   // the next header's (strips only)
 static pvr_poly_hdr_t sHdrLast[3];        // the last header sent to each list this scene
 static int sHdrValid[3];
+static u32 sHdrSent; // headers sent (sendHeader), so a direct triangle knows whether its own is still the last
 
 // the next block of the current list; NULL when the list is full
 static void *blkNext(void) {
@@ -176,15 +177,24 @@ static u32 sPackTexCount;
 static u16 *sPackBuf; // one texture's texels on their way to video memory
 
 static void packOpen(void) {
-    u32 head[4];
+    u32 head[4], i, most = 0;
     sPackFile = fopen(PC_TEX_PATH, "rb");
     if (sPackFile == NULL) {
         return;
     }
     if (fread(head, 4, 4, sPackFile) != 4 || memcmp(head, "DKTX", 4) != 0 || head[1] != 1 ||
         (sPackTex = malloc(head[2] * sizeof *sPackTex)) == NULL ||
-        fread(sPackTex, sizeof *sPackTex, head[2], sPackFile) != head[2] ||
-        (sPackBuf = memalign(32, 1024 * 1024 * 2)) == NULL) {
+        fread(sPackTex, sizeof *sPackTex, head[2], sPackFile) != head[2]) {
+        fclose(sPackFile);
+        sPackFile = NULL;
+        return;
+    }
+    for (i = 0; i < head[2]; i++) { // the buffer fits the largest texture in the pack, not the largest possible
+        if ((u32)sPackTex[i].pw * sPackTex[i].ph * 2 > most) {
+            most = (u32)sPackTex[i].pw * sPackTex[i].ph * 2;
+        }
+    }
+    if ((sPackBuf = memalign(32, most)) == NULL) {
         fclose(sPackFile);
         sPackFile = NULL;
         return;
@@ -521,6 +531,7 @@ static void sendHeader(int l, const pvr_poly_hdr_t *hdr) {
     }
     h = blkNext();
     sListFull = h == NULL;
+    sHdrSent++;
     PROF_COUNT(Headers, 1);
     if (h != NULL) {
         memcpy(h, hdr, sizeof *hdr);
@@ -1106,6 +1117,76 @@ u32 gfxBackendDrawBatch(const GfxState *st, u32 stateId, const GfxVtx *v, u32 nv
     ns = emitStrips(e, tex, spec, pt, bad, corner, nc, skip);
     PROF_LEAVE(prof);
     return ns;
+}
+
+// One triangle as it comes, as OoT's port draws: its header only when the state changed since the last one sent,
+// then its three corners as one PVR strip. A corner outside the scissor leaves it to gfxBackendDrawTriangles (0).
+int gGfxBackendDirect = 1;
+
+int gfxBackendTri(const GfxState *st, u32 stateId, const GfxPoint *a, const GfxPoint *b, const GfxPoint *c) {
+    static StateBake *e;
+    static u32 lastId, lastTexGen, lastSent = 0xFFFFFFFF, lastWidth;
+    static float lastWide, ax, bx, ay;
+    static int tex, spec, list;
+    const GfxPoint *p[3] = { a, b, c };
+    pvr_vertex_t *o;
+    int k;
+    if (!sTargetOn) {
+        return 0;
+    }
+    unsigned prof = PROF_ENTER(TriDirect);
+    beginScene();
+    setClip(st);
+    if (stateId != lastId || sTexGen != lastTexGen || e == NULL || (e->liveTex && e->tmemGen != gGfxTmemGen)) {
+        e = stateBake(st, stateId);
+        lastId = stateId;
+        lastTexGen = sTexGen;
+        tex = e->f.anyK && e->t != NULL;
+        spec = tex && e->f.anyL;
+        list = e->list;
+        lastSent = 0xFFFFFFFF;
+    } else {
+        sFogAlpha = e->fogAlpha;
+    }
+    if (st->cimgWidth != lastWidth || gGfxTargetWide != lastWide) {
+        float fbW = (float)(int)(st->cimgWidth ? st->cimgWidth : 320);
+        lastWidth = st->cimgWidth;
+        lastWide = gGfxTargetWide;
+        ax = SCREEN_W / (fbW * gGfxTargetWide);
+        bx = 0.5f * SCREEN_W * (1.0f - 1.0f / gGfxTargetWide);
+        ay = SCREEN_H / (fbW * 0.75f);
+    }
+    if (sClipOn) {
+        for (k = 0; k < 3; k++) {
+            float x = p[k]->sx * ax + bx, y = p[k]->sy * ay;
+            if (x < sClip[0] || x > sClip[2] || y < sClip[1] || y > sClip[3]) {
+                PROF_LEAVE(prof);
+                return 0;
+            }
+        }
+    }
+    if (lastSent != sHdrSent || sList != list || sListFull) {
+        sendHeader(list, stateHeader(e, tex, spec));
+        lastSent = sHdrSent;
+    }
+    if (sListFull || (o = blkTake(3)) == NULL) {
+        sListFull = 1;
+        PROF_LEAVE(prof);
+        return 1;
+    }
+    for (k = 0; k < 3; k++, o++) {
+        const GfxPoint *q = p[k];
+        o->flags = k == 2 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX;
+        o->x = q->sx * ax + bx;
+        o->y = q->sy * ay;
+        o->z = q->iw;
+        o->u = q->s * e->uMul + e->uAdd;
+        o->v = q->t * e->vMul + e->vAdd;
+        cornerColors(st, e, &q->r, tex, &o->argb, &o->oargb);
+    }
+    PROF_COUNT(TrisDirect, 1);
+    PROF_LEAVE(prof);
+    return 1;
 }
 
 // A converted list's strips straight from its vertices, as DKR's and the DMS engine's models: each vertex the corners

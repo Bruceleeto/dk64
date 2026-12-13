@@ -96,13 +96,14 @@ void gfxWarnOnce(const char *key, const char *fmt, ...) {
 
 /* Stand-in for N64 RDRAM below our executable: a stale or unresolved address in a display list
  * (a texture index during a map change, 0xb44) reads whatever RDRAM holds there on the N64, which
- * draws garbage for a frame; here it reads zeros. Allocated on first use, outside game memory
- * (naudio needs that in one 16 MB block); calloc maps it lazily. */
+ * draws garbage for a frame; here it reads zeros. Every such address lands in the first half of one
+ * zero block (an 8 MB copy would not fit a 16 MB Dreamcast); a read runs at most a texture past it. */
 #define LOW_RDRAM_SIZE 0x800000u
-static u8 *sLowRdram;
+#define LOW_RDRAM_MAP 0x10000u
+static u8 sLowRdram[LOW_RDRAM_MAP * 2];
 
 static int inLowRdram(const u8 *p) {
-    return sLowRdram != NULL && p >= sLowRdram && p < sLowRdram + LOW_RDRAM_SIZE;
+    return p >= sLowRdram && p < sLowRdram + sizeof sLowRdram;
 }
 
 u8 *gfxHost(u32 a) {
@@ -113,12 +114,9 @@ u8 *gfxHost(u32 a) {
     host = portHostAddr(host);
     if (host < LOW_RDRAM_SIZE && host < (u32)__executable_start) {
         char key[16];
-        if (sLowRdram == NULL && (sLowRdram = calloc(1, LOW_RDRAM_SIZE)) == NULL) {
-            portAbort("PORT: out of memory");
-        }
         snprintf(key, sizeof key, "low%02x", (unsigned)(sCurW0 >> 24));
         gfxWarnOnce(key, "PORT: gfx low-RDRAM address 0x%08x in command %08x %08x (reads zeros)", a, sCurW0, sCurW1);
-        return sLowRdram + host;
+        return sLowRdram + (host & (LOW_RDRAM_MAP - 1));
     }
     if (host >= PORT_GAME_LIMIT || host < (u32)__executable_start) {
         portAbort("PORT: gfx address 0x%08x resolves outside game memory (0x%08x) in command %08x %08x at 0x%x, "
@@ -448,6 +446,13 @@ static void emitVertex(const RspVtx *v) {
 /* the backends without strips (Linux, the tools) */
 __attribute__((weak)) int gGfxBackendStrips = 0;
 __attribute__((weak)) int gGfxBackendPoints = 0;
+__attribute__((weak)) int gGfxBackendDirect = 0;
+
+__attribute__((weak)) int gfxBackendTri(const GfxState *st, u32 stateId, const GfxPoint *a, const GfxPoint *b,
+                                        const GfxPoint *c) {
+    (void)st, (void)stateId, (void)a, (void)b, (void)c;
+    return 0;
+}
 
 __attribute__((weak)) u32 gfxBackendDrawPoints(const GfxState *st, u32 stateId, const GfxPoint *p, u32 np,
                                                const u16 *corner, u32 nc, u32 *skip) {
@@ -591,6 +596,7 @@ static void probeTriangle(const RspVtx *v0, const RspVtx *v1, const RspVtx *v2) 
 static int sDrawAll; /* gfxRunListForTool */
 
 static void triPtr(RspVtx *v0, RspVtx *v1, RspVtx *v2);
+static u32 stripStateId(void);
 
 static void triangle(int a, int b, int c) {
     if (a >= MAX_VTX || b >= MAX_VTX || c >= MAX_VTX) {
@@ -609,8 +615,8 @@ static void triPtr(RspVtx *v0, RspVtx *v1, RspVtx *v2) {
         /* winding in clip space projected (w-signs handled by the cross product of x/w, y/w) */
         /* twice the signed area, summed edge by edge in a fixed order, so that a converted strip, which may turn
          * a triangle's corners, culls an edge-on triangle just as the list did */
-        float x0 = v0->x / v0->w, y0 = v0->y / v0->w, x1 = v1->x / v1->w, y1 = v1->y / v1->w;
-        float x2 = v2->x / v2->w, y2 = v2->y / v2->w;
+        float x0 = v0->x * v0->iw, y0 = v0->y * v0->iw, x1 = v1->x * v1->iw, y1 = v1->y * v1->iw;
+        float x2 = v2->x * v2->iw, y2 = v2->y * v2->iw;
         float e0 = x0 * y1 - x1 * y0, e1 = x1 * y2 - x2 * y1, e2 = x2 * y0 - x0 * y2, cross;
         if (e0 > e1) { float q = e0; e0 = e1; e1 = q; }
         if (e1 > e2) { float q = e1; e1 = e2; e2 = q; }
@@ -630,6 +636,15 @@ static void triPtr(RspVtx *v0, RspVtx *v1, RspVtx *v2) {
         }
     }
     probeTriangle(v0, v1, v2);
+    if (gGfxBackendDirect && !sCap.on && !sDrawAll && !((v0->clip | v1->clip | v2->clip) & 16) && v0->w > 0 &&
+        v1->w > 0 && v2->w > 0) {
+        if (sBatchCount != 0) {
+            flush(); /* in order */
+        }
+        if (gfxBackendTri(&gGfx, stripStateId(), v0, v1, v2)) {
+            return;
+        }
+    }
     if (sStateDirty) {
         sStateDirty = 0;
         if (sBatchCount != 0 && memcmp(&sBatchState, &gGfx, sizeof gGfx) != 0) {

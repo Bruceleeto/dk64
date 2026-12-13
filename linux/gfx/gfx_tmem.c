@@ -14,6 +14,7 @@ u32 gGfxTmemGen;
 
 /* port-only, never game-visible: lives above 16 MB (see memory model) */
 static u8 *sDecoded;
+static u32 sDecodedSize;
 
 int gfxTmemQsRanges(QsRange *out) {
     out[0] = QS_RANGE(sDecoded);
@@ -177,6 +178,7 @@ void gfxTmemSync(void) {
     for (i = sLoadCount; i-- > 0;) {
         TmemLoadRec *r = LOAD_AT(i);
         if (!r->applied) {
+            PROF_COUNT(TmemApplySync, 1);
             applyLoad(r);
         }
     }
@@ -201,6 +203,7 @@ static void syncMask(const TmemMask need) {
     }
     for (i = sLoadCount; i-- > 0;) {
         if (marked >> i & 1) {
+            PROF_COUNT(TmemApplyMask, 1);
             applyLoad(LOAD_AT(i));
         }
     }
@@ -242,6 +245,7 @@ static void loadToTmem(u32 src, u32 srcStride, u32 tmemStart, u32 tmemStride, u3
     if (sLoadCount == TMEM_LOADS) {
         TmemLoadRec *old = LOAD_AT(TMEM_LOADS - 1);
         if (!old->applied && !overwritten(old)) {
+            PROF_COUNT(TmemApplyEvict, 1);
             applyLoad(old); /* the oldest: nothing pending is older */
         }
         sLoadCount--;
@@ -668,8 +672,13 @@ int gfxTmemDecode(const GfxState *st, int ti, GfxTexImage *out) {
     tt = l.tt;
     out->width = w;
     out->height = h;
-    if (sDecoded == NULL) {
-        sDecoded = malloc(1024 * 1024 * 4);
+    if (w * h * 4 > sDecodedSize) { /* grown as needed: 4 MB for the largest would not fit a 16 MB Dreamcast */
+        free(sDecoded);
+        sDecodedSize = w * h * 4;
+        if ((sDecoded = malloc(sDecodedSize)) == NULL) {
+            sDecodedSize = 0;
+            return 0;
+        }
     }
     out->rgba = sDecoded;
     if (t->natKey[0] | t->natKey[1]) {
