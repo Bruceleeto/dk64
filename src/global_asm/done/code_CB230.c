@@ -1,4 +1,6 @@
 #include "common.h"
+void hudSpawnCountdownTimer(s16 arg0, s16 arg1, u8 arg2);
+void mapSaveSlotAndTransition(s32 map, s32 exitIndex, s32 returnExitIndex, s16 flags);
 
 typedef struct {
     s16 unk0;
@@ -137,7 +139,7 @@ void timedWarpTargetUpdate(void) {
         D_global_asm_807FDC90->unk30 = gCurrentActorPointer->animation_state->scale[1];
         D_global_asm_807FDC90->unk2E = 0x96;
         D_global_asm_807FDC98->properties_bitfield |= 0x60;
-        hudSpawnCountdownTimer(0xDC, 0x2A, 0x64, &D_global_asm_807FDC90);
+        hudSpawnCountdownTimer(0xDC, 0x2A, 0x64);
         hudCountdownTimerStart(gLastSpawnedActor);
     }
     if (D_global_asm_807FDC90->unk1A & 0x80) {

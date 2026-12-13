@@ -16,7 +16,7 @@ void func_global_asm_8073CF00(ALVoice *arg0, u8 arg1) {
         sp1C->type = 0xC;
         sp1C->data.i = arg1;
         sp1C->next = 0;
-        n_alEnvmixerParam(arg0->pvoice, 3, sp1C);
+        n_alEnvmixerParam((CustomPVoice *)arg0->pvoice, 3, sp1C);
     }
 }
 
@@ -32,7 +32,7 @@ void n_alSynAllocVoicePriorityB(Struct8073F1E4_container *arg0, u8 arg1) {
         sp1C->type = 0x11;
         sp1C->data.i = arg1;
         sp1C->next = 0;
-        n_alEnvmixerParam(arg0->unk8, 3, sp1C);
+        n_alEnvmixerParam((CustomPVoice *)arg0->unk8, 3, sp1C);
     }
 }
 

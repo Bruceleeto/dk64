@@ -99,7 +99,7 @@ Gfx *projectileRenderSpriteRing(Gfx *dl, Actor *arg1) {
             }
             gDPLoadTextureBlock(dl++, D_global_asm_807FC7C0[idx], G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             guScaleF(sp154, spD4, spD4, spD4);
-            matrixMakeRotationY(&sp114, ((character_change_array->unk2C8 * 0x168) / 4096));
+            matrixMakeRotationY((f32 (*)[4])&sp114, ((character_change_array->unk2C8 * 0x168) / 4096));
             guMtxCatF(sp154, sp114, sp154);
             guTranslateF(sp114, arg1->x_position + spE0, arg1->y_position, arg1->z_position + spD8);
             guMtxCatF(sp154, sp114, sp154);
@@ -234,7 +234,7 @@ void projectileActorUpdate(void) {
         if (aaD->unk13 == 3) {
             effectSetCallback(effectPulseSpinUpdate);
         }
-        effectCreateAtActorBone(sp68.unk0[aaD->unk13 - 1], gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
+        effectCreateAtActorBone((void *)sp68.unk0[aaD->unk13 - 1], gCurrentActorPointer->unk124->unkC, gCurrentActorPointer, 1, 2);
         aaD->unk0 = D_global_asm_8076A068;
         aaD->unk12 = 0;
         gCurrentActorPointer->object_properties_bitfield |= 0x80000;

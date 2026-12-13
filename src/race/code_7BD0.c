@@ -1,4 +1,5 @@
 #include "common.h"
+void func_race_8002F36C(void *arg0, void *arg1);
 
 /*
 // .rodata
@@ -89,7 +90,7 @@ void func_race_8002BC2C(Actor *arg0, s32 arg1, Actor *arg2, Struct8002D148_unk4 
     RaaD = arg0->RaaD;
     temp_v0 = RaaD->unk20;
     temp_v0[arg1].unk0 = arg2;
-    temp_v0[arg1].unk4 = arg3;
+    temp_v0[arg1].unk4 = (RaaD_unk20_unk4 *)arg3;
     arg3->unk45 = 0;
     arg3->unk3A = 0;
     arg3->unk37 = 1;
@@ -99,7 +100,7 @@ void func_race_8002BC2C(Actor *arg0, s32 arg1, Actor *arg2, Struct8002D148_unk4 
             arg3->unk3C = *temp_v0_2 - 1;
             func_race_8002F36C(arg3, temp_v0_2);
         }
-        arg3->unk48 = cameraFindViewportEntry(arg3->unk28);
+        arg3->unk48 = (u32)(cameraFindViewportEntry(arg3->unk28));
     }
 }
 
@@ -109,8 +110,8 @@ void func_race_8002BCB0(Actor *arg0, s32 arg1, s32 *arg2, s32 *arg3) {
 
     aaD = arg0->RaaD;
     temp_t0 = aaD->unk20;
-    *arg2 = temp_t0[arg1].unk0;
-    *arg3 = temp_t0[arg1].unk4;
+    *arg2 = (s32)temp_t0[arg1].unk0;
+    *arg3 = (s32)temp_t0[arg1].unk4;
 }
 
 typedef struct {
@@ -141,8 +142,8 @@ void func_race_8002BCD4(Actor *arg0) {
     var_f12 = -1.0f;
     var_f14 = -1.0f; 
     aaD = arg0->additional_actor_data;
-    var_v1 = D_global_asm_807F5FD4[0].unk0[0];
-    temp_a2 = D_global_asm_807F5FD4[1].unk0[0];
+    var_v1 = (Struct80027880 *)D_global_asm_807F5FD4[0].unk0[0];
+    temp_a2 = (Struct80027880 *)D_global_asm_807F5FD4[1].unk0[0];
     while (var_v1 < temp_a2) {
         if (var_v1->unk0 < var_f0) {
             var_f0 = var_v1->unk0;
@@ -409,7 +410,7 @@ Gfx *func_race_8002C63C(Gfx *dl, Struct8002C63C_arg1 *arg1) {
     gSPDisplayList(dl++, &D_1000118);
     gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
 
-    guScale(arg1->unk50[D_global_asm_807444FC], 0.5f, 0.5f, 1.0f);
+    guScale((Mtx *)arg1->unk50[D_global_asm_807444FC], 0.5f, 0.5f, 1.0f);
     gSPMatrix(dl++, arg1->unk50[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_MUL | G_MTX_PROJECTION);
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
 
@@ -499,11 +500,11 @@ Gfx *func_race_8002CAC8(Gfx *dl, Actor *arg1, RaceAdditionalActorData *arg2) {
         return dl;
     }
 
-    dl = func_race_8002C63C(dl, arg2);
+    dl = func_race_8002C63C(dl, (Struct8002C63C_arg1 *)arg2);
     if (sp24->unk0 & 8) {
         dl = func_race_8002C2E8(dl, arg2);
     } else if (sp24->unk0 & 0x10) {
-        dl = func_race_8002C14C(dl, arg2);
+        dl = func_race_8002C14C(dl, (Struct8002C14C_arg1 *)arg2);
     }
     if (sp24->unk0 & 6) {
         dl = func_race_8002C76C(dl, arg2);
@@ -678,7 +679,7 @@ void func_race_8002D224(u8 arg0) {
     gCurrentActorPointer->control_state = arg0;
     for (i = 0; i < RaaD->unk1E; i++) {
         if (var_s0[i].unk0 != 0) {
-            func_race_8002D148(&var_s0[i], arg0);
+            func_race_8002D148((Struct8002D148 *)&var_s0[i], arg0);
         }
     }
 }
@@ -910,7 +911,7 @@ void func_race_8002DCF0(RaceStruct14 *arg0, s32 arg1) {
     for (i = 0; i < 2; i++) {
         temp_v1 = arg0->unk1C[i];
         if (temp_v1 != NULL) {
-            RaaD = temp_v1->RaaD;
+            RaaD = (RaceAdditionalActorData3 *)temp_v1->RaaD;
             if (arg1 == 1) {
                 if (RaaD->unk8 == 0) {
                     temp_v1->control_state = arg1;
@@ -1133,10 +1134,10 @@ void func_race_8002E2C8(Actor *arg0) {
         sp54 = spawnNodeSpawnById(1, 0, 0, 0, 0, 0, 0);
         sp58 = sp54->unk178;
         sp58->unk27 = 1;
-        func_race_8002BC2C(arg0, 0, sp54, sp58);
+        func_race_8002BC2C(arg0, 0, sp54, (Struct8002D148_unk4 *)sp58);
         var_s1 = 1;
         temp_a2 = sp54->unk17C;
-        func_race_8002BCB0(arg0, 0, temp_a2, &temp_a2->unk4);
+        func_race_8002BCB0(arg0, 0, (s32 *)temp_a2, (s32 *)&temp_a2->unk4);
         sp5C->unk25 = 1;
     } else {
         sp5C->unk25 = 0;
@@ -1146,12 +1147,12 @@ void func_race_8002E2C8(Actor *arg0) {
         sp54 = gLastSpawnedActor;
         sp58 = sp54->additional_actor_data;
         sp58->unk27 = 0;
-        func_race_8002BC2C(arg0, var_s1, sp54, sp58);
+        func_race_8002BC2C(arg0, var_s1, sp54, (Struct8002D148_unk4 *)sp58);
         var_s1++;
         sp58->unk28 = i;
     }
     for (i = 0; i < numRacers; i++) {
-        func_race_8002BCB0(arg0, i, &sp54, &sp58);
+        func_race_8002BCB0(arg0, i, (s32 *)&sp54, (s32 *)&sp58);
         sp58->unk36 = i;
         sp58->unk30 = arg0;
     }
@@ -1210,7 +1211,7 @@ void func_race_8002E484(void) {
     gCurrentActorPointer->y_position = var_a3->y_position;
     gCurrentActorPointer->z_position = var_a3->z_position;
     if (temp_s0->unk34 == 2) {
-        func_race_8002F490(temp_s0);
+        func_race_8002F490((Struct8002F490 *)temp_s0);
     }
     if (temp_s0->unk34 > 0) {
         if (temp_s0->unk34 < 5) {

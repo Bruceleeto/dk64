@@ -504,7 +504,7 @@ extern ActorTiltTableEntry sActorTiltTable[];
 
 extern u16 gSpawnedActorActiveIndex;
 #define ALIGN8_U16(x) ((u16)(((x) + 7) & ~7)) // FAKE: (u16) result narrowing makes the aligned size one CSE unit (add t5, mask t6, sw t6 sp+0x24 at 0x350, lw t8 at 0x378); without it 71 lines
-s32 actorAllocate();
+s32 actorAllocate(u16 type);
 s32 actorDespawn(Actor *actor);
 s32 actorQueueOrDespawn(Actor *actor);
 void actorFlushDespawnQueue(void);
@@ -560,7 +560,7 @@ void actorRiderListFree(Actor *actor);
 void actorRiderListAdd(Actor *actor, Actor *item);
 s32 actorRiderListContains(Actor *actor, Actor *item);
 void actorRegisterGlobalCallback(ActorCallbackNode *node);
-void actorGlobalCallbacksDispatchAndFree();
+void actorGlobalCallbacksDispatchAndFree(u8 arg0);
 void actorFreeCallbackList(Actor *actor);
 void actorCallbackMaskEnable(Actor *actor, s32 mask);
 void actorCallbackMaskDisable(Actor *actor, s32 mask);
@@ -614,7 +614,7 @@ void actorAppendEvent(Actor *source, Actor *target, u8 subtype, s16 value0, s16 
 void actorGlobalStateClearEvents(void);
 void actorUpdatePrevContactFlags(Actor *actor);
 u16 actorLookupClass(u16 type);
-s32 actorCountOwnedByClass();
+s32 actorCountOwnedByClass(Actor *arg0, u16 arg1, s32 (*arg2) (Actor *));
 
 
 extern u8 gPlayerCount;

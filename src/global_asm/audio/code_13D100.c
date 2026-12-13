@@ -8,5 +8,5 @@ void alCSPSetFXParam(ALSeqPlayer *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     sp18.msg.evt19.unk01 = arg2;
     sp18.msg.evt19.unk02 = arg3;
     sp18.msg.evt19.param = arg4;
-    alEvtqPostEvent(&arg0->evtq, &sp18, 0);
+    alEvtqPostEvent(&arg0->evtq, (ALEvent *)&sp18, 0);
 }

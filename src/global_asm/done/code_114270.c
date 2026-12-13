@@ -100,12 +100,12 @@ typedef struct {
     u8 (*unk10)(Struct807122B4_unk4 *);
 } Struct80755264;
 Struct80755264 D_global_asm_80755264[] = {
-    { 1,  1, 0, &D_global_asm_8075523C, 3, 1, 0x10, 0x20, &D_global_asm_807550E8, effectSpriteParticleUpdateRain },
-    { 1,  1, 0, &D_global_asm_80755240, 3, 1, 0x40, 0x40, &D_global_asm_80755128, effectSpriteParticleUpdateSnow },
-    { 8,  0, 0, &D_global_asm_80755244, 0, 2, 0x2C, 0x2C, &D_global_asm_80755168, effectSpriteParticleUpdateBanana },
-    { 1,  1, 0, &D_global_asm_80755254, 3, 1, 0x40, 0x40, &D_global_asm_80755128, effectSpriteParticleUpdateFluff },
-    { 10, 1, 0, &D_global_asm_80755228, 0, 2, 0x20, 0x20, &D_global_asm_807551A8, effectSpriteParticleUpdateFlutter },
-    { 6,  1, 0, &D_global_asm_80755258, 0, 3, 0x20, 0x10, &D_global_asm_807551E8, effectSpriteParticleUpdateFlutter },
+    { 1,  1, 0, D_global_asm_8075523C, 3, 1, 0x10, 0x20, D_global_asm_807550E8, effectSpriteParticleUpdateRain },
+    { 1,  1, 0, D_global_asm_80755240, 3, 1, 0x40, 0x40, D_global_asm_80755128, effectSpriteParticleUpdateSnow },
+    { 8,  0, 0, D_global_asm_80755244, 0, 2, 0x2C, 0x2C, D_global_asm_80755168, effectSpriteParticleUpdateBanana },
+    { 1,  1, 0, D_global_asm_80755254, 3, 1, 0x40, 0x40, D_global_asm_80755128, effectSpriteParticleUpdateFluff },
+    { 10, 1, 0, D_global_asm_80755228, 0, 2, 0x20, 0x20, D_global_asm_807551A8, effectSpriteParticleUpdateFlutter },
+    { 6,  1, 0, D_global_asm_80755258, 0, 3, 0x20, 0x10, D_global_asm_807551E8, effectSpriteParticleUpdateFlutter },
 };
 
 extern s8 D_global_asm_80750754;
@@ -163,14 +163,14 @@ void effectSpritePoolSpawn(u8 arg0, s16 arg1, f32 arg2, s16 arg3, s16 arg4, u8 a
         heapClearBlock(D_global_asm_807550E0->unk4);
         D_global_asm_807FDA1C = arg0;
         for (i = 0; i < D_global_asm_80755264[arg0].unk0; i++) {
-            D_global_asm_807FD9F0[i] = getPointerTableFile(
+            D_global_asm_807FD9F0[i] = (s32)(getPointerTableFile(
                 D_global_asm_80755264[arg0].unk1 ? TABLE_25_TEXTURES_GEOMETRY : TABLE_07_TEXTURES_UNCOMPRESSED,
-                D_global_asm_80755264[arg0].unk4[i], 1U, 1U);
+                D_global_asm_80755264[arg0].unk4[i], 1U, 1U));
         }
         D_global_asm_807FDA18 = D_global_asm_80755264[arg0].unkA;
         D_global_asm_807FDA19 = D_global_asm_80755264[arg0].unkB;
         D_global_asm_807FDA20 = D_global_asm_80755264[arg0].unkC;
-        D_global_asm_807FDA24 = D_global_asm_80755264[arg0].unk10;
+        D_global_asm_807FDA24 = (s32 (*)(Struct807122B4_unk4 *))D_global_asm_80755264[arg0].unk10;
         D_global_asm_807FDA28 = 1;
     }
     temp_a0 = D_global_asm_807FDA30[D_global_asm_807FDA1A];
@@ -684,7 +684,7 @@ s32 effectSpritePoolFadeOut(void) {
         D_global_asm_8077058C = 0;
         heapFreeDeferred(D_global_asm_807550E0->unk4);
         for (i = 0; i < D_global_asm_80755264[D_global_asm_807FDA1C].unk0; i++) {
-            assetFreeBuffer(D_global_asm_807FD9F0[i], 0x34A, 0x64);
+            assetFreeBuffer((void *)D_global_asm_807FD9F0[i], 0x34A, 0x64);
         }
         D_global_asm_807FDA1C = 6;
         D_global_asm_807FDA28 = 0;

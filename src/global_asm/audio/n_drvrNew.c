@@ -85,7 +85,7 @@ void rebuildLowPassCoefficients(Struct8073BC74 *arg0, f32 arg1) {
     if (arg0->unk2 < 0xA) {
         arg0->unk2 = 0xA;
     }
-    computeBiquadCoefficients(arg1, arg0->unk0 + 10.0f, arg0->unk2 / 10.0f, &sp30, &sp24);
+    computeBiquadCoefficients(arg1, arg0->unk0 + 10.0f, arg0->unk2 / 10.0f, (f32 *)&sp30, (f32 *)&sp24);
     for (sp3C = 3; sp3C < 8; sp3C += 1) {
         arg0->unk8[sp3C] = 0;
     }
@@ -160,23 +160,23 @@ void n_alFxNew(ALFx **arg0, ALSynConfig *arg1, s16 arg2, s32 arg3) {
     Struct8073C040_SP24 *sp24;
 
     sp2C = NULL;
-    sp24 = alHeapAlloc(arg3, 1U, 0x30);
-    *arg0 = sp24;
+    sp24 = alHeapAlloc((ALHeap *)arg3, 1U, 0x30);
+    *arg0 = (ALFx *)sp24;
     switch (arg1->fxTypes[arg2]) {
         case 6:
             sp2C = arg1->params[arg2];
             break;
         default:
-            sp2C = &D_global_asm_80756458;
+            sp2C = (s32 *)&D_global_asm_80756458;
             break;
     }
     j = 0;
     sp24->unk8 = sp2C[j++];
     sp24->unk0 = sp2C[j++];
-    sp24->unk4 = alHeapAlloc(arg3, sp24->unk8, 0x28);
-    sp24->unk20 = alHeapAlloc(arg3, sp24->unk0, 2);
+    sp24->unk4 = alHeapAlloc((ALHeap *)arg3, sp24->unk8, 0x28);
+    sp24->unk20 = alHeapAlloc((ALHeap *)arg3, sp24->unk0, 2);
     sp24->unk28 = sp24->unk20;
-    sp24->unk24 = alHeapAlloc(arg3, sp24->unk0, 2);
+    sp24->unk24 = alHeapAlloc((ALHeap *)arg3, sp24->unk0, 2);
     sp24->unk2C = (void *) sp24->unk24;
     for (k = 0; k < sp24->unk0; k++) {
         sp24->unk24[k] = 0;
@@ -194,9 +194,9 @@ void n_alFxNew(ALFx **arg0, ALSynConfig *arg1, s16 arg2, s32 arg3) {
             sp28->unk1C = (sp2C[j++] / 173123.4f) * (u32)(sp28->unk4 - sp28->unk0);
             sp28->unk14 = 1.0f;
             sp28->unk18 = 0;
-            sp28->unk24 = alHeapAlloc(arg3, 1U, 0x38);
-            sp28->unk24->unk14 = alHeapAlloc(arg3, 1U, 0x20);
-            sp28->unk24->unk18 = alHeapAlloc(arg3, 1U, 0x20);
+            sp28->unk24 = alHeapAlloc((ALHeap *)arg3, 1U, 0x38);
+            sp28->unk24->unk14 = alHeapAlloc((ALHeap *)arg3, 1U, 0x20);
+            sp28->unk24->unk18 = alHeapAlloc((ALHeap *)arg3, 1U, 0x20);
             sp28->unk24->unk24 = 0.0f;
             sp28->unk24->unk28 = 1;
         } else {
@@ -205,12 +205,12 @@ void n_alFxNew(ALFx **arg0, ALSynConfig *arg1, s16 arg2, s32 arg3) {
             j++;
         }
         if (sp2C[j]) {
-            sp28->unk20 = alHeapAlloc(arg3, 1U, 0x38);
-            sp28->unk20->unk2C = alHeapAlloc(arg3, 1U, 8);
-            sp28->unk20->unk30 = alHeapAlloc(arg3, 1U, 8);
+            sp28->unk20 = alHeapAlloc((ALHeap *)arg3, 1U, 0x38);
+            sp28->unk20->unk2C = alHeapAlloc((ALHeap *)arg3, 1U, 8);
+            sp28->unk20->unk30 = alHeapAlloc((ALHeap *)arg3, 1U, 8);
             sp28->unk20->unk0 = (s16) sp2C[j];
             j++;
-            _init_lpfilter(sp28->unk20);
+            _init_lpfilter((Struct8073BC74 *)sp28->unk20);
         } else {
             sp28->unk20 = NULL;
             j++;
@@ -219,9 +219,9 @@ void n_alFxNew(ALFx **arg0, ALSynConfig *arg1, s16 arg2, s32 arg3) {
 }
 
 void alN_PVoiceNew(CustomPVoice *arg0, s32 (*arg1)(CustomResampler *), ALHeap *arg2) {
-    arg0->unkC = alHeapAlloc(arg2, 1, 0x20);
-    arg0->unk10 = alHeapAlloc(arg2, 1, 0x20);
-    arg0->unk28 = arg1(&arg0->resampler);
+    arg0->unkC = (s32)(alHeapAlloc(arg2, 1, 0x20));
+    arg0->unk10 = (s32)(alHeapAlloc(arg2, 1, 0x20));
+    arg0->unk28 = (CustomPVoice_unk28)(arg1(&arg0->resampler));
     arg0->resampler.unk8 = 0;
     arg0->resampler.unkC = 1;
     arg0->resampler.unk10 = 0;
@@ -252,7 +252,7 @@ void alN_PVoiceNew(CustomPVoice *arg0, s32 (*arg1)(CustomResampler *), ALHeap *a
     arg0->unk8C = 0;
     arg0->unk92 = 0;
     arg0->unk90 = 0;
-    arg0->unkBC = alHeapAlloc(arg2, 1, 8);
+    arg0->unkBC = (s32)(alHeapAlloc(arg2, 1, 8));
     arg0->unkB8 = 0;
 }
 

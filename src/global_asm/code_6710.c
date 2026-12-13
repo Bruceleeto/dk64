@@ -157,21 +157,21 @@ void audioThreadMain(s32 arg0) {
     found = FALSE;
     var_s0 = 0;
     var_s6 = 1;
-    schedAddClient(&D_global_asm_80767A40, &D_global_asm_8076D4C0, &D_global_asm_8076D698, 2, 2);
-    osSendMesg(&D_global_asm_8076D698, 5, 0);
+    schedAddClient((Struct131B0_2 *)&D_global_asm_80767A40, (Struct131B0_1 *)&D_global_asm_8076D4C0, (s32)&D_global_asm_8076D698, 2, 2);
+    osSendMesg(&D_global_asm_8076D698, (OSMesg)(5), 0);
     while (!found) {
-        osRecvMesg(&D_global_asm_8076D698, &sp58, 1);
+        osRecvMesg(&D_global_asm_8076D698, (void **)&sp58, 1);
         switch (sp58) {
             case 5:
                 if (*((s32 *) D_global_asm_80767A40.unk264)) {
-                    osSendMesg(&D_global_asm_80767A40, 0x29E, 1);
+                    osSendMesg((OSMesgQueue *)&D_global_asm_80767A40, (OSMesg)(0x29E), 1);
                 }
-                audioBuildTask(D_global_asm_8076D4D0.unk8[D_global_asm_807452C0 % 3], var_s0);
+                audioBuildTask((void *)D_global_asm_8076D4D0.unk8[D_global_asm_807452C0 % 3], (void *)var_s0);
                 temp_v0 = var_s6 != 0;
                 var_s6 = 0;
                 var_s0 = D_global_asm_8076D4D0.unk8[(D_global_asm_807452C0 + 1) % 3];
                 if (!temp_v0) {
-                    osRecvMesg(&D_global_asm_8076D6D0, &sp58, 1);
+                    osRecvMesg(&D_global_asm_8076D6D0, (void **)&sp58, 1);
                     audioCheckAiLength(var_s0);
                 }
                 seqUpdateVolumeFades();
@@ -382,10 +382,10 @@ u32 audioDmaCallback(u32 arg0, s32 arg1, void *arg2) {
 void *audioDmaNew(s32 *arg0) {
     if (D_global_asm_80770188.unk0 == 0) {
         D_global_asm_80770188.unk4 = NULL;
-        D_global_asm_80770188.unk8 = &D_global_asm_8076FE68;
+        D_global_asm_80770188.unk8 = (ALLink *)&D_global_asm_8076FE68;
         D_global_asm_80770188.unk0 = 1;
     }
-    *arg0 = &D_global_asm_80770188;
+    *arg0 = (s32)&D_global_asm_80770188;
     return audioDmaCallback;
 }
 
@@ -1397,7 +1397,7 @@ void audioResetAll(void) {
         state = &D_global_asm_80770560[i];
         if ((func_global_asm_80737E30(*seqp) == 1) && (*state != 0x12)) {
             alSeqpStop(*seqp);
-            *state = NULL;
+            *state = (u8)NULL;
         }
     }
     (&D_global_asm_8077058C)[0] = 0;
@@ -1499,9 +1499,9 @@ void sfxPlayWithRandomPan(s16 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
         var_t0 |= 0x80;
     }
     if (D_global_asm_807457D0[D_global_asm_807457D8]) {
-        func_global_asm_80737924(D_global_asm_807457D0[D_global_asm_807457D8]);
+        func_global_asm_80737924((SoundState *)D_global_asm_807457D0[D_global_asm_807457D8]);
     }
-    func_global_asm_80737638(D_global_asm_8076D1F8, arg0, temp_f16, sp40, temp_f0, var_t0, &D_global_asm_807457D0[D_global_asm_807457D8]);
+    func_global_asm_80737638(D_global_asm_8076D1F8, arg0, temp_f16, sp40, temp_f0, var_t0, (struct sndstate **)&D_global_asm_807457D0[D_global_asm_807457D8]);
     func_global_asm_807375E0(D_global_asm_807457D0[D_global_asm_807457D8], 0);
     D_global_asm_807457D8 ^= 1;
 }
@@ -1536,12 +1536,12 @@ s16 playSound(s16 arg0, s32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
             arg5 = ((((D_global_asm_8077058E * 100) / 255) < (arg5 & 0x7F)) ? (arg5 & 0x7F) : ((D_global_asm_8077058E * 100) / 255)) | (arg5 & 0x80);
         }
         if (arg0 < 0x800) {
-            func_global_asm_80737638(D_global_asm_8076D1F8, arg0, arg1, arg2, arg3, arg5, &D_global_asm_807457E4[D_global_asm_80745834]);
+            func_global_asm_80737638(D_global_asm_8076D1F8, arg0, arg1, arg2, arg3, arg5, (struct sndstate **)&D_global_asm_807457E4[D_global_asm_80745834]);
         } else {
-            func_global_asm_80737638(D_global_asm_8076D1FC, arg0 - 0x7FF, arg1, arg2, arg3, arg5, &D_global_asm_807457E4[D_global_asm_80745834]);
+            func_global_asm_80737638(D_global_asm_8076D1FC, arg0 - 0x7FF, arg1, arg2, arg3, arg5, (struct sndstate **)&D_global_asm_807457E4[D_global_asm_80745834]);
         }
         if (arg0 == 0x137) {
-            func_global_asm_807375E0(D_global_asm_807457E4[D_global_asm_80745834], 0x64);
+            func_global_asm_807375E0((N_ALVoice *)D_global_asm_807457E4[D_global_asm_80745834], 0x64);
         }
         var_v1 = D_global_asm_807457E4[D_global_asm_80745834] ? D_global_asm_80745834 : -1;
         osSetThreadPri(NULL, 0xA);
@@ -1606,15 +1606,15 @@ void sfxPlayAtPosition(f32 arg0, f32 arg1, f32 arg2, s16 arg3, u8 arg4, f32 arg5
         } else if (D_global_asm_8077058E >= 0x15) {
             sp43 = (D_global_asm_8077058E * 100) / 255;
         }
-        temp = D_global_asm_807457C8;
+        temp = (SoundState *)D_global_asm_807457C8;
         if (temp) {
             func_global_asm_80737924(temp);
         }
         osSetThreadPri(NULL, 0x1A);
         if (arg3 < 0x800) {
-            func_global_asm_80737638(D_global_asm_8076D1F8, arg3, var_v1, temp_f14, arg5, sp43, &D_global_asm_807457C8);
+            func_global_asm_80737638(D_global_asm_8076D1F8, arg3, var_v1, temp_f14, arg5, sp43, (struct sndstate **)&D_global_asm_807457C8);
         } else {
-            func_global_asm_80737638(D_global_asm_8076D1FC, arg3 - 0x7FF, var_v1, temp_f14, arg5, sp43, &D_global_asm_807457C8);
+            func_global_asm_80737638(D_global_asm_8076D1FC, arg3 - 0x7FF, var_v1, temp_f14, arg5, sp43, (struct sndstate **)&D_global_asm_807457C8);
         }
         osSetThreadPri(NULL, 0xA);
     }
@@ -1674,7 +1674,7 @@ void seqLoadAndPlay(s32 arg0, u8 arg1, f32 arg2) {
     portSwapSeqHeader(D_global_asm_8076BF38[arg0]);
 #endif
     n_alCSeqNew(&D_global_asm_8076BF48[arg0], D_global_asm_8076BF38[arg0]);
-    alSeqpSetSeq(D_global_asm_8076BF20[arg0], &D_global_asm_8076BF48[arg0]);
+    alSeqpSetSeq(D_global_asm_8076BF20[arg0], (ALSeq *)&D_global_asm_8076BF48[arg0]);
     resetCSPChannelStates(D_global_asm_8076BF20[arg0]);
     seqUpdateVolume(arg0);
     func_global_asm_80737E50((ALCSPlayer* ) D_global_asm_8076BF20[arg0]);

@@ -111,17 +111,17 @@ void func_race_800292D0(Actor *arg0) {
         sp58->unk27 = 1;
         func_race_8002BC2C(arg0, var_s1, sp54, sp58);
         temp_a2 = sp54->unk180;
-        func_race_8002BCB0(arg0, 0, temp_a2, &temp_a2->unk4);
+        func_race_8002BCB0(arg0, 0, (s32 *)temp_a2, &temp_a2->unk4);
         aaD->unk25 = 1;
     } else {
         aaD->unk25 = 0;
     }
     for (playerIndex = 0; playerIndex < numRacers; playerIndex++) {
-        func_race_8002BCB0(arg0, playerIndex, &sp54, &sp58);
+        func_race_8002BCB0(arg0, playerIndex, (s32 *)&sp54, (s32 *)&sp58);
         sp58->unk36 = playerIndex;
         sp58->unk30 = arg0;
         if (sp58->unk27 == 0) {
-        actorInitFromSpawnPoint(sp54, sp58);
+        actorInitFromSpawnPoint(sp54, (RaceAdditionalActorData *)sp58);
         }
     }
     aaD->unk26 = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+void func_race_80026354(void *pathState, void *participant, u8 spawnSparks);
 
 typedef struct {
     u8 pad0[0x10 - 0x0];
@@ -369,10 +370,10 @@ void func_race_80029054(void) {
     f32 z, y, x;
 
     a178 = gCurrentActorPointer->unk178;
-    a17C = gCurrentActorPointer->unk17C;
+    a17C = (A17C_race_80029054 *)gCurrentActorPointer->unk17C;
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_race_80028E20(a17C);
+        func_race_80028E20((Struct80028E20_arg0 *)a17C);
         gCurrentActorPointer->noclip_byte = 0x3C;
         a178->unk4 = 0.5f;
         actorClearNodeFlag(gCurrentActorPointer, 1);

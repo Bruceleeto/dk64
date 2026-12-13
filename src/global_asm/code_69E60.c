@@ -1,6 +1,7 @@
 #include "common.h"
 #ifdef TARGET_PC
 #include "port/port.h"
+void func_dk64_boot_800024E0(u8 **arg0, s32 *arg1, void *arg2);
 #endif
 
 extern u8 D_global_asm_80748E00;
@@ -339,7 +340,7 @@ void actorUpdatePositionAndSub140(Actor *arg0) {
     f32 phi_f0;
 
     if (arg0->animation_state) {
-        renderEntryAddOrUpdate(NULL, 0, arg0, xPos, yPos, zPos, arg0->draw_distance, 0, 1, -1, 1);
+        renderEntryAddOrUpdate(NULL, 0, (PropModel *)arg0, xPos, yPos, zPos, arg0->draw_distance, 0, 1, -1, 1);
     }
     if (arg0->ledge_info_pointer) {
         if (arg0->animation_state) {

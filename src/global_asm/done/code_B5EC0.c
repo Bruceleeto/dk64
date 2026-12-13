@@ -1,4 +1,5 @@
 #include "common.h"
+void behaviourUpdateShadowAlpha(void);
 
 extern u8 D_global_asm_807FBD70;
 extern s32 D_global_asm_80750600[];

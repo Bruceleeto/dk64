@@ -1,4 +1,5 @@
 #include "common.h"
+s32 zoneFindBestReachablePoint(u8 mode, Actor *actor, void *zone, s16 *outX, s16 *outY, s16 *outZ);
 
 // doable, close
 // https://decomp.me/scratch/KfxB4

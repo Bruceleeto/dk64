@@ -1,4 +1,5 @@
 #include "common.h"
+s32 playerCanTakeHit(Actor *arg0);
 
 void actorTriggerPlayerKnockbackSound(Actor *arg0, Actor *arg1, s32 arg2, s32 arg3) {
     u8 temp_a2;

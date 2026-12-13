@@ -25,7 +25,7 @@ typedef struct{
 // TODO: This feels like it shouldn't be hardcoded
 void func_dk64_boot_80000A30(void) {
     D_dk64_boot_80013A70 = (u8 *)0x80130000;
-    osCreateThread(&D_dk64_boot_800138C0, 2, func_dk64_boot_80000AA0, NULL, D_dk64_boot_80013A70 + 0x3E80, 0xA);
+    osCreateThread(&D_dk64_boot_800138C0, 2, (void (*)(void *))func_dk64_boot_80000AA0, NULL, D_dk64_boot_80013A70 + 0x3E80, 0xA);
     osStartThread(&D_dk64_boot_800138C0);
     while (TRUE) {};
 }
@@ -111,7 +111,7 @@ void func_dk64_boot_80000CD4(void) {
         func_dk64_boot_8000102C(tmp_s0->unk0, tmp_s0->unk4 - tmp_s0->unk0, tmp_s0);
         sp38 = tmp_s0;
         sp34 = 0x80380000;
-        func_dk64_boot_800024E0(&sp38, &sp34, 0x803C0000);
+        func_dk64_boot_800024E0((u8 **)&sp38, &sp34, (void *)(0x803C0000));
         func_dk64_boot_80000D8C((void*)0x80100000);
     }
 }

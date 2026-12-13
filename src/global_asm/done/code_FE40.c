@@ -1,4 +1,6 @@
 #include "common.h"
+void func_dk64_boot_800024E0(u8 **arg0, s32 *arg1, void *arg2);
+void func_dk64_boot_80002790(void *inBuf, void *outBuf, void *window, s32 windowBits);
 
 extern void *D_global_asm_807ECE18;
 extern s8 D_global_asm_80746834;
@@ -59,10 +61,10 @@ void dmaReadAssetDecompress(u32 arg0, u8 *arg1, s32 *arg2, u8 arg3, u8 arg4, u8 
     switch (arg5) {
         case 1:
             if (arg3) {
-                func_dk64_boot_800024E0(&sp5C, &arg1, D_global_asm_807ECE18);
+                func_dk64_boot_800024E0(&sp5C, (s32 *)&arg1, D_global_asm_807ECE18);
             }
             if (arg4) {
-                func_dk64_boot_800024E0(&sp5C, &arg1, D_global_asm_807ECE18);
+                func_dk64_boot_800024E0(&sp5C, (s32 *)&arg1, D_global_asm_807ECE18);
             }
             break;
         case 2:

@@ -105,7 +105,7 @@ void actorTriggerRampWithSfx(void) {
 */
 
 void actorSpawnNodeEntryAtActor(u16 arg0, s16 arg1) {
-    actorSpawnNodeEntryScaled(arg0, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0, 0, arg1, gCurrentActorPointer);
+    actorSpawnNodeEntryScaled(arg0, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, 0, 0, arg1, (s32)gCurrentActorPointer);
 }
 
 void actorPlaceAttachedChildren(s16 arg0) {
@@ -806,7 +806,7 @@ void actorMirrorParentModelY(void) {
     gCurrentActorPointer->unkA8 = aad->parent->unkA8;
     gCurrentActorPointer->z_position = aad->parent->z_position;
     gCurrentActorPointer->object_properties_bitfield |= 0x200;
-    gCurrentActorPointer->unk8 = gCurrentActorPointer->animation_state->bone_arrays[D_global_asm_807444FC];
+    gCurrentActorPointer->unk8 = (u32 *)gCurrentActorPointer->animation_state->bone_arrays[D_global_asm_807444FC];
     memcpy(gCurrentActorPointer->unk8, gCurrentActorPointer->unk11C->unk8, gCurrentActorPointer->unk0->unk20 * sizeof(Mtx));
     guMtxIdentF(spC8);
     spC8[1][1] = -1.0f;
@@ -814,7 +814,7 @@ void actorMirrorParentModelY(void) {
     guMtxCatF(sp48, spC8, spC8);
     guMtxF2L(spC8, &sp108);
     guTranslateF(sp48, gCurrentActorPointer->x_position, gCurrentActorPointer->unkA8, gCurrentActorPointer->z_position);
-    var_s1 = gCurrentActorPointer->unk8;
+    var_s1 = (Mtx *)gCurrentActorPointer->unk8;
     for (i = 0; i < gCurrentActorPointer->unk0->unk20; i++) {
         guMtxL2F(sp88, var_s1);
         guMtxCatF(sp88, spC8, sp88);
@@ -864,7 +864,7 @@ void actorMirrorParentModelAxis(void) {
     gCurrentActorPointer->unkA8 = gCurrentActorPointer->unk11C->unkA8;
     gCurrentActorPointer->z_position = gCurrentActorPointer->unk11C->z_position;
     gCurrentActorPointer->object_properties_bitfield |= 0x200;
-    gCurrentActorPointer->unk8 = gCurrentActorPointer->animation_state->bone_arrays[D_global_asm_807444FC];
+    gCurrentActorPointer->unk8 = (u32 *)gCurrentActorPointer->animation_state->bone_arrays[D_global_asm_807444FC];
     memcpy(gCurrentActorPointer->unk8, gCurrentActorPointer->unk11C->unk8, gCurrentActorPointer->unk0->unk20 * sizeof(Mtx));
     guMtxIdentF(spE8);
     if (aad->unkE & 1) {
@@ -881,7 +881,7 @@ void actorMirrorParentModelAxis(void) {
         guTranslateF(sp68, 0.0f, 0.0f, (f32) aad->unkC);
     }
     i = 0;
-    var_s1 = gCurrentActorPointer->unk8;
+    var_s1 = (Mtx *)gCurrentActorPointer->unk8;
     for (i = 0; i < gCurrentActorPointer->unk0->unk20; i++) {
         guMtxL2F(spA8, var_s1);
         guMtxCatF(spA8, spE8, spA8);
@@ -995,14 +995,14 @@ void actorGroupBoneFrameUpdate(void) {
             }
             break;
         case 2:
-            actorSetNodeValuesForFrame(aaD);
+            actorSetNodeValuesForFrame((s32 *)aaD);
             gCurrentActorPointer->unk168++;
             if (gCurrentActorPointer->unk168 == 0xB) {
                 gCurrentActorPointer->control_state++;
             }
             break;
         case 3:
-            actorSetNodeValuesForFrame(aaD);
+            actorSetNodeValuesForFrame((s32 *)aaD);
             gCurrentActorPointer->unk168++;
             if (gCurrentActorPointer->unk168 >= 0x34) {
                 gCurrentActorPointer->unk168 = RandClamp(1000) % 3;
@@ -1011,7 +1011,7 @@ void actorGroupBoneFrameUpdate(void) {
             break;
         case 10:
             gCurrentActorPointer->unk168 = 0xB;
-            actorSetNodeValuesForFrame(aaD);
+            actorSetNodeValuesForFrame((s32 *)aaD);
             break;
     }
 

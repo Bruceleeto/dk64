@@ -1,5 +1,7 @@
 #include <ultra64.h>
 #include "osint.h"
+u32 __osDisableInt(void);
+void __osRestoreInt(u32);
 
 s32 osRecvMesg(OSMesgQueue *mq, OSMesg *msg, s32 flags)
 {

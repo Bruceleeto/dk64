@@ -1,4 +1,5 @@
 #include "common.h"
+s32 matrix4Invert(f32 (*out)[4], f32 (*mtx)[4]);
 
 
 #if !defined(NONMATCHING) || defined(NMOFF_actorCollisionGetNodeHitPoint)

@@ -15,6 +15,6 @@ void n_alSynSetLowpassCutoff(ALVoice *arg0, f32 arg1) {
         sp1C->type = 0x13;
         sp1C->data.f = arg1;
         sp1C->next = 0;
-        n_alEnvmixerParam(arg0->pvoice, 3, sp1C);
+        n_alEnvmixerParam((CustomPVoice *)arg0->pvoice, 3, sp1C);
     }
 }

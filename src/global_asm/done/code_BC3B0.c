@@ -205,7 +205,7 @@ void actorUpdateLockOnCursor(void) {
         case 0x23:
             if (!camIsFollowingActive()) {
                 camProjectToScreen(D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->y_position + D_global_asm_807FDC94->unk15E, D_global_asm_807FDC94->z_position, &sp40, &sp3C, 0, 1.0f, 0);
-                actorCursorSteer(a178, sp40, sp3C);
+                actorCursorSteer((GlobalASMStruct90 *)a178, sp40, sp3C);
             }
             break;
         case 0x11:
@@ -218,11 +218,11 @@ void actorUpdateLockOnCursor(void) {
                     playSound(0x175, 0x7FFF, 63.0f, 1.0f, 0, 0);
                 }
             } else {
-                actorCursorFireProjectile(a178);
+                actorCursorFireProjectile((s32)a178);
                 D_global_asm_807FDC90->unk2E = 0x64;
                 a178->unk18 = SPAWNER_UNKA_S16(D_global_asm_807FDC9C) != 0 ? SPAWNER_UNKA_S16(D_global_asm_807FDC9C) : 10.0f;
             }
-            camProjectToScreen(a178->unk10, a178->unk12, a178->unk14, a178, &a178->unk4, 0, 1.0f, 0);
+            camProjectToScreen(a178->unk10, a178->unk12, a178->unk14, (f32 *)a178, (f32 *)&a178->unk4, 0, 1.0f, 0);
             break;
     }
     if (!camIsFollowingActive()) {

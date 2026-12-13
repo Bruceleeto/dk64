@@ -1,4 +1,9 @@
 #include "common.h"
+void controllerStartRead(void);
+void controllerUpdate(void);
+void func_jetpac_800286D0(void);
+void func_jetpac_800289EC(void);
+Gfx *screenFadeUpdate(Gfx *dl, u8 arg1);
 
 extern u8 D_global_asm_80767CE8[];
 extern s32 D_global_asm_8076A048;
@@ -56,18 +61,18 @@ void func_jetpac_80024000(void) {
     schedSubmitGfxTask(D_global_asm_8076A050[D_global_asm_807444FC], D_global_asm_8076A088, 3, 1, 0x4D2, 1);
     D_global_asm_807444FC = D_global_asm_807444FC ^ 1;
     object_timer++;
-    D_global_asm_8076A048 = &D_global_asm_80767CE8[(D_global_asm_807444FC) * 0x11B0];
+    D_global_asm_8076A048 = (s32)&D_global_asm_80767CE8[(D_global_asm_807444FC) * 0x11B0];
     controllerUpdate();
     if ((D_global_asm_8076A0B1 & 1) && (D_global_asm_807FD888 == 31.0f)) {
         dl = D_global_asm_8076A050[D_global_asm_807444FC];
     } else {
-        func_jetpac_8002419C(D_global_asm_8076A048, &dl);
+        func_jetpac_8002419C((Struct8002419C_arg0 *)D_global_asm_8076A048, &dl);
     }
     dl = screenFadeUpdate(dl, 0);
     if (is_cutscene_active != 4) {
-        sp28 = D_global_asm_8076A048 + 0xDB0;
+        sp28 = (Gfx **)(D_global_asm_8076A048 + 0xDB0);
         gfxEndDisplayList(dl, D_global_asm_807444FC, &D_global_asm_8076A088, 0);
-        gfxEndSubDisplayList(sp28, D_global_asm_8076A048, &D_global_asm_8076A08C, 1);
+        gfxEndSubDisplayList((Gfx *)sp28, (Gfx *)D_global_asm_8076A048, &D_global_asm_8076A08C, 1);
     } else {
         gfxEndDisplayList(dl, D_global_asm_807444FC, &D_global_asm_8076A088, 1);
     }
@@ -81,10 +86,10 @@ void func_jetpac_8002419C(Struct8002419C_arg0 *arg0, Gfx **arg1) {
     dl = D_global_asm_8076A050[D_global_asm_807444FC];
     gSPSegment(dl++, 0x00, 0x00000000);
     gSPSegment(dl++, 0x02, osVirtualToPhysical(arg0));
-    gSPSegment(dl++, 0x01, osVirtualToPhysical(D_global_asm_8076A080));
+    gSPSegment(dl++, 0x01, osVirtualToPhysical((void *)D_global_asm_8076A080));
     gSPDisplayList(dl++, &D_1000090);
     gSPDisplayList(dl++, &D_1000040);
-    guOrtho(&arg0->unk80, 0, 320.0f, 0, 240.0f, 1.0f, 10.0f, 1.0f);
+    guOrtho((Mtx *)&arg0->unk80, 0, 320.0f, 0, 240.0f, 1.0f, 10.0f, 1.0f);
     gDPPipeSync(dl++);
     dl = gfxSetFrameBufferColorImage(dl);
     gDPSetColorDither(dl++, G_CD_MAGICSQ);
@@ -339,7 +344,7 @@ void func_jetpac_80024E70(s32 arg0) {
             func_global_asm_80737924(D_global_asm_80770DF8[i]);
         }
     }
-    func_global_asm_80737638(D_global_asm_8076D1F8, D_jetpac_8002BA52[arg0].unk0, 0x7FFF, 0x3F, 1.0f, 0, &D_global_asm_80770DF8[arg0]);
+    func_global_asm_80737638(D_global_asm_8076D1F8, D_jetpac_8002BA52[arg0].unk0, 0x7FFF, 0x3F, 1.0f, 0, (struct sndstate **)&D_global_asm_80770DF8[arg0]);
 }
 
 void func_jetpac_80024F24(s32 arg0, f32 arg1) {

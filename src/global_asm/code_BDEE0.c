@@ -1,4 +1,6 @@
 #include "common.h"
+s32 actorIsTargetWithinAngleDeg(Actor *arg0, Actor *arg1, u16 arg2);
+void behaviourRockingWalk(u8 sideOffset, u8 rollAmount, u8 pivotZ);
 
 extern u8 D_global_asm_807FBD70;
 extern u8 D_global_asm_80750628[];
@@ -266,7 +268,7 @@ s32 actorBuildNodeAlignedMatrix(u8 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) 
                      gCurrentActorPointer->x_position,
                      gCurrentActorPointer->y_position,
                      gCurrentActorPointer->z_position);
-        guMtxCatF(sp80, sp40, &gCurrentActorPointer->unkC);
+        guMtxCatF(sp80, sp40, (float (*)[4])&gCurrentActorPointer->unkC);
         return TRUE;
     }
     return FALSE;
@@ -695,13 +697,13 @@ void behaviourFairyWanderUpdate(void) {
                     sp64.unk0[gCurrentActorPointer->control_state_progress--] + 0x22,
                     (var_t0 * 8) + 100,
                     (var_t0 * 0x14) + 250,
-                    D_global_asm_807FDCA0->unk1C);
+                    (s32)D_global_asm_807FDCA0->unk1C);
             } else {
                 gCurrentActorPointer->object_properties_bitfield &= 0xFFFF7FFF;
                 gCurrentActorPointer->noclip_byte = 1;
                 gCurrentActorPointer->control_state++;
                 camSetTarget(D_global_asm_807F5D10, gCurrentActorPointer, 4U, 0x1129, 0x264, 0, 0, 0xAF, 0, 0, 1.0f);
-                camSetTargetFocusActor(D_global_asm_807F5D10, gPlayerPointer);
+                camSetTargetFocusActor(D_global_asm_807F5D10, (s32)gPlayerPointer);
             }
             D_global_asm_807FDC90->unk2C = 0xF;
         }

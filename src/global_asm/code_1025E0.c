@@ -32,7 +32,7 @@ s32 gfxResourceCopyEntry(Struct806FD9FC *arg0, s16 arg1, s16 arg2) {
 
     var_v0 = gfxResourceFindById(arg1);
     *arg0 = var_v0->unk8[arg2];
-    return arg0;
+    return (s32)arg0;
 }
 
 f32 gfxResourceGetTimer(s16 arg0) {

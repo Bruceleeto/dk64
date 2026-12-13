@@ -30,9 +30,9 @@ void triggerZoneInit(MapGeometryHeader *arg0) {
     GlobalASMStruct84 *boundingBoxArray;
 
     var_s1 = &D_global_asm_807F9410;
-    temp_v0 = arg0->unk54 + ((u8*)arg0);
+    temp_v0 = (s32 *)(arg0->unk54 + ((u8*)arg0));
     count = *(s32*)(&((u8*)arg0)[arg0->unk54]);
-    boundingBoxArray = &((u8*)arg0)[arg0->unk54 + 4];
+    boundingBoxArray = (GlobalASMStruct84 *)(&((u8*)arg0)[arg0->unk54 + 4]);
     D_global_asm_807F9410 = NULL;
     for (i = 0; i < count; i++) {
         temp_v0_2 = malloc(sizeof(GlobalASMStruct85));

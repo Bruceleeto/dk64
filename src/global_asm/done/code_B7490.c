@@ -1,4 +1,6 @@
 #include "common.h"
+void behaviourPickRandomTargetY(void);
+void enemyAggroStateUpdate(s32 aggroDist, s32 returnScriptId, s32 chaseScriptId);
 
 extern s16 D_global_asm_80750340;
 
@@ -435,7 +437,7 @@ void behaviourCheckZoneReachAndSpawn(void) {
         D_global_asm_807FDC90->unk2C--;
         return;
     }
-    if (zoneCanReachPoint(gCurrentActorPointer, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->y_position, D_global_asm_807FDC94->z_position, D_global_asm_807FDCA0) && behaviourIsTargetWithinRadiusAndAngle(0x96, 0x96)) {
+    if (zoneCanReachPoint(gCurrentActorPointer, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->y_position, D_global_asm_807FDC94->z_position, (FenceStruct *)D_global_asm_807FDCA0) && behaviourIsTargetWithinRadiusAndAngle(0x96, 0x96)) {
         gCurrentActorPointer->control_state = 0x26;
         gCurrentActorPointer->control_state_progress = 0;
     }
@@ -569,7 +571,7 @@ void behaviourFlyPatrolWithCallback(int (*arg0)(), u16 arg1, u16 arg2, s16 arg3)
                     D_global_asm_807FDC90->unk2C = 0x64;
                     // fallthrough
                 case 1:
-                    if ((actorFlyTowardPosition(D_global_asm_807FDC90, 0x23) & 1) || ((gCurrentActorPointer->y_position < (D_global_asm_807FDC90->unkC + 0xF)))) {
+                    if ((actorFlyTowardPosition((GlobalASMStruct91 *)D_global_asm_807FDC90, 0x23) & 1) || ((gCurrentActorPointer->y_position < (D_global_asm_807FDC90->unkC + 0xF)))) {
                         gCurrentActorPointer->control_state = D_global_asm_807FDC9C->unk10;
                         gCurrentActorPointer->control_state_progress = 0;
                     }
@@ -626,26 +628,26 @@ void behaviourFlyPatrolWithCallback(int (*arg0)(), u16 arg1, u16 arg2, s16 arg3)
 
 void behaviourFlyPatrolState(void) {
     initializeCharacterSpawnerActor();
-    behaviourFlyPatrolWithCallback(behaviourCheckZoneReachAndSpawn, 0x251, 0x250, 0x10E);
+    behaviourFlyPatrolWithCallback((int (*)())behaviourCheckZoneReachAndSpawn, 0x251, 0x250, 0x10E);
     currentActorAnimTryIdleVariant(0, &D_global_asm_807FDC90->unk28);
 }
 
 void behaviourFlyPatrolState2(void) {
     initializeCharacterSpawnerActor();
-    behaviourFlyPatrolWithCallback(projectileSpawnWithTimer, 0x251, 0x250, 0x10E);
+    behaviourFlyPatrolWithCallback((int (*)())projectileSpawnWithTimer, 0x251, 0x250, 0x10E);
     currentActorAnimTryIdleVariant(0, &D_global_asm_807FDC90->unk28);
 }
 
 void behaviourFlyPatrolState3(void) {
     initializeCharacterSpawnerActor();
-    behaviourFlyPatrolWithCallback(projectileSpawnScriptedInRange, 0x254, 0x252, 0x108);
+    behaviourFlyPatrolWithCallback((int (*)())projectileSpawnScriptedInRange, 0x254, 0x252, 0x108);
     actorSpawnPeriodicBoneEffect();
     currentActorAnimTryIdleVariant(0, &D_global_asm_807FDC90->unk28);
 }
 
 void behaviourFlyPatrolState4(void) {
     initializeCharacterSpawnerActor();
-    behaviourFlyPatrolWithCallback(behaviourCheckZoneReachAndSpawn, 0x251, 0x250, 0x10E);
+    behaviourFlyPatrolWithCallback((int (*)())behaviourCheckZoneReachAndSpawn, 0x251, 0x250, 0x10E);
     if (gCurrentActorPointer->control_state != 0x37) {
         projectileAimAndSpawnWithTimer();
     }
@@ -698,7 +700,7 @@ void actorAirPatrolStep(u8 arg0, s16 arg1, s16 arg2) {
                     gCurrentActorPointer->control_state_progress = 3;
                     // Fallthrough
                 case 3:
-                    actorFlyTowardPosition(D_global_asm_807FDC90, 0x26);
+                    actorFlyTowardPosition((GlobalASMStruct91 *)D_global_asm_807FDC90, 0x26);
                     break;
             }
             break;

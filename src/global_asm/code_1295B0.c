@@ -432,7 +432,7 @@ void actorKnockbackFromAttacker(s16 arg0) {
 }
 
 void spawnNodesInitForMap(void* arg0) {
-    spawnNodeListInitFromMap(arg0, D_global_asm_80755690, D_global_asm_80755694);
+    spawnNodeListInitFromMap(arg0, (FenceDataStruct *)D_global_asm_80755690, (SpawnerDataStruct *)D_global_asm_80755694);
 }
 
 void actorAllocBoneRotations(s16 arg0, s16 arg1) {
@@ -1404,7 +1404,7 @@ void spawnNodeListInitFromMap(s16 *file, FenceDataStruct *fence, SpawnerDataStru
             count = (var_s0->unk8 = 0);
         }
 
-        file_fence_6 = file_copy;
+        file_fence_6 = (Fence6Struct *)file_copy;
 
         if (count != 0) {
             var_s0->unkC = malloc(count * (sizeof(Fence6Struct)));
@@ -1426,14 +1426,14 @@ void spawnNodeListInitFromMap(s16 *file, FenceDataStruct *fence, SpawnerDataStru
             }
         }
 
-        file_copy = file_fence_6;
+        file_copy = (s16 *)file_fence_6;
         if (file_copy) {
             count = (var_s0->unk10 = *(file_copy++));
         } else {
             count = (var_s0->unk10 = 0);
         }
 
-        file_fence_a = file_copy;
+        file_fence_a = (FenceAStruct *)file_copy;
 
         if (count != 0) {
             var_s0->unk14 = malloc(count * (sizeof(FenceAStruct)));
@@ -1443,7 +1443,7 @@ void spawnNodeListInitFromMap(s16 *file, FenceDataStruct *fence, SpawnerDataStru
             var_s0->unk14[j] = *(file_fence_a++);
         }
 
-        file_copy = file_fence_a;
+        file_copy = (s16 *)file_fence_a;
         if (file_copy) {
             var_s0->unk18 = *(file_copy++);
             var_s0->unk19 = *(file_copy++);
@@ -1483,7 +1483,7 @@ void spawnNodeListInitFromMap(s16 *file, FenceDataStruct *fence, SpawnerDataStru
         }
 
         file_spawner = (SpawnerFileData *) file_spawner_sub;
-        spawnNodeAssignZone(var_s0_2);
+        spawnNodeAssignZone((Struct80755690_unk4 *)var_s0_2);
     }
 }
 

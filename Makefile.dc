@@ -27,8 +27,8 @@ INCLUDES := -I . -I include -I include/2.0L -I include/2.0L/PR $(KOS_INC_PATHS) 
 BASE_CFLAGS := -ml -m4-single -O2 -g -MMD -MP -w -fno-builtin -fno-common -fno-strict-aliasing \
                -fsigned-char -ffp-contract=off -fwrapv -fno-aggressive-loop-optimizations \
                -fno-PIC -fno-PIE -matomic-model=soft-gusa -ftls-model=local-exec
-CFLAGS          := $(BASE_CFLAGS) -std=gnu89 -D_arch_dreamcast $(DEFINES) $(INCLUDES)
-CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -D_arch_dreamcast $(DEFINES) -I imported/include \
+CFLAGS          := $(BASE_CFLAGS) -std=gnu23 -D_arch_dreamcast -DSHZ_BACKEND=SHZ_SH4 $(DEFINES) $(INCLUDES)
+CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu23 -D_arch_dreamcast -DSHZ_BACKEND=SHZ_SH4 $(DEFINES) -I imported/include \
                    $(INCLUDES)
 # Where linux/main.c opens the asset pack (and the ROM, without one): /pc (dcload's host folder,
 # pc/ beside dk64.elf) or /cd (the disc).

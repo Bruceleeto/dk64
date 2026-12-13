@@ -78,7 +78,7 @@ void actorSpawnNodeEntryScaled(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, u8 arg5,
     sp2C[0] = arg5;
     sp2C[1] = arg4;
     sp2C[2] = arg6;
-    actorListSpawnNodeEntry(arg0, x, y, z, 0, var_f0, arg7, &sp2C);
+    actorListSpawnNodeEntry(arg0, x, y, z, 0, var_f0, (Actor *)arg7, (Struct807500B4 *)&sp2C);
 }
 
 void effectSpawnAttachedSprite(AAD_global_asm_806A5EAC *arg0, void *sprite, f32 scale) {
@@ -88,7 +88,7 @@ void effectSpawnAttachedSprite(AAD_global_asm_806A5EAC *arg0, void *sprite, f32 
     effectSetDuration(-1);
     effectSetDepth(1);
     effectSetFrameDelay(2);
-    arg0->unk4 = effectCreateAtActorBone(sprite, scale * 0.35, gCurrentActorPointer, 1, 2);
+    arg0->unk4 = (s32)(effectCreateAtActorBone(sprite, scale * 0.35, gCurrentActorPointer, 1, 2));
 }
 
 void actorHealthDropUpdate(void) {

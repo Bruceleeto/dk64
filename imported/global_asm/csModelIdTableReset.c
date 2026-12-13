@@ -206,7 +206,7 @@ extern Actor *gActivePlayerActor;
 
 extern u32 gGlobalCutsceneFlags;
 void hudSpawnCountdownTimer(s32, s32, u8, void *);
-void modelAnimEntrySetUnkC();
+void modelAnimEntrySetUnkC(s16 arg0, s16 arg1, s16 arg2);
 void csCmdExec(CsCmd *cmd, CsState *cs, s16 csId);
 void csSetDamageCooldownForModel(s16 modelId);
 void csSendMsgByActorType(s16 actorType, s16 msgParam);

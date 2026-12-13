@@ -1,4 +1,13 @@
 #include "common.h"
+void actorTargetTableLoad(void *header);
+void collisionInitStaticCache(void *header);
+void effectWaterInitNodes(MapGeometryHeader *arg0);
+void lightApplyToActors(void);
+void mapChunkUpdateAssetStreaming(void);
+void mapChunksInitFromMapData(void *data);
+void mapOffsetSlotsUpdate(void);
+void modelPendingEntriesProcess(void);
+void modelSlotsStepSegmentCommands(void);
 
 extern u8 D_global_asm_807444F0;
 extern f32 D_global_asm_80747CD0;
@@ -322,7 +331,7 @@ void mapNodeTreeInitSurfaceEffects(Struct8062F420 *arg0, s32 *arg1) {
                 *arg1 = arg0->unkAC[i] + 1;
             }
         }
-        mapNodeTreeInitSurfaceEffects(arg0->unk0, arg1);
+        mapNodeTreeInitSurfaceEffects((Struct8062F420 *)arg0->unk0, arg1);
         arg0 = arg0->unk4;
     } while (TRUE);
 }
@@ -430,8 +439,8 @@ void *mapTreeCloneShape(Struct8062BA74_1 *arg0) {
     temp_v0->unk4 = 0;
     temp_v0->unk8 = 0;
     temp_v0->unk1 = 3;
-    temp_v0->unkC = mapTreeCloneShape(arg0->unk0);
-    temp_v0->unk10 = mapTreeCloneShape(arg0->unk4);
+    temp_v0->unkC = (s32)(mapTreeCloneShape(arg0->unk0));
+    temp_v0->unk10 = (s32)(mapTreeCloneShape(arg0->unk4));
     return temp_v0;
 }
 
@@ -546,7 +555,7 @@ void mapTreeUpdateModelNodes(Struct8062BB2C_arg0 *arg0, Struct8062BB2C_arg1 *arg
                         current = arg1->unk4;
                         while (current != NULL) {
                             next = current->unk14;
-                            modelPendingQueueInsert(current, arg2);
+                            modelPendingQueueInsert((Chunk14 *)current, arg2);
                             current = next;
                         }
                         break;
@@ -682,7 +691,7 @@ u8 mapTestModelFloor(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     var_s0 = D_global_asm_807F5FF4;
     while (var_s0 != NULL) {
         if (var_s0->unk24 == 1) {
-            var_s1 |= collisionTestDynamicActorFloor(arg0, var_s0->unk1E, arg1, arg2, arg3, arg4);
+            var_s1 |= collisionTestDynamicActorFloor((void *)arg0, var_s0->unk1E, arg1, arg2, arg3, (f32 *)arg4);
         }
         var_s0 = var_s0->unk14;
     }
@@ -703,15 +712,15 @@ u8 mapTreeTestModelFloor(s32 arg0, Struct8062BDB0_arg1 *arg1, Struct8062BDB0_arg
             if (var_s0 != NULL) {
                 do {
                     if (var_s0->unk24 == 1) {
-                        var_s1 |= collisionTestDynamicActorFloor(arg0, var_s0->unk1E, arg3, arg4, arg5, arg6);
+                        var_s1 |= collisionTestDynamicActorFloor((void *)arg0, var_s0->unk1E, arg3, arg4, arg5, (f32 *)arg6);
                     }
-                    var_s0 = var_s0->unk14;
+                    var_s0 = (Struct8062BDB0_arg2_unk4 *)var_s0->unk14;
                 } while (var_s0 != NULL);
             }
             return var_s1;
         case 0:
-            var_s1 |= mapTreeTestModelFloor(arg0, arg1->unk0, arg2->unkC, arg3, arg4, arg5, arg6);
-            new_var = mapTreeTestModelFloor(arg0, arg1->unk4, arg2->unk10, arg3, arg4, arg5, arg6);
+            var_s1 |= mapTreeTestModelFloor(arg0, (Struct8062BDB0_arg1 *)arg1->unk0, (Struct8062BDB0_arg2 *)arg2->unkC, arg3, arg4, arg5, arg6);
+            new_var = mapTreeTestModelFloor(arg0, (Struct8062BDB0_arg1 *)arg1->unk4, (Struct8062BDB0_arg2 *)arg2->unk10, arg3, arg4, arg5, arg6);
             return var_s1 | new_var;
     }
     return 0;
@@ -861,7 +870,7 @@ Gfx *mapRenderPlayerView(Gfx *dl, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 ar
     s32 pad[25];
     Gfx *temp_s3;
 
-    temp_s3 = &character_change_array[cc_player_index].unk1F0[D_global_asm_807444FC];
+    temp_s3 = (Gfx *)&character_change_array[cc_player_index].unk1F0[D_global_asm_807444FC];
     D_global_asm_807F5E64 = 0;
     D_global_asm_807F5FB4 = arg7;
     D_global_asm_807F5FB0 = arg8;
@@ -872,11 +881,11 @@ Gfx *mapRenderPlayerView(Gfx *dl, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 ar
     planeFromTwoPoints(arg1, arg2, arg3, arg4, arg5, arg6);
     frustumCalculateCornerRays(D_global_asm_807F5FB4, D_global_asm_807F5FB0, D_global_asm_807F5FA8);
     frustumCornersTransformByInverse(&character_change_array[cc_player_index].unk8[D_global_asm_807444FC]);
-    frustumOrientPolyNormals(arg1, arg2, arg3, &D_global_asm_807F5E68, &D_global_asm_807F5E20);
-    mapTreeFrameUpdate(D_global_asm_807F5DE4, D_global_asm_807F5E60, D_global_asm_807F5FF0, arg1, arg2, arg3, 0, !D_global_asm_807F5FEC, (D_global_asm_80750AB4 >= 2));
+    frustumOrientPolyNormals(arg1, arg2, arg3, (GlobalASMStruct64 *)&D_global_asm_807F5E68, (f32 *)&D_global_asm_807F5E20);
+    mapTreeFrameUpdate((s32)D_global_asm_807F5DE4, (s32)D_global_asm_807F5E60, D_global_asm_807F5FF0, arg1, arg2, arg3, 0, !D_global_asm_807F5FEC, (D_global_asm_80750AB4 >= 2));
     gSPSegment(dl++, 0x06, osVirtualToPhysical(D_global_asm_807F5DE8));
     gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
-    dl = actorBuildLightDisplayList(dl, character_change_array[cc_player_index].playerPointer, cc_player_index);
+    dl = (Gfx *)(actorBuildLightDisplayList(dl, character_change_array[cc_player_index].playerPointer, cc_player_index));
     gSPSegment(dl++, 0x05, osVirtualToPhysical(temp_s3));
     gDPSetHilite1Tile(temp_s3++, G_TX_RENDERTILE, &character_change_array[cc_player_index].unk1D0[D_global_asm_807444FC], 32, 32);
     gSPEndDisplayList(temp_s3++);
@@ -887,7 +896,7 @@ Gfx *mapRenderPlayerView(Gfx *dl, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 ar
     gSPLookAt(dl++, osVirtualToPhysical(&character_change_array[cc_player_index].unk190[D_global_asm_807444FC]));
     mapSetClipBounds(character_change_array[cc_player_index].unk270[0], character_change_array[cc_player_index].unk270[1], character_change_array[cc_player_index].unk270[2], character_change_array[cc_player_index].unk270[3]);
     dl = fogApply(dl);
-    dl = gfxDrawPlayerViewBackground(dl, cc_player_index);
+    dl = (Gfx *)(gfxDrawPlayerViewBackground(dl, cc_player_index));
     gSPMatrix(dl++, osVirtualToPhysical(&character_change_array[cc_player_index].unk88[D_global_asm_807444FC]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gSPMatrix(dl++, osVirtualToPhysical(&character_change_array[cc_player_index].unk8[D_global_asm_807444FC]), G_MTX_NOPUSH | G_MTX_MUL | G_MTX_PROJECTION);
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
@@ -913,7 +922,7 @@ extern u8 D_global_asm_807F6009;
 // TODO: Might be a fake match?
 Gfx *renderScreenSpaceEffects(Gfx *dl, f32 arg1, f32 arg2, f32 arg3) {
     D_global_asm_807F6009 = 0xFF;
-    return renderEntryListBuildDisplayList(dl, D_global_asm_807F5FF8, arg1, arg2, arg3, 0x30030, -1, 0);
+    return renderEntryListBuildDisplayList(dl, (Struct80630B70 *)D_global_asm_807F5FF8, arg1, arg2, arg3, 0x30030, -1, 0);
 }
 
 // Displaylist stuff, close
@@ -1022,10 +1031,10 @@ Gfx *mapViewDrawPass(Gfx *dl, Struct8062CA70_arg1 *arg1, u8 arg2) {
             temp_v1 = arg1->unkAC[i];
             if ((D_global_asm_807F5FB8[temp_v1].unk80 != 0.0) && (D_global_asm_807F5FB8[temp_v1].unk8C)) {
                 gSPMatrix(dl++, osVirtualToPhysical(&D_global_asm_807F5FB8[temp_v1].unk0[D_global_asm_807444FC]), G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
-                gSPDisplayList(dl++, osVirtualToPhysical(arg1->unk1C[i]));
+                gSPDisplayList(dl++, osVirtualToPhysical((void *)arg1->unk1C[i]));
                 gSPPopMatrix(dl++, G_MTX_MODELVIEW);
             } else {
-                gSPDisplayList(dl++, osVirtualToPhysical(arg1->unk1C[i]));
+                gSPDisplayList(dl++, osVirtualToPhysical((void *)arg1->unk1C[i]));
             }
             gDPPipeSync(dl++);
         }
@@ -1118,12 +1127,12 @@ void mapTreeResolveNodeAssets(Struct8062D1E0_arg0 *arg0, Struct8062D1E0_arg1 *ar
                 mapChunkResolveNodeAssets();
                 return;
             case 1:
-                modelNodeListSyncFlags(arg1->unk4);
+                modelNodeListSyncFlags((Chunk14 *)arg1->unk4);
                 return;
             case 0:
                 mapTreeResolveNodeAssets(arg0->unk0, arg1->unkC);
                 arg0 = arg0->next;
-                arg1 = arg1->unk10;
+                arg1 = (Struct8062D1E0_arg1 *)arg1->unk10;
                 break;
         }
     } while (TRUE);
@@ -1133,14 +1142,14 @@ void mapTreeResolveNodeAssets(Struct8062D1E0_arg0 *arg0, Struct8062D1E0_arg1 *ar
 void renderEntryPurgeObject(Actor *arg0) {
     s32 sp1C;
 
-    renderEntryRemove(0, arg0, 1, ((u8*)&sp1C+3));
+    renderEntryRemove(0, (PropModel *)arg0, 1, ((u8*)&sp1C+3));
     mapPurgeNodeList(arg0, &sp1C, 1);
 }
 
 u8 mapTreePurgeNodeList(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1, PropModel *arg2, s32 arg3, u8 arg4);
 
 u8 mapPurgeNodeList(void *arg0, void *arg1, u8 arg2) {
-    return mapTreePurgeNodeList(D_global_asm_807F5DE4, D_global_asm_807F5E60, arg0, arg1, arg2);
+    return mapTreePurgeNodeList(D_global_asm_807F5DE4, D_global_asm_807F5E60, arg0, (s32)arg1, arg2);
 }
 
 u8 mapTreePurgeNodeList(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1, PropModel *arg2, s32 arg3, u8 arg4) {
@@ -1151,7 +1160,7 @@ u8 mapTreePurgeNodeList(Struct8062D0CC_arg0 *arg0, Struct8062D0CC_arg1 *arg1, Pr
     }
     switch (arg0->unkB8) {
         case 2:
-            return mapChunkPurgeNodeList(arg2, arg3, arg4);
+            return mapChunkPurgeNodeList(arg2, (s16 *)arg3, arg4);
         case 1:
             arg1->unk4 = renderEntryRemove(arg1->unk4, arg2, 0, &sp27);
             return sp27;
@@ -1214,7 +1223,7 @@ void mapTreeDistributeEntries(Struct8062D414_arg0 *arg0, Struct8062D414_arg1 *ar
                 break;
             case 1:
                 while (arg2 != NULL) {
-                    arg1->unk4 = renderEntryAddOrUpdate(arg1->unk4, arg2->unk24, arg2->unk0, arg2->unk4, arg2->unk8, arg2->unkC, arg2->unk1C, arg2->unk1E, arg2->unk22, arg2->unk20, 0);
+                    arg1->unk4 = (s32)(renderEntryAddOrUpdate((Chunk14 *)arg1->unk4, arg2->unk24, arg2->unk0, arg2->unk4, arg2->unk8, arg2->unkC, arg2->unk1C, arg2->unk1E, arg2->unk22, arg2->unk20, 0));
                     arg2 = arg2->next;
                 }
                 break;
@@ -1227,8 +1236,8 @@ void mapTreeDistributeEntries(Struct8062D414_arg0 *arg0, Struct8062D414_arg1 *ar
                     }
                     arg2 = arg2->next;
                 }
-                mapTreeDistributeEntries(arg0->unk0, arg1->unkC, var_s1);
-                mapTreeDistributeEntries(arg0->unk4, arg1->unk10, var_s2);
+                mapTreeDistributeEntries((Struct8062D414_arg0 *)arg0->unk0, (Struct8062D414_arg1 *)arg1->unkC, var_s1);
+                mapTreeDistributeEntries((Struct8062D414_arg0 *)arg0->unk4, (Struct8062D414_arg1 *)arg1->unk10, var_s2);
                 renderEntryListFree(var_s1);
                 renderEntryListFree(var_s2);
                 break;
@@ -1263,7 +1272,7 @@ typedef struct {
 // The node's box against the view (mapNodeBoxInFrustum). It was void, and its callers read the answer
 // the call left in the return register: x86 gcc kept it there, SH4 gcc didn't (the Rareware logo never spawned).
 s32 mapNodeBoxInFrustum(Struct8062DAF4 *arg0, f32 arg1, f32 arg2, f32 arg3) {
-    return mapBspBoxInFrustum(arg0->unkA0, arg0->unkA2, arg0->unkA4, arg0->unkA6, arg0->unkA8, arg0->unkAA, arg1, arg2, arg3, D_global_asm_807F5FA8, &D_global_asm_807F5E68);
+    return mapBspBoxInFrustum(arg0->unkA0, arg0->unkA2, arg0->unkA4, arg0->unkA6, arg0->unkA8, arg0->unkAA, arg1, arg2, arg3, D_global_asm_807F5FA8, (Struct8062DBDC *)&D_global_asm_807F5E68);
 }
 
 extern f32 D_global_asm_807F5E50[4];
@@ -1352,7 +1361,7 @@ s32 mapBspBoxInFrustum(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg
     }
 
     for (i = 0; i < 5; i++) {
-        if (clipPolyToBox(i, arg0, arg1, arg2, arg3, arg4, arg5, arg10)) {
+        if (clipPolyToBox(i, arg0, arg1, arg2, arg3, arg4, arg5, (Struct8062E1F8 *)arg10)) {
             return TRUE;
         }
     }
@@ -1420,27 +1429,27 @@ s32 clipPolyToBox(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s1
     s32 pad2;
     // The line below is the same as temp_a0 = &arg7[arg0]; but written explicitly which fixes regalloc.
     temp_a0 = (Struct8062E1F8 *)((u8 *)arg7 + (arg0 * sizeof(Struct8062E1F8)));
-    clipPolyAgainstAxis(temp_a0, &sp88, temp_a0->unk18, &sp3C, 0, arg1, 0);
+    clipPolyAgainstAxis((Struct8062E67C *)temp_a0, (f32 *)&sp88, temp_a0->unk18, &sp3C, 0, arg1, 0);
     if (sp3C == 0) {
         return FALSE;
     }
-    clipPolyAgainstAxis(&sp88, &sp40, sp3C, &sp3C, 0, arg4, 1);
+    clipPolyAgainstAxis((Struct8062E67C *)&sp88, (f32 *)&sp40, sp3C, &sp3C, 0, arg4, 1);
     if (sp3C == 0) {
         return FALSE;
     }
-    clipPolyAgainstAxis(&sp40, &sp88, sp3C, &sp3C, 1, arg2, 0);
+    clipPolyAgainstAxis((Struct8062E67C *)&sp40, (f32 *)&sp88, sp3C, &sp3C, 1, arg2, 0);
     if (sp3C == 0) {
         return FALSE;
     }
-    clipPolyAgainstAxis(&sp88, &sp40, sp3C, &sp3C, 1, arg5, 1);
+    clipPolyAgainstAxis((Struct8062E67C *)&sp88, (f32 *)&sp40, sp3C, &sp3C, 1, arg5, 1);
     if (sp3C == 0) {
         return FALSE;
     }
-    clipPolyAgainstAxis(&sp40, &sp88, sp3C, &sp3C, 2, arg3, 0);
+    clipPolyAgainstAxis((Struct8062E67C *)&sp40, (f32 *)&sp88, sp3C, &sp3C, 2, arg3, 0);
     if (sp3C == 0) {
         return FALSE;
     }
-    clipPolyAgainstAxis(&sp88, &sp40, sp3C, &sp3C, 2, arg6, 1);
+    clipPolyAgainstAxis((Struct8062E67C *)&sp88, (f32 *)&sp40, sp3C, &sp3C, 2, arg6, 1);
     if (sp3C != 0) {
         return TRUE;
     }
@@ -1507,7 +1516,7 @@ s32 clipVertexTestAxis(s16 *arg0, u8 arg1, f64 arg3, u8 arg4) {
 
 void clipVertexAppend(void *arg0, s32 *arg1, s32 arg2) {
     // TODO: sizeof()?
-    memcpy((*arg1 * 6) + arg2, arg0, 6);
+    memcpy((void *)((*arg1 * 6) + arg2), arg0, 6);
     *arg1 += 1;
     if (*arg1 >= 0xD) {
         raiseException(1, 0, 0, 0);
@@ -1734,7 +1743,7 @@ void mapHeaderLoad(MapGeometryHeader *arg0) {
     fogSetParams(arg0->unk8 & 1);
     renderSetSegment6Override((arg0->unk8 >> 1) & 1);
     D_global_asm_807444C4 = arg0->unkA;
-    D_global_asm_807FB5E0 = arg0->unk14 * 8;
+    D_global_asm_807FB5E0 = (MapGeometryHeader *)(arg0->unk14 * 8);
     D_global_asm_807FB5E4 = arg0->unk16 * 8;
     D_global_asm_807FB5E8 = arg0->unk10;
     D_global_asm_807FB5EA = arg0->unk12;
@@ -1755,23 +1764,23 @@ void mapHeaderLoad(MapGeometryHeader *arg0) {
     sp4C = arg0->unk38;
     sp40 = arg0->unk44;
     sp3C = arg0->unk48;
-    temp_v1 = FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp44);
-    temp_a0 = FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp40);
-    temp_a1 = FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp3C);
+    temp_v1 = (s32 *)(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp44));
+    temp_a0 = (s32 *)(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp40));
+    temp_a1 = (s32 *)(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp3C));
     D_global_asm_807F5FD0 = *temp_v1 + 1;
-    D_global_asm_807F5FD4 = temp_v1 + 1;
+    D_global_asm_807F5FD4 = (Struct807F5FD4 *)(temp_v1 + 1);
     D_global_asm_807F5FC8 = *temp_a0;
     D_global_asm_807F5FCC = temp_a0 + 1;
     D_global_asm_807F5FC1 = *temp_a1;
-    D_global_asm_807F5FC4 = temp_a1 + 1;
-    D_global_asm_807F5DE4 = FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp54);
-    D_global_asm_807F5DE8 = FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp4C);
-    D_global_asm_807F5DEC = FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp50);
+    D_global_asm_807F5FC4 = (Struct807F5FC4 *)(temp_a1 + 1);
+    D_global_asm_807F5DE4 = (void *)(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp54));
+    D_global_asm_807F5DE8 = (void *)(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp4C));
+    D_global_asm_807F5DEC = (void *)(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp50));
     lightSetTargetColor(1.0f, 1.0f, 1.0f, -1);
     lightCopyTargetColors(-1);
     matrixCacheInit(arg0->unkE << 0xA);
-    mapTreeRelocate(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp54), FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp54), FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp50));
-    displayListResolveTextureImages(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp50), FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp4C));
+    mapTreeRelocate((Struct8062F420 *)FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp54), FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp54), FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp50));
+    displayListResolveTextureImages((Gfx *)FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp50), (Gfx *)FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp4C));
     mapRelocateOffsetTable(FILEOFFSET(&D_global_asm_807F5DE0->unk0, sp44));
     mapSurfaceEffectsReset();
     mapNodeTreeInitSurfaceEffects(D_global_asm_807F5DE4, &sp28);
@@ -1796,14 +1805,14 @@ void mapRelocateOffsetTable(s32 arg0) {
 
     if (D_global_asm_807F5FD0 != 0) {
         for (i = 0; i <= D_global_asm_807F5FD0; i++) {
-            temp = D_global_asm_807F5FD4->unk0[i];
-            D_global_asm_807F5FD4->unk0[i] = temp + arg0;
+            temp = (s32)D_global_asm_807F5FD4->unk0[i];
+            D_global_asm_807F5FD4->unk0[i] = (Struct807F5FD4_unk0 *)(temp + arg0);
         }
     }
 }
 
 s32 mapGetSoundEmitters(s32 *arg0) {
-    *arg0 = D_global_asm_807F5FCC;
+    *arg0 = (s32)D_global_asm_807F5FCC;
     return D_global_asm_807F5FC8;
 }
 
@@ -1818,7 +1827,7 @@ void displayListResolveTextureImages(Gfx *arg0, void *arg1) {
                 // Required for regalloc
                 if (arg0) {}
 
-                arg0->words.w1 = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, arg0->words.w1, 1, 0);
+                arg0->words.w1 = (unsigned int)(getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, arg0->words.w1, 1, 0));
             }
         }
         arg0++;
@@ -1835,9 +1844,9 @@ loop:
 
     switch (arg0->unkB8) {
         case 0:
-            arg0->unk0 = (void *)(((s32)arg0->unk0) + arg1);
+            arg0->unk0 = (s32)((void *)(((s32)arg0->unk0) + arg1));
             arg0->unk4 = (Struct8062F420 *)(((s32)arg0->unk4) + arg1);
-            mapTreeRelocate(arg0->unk0, arg1, arg2);
+            mapTreeRelocate((Struct8062F420 *)arg0->unk0, arg1, arg2);
             arg0 = arg0->unk4;
             goto loop;
 

@@ -12,7 +12,7 @@ u8 screenWipeGetState(void);
 u8 screenWipeGetCooldown(void);
 #endif
 #ifndef PROTO_SKIP_screenWipeStart
-void screenWipeStart();
+void screenWipeStart(u8 arg0);
 #endif
 #ifndef PROTO_SKIP_screenWipeDraw
 Gfx *screenWipeDraw(Gfx *);

@@ -1,6 +1,10 @@
 #include "common.h"
 #ifdef TARGET_PC
 #include "port/port.h"
+void alCSPChannelResetControl(ALSeqPlayer *arg0, s32 arg1);
+void alCSPSetEventQueue(void *arg0, s32 arg1);
+void enableCSPChannel(ALSeqPlayer *arg0, s32 arg1);
+void func_global_asm_80738320(void *arg0, s32 arg1);
 #endif
 
 typedef struct {
@@ -95,28 +99,28 @@ void audioInit(void) {
     temp_v0 = malloc(0x38000);
     dmaReadAssetDecompress(gOverlayTable[15].rom_code_start, temp_v0, &spC0, 0xD, 0, 2, 0);
     temp_v0_2 = alHeapDBAlloc(NULL, 0, &D_global_asm_8076D1E8, 1, spC0);
-    dmaReadAssetDecompress(gOverlayTable[15].rom_code_start, temp_v0_2, &spC0, 0xD, 0, 2, 0);
+    dmaReadAssetDecompress(gOverlayTable[15].rom_code_start, (u8 *)temp_v0_2, &spC0, 0xD, 0, 2, 0);
 #ifdef TARGET_PC
     portSwapBankFile(temp_v0_2);
 #endif
-    alBnkfNew(temp_v0_2, gOverlayTable[14].rom_code_start);
+    alBnkfNew(temp_v0_2, (u8 *)gOverlayTable[14].rom_code_start);
     D_global_asm_8076D1FC = temp_v0_2->bankArray[0];
     spC0 = gOverlayTable[16].rom_data_end - gOverlayTable[16].rom_code_start;
     dmaReadAssetDecompress(gOverlayTable[16].rom_code_start, temp_v0, &spC0, 0xD, 0, 2, 0);
     free(temp_v0);
     temp_v0_3 = alHeapDBAlloc(NULL, 0, &D_global_asm_8076D1E8, 1, spC0);
-    dmaReadAssetDecompress(gOverlayTable[16].rom_code_start, temp_v0_3, &spC0, 0xD, 0, 2, 0);
+    dmaReadAssetDecompress(gOverlayTable[16].rom_code_start, (u8 *)temp_v0_3, &spC0, 0xD, 0, 2, 0);
 #ifdef TARGET_PC
     portSwapBankFile(temp_v0_3);
 #endif
-    alBnkfNew(temp_v0_3, gOverlayTable[17].rom_code_start);
+    alBnkfNew(temp_v0_3, (u8 *)gOverlayTable[17].rom_code_start);
     D_global_asm_8076D1F8 = temp_v0_3->bankArray[0];
     sp78.unk0 = 0x2C;
     sp78.unk4 = 0x40;
     sp78.unk9 = 0;
     sp78.unk8 = 0x10;
     sp78.unkC = &D_global_asm_8076D1E8;
-    oscSetupConfig(&sp78, 0x58);
+    oscSetupConfig((s32 *)&sp78, 0x58);
     for (i = 0; i < 4; i++) {
         D_global_asm_8076BF30[i] = 0xFFFF;
         D_global_asm_8076BF38[i] = alHeapDBAlloc(NULL, 0, &D_global_asm_8076D1E8, 1, D_global_asm_807452B0[i]);
@@ -125,7 +129,7 @@ void audioInit(void) {
         if ((!D_global_asm_8076BF38[i]) || (player = D_global_asm_8076BF20[i], !player)) {
             player = D_global_asm_8076BF20[i];
         }
-        n_alCSPlayerNew(player, &sp78);
+        n_alCSPlayerNew(player, (s32 *)&sp78);
         func_global_asm_80735A50(D_global_asm_8076BF20[i], temp_v0_2->bankArray[0]);
     }
     audioLoadSeqRomOffsets();
@@ -134,7 +138,7 @@ void audioInit(void) {
     spCC.unk8 = 0x14;
     spCC.unk10 = 8;
     spCC.unkC = &D_global_asm_8076D1E8;
-    func_global_asm_80735AA0(&spCC);
+    func_global_asm_80735AA0((s32 *)&spCC);
     configureCSPOutputMode(4);
     updateCSPOutputChannelMode(0, 4);
     audioThreadStart();
@@ -160,7 +164,7 @@ void audioLoadSeqRomOffsets(void) {
 
 void seqPlayerPlay(u8 arg0) {
     if (func_global_asm_80737E30(D_global_asm_8076BF20[arg0]) == 0) {
-        func_global_asm_80737E50(D_global_asm_8076BF20[arg0]);
+        func_global_asm_80737E50((ALCSPlayer *)D_global_asm_8076BF20[arg0]);
     }
 }
 
@@ -169,7 +173,7 @@ void seqPlayerGetState(u8 arg0) {
 }
 
 void seqPlayerSetEventQueue(u8 arg0, s32 arg1) {
-    alCSPSetEventQueue(D_global_asm_8076BF20[arg0], arg1, arg0);
+    alCSPSetEventQueue(D_global_asm_8076BF20[arg0], arg1);
 }
 
 void func_global_asm_806011D4(s32 arg0, s32 arg1, s32 arg2) {
@@ -181,11 +185,11 @@ void seqPlayerSetChannelState(u8 arg0, s32 arg1, u8 arg2) {
 }
 
 void seqPlayerDisableChannel(u8 arg0, s32 arg1) {
-    alCSPChannelResetControl(D_global_asm_8076BF20[arg0], arg1, arg0);
+    alCSPChannelResetControl(D_global_asm_8076BF20[arg0], arg1);
 }
 
 void seqPlayerEnableChannel(u8 arg0, s32 arg1) {
-    enableCSPChannel(D_global_asm_8076BF20[arg0], arg1, arg0);
+    enableCSPChannel(D_global_asm_8076BF20[arg0], arg1);
 }
 
 void seqPlayerSetChannelControl(u8 arg0, s32 arg1, u8 arg2) {
@@ -266,7 +270,7 @@ void seqPlayerSetChannelRspFxLevel(u8 arg0, u8 arg1, u8 arg2) {
 }
 
 void seqPlayerSetTempo(u8 arg0, s32 arg1) {
-    func_global_asm_80738320(D_global_asm_8076BF20[arg0], arg1, arg0);
+    func_global_asm_80738320(D_global_asm_8076BF20[arg0], arg1);
 }
 
 void seqPlayerGetTempo(u8 arg0) {
@@ -295,8 +299,8 @@ void seqPlayerFindMarkers(u8 arg0, u8 arg1, s32 arg2) {
 
 void seqPlayerSetMarkerLocation(u8 arg0, u8 arg1) {
     alCSeqSetLoc(
-        &D_global_asm_8076BF48[arg0], 
-        &D_global_asm_8076C328[arg0].unk0[arg1]);
+        (ALCSeq *)&D_global_asm_8076BF48[arg0], 
+        (ALCSeqMarker *)&D_global_asm_8076C328[arg0].unk0[arg1]);
 }
 
 void seqPlayerSendMidi(u8 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {

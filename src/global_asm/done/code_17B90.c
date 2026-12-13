@@ -1,4 +1,5 @@
 #include "common.h"
+void portNatForget(void *p);
 
 void controllerAnimSetStateRemapDirect(Actor*, s16, f32, f32);
 void controllerAnimSetState(Actor*, s16, f32, f32);
@@ -30,7 +31,7 @@ void *controllerAnimStateLoadAsset(Actor *arg0, s32 arg1, u8 arg2) {
     for (i = 0; i < D_global_asm_807FBB30; i++) {
         if (((s32)arg1 == (s32)D_global_asm_807FB630[i].unk0) && (arg2 == D_global_asm_807FB630[i].unk8)) {
             D_global_asm_807FB630[i].unk2++;
-            animListInit(arg0, D_global_asm_807FB630[i].unk4);
+            animListInit((s32)arg0, D_global_asm_807FB630[i].unk4);
             return D_global_asm_807FB630[i].unk4;
         }
     }
@@ -42,7 +43,7 @@ void *controllerAnimStateLoadAsset(Actor *arg0, s32 arg1, u8 arg2) {
     D_global_asm_807FBB30++;
     D_global_asm_807FB630[i].unk8 = arg2;
     D_global_asm_807FB630[i].unk2 = 1;
-    D_global_asm_807FB630[i].unk4 = temp_v0;
+    D_global_asm_807FB630[i].unk4 = (s32 *)temp_v0;
     delta = ((s32)temp_v0 - (s32)temp_v0->unk0) + sizeof(ActorModelHeader);
     temp_v0->unk0 += delta;
     temp_v0->unk4_raw += delta;
@@ -52,19 +53,19 @@ void *controllerAnimStateLoadAsset(Actor *arg0, s32 arg1, u8 arg2) {
     if (temp_v0->unk8 != NULL) {
         temp_v0->unk8 += delta;
     } else {
-        temp_v0->unk8 = &D_global_asm_80746B64;
+        temp_v0->unk8 = (s32)&D_global_asm_80746B64;
         temp_v0->bone_count = 1;
     }
     temp_v0->unkC += delta;
     temp_v0->unk10 += delta;
-    controllerBuildSubcommandList(*temp_v0->unk4, temp_v0->unk4, &temp_v0->unk14);
-    renderReplaceSegment6Commands(*temp_v0->unk4, temp_v0->unk4);
-    controllerCommandRelocateAssets(*temp_v0->unk4, temp_v0->unk4);
-    animListInit(arg0, temp_v0);
+    controllerBuildSubcommandList((Gfx *)(*temp_v0->unk4), (Gfx *)temp_v0->unk4, &temp_v0->unk14);
+    renderReplaceSegment6Commands((Gfx *)(*temp_v0->unk4), (Gfx *)temp_v0->unk4);
+    controllerCommandRelocateAssets((Gfx *)(*temp_v0->unk4), (Gfx *)temp_v0->unk4);
+    animListInit((s32)arg0, temp_v0);
     if (arg2 & 1) {
-        gfxSwapGeometryModeCullBits(*temp_v0->unk4, temp_v0->unk4);
+        gfxSwapGeometryModeCullBits((Gfx *)(*temp_v0->unk4), (Gfx *)temp_v0->unk4);
 #ifdef TARGET_PC
-        portNatForget(*temp_v0->unk4); // mirrored: its list is no longer the converted one
+        portNatForget((void *)(*temp_v0->unk4)); // mirrored: its list is no longer the converted one
 #endif
     }
     return temp_v0;
@@ -120,13 +121,13 @@ void gfxSwapGeometryModeCullBits(Gfx *dl, Gfx *end) {
 
 void controllerAnimLoadStateAsset(Actor *actor, s16 arg1) {
     if (actor->unk50 == 0) {
-        actor->unk50 = controllerAnimStateLoadAsset(actor, arg1, 0);
+        actor->unk50 = (u32)(controllerAnimStateLoadAsset(actor, arg1, 0));
     }
 }
 
 void controllerAnimLoadStateAsset1(Actor *actor, s16 arg1) {
     if (actor->unk50 == 0) {
-        actor->unk50 = controllerAnimStateLoadAsset(actor, arg1, 1);
+        actor->unk50 = (u32)(controllerAnimStateLoadAsset(actor, arg1, 1));
     }
 }
 
@@ -206,7 +207,7 @@ void controllerCommandRelocateAssets(Gfx *arg0, Gfx *arg1) {
     while (arg0 != arg1) {
         var_v0 = arg0->words.w0 >> 0x18;
         if (var_v0 == G_SETTIMG && ((arg0->words.w1 << 4) >> 0x1C) == 0) {
-            arg0->words.w1 = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, arg0->words.w1, 0, 0);
+            arg0->words.w1 = (unsigned int)(getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, arg0->words.w1, 0, 0));
         }
         arg0++;
     }
@@ -241,7 +242,7 @@ s32 controllerAnimInit(Actor *arg0, u16 arg1) {
 
     temp_v0 = controllerAnimStateLoadAsset(arg0, arg1, 0);
     if (temp_v0) {
-        arg0->unk0 = temp_v0;
+        arg0->unk0 = (Actor_unk0 *)temp_v0;
         arg0->unk4C = 0;
         arg0->unk50 = 0;
         temp_v0_2 = malloc(0x170 + (temp_v0->bone_count * sizeof(ActorAnimationState_unk170)));
@@ -250,14 +251,14 @@ s32 controllerAnimInit(Actor *arg0, u16 arg1) {
         arg0->animation_state->unk4 = &temp_v0_2->unk90[1];
         arg0->animation_state->unk8 = &temp_v0_2->unk90[2];
         arg0->animation_state->unkC = &temp_v0_2->unk90[3];
-        arg0->animation_state->bone_arrays[0] = &temp_v0_2->unk170;
+        arg0->animation_state->bone_arrays[0] = (Mtx *)&temp_v0_2->unk170;
         temp_v1 = arg0->animation_state;
         temp_v1->bone_arrays[1] = temp_v1->bone_arrays[0] + temp_v0->bone_count;
         for (i = 0; i < temp_v0->bone_count; i++) {
             guMtxIdent(arg0->animation_state->bone_arrays[0] + i);
             guMtxIdent(arg0->animation_state->bone_arrays[1] + i);
         }
-        guMtxIdentF(&arg0->unkC);
+        guMtxIdentF((float (*)[4])&arg0->unkC);
         temp_v1 = arg0->animation_state;
         scale = 0.15f;
         temp_v1->unk1C = 0;
@@ -363,7 +364,7 @@ void controllerAnimFreeModel(Actor *arg0, u8 arg1) {
                     cmd = dl->words.w0 >> 24;
                     if (cmd == 0xFD) {
                         if (IS_RAM_PTR(dl->words.w1)) {
-                            assetFreeBuffer(dl->words.w1, 0x270, 0x15);
+                            assetFreeBuffer((void *)dl->words.w1, 0x270, 0x15);
                         }
                     }
                 }

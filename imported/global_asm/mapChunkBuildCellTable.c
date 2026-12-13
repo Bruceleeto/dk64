@@ -199,13 +199,7 @@ typedef struct MapCell {
 } MapCell;
  /* 0x1C */
 
-void mapChunkBuildCellTable(list, size, buf, count, kind, chunk)
-s32 list;
-s32 size;
-MapChunkCell *buf;
-s32 *count;
-u8 kind;
-s32 chunk;
+void mapChunkBuildCellTable(s32 list, s32 size, MapChunkCell *buf, s32 *count, u8 kind, s32 chunk)
 {
     s32 n;
     s32 key;

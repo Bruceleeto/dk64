@@ -20,7 +20,7 @@ void mapChunksInitFromMapData(struct MapFileHeader *);
 void mapFaceBuildTriangleFan(s32);
 #endif
 #ifndef PROTO_SKIP_mapChunkBuildCellTable
-void mapChunkBuildCellTable();
+void mapChunkBuildCellTable(s32 list, s32 size, MapChunkCell *buf, s32 *count, u8 kind, s32 chunk);
 #endif
 #ifndef PROTO_SKIP_mapChunkIsInUse
 u8 mapChunkIsInUse(s16);

@@ -454,7 +454,7 @@ typedef struct ModelSlotAsset {
 void modelSlotLoadAssetTextures(ModelAssetHeader *asset, ModelSlotAsset *textures);
 void modelSlotClearAssetTextures(ModelAssetHeader *asset, ModelSlotAsset *textures);
 void modelSlotsFreeAll(void);
-void modelSlotFreeByIndex();
+void modelSlotFreeByIndex(s32 arg0, u8 arg1);
 void modelSlotGetTransformVectors(s32 slot, f32 *xOut, f32 *yOut, f32 *zOut, f32 *rotXOut, f32 *rotYOut, f32 *rotZOut, f32 *scaleOut, f32 *yOffsetOut, u8 isId);
 
 
@@ -525,7 +525,7 @@ typedef struct RenderQuadTexKeysView {
     /* 0x50 */ TexAnimNode *texAnims;
 } RenderQuadTexKeysView;
 void modelSegmentFreeUnusedTextures(ModelSlot *slot, ModelAssetHeader *asset, ModelType1ObjAddrs *seg);
-void dlFreeUnusedTextures();
+void dlFreeUnusedTextures(Gfx *arg0, Gfx *arg1, void *arg2, u8 arg3, u8 arg4);
 
 
 extern u8 gViewportCount;

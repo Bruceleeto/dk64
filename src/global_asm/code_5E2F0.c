@@ -302,7 +302,7 @@ void lightApplyToActors(void) {
     }
     for (i = 0; (i < D_global_asm_80748300) && (cc_number_of_players < 3); i++) {
         light = &D_global_asm_807F7500[i];
-        if ((lightCheckPlayerDistance(light)) && (sp14C < 0xC)) {
+        if ((lightCheckPlayerDistance((Struct8065C240 *)light)) && (sp14C < 0xC)) {
             sp14C += 1;
             for (j = 0; j < D_global_asm_807FBB34; j++) {
                 ac = D_global_asm_807FB930[j].unk0;

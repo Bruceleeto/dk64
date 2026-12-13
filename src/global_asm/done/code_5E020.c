@@ -37,15 +37,15 @@ void hashTableInsert(s32 arg0, s32 arg1) {
     global_asm_struct_78 *var_a1;
     global_asm_struct_78 *var_v1;
 
-    var_a1 = &D_global_asm_807F7370[hashTableHashKey(arg0)];
-    var_v1 = var_a1->unk0;
+    var_a1 = (global_asm_struct_78 *)&D_global_asm_807F7370[hashTableHashKey(arg0)];
+    var_v1 = (global_asm_struct_78 *)var_a1->unk0;
     while ((var_v1 != NULL) && (arg0 != var_v1->unk0)) {
-        var_a1 = &var_v1->unk8;
+        var_a1 = (global_asm_struct_78 *)&var_v1->unk8;
         var_v1 = var_v1->unk8;
     }
     if (var_v1 == NULL) {
         temp_v0 = malloc(sizeof(global_asm_struct_78));
-        var_a1->unk0 = temp_v0;
+        var_a1->unk0 = (s32)temp_v0;
         temp_v0->unk0 = arg0;
         temp_v0->unk4 = arg1;
         temp_v0->unk8 = 0;
@@ -99,7 +99,7 @@ void hashTableTraverse(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(D_global_asm_807F7370); i++) {
-        var_v0 = &D_global_asm_807F7370[i]->unk0;
+        var_v0 = (global_asm_struct_78 *)&D_global_asm_807F7370[i]->unk0;
         while (var_v0 != NULL) {
             var_v0 = var_v0->unk8;
         }
@@ -112,7 +112,7 @@ void hashTableTraverseDuplicate(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(D_global_asm_807F7370); i++) {
-        var_v0 = &D_global_asm_807F7370[i]->unk0;
+        var_v0 = (global_asm_struct_78 *)&D_global_asm_807F7370[i]->unk0;
         while (var_v0 != NULL) {
             var_v0 = var_v0->unk8;
         }

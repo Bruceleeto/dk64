@@ -49,9 +49,9 @@ void animListInit(Actor *arg0, Struct80687D50 *arg1) {
         temp_v0->unk0 = malloc(temp_s4 * 4);
         temp_v0->unk4 = malloc(temp_s4 * 4);
         var_s0 = temp_v0->unk0;
-        var_s1 = temp_v0->unk4;
+        var_s1 = (s32 *)temp_v0->unk4;
         for (j = 0; j < temp_s4; j++) {
-            *var_s1 = *var_s0 = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, *var_s3, 1U, 0U);
+            *var_s1 = *var_s0 = (s32)(getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, *var_s3, 1U, 0U));
             var_s0++;
             var_s1++;
             var_s3++;
@@ -66,7 +66,7 @@ Gfx *animSetSegments(Gfx *dl, Actor *arg1) {
     current = arg1->unk158;
     while (current != NULL) {
         if (current->unk23 != 0) {
-            void* temp2 = current->unk0[current->unkC];
+            void* temp2 = (void *)current->unk0[current->unkC];
             gSPSegment(dl++, current->unk8, osVirtualToPhysical(temp2));
         }
         current = current->next;
@@ -183,7 +183,7 @@ void animSetNodeItem(Actor *actor, s32 arg1, s16 arg2, void *arg3) {
     GlobalASMStruct60 *temp_v0 = animGetNodeByIndex(actor, arg1);
 
     if ((temp_v0) && (arg2 < temp_v0->unkA)) {
-        temp_v0->unk0[arg2] = arg3;
+        temp_v0->unk0[arg2] = (s32)arg3;
     }
 }
 
@@ -304,7 +304,7 @@ void animListFree(GlobalASMStruct60 **arg0) {
         temp_s2 = current->unk4;
         for (i = 0; i < current->unkA; i++) {
             // TODO: Kinda janky
-            assetFreeBuffer(((s32*)&temp_s2->unk0)[i], 0x1E6, 0x2C);
+            assetFreeBuffer((void *)(((s32*)&temp_s2->unk0)[i]), 0x1E6, 0x2C);
         }
         free(current->unk0);
         free(current->unk4);

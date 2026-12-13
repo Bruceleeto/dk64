@@ -40,7 +40,7 @@ void actorInitTargetEntries(void) {
                 D_global_asm_807F9420[count].unk4 = D_global_asm_807F6000[i].z_position;
                 D_global_asm_807F9420[count].unk6 = temp_v0;
                 D_global_asm_807F9420[count].unk7[0] = mapChunkFindByPosition(D_global_asm_807F6000[i].x_position, D_global_asm_807F6000[i].y_position, D_global_asm_807F6000[i].z_position, 0);
-                temp_v0_2 = mapPortalCollectTargets(D_global_asm_807F9420[count].unk7[0], &D_global_asm_807F9420[count].unk8, 4);
+                temp_v0_2 = mapPortalCollectTargets(D_global_asm_807F9420[count].unk7[0], (u8 *)&D_global_asm_807F9420[count].unk8, 4);
                 if (temp_v0_2 != 4) {
                     D_global_asm_807F9420[count].unk8[temp_v0_2] = -1;
                 }

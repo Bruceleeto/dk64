@@ -16,6 +16,9 @@
 #include <strings.h>
 #include <math.h>
 #include <float.h>
+#ifdef _arch_dreamcast
+#include <sh4zam/shz_sh4zam.h>
+#endif
 
 #define malloc dk64_malloc
 #define free dk64_free

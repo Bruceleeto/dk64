@@ -397,7 +397,7 @@ void func_bonus_8002733C(Struct8002733C *arg0) {
         effectSetFrameDelay(2);
         effectSetStartFrame(i * 3);
         effectSetCallback(effectSpriteMatrixUpdate);
-        effectSetSpeed(&arg0->unk18[i]);
+        effectSetSpeed((s32)&arg0->unk18[i]);
         arg0->unk4[i] = drawSpriteAtPosition(&D_global_asm_8071FFD4, 1.0f, x, 210.0f, -10.0f);
         x -= 30;
     }
@@ -459,7 +459,7 @@ u8 func_bonus_80027548(f32 arg0, f32 arg1, f32 arg2) {
                 s16 i;
                 func_bonus_800274A0(arg0, arg1, arg2);
                 aaD->unk23--;
-                effectFreeAndUnlink(aaD->unk4[aaD->unk23]);
+                effectFreeAndUnlink((Struct80717D84 *)aaD->unk4[aaD->unk23]);
                 rumbleRequest(0, 0xFF, 3);
                 aaD->unk4[aaD->unk23] = 0;
                 for (i = 0; i < aaD->unk23; i++) {
@@ -471,7 +471,7 @@ u8 func_bonus_80027548(f32 arg0, f32 arg1, f32 arg2) {
             }
         } else if (aaD->unk23 < 5) {
             aaD->unk23 = 5;
-            func_bonus_8002733C(aaD);
+            func_bonus_8002733C((Struct8002733C *)aaD);
             gCurrentActorPointer->control_state_progress = 0;
         }
     }
@@ -599,7 +599,7 @@ void func_bonus_800277F8(void) {
                         temp_t2 = ((rand() >> 0xF) % 255) % 8;
                         if (a178->unk0[temp_t2] == 0) {
                             temp_v0 = &D_global_asm_807F5FD4->unk0[0][temp_t2 + 1];
-                            func_bonus_800271B4(temp_v0->unk0, temp_v0->unk4, temp_v0->unk8, temp_t2, a178);
+                            func_bonus_800271B4(temp_v0->unk0, temp_v0->unk4, temp_v0->unk8, temp_t2, (Struct800271B4 *)a178);
                         }
                     }
                 }
@@ -630,7 +630,7 @@ void func_bonus_800277F8(void) {
             if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
                 aaD->unk0 = 1;
                 hudCountdownTimerStart(gCurrentActorPointer->unk11C);
-                func_bonus_8002733C(aaD);
+                func_bonus_8002733C((Struct8002733C *)aaD);
                 playSong(8, 1.0f);
             }
             break;
@@ -1236,7 +1236,7 @@ void func_bonus_80029364(void) {
                 if ((gCurrentActorPointer->object_properties_bitfield & 0x02000000) == 0) {
                     aad->unk0 = 1;
                     hudCountdownTimerStart(gCurrentActorPointer->unk11C);
-                    func_bonus_8002733C(aad);
+                    func_bonus_8002733C((Struct8002733C *)aad);
                     playSong(MUSIC_8_BONUS_MINIGAMES, 1.0f);
                 }
                 break;
@@ -1428,12 +1428,12 @@ void func_bonus_80029E54(Actor *arg0) {
     for (i = 1; i < 7; i++) {
         if (spawnActor(ACTOR_MINIGAME_KRAZYKONGKLAMOUR_KONG, D_bonus_8002D8C8[i - 1])) {
             aaD = gLastSpawnedActor->additional_actor_data;
-            a17C = gLastSpawnedActor->unk17C;
+            a17C = (s16 *)gLastSpawnedActor->unk17C;
             *a17C = D_bonus_8002D8C8[i - 1];
             aaD->unk0 = arg0;
             aaD->unk0 = new_var;
             aaD->unk4 = i - 1;
-            temp_a0 = &D_global_asm_807F5FD4->unk0[0][(temp_s7->unk8[aaD->unk4] & 0x7F) + 1];
+            temp_a0 = (tuple_f *)(&D_global_asm_807F5FD4->unk0[0][(temp_s7->unk8[aaD->unk4] & 0x7F) + 1]);
             gLastSpawnedActor->x_position = temp_a0->x;
             gLastSpawnedActor->y_position = temp_a0->y;
             gLastSpawnedActor->z_position = temp_a0->z;
@@ -1477,7 +1477,7 @@ void func_bonus_8002A010(void) {
         }
         gCurrentActorPointer->noclip_byte = 0x24;
     }
-    temp_v0 = &D_global_asm_807F5FD4->unk0[0][(temp_t0->unk8[temp_t6->unk4] & 0x7F) + 1];
+    temp_v0 = (tuple_f *)(&D_global_asm_807F5FD4->unk0[0][(temp_t0->unk8[temp_t6->unk4] & 0x7F) + 1]);
     gCurrentActorPointer->x_position = temp_v0->x;
     gCurrentActorPointer->y_position = temp_v0->y;
     gCurrentActorPointer->z_position = temp_v0->z;
@@ -2411,7 +2411,7 @@ Gfx *func_bonus_8002CC08(Gfx *dl, Actor *arg1) {
         case 0:
         case 1:
             dl = textDrawAnimated(dl, aaD->unk23, 8, 30.0f, 36.0f, 0.0f, 1.5f);
-            dl = hudDrawRollingCounter(dl, 0x26, 0x32, &aaD->unk26, aaD->unk28, &aaD->unk24);
+            dl = hudDrawRollingCounter(dl, 0x26, 0x32, (s16 *)&aaD->unk26, aaD->unk28, &aaD->unk24);
             break;
     }
     return dl;

@@ -52,7 +52,7 @@ void effectOrbitXZUpdate(Struct80717D84 *arg0, s8 *arg1) {
     Struct80717D84_unk384_80717100 *var_v1;
 
     if (arg0->unk384 == NULL) {
-        var_v1 = (arg0->unk384 = malloc(sizeof(Struct80717D84_unk384_80717100)));
+        var_v1 = (Struct80717D84_unk384_80717100 *)((arg0->unk384 = malloc(sizeof(Struct80717D84_unk384_80717100))));
         var_v1->unk0 = RandClamp(4095);
         new_var = (arg0->unk35C & 0xFFFF) & 0xFFFF;
         var_v1->unk2 = new_var;
@@ -60,7 +60,7 @@ void effectOrbitXZUpdate(Struct80717D84 *arg0, s8 *arg1) {
         var_v1->unk6 = arg0->unk340;
         var_v1->unk8 = arg0->unk348;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_80717100 *)arg0->unk384;
     var_v1->unk0 = var_v1->unk4 + var_v1->unk0;
     arg0->unk340 = var_v1->unk6 + (var_v1->unk2 * mathSinF(var_v1->unk0));
     arg0->unk348 = var_v1->unk8 + (var_v1->unk2 * mathCosF(var_v1->unk0));
@@ -71,13 +71,13 @@ void effectPuffRiseUpdate(Struct80717D84 *arg0, s32 arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(sizeof(Struct80717D84_unk384_8071720C));
-        var_v1 = arg0->unk384;
+        var_v1 = (Struct80717D84_unk384_8071720C *)arg0->unk384;
         var_v1->unk0 = (rand() >> 0xF) % 4095;
         var_v1->unk2 = RandClamp(10) + 2;
         var_v1->unk4 = 0;
         var_v1->unk6 = -0x32 - (RandClamp(10000) % 600);
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_8071720C *)arg0->unk384;
     arg0->unk344 -= (var_v1->unk6 / 100.0);
     var_v1->unk6 += 0x14;
     arg0->unk340 += (0.04 * var_v1->unk4 * mathSinF(var_v1->unk0));
@@ -97,10 +97,10 @@ void effectConfettiPhysicsUpdate(Struct80717D84 *arg0, s8 *arg1) {
     Struct80717D84_unk384_80717404 *var_s1;
     s32 r;
 
-    temp_s2 = &arg0->unk35C;
+    temp_s2 = (s16 *)&arg0->unk35C;
     if (arg0->unk384 == NULL) {
         var_s1 = malloc(sizeof(Struct80717D84_unk384_80717404));
-        arg0->unk384 = var_s1;
+        arg0->unk384 = (Struct80717D84_unk384 *)var_s1;
         if (temp_s2[0]) {
             var_s1->unk0 = (temp_s2[0] + RandClamp(200)) - 100;
         } else {
@@ -114,7 +114,7 @@ void effectConfettiPhysicsUpdate(Struct80717D84 *arg0, s8 *arg1) {
         var_s1->unk4 = (RandClamp(10) + 5) * sp28;
         var_s1->unk8 = RandClamp(6) + temp_s2[1];
     }
-    var_s1 = arg0->unk384;
+    var_s1 = (Struct80717D84_unk384_80717404 *)arg0->unk384;
     if (arg0->unk36F) {
         arg0->unk340 += (4.0 * (0.01 * temp_s2[1] * mathSinF(var_s1->unk0)));
         arg0->unk344 += (4.0 * (0.01 * temp_s2[1] * mathCosF(var_s1->unk0)));
@@ -157,7 +157,7 @@ void effectRandomDriftVelocityUpdate(Struct80717D84 *arg0, s32 arg1) {
         var_v1->unk0 = (rand() >> 0xF) % 4095;
         var_v1->unk2 = RandClamp(10) + 2;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_80717814 *)arg0->unk384;
     arg0->unk340 += (0.2 * arg0->unk35C * mathSinF(var_v1->unk0));
     arg0->unk344 += (0.2 * arg0->unk35C * mathCosF(var_v1->unk0));
     var_v1->unk0 += 0x46;
@@ -172,7 +172,7 @@ void effectOrbitRiseUpdate(Struct80717D84 *arg0, s32 arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(sizeof(Struct80717D84_unk384_80717930));
-        temp_s1 = arg0->unk384;
+        temp_s1 = (Struct80717D84_unk384_80717930 *)arg0->unk384;
         temp_s1->unk0 = (rand() >> 0xF) % 4095;
         temp_s1->unk2 = arg0->unk340;
         temp_s1->unk4 = arg0->unk348;
@@ -190,7 +190,7 @@ void effectOrbitRiseUpdate(Struct80717D84 *arg0, s32 arg1) {
             arg0->unk35C = arg0->unk35C * temp_f0;
         }
     }
-    temp_s1 = arg0->unk384;
+    temp_s1 = (Struct80717D84_unk384_80717930 *)arg0->unk384;
     if (arg0->unk38C & 2) {
         arg0->unk340 = gPlayerPointer->x_position + (mathSinF(temp_s1->unk0) * arg0->unk35C);
         arg0->unk348 = gPlayerPointer->z_position + (mathCosF(temp_s1->unk0) * arg0->unk35C);
@@ -211,12 +211,12 @@ void effectPlayerDistanceFadeUpdate(Struct80717D84 *arg0, s8 *arg1) {
     temp_f16 = (arg0->unk34C * 3) / 4;
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(6);
-        var_v1 = arg0->unk384;
+        var_v1 = (Struct80717D84_unk384_80717B64 *)arg0->unk384;
         var_v1->unk0 = 0;
         var_v1->unk2 = arg0->unk330->unk16 * arg0->unk350;
         var_v1->unk4 = arg0->unk36D;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_80717B64 *)arg0->unk384;
     if (var_v1->unk2 == var_v1->unk0) {
         *arg1 = 1;
     } else {
@@ -285,7 +285,7 @@ void effectShrinkOffsetUpdate(Struct80717D84 *arg0, s32 arg1) {
     if (arg0->unk384 == NULL) {
         temp_s0 = arg0->unk338;
         var_v0 = malloc(0x10);
-        arg0->unk384 = var_v0;
+        arg0->unk384 = (Struct80717D84_unk384 *)var_v0;
         if (temp_s0 != NULL) {
             var_v0->unk0 = mathSinF(temp_s0->unkEE) * (temp_s0->unkB8 * 0.025f);
             var_v0->unk4 = mathCosF(temp_s0->unkEE) * (temp_s0->unkB8 * 0.025f);
@@ -296,7 +296,7 @@ void effectShrinkOffsetUpdate(Struct80717D84 *arg0, s32 arg1) {
         var_v0->unk8 = arg0->unk360;
         var_v0->unkC = 0.2f;
     }
-    var_v0 = arg0->unk384;
+    var_v0 = (Struct80717D84_unk384_f32 *)arg0->unk384;
     temp = 0.93;
     arg0->unk344 -= (arg0->unk35C / 100.0);
     arg0->unk340 += var_v0->unk0;
@@ -358,7 +358,7 @@ void effectFadeOutMatrixUpdate(Struct80717D84 *arg0, s32 arg1) {
     } else {
         arg0->unk36D = 0;
     }
-    guMtxF2L(sp70, &arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp70, (Mtx *)&arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 3;
 }
 
@@ -386,7 +386,7 @@ void effectRandomYRotDecalUpdate(Struct80717D84 *arg0, s8 *arg1) {
     } else {
         arg0->unk36D = 0;
     }
-    guMtxF2L(sp70, &arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp70, (Mtx *)&arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 3;
     if (arg0->unk36D == 0) {
         *arg1 = 1;
@@ -419,7 +419,7 @@ void effectGroundDecalSpinUpdate(Struct80717D84 *arg0, s32 arg1) {
     }
     guTranslateF(sp30, arg0->unk340, arg0->unk344, arg0->unk348);
     guMtxCatF(sp70, sp30, sp70);
-    guMtxF2L(sp70, arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp70, (Mtx *)arg0->unk128[0][D_global_asm_807444FC]);
     if (arg0->unk35C != 0) {
         arg0->unk384_f32->unk0 += arg0->unk384_f32->unk4;
         arg0->unk360 -= 0.02;
@@ -499,7 +499,7 @@ void effectProjectileDriftUpdate(Struct80717D84 *arg0, s8 *arg1) {
     sp20 = arg0->unk35C_actor;
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(8);
-        var_v1 = arg0->unk384;
+        var_v1 = (Struct80717D84_unk384_807189BC *)arg0->unk384;
         var_v1->unk0 = MAX(2.0, sp20->unkB8 * 0.01);
         var_v1->unk2 = sp20->y_rotation;
         var_v1->unk4 = RandClamp(1000) + 0xC8;
@@ -507,7 +507,7 @@ void effectProjectileDriftUpdate(Struct80717D84 *arg0, s8 *arg1) {
         arg0->unk364 = arg0->unk360;
         var_v1->unk6 = sp20->unkAC;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_807189BC *)arg0->unk384;
     arg0->unk340 -= (var_v1->unk0 * mathSinF(var_v1->unk2));
     arg0->unk348 -= (var_v1->unk0 * mathCosF(var_v1->unk2));
     arg0->unk344 += (var_v1->unk4 / 500.0);
@@ -650,7 +650,7 @@ void effectTumbleBounceUpdate(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp98, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp58, arg0->unk384_8071910C->unkC, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp98, sp58, sp98);
-    guMtxF2L(sp98, &arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp98, (Mtx *)&arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -683,7 +683,7 @@ void effectSpiralDriftMatrixUpdate(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp6C, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp2C, arg0->unk384->unk4, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp6C, sp2C, sp6C);
-    guMtxF2L(sp6C, &arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp6C, (Mtx *)&arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -725,7 +725,7 @@ void effectWobbleScaleUpdate(Struct80717D84 *arg0, s32 arg1) {
         }
     }
     guScaleF(sp78, arg0->unk360, arg0->unk364, 0.0f);
-    guMtxF2L(sp78, &arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp78, (Mtx *)&arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -737,11 +737,11 @@ void effectDecelerateDriftUpdate(Struct80717D84 *arg0, s8 *arg1) {
 
     if (arg0->unk384 == NULL) {
         temp_v0 = malloc(8);
-        arg0->unk384 = temp_v0;
+        arg0->unk384 = (Struct80717D84_unk384 *)temp_v0;
         temp_v0[0] = (arg0->unk360 / 0.36) * 2.5;
         temp_v0[1] = (object_timer * 0x28U) + (arg0->unk35C << 9);
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (f32 *)arg0->unk384;
     var_v1[0] -= 0.2;
     if (var_v1[0] < 0.8) {
         var_v1[0] = 0.8f;
@@ -767,7 +767,7 @@ void effectSpiralRiseUpdate(Struct80717D84 *arg0, s8 *arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(sizeof(Struct80717D84_unk384_80719C00));
-        var_v1 = arg0->unk384;
+        var_v1 = (Struct80717D84_unk384_80719C00 *)arg0->unk384;
         var_v1->unk0 = arg0->unk340;
         var_v1->unk4 = arg0->unk348;
         var_v1->unk8 = 0.0f;
@@ -775,7 +775,7 @@ void effectSpiralRiseUpdate(Struct80717D84 *arg0, s8 *arg1) {
         var_v1->unk10 = ((arg0->unk35C % 3) * 0x64) - 0x64;
         var_v1->unk14 = 375.0f;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_80719C00 *)arg0->unk384;
     arg0->unk344 += 0.3;
     if (var_v1->unk14 < 15.0f) {
         var_f2 = var_v1->unk14;
@@ -826,7 +826,7 @@ void effectSpriteMatrixUpdate(Struct80717D84 *arg0, s32 arg1) {
     f32 sp24;
 
     temp_f0 = (arg0->unk34E * 2) + arg0->unk351;
-    temp_v0 = arg0->unk35C;
+    temp_v0 = (u8 *)arg0->unk35C;
     if (temp_f0 < 28.0f) {
         sp34 = temp_f0;
     } else {
@@ -840,7 +840,7 @@ void effectSpriteMatrixUpdate(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp78, arg0->unk360, arg0->unk364, 0.0f);
     guTranslateF(sp38, arg0->unk340 + (sp34 * 0.5), arg0->unk344 - (sp24 * 15.0f), arg0->unk348);
     guMtxCatF(sp78, sp38, sp78);
-    guMtxF2L(sp78, arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp78, (Mtx *)arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 3;
 }
 
@@ -861,7 +861,7 @@ void effectParticleArcUpdate(Struct80717D84 *arg0, s8 *arg1) {
     if (arg0->unk384_tuplef == NULL) {
         sp48 = (-(randomLcgNext() / 10000U)) % 30;
         sp46 = (randomLcgNext() / 10000U) % 180;
-        guRotateF(&sp8C, sp48, 0.0f, 1.0f, 0.0f);
+        guRotateF((float (*)[4])&sp8C, sp48, 0.0f, 1.0f, 0.0f);
         sp4B = arg0->unk35C >> 0x10;
         sp4A = (arg0->unk35C >> 8) & 0xFF;
         sp49 = (arg0->unk35C) & 0xFF;
@@ -1046,7 +1046,7 @@ void effectFollowParentUpdate(Struct80717D84 *arg0, s8 *arg1) {
             guScaleF(sp78, arg0->unk360, arg0->unk364, 0.0f);
             guRotateF(&sp38[0], sp34, 0.0f, 0.0f, 1.0f);
             guMtxCatF(sp78, sp38, sp78);
-            guMtxF2L(sp78, arg0->unk384);
+            guMtxF2L(sp78, (Mtx *)arg0->unk384);
             arg0->unk36D = 0xC8;
         }
         if (temp_s1->unk58 == ACTOR_CUTSCENE_DIDDY && arg0->unk360 < 0.5) {
@@ -1088,11 +1088,11 @@ void effectSineHorizontalDriftUpdate(Struct80717D84 *arg0, s32 arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(8);
-        var_v1 = arg0->unk384;
+        var_v1 = (Struct80717D84_unk384_8071B2EC *)arg0->unk384;
         var_v1->unk0 = arg0->unk338->unkEE;
         arg0->unk384->unk4 = arg0->unk338->unkB8 + 30.0f;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_8071B2EC *)arg0->unk384;
     temp = 0.35f;
     arg0->unk344 += (temp * 0.5);
     sp24 = var_v1->unk4 * 0.02;
@@ -1111,10 +1111,10 @@ void effectSineDriftUpdate(Struct80717D84 *arg0, s32 arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(4);
-        var_v1 = arg0->unk384;
+        var_v1 = (f32 *)arg0->unk384;
         *var_v1 = arg0->unk338->unkB8;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (f32 *)arg0->unk384;
     temp = 0.35f;
     arg0->unk344 += (temp * 0.5);
     temp_f6 = *var_v1 * 0.02;
@@ -1145,7 +1145,7 @@ void effectGroundBounceUpdate(Struct80717D84 *arg0, s8 *arg1) {
     guMtxCatF(sp80, sp40, sp80);
     guTranslateF(sp40, arg0->unk340, arg0->unk344, arg0->unk348);
     guMtxCatF(sp80, sp40, sp80);
-    guMtxF2L(sp80, &arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp80, (Mtx *)&arg0->unk128[0][D_global_asm_807444FC]);
     if (arg0->unk34E >= 0x13) {
         arg0->unk36D -= 0x14;
     }
@@ -1216,18 +1216,18 @@ void effectSpinBillboardingUpdate(Struct80717D84 *arg0, s32 arg1) {
     f32 sp30[4][4];
     Struct80717D84_unk384_8071BB14 *var_v1;
 
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_8071BB14 *)arg0->unk384;
     if (var_v1 == NULL) {
         arg0->unk384 = malloc(sizeof(Struct80717D84_unk384_8071BB14));
         arg0->unk384->unk0 = ((randomLcgNext() % 36000U) / 100);
         arg0->unk384->unk4 = (randomLcgNext() % 10000U) / 7000.0;
-        var_v1 = arg0->unk384;
+        var_v1 = (Struct80717D84_unk384_8071BB14 *)arg0->unk384;
     }
     arg0->unk344 = arg0->unk344 + (var_v1->unk4 + 1.0);
     guScaleF(sp70, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp30, arg0->unk384->unk0, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp70, sp30, sp70);
-    guMtxF2L(sp70, arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp70, (Mtx *)arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -1245,7 +1245,7 @@ void effectRandomPitchDriftUpdate(Struct80717D84 *arg0, s32 arg1) {
     f32 sp44;
     f32 sp40;
 
-    var_v0 = arg0->unk384;
+    var_v0 = (Struct80717D84_unk384_8071BC80 *)arg0->unk384;
     if (var_v0 == NULL) {
         arg0->unk384 = malloc(sizeof(Struct80717D84_unk384_8071BC80));
         guRotateF(sp90, -(f32)((randomLcgNext() % 36000U) / 1000), 1.0f, 0.0f, 0.0f);
@@ -1256,7 +1256,7 @@ void effectRandomPitchDriftUpdate(Struct80717D84 *arg0, s32 arg1) {
         arg0->unk384_f32->unk4 = sp44;
         arg0->unk384_f32->unk8 = sp40;
     }
-    var_v0 = arg0->unk384;
+    var_v0 = (Struct80717D84_unk384_8071BC80 *)arg0->unk384;
     arg0->unk340 += var_v0->unk0;
     arg0->unk344 += var_v0->unk4;
     arg0->unk348 += var_v0->unk8;
@@ -1288,7 +1288,7 @@ void effectWaveMotionUpdate(Struct80717D84 *arg0, s32 arg1) {
     Struct80717D84_unk35C_unk14 *sp24;
     f32 sp20;
 
-    sp28 = arg0->unk35C;
+    sp28 = (Struct80717D84_unk35C *)arg0->unk35C;
     sp24 = sp28->unk14;
     sp20 = mathSinF(sp28->unk10);
     arg0->unk36D = sp24->unk0 * sp20;
@@ -1302,7 +1302,7 @@ void effectWaveMotionUpdate(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp70, arg0->unk360, var_f12, 0.0f);
     guTranslateF(sp30, arg0->unk340 + (sp28->unk4 * sp20), arg0->unk344 + (sp28->unk8 * sp20), arg0->unk348);
     guMtxCatF(sp70, sp30, sp70);
-    guMtxF2L(sp70, arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp70, (Mtx *)arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 3;
 }
 
@@ -1421,7 +1421,7 @@ void effectRandomDirectionDriftUpdate(Struct80717D84 *arg0, s32 arg1) {
     f32 sp44;
     Struct80717D84_unk384_8071C620 *var_v0;
 
-    var_v0 = arg0->unk384;
+    var_v0 = (Struct80717D84_unk384_8071C620 *)arg0->unk384;
     if (var_v0 == NULL) {
         arg0->unk384 = malloc(0xC);
         guRotateF(sp90, (randomLcgNext() % 36000U) / 100, 1.0f, 0.0f, 0.0f);
@@ -1434,7 +1434,7 @@ void effectRandomDirectionDriftUpdate(Struct80717D84 *arg0, s32 arg1) {
         arg0->unk384_f32->unk4 = sp48;
         arg0->unk384_f32->unk8 = sp44;
     }
-    var_v0 = arg0->unk384;
+    var_v0 = (Struct80717D84_unk384_8071C620 *)arg0->unk384;
     arg0->unk340 += var_v0->unk0;
     arg0->unk344 += var_v0->unk4;
     arg0->unk348 += var_v0->unk8;
@@ -1453,7 +1453,7 @@ void effectShrinkFadeMatrixUpdate(Struct80717D84 *arg0, s8 *arg1) {
     guScaleF(sp70, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp30, arg0->unk35C, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp70, sp30, sp70);
-    guMtxF2L(sp70, &arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp70, (Mtx *)&arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -1468,7 +1468,7 @@ void effectGrowExpandMatrixUpdate(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp70, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp30, arg0->unk35C, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp70, sp30, sp70);
-    guMtxF2L(sp70, arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp70, (Mtx *)arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -1552,8 +1552,8 @@ void effectWispHomeUpdate(Struct80717D84 *arg0, s8 *arg1) {
         var_v1->unk4 = (RandClamp(5) + 0xA);
         var_v1->unk6 = 0;
     }
-    var_v1 = arg0->unk384;
-    temp_t0 = arg0->unk35C;
+    var_v1 = (Struct80717D84_unk384_8071CDE0 *)arg0->unk384;
+    temp_t0 = (Actor *)arg0->unk35C;
     sp4C = mathAngleBetweenPoints2D(temp_t0->x_position, temp_t0->z_position, arg0->unk340, arg0->unk348);
     var_v1->unk0 = mathAngleEaseToward(var_v1->unk0, sp4C, RandClamp(10) + 5);
     var_v1->unk2 = ((((temp_t0->y_position + temp_t0->unk15E) - var_v1->unk2) * 0.1) + var_v1->unk2);
@@ -1571,7 +1571,7 @@ void effectWispHomeUpdate(Struct80717D84 *arg0, s8 *arg1) {
     guScaleF(sp98, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp58, var_v1->unk6, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp98, sp58, sp98);
-    guMtxF2L(sp98, &arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp98, (Mtx *)&arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -1589,10 +1589,10 @@ void effectConvergeOnNodeUpdate(Struct80717D84 *arg0, s8 *arg1) {
     sp2C = arg0->unk35C_actor;
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(sizeof(Struct80717D84_unk384_8071D0F0));
-        var_t0 = arg0->unk384;
+        var_t0 = (Struct80717D84_unk384_8071D0F0 *)arg0->unk384;
         var_t0->unk0 = 30.0f;
     }
-    var_t0 = arg0->unk384;
+    var_t0 = (Struct80717D84_unk384_8071D0F0 *)arg0->unk384;
     getBonePosition(sp2C, 1, &var_t0->unk4, &var_t0->unk8, &var_t0->unkC);
     temp_f0 = var_t0->unk0 / 30.0;
     arg0->unk340 = ((gPlayerPointer->x_position - var_t0->unk4) * temp_f0) + var_t0->unk4;
@@ -1638,7 +1638,7 @@ void effectOrbitSourceUpdate(Struct80717D84 *arg0, s8 *arg1) {
     actor = arg0->unk338;
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(sizeof(Struct80717D84_unk384_8071D28C));
-        var_v1 = arg0->unk384;
+        var_v1 = (Struct80717D84_unk384_8071D28C *)arg0->unk384;
         temp_f0 = actor->x_position - arg0->unk340;
         temp_f2 = actor->z_position - arg0->unk348;
         var_v1->unk0 = sqrtf(SQ(temp_f0) + SQ(temp_f2));
@@ -1650,7 +1650,7 @@ void effectOrbitSourceUpdate(Struct80717D84 *arg0, s8 *arg1) {
         var_v1->unk18 = 0.0f;
         var_v1->unk1C = (((f32)(RandClamp(255) % 2) * 2)) - 1;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_8071D28C *)arg0->unk384;
     var_v1->unk0 = ((var_v1->unk4 - var_v1->unk0) * 0.15) + var_v1->unk0;
     var_v1->unk14 = ((120.0f - var_v1->unk14) * 0.01) + var_v1->unk14;
     var_v1->unk10 = var_v1->unk10 + (var_v1->unk1C * var_v1->unk14);
@@ -1697,7 +1697,7 @@ void effectShockwaveRingUpdate(Struct80717D84 *arg0, s8 *arg1) {
     }
     arg0->unk360 *= 1.08;
     arg0->unk364 = arg0->unk360;
-    guMtxF2L(sp80, arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp80, (Mtx *)arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 3;
 }
 
@@ -1745,7 +1745,7 @@ void effectFallStateInit(Actor *arg0, Struct80717D84 *arg1, s8 *arg2) {
     f32 temp3;
 
     arg1->unk384 = malloc(0x10);
-    sp24 = arg1->unk384;
+    sp24 = (Struct80717D84_unk384_f32 *)arg1->unk384;
     arg1->unk340 += (2.0f * (randomFloat() - 0.5f));
     arg1->unk344 += (2.0f * (randomFloat() - 0.5f));
     arg1->unk348 += (2.0f * (randomFloat() - 0.5f));
@@ -1813,7 +1813,7 @@ void effectActorOrbitFollowUpdate(Struct80717D84 *arg0, s8 *arg1) {
     sp28 = arg0->unk35C_actor;
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(sizeof(Struct80717D84_unk384_8071DC90));
-        var_v0 = arg0->unk384;
+        var_v0 = (Struct80717D84_unk384_8071DC90 *)arg0->unk384;
         var_v0->unk0 = 0.0f;
         var_v0->unk4 = randomFloat() * 4095.0f;
         var_f2 = MAX(randomFloat(), 0.5);
@@ -1830,7 +1830,7 @@ void effectActorOrbitFollowUpdate(Struct80717D84 *arg0, s8 *arg1) {
         var_v0->unk14 = MAX(randomFloat(), 0.3);
         sp20 = 1.0f;
     }
-    var_v0 = arg0->unk384;
+    var_v0 = (Struct80717D84_unk384_8071DC90 *)arg0->unk384;
     if (var_v0->unk0 < 1.0f) {
         var_v0->unk0 += 0.03333333507f;
     }
@@ -1855,7 +1855,7 @@ void effectBeamRotateUpdate(Struct80717D84 *arg0, s32 arg1) {
     guMtxCatF(sp68, sp28, sp68);
     guRotateF(sp28, arg0->unk35C, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp68, sp28, sp68);
-    guMtxF2L(sp68, arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp68, (Mtx *)arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -1863,7 +1863,7 @@ void effectArcMotionInit(Struct80717D84 *arg0, u8 arg1, u16 arg2, f32 arg3, f32 
     Struct80717D84_unk384_8071E110 *temp_v0;
 
     temp_v0 = malloc(sizeof(Struct80717D84_unk384_8071E110));
-    arg0->unk384 = temp_v0;
+    arg0->unk384 = (Struct80717D84_unk384 *)temp_v0;
     temp_v0->unk0 = arg1;
     temp_v0->unk4 = arg4;
     temp_v0->unk8 = arg3;
@@ -1887,7 +1887,7 @@ void effectArcAroundActorUpdate(Struct80717D84 *arg0, s8 *arg1) {
         *arg1 = 1;
         return;
     }
-    temp_v0 = arg0->unk384;
+    temp_v0 = (Struct80717D84_unk384_8071E110 *)arg0->unk384;
     temp_s2 = arg0->unk35C_actor;
     if (actorTableContains(temp_s2) == 0) {
         *arg1 = 1;
@@ -1926,12 +1926,12 @@ void effectLightGrowShrinkUpdate(Struct80717D84 *arg0, s8 *arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(0xC);
-        var_v1 = arg0->unk384;
+        var_v1 = (f32 *)arg0->unk384;
         var_v1[0] = 0;
         var_v1[1] = 0;
         var_v1[2] = mapChunkFindByPosition(arg0->unk340, arg0->unk344, arg0->unk348, 0);
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (f32 *)arg0->unk384;
     if (var_v1[1] == 0.0) {
         temp = 300.0;
         var_v1[0] += 30.0;
@@ -1995,11 +1995,11 @@ void effectDecelDriftFadeUpdate(Struct80717D84 *arg0, s8 *arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(8);
-        var_v1 = arg0->unk384;
+        var_v1 = (f32 *)arg0->unk384;
         var_v1[0] = 10.0f;
         var_v1[1] = arg0->unk35C * 0x154;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (f32 *)arg0->unk384;
     var_v1[0] -= 0.2;
     if (var_v1[0] < 0.8) {
         var_v1[0] = 0.8f;
@@ -2024,12 +2024,12 @@ void effectBurstParticleUpdate(Struct80717D84 *arg0, s32 arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(0xC);
-        var_v0 = arg0->unk384;
+        var_v0 = (f32 *)arg0->unk384;
         var_v0[0] = randomFloat() * 4095.0f;
         var_v0[1] = ((randomFloat() * 0.5) + 1.0) * 5.0;
         var_v0[2] = 15.0f;
     }
-    var_v0 = arg0->unk384;
+    var_v0 = (f32 *)arg0->unk384;
     var_v0[1] -= 1.0f;
     var_v0[2] *= 0.95;
     arg0->unk340 += (var_v0[2] * mathSinF(var_v0[0]));
@@ -2049,10 +2049,10 @@ void effectProximityFadeUpdate(Struct80717D84 *arg0, s32 arg1) {
     temp_f16 = (arg0->unk35C * 3) / 4;
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(4);
-        var_v1 = arg0->unk384;
+        var_v1 = (f32 *)arg0->unk384;
         *var_v1 = arg0->unk36D;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (f32 *)arg0->unk384;
     dx = character_change_array->unk224 - arg0->unk348;
     dy = character_change_array->unk21C - arg0->unk340;
     dz = character_change_array->unk220 - arg0->unk344;
@@ -2072,7 +2072,7 @@ void effectEaseToTargetNodeUpdate(Struct80717D84 *arg0, s32 arg1) {
     f64 temp;
     f32 x, y, z;
 
-    getBonePosition(arg0->unk35C, 1, &x, &y, &z);
+    getBonePosition((Actor *)arg0->unk35C, 1, &x, &y, &z);
     temp = 0.1;
     arg0->unk340 += (x - arg0->unk340) * temp;
     arg0->unk344 += (y - arg0->unk344) * temp;
@@ -2096,18 +2096,18 @@ void effectScaleSpinUpdate(Struct80717D84 *arg0, s32 arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(0xC);
-        var_v1 = arg0->unk384;
+        var_v1 = (Struct80717D84_unk384_8071EEE0 *)arg0->unk384;
         var_v1->unk0 = 0.01f;
         var_v1->unk4 = arg0->unk360;
         var_v1->unk8 = 0.0f;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_8071EEE0 *)arg0->unk384;
     var_v1->unk0 = ((var_v1->unk4 - var_v1->unk0) * 0.1) + var_v1->unk0;
     var_v1->unk8 = var_v1->unk8 + 5.0f;
     guScaleF(sp6C, arg0->unk360, arg0->unk364, 0.0f);
     matrixMakeRotationZ(sp2C, var_v1->unk8);
     guMtxCatF(sp6C, sp2C, sp6C);
-    guMtxF2L(sp6C, arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp6C, (Mtx *)arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -2134,13 +2134,13 @@ void effectScatterFallUpdate(Struct80717D84 *arg0, s32 arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(8);
-        var_v1 = arg0->unk384;
+        var_v1 = (f32 *)arg0->unk384;
         var_v1[0] = (RandClamp(100) / 10.0) + 2.0;
         var_v1[1] = -8.0 - (RandClamp(100) / 70.0);
         arg0->unk35C += (s16)RandClamp(800) - 0x190;
         arg0->unk35C %= 0xFFF;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (f32 *)arg0->unk384;
     arg0->unk340 += (var_v1[0] * mathSinF(arg0->unk35C));
     arg0->unk348 += (var_v1[0] * mathCosF(arg0->unk35C));
     arg0->unk344 += var_v1[1];
@@ -2177,11 +2177,11 @@ void effectRiseWithGravityUpdate(Struct80717D84 *arg0, s32 arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(8);
-        var_v1 = arg0->unk384;
+        var_v1 = (f32 *)arg0->unk384;
         var_v1[0] = arg0->unk35C & 0xFFFF;
         var_v1[1] = arg0->unk35C >> 0x10;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (f32 *)arg0->unk384;
     arg0->unk344 += var_v1[0];
     if (var_v1[0] > -20.0f) {
         var_v1[0] -= (var_v1[1] * 0.01);
@@ -2207,13 +2207,13 @@ void effectSwayRiseUpdate(Struct80717D84 *arg0, s8 *arg1) {
             arg0->unk360 = arg0->unk360 * -1.0f;
         }
         arg0->unk384 = malloc(8); // BUG?: Why does it only malloc 8 here when the struct size is 0x10?
-        var_v1 = arg0->unk384;
+        var_v1 = (Struct80717D84_unk384_8071F444 *)arg0->unk384;
         var_v1->unk0 = RandClamp(20) + 5;
         var_v1->unk4 = 0.0f;
         var_v1->unk8 = RandClamp(100) + 0xA;
         var_v1->unkC = 0.0f;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_8071F444 *)arg0->unk384;
     arg0->unk344 += (1.0 + mathSinF(var_v1->unk4)) * (f32)(1.0 + (var_v1->unk0 * 0.4));
     arg0->unk340 += mathSinF(var_v1->unkC) * (f32)(var_v1->unk8 * 0.5);
     if (arg0->unk350 == 0) {
@@ -2237,7 +2237,7 @@ void effectSinePulseSpinUpdate(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp68, arg0->unk360, arg0->unk364, 0.0f);
     matrixMakeRotationZ(sp28, sp24 * 180.0f);
     guMtxCatF(sp68, sp28, sp68);
-    guMtxF2L(sp68, arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp68, (Mtx *)arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -2252,15 +2252,15 @@ void effectPulseSpinUpdate(Struct80717D84 *arg0, s32 arg1) {
     f32 sp6C[4][4];
     f32 sp2C[4][4];
 
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_8071F758 *)arg0->unk384;
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(0xC);
-        var_v1 = arg0->unk384;
+        var_v1 = (Struct80717D84_unk384_8071F758 *)arg0->unk384;
         var_v1->unk0 = 0.01f;
         var_v1->unk4 = arg0->unk360;
         var_v1->unk8 = 0.0f;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_8071F758 *)arg0->unk384;
     var_v1->unk0 = ((var_v1->unk4 - var_v1->unk0) * 0.1) + var_v1->unk0;
     var_v1->unk8 = var_v1->unk8 + 5.0f;
     arg0->unk360 = (mathSinF(object_timer * 0x32) * 0.1) + var_v1->unk0;
@@ -2268,7 +2268,7 @@ void effectPulseSpinUpdate(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp6C, arg0->unk360, arg0->unk364, 0.0f);
     matrixMakeRotationZ(sp2C, var_v1->unk8);
     guMtxCatF(sp6C, sp2C, sp6C);
-    guMtxF2L(sp6C, arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp6C, (Mtx *)arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -2291,7 +2291,7 @@ void effectLerpPathUpdate(Struct80717D84 *arg0, u8 *arg1) {
     Struct80717D84_unk384_8071F8E4 *temp_v0;
 
     if (arg0->unk384 != NULL) {
-        temp_v0 = arg0->unk384;
+        temp_v0 = (Struct80717D84_unk384_8071F8E4 *)arg0->unk384;
         temp_v0->unk20 = temp_v0->unk20 + temp_v0->unk24;
         if (temp_v0->unk20 >= 1.0) {
             *arg1 = 0xFF;
@@ -2309,7 +2309,7 @@ void effectLerpPathUpdate(Struct80717D84 *arg0, u8 *arg1) {
         guScaleF(sp78, arg0->unk360, arg0->unk364, 0.0f);
         guRotateF(sp38, temp_v0->unk4, 0.0f, 0.0f, 1.0f);
         guMtxCatF(sp78, sp38, sp78);
-        guMtxF2L(sp78, arg0->unk128[0][D_global_asm_807444FC]);
+        guMtxF2L(sp78, (Mtx *)arg0->unk128[0][D_global_asm_807444FC]);
         arg0->unk32C = 2;
     }
 }

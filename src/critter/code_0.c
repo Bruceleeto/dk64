@@ -1,4 +1,5 @@
 #include "common.h"
+void func_critter_8002601C(Critter *arg0);
 
 typedef struct CritterStruct5Sub8 {
     s16 unk0;
@@ -519,7 +520,7 @@ void func_critter_8002427C(CritterController *arg0) {
         critter->unk1E4[0] = sp68.temp[var_s2];
         critter->unk1E8[0] = 0;
         critter->unk1E1 |= 4;
-        func_critter_80024000(critter, arg0, critter->unk38 * 0.5);
+        func_critter_80024000(critter, (u8 *)arg0, critter->unk38 * 0.5);
         critter++;
     }
 }
@@ -541,9 +542,9 @@ void func_critter_80024518(Critter *arg0) {
     s32 temp;
 
     for (i = 0; i < 2; i++) {
-        temp = arg0->unk1E8[i];
+        temp = (s32)arg0->unk1E8[i];
         if (temp != 0) {
-            assetFreeBuffer(temp, 0x179, 0x5A);
+            assetFreeBuffer((void *)temp, 0x179, 0x5A);
             arg0->unk1E8[i] = 0;
         }
     }
@@ -612,13 +613,13 @@ Gfx *func_critter_800247F4(Gfx *dl, Struct800247F4 *arg1) {
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 8, 0x0000, G_TX_RENDERTILE, 0, G_TX_NOMIRROR | G_TX_CLAMP, 6, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_CLAMP, 5, G_TX_NOLOD);\
     gDPSetTileSize(dl++, G_TX_RENDERTILE, 0, 0, 0x007C, 0x00BC);
     matrixMakeRotationZ(sp90, -sp8C);
-    guMtxF2L(sp90, arg1->unkE0[D_global_asm_807444FC]);
+    guMtxF2L(sp90, (Mtx *)arg1->unkE0[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unkE0[D_global_asm_807444FC], G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPVertex(dl++, &D_critter_800298D0, 4, 6);
     gSP2Triangles(dl++, 6, 7, 8, 0, 6, 8, 9, 0);
     gSPPopMatrix(dl++, G_MTX_MODELVIEW);
     matrixMakeRotationZ(sp90, sp8C);
-    guMtxF2L(sp90, arg1->unk160[D_global_asm_807444FC]);
+    guMtxF2L(sp90, (Mtx *)arg1->unk160[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unk160[D_global_asm_807444FC], G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPVertex(dl++, &D_critter_800298E0, 6, 7);
     gSP2Triangles(dl++, 10, 11, 7, 0, 10, 7, 12, 0);
@@ -660,13 +661,13 @@ Gfx *func_critter_80024C88(Gfx *dl, Struct800247F4 *arg1) {
     func_critter_80025A3C(arg1);
     gSPMatrix(dl++, arg1->unk60[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     matrixMakeRotationZ(sp70, sp6C);
-    guMtxF2L(sp70, arg1->unkE0[D_global_asm_807444FC]);
+    guMtxF2L(sp70, (Mtx *)arg1->unkE0[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unkE0[D_global_asm_807444FC], G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPVertex(dl++, &D_critter_800297F0, 4, 0);
     gSP2Triangles(dl++, 0, 1, 2, 0, 0, 2, 3, 0);
     gSPPopMatrix(dl++, G_MTX_MODELVIEW);
     matrixMakeRotationZ(sp70, -sp6C);
-    guMtxF2L(sp70, arg1->unk160[D_global_asm_807444FC]);
+    guMtxF2L(sp70, (Mtx *)arg1->unk160[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unk160[D_global_asm_807444FC], G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPVertex(dl++, &D_critter_80029830, 4, 0);
     gSP2Triangles(dl++, 0, 1, 2, 0, 0, 2, 3, 0);
@@ -726,13 +727,13 @@ Gfx *func_critter_8002516C(Gfx *dl, Struct800247F4 *arg1) {
     func_critter_80025A3C(arg1);
     gSPMatrix(dl++, arg1->unk60[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     matrixMakeRotationY(spD0, arg1->unk4C);
-    guMtxF2L(spD0, arg1->unk160[D_global_asm_807444FC]);
+    guMtxF2L(spD0, (Mtx *)arg1->unk160[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unk160[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPClearGeometryMode(dl++, G_CULL_BOTH);
     guTranslateF(sp90, 0.0f, 0.0f, -27.0f);
     matrixMakeRotationY(spD0, arg1->unk48);
     guMtxCatF(spD0, sp90, spD0);
-    guMtxF2L(spD0, arg1->unkE0[D_global_asm_807444FC]);
+    guMtxF2L(spD0, (Mtx *)arg1->unkE0[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unkE0[D_global_asm_807444FC], G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPVertex(dl++, &D_critter_80029940, 4, 0);
     gSP2Triangles(dl++, 0, 1, 2, 0, 2, 3, 0, 0);
@@ -841,7 +842,7 @@ void func_critter_80025A3C(Struct800247F4 *arg0) {
     f32 sp30[4][4];
 
     func_critter_800258B0(sp30, -arg0->unk2, arg0->unk0, 0, arg0->unk38 * 0.07f, arg0->unk8, arg0->unkC + arg0->unk14, arg0->unk10);
-    guMtxF2L(sp30, arg0->unk60[D_global_asm_807444FC]);
+    guMtxF2L(sp30, (Mtx *)arg0->unk60[D_global_asm_807444FC]);
 }
 
 Gfx *func_critter_80025AD0(Gfx *dl, Struct80025AD0 *arg1) {
@@ -901,12 +902,12 @@ Gfx *func_critter_80025D1C(Gfx *dl, CritterController *arg1) {
         return dl;
     }
     D_critter_80029BA8 = 0;
-    var_s1 = arg1->unk4;
+    var_s1 = (s32)arg1->unk4;
     if (var_s1 != 0) {
         dl = func_critter_800257D4(dl);
     }
     for (i = 0; i < arg1->critter_count; i++) {
-        dl = func_critter_80025AD0(dl, var_s1);
+        dl = func_critter_80025AD0(dl, (Struct80025AD0 *)var_s1);
         var_s1 += sizeof(CritterController);
     }
     return dl;
@@ -934,9 +935,9 @@ void func_critter_80025DB8(CritterStruct6 *arg0, CritterStruct6 *arg1, u8 arg2, 
         var_v1 = &arg1->unk1C;
         var_a2 = &arg1->unk20;
     } else {
-        var_v0 = &arg1->unk8;
-        var_v1 = &arg1->unkC;
-        var_a2 = &arg1->unk10;
+        var_v0 = (f32 *)&arg1->unk8;
+        var_v1 = (f32 *)&arg1->unkC;
+        var_a2 = (f32 *)&arg1->unk10;
     }
     *var_v1 = temp_f2;
     *var_v0 = mathSinF(arg3) * sp2C;
@@ -948,7 +949,7 @@ void func_critter_80025F3C(CritterStruct6 *arg0, CritterStruct6 *arg1, s32 arg2,
 }
 
 void func_critter_80025F8C(CritterStruct7 *arg0, CritterStruct7 *arg1, s32 arg2) {
-    func_critter_80025F3C(arg0, arg1, arg2 & 0xFF, 0);
+    func_critter_80025F3C((CritterStruct6 *)arg0, (CritterStruct6 *)arg1, arg2 & 0xFF, 0);
     arg1->unk8 += arg0->unk0;
     arg1->unkC += arg0->unk2;
     arg1->unk10 += arg0->unk4;
@@ -1027,7 +1028,7 @@ void func_critter_800262C0(Critter *arg0, CritterController *arg1) {
         var_a1++;
     }
     arg0->unk50[0] = var_a1;
-    arg0->unk54 = func_critter_80026298(arg1, var_a1);
+    arg0->unk54 = (CritterStruct5 *)(func_critter_80026298((CritterStruct1 *)arg1, var_a1));
 }
 
 void func_critter_80026338(Critter *arg0, CritterController *arg1) {
@@ -1052,8 +1053,8 @@ void func_critter_80026338(Critter *arg0, CritterController *arg1) {
         } else {
             func_critter_800262C0(arg0, arg1);
         }
-        func_critter_80025F3C(arg0->unk54, arg0, 1, 1);
-        func_critter_80024000(arg0, arg1, arg0->unk38);
+        func_critter_80025F3C((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, 1, 1);
+        func_critter_80024000(arg0, (u8 *)arg1, arg0->unk38);
     }
 }
 
@@ -1075,19 +1076,19 @@ void func_critter_8002646C(Critter *arg0, Critter *arg1) {
     arg0->unk1E1 = arg1->unk1E1;
     if (arg0->unk54 != arg1->unk54) {
         arg0->unk54 = arg1->unk54;
-        func_critter_80025F3C(arg0->unk54, arg0, 1, 1);
+        func_critter_80025F3C((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, 1, 1);
     }
     arg0->unk1E0 = arg1->unk1E0;
     if (!arg0->unk1E0 && !(arg0->unk1E1 & 4)) {
         arg0->unk2 = 0;
     } else if ((randomLcgNext() % 255U) < 0x32) {
-        func_critter_80025F3C(arg0->unk54, arg0, 1, 1);
+        func_critter_80025F3C((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, 1, 1);
     }
 }
 
 s32 func_critter_80026530(Critter *arg0, s32 arg1) {
-    func_critter_80024000(arg0, arg1, arg0->unk38 * 0.5);
-    func_critter_80025F3C(arg0->unk54, arg0, 1, 1);
+    func_critter_80024000(arg0, (u8 *)arg1, arg0->unk38 * 0.5);
+    func_critter_80025F3C((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, 1, 1);
     return 0;
 }
 
@@ -1116,7 +1117,7 @@ void func_critter_8002658C(Critter *arg0, s32 arg1, void (*arg2)(Critter *, Crit
     var_f18 = 0.02f;
     temp_t7 = (arg0->unk1E1 & 2) == 0;
     if (arg2) {
-        arg2(arg0, arg1);
+        arg2(arg0, (CritterController *)arg1);
     }
     dx = arg0->unk18 + arg0->unk54->x_position;
     dy = arg0->unk1C + arg0->unk54->y_position;
@@ -1135,7 +1136,7 @@ void func_critter_8002658C(Critter *arg0, s32 arg1, void (*arg2)(Critter *, Crit
             var_f18 = 0.1f;
             if ((temp_f0 < 25)) {
                 if (arg3) {
-                    if (arg3(arg0, arg1)) {
+                    if (arg3(arg0, (CritterController *)arg1)) {
                         return;
                     }
                 }
@@ -1166,7 +1167,7 @@ void func_critter_8002658C(Critter *arg0, s32 arg1, void (*arg2)(Critter *, Crit
 void func_critter_80026874(Critter *arg0, CritterController *arg1) {
     if (arg0->unk1E1 & 1) {
         if (arg0->unk1E1 & 4) {
-            func_critter_8002658C(arg0, arg1, 0, func_critter_80026530);
+            func_critter_8002658C(arg0, (s32)arg1, 0, (s32 (*)(Critter *, CritterController *))func_critter_80026530);
         }
     }
     if (arg0->unk1E2 == 2) {
@@ -1196,11 +1197,11 @@ void func_critter_80026904(Critter *arg0, CritterController *arg1) {
                 temp = mathAngleBetweenPoints2D(arg0->x_pos, arg0->z_pos, gCurrentPlayer->x_position, gCurrentPlayer->z_position);
                 temp += (randomLcgNext() & 0x7FF) - 0x400;
                 arg0->unk1E0 = 1;
-                func_critter_80025DB8(arg0->unk54, arg0, 0, temp, 1);
+                func_critter_80025DB8((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, 0, temp, 1);
             }
         } else if (D_critter_80029BA4 == arg0->unk54) {
             arg0->unk54 = arg0->unk58;
-            func_critter_80025F3C(arg0->unk58, arg0, 1, 1);
+            func_critter_80025F3C((CritterStruct6 *)arg0->unk58, (CritterStruct6 *)arg0, 1, 1);
             arg0->unk40 = 0xFF;
         }
     }
@@ -1226,7 +1227,7 @@ s32 func_critter_80026A5C(Critter *arg0, CritterController *arg1) {
         } else {
             arg0->unk1E0 = 2;
         }
-        func_critter_80025F3C(arg0->unk54, arg0, (u8)(arg0->unk1E0 == 2), 1);
+        func_critter_80025F3C((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, (u8)(arg0->unk1E0 == 2), 1);
     } else {
         arg0->unk2 = 0;
         arg0->unk34 = 0.0f;
@@ -1269,7 +1270,7 @@ void func_critter_80026B78(CritterController *arg0) {
         if (critter->unk1E0 == 0) {
             func_critter_80026874(critter, arg0);
         } else {
-            func_critter_8002658C(critter, arg0, func_critter_80026904, func_critter_80026A5C);
+            func_critter_8002658C(critter, (s32)arg0, func_critter_80026904, func_critter_80026A5C);
         }
         critter->unk44 = critter->unk42;
         if (var_s3 != NULL) {
@@ -1302,7 +1303,7 @@ void func_critter_80026C9C(CritterController *arg0) {
             temp_v0_2 = &temp_v0[phi_v1];
             D_critter_80029BA4->y_position = gCurrentPlayer->y_position + temp_v0_2->unk14;
             D_critter_80029BA4->unk8 = temp_v0_2->unk0;
-            func_critter_80026B78(phi_s0);
+            func_critter_80026B78((CritterController *)phi_s0);
             phi_s0++;
         }
     }
@@ -1319,27 +1320,27 @@ void func_critter_80026E0C(CritterController *arg0) {
 
     if (arg0 != NULL) {
         memcpy(D_critter_80029BA0, arg0, 1);
-        var_s3 = &arg0->unk1;
+        var_s3 = (s32)&arg0->unk1;
         for (i = 0; i < D_critter_80029BA0->critter_count; i++) {
             j = 0;
             if (i == 0) {
                 D_critter_80029BA0->unk4 = malloc(D_critter_80029BA0->critter_count * 0xC);
                 heapClearBlock(D_critter_80029BA0->unk4);
-                var_s2 = D_critter_80029BA0->unk4;
+                var_s2 = (CritterController *)D_critter_80029BA0->unk4;
             } else {
                 var_s2++;
             }
-            memcpy(var_s2, var_s3, 3);
+            memcpy(var_s2, (const void *)var_s3, 3);
             var_s3 += 3;
             while (j < var_s2->unk1) {
                 if (j == 0) {
                     var_s2->unk4 = malloc(var_s2->unk1 * sizeof(Struct80026E0C));
                     heapClearBlock(var_s2->unk4);
-                    var_s0 = var_s2->unk4;
+                    var_s0 = (Struct80026E0C *)var_s2->unk4;
                 } else {
                     var_s0++;
                 }
-                memcpy(var_s0, var_s3, 0x20);
+                memcpy(var_s0, (const void *)var_s3, 0x20);
                 if (D_global_asm_807F6C28 != 0) {
                     var_s0->unk28 = mapChunkFindByPosition(var_s0->unk0, var_s0->unk2, var_s0->unk4, 0);
                     var_s0->unk24 = 0xFF;

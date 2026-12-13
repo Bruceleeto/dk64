@@ -352,7 +352,7 @@ void func_jetpac_800260DC(JetpacPlayerStruct *arg0) {
         temp_v0->unk0.spatial_state.entity_state = JETPAC_ENTITY_STATE_ACTIVE;
         temp_v0->unk0.spatial_state.unk1C.counter = 0;
         temp_v0->unk0.counter_limit = (s32)(func_jetpac_80027210() * 8.0f) + 0xD;
-        temp_v0->unk48.unk0 = func_jetpac_80025CB0;
+        temp_v0->unk48.unk0 = (void (*)(struct JetpacStruct *))func_jetpac_80025CB0;
         temp_v0->unk48.unk4 = 0;
         func_jetpac_80024E70(6);
     }

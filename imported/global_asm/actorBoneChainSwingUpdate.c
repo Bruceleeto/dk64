@@ -94,8 +94,7 @@ extern u32 gFrameDelta;
 
 
 
-void actorBoneChainSwingUpdate(nodeCount)
-u8 nodeCount;
+void actorBoneChainSwingUpdate(u8 nodeCount)
 {
     BoneChainData *data;
     BoneRotation *node;

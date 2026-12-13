@@ -1,5 +1,6 @@
 #include "common.h"
 #include "n_synthInternals.h"
+s32 func_global_asm_80740F48(N_PVoice *filter, s32 paramID, void *param);
 
 void __n_freeParam(ALParam *);
 s16 _getVol(s16, s32, s16, u16);
@@ -48,8 +49,8 @@ Acmd *n_alEnvmixerPull(N_PVoice *arg0, s32 arg1, Acmd *arg2) {
     CustomPVoice_unk7C *sp24;
     CustomPVoice_unk7C *sp20;
 
-    sp54 = arg2;
-    sp50 = arg0;
+    sp54 = (s32)arg2;
+    sp50 = (CustomPVoice *)arg0;
     sp44 = arg1;
     sp3E = 0;
     sp30 = 0xB8;
@@ -102,7 +103,7 @@ Acmd *n_alEnvmixerPull(N_PVoice *arg0, s32 arg1, Acmd *arg2) {
         case 11:
         case 12:
         case 16:
-            sp54 = _pullSubFrame(sp50, &sp4E, &sp3E, sp40, sp54);
+            sp54 = (s32)(_pullSubFrame((N_PVoice *)sp50, &sp4E, &sp3E, sp40, (Acmd *)sp54));
             if (sp50->unk70_s32 >= sp50->unk74) {
                 sp50->unk68 = ((n_eqpower[sp50->resampler.unk2C] * sp50->resampler.unk2E) >> 0xF);
                 sp50->unk6E = ((n_eqpower[0x7F - sp50->resampler.unk2C] * sp50->resampler.unk2E) >> 0xF);
@@ -153,33 +154,33 @@ Acmd *n_alEnvmixerPull(N_PVoice *arg0, s32 arg1, Acmd *arg2) {
             if (sp24->unkA != 0) {
                 sp50->resampler.unk1C = 1;
             }
-            _decodeChunk(sp50, 5, sp24->unkC_s32);
+            _decodeChunk(sp50, 5, (void *)sp24->unkC_s32);
             sp50->unk84 = 1;
             break;
         case 15:
-            sp54 = _pullSubFrame(sp50, &sp4E, &sp3E, sp40, sp54);
-            n_alEnvmixerParam(sp50, 4, 0);
+            sp54 = (s32)(_pullSubFrame((N_PVoice *)sp50, &sp4E, &sp3E, sp40, (Acmd *)sp54));
+            n_alEnvmixerParam((N_PVoice *)sp50, 4, 0);
             break;
         case 0:
             sp20 = sp50->unk7C;
             sp20->unkC_ptr->unk88 = 0;
-            _n_freePVoice(sp20->unkC_s32);
+            _n_freePVoice((N_PVoice *)sp20->unkC_s32);
             break;
         case 7:
-            sp54 = _pullSubFrame(sp50, &sp4E, &sp3E, sp40, sp54);
+            sp54 = (s32)(_pullSubFrame((N_PVoice *)sp50, &sp4E, &sp3E, sp40, (Acmd *)sp54));
             sp50->resampler.unk18 = sp50->unk7C->unkC_f32;
             break;
         case 8:
-            sp54 = _pullSubFrame(sp50, &sp4E, &sp3E, sp40, sp54);
+            sp54 = (s32)(_pullSubFrame((N_PVoice *)sp50, &sp4E, &sp3E, sp40, (Acmd *)sp54));
             sp50->resampler.unk1C = 1;
             break;
         case 5:
-            sp54 = _pullSubFrame(sp50, &sp4E, &sp3E, sp40, sp54);
-            _decodeChunk(sp50, 5, sp50->unk7C->unkC_s32);
+            sp54 = (s32)(_pullSubFrame((N_PVoice *)sp50, &sp4E, &sp3E, sp40, (Acmd *)sp54));
+            _decodeChunk(sp50, 5, (void *)sp50->unk7C->unkC_s32);
             break;
         default:
-            sp54 = _pullSubFrame(sp50, &sp4E, &sp3E, sp40, sp54);
-            n_alEnvmixerParam(sp50, sp50->unk7C->unk8, sp50->unk7C->unkC_s32);
+            sp54 = (s32)(_pullSubFrame((N_PVoice *)sp50, &sp4E, &sp3E, sp40, (Acmd *)sp54));
+            n_alEnvmixerParam((N_PVoice *)sp50, sp50->unk7C->unk8, (void *)sp50->unk7C->unkC_s32);
             break;
         }
         sp3E += sp40 * 2;
@@ -189,23 +190,23 @@ Acmd *n_alEnvmixerPull(N_PVoice *arg0, s32 arg1, Acmd *arg2) {
         if (sp50->unk7C == NULL) {
             sp50->unk80 = 0;
         }
-        __n_freeParam(sp34);
+        __n_freeParam((ALParam *)sp34);
     }
-    sp54 = _pullSubFrame(sp50, &sp4E, &sp3E, sp30, sp54);
+    sp54 = (s32)(_pullSubFrame((N_PVoice *)sp50, &sp4E, &sp3E, sp30, (Acmd *)sp54));
     if (sp50->unk70_s32 > sp50->unk74) {
         sp50->unk70_s32 = sp50->unk74;
     }
-    return sp54;
+    return (Acmd *)sp54;
 }
 
 s32 n_alEnvmixerParam(N_PVoice *arg0, s32 arg1, void *arg2) {
     CustomPVoice *sp24;
 
-    sp24 = arg0;
+    sp24 = (CustomPVoice *)arg0;
     switch (arg1) {
         case 3:
             if (sp24->unk80 != NULL) {
-                *sp24->unk80 = arg2;
+                *sp24->unk80 = (s32)arg2;
             } else {
                 sp24->unk7C = arg2;
             }
@@ -219,13 +220,13 @@ s32 n_alEnvmixerParam(N_PVoice *arg0, s32 arg1, void *arg2) {
             sp24->resampler.unk20 = 0.0f;
             sp24->resampler.unk24 = 1;
             sp24->resampler.unk1C = 0;
-            func_global_asm_80740F48(sp24, 4, arg2);
+            func_global_asm_80740F48((N_PVoice *)sp24, 4, arg2);
             break;
         case 9:
             sp24->unk84 = 1;
             break;
         default:
-            func_global_asm_80740F48(sp24, arg1, arg2);
+            func_global_asm_80740F48((N_PVoice *)sp24, arg1, arg2);
             break;
     }
     return 0;
@@ -248,7 +249,7 @@ Acmd *_pullSubFrame(N_PVoice *filter, s16 *inp, s16 *outp, s32 outCount, Acmd *p
 	 * lists.
 	 */
 
-	ptr = func_global_asm_80740C50(e, inp, outCount, p);
+	ptr = func_global_asm_80740C50((CustomPVoice *)e, inp, outCount, p);
 
 	/*
 	 * construct our portion of the command list

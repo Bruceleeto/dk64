@@ -48,7 +48,7 @@ Gfx *func_bonus_800252A0(Gfx *dl, Actor *arg1) {
     gSPMatrix(dl++, &D_2000080, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     dl = textDrawAnimated(dl, aaD->unk19, 8, 30.0f, 36.0f, 0.0f, 1.5f);
-    return hudDrawRollingCounter(dl, 0x26, 0x32, &aaD->unk14, aaD->unk16, &aaD->unk18);
+    return hudDrawRollingCounter(dl, 0x26, 0x32, (s16 *)&aaD->unk14, aaD->unk16, &aaD->unk18);
 }
 
 Actor* func_bonus_800253E4(s32 model, s16 x, s16 y, s16 z) {
@@ -221,7 +221,7 @@ void func_bonus_8002570C(void) {
                     if (aaD->unk10 >= 0x800) {
                         aaD->unk12 = -0x40;
                         div = 2;
-                        func_bonus_800256C4(aaD,
+                        func_bonus_800256C4((Actor **)aaD,
                             (u32) (aaD->unk1E +
                             ((aaD->unk1D - aaD->unk1E) *
                             ((aaD->unk16 - 1) / (f32) div))));
@@ -254,14 +254,14 @@ void func_bonus_8002570C(void) {
         case 7:
             temp_a0 = D_global_asm_807457E4[gCurrentActorPointer->unk6E[0]];
             if (temp_a0) {
-                func_global_asm_80737924(temp_a0);
+                func_global_asm_80737924((s32)temp_a0);
             }
         case 1:
             if (gCurrentActorPointer->unk11C->control_state != 5) {
-                if ((func_bonus_80025480(aaD, 0) == 0) && 
-                    (func_bonus_80025480(aaD, 0) == func_bonus_80025480(aaD, 1)) &&
-                    (func_bonus_80025480(aaD, 1) == func_bonus_80025480(aaD, 2)) &&
-                    (func_bonus_80025480(aaD, 2) == func_bonus_80025480(aaD, 3))) {
+                if ((func_bonus_80025480((Actor **)aaD, 0) == 0) && 
+                    (func_bonus_80025480((Actor **)aaD, 0) == func_bonus_80025480((Actor **)aaD, 1)) &&
+                    (func_bonus_80025480((Actor **)aaD, 1) == func_bonus_80025480((Actor **)aaD, 2)) &&
+                    (func_bonus_80025480((Actor **)aaD, 2) == func_bonus_80025480((Actor **)aaD, 3))) {
                     gfxResourceSetTimer(aaD->unk19, MATH_PI_F);
                     aaD->unk16--;
                     if (aaD->unk16 == 0) {
@@ -273,11 +273,11 @@ void func_bonus_8002570C(void) {
                         playCutscene(NULL, 0, 0x11);
                     } else {
                         textSpawnMarkerChecked(0U, 0, 0xB4, getTextString(0x1AU, 0xB, 1), 0U, 0x28U, 8U, 8U);
-                        func_bonus_8002563C(aaD);
+                        func_bonus_8002563C((s32)aaD);
                     }
                 } else {
                     textSpawnMarkerChecked(0U, 0, 0xB4, getTextString(0x1AU, 0xC, 1), 0U, 0x28U, 8U, 8U);
-                    func_bonus_8002563C(aaD);
+                    func_bonus_8002563C((s32)aaD);
                 }
             } else {
                 gPlayerPointer->control_state_progress = 2U;

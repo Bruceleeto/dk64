@@ -1,4 +1,9 @@
 #include "common.h"
+void actorDispatchCallbacks(Actor *actor);
+#ifdef TARGET_PC // the N64 side passes a third argument (actorInitAnimAndCollision)
+s32 controllerAnimInit(Actor *arg0, u16 arg1);
+#endif
+void controllerStepMotionWindows(Actor *actor);
 
 // .rodata
 static const char D_global_asm_80759260[] = "DONKEY";
@@ -52,9 +57,9 @@ void actorInit(void) {
     D_global_asm_807FBB32 = 0;
     D_global_asm_807FBB50 = getPointerTableFile(TABLE_13_ANIM_CODE, 0, 1, 1);
     new_var = D_global_asm_807FBB50;
-    D_global_asm_807FBB54 = ((u8*)new_var) + new_var[3];
-    D_global_asm_807FBB58 = ((u8*)new_var) + D_global_asm_807FBB50[2];
-    D_global_asm_807FBB5C = (u8*)D_global_asm_807FBB50 + D_global_asm_807FBB50[1];
+    D_global_asm_807FBB54 = (u16 *)(((u8*)new_var) + new_var[3]);
+    D_global_asm_807FBB58 = (u16 *)(((u8*)new_var) + D_global_asm_807FBB50[2]);
+    D_global_asm_807FBB5C = (s16 *)((u8*)D_global_asm_807FBB50 + D_global_asm_807FBB50[1]);
     for (i = 0; i < 0x40; i++) {
         D_global_asm_807FB930[i].unk0 = NULL;
         D_global_asm_807FB930[i].unk4 = 0;
@@ -106,7 +111,7 @@ s32 actorSpawnFromInfo(Struct80677ED0 *arg0) {
 
     if (actorAllocate(arg0->unk0)) {
         master_type = D_global_asm_8074D8D4[arg0->unk0];
-        if (D_global_asm_8074DA30[master_type](&arg0->unk4)) {
+        if (D_global_asm_8074DA30[master_type]((s32)&arg0->unk4)) {
             gLastSpawnedActor->x_position = arg0->unkC;
             gLastSpawnedActor->y_position = arg0->unk10;
             gLastSpawnedActor->z_position = arg0->unk14;
@@ -127,7 +132,7 @@ s32 spawnActor(Actors actorIndex, s32 modelIndex) {
 
     if (actorAllocate(actorIndex)) {
         master_type = D_global_asm_8074D8D4[actorIndex];
-        if (D_global_asm_8074DA30[master_type](&modelIndex)) {
+        if (D_global_asm_8074DA30[master_type]((s32)&modelIndex)) {
             return TRUE;
         }
     }
@@ -542,7 +547,7 @@ void actorPostTick(Actor *arg0) {
 
     // TODO: Cleanup
     if (*(s32*)(&D_global_asm_8074DA30[D_global_asm_8074D8D4[arg0->unk58]]) == (s32)&actorInitCollisionFromModel) {
-        guTranslateF(&arg0->unkC, arg0->x_position, arg0->y_position, arg0->z_position);
+        guTranslateF((float (*)[4])&arg0->unkC, arg0->x_position, arg0->y_position, arg0->z_position);
     }
     actorUpdatePositionAndSub140(arg0);
     actorUpdateArcBounds(arg0);
@@ -628,7 +633,7 @@ void actorRiderListAdd(Actor *arg0, s32 arg1) {
         arg0->unk114->unk10 = 0;
     }
     if (arg0->unk114->unk10 != 4) {
-        arg0->unk114->unk0[arg0->unk114->unk10] = arg1;
+        arg0->unk114->unk0[arg0->unk114->unk10] = (Actor *)arg1;
         arg0->unk114->unk10++;
     }
 }
@@ -753,7 +758,7 @@ void actorQueueDelayedCallback(Actor *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg
     if (D_global_asm_807FBFD8 == 0x10) {
         raiseException(0xF, 0, 0, 0);
     }
-    D_global_asm_807FBF18[D_global_asm_807FBFD8].unk0 = actorAllocCallbackNode(arg1, arg2, arg3, arg4, arg5);
+    D_global_asm_807FBF18[D_global_asm_807FBFD8].unk0 = actorAllocCallbackNode((Actor *)arg1, arg2, arg3, arg4, (void *)arg5);
     D_global_asm_807FBF18[D_global_asm_807FBFD8].unk4 = arg0;
     D_global_asm_807FBF18[D_global_asm_807FBFD8].unk8 = arg6;
     D_global_asm_807FBFD8++;
@@ -790,11 +795,11 @@ void actorDelayedCallbacksTick(void) {
                 *var_a0 = D_global_asm_807FBF18[i].unk0;
                 (*var_a0)->prev = var_a1;
             } else {
-                temp_s2 = D_global_asm_807FBF18[i].unk0;
-                new_var = D_global_asm_807FBF18[i].unk0->unk10;
+                temp_s2 = (Actor *)D_global_asm_807FBF18[i].unk0;
+                new_var = (u32)D_global_asm_807FBF18[i].unk0->unk10;
 
                 if (new_var != 0) {
-                    free(new_var);
+                    free((void *)new_var);
                 }
 
                 free(temp_s2);
@@ -866,18 +871,18 @@ void playerHandleDamageReaction(Actor *arg0, Actor *arg1, u8 arg2) {
                         sp3C = 0x27;
                         break;
                     case 3:
-                        temp = effectPulseSpinUpdate;
+                        temp = (s32)effectPulseSpinUpdate;
                         effectSetDuration(0xF0);
                         effectSetDepth(1);
-                        effectSetCallback(temp);
+                        effectSetCallback((void *)temp);
                         effectCreateAtActorBone(&D_global_asm_80720E2C, 0.4f, arg0, 1, 2);
                         effectSetDuration(0xF0);
                         effectSetDepth(1);
-                        effectSetCallback(temp);
+                        effectSetCallback((void *)temp);
                         effectCreateAtActorBone(&D_global_asm_80720E2C, 0.38f, arg0, 5, 2);
                         effectSetDuration(0xF0);
                         effectSetDepth(1);
-                        effectSetCallback(temp);
+                        effectSetCallback((void *)temp);
                         effectCreateAtActorBone(&D_global_asm_80720E2C, 0.3f, arg0, 6, 2);
                         var_a2 = FALSE;
                         extra_player_info_pointer->unk1F0 |= 0x08000000;
@@ -1184,7 +1189,7 @@ void actorAppendCallbackMemcpy8(Actor *arg0, Actor *arg1, s32 arg2, u8 arg3, voi
         actorAppendCallback(arg1, arg0, arg2, arg3, 1, sp2C);
         return;
     }
-    actorQueueDelayedCallback(arg1, arg0, arg2, arg3, 1, sp2C, 1);
+    actorQueueDelayedCallback(arg1, (s32)arg0, arg2, arg3, 1, (s32)sp2C, 1);
 }
 
 void actorAppendEvent(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, f32 arg5, f32 arg6, f32 arg7) {
@@ -1280,7 +1285,7 @@ s32 actorIsActive(Actor *arg0) {
 void actorTableClear(void) { // clearActorList()
     s32 i;
     for (i = 0; i < 256; i++) {
-        actor_list[i] = -1;
+        actor_list[i] = (Actor *)(-1);
     }
     actor_count = 0;
 }
@@ -1300,7 +1305,7 @@ void actorTableRemove(Actor *arg0) {
 
     temp_v0 = actorTableBinarySearch(arg0);
     if (temp_v0 != -1) {
-        actor_list[temp_v0] = -1;
+        actor_list[temp_v0] = (Actor *)(-1);
         actorTableSort();
     }
 }
@@ -1449,7 +1454,7 @@ s32 actorInitFloorAttachment(s32 arg0) {
 s32 actorInitAnimAndCollision(ActorSpawner *arg0) {
 #ifdef TARGET_PC
     // arg0 points at an s32 model index; unk2 is its low half on big-endian.
-    if (controllerAnimInit(gLastSpawnedActor, (u16)*(s32 *)arg0, arg0)) {
+    if (controllerAnimInit(gLastSpawnedActor, (u16)*(s32 *)arg0)) {
 #else
     if (controllerAnimInit(gLastSpawnedActor, arg0->unk2, arg0)) {
 #endif

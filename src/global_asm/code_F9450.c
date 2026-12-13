@@ -43,7 +43,7 @@ void gridAppendPositionNode(u8 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
 
     temp_v0_2 = &D_global_asm_807FD780[arg0];
     while (*temp_v0_2) {
-        temp_v0_2 = *temp_v0_2 + 1;
+        temp_v0_2 = (Struct807FD740 **)(*temp_v0_2 + 1);
     }
     *temp_v0_2 = malloc(0x14);
     heapClearBlock(*temp_v0_2);
@@ -72,7 +72,7 @@ extern Struct80753EFC D_global_asm_80753EF0[]; // TODO: Array of 0xA structs?
 s32 gridTypeEntryIndex(s16 arg0) {
     s32 b = 0;
     s32 a = FALSE;
-    s16 *ptr = &D_global_asm_80753EF0;
+    s16 *ptr = (s16 *)&D_global_asm_80753EF0;
 
     while (!a) {
         if (arg0 == *ptr) {
@@ -689,20 +689,20 @@ void gridCollectNodesInBounds(Struct80754244 *arg0, u8 arg1, Struct807FD740 *arg
             }
             if (cc_number_of_players == 1) {
                 if (!D_global_asm_807FD734) {
-                    var_v0 = D_global_asm_807FD730;
+                    var_v0 = (Struct807FD734 *)D_global_asm_807FD730;
                     D_global_asm_807FD734 = var_v0;
                     while (var_v0) {
                         D_global_asm_807FD734 = var_v0;
                         var_v0 = var_v0->unk1C;
                     }
                 }
-                temp_v0_3 = gridActiveNodeCreate(arg0);
+                temp_v0_3 = (Struct807FD734 *)(gridActiveNodeCreate((GlobalASMStruct37 *)arg0));
                 temp_v0_3->unk1C = 0;
                 if (D_global_asm_807FD730 != NULL) {
                     D_global_asm_807FD734->unk1C = temp_v0_3;
                     D_global_asm_807FD734 = temp_v0_3;
                 } else {
-                    D_global_asm_807FD730 = temp_v0_3;
+                    D_global_asm_807FD730 = (GlobalASMStruct36 *)temp_v0_3;
                     D_global_asm_807FD734 = temp_v0_3;
                 }
             }
@@ -762,11 +762,11 @@ void gridDispatchRect(u8 arg0, Struct806F6554_arg1 *arg1) {
             if (arg1->unk8 <= D_global_asm_807FD728 + arg1->unkC) {
                 temp_v0 = gridCoordsToIndex(arg1->unk0, arg1->unk8);
                 if (temp_v0 >= 0) {
-                    gridCollectNodesInBounds(D_global_asm_80754244[temp_v0], arg0, arg1);
+                    gridCollectNodesInBounds(D_global_asm_80754244[temp_v0], arg0, (Struct807FD740 *)arg1);
                 }
             }
         }
-        gridCollectNodesInBounds(D_global_asm_807FD72C, arg0, arg1);
+        gridCollectNodesInBounds(D_global_asm_807FD72C, arg0, (Struct807FD740 *)arg1);
     }
 }
 

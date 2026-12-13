@@ -1,4 +1,6 @@
 #include "common.h"
+s32 actorSpawnFromInfo(void *arg0);
+void *controllerAnimStateLoadAsset(Actor *arg0, s32 arg1, u8 arg2);
 
 extern Struct807500B4 D_global_asm_807500B4; // TODO: Array?
 extern Struct807500B4 D_global_asm_807500D4; // TODO: D_global_asm_807500D4[1]?
@@ -89,9 +91,9 @@ void actorMapModelsSetup(s32 arg0, u8 arg1, u8 arg2) {
         }
     } else {
         D_global_asm_807F6010 = arg0;
-        arg0 = D_global_asm_8076A160[parent_idx].unk18;
+        arg0 = (s32)D_global_asm_8076A160[parent_idx].unk18;
     }
-    modelAssetGetSubtables(arg0, &sp5C, &sp58);
+    modelAssetGetSubtables((void *)arg0, &sp5C, &sp58);
     arg0 = arg2 ? 0 : playerGetModelAssetId();
     level = getLevelIndex(current_map, TRUE);
     modelSlotsLoadMap(sp5C, arg0, var_s1, sp4E, level);
@@ -128,9 +130,9 @@ void actorListInitOffsets(void) {
             D_global_asm_807FC408[mapIndex] = phi_s3;
             setup = getPointerTableFile(9, mapIndex, 1, 1);
             if (setup) {
-                modelAssetGetSubtables(setup, &sp60, &sp5C);
+                modelAssetGetSubtables(setup, &sp60, (void **)&sp5C);
                 numActors = *sp5C;
-                phi_s1 = &sp5C[1];
+                phi_s1 = (GlobalASMStruct18 *)&sp5C[1];
                 for (actorIndex = 0; actorIndex < numActors; actorIndex++) {
                     phi_s3 += actorListGetTypeIdCount(phi_s1[actorIndex].unk32 + 0x10);
                 }
@@ -185,12 +187,12 @@ void actorListBuildLookupTable(void) {
     temp_v0 = getPointerTableFile(9, current_map, 1, 1);
     D_global_asm_807FC5C8 = 0;
     if (temp_v0 != NULL) {
-        modelAssetGetSubtables(temp_v0, &sp48, &sp44);
+        modelAssetGetSubtables(temp_v0, &sp48, (void **)&sp44);
         var_s6 = *sp44;
-        var_s5 = sp44 + 1;
+        var_s5 = (Struct80688A6C *)(sp44 + 1);
     } else {
         var_s6 = 0;
-        var_s5 = sp50;
+        var_s5 = (Struct80688A6C *)sp50;
     }
     for (i = 0; i < var_s6; i++) {
         if (actorListGetTypeIdCount((var_s5[i].unk32 + 0x10)) != 0) {
@@ -283,7 +285,7 @@ void actorListSetCustomFloat(s16 arg0, s16 arg1, s16 arg2, f32 arg3) {
     found = FALSE;
     parent_idx = mapFindSlotIndex(arg0);
     if (parent_idx != -1) {
-        modelAssetGetSubtables(D_global_asm_8076A160[parent_idx].unk18, &sp34, &sp30);
+        modelAssetGetSubtables(D_global_asm_8076A160[parent_idx].unk18, &sp34, (void **)&sp30);
         count = *sp30;
         sp30++;
         entry = (Struct80688D20 *) sp30;
@@ -440,8 +442,8 @@ ActorSpawner *actorListSpawnNodeInternal(s16 arg0, f32 arg1, f32 arg2, f32 arg3,
     sp2C->tied_actor = NULL;
     sp2C->previous_spawner = NULL;
     sp2C->unk48 = 0;
-    sp2C->unk5C = D_global_asm_8074E8B0[var_a1].unkC;
-    sp2C->drawing_code = D_global_asm_8074E8B0[var_a1].unk10;
+    sp2C->unk5C = (s32 (*)(s32))D_global_asm_8074E8B0[var_a1].unkC;
+    sp2C->drawing_code = (s32 (*)(s32))D_global_asm_8074E8B0[var_a1].unk10;
     sp2C->unk58 = D_global_asm_8074E8B0[var_a1].unk2;
     sp2C->unk4A = mapChunkFindByPosition(arg1, arg2, arg3, 0);
     sp2C->unk4C = arg7;
@@ -490,7 +492,7 @@ void actorListUpdateSpawns(void) {
             // Both checks return a u8 through an s32 function pointer. The N64 callees leave a clean 0/1 in v0; on
             // x86 only the low byte is set, so the rest of the register made the checks pass every frame and spawned
             // actors (the Castle lobby's ? barrel, its B. Locker) parked and came back on alternate frames.
-            if ((u8)currentSpawner->drawing_code(currentSpawner) != 0) {
+            if ((u8)currentSpawner->drawing_code((s32)currentSpawner) != 0) {
 #else
             if (currentSpawner->drawing_code(currentSpawner) != 0) {
 #endif
@@ -507,7 +509,7 @@ void actorListUpdateSpawns(void) {
                 }
             }
 #ifdef TARGET_PC
-        } else if ((u8)currentSpawner->unk5C(currentSpawner) != 0) {
+        } else if ((u8)currentSpawner->unk5C((s32)currentSpawner) != 0) {
 #else
         } else if (currentSpawner->unk5C(currentSpawner) != 0) {
 #endif
@@ -532,7 +534,7 @@ void actorListUpdateSpawns(void) {
                 tempStruct.sp70 = currentSpawner->z_position;
                 tempStruct.sp74 = currentSpawner->y_rotation;
                 tempStruct.sp76 = 0;
-                tempStruct.sp78 = &currentSpawner->unk24[0];
+                tempStruct.sp78 = (u8 *)&currentSpawner->unk24[0];
                 if (actorSpawnFromInfo(&tempStruct) != 0) {
                     currentSpawner->tied_actor = gLastSpawnedActor;
                     currentSpawner->unk48 = 1;

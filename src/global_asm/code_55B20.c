@@ -1,4 +1,6 @@
 #include "common.h"
+s32 mapGridQuadContainsPoint(void *quad);
+s32 matrix4Invert(f32 (*out)[4], f32 (*mtx)[4]);
 
 extern s32 D_global_asm_8076A0B4;
 extern s32 D_global_asm_8076A0B8;
@@ -153,12 +155,12 @@ void mapChunkAllocLists(MapGeometryHeader *arg0) {
         phi_v1 = 1;
     }
     size = phi_v1 * 4;
-    D_global_asm_8076A0B4 = malloc(size);
-    D_global_asm_8076A0B8 = malloc(size);
-    D_global_asm_8076A0BC = malloc(size);
-    D_global_asm_8076A0C0 = malloc(size);
-    D_global_asm_8076A0C4 = malloc(size);
-    D_global_asm_8076A0C8 = malloc(size);
+    D_global_asm_8076A0B4 = (s32)(malloc(size));
+    D_global_asm_8076A0B8 = (s32)(malloc(size));
+    D_global_asm_8076A0BC = (s32)(malloc(size));
+    D_global_asm_8076A0C0 = (s32)(malloc(size));
+    D_global_asm_8076A0C4 = (s32)(malloc(size));
+    D_global_asm_8076A0C8 = (s32)(malloc(size));
 }
 
 // rodata
@@ -345,7 +347,7 @@ void mapChunkUpdateEntryNode(Struct80652374_arg0 *arg0) {
             sp40 = &chunk_array_pointer[arg0->unk20].unk1C;
             break;
     }
-    *sp40 = renderEntryAddOrUpdate(*sp40, arg0->unk24, arg0->unk0, arg0->unk4, arg0->unk8, arg0->unkC, arg0->unk1C, arg0->unk1E, arg0->unk22, arg0->unk20, 0);
+    *sp40 = renderEntryAddOrUpdate(*sp40, arg0->unk24, (PropModel *)arg0->unk0, arg0->unk4, arg0->unk8, arg0->unkC, arg0->unk1C, arg0->unk1E, arg0->unk22, arg0->unk20, 0);
 }
 
 void mapChunkMarkRenderEntry(PropModel *arg0, u8 arg1) {
@@ -483,7 +485,7 @@ u8 mapChunkCheckActorCollision(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4)
                 }
                 while (phi_s0) {
                     if (phi_s0->unk24 == 1) {
-                        phi_s1 |= collisionTestDynamicActorFloor(arg0, phi_s0->unk1E, arg1, arg2, arg3, arg4);
+                        phi_s1 |= collisionTestDynamicActorFloor((void *)arg0, phi_s0->unk1E, arg1, arg2, arg3, (f32 *)arg4);
                     }
                     phi_s0 = phi_s0->next;
                 }
@@ -858,7 +860,7 @@ void mapChunkFrameUpdate(f32 arg0, f32 arg1, f32 arg2) {
     D_global_asm_807F7138 = character_change_array[cc_player_index].far;
     frustumCalculateCornerRays(D_global_asm_807F5FB4, D_global_asm_807F5FB0, D_global_asm_807F7138);
     frustumCornersTransformByInverse(&character_change_array[cc_player_index].unk8[D_global_asm_807444FC]);
-    frustumOrientPolyNormals(arg0, arg1, arg2, &D_global_asm_807F5E68, &D_global_asm_807F5E20);
+    frustumOrientPolyNormals(arg0, arg1, arg2, (GlobalASMStruct64 *)&D_global_asm_807F5E68, (f32 *)&D_global_asm_807F5E20);
     mapChunkClearBounds();
     mapChunkActivate(character_change_array[cc_player_index].chunk);
     mapTriggerCollectZonesAtPoint(arg0, arg1, arg2);
@@ -893,7 +895,7 @@ Gfx *mapChunkLoadAssetRefs(Gfx *dl, Gfx *arg1, s16 arg2) {
         cmd = dl->words.w0 >> 0x18;
         if (cmd == G_SETTIMG) {
             if (((dl->setimg.dram * 0x10) >> 0x1C) == 0) {
-                dl->setimg.dram = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, dl->setimg.dram, 0U, 0U);
+                dl->setimg.dram = (unsigned int)(getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, dl->setimg.dram, 0U, 0U));
                 i++;
             }
         }
@@ -915,8 +917,8 @@ void mapChunkReleaseAssets(Gfx *arg0, Gfx *arg1) {
             temp_a0 = arg0->words.w1;
             do {
                 if (IS_RAM_PTR(temp_a0)) {
-                    assetRefBstLookupByHash(temp_a0, &sp44, &sp40);
-                    assetFreeBuffer(arg0->words.w1, 0x542, 0x22);
+                    assetRefBstLookupByHash(temp_a0, (s32)&sp44, (s32)&sp40);
+                    assetFreeBuffer((void *)arg0->words.w1, 0x542, 0x22);
                     arg0->words.w1 = sp40;
                 }
             } while (0);
@@ -957,7 +959,7 @@ void mapChunkBuildClipFrusta(f32 arg0, f32 arg1, f32 arg2) {
     matrix4Invert(&spB8[0], &spF8[0]);
     for (i = 0; i < D_global_asm_807F6C28; i++) {
         if (chunk_array_pointer[i].loaded == 1) {
-            mapScreenRectBuildFrustum(chunk_array_pointer[i].deload1, chunk_array_pointer[i].deload2, chunk_array_pointer[i].deload3, chunk_array_pointer[i].deload4, arg0, arg1, arg2, cc_player_index, &spB8[0], &chunk_array_pointer[i].pad2, &sp84);
+            mapScreenRectBuildFrustum(chunk_array_pointer[i].deload1, chunk_array_pointer[i].deload2, chunk_array_pointer[i].deload3, chunk_array_pointer[i].deload4, arg0, arg1, arg2, cc_player_index, &spB8[0], (u8 *)&chunk_array_pointer[i].pad2, &sp84);
             if (i == D_global_asm_807482F4) {
                 memcpy(&D_global_asm_807F7148, &chunk_array_pointer[i].pad2, 0x140);
             }
@@ -1126,10 +1128,10 @@ void mapChunkFreeIdleBuffers(void) {
     }
     for (i = 0; i < D_global_asm_807F6C28; i++) {
         if (chunk_array_pointer[i].unk3 && chunk_array_pointer[i].visible != 2 && !chunk_array_pointer[i].unk4) {
-            void *temp = chunk_array_pointer[i].unk60[D_global_asm_807444FC];
+            void *temp = (void *)chunk_array_pointer[i].unk60[D_global_asm_807444FC];
             if (temp != NULL) {
                 free(temp);
-                chunk_array_pointer[i].unk60[D_global_asm_807444FC] = NULL;
+                chunk_array_pointer[i].unk60[D_global_asm_807444FC] = (s32)NULL;
             }
         }
     }
@@ -1226,17 +1228,17 @@ Gfx *mapChunksRender(Gfx * dl, Struct80655DD0_arg1 * arg1, f32 arg2, f32 arg3, f
         dl = mapViewDrawPass(dl, arg1, 1);
         if (arg1->unk8 != -1) {
             gDPPipeSync(dl++);
-            gSPDisplayList(dl++, osVirtualToPhysical(arg1->unk8));
+            gSPDisplayList(dl++, osVirtualToPhysical((void *)arg1->unk8));
         }
         dl = effectWaterRenderSurfaces(dl, 0, 0);
         for (i = 0; i < D_global_asm_807F6C08; i++) {
             if (D_global_asm_807F6C0C[D_global_asm_807F6BF0[i]].unk8 != -1) {
                 gDPPipeSync(dl++);
-                gSPDisplayList(dl++, osVirtualToPhysical(D_global_asm_807F6C0C[D_global_asm_807F6BF0[i]].unk8));
+                gSPDisplayList(dl++, osVirtualToPhysical((void *)D_global_asm_807F6C0C[D_global_asm_807F6BF0[i]].unk8));
             }
             if (D_global_asm_807F6C0C[D_global_asm_807F6BF0[i]].unkC != -1) {
                 gDPPipeSync(dl++);
-                gSPDisplayList(dl++, osVirtualToPhysical(D_global_asm_807F6C0C[D_global_asm_807F6BF0[i]].unkC));
+                gSPDisplayList(dl++, osVirtualToPhysical((void *)D_global_asm_807F6C0C[D_global_asm_807F6BF0[i]].unkC));
             }
         }
         gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
@@ -1264,7 +1266,7 @@ Gfx *mapChunksRender(Gfx * dl, Struct80655DD0_arg1 * arg1, f32 arg2, f32 arg3, f
                 dl = mapChunkEmitSegmentCommands(dl, var_s6);
                 if (chunk_array_pointer[var_s6].unk2C != -1) {
                     gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-                    gSPSegment(dl++, 0x06, osVirtualToPhysical(chunk_array_pointer[var_s6].unk58));
+                    gSPSegment(dl++, 0x06, osVirtualToPhysical((void *)chunk_array_pointer[var_s6].unk58));
                     gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
                     dl = mapChunkEmitLayerDisplayLists(dl, var_s6, 0);
                     gDPPipeSync(dl++);
@@ -1272,7 +1274,7 @@ Gfx *mapChunksRender(Gfx * dl, Struct80655DD0_arg1 * arg1, f32 arg2, f32 arg3, f
                 }
                 if (chunk_array_pointer[var_s6].unk34 != -1) {
                     gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-                    gSPSegment(dl++, 0x06, osVirtualToPhysical(chunk_array_pointer[var_s6].unk58));
+                    gSPSegment(dl++, 0x06, osVirtualToPhysical((void *)chunk_array_pointer[var_s6].unk58));
                     gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
                     dl = mapChunkEmitLayerDisplayLists(dl, var_s6, 2);
                     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
@@ -1284,8 +1286,8 @@ Gfx *mapChunksRender(Gfx * dl, Struct80655DD0_arg1 * arg1, f32 arg2, f32 arg3, f
             }
             dl = spriteListRender(dl, chunk_array_pointer[var_s6].unk24);
             D_global_asm_807F6009 = 0xFF;
-            var_a1 = ((u8)sp60) ? chunk_array_pointer[var_s6].unk18 : chunk_array_pointer[var_s6].unk14;
-            dl = renderEntryListBuildDisplayList(dl, var_a1, arg2, arg3, arg4, arg5, var_s6, sp60);
+            var_a1 = (s32)(((u8)sp60) ? chunk_array_pointer[var_s6].unk18 : (s32)chunk_array_pointer[var_s6].unk14);
+            dl = renderEntryListBuildDisplayList(dl, (Struct80630B70 *)var_a1, arg2, arg3, arg4, arg5, var_s6, sp60);
             if (arg5 & 0x10) {
                 gSPLoadGeometryMode(dl++, 0);
                 gSPSetGeometryMode(dl++, G_SHADE | G_SHADING_SMOOTH);
@@ -1293,7 +1295,7 @@ Gfx *mapChunksRender(Gfx * dl, Struct80655DD0_arg1 * arg1, f32 arg2, f32 arg3, f
                 dl = mapChunkEmitSegmentCommands(dl, var_s6);
                 if (chunk_array_pointer[var_s6].unk30 != -1) {
                     gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-                    gSPSegment(dl++, 0x06, osVirtualToPhysical(chunk_array_pointer[var_s6].unk58));
+                    gSPSegment(dl++, 0x06, osVirtualToPhysical((void *)chunk_array_pointer[var_s6].unk58));
                     gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
                     dl = mapChunkEmitLayerDisplayLists(dl, var_s6, 1);
                     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
@@ -1301,7 +1303,7 @@ Gfx *mapChunksRender(Gfx * dl, Struct80655DD0_arg1 * arg1, f32 arg2, f32 arg3, f
                 }
                 if (chunk_array_pointer[var_s6].unk38 != -1) {
                     gSPMatrix(dl++, osVirtualToPhysical(D_global_asm_807F7074), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-                    gSPSegment(dl++, 0x06, osVirtualToPhysical(chunk_array_pointer[var_s6].unk58));
+                    gSPSegment(dl++, 0x06, osVirtualToPhysical((void *)chunk_array_pointer[var_s6].unk58));
                     gSPSegment(dl++, 0x07, osVirtualToPhysical(D_global_asm_807F5DEC));
                     dl = mapChunkEmitLayerDisplayLists(dl, var_s6, 3);
                     gDPPipeSync(dl++);
@@ -1340,8 +1342,8 @@ Gfx *mapChunksRender(Gfx * dl, Struct80655DD0_arg1 * arg1, f32 arg2, f32 arg3, f
                 chunk_array_pointer[var_s6].deload3,
                 chunk_array_pointer[var_s6].deload4);
             D_global_asm_807F6009 = 0xFF;
-            var_a1 = ((u8)sp60) ? chunk_array_pointer[var_s6].unk20 : chunk_array_pointer[var_s6].unk1C;
-            dl = renderEntryListBuildDisplayList(dl, var_a1, arg2, arg3, arg4, arg5, var_s6, sp60);
+            var_a1 = (s32)(((u8)sp60) ? chunk_array_pointer[var_s6].unk20 : (s32)chunk_array_pointer[var_s6].unk1C);
+            dl = renderEntryListBuildDisplayList(dl, (Struct80630B70 *)var_a1, arg2, arg3, arg4, arg5, var_s6, sp60);
             if (D_global_asm_807FBB64 & 0x01000000) {
                 dl = billboardRenderQueued(dl, var_s6);
             }
@@ -1569,7 +1571,7 @@ u8 mapGridPointEmit(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
         return FALSE;
     } else {
         mapGridPlaneProjectPoint(arg0, arg1, arg2, arg3, &sp7C, &sp78, &sp74);
-        mapGridPointBuildVectors(arg0, sp7C, sp78, sp74, &sp4C);
+        mapGridPointBuildVectors(arg0, sp7C, sp78, sp74, (Struct80657974_arg4 *)&sp4C);
         if (mapGridQuadContainsPoint(&sp4C) != 0) {
             return TRUE;
         }

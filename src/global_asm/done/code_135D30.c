@@ -180,7 +180,7 @@ Struct80755DA8 D_global_asm_80755DA8[0x1F] = {
     { MAP_DK_ISLES_OVERWORLD,           0x0007, PERMFLAG_ITEM_FAIRY_ISLES_KREM_ISLES,       FALSE },
     { MAP_HELM,                         0x0019, PERMFLAG_ITEM_FAIRY_HELM_1,                 FALSE },
     { MAP_HELM,                         0x001A, PERMFLAG_ITEM_FAIRY_HELM_2,                 FALSE },
-    { 0xFF,                             NULL,   NULL,                                       FALSE },
+    { 0xFF,                             0,      0,                                          FALSE },
 };
 
 typedef struct {
@@ -375,7 +375,7 @@ u8 isFlagSet(s16 flagIndex, u8 flagType) { // TODO: Can we use the FlagTypes enu
             flagBlock = getFlagBlockAddress(flagType);
             break;
         case FLAG_TYPE_TEMPORARY:
-            flagBlock = &temporary_flag_block;
+            flagBlock = (u8 *)&temporary_flag_block;
     }
     flagByte = flagIndex >> 3;
     return flagBlock[flagByte] >> (s16)(flagIndex - flagByte * 8) & 1;
@@ -411,7 +411,7 @@ void setFlag(s16 flagIndex, u8 newValue, u8 flagType) {
                 flagBlock = getFlagBlockAddress(flagType);
                 break;
             case FLAG_TYPE_TEMPORARY:
-                flagBlock = &temporary_flag_block;
+                flagBlock = (u8 *)&temporary_flag_block;
                 break;
         }
         flagByte = flagIndex >> 3;

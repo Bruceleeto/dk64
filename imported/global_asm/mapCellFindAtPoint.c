@@ -197,7 +197,7 @@ typedef struct MapCell {
     /* 0x19 */ u8 seen;
     /* 0x1A */ u8 pad1A[0x2];
 } MapCell;
-void mapChunkBuildCellTable();
+void mapChunkBuildCellTable(s32 list, s32 size, MapChunkCell *buf, s32 *count, u8 kind, s32 chunk);
 u8 mapChunkIsInUse(s16 chunk);
 void mapChunkSetEnabled(s16 chunk, u8 enabled);
 void mapPortalSlotSetEnabled(s16 pair, u8 side, u8 enabled);

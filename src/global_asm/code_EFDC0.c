@@ -1,4 +1,5 @@
 #include "common.h"
+void camStartBlendRamp(void *aaD, s16 arg1);
 
 void func_race_80026004(Actor178*, s32, f32);
 

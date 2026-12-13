@@ -215,7 +215,7 @@ void func_minecart_8002430C(u8 arg0, s32 arg1, s16 arg2, u8 arg3) {
             }
             // fallthrough
         case 1:
-            func_minecart_800253C0(aaD, arg2, arg3);
+            func_minecart_800253C0((AAD_minecart_80027DA0 *)aaD, arg2, arg3);
             camSetTargetScaled(PaaD->unk104, gCurrentActorPointer, 4, 0x800, 0x28, 0, 5, 0x19, 0x14, 0, 0.15f);
             gCurrentActorPointer->control_state++;
             break;
@@ -248,8 +248,8 @@ void func_minecart_8002430C(u8 arg0, s32 arg1, s16 arg2, u8 arg3) {
                 }
             }
             actorSpawnNodeEffectFacingCamera(6, 0xFF);
-            func_minecart_80024254(aaD);
-            func_minecart_800253C0(aaD, arg2, arg3);
+            func_minecart_80024254((Struct80024254_arg0 *)aaD);
+            func_minecart_800253C0((AAD_minecart_80027DA0 *)aaD, arg2, arg3);
             getBonePosition(gCurrentActorPointer, 5, &x, &y, &z);
             addActorRecolor(gCurrentActorPointer, x, y, z, 0xFF, 0xFF, 0xFF, 0xFF, 0);
             addActorRecolor(aaD->unk4, x, y, z, 0xFF, 0xFF, 0xFF, 0xFF, 0);
@@ -280,7 +280,7 @@ void func_minecart_80024890(void) {
         temp_v1->unk24 = 0.1f;
         temp_v1->unk28 = 5.0f;
     }
-    func_minecart_8002430C(1, current_map == 6 ? &D_minecart_80028C34 : &D_minecart_80028C3C, 0x7FFF, 0x23);
+    func_minecart_8002430C(1, (s32)(current_map == 6 ? &D_minecart_80028C34 : &D_minecart_80028C3C), 0x7FFF, 0x23);
     func_minecart_80024768();
 }
 
@@ -316,7 +316,7 @@ void func_minecart_80024914(void) {
             playSoundAtActorPosition(gCurrentActorPointer, 0x8B, 0xFF, 0x7F, 0x1E);
         }
     }
-    func_minecart_8002430C(3, &D_minecart_80028C40, temp_s0->unk2, 0x19);
+    func_minecart_8002430C(3, (s32)&D_minecart_80028C40, temp_s0->unk2, 0x19);
     if ((gPlayerPointer->unk12C != 0x12) && (gPlayerPointer->unk12C != 0xB)) {
         func_minecart_80024768();
     }
@@ -448,12 +448,12 @@ void func_minecart_80024E78(AAD_minecart_80027DA0* arg0, s32* arg1[], u8 arg2, u
     temp_s5 = *arg0->unk34;
     for (i = 0, var_s3 = FALSE; i < 4 && !var_s3; i++) {
         if (((arg0->unk42 == 1) && (i < 2)) || ((arg0->unk42 == 2) && (i >= 2))) {
-            temp_s1 = arg1[temp_s5 - arg2] + i;
+            temp_s1 = (TEMP3 *)(arg1[temp_s5 - arg2] + i);
             if ((temp_s5 >= arg2) && (arg3 >= temp_s5) && (arg0->unk10 == temp_s1->unk0)) {
                 free(arg0->unk30);
                 var_s3 = TRUE;
                 temp_v0_2 = malloc(3);
-                arg0->unk34 = arg0->unk30 = temp_v0_2;
+                arg0->unk34 = arg0->unk30 = (u8 *)temp_v0_2;
                 arg0->unk34[0] = temp_s1->unk3;
                 arg0->unk34[1] = temp_s1->unk1;
                 arg0->unk34[2] = 0xFF;
@@ -493,7 +493,7 @@ void func_minecart_80024FD0(void) {
         aaD->unk3E = 3;
     }
     if (gCurrentActorPointer->control_state < 5) {
-        func_minecart_8002430C(0x16, aaD->unk30, 0, 0x19);
+        func_minecart_8002430C(0x16, (s32)aaD->unk30, 0, 0x19);
     }
     if (camIsCutsceneActive() == 0) {
         camSetFixedView(PaaD->unk104, 322.0f, 900.0f, 268.0f, 325.0f, -9000.0f, 500.0f, 0);
@@ -511,7 +511,7 @@ void func_minecart_80024FD0(void) {
                 gCurrentActorPointer->control_state = 5;
                 break;
             }
-            func_minecart_80024E78(aaD, &D_minecart_80028C20, 0x10, 0x13);
+            func_minecart_80024E78((AAD_minecart_80027DA0 *)aaD, (s32 **)&D_minecart_80028C20, 0x10, 0x13);
             getBonePosition(gCurrentActorPointer, 9, &aaD->unk4->x_position, &aaD->unk4->y_position, &aaD->unk4->z_position);
             break;
         case 4:

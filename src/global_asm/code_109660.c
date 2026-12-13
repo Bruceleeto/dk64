@@ -772,7 +772,7 @@ Gfx* gfxDrawMapBackground(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
                     break;
                 default:
                     lensFlareAddFromAngle(0x3E8, 0x4E20, 0U);
-                    dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 0, 0, 0, -1, 0.0f);
+                    dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 0, 0, 0, -1, 0.0f);
                     break;
             }
             break;
@@ -784,12 +784,12 @@ Gfx* gfxDrawMapBackground(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
                 } else {
                     var_v0 = 0;
                 }
-                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 0, 0, var_v0, 9, 0.0f);
+                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 0, 0, var_v0, 9, 0.0f);
             }
             break;
         case MAP_GALLEON_SEAL_RACE:
             lensFlareAddFromAngle(0xBB8, 0x2328, 0U);
-            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 0, 0, 0, -1, 0.0f);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 0, 0, 0, -1, 0.0f);
             break;
         case MAP_JAPES_MOUNTAIN:
             dl = gfxClearScreenSetViewportScissor(dl);
@@ -808,16 +808,16 @@ Gfx* gfxDrawMapBackground(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
             case 11:                                    /* switch 3 */
             case 14:                                    /* switch 3 */
                 lensFlareAddFromAngle(0, 0x7530, 1U);
-                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 4, 4, 1, -1, 0.0f);
+                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 4, 4, 1, -1, 0.0f);
                 break;
             default:                                    /* switch 3 */
                 lensFlareAddFromAngle(0, 0x7530, 0U);
-                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 4, 4, 0, -1, 0.0f);
+                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 4, 4, 0, -1, 0.0f);
                 break;
             }
             break;
         case MAP_JAPES_ARMY_DILLO:
-            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 3, 3, 1, -1, 0.0f);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 3, 3, 1, -1, 0.0f);
             dl = gfxDrawSkySprite(dl, 0, 0x7D00, 0);
             break;
         case MAP_FUNGI:
@@ -825,12 +825,12 @@ Gfx* gfxDrawMapBackground(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
                 dl = gfxClearScreenSetViewportScissor(dl);
             } else {
                 lensFlareAddFromAngle(0, 0x5DC0, 1U);
-                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 2, 2, 1, -1, 0.0f);
+                dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 2, 2, 1, -1, 0.0f);
                 dl = gfxDrawSkySprite(dl, 0, 0x5DC0, 1);
             }
             break;
         case MAP_FUNGI_MINECART:
-            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 1, 1, 1, -1, 0.0f);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 1, 1, 1, -1, 0.0f);
             break;
         case MAP_DK_ISLES_OVERWORLD:
             if (camIsCutsceneActive() != 0) {
@@ -853,24 +853,24 @@ Gfx* gfxDrawMapBackground(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
                 weatherSetLightLevel(1.0f);
             }
             lensFlareAddFromAngle(0xBB8, 0x4E20, 0U);
-            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 5, 6, 1, -1, 0.0f);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 5, 6, 1, -1, 0.0f);
             break;
         case MAP_DK_ISLES_DK_THEATRE:
         case MAP_ROCK_INTRO_STORY:
             lensFlareAddFromAngle(0xBB8, 0x4E20, 0U);
-            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 5, 5, 1, -1, 0.0f);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 5, 5, 1, -1, 0.0f);
             break;
         case MAP_GALLEON_PUFFTOSS:
-            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 6, 6, 1, -1, 0.0f);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 6, 6, 1, -1, 0.0f);
             dl = gfxDrawSkySprite(dl, 0xC8, 0x4268, 0);
             break;
         case MAP_CASTLE:
-            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 6, 6, 1, -1, 0.0f);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 6, 6, 1, -1, 0.0f);
             dl = gfxDrawSkySprite(dl, 0x3E8, 0x2EE0, 0);
             break;
         case MAP_KLUMSY_ENDING:
             lensFlareAddFromAngle(0x8FC, 0x1388, 0U);
-            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 7, 7, 0, -1, 0.0f);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 7, 7, 0, -1, 0.0f);
             break;
         case MAP_BLOOPERS_ENDING:
             gDPSetFillColor(dl++, 0xFFFFFFFF);
@@ -880,7 +880,7 @@ Gfx* gfxDrawMapBackground(Gfx* dl, f32 arg1, f32 arg2, s32 arg3, s16 arg4) {
             goto block_55;
         case MAP_MAIN_MENU:
             lensFlareAddFromAngle(0x8FC, 0x1388, 1U);
-            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, arg3, 7, 6, 0, -1, D_global_asm_80754CE8);
+            dl = gfxDrawBackgroundQuad(dl, arg1, arg2, (Mtx *)arg3, 7, 6, 0, -1, D_global_asm_80754CE8);
             dl = gfxDrawSkySprite(dl, 0xC8, 0x2EE0, 2);
             break;
             
@@ -945,7 +945,7 @@ Gfx *gfxDrawPlayerViewBackground(Gfx *dl, s16 arg1) {
         dl = gfxDrawMapBackground(dl,
                                       character_change_array[arg1].unk2D4,
                                       character_change_array[arg1].unk2D8,
-                                      &character_change_array[arg1].unk108[D_global_asm_807444FC],
+                                      (s32)&character_change_array[arg1].unk108[D_global_asm_807444FC],
                                       arg1);
     }
     return dl;

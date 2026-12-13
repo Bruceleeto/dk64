@@ -1,4 +1,5 @@
 #include "common.h"
+void actorSagWaveUpdate(u8 numNodes, u8 waveType);
 
 extern s8 D_global_asm_807F6951;
 extern s8 D_global_asm_807F6950;
@@ -32,7 +33,7 @@ void renderSetupSegmentsAndFog(Gfx *dl, Struct80699128_arg1 *arg1) {
 #ifdef TARGET_PC
     return
 #endif
-    renderActorDisplayList(renderSetSegment6AndFog(dl, arg1->unk128, 1), arg1);
+    renderActorDisplayList(renderSetSegment6AndFog(dl, arg1->unk128, 1), (Actor *)arg1);
 }
 
 u16 *playerViewCaptureSepiaPhoto();
@@ -61,7 +62,7 @@ void actorPhotoUpdate(void) {
         aaD->unk10 = 0x5A;
         gCurrentActorPointer->object_properties_bitfield |= 0x400;
         gCurrentActorPointer->draw_distance = 0x3E8;
-        aaD->unk4 = playerViewCaptureSepiaPhoto();
+        aaD->unk4 = (s32)(playerViewCaptureSepiaPhoto());
         controllerAnimSetStateIfChanged(gCurrentActorPointer, 0x40B, 0.0f, 0.0f);
         scriptSetActorRampTarget(gCurrentActorPointer, 0.15f, 0.0f);
     }
@@ -76,10 +77,10 @@ void actorPhotoUpdate(void) {
     temp_v0 = sp66 - 0x1E;
     var_f0 = MIN(1.0, (MAX(0, temp_v0) / 60.0f) * 5.0);
     if ((var_f0 < 1.0) && (gCurrentActorPointer->unk58 != ACTOR_UNKNOWN_217)) {
-        color5551CopyLerpToWhite(aaD->unk4, &aaD->unk8[D_global_asm_807444FC], var_f0);
+        color5551CopyLerpToWhite((u16 *)aaD->unk4, &aaD->unk8[D_global_asm_807444FC], var_f0);
         animSetNodeItem(gCurrentActorPointer, 0, 0, aaD->unk8[D_global_asm_807444FC]);
     } else {
-        animSetNodeItem(gCurrentActorPointer, 0, 0, aaD->unk4);
+        animSetNodeItem(gCurrentActorPointer, 0, 0, (void *)aaD->unk4);
         if (gCurrentActorPointer->control_state_progress == 0) {
             if (extra_player_info_pointer->unk1EC == 1) {
                 changeCollectableCount(0xC, extra_player_info_pointer->unk1A4, 1);
@@ -123,15 +124,15 @@ void actorPhotoUpdate(void) {
         aaD->unk0->unk1F0 &= ~0x8000;
         aaD->unk0->unk1EC = 0xFF;
         if (gCurrentActorPointer->unk58 == ACTOR_UNKNOWN_217) {
-            assetFreeBuffer(aaD->unk4, 0xF6, 0x45);
+            assetFreeBuffer((void *)aaD->unk4, 0xF6, 0x45);
         } else {
-            heapFreeDeferred(aaD->unk4);
+            heapFreeDeferred((void *)aaD->unk4);
         }
         aaD->unk0->vehicle_actor_pointer = NULL;
         deleteActor(gCurrentActorPointer);
         return;
     }
-    guTranslateF(&gCurrentActorPointer->unkC, 0.0f, -70.0f, 0.0f);
+    guTranslateF((float (*)[4])&gCurrentActorPointer->unkC, 0.0f, -70.0f, 0.0f);
     renderActor(gCurrentActorPointer, 1);
     addActorToTextOverlayRenderArray(renderSetupSegmentsAndFog, gCurrentActorPointer, 3);
 }

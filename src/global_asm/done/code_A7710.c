@@ -128,7 +128,7 @@ void hudCountdownTimerUpdate(void) {
         } else {
             _sprintf(sp60, "%.2d:%.2d:00", aad->unkC / 60U, aad->unkC % 60U);
         }
-        aad->unk10 = gfxResourceCreate(gCurrentActorPointer->unk15F == 0xB ? 6 : 3, &sp60, gCurrentActorPointer->unk15F, 0.0f, 0.0f, 0.0f);
+        aad->unk10 = gfxResourceCreate(gCurrentActorPointer->unk15F == 0xB ? 6 : 3, (u8 *)&sp60, gCurrentActorPointer->unk15F, 0.0f, 0.0f, 0.0f);
     }
     if (gCurrentActorPointer->control_state == 3) {
         aad->unk0 = osGetTime() - D_global_asm_807FC7D0;
@@ -200,8 +200,8 @@ void hudCountdownTimerUpdate(void) {
             } else {
                 _sprintf(sp60, "00:00:00");
             }
-            gCurrentActorPointer->unk168 = strlen(&sp60);
-            gfxResourceSetString(aad->unk10, &sp60);
+            gCurrentActorPointer->unk168 = strlen((const char *)&sp60);
+            gfxResourceSetString(aad->unk10, (char *)&sp60);
         } else {
             gCurrentActorPointer->control_state = 5;
             gCurrentActorPointer->control_state_progress = 0;

@@ -16,8 +16,8 @@ s32 *func_global_asm_8073F8A0(s32 arg0, Acmd *arg1, s32 arg2, s32 *arg3) {
     Acmd *sp1C;
 
     sp44 = arg1;
-    sp40 = &n_syn->auxBus[arg2];
-    sp3C = sp40->unk1C;
+    sp40 = (Struct8073BC74_auxbus *)&n_syn->auxBus[arg2];
+    sp3C = (Struct8073BC74_auxbus_unk1C **)sp40->unk1C;
     sp34 = 0;
     sp30 = 1;
     sp28 = sp44++;
@@ -30,7 +30,7 @@ s32 *func_global_asm_8073F8A0(s32 arg0, Acmd *arg1, s32 arg2, s32 *arg3) {
             (sp3C[i]->next->unk18 == arg2) && 
             (sp3C[i]->next->next != NULL) && 
             (sp3C[i]->next->next->unk8C >= 0x40)) {
-            sp44 = n_alEnvmixerPull(sp3C[i], arg0, sp44);
+            sp44 = n_alEnvmixerPull((N_PVoice *)sp3C[i], arg0, sp44);
             *arg3 += 1;
             sp34++;
             if (sp3C[i]->next->next->unk8C > sp30) {
@@ -60,11 +60,11 @@ s32 *func_global_asm_8073F8A0(s32 arg0, Acmd *arg1, s32 arg2, s32 *arg3) {
             (sp3C[i]->next->next->unk8C < 0x40))) || 
             ((sp3C[i]->next == 0) && (arg2 == 0))) {
             sp1C = sp44;
-            sp44 = n_alEnvmixerPull(sp3C[i], arg0, sp44);
+            sp44 = n_alEnvmixerPull((N_PVoice *)sp3C[i], arg0, sp44);
             if (sp44 != sp1C) {
                 *arg3 += 1;
             }
         }
     }
-    return sp44;
+    return (s32 *)sp44;
 }

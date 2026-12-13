@@ -1,4 +1,5 @@
 #include "common.h"
+void textBoxRenderNode(Gfx **gdl, void *state, void *row, void *glyph);
 
 const u16 D_global_asm_8075A740[] = {
     0, 0, 0, 0
@@ -104,7 +105,7 @@ void renderAppendNodeChain(s32 *arg0, AAD_global_asm_806A4DDC *arg1, Struct806A5
             *arg4 = 1;
         }
         if (arg2->unk0 & 1) {
-            textBoxRenderNode(&sp44, arg1, arg2, var_s0);
+            textBoxRenderNode((Gfx **)&sp44, arg1, arg2, var_s0);
         }
         var_s0 = var_s0->unkA0;
         i++;
@@ -208,7 +209,7 @@ Gfx* textBoxRender(Gfx* dl, Actor* arg1) {
     dl_0 = textBoxRenderTail(dl_0, temp_s2, sp132);
     temp_f0 = temp_s2->unk20 * 150.0f * 2;
     var_f2 = MIN(150.0f, temp_f0);
-    dl_0 = renderTextureSprite(dl_0, &temp_s2->unk34[D_global_asm_807444FC], var_f2, sp132);
+    dl_0 = renderTextureSprite(dl_0, (s32)&temp_s2->unk34[D_global_asm_807444FC], var_f2, sp132);
     if (temp_s2->unk1D != 0) {
         gDPPipeSync(dl_0++);
         gDPSetScissor(dl_0++, G_SC_NON_INTERLACE,
@@ -221,7 +222,7 @@ Gfx* textBoxRender(Gfx* dl, Actor* arg1) {
     for (i = 0; (i <= temp_s2->unk10) && (var_s1) && (!sp13B); i++) {
         u8 temp_a3 = i == temp_s2->unk10;
         gDPPipeSync(dl_0++);
-        renderAppendNodeChain(&dl_0, temp_s2, var_s1, temp_a3, &sp13B);
+        renderAppendNodeChain((s32 *)&dl_0, temp_s2, var_s1, temp_a3, &sp13B);
         if (!sp13B) {
             var_s1 = var_s1->next;
         }
@@ -516,7 +517,7 @@ void textBoxUpdate(void) {
             } else {
                 gCurrentActorPointer->control_state = 1;
                 aaD->unk1D = D_global_asm_807503F0;
-                resQueueProcessNext(gCurrentActorPointer, aaD->unk4);
+                resQueueProcessNext(gCurrentActorPointer, (Actor *)aaD->unk4);
                 renderCalcChainCenterOffset(aaD);
             }
             break;
@@ -553,7 +554,7 @@ void textBoxUpdate(void) {
             }
             break;
         case 5:
-            resQueueRemove(aaD->unk4);
+            resQueueRemove((Actor *)aaD->unk4);
             break;
     }
     if (gCurrentActorPointer->control_state != 5) {

@@ -35,7 +35,7 @@ void modelSlotCopyData(void *arg0, s16 arg1) {
     f32 sp44;
 
     pad = D_global_asm_807F6000[arg1].unk24;
-    sp68 = D_global_asm_807F6000[arg1].unk78;
+    sp68 = (Prop_unk78_8064F6F8 *)D_global_asm_807F6000[arg1].unk78;
     sp64 = *(s32 *) (pad->unk68 + (s32) pad);
     memcpy(sp68->unk0, arg0, sp64);
     memcpy(sp68->unk4, arg0, sp64);
@@ -46,8 +46,8 @@ void modelSlotCopyData(void *arg0, s16 arg1) {
 void modelSlotFree(Prop_unk78 *arg0) {
     if (arg0) {
         // TODO: Hmm...
-        heapFreeDeferred(*((s32*)&arg0->unk0));
-        heapFreeDeferred(*((s32*)&arg0->unk4));
+        heapFreeDeferred((void *)(*((s32*)&arg0->unk0)));
+        heapFreeDeferred((void *)(*((s32*)&arg0->unk4)));
         mtxCopyQueueCancelGroup(arg0);
         free(arg0);
     }
@@ -71,23 +71,23 @@ u8 modelSlotStepAnimations(s16 arg0) {
     Struct8064F84C *var_s0;
     s32 var_s1;
 
-    temp_s6 = D_global_asm_807F6000[hashTableLookup((s32) arg0)].unk78;
+    temp_s6 = (Struct8064F84C *)D_global_asm_807F6000[hashTableLookup((s32) arg0)].unk78;
     D_global_asm_807F6BEC = 0;
     if (temp_s6 != NULL) {
         var_s1 = 0;
         D_global_asm_807F6BE0 = temp_s6->unk0[D_global_asm_807444FC];
         var_s0 = temp_s6;
         D_global_asm_807F6BE4 = temp_s6->unk0[D_global_asm_807444FC ^ 1];
-        D_global_asm_807F6BE8 = temp_s6;
+        D_global_asm_807F6BE8 = (Prop_unk78 *)temp_s6;
         do {
             if (var_s0->unk16 == 1) {
                 modelAnimEntryStep((s32) &var_s0->unk8);
                 D_global_asm_807F6BEC = 1;
             }
             var_s1 += 0x14;
-            var_s0 = &var_s0->unk14;
+            var_s0 = (Struct8064F84C *)&var_s0->unk14;
         } while (var_s1 != 0xC8);
-        mtxCopyQueueFlush(temp_s6);
+        mtxCopyQueueFlush((Prop_unk78 *)temp_s6);
     }
     return D_global_asm_807F6BEC;
 }
@@ -133,19 +133,19 @@ void modelAnimEntryBuildNodeMatrices(Struct807FDB00 *arg0) {
     temp_s4 = (temp_s3->unk0 * (sizeof(Struct8064F97C_unk8))) + (sizeof(Struct8064F97C));
     temp_s5 = D_global_asm_807F6BE0;
     temp_s6 = D_global_asm_807F6BE4;
-    for (i = 0, var_s0 = &temp_s3->unk3C; i < temp_s3->unk39; i++, var_s0 = ((s8 *) var_s0) + temp_s4) {
+    for (i = 0, var_s0 = (Struct8064F97C *)&temp_s3->unk3C; i < temp_s3->unk39; i++, var_s0 = (Struct8064F97C *)(((s8 *) var_s0) + temp_s4)) {
 #ifdef TARGET_PC
         // unk4 holds float bits and the callee takes a float (t): separate registers on SH4.
         ((void (*)(u8, f32, s32 *, void *, s32))modelAnimEntryBuildKeyMatrix)(arg0->unk11, *(f32 *)&arg0->unk4, (s32 *)&var_s0->unk0, &var_s0->unk8, arg0->unk13);
 #else
         modelAnimEntryBuildKeyMatrix(arg0->unk11, arg0->unk4, &var_s0->unk0, &var_s0->unk8, arg0->unk13);
 #endif
-        new_var3 = &var_s0->unk0[temp_s6];
+        new_var3 = (s32)&var_s0->unk0[temp_s6];
         if (arg0->unkE == 0) {
             new_var = &var_s0->unk0[temp_s5];
-            mtxCopyQueuePush(D_global_asm_807F6BE8, new_var, new_var3);
+            mtxCopyQueuePush(D_global_asm_807F6BE8, new_var, (void *)new_var3);
         } else {
-            mtxCopyQueueCancelDest(new_var3);
+            mtxCopyQueueCancelDest((Prop_unk78 *)new_var3);
         }
     }
 }
@@ -165,11 +165,11 @@ void modelAnimEntryQueueMatrixCopies(void *arg0, void *arg1) {
     flag = D_global_asm_807444FC;
     temp_s5 = D_global_asm_807F6BE0 = ((s32 *) arg0)[flag ^ 1];
     temp_s6 = D_global_asm_807F6BE4 = ((s32 *) arg0)[(s32)flag];
-    var_s0 = &temp_s3->unk3C;
+    var_s0 = (Struct8064F97C *)&temp_s3->unk3C;
     for (i = 0; i < temp_s3->unk39; i++) {
         arg2 = &var_s0->unk0[temp_s6];
         mtxCopyQueuePush(arg0, &var_s0->unk0[temp_s5], arg2);
-        var_s0 = ((s8 *) var_s0) + temp_s4;
+        var_s0 = (Struct8064F97C *)(((s8 *) var_s0) + temp_s4);
     }
 }
 

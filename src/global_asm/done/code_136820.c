@@ -1,5 +1,8 @@
 #include "common.h"
 #include "stdarg.h"
+OSThread *__osGetCurrFaultedThread(void);
+u32 __osGetFpcCsr(void);
+u32 __osSetFpcCsr(u32);
 
 // .rodata
 const char D_global_asm_8075FFF0[] = "CLIP ARRAY OVERFLOW";
@@ -175,7 +178,7 @@ void faultThreadMain(void *);
 extern void *D_global_asm_807FEF50;
 
 void faultFontInit(s32 arg0, s32 arg1, s32 arg2) {
-    D_global_asm_807FEF80 = arg0;
+    D_global_asm_807FEF80 = (u16 *)arg0;
     D_global_asm_807FEF78 = 2;
     D_global_asm_807FEF84 = 0xFFFF;
     D_global_asm_807FEF86 = 1;
@@ -199,7 +202,7 @@ void faultDrawGlyph(u8 arg0) {
     u16 *var_v1;
     u8 *var_v0;
 
-    var_v0 = &D_global_asm_80756130[arg0 - '!'];
+    var_v0 = (u8 *)&D_global_asm_80756130[arg0 - '!'];
     var_v1 = ((D_global_asm_807FEF70 + 3) * D_global_asm_8074450C * 4) + D_global_asm_807FEF80 + (D_global_asm_80744490 * (D_global_asm_807FEF74 + 3) * D_global_asm_8074450C * 6);
     for (i = 0; i < 6; i++) {
         for (j = 0; j < D_global_asm_8074450C * D_global_asm_807FEF78; j++) {
@@ -222,9 +225,9 @@ void faultPrintf(char *arg0, ...) {
     va_list args;
     va_start(args, arg0);
 
-    vsprintf(&sp4C, arg0, args);
+    vsprintf((char *)&sp4C, arg0, args);
     va_end(args);
-    var_s1 = &sp4C;
+    var_s1 = (u8 *)&sp4C;
     character = *var_s1++;
     while (character) {
         switch (character) {
@@ -286,7 +289,7 @@ void faultDrawRegs(Struct80731E68 *arg0) {
     D_global_asm_807FEF78 = 2;
     D_global_asm_807FEF84 = 0xFFFF;
     D_global_asm_807FEF86 = 1;
-    temp_s6 = &arg0->unk20;
+    temp_s6 = (Struct80731E68_unk20 *)&arg0->unk20;
     for (i = 0; i != 0x18; i += 6) {
         D_global_asm_807FEF70 = D_global_asm_807FEF7C = i * 3;
         D_global_asm_807FEF74 = i;
@@ -306,7 +309,7 @@ void faultDrawRegs(Struct80731E68 *arg0) {
         D_global_asm_807563B8++;
     }
     if (D_global_asm_807563B8 == 4) {
-        faultUnwindStack(arg0);
+        faultUnwindStack((OSThread *)arg0);
     }
 }
 
@@ -362,19 +365,19 @@ void faultUnwindStack(OSThread *arg0) {
     s32 sp3C;
     u32 *temp_s0;
 
-    sp48 = arg0->context.pc;
+    sp48 = (u32 *)arg0->context.pc;
     sp40 = arg0->context.sp;
     sp3C = arg0->context.ra;
     D_global_asm_807FF018 = 0;
     var_v1 = FALSE;
     while ((sp48) && (D_global_asm_807FF018 < 0x12) && (!var_v1)) {
-        temp_s0 = *sp48++;
-        var_v0 = unwindDecodeJrRa(temp_s0, &sp40, sp3C, &sp48);
+        temp_s0 = (u32 *)(*sp48++);
+        var_v0 = unwindDecodeJrRa((s32)temp_s0, &sp40, (s32 *)sp3C, (s32 **)&sp48);
         if (var_v0 == 0) {
-            var_v0 = unwindDecodeLoadRa(temp_s0, sp40, &sp3C);
+            var_v0 = unwindDecodeLoadRa((unsigned int)temp_s0, (char *)sp40, (unsigned int *)&sp3C);
         }
         if (var_v0 == 0) {
-            unwindDecodeAddiuSp(temp_s0, &sp40);
+            unwindDecodeAddiuSp((s32)temp_s0, &sp40);
         }
         var_v1 = D_global_asm_807FF018;
         if (D_global_asm_807FF018 != 0) {
@@ -392,10 +395,10 @@ void faultThreadMain(void *arg0) {
     OSThread *faulted_thread;
     s32 temp;
 
-    osSetEventMesg(0xC, &D_global_asm_807FEF58, 0x10);
+    osSetEventMesg(0xC, &D_global_asm_807FEF58, (OSMesg)(0x10));
     do {
         do {
-            osRecvMesg(&D_global_asm_807FEF58, &sp3C, 1);
+            osRecvMesg(&D_global_asm_807FEF58, (void **)&sp3C, 1);
         } while (!gCrashDebuggerEnabled);
         faulted_thread = __osGetCurrFaultedThread();
     } while (!faulted_thread);
@@ -403,9 +406,9 @@ void faultThreadMain(void *arg0) {
     while(TRUE & 0xFFFFFFFFFU) {
         for (temp = 0; temp < 2; temp++) {
             osViBlack(0);
-            D_global_asm_807FEF80 = D_global_asm_80744470[temp];
-            faultDrawRegs(faulted_thread);
-            faultDrawRegs(faulted_thread);
+            D_global_asm_807FEF80 = (u16 *)D_global_asm_80744470[temp];
+            faultDrawRegs((Struct80731E68 *)faulted_thread);
+            faultDrawRegs((Struct80731E68 *)faulted_thread);
         }
     }
 }

@@ -2556,8 +2556,9 @@ typedef struct JetpacStructSub0 {
     s32 score_value;
 } JetpacStructSub0;
 
+struct JetpacStruct;
 typedef struct JetpacStructSub1 {
-    void (*unk0)();
+    void (*unk0)(struct JetpacStruct *);
     void *unk4;
 } JetpacStructSub1;
 

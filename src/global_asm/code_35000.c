@@ -1,4 +1,5 @@
 #include "common.h"
+Gfx *actorBuildLightDisplayList(Gfx *glist, Actor *targetActor, s16 playerSlotIndex);
 
 extern Chunk14 *D_global_asm_807F5FF0;
 extern Chunk14 *D_global_asm_807F5FF4;
@@ -575,7 +576,7 @@ void actorBuildModelMatrix(Actor *arg0, f32 arg1[4][4]) {
     temp_f2 = temp_f2 * sp48;
     temp_f18 = sp40 * temp_f0;
     sp20 = sp40 * sp3C;
-    arg1 = &arg1[3][3];
+    arg1 = (f32 (*)[4])&arg1[3][3];
     arg1[0 - 3][0 - 3] = ((temp_f12 * sp3C) + (temp_f2 * temp_f18));
     arg1[0 - 3][1 - 3] = (temp_f2 * sp44);
     arg1[0 - 3][2 - 3] = ((temp_f2 * sp20) - (temp_f12 * temp_f0));
@@ -625,7 +626,7 @@ void actorBuildModelMatrixFromAngles(Actor *arg0, f32 arg1[4][4], f32 arg2, f32 
     temp_f18 = sp40 * temp_f0;
     sp20 = sp40 * sp3C;
     // yuck
-    arg1 = &arg1[3][3];
+    arg1 = (f32 (*)[4])&arg1[3][3];
     arg1[0 - 3][0 - 3] = ((temp_f12 * sp3C) + (temp_f2 * temp_f18));
     arg1[0 - 3][1 - 3] = (temp_f2 * sp44);
     arg1[0 - 3][2 - 3] = ((temp_f2 * sp20) - (temp_f12 * temp_f0));
@@ -672,17 +673,17 @@ void renderActor(Actor *arg0, u8 arg1) {
         temp_t7 = ((s16)(mathSinF(phi_a0) * temp_f2) + arg0->x_rotation) & 0xFFF;
         temp_yrot = arg0->y_rotation;
         if (arg1 != 0) {
-            actorBuildModelMatrixFromAngles(arg0, &sp78, temp_t7, temp, temp_yrot);
-            guMtxCatF(&arg0->unkC, sp78, &arg0->unkC);
+            actorBuildModelMatrixFromAngles(arg0, (f32 (*)[4])&sp78, temp_t7, temp, temp_yrot);
+            guMtxCatF((float (*)[4])&arg0->unkC, sp78, (float (*)[4])&arg0->unkC);
         } else {
-            actorBuildModelMatrixFromAngles(arg0, &arg0->unkC, temp_t7, temp, temp_yrot);
+            actorBuildModelMatrixFromAngles(arg0, (f32 (*)[4])&arg0->unkC, temp_t7, temp, temp_yrot);
         }
     } else {
         if (arg1 != 0) {
-            actorBuildModelMatrix(arg0, &sp78);
-            guMtxCatF(&arg0->unkC, sp78, &arg0->unkC);
+            actorBuildModelMatrix(arg0, (f32 (*)[4])&sp78);
+            guMtxCatF((float (*)[4])&arg0->unkC, sp78, (float (*)[4])&arg0->unkC);
         } else {
-            actorBuildModelMatrix(arg0, &arg0->unkC);
+            actorBuildModelMatrix(arg0, (f32 (*)[4])&arg0->unkC);
         }
     }
 }

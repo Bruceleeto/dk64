@@ -109,11 +109,7 @@ void func_8002F490(void *);
 
 
 
-void vehicleUpdateMotion(vehicle, motion, applyBuoyancy, tilt)
-RaceParticipant *vehicle;
-VehicleMotion *motion;
-u8 applyBuoyancy;
-u8 tilt;
+void vehicleUpdateMotion(RaceParticipant *vehicle, VehicleMotion *motion, u8 applyBuoyancy, u8 tilt)
 {
     s32 turnScale;
     s32 kongState;
@@ -267,7 +263,7 @@ extern s16 gSfxSourceVoice[];
 extern f32 gSfxVoicePitch[];
 
 extern f32 gSfxVoiceModCounter[];
-void vehicleUpdateEngineSound();
+void vehicleUpdateEngineSound(void *arg0, s32 arg1);
 void actorInitFromSpawnPoint(Actor *actor, RaceParticipant *vehicle);
 
 
@@ -344,7 +340,7 @@ typedef struct ProjectileState {
     /* 0x20 */ u8 groundFrames; // consecutive frames on the floor
 } ProjectileState;
 void func_800268C0(s32);
-void projectileSteerTowardTarget();
+void projectileSteerTowardTarget(u16 collisionMask, Actor *proj, void *trailEffect, u8 straight);
 
 
 extern ModelSlot *gModelSlots;

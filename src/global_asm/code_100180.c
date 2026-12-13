@@ -45,7 +45,7 @@ void textBlitDash(s32 arg0) {
 
     sp2F = 0;
     textFontLoadSheet(2);
-    textBlitGlyph(D_global_asm_80754A18[0]->character[0x5F].width, arg0, D_global_asm_807FD7F0[2], D_global_asm_80754A18[0]->character[0x5F].x_start, 2, &sp2F, 0x30);
+    textBlitGlyph(D_global_asm_80754A18[0]->character[0x5F].width, arg0, (s32)D_global_asm_807FD7F0[2], D_global_asm_80754A18[0]->character[0x5F].x_start, 2, &sp2F, 0x30);
 }
 
 s8 textMapCharToGlyph(s16, u8 *);

@@ -15,6 +15,6 @@ void n_alSynSetLowpassGain(ALVoice *arg0, u8 arg1) {
         sp1C->type = 0x12;
         sp1C->data.i = arg1;
         sp1C->next = 0;
-        n_alEnvmixerParam(arg0->pvoice, 3, sp1C);
+        n_alEnvmixerParam((CustomPVoice *)arg0->pvoice, 3, sp1C);
     }
 }
