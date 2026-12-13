@@ -1,3 +1,6 @@
 [submodule "tools/asm-processor"]
 	path = tools/asm-processor
 	url = https://github.com/simonlindholm/asm-processor/
+[submodule "lib/sh4zam"]
+	path = lib/sh4zam
+	url = https://github.com/gyrovorbis/sh4zam.git

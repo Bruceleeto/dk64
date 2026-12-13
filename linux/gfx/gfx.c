@@ -5,9 +5,7 @@
 #include "profile.h"
 #include <math.h>
 #include <stdarg.h>
-#ifdef __DREAMCAST__
 #include <sh4zam/shz_sh4zam.h>
-#endif
 
 #define MAX_VTX 64
 #define MAX_MTX_STACK 32
@@ -48,7 +46,26 @@ static struct {
 } R;
 
 static RspVtx sSlotStore[MAX_VTX];
-static RspVtx *sVtxOut; /* where loadVertices puts the vertices, if not in the slots' own store */
+static GfxPointCold sSlotCold[MAX_VTX];
+/* converted lists' vertices, numbered in load order (a list's PSTRIP corners count from its first): loaded straight
+ * here, the slots pointing at them. A ring, so a slot keeps its vertex after the list ends (a sub-list may use it). */
+#define POOL (NAT_POINTS * 6)
+static RspVtx sPool[POOL];
+static GfxPointCold sPoolCold[POOL];
+static RspVtx *sVtxOut; /* where loadVertices puts the vertices, if not in the slots' own store (in sPool) */
+
+static GfxPointCold *coldOf(const RspVtx *v) {
+    return v >= sPool && v < sPool + POOL ? &sPoolCold[v - sPool] : &sSlotCold[v - sSlotStore];
+}
+
+static float sMapAx = 1.0f, sMapBx, sMapAy = 1.0f;
+
+__attribute__((weak)) void gfxBackendScreenMap(u32 cimgWidth, float *ax, float *bx, float *ay) {
+    (void)cimgWidth;
+    *ax = 1.0f;
+    *bx = 0.0f;
+    *ay = 1.0f;
+}
 static GfxVtx sBatch[BATCH_MAX];
 static u32 sCurW0, sCurW1; /* command being interpreted, for diagnostics */
 static u32 sCurCmd, sDlStack[MAX_DL_DEPTH + 2];
@@ -208,24 +225,14 @@ static void updateMvp(void) {
     PROF_LEAVE(prof);
 }
 
-/* the SH-4's fsqrt (correctly rounded, as sqrtf): plain sqrtf is the library's software one, which sets errno */
 static inline float sqrtPos(float x) {
-#ifdef __DREAMCAST__
-    __asm__("fsqrt %0" : "+f"(x));
-    return x;
-#else
-    return sqrtf(x);
-#endif
+    return shz_sqrtf(x);
 }
 
 static void normalize3(float v[3]) {
     float l2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
     if (l2 > 0) {
-#ifdef __DREAMCAST__
-        float il = shz_inv_sqrtf(l2); /* fsrra */
-#else
-        float il = 1.0f / sqrtPos(l2);
-#endif
+        float il = shz_inv_sqrtf(l2);
         v[0] *= il;
         v[1] *= il;
         v[2] *= il;
@@ -289,112 +296,105 @@ static void loadVertices(u32 addr, int n, int dst) {
     if (gGfx.geometry & G_LIGHTING) {
         updateLights();
     }
-#ifdef __DREAMCAST__
     {
-        /* the SH-4's matrix unit: R.mvp is row vectors times the matrix, which is XMTRX's column-major layout */
+        /* the matrix unit (XMTRX): R.mvp is row vectors times the matrix, which is XMTRX's column-major layout */
         static shz_mat4x4_t mvp __attribute__((aligned(32)));
         memcpy(&mvp, R.mvp, sizeof mvp);
         shz_xmtrx_load_4x4(&mvp);
     }
-#endif
-    for (i = 0; i < n; i++) {
-        const Vtx_t *v = &src[i].v;
-        RspVtx *d = sVtxOut ? &sVtxOut[i] : &sSlotStore[dst + i];
-        float x = v->ob[0], y = v->ob[1], z = v->ob[2];
-        float s = v->tc[0], t = v->tc[1];
-        R.vtx[dst + i] = d;
-        d->ob[0] = v->ob[0];
-        d->ob[1] = v->ob[1];
-        d->ob[2] = v->ob[2];
-#ifdef __DREAMCAST__
-        {
-            shz_vec4_t c = shz_xmtrx_transform_vec4(shz_vec4_init(x, y, z, 1.0f));
-            d->x = c.x;
-            d->y = c.y;
-            d->z = c.z;
+    {
+        /* N64 pixels to the backend's */
+        static u32 kWidth = 0xFFFFFFFF;
+        static float kWide;
+        u32 w = gGfx.cimgWidth;
+        if (w != kWidth || kWide != gGfxTargetWide) {
+            kWidth = w;
+            kWide = gGfxTargetWide;
+            gfxBackendScreenMap(w, &sMapAx, &sMapBx, &sMapAy);
+        }
+    }
+    {
+        float sax = vx * sMapAx, sbx = tx * sMapAx + sMapBx, say = -vy * sMapAy, sby = ty * sMapAy;
+        float zs = R.vpScale[2] / 4.0f * 32.0f, zt = R.vpTrans[2] / 4.0f * 32.0f;
+        u32 fog = gGfx.geometry & G_FOG, lit = gGfx.geometry & G_LIGHTING;
+        for (i = 0; i < n; i++) {
+            const Vtx_t *v = &src[i].v;
+            RspVtx *d = sVtxOut ? &sVtxOut[i] : &sSlotStore[dst + i];
+            GfxPointCold *k = sVtxOut ? &sPoolCold[(sVtxOut - sPool) + i] : &sSlotCold[dst + i];
+            float s = v->tc[0], t = v->tc[1], iw;
+            u32 r, g, b, a, clip;
+            shz_vec4_t c = shz_xmtrx_transform_vec4(shz_vec4_init(v->ob[0], v->ob[1], v->ob[2], 1.0f));
+            R.vtx[dst + i] = d;
+            k->ob[0] = v->ob[0];
+            k->ob[1] = v->ob[1];
+            k->ob[2] = v->ob[2];
+            k->x = c.x;
+            k->y = c.y;
+            k->z = c.z;
             d->w = c.w;
-        }
-#else
-        {
-            float (*m)[4] = R.mvp;
-            d->x = x * m[0][0] + y * m[1][0] + z * m[2][0] + m[3][0];
-            d->y = x * m[0][1] + y * m[1][1] + z * m[2][1] + m[3][1];
-            d->z = x * m[0][2] + y * m[1][2] + z * m[2][2] + m[3][2];
-            d->w = x * m[0][3] + y * m[1][3] + z * m[2][3] + m[3][3];
-        }
-#endif
-#ifdef __DREAMCAST__
-        d->iw = d->w > 0.0f ? shz_invf_fsrra(d->w) : d->w != 0.0f ? 1.0f / d->w : 0.0f; /* fsrra drops the sign */
-#else
-        d->iw = d->w != 0.0f ? 1.0f / d->w : 0.0f;
-#endif
-        if (gGfx.geometry & G_LIGHTING) {
-            const Vtx_tn *vn = &src[i].n;
-            float nrm[3] = { vn->n[0], vn->n[1], vn->n[2] };
-            float r, g, b;
-            int l;
-            normalize3(nrm);
-            r = R.lights[R.numLights].col[0];
-            g = R.lights[R.numLights].col[1];
-            b = R.lights[R.numLights].col[2];
-            for (l = 0; l < R.numLights; l++) {
-                float dp = nrm[0] * R.lights[l].dirObj[0] + nrm[1] * R.lights[l].dirObj[1] + nrm[2] * R.lights[l].dirObj[2];
-                if (dp > 0) {
-                    r += dp * R.lights[l].col[0];
-                    g += dp * R.lights[l].col[1];
-                    b += dp * R.lights[l].col[2];
+            iw = c.w > 0.0f ? shz_invf_fsrra(c.w) : c.w != 0.0f ? 1.0f / c.w : 0.0f; /* fsrra drops the sign */
+            if (lit) {
+                const Vtx_tn *vn = &src[i].n;
+                float nrm[3] = { vn->n[0], vn->n[1], vn->n[2] };
+                float fr, fg, fb;
+                int l;
+                normalize3(nrm);
+                fr = R.lights[R.numLights].col[0];
+                fg = R.lights[R.numLights].col[1];
+                fb = R.lights[R.numLights].col[2];
+                for (l = 0; l < R.numLights; l++) {
+                    float dp = nrm[0] * R.lights[l].dirObj[0] + nrm[1] * R.lights[l].dirObj[1] + nrm[2] * R.lights[l].dirObj[2];
+                    if (dp > 0) {
+                        fr += dp * R.lights[l].col[0];
+                        fg += dp * R.lights[l].col[1];
+                        fb += dp * R.lights[l].col[2];
+                    }
                 }
-            }
-            d->r = (r > 255 ? 255 : r) * (1.0f / 255.0f);
-            d->g = (g > 255 ? 255 : g) * (1.0f / 255.0f);
-            d->b = (b > 255 ? 255 : b) * (1.0f / 255.0f);
-            if (gGfx.geometry & G_TEXTURE_GEN) {
-                float dx = nrm[0] * R.lookatObj[0][0] + nrm[1] * R.lookatObj[0][1] + nrm[2] * R.lookatObj[0][2];
-                float dy = nrm[0] * R.lookatObj[1][0] + nrm[1] * R.lookatObj[1][1] + nrm[2] * R.lookatObj[1][2];
-                if (gGfx.geometry & G_TEXTURE_GEN_LINEAR) {
-                    dx = acosf(-dx) / (float)M_PI * 2.0f - 1.0f;
-                    dy = acosf(-dy) / (float)M_PI * 2.0f - 1.0f;
+                r = fr > 255 ? 255 : (u32)(int)fr;
+                g = fg > 255 ? 255 : (u32)(int)fg;
+                b = fb > 255 ? 255 : (u32)(int)fb;
+                if (gGfx.geometry & G_TEXTURE_GEN) {
+                    float dx = nrm[0] * R.lookatObj[0][0] + nrm[1] * R.lookatObj[0][1] + nrm[2] * R.lookatObj[0][2];
+                    float dy = nrm[0] * R.lookatObj[1][0] + nrm[1] * R.lookatObj[1][1] + nrm[2] * R.lookatObj[1][2];
+                    if (gGfx.geometry & G_TEXTURE_GEN_LINEAR) {
+                        dx = acosf(-dx) / (float)M_PI * 2.0f - 1.0f;
+                        dy = acosf(-dy) / (float)M_PI * 2.0f - 1.0f;
+                    }
+                    /* (dot + 1) / 4 of the texture scale, in s10.5 units */
+                    d->u = (dx + 1.0f) / 4.0f * (R.texScaleS * 65536.0f) / 32.0f;
+                    d->v = (dy + 1.0f) / 4.0f * (R.texScaleT * 65536.0f) / 32.0f;
+                    goto texdone;
                 }
-                /* (dot + 1) / 4 of the texture scale, in s10.5 units */
-                s = (dx + 1.0f) / 4.0f * (R.texScaleS * 65536.0f);
-                t = (dy + 1.0f) / 4.0f * (R.texScaleT * 65536.0f);
-                d->s = s / 32.0f;
-                d->t = t / 32.0f;
-                goto texdone;
+            } else {
+                r = v->cn[0];
+                g = v->cn[1];
+                b = v->cn[2];
             }
-        } else {
-            d->r = v->cn[0] * (1.0f / 255.0f);
-            d->g = v->cn[1] * (1.0f / 255.0f);
-            d->b = v->cn[2] * (1.0f / 255.0f);
-        }
-        d->s = s * R.texScaleS / 32.0f;
-        d->t = t * R.texScaleT / 32.0f;
-    texdone:
-        d->a = v->cn[3] * (1.0f / 255.0f);
-        if (gGfx.geometry & G_FOG) {
-            float wi = d->w != 0 ? d->iw : 1.0f;
-            float f = d->z * wi * R.fogMul + R.fogOff;
-            if (d->w < 0) {
-                f = -f;
+            d->u = s * R.texScaleS / 32.0f;
+            d->v = t * R.texScaleT / 32.0f;
+        texdone:
+            a = v->cn[3];
+            if (fog) {
+                float f = c.z * (c.w != 0 ? iw : 1.0f) * R.fogMul + R.fogOff;
+                if (c.w < 0) {
+                    f = -f;
+                }
+                a = f < 0 ? 0 : f > 255 ? 255 : (u32)(int)f;
             }
-            if (f < 0) f = 0;
-            if (f > 255) f = 255;
-            d->a = f * (1.0f / 255.0f);
-        }
-        d->clip = 0;
-        if (d->x * vx < d->w * xLo) d->clip |= 1;
-        if (d->x * vx > d->w * xHi) d->clip |= 2;
-        if (d->y < -d->w) d->clip |= 4;
-        if (d->y > d->w) d->clip |= 8;
-        if (d->z < -d->w) d->clip |= 16;
-        if (d->z > d->w) d->clip |= 32;
-        if (d->w != 0) {
-            float iw = d->iw;
-            d->sx = d->x * iw * vx + tx;
-            d->sy = -d->y * iw * vy + ty;
-            d->sz = (d->z * iw * (R.vpScale[2] / 4.0f) + R.vpTrans[2] / 4.0f) * 32.0f;
-        } else {
-            d->sx = d->sy = d->sz = 0;
+            d->argb = (a << 24) | (r << 16) | (g << 8) | b;
+            clip = 0;
+            if (c.x * vx < c.w * xLo) clip |= 1;
+            if (c.x * vx > c.w * xHi) clip |= 2;
+            if (c.y < -c.w) clip |= 4;
+            if (c.y > c.w) clip |= 8;
+            if (c.z < -c.w) clip |= 16 | GFX_CLIP_NODIRECT;
+            if (c.z > c.w) clip |= 32;
+            if (c.w <= 0) clip |= GFX_CLIP_NODIRECT;
+            d->clip = clip;
+            d->z = iw;
+            d->x = c.x * iw * sax + sbx;
+            d->y = c.y * iw * say + sby;
+            k->sz = c.z * iw * zs + zt;
         }
     }
     PROF_LEAVE(prof);
@@ -424,16 +424,20 @@ static void vtxOut(GfxVtx *o, const RspVtx *v) {
         ay = sy / (fbH / 2);
         by = 1.0f - ty / (fbH / 2);
     }
-    o->x = v->x * ax + v->w * bx;
-    o->y = v->y * ay + v->w * by;
-    o->z = v->z;
-    o->w = v->w;
-    o->r = v->r;
-    o->g = v->g;
-    o->b = v->b;
-    o->a = v->a;
-    o->s = v->s;
-    o->t = v->t;
+    {
+        const GfxPointCold *c = coldOf(v);
+        u32 col = v->argb;
+        o->x = c->x * ax + v->w * bx;
+        o->y = c->y * ay + v->w * by;
+        o->z = c->z;
+        o->w = v->w;
+        o->r = ((col >> 16) & 0xFF) * (1.0f / 255.0f);
+        o->g = ((col >> 8) & 0xFF) * (1.0f / 255.0f);
+        o->b = (col & 0xFF) * (1.0f / 255.0f);
+        o->a = (col >> 24) * (1.0f / 255.0f);
+        o->s = v->u;
+        o->t = v->v;
+    }
 }
 
 static void emitVertex(const RspVtx *v) {
@@ -519,8 +523,17 @@ static void probeLoad(u32 kind, u32 w0, u32 w1) {
     l[5] = w1;
 }
 
+/* a vertex's position in N64 pixels */
+static float probeX(const RspVtx *v) {
+    return (v->x - sMapBx) / sMapAx;
+}
+
+static float probeY(const RspVtx *v) {
+    return v->y / sMapAy;
+}
+
 static float probeEdge(const RspVtx *a, const RspVtx *b) {
-    return (b->sx - a->sx) * (sProbe.y - a->sy) - (b->sy - a->sy) * (sProbe.x - a->sx);
+    return (probeX(b) - probeX(a)) * (sProbe.y - probeY(a)) - (probeY(b) - probeY(a)) * (sProbe.x - probeX(a));
 }
 
 /* appends whole lines only: one that doesn't fit (with room kept for the truncation note) is dropped and stops the
@@ -567,9 +580,11 @@ static void probeTriangle(const RspVtx *v0, const RspVtx *v1, const RspVtx *v2) 
        R.texScaleT, gGfx.prim[0], gGfx.prim[1], gGfx.prim[2], gGfx.prim[3], gGfx.primLodFrac, gGfx.env[0], gGfx.env[1],
        gGfx.env[2], gGfx.env[3]);
     for (i = 0; i < 3; i++) {
-        PP("  v%d ob=(%d,%d,%d) st=(%.2f,%.2f) screen=(%.1f,%.1f,%.0f) w=%.1f rgba=(%.2f,%.2f,%.2f,%.2f)\n", i, v[i]->ob[0],
-           v[i]->ob[1], v[i]->ob[2], v[i]->s, v[i]->t, v[i]->sx, v[i]->sy, v[i]->sz, v[i]->w, v[i]->r, v[i]->g, v[i]->b,
-           v[i]->a);
+        const GfxPointCold *c = coldOf(v[i]);
+        u32 col = v[i]->argb;
+        PP("  v%d ob=(%d,%d,%d) st=(%.2f,%.2f) screen=(%.1f,%.1f,%.0f) w=%.1f rgba=(%.2f,%.2f,%.2f,%.2f)\n", i, c->ob[0],
+           c->ob[1], c->ob[2], v[i]->u, v[i]->v, probeX(v[i]), probeY(v[i]), c->sz, v[i]->w,
+           ((col >> 16) & 0xFF) / 255.0f, ((col >> 8) & 0xFF) / 255.0f, (col & 0xFF) / 255.0f, (col >> 24) / 255.0f);
     }
     for (i = 0; i < 8; i++) {
         const GfxTile *t = &gGfx.tiles[i];
@@ -607,17 +622,28 @@ static void triangle(int a, int b, int c) {
 }
 
 static void triPtr(RspVtx *v0, RspVtx *v1, RspVtx *v2) {
+    /* the backend's own (the Dreamcast): straight to it, its hardware culling */
+    if (gGfxBackendDirect && !sCap.on && !sDrawAll && !((v0->clip | v1->clip | v2->clip) & GFX_CLIP_NODIRECT)) {
+        if ((v0->clip & v1->clip & v2->clip & GFX_CLIP_OUT) || (gGfx.geometry & G_CULL_BOTH) == G_CULL_BOTH) {
+            return;
+        }
+        if (sBatchCount != 0) {
+            flush(); /* in order */
+        }
+        if (gfxBackendTri(&gGfx, stripStateId(), v0, v1, v2)) {
+            return;
+        }
+    }
     if (sDrawAll) {
         /* gfxRunListForTool: every triangle reaches the backend */
-    } else if (v0->clip & v1->clip & v2->clip) {
+    } else if (v0->clip & v1->clip & v2->clip & GFX_CLIP_OUT) {
         return;
     } else if (gGfx.geometry & G_CULL_BOTH) {
-        /* winding in clip space projected (w-signs handled by the cross product of x/w, y/w) */
+        /* winding on screen (y down, so negated to the N64's sense; w-signs handled below) */
         /* twice the signed area, summed edge by edge in a fixed order, so that a converted strip, which may turn
          * a triangle's corners, culls an edge-on triangle just as the list did */
-        float x0 = v0->x * v0->iw, y0 = v0->y * v0->iw, x1 = v1->x * v1->iw, y1 = v1->y * v1->iw;
-        float x2 = v2->x * v2->iw, y2 = v2->y * v2->iw;
-        float e0 = x0 * y1 - x1 * y0, e1 = x1 * y2 - x2 * y1, e2 = x2 * y0 - x0 * y2, cross;
+        float x0 = v0->x, y0 = v0->y, x1 = v1->x, y1 = v1->y, x2 = v2->x, y2 = v2->y;
+        float e0 = x1 * y0 - x0 * y1, e1 = x2 * y1 - x1 * y2, e2 = x0 * y2 - x2 * y0, cross;
         if (e0 > e1) { float q = e0; e0 = e1; e1 = q; }
         if (e1 > e2) { float q = e1; e1 = e2; e2 = q; }
         if (e0 > e1) { float q = e0; e0 = e1; e1 = q; }
@@ -636,15 +662,6 @@ static void triPtr(RspVtx *v0, RspVtx *v1, RspVtx *v2) {
         }
     }
     probeTriangle(v0, v1, v2);
-    if (gGfxBackendDirect && !sCap.on && !sDrawAll && !((v0->clip | v1->clip | v2->clip) & 16) && v0->w > 0 &&
-        v1->w > 0 && v2->w > 0) {
-        if (sBatchCount != 0) {
-            flush(); /* in order */
-        }
-        if (gfxBackendTri(&gGfx, stripStateId(), v0, v1, v2)) {
-            return;
-        }
-    }
     if (sStateDirty) {
         sStateDirty = 0;
         if (sBatchCount != 0 && memcmp(&sBatchState, &gGfx, sizeof gGfx) != 0) {
@@ -1141,7 +1158,7 @@ static void fillRect(u32 w0, u32 w1) {
 }
 
 static int cullDl(int v0, int v1) {
-    u8 all = 0xFF;
+    u32 all = GFX_CLIP_OUT;
     int i;
     if (v0 < 0 || v1 >= MAX_VTX || v0 > v1) {
         return 0;
@@ -1233,14 +1250,11 @@ static void runDl(u32 addr, int depth) {
             v = R.vtx[vi];
             switch (where) {
             case G_MWO_POINT_RGBA:
-                v->r = (w1 >> 24) / 255.0f;
-                v->g = ((w1 >> 16) & 0xFF) / 255.0f;
-                v->b = ((w1 >> 8) & 0xFF) / 255.0f;
-                v->a = (w1 & 0xFF) / 255.0f;
+                v->argb = (w1 >> 8) | (w1 << 24);
                 break;
             case G_MWO_POINT_ST:
-                v->s = (s16)(w1 >> 16) * R.texScaleS / 32.0f;
-                v->t = (s16)(w1 & 0xFFFF) * R.texScaleT / 32.0f;
+                v->u = (s16)(w1 >> 16) * R.texScaleS / 32.0f;
+                v->v = (s16)(w1 & 0xFFFF) * R.texScaleT / 32.0f;
                 break;
             default:
                 gfxWarnOnce("modvtx", "PORT: gfx G_MODIFYVTX where 0x%x ignored", where);
@@ -1261,7 +1275,7 @@ static void runDl(u32 addr, int depth) {
                 }
                 break;
             }
-            if (interpBranch(vi < MAX_VTX && R.vtx[vi]->sz <= (float)(s32)w1) && !inLowRdram(gfxHost(R.rdpHalf1))) {
+            if (interpBranch(vi < MAX_VTX && coldOf(R.vtx[vi])->sz <= (float)(s32)w1) && !inLowRdram(gfxHost(R.rdpHalf1))) {
                 cmd = (const u32 *)gfxHost(R.rdpHalf1);
             }
             break;
@@ -1586,10 +1600,6 @@ static void stripTris(RspVtx *const *p, u32 n) {
 }
 
 /* the vertices converted lists loaded, by number (NAT_PSTRIP): a list nested in another's run numbers its own above */
-/* converted lists' vertices, numbered in load order (a list's PSTRIP corners count from its first): loaded straight
- * here, the slots pointing at them. A ring, so a slot keeps its vertex after the list ends (a sub-list may use it). */
-#define POOL (NAT_POINTS * 6)
-static RspVtx sPool[POOL];
 static u32 sPointTop;
 
 /* Strips under the current state, p[k] each corner's vertex, end[k] set on a strip's last: the backend draws them
@@ -1636,7 +1646,7 @@ static void batchDraw(RspVtx *const *p, const u8 *end, u32 n) {
     }
     PROF_COUNT(BatchVerts, nv);
     PROF_LEAVE(prep);
-    if (clipAll != 0) {
+    if (clipAll & GFX_CLIP_OUT) {
         return; /* all off one side of the view */
     }
     flush();
