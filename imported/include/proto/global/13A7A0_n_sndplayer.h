@@ -39,10 +39,10 @@ void n_alSndpSetPriority(struct GfSndState *, u8);
 u8 n_alSndpGetState(struct GfSndState *);
 #endif
 #ifndef PROTO_SKIP_n_alSndpPlay
-struct GfSndState *n_alSndpPlay(void *, s16, u16, u8, f32, u8, struct GfSndState **);
+struct GfSndState *func_global_asm_80737638(void *, s16, u16, u8, f32, u8, struct GfSndState **);
 #endif
 #ifndef PROTO_SKIP_n_alSndpStop
-void n_alSndpStop(struct GfSndState *);
+void func_global_asm_80737924(struct GfSndState *);
 #endif
 #ifndef PROTO_SKIP___n_sndpStopByFlags
 void __n_sndpStopByFlags(u8);

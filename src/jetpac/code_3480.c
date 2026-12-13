@@ -220,7 +220,7 @@ void func_jetpac_80027D64(Competitor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_jetpac_80027EC0)
 #pragma GLOBAL_ASM("asm/nonmatchings/jetpac/code_3480/func_jetpac_80027EC0.s")
 #else
-// C: imported/jetpac/func_jetpac_80027EC0.c (tools/import_fn.py --loose: their build verified, registers differ)
+// C: imported/jetpac/func_jetpac_80027EC0.c
 #endif
 
 /*

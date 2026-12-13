@@ -1,8 +1,0 @@
-# host src/global_asm/code_61AA0.c
-# their billboardRenderQueued src/global/61AA0_render_caches.c
-gBillboardCache D_global_asm_807F8E90
-gBillboardQueue D_global_asm_807F7F10
-gBillboardQueueCount D_global_asm_807F8E88
-gGfxBufferIndex D_global_asm_807444FC
-osVirtualToPhysical osVirtualToPhysical
-billboardRenderQueued billboardRenderQueued

@@ -9,8 +9,7 @@ declares a struct (c_structs()), the label is re-emitted field by field.
 Jump tables into asm labels (.L*) are dead in the all-C build and become 0.
 
 Also writes pins.ld, a linker script of PROVIDE()s: the symbol pins
-(undefined_syms*.txt, the relative ones in undefined_syms_rel.txt winning) and
-the __imp_ aliases of imported functions (tools/import_fn.py cmd_obj). They
+(undefined_syms*.txt, the relative ones in undefined_syms_rel.txt winning). They
 can't be .set in an object: ELF can't define a symbol relative to one that is
 undefined in the same file.
 
@@ -54,33 +53,25 @@ def c_word_widths():
     out = {}
     base4 = r"u32|s32|f32|int|long|float|uint|unsigned int|unsigned long|UNK_TYPE4"
     base8 = r"u64|s64|f64|double|OSTime|long long|unsigned long long"
-    for _, text, rename in c_sources():
+    for _, text in c_sources():
         for w, types in ((4, base4), (8, base8)):
             pat = r"^\s*(?:extern\s+)?(?:static\s+)?(?:const\s+)?(?:volatile\s+)?(?:%s)\s+(\w+)\s*(?:\[[^\]]*\]\s*)*;" % types
             for m in re.finditer(pat, text, re.M):
-                out.setdefault(rename.get(m.group(1), m.group(1)), w)
+                out.setdefault(m.group(1), w)
         for m in re.finditer(r"^\s*(?:extern\s+)?(?:static\s+)?(?:const\s+)?[\w ]+\*+\s*(?:const\s+)?(\w+)\s*(?:\[[^\]]*\]\s*)*;", text, re.M):
-            out.setdefault(rename.get(m.group(1), m.group(1)), 4)
+            out.setdefault(m.group(1), 4)
     return out
 
 
 def c_sources():
-    """(is_header, text, rename) for the C the game is built from. Imported
-    functions use another repo's names; rename maps them to ours (.syms)."""
+    """(is_header, text) for the C the game is built from."""
     for base in ("include", "src", "imported"):
         for dirpath, _, files in os.walk(os.path.join(ROOT, base)):
             for fn in sorted(files):
                 if not fn.endswith((".h", ".c")):
                     continue
                 path = os.path.join(dirpath, fn)
-                rename = {}
-                syms = path[:-2] + ".syms"
-                if base == "imported" and os.path.exists(syms):
-                    for line in open(syms):
-                        f = line.split()
-                        if len(f) >= 2 and not f[0].startswith("#"):
-                            rename[f[0]] = f[1]
-                yield fn.endswith(".h"), open(path, errors="replace").read(), rename
+                yield fn.endswith(".h"), open(path, errors="replace").read()
 
 
 def c_widths():
@@ -88,14 +79,14 @@ def c_widths():
     pointer tables (`u16 *X[]`) whose targets are."""
     widths = {}
     pointees = {}
-    for _, text, rename in c_sources():
+    for _, text in c_sources():
         for w, types in WIDTH_TYPES.items():
             pat = r"^\s*(?:extern\s+)?(?:const\s+)?(?:volatile\s+)?(?:%s)\s+(\w+)\s*(?:\[[^\]]*\]\s*)*;" % types
             for m in re.finditer(pat, text, re.M):
-                widths.setdefault(rename.get(m.group(1), m.group(1)), w)
+                widths.setdefault(m.group(1), w)
             pat = r"^\s*(?:extern\s+)?(?:const\s+)?(?:%s)\s*\*\s*(\w+)\s*\[[^\]]*\]\s*;" % types
             for m in re.finditer(pat, text, re.M):
-                pointees.setdefault(rename.get(m.group(1), m.group(1)), w)
+                pointees.setdefault(m.group(1), w)
     return widths, pointees
 
 
@@ -290,7 +281,7 @@ def c_structs():
     Header structs are global; a .c file's own win there."""
     srcs = list(c_sources())
     glob = {}
-    for is_h, text, _ in srcs:
+    for is_h, text in srcs:
         if is_h:
             _parse_structs(text, glob)
     labels = {}
@@ -299,7 +290,7 @@ def c_structs():
     global LABEL_PTRS
     decl = re.compile(r"^\s*(?:extern\s+)?(?:const\s+)?(\w+)\s+(\w+)\s*((?:\[[^\]]*\]\s*)*);", re.M)
     ptrs = re.compile(r"^\s*(?:extern\s+)?(?:const\s+)?(\w+)\s*\*\s*(\w+)\s*\[[^\]]*\]\s*;", re.M)
-    for is_h, text, rename in srcs:
+    for is_h, text in srcs:
         structs = glob
         if not is_h:
             structs = dict(glob)
@@ -308,7 +299,7 @@ def c_structs():
             lay = structs.get(m.group(1))
             if not lay:
                 continue
-            name = rename.get(m.group(2), m.group(2))
+            name = m.group(2)
             val = (tuple(lay[0]), lay[1], bool(m.group(3).strip()))
             if labels.setdefault(name, val) != val:
                 bad.add(name)
@@ -319,7 +310,7 @@ def c_structs():
         for m in ptrs.finditer(text):
             lay = structs.get(m.group(1))
             if lay:
-                tables.setdefault(rename.get(m.group(2), m.group(2)), (tuple(lay[0]), lay[1], True))
+                tables.setdefault(m.group(2), (tuple(lay[0]), lay[1], True))
     for b in bad:
         del labels[b]
         LABEL_PTRS.pop(b, None)
@@ -608,13 +599,13 @@ def bss_sublabels(srcs, widths):
     half is at +0, not +2, so the label goes there. (Data labels go through find_aliases.)"""
     words = c_word_widths()
     enums = set()
-    for _, text, _ in c_sources():
+    for _, text in c_sources():
         for m in re.finditer(r"typedef\s+enum\s+\w*\s*\{[^}]*\}\s*(\w+)\s*;", text, re.S):
             enums.add(m.group(1))
-    for _, text, rename in c_sources():
+    for _, text in c_sources():
         for e in enums:
             for m in re.finditer(r"^\s*(?:extern\s+)?(?:static\s+)?%s\s+(\w+)\s*;" % e, text, re.M):
-                words.setdefault(rename.get(m.group(1), m.group(1)), 4)
+                words.setdefault(m.group(1), 4)
 
     def size(lab):
         return widths.get(lab) or words.get(lab)
@@ -825,35 +816,15 @@ def pins(dst, defined, seg_addrs, top_name, top_start):
                 r = resolve_ram(k, a, seg_addrs)
                 if r is not None:
                     vals[k] = r
-    # Same rule as import_fn.py cmd_obj: offsets and second names go via __imp_.
-    for dirpath, _, files in os.walk(os.path.join(ROOT, "imported")):
-        for fn in sorted(files):
-            if not fn.endswith(".syms"):
-                continue
-            seen = set()
-            for line in open(os.path.join(dirpath, fn)):
-                f = line.split()
-                if line.startswith(("#", "@")) or len(f) < 2:
-                    continue
-                their, our = f[0], f[1]
-                if "+" in our or our in seen:
-                    vals["__imp_" + their] = our
-                seen.add(our)
     with open(dst, "w") as f:
         for k, v in vals.items():
-            if k.startswith("__imp_"):
-                # an imported object defines these itself (weak, zero copies of
-                # the data its function uses); PROVIDE would leave that copy in
-                # place, an assignment overrides it with the real data
-                f.write("%s = %s;\n" % (k, v))
-            else:
-                f.write("PROVIDE(%s = %s);\n" % (k, v))
+            f.write("PROVIDE(%s = %s);\n" % (k, v))
 
 
 def find_aliases(srcs, pinned, widths, structs):
     """label -> [(offset, layout)] for the C names that point inside a data
     label: pins `X = LABEL + 0xN` (undefined_syms_rel.txt), absolute pins
-    into a label, and imported names renamed to `LABEL+0xN`. A label's bytes
+    into a label. A label's bytes
     are laid out by its own type except where such a name's type says
     otherwise (D_80744520: an s8 inside the s16 D_80744518)."""
     words = c_word_widths()
@@ -907,10 +878,6 @@ def find_aliases(srcs, pinned, widths, structs):
             i = bisect.bisect_right(lst, (a, "\uffff")) - 1
             if i >= 0 and i + 1 < len(lst) and lst[i][0] < a < lst[i + 1][0]:
                 add(lst[i][1], a - lst[i][0], name)
-    for name in list(widths) + list(structs):  # imported names renamed to LABEL+0xN
-        m = re.fullmatch(r"(\w+)\s*\+\s*(0x[0-9A-Fa-f]+|\d+)", name)
-        if m:
-            add(m.group(1), int(m.group(2), 0), name)
     return {lab: sorted(v.items()) for lab, v in found.items()}
 
 
@@ -943,9 +910,9 @@ def main():
             have.setdefault(off, lay)
         aliases[lab] = sorted(have.items())
     c_names = set()
-    for _, text, rename in c_sources():
+    for _, text in c_sources():
         for w in re.findall(r"\b[A-Za-z_]\w*\b", text):
-            c_names.add(rename.get(w, w))
+            c_names.add(w)
     for src in sorted(srcs):
         rel = os.path.relpath(src, os.path.join(ROOT, "asm", "data"))
         seg = rel.split(os.sep)[0]

@@ -60,7 +60,7 @@ typedef struct MapChunkCell {
     /* 0x14 */ void *vtx[4];
 } MapChunkCell; /* 0x24 */
 
-// One loaded map chunk: gMapChunks[gMapChunkCount] (55B20_map_chunk.c), also read by 63EC0_effect_water.c.
+// One loaded map chunk: chunk_array_pointer[D_global_asm_807F6C28] (55B20_map_chunk.c), also read by 63EC0_effect_water.c.
 typedef struct MapChunk {
     /* 0x000 */ u8 state;
     /* 0x001 */ u8 playerMask;
@@ -106,17 +106,17 @@ typedef struct MapChunk {
     /* 0x088 */ PlanePoly frustum[5];
 } MapChunk; // size = 0x1C8
 
-extern MapChunk *gMapChunks;
+extern MapChunk *chunk_array_pointer;
 
 // Signed distance of point (x, y, z) from the plane equation of a PlanePoly; pass the plane as an lvalue
 // (`*poly`, `planes[i]`): `(*p).f` keeps the add tree order where `p->f` lets uopt reassociate (Q1130).
 #define PLANE_DIST(plane, x, y, z) ((((plane).a * (x) + (plane).b * (y)) + (plane).c * (z)) + (plane).d)
 
 // The four frustum corner points in world space, one row each: written by frustumCornersTransformByInverse (2F550.c),
-// read as 12 floats by frustumOrientPolyNormals (its callers pass gFrustumCorners[0]).
-extern f32 gFrustumCorners[4][3];
+// read as 12 floats by frustumOrientPolyNormals (its callers pass D_global_asm_807F5E20[0]).
+extern f32 D_global_asm_807F5E20[4][3];
 
-// Per-frame matrices and sub display list (gFrameMatrices[2], gGfxCurrentFrameBuffer); 0x11B0 bytes.
+// Per-frame matrices and sub display list (D_global_asm_80767CE8[2], D_global_asm_8076A048); 0x11B0 bytes.
 typedef struct FrameMatrices {
     /* 0x000 */ Mtx perspective;
     /* 0x040 */ Mtx unk40;
@@ -128,14 +128,14 @@ typedef struct FrameMatrices {
     /* 0x1C0 */ Mtx unk1C0;
     /* 0x200 */ Mtx lookAt; // transition camera look-at (transitionBeginDisplayList)
     /* 0x240 */ u8 pad240[0x270 - 0x240];
-    /* 0x270 */ Lights7 lightSets[24]; // per light set (gLightSetIndex: reset by commandQueueReset, capped at 0x17 by actorBuildLightDisplayList)
+    /* 0x270 */ Lights7 lightSets[24]; // per light set (D_global_asm_807FDB75: reset by commandQueueReset, capped at 0x17 by actorBuildLightDisplayList)
     /* 0xDB0 */ Gfx subDisplayList[(0x11B0 - 0xDB0) / sizeof(Gfx)];
 } FrameMatrices; // size = 0x11B0
 
 struct TexAnimNode;
 struct ModelSlotSubNode;
 
-// Type-2 model object: ModelSlot.unk20 of a textured-quad model (heapAlloc(0x60) in modelSlotInitFromAsset,
+// Type-2 model object: ModelSlot.unk20 of a textured-quad model (malloc(0x60) in modelSlotInitFromAsset,
 // filled by modelQuadBuildOutput/modelSlotInit, drawn by renderModelQuadGfx; renderEntryIsTranslucent reads flags bits 1/2).
 typedef struct RenderQuadModelObj {
     /* 0x00 */ f32 x;
@@ -143,9 +143,9 @@ typedef struct RenderQuadModelObj {
     /* 0x08 */ f32 z;
     /* 0x0C */ f32 scale;
     /* 0x10 */ f32 yOffset;
-    /* 0x14 */ Mtx *frameMtx0; // per-viewport model matrix, gfx buffer 0 (heapAlloc(gViewportCount << 6))
+    /* 0x14 */ Mtx *frameMtx0; // per-viewport model matrix, gfx buffer 0 (malloc(D_global_asm_80750AB4 << 6))
     /* 0x18 */ Mtx *frameMtx1; // the same for gfx buffer 1
-    /* 0x1C */ Vtx *verts; // 4 per quad (heapAlloc(quadCount << 6))
+    /* 0x1C */ Vtx *verts; // 4 per quad (malloc(quadCount << 6))
     /* 0x20 */ u8 quadCount;
     /* 0x21 */ u8 pad21[3];
     /* 0x24 */ void *textures[4]; // per quad (modelSlotLoadAssetTextures)
@@ -312,7 +312,7 @@ typedef struct TextureDescriptor {
 } TextureDescriptor; // size = 0x18
 
 // One light volume collected for lighting (lightCollectVolumesInBounds, 5E2F0.c): the
-// gLightCandidates/gActiveLights entries, also copied into matrix cache nodes (61AA0.c).
+// D_global_asm_807F78C0/D_global_asm_807F7BC8 entries, also copied into matrix cache nodes (61AA0.c).
 typedef struct LightTrigger {
     /* 0x00 */ f32 cosOuter;
     /* 0x04 */ f32 cosInner;
@@ -335,14 +335,14 @@ typedef struct LightTrigger {
     /* 0x3F */ u8 volumeIndex;
 } LightTrigger; // size = 0x40
 
-extern LightTrigger gLightCandidates[];
+extern LightTrigger D_global_asm_807F78C0[];
 
 // Lights the vertices at the addresses [start, end) (step `stride` vertices) with lights[0..lightCount);
 // useVertexColor scales by the vertex colour bytes. The owner (asm/global/61690.s, 0x8065C990) is handwritten
 // asm and has no C or generated proto: it compares start/end with a signed `slt` and steps by stride << 4 bytes.
 void lightApplyToVertices(s32 start, s32 end, s32 stride, LightTrigger *lights, s32 lightCount, s32 useVertexColor);
 
-// One lens-flare source queued by lensFlareAddSource (gLensFlareSources): world position and RGB colour.
+// One lens-flare source queued by lensFlareAddSource (D_global_asm_807FD808): world position and RGB colour.
 typedef struct LensFlarePoint {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;

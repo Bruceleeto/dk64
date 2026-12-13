@@ -143,7 +143,7 @@ void mathAngleStepForward(s16 *arg0, s16 arg1, s16 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_handleInputsForControlState)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/handleInputsForControlState.s")
 #else
-// C: imported/global_asm/handleInputsForControlState.c (tools/import_fn.py)
+// C: imported/global_asm/handleInputsForControlState.c
 #endif
 
 typedef struct {
@@ -594,7 +594,7 @@ void playerInputUpdateMoveTargetWithDeadzone(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerTurnByStickX)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/playerTurnByStickX.s")
 #else
-// C: imported/global_asm/playerTurnByStickX.c (tools/import_fn.py)
+// C: imported/global_asm/playerTurnByStickX.c
 #endif
 
 /*
@@ -629,7 +629,7 @@ void playerTurnByStickX(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerInputUpdateMoveTargetWithDeadzone2)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/playerInputUpdateMoveTargetWithDeadzone2.s")
 #else
-// C: imported/global_asm/playerInputUpdateMoveTargetWithDeadzone2.c (tools/import_fn.py)
+// C: imported/global_asm/playerInputUpdateMoveTargetWithDeadzone2.c
 #endif
 
 typedef struct {
@@ -1348,7 +1348,7 @@ void playerInputHandleAButtonSub5A(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerInputUpdateCannonAim)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/playerInputUpdateCannonAim.s")
 #else
-// C: imported/global_asm/playerInputUpdateCannonAim.c (tools/import_fn.py --loose: their build verified, registers differ)
+// C: imported/global_asm/playerInputUpdateCannonAim.c
 #endif
 
 /*
@@ -1484,7 +1484,7 @@ void playerStepPitchAngleToward(f32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerInputHandleStickAction)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/playerInputHandleStickAction.s")
 #else
-// C: imported/global_asm/playerInputHandleStickAction.c (tools/import_fn.py)
+// C: imported/global_asm/playerInputHandleStickAction.c
 #endif
 
 extern u8 D_global_asm_807FD6E0;
@@ -1638,7 +1638,7 @@ void playerInputHandleBButtonPunch(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerInputHandleBButtonSpecial)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_E4090/playerInputHandleBButtonSpecial.s")
 #else
-// C: imported/global_asm/playerInputHandleBButtonSpecial.c (tools/import_fn.py)
+// C: imported/global_asm/playerInputHandleBButtonSpecial.c
 #endif
 
 extern f32 D_global_asm_8075318C[];

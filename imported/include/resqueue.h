@@ -91,13 +91,13 @@ typedef struct ResQueueActorState {
     /* 0x28 */ f32 anchorY;
     /* 0x2C */ f32 targetX;
     /* 0x30 */ f32 targetY;
-    /* 0x34 */ Mtx *mtxBuf; // heapAlloc(0x280): box and tail matrices
+    /* 0x34 */ Mtx *mtxBuf; // malloc(0x280): box and tail matrices
     /* 0x38 */ s16 waveAngleX;
     /* 0x3A */ s16 waveAngleY;
     /* 0x3C */ u8 anchorFixed;
     /* 0x3D */ u8 pad3D[3];
     /* 0x40 */ f32 waveAmp;
-    /* 0x44 */ f32 box[4]; // text clip rect ulx, uly, lrx, lry: the bubble interior clamped to gPlayerSlots->rect[0..3]
+    /* 0x44 */ f32 box[4]; // text clip rect ulx, uly, lrx, lry: the bubble interior clamped to character_change_array->rect[0..3]
     /* 0x54 */ u8 queueFlags;
     /* 0x55 */ u8 inputFlags; // 1 close, 2 slow, 4 fast
     /* 0x56 */ u8 pad56[2];

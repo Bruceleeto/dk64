@@ -614,7 +614,7 @@ void func_menu_80024EF0(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_800252AC)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_0/func_menu_800252AC.s")
 #else
-// C: imported/menu/func_menu_800252AC.c (tools/import_fn.py)
+// C: imported/menu/func_menu_800252AC.c
 #endif
 
 typedef struct snide_menu_aad_174 {

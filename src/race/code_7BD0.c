@@ -801,7 +801,7 @@ void func_race_8002D4A0(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_race_8002D524)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_7BD0/func_race_8002D524.s")
 #else
-// C: imported/race/func_race_8002D524.c (tools/import_fn.py)
+// C: imported/race/func_race_8002D524.c
 #endif
 
 void func_race_8002D72C(Actor *arg0) {
@@ -822,7 +822,7 @@ void func_race_8002D754(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_race_8002D778)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_7BD0/func_race_8002D778.s")
 #else
-// C: imported/race/func_race_8002D778.c (tools/import_fn.py)
+// C: imported/race/func_race_8002D778.c
 #endif
 
 void func_race_8002DA68(RaceStruct3 *arg0) {

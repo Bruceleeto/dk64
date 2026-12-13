@@ -21,7 +21,7 @@ extern s32 D_global_asm_807F93F8;
 #if !defined(NONMATCHING) || defined(NMOFF_actorTargetTableLoad)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_67890/actorTargetTableLoad.s")
 #else
-// C: imported/global_asm/actorTargetTableLoad.c (tools/import_fn.py)
+// C: imported/global_asm/actorTargetTableLoad.c
 #endif
 
 s32 actorTargetTableHasPortalSlot(s32 arg0) {

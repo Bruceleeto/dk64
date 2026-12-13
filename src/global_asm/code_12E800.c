@@ -6,7 +6,7 @@ s32 zoneFindBestReachablePoint(u8 mode, Actor *actor, void *zone, s16 *outX, s16
 #if !defined(NONMATCHING) || defined(NMOFF_initializeCharacterSpawnerActor)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/initializeCharacterSpawnerActor.s")
 #else
-// C: imported/global_asm/initializeCharacterSpawnerActor.c (tools/import_fn.py)
+// C: imported/global_asm/initializeCharacterSpawnerActor.c
 #endif
 
 extern s8 D_global_asm_807FBB85;
@@ -502,7 +502,7 @@ void behaviourSetAnimIds(s16 arg0, s16 arg1, s16 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_behaviourUpdateContactAndState)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/behaviourUpdateContactAndState.s")
 #else
-// C: imported/global_asm/behaviourUpdateContactAndState.c (tools/import_fn.py)
+// C: imported/global_asm/behaviourUpdateContactAndState.c
 #endif
 
 u8 behaviourCheckTargetCollisionMode(u8 arg0, s8 *arg1) {
@@ -589,7 +589,7 @@ void behaviourSetChaseState(u8 arg0, u8 arg1, s32 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_enemyAggroStateUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/enemyAggroStateUpdate.s")
 #else
-// C: imported/global_asm/enemyAggroStateUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/enemyAggroStateUpdate.c
 #endif
 
 void patrolGetNextWaypointPos(s16 *arg0, s16 *arg1, s16 *arg2) {
@@ -627,14 +627,14 @@ void patrolGetTargetAngle(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_patrolPathStep)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/patrolPathStep.s")
 #else
-// C: imported/global_asm/patrolPathStep.c (tools/import_fn.py)
+// C: imported/global_asm/patrolPathStep.c
 #endif
 
 // Matches, needs rodata
 #if !defined(NONMATCHING) || defined(NMOFF_behaviourCalculateDamageForce)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_12E800/behaviourCalculateDamageForce.s")
 #else
-// C: imported/global_asm/behaviourCalculateDamageForce.c (tools/import_fn.py)
+// C: imported/global_asm/behaviourCalculateDamageForce.c
 #endif
 
 /*

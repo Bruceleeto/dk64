@@ -57,7 +57,7 @@ typedef struct MapFileHeader {
     /* 0x70 */ s32 relocsOff;
 } MapFileHeader; // size = 0x74
 
-// One saved-map slot (gSavedMapSlots[18], owned by src/global/3C10.c): the model slots and actor
+// One saved-map slot (D_global_asm_8076A160[18], owned by src/global/3C10.c): the model slots and actor
 // records of a map left in the background, restored by actorMapModelsSetup.
 typedef struct Struct8076A160 {
     /* 0x00 */ u8 inUse;
@@ -100,7 +100,7 @@ typedef struct MapBspNode {
     /* 0x5C */ s16 planeVertX[3];
     /* 0x62 */ s16 planeVertY[3];
     /* 0x68 */ s16 planeVertZ[3];
-    /* 0x6E */ s16 triCount; // added to gViewTriCount when a leaf is drawn
+    /* 0x6E */ s16 triCount; // added to D_global_asm_807F5E64 when a leaf is drawn
     /* 0x70 */ s16 surfaceEffects[12];
     /* 0x88 */ s16 surfaceChunks[12];
     /* 0xA0 */ s16 minX; /* bounds min x/y/z, max x/y/z */
@@ -115,7 +115,7 @@ typedef struct MapBspNode {
     /* 0xC5 */ u8 surfaceCount; // entry count of the per-entry arrays
 } MapBspNode;
 
-// Per-map audio entry (gMapAudioTable, indexed by map id): the map's song (450.c), its base volume
+// Per-map audio entry (D_global_asm_80745BDC, indexed by map id): the map's song (450.c), its base volume
 // (7130.c) and mapActionLookupEntry's fallback action (F4C0.c).
 typedef struct MapAudioEntry {
     /* 0x0 */ u8 songId;
@@ -123,6 +123,6 @@ typedef struct MapAudioEntry {
     /* 0x2 */ s16 defaultAction;
 } MapAudioEntry; // size = 0x4
 
-extern MapAudioEntry gMapAudioTable[];
+extern MapAudioEntry D_global_asm_80745BDC[];
 
 #endif

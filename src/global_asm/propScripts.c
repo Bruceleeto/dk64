@@ -582,7 +582,7 @@ void csCmdSpawnEffectAtNode(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3)
 #if !defined(NONMATCHING) || defined(NMOFF_csSplineLightStep)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/csSplineLightStep.s")
 #else
-// C: imported/global_asm/csSplineLightStep.c (tools/import_fn.py)
+// C: imported/global_asm/csSplineLightStep.c
 #endif
 
 typedef struct InstanceData80644CC0 {
@@ -910,7 +910,7 @@ void csCmdPeriodicProximityEffects(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_csCmdPointHitEffectSpawn)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/csCmdPointHitEffectSpawn.s")
 #else
-// C: imported/global_asm/csCmdPointHitEffectSpawn.c (tools/import_fn.py)
+// C: imported/global_asm/csCmdPointHitEffectSpawn.c
 #endif
 
 extern f32 D_global_asm_807480F0;
@@ -964,7 +964,7 @@ void csCmdPlayerProximityPointCheck(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s
 #if !defined(NONMATCHING) || defined(NMOFF_csCmdSpawnDirectionalEffects)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/csCmdSpawnDirectionalEffects.s")
 #else
-// C: imported/global_asm/csCmdSpawnDirectionalEffects.c (tools/import_fn.py)
+// C: imported/global_asm/csCmdSpawnDirectionalEffects.c
 #endif
 
 typedef struct Struct80748154 {
@@ -1311,7 +1311,7 @@ void csCmdSpawnDustPuffs(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_csCmdCameraLookAtMatrixUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/csCmdCameraLookAtMatrixUpdate.s")
 #else
-// C: imported/global_asm/csCmdCameraLookAtMatrixUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/csCmdCameraLookAtMatrixUpdate.c
 #endif
 
 /*
@@ -1456,7 +1456,7 @@ void csCmdSpawnSphereEffects(s32 arg0, s32 arg1, s16 arg2, s16 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_csCmdSpawnPuffBurst)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/csCmdSpawnPuffBurst.s")
 #else
-// C: imported/global_asm/csCmdSpawnPuffBurst.c (tools/import_fn.py)
+// C: imported/global_asm/csCmdSpawnPuffBurst.c
 #endif
 
 int csIsCamChunk4OrC(void) {
@@ -1572,7 +1572,7 @@ void csCmdSpawnFallingWhiteSparks(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_csCmdHubWorldItemsAdjust)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/csCmdHubWorldItemsAdjust.s")
 #else
-// C: imported/global_asm/csCmdHubWorldItemsAdjust.c (tools/import_fn.py)
+// C: imported/global_asm/csCmdHubWorldItemsAdjust.c
 #endif
 
 extern s8 D_global_asm_80748170[];
@@ -1662,13 +1662,13 @@ void csCmdShowRemainingDigits(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_csCmdCameraVectorTargetUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/csCmdCameraVectorTargetUpdate.s")
 #else
-// C: imported/global_asm/csCmdCameraVectorTargetUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/csCmdCameraVectorTargetUpdate.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_csCmdStepSequenceProgress)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/csCmdStepSequenceProgress.s")
 #else
-// C: imported/global_asm/csCmdStepSequenceProgress.c (tools/import_fn.py)
+// C: imported/global_asm/csCmdStepSequenceProgress.c
 #endif
 
 typedef struct Struct80748180 {
@@ -1893,7 +1893,7 @@ void csCmdFindSlotIdMatch(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_csCmdStepCameraFrac)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/csCmdStepCameraFrac.s")
 #else
-// C: imported/global_asm/csCmdStepCameraFrac.c (tools/import_fn.py)
+// C: imported/global_asm/csCmdStepCameraFrac.c
 #endif
 
 extern s16 D_global_asm_8074822C[6][2];
@@ -2848,7 +2848,7 @@ void csCmdSetCeilAndFloorAtPos(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 ar
 #if !defined(NONMATCHING) || defined(NMOFF_csCmdSineMotionUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/csCmdSineMotionUpdate.s")
 #else
-// C: imported/global_asm/csCmdSineMotionUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/csCmdSineMotionUpdate.c
 #endif
 
 typedef struct InstanceData8064D1E8 {
@@ -3166,7 +3166,7 @@ void csCmdFindNearestActorToCamera(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s3
 #if !defined(NONMATCHING) || defined(NMOFF_csCmdPatternBufferMatch)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/propScripts/csCmdPatternBufferMatch.s")
 #else
-// C: imported/global_asm/csCmdPatternBufferMatch.c (tools/import_fn.py)
+// C: imported/global_asm/csCmdPatternBufferMatch.c
 #endif
 
 typedef struct InstanceData8064DF5C {

@@ -12,7 +12,7 @@ void setRandomSeed(s32);
 f32 randomFloat(void);
 #endif
 #ifndef PROTO_SKIP_randomNonNegative
-s32 randomNonNegative(void);
+s32 rand(void);
 #endif
 #ifndef PROTO_SKIP_mathNudgeCoords
 void mathNudgeCoords(f32, f32, f32 *, f32 *);

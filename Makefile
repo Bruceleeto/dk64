@@ -352,31 +352,30 @@ $(ELF): $(ALL_OBJS) $(LD_SCRIPT)
 	$(call print1,Linking elf:,$@)
 	@$(LD) $(LDFLAGS) -o $@ $(LD_EXTRA)
 
-# Functions whose C comes from the decomp_dk64 repo (tools/import_fn.py): one TU
-# each under imported/, compiled with that repo's headers and flags, symbols
-# renamed to ours. Linked only in NON_MATCHING builds, right after their host file.
-IMPORTED_SYMS   := $(wildcard imported/*/*.syms)
-IMPORTED_OBJS   := $(IMPORTED_SYMS:%.syms=$(BUILD_DIR)/%.o)
+# C for single functions from the decomp_dk64 repo (imported/): one TU each, compiled
+# with that repo's headers and flags. Linked only in NON_MATCHING builds, right after
+# the file that holds the function's GLOBAL_ASM (tools/nm_link.py).
+IMPORTED_SRCS   := $(wildcard imported/*/*.c)
+IMPORTED_OBJS   := $(IMPORTED_SRCS:%.c=$(BUILD_DIR)/%.o)
 IMPORTED_CFLAGS := -c -Wab,-r4300_mul -non_shared -G 0 -Xcpluscomm -signed -woff 649,654,838,807 \
                    -O2 -mips2 -I imported/include -D_FINALROM -DF3DEX_GBI_2 -DTARGET_N64 -D_MIPS_SZLONG=32
-$(BUILD_DIR)/imported/%.o: imported/%.c imported/%.syms tools/import_fn.py $(NM_FLAG)
+$(BUILD_DIR)/imported/%.o: imported/%.c $(NM_FLAG)
 	$(call print2,Compiling (imported):,$<,$@)
 	@mkdir -p $(dir $@)
 	@$(if $(filter gcc,$(COMPILER)),$(GCC) $(GCC_CFLAGS) -I imported/include -D_FINALROM -DF3DEX_GBI_2 -DTARGET_N64,$(CC) $(IMPORTED_CFLAGS)) $(NM_OFF:%=-DNMOFF_%) -o $@ $<
-	@$(PYTHON) tools/import_fn.py obj imported/$*.syms $@
 
 ifeq ($(NON_MATCHING),1)
 IMPORTED_LD     := $(BUILD_DIR)/$(BASENAME).imported.ld
 IMPORTED_SYMSLD := $(BUILD_DIR)/imported_syms.ld
-$(IMPORTED_LD) $(IMPORTED_SYMSLD) &: $(LD_SCRIPT) $(IMPORTED_SYMS) tools/import_fn.py $(NM_FLAG)
-	@$(PYTHON) tools/import_fn.py ld $(LD_SCRIPT) $(IMPORTED_LD) $(IMPORTED_SYMSLD) $(if $(filter gcc,$(COMPILER)),--gcc)
+$(IMPORTED_LD) $(IMPORTED_SYMSLD) &: $(LD_SCRIPT) $(IMPORTED_SRCS) tools/nm_link.py $(NM_FLAG)
+	@$(PYTHON) tools/nm_link.py $(LD_SCRIPT) $(IMPORTED_LD) $(IMPORTED_SYMSLD) $(if $(filter gcc,$(COMPILER)),--gcc)
 LDFLAGS := $(patsubst $(LD_SCRIPT),$(IMPORTED_LD) -T $(IMPORTED_SYMSLD),$(LDFLAGS))
 $(ELF): $(IMPORTED_OBJS) $(IMPORTED_LD)
 endif
 
 ifeq ($(COMPILER),gcc)
 # Handwritten asm that IDO builds pull in with GLOBAL_ASM: assembled on its own,
-# linked right after its host file (tools/import_fn.py ld --gcc).
+# linked right after its host file (tools/nm_link.py --gcc).
 # A pragma right under #ifndef __GNUC__ has C for gcc instead.
 HASM_AWK := /^\#pragma GLOBAL_ASM\("hasm\// && prev !~ /^\#ifndef __GNUC__/ { split($$0, q, "\""); print q[2] } { prev = $$0 }
 HASM_SRCS := $(shell awk '$(HASM_AWK)' $(shell find $(SRC_ROOT) -name '*.c'))

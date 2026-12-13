@@ -418,7 +418,7 @@ void func_menu_80025E04(MenuStruct1 *arg0, CharacterProgress *arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_80025FB4)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80025FB4.s")
 #else
-// C: imported/menu/func_menu_80025FB4.c (tools/import_fn.py)
+// C: imported/menu/func_menu_80025FB4.c
 #endif
 
 extern u8 D_807FCC4C;
@@ -777,7 +777,7 @@ void func_menu_80026874(MenuStruct1 *arg0, CharacterProgress *arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_80026B28)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80026B28.s")
 #else
-// C: imported/menu/func_menu_80026B28.c (tools/import_fn.py)
+// C: imported/menu/func_menu_80026B28.c
 #endif
 
 
@@ -890,7 +890,7 @@ void func_menu_80027028(MenuStruct1 *arg0, CharacterProgress *arg1, s32 flagInde
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_800270E0)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_800270E0.s")
 #else
-// C: imported/menu/func_menu_800270E0.c (tools/import_fn.py)
+// C: imported/menu/func_menu_800270E0.c
 #endif
 
 typedef struct {
@@ -1138,7 +1138,7 @@ Gfx *func_menu_80027808(Gfx *dl, Actor *arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_80027988)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_1AF0/func_menu_80027988.s")
 #else
-// C: imported/menu/func_menu_80027988.c (tools/import_fn.py)
+// C: imported/menu/func_menu_80027988.c
 #endif
 
 void func_menu_80027DEC(void) {

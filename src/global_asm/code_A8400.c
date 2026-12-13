@@ -26,7 +26,7 @@ void textBoxRowStartHook(s32 arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_textBoxRenderNode)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/textBoxRenderNode.s")
 #else
-// C: imported/global_asm/textBoxRenderNode.c (tools/import_fn.py)
+// C: imported/global_asm/textBoxRenderNode.c
 #endif
 
 /*
@@ -245,7 +245,7 @@ Gfx* textBoxRender(Gfx* dl, Actor* arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_textBoxRowUpdateIcon)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/textBoxRowUpdateIcon.s")
 #else
-// C: imported/global_asm/textBoxRowUpdateIcon.c (tools/import_fn.py)
+// C: imported/global_asm/textBoxRowUpdateIcon.c
 #endif
 
 /*
@@ -291,7 +291,7 @@ void textBoxRowUpdateIcon(void *arg0, void *arg1, void *arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_textBoxRowUpdateGlyphs)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/textBoxRowUpdateGlyphs.s")
 #else
-// C: imported/global_asm/textBoxRowUpdateGlyphs.c (tools/import_fn.py)
+// C: imported/global_asm/textBoxRowUpdateGlyphs.c
 #endif
 
 void textBoxRowUpdateGlyphs(f32 arg0, Actor *arg1, AAD_global_asm_806A4DDC *arg2, Struct806A57C0_2 *arg3, u8 arg4, u8 *arg5);
@@ -358,7 +358,7 @@ void textBoxRowUpdateGlyphs(f32 arg0, Actor *arg1, AAD_global_asm_806A4DDC *arg2
 #if !defined(NONMATCHING) || defined(NMOFF_textBoxUpdateRows)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/textBoxUpdateRows.s")
 #else
-// C: imported/global_asm/textBoxUpdateRows.c (tools/import_fn.py)
+// C: imported/global_asm/textBoxUpdateRows.c
 #endif
 
 /*
@@ -448,7 +448,7 @@ void textBoxUpdateRows(Actor *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_textBoxUpdatePosition)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A8400/textBoxUpdatePosition.s")
 #else
-// C: imported/global_asm/textBoxUpdatePosition.c (tools/import_fn.py)
+// C: imported/global_asm/textBoxUpdatePosition.c
 #endif
 
 void renderCalcChainCenterOffset(AAD_global_asm_806A4DDC *arg0) {

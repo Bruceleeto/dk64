@@ -247,7 +247,7 @@ void renderEntrySetDistanceOverride(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 
 #if !defined(NONMATCHING) || defined(NMOFF_renderEntryListSortByDistance)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_35000/renderEntryListSortByDistance.s")
 #else
-// C: imported/global_asm/renderEntryListSortByDistance.c (tools/import_fn.py)
+// C: imported/global_asm/renderEntryListSortByDistance.c
 #endif
 
 /*

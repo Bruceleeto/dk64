@@ -167,7 +167,7 @@ void mapChunkAllocLists(MapGeometryHeader *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapChunksInitFromMapData)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapChunksInitFromMapData.s")
 #else
-// C: imported/global_asm/mapChunksInitFromMapData.c (tools/import_fn.py)
+// C: imported/global_asm/mapChunksInitFromMapData.c
 #endif
 
 
@@ -243,7 +243,7 @@ void mapFaceBuildTriangleFan(s32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapChunkBuildCellTable)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapChunkBuildCellTable.s")
 #else
-// C: imported/global_asm/mapChunkBuildCellTable.c (tools/import_fn.py)
+// C: imported/global_asm/mapChunkBuildCellTable.c
 #endif
 
 // TODO: Any more cleanup possible?
@@ -284,7 +284,7 @@ void mapPortalSlotSetEnabled(s16 arg0, u8 arg1, u8 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapGridTriangleBuildPlane)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapGridTriangleBuildPlane.s")
 #else
-// C: imported/global_asm/mapGridTriangleBuildPlane.c (tools/import_fn.py)
+// C: imported/global_asm/mapGridTriangleBuildPlane.c
 #endif
 
 void mapChunkResetFlags(void) {
@@ -555,7 +555,7 @@ s16 mapChunkFindAtPoint(f32 arg0, f32 arg1, f32 arg2, s16 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapCellFindAtPoint)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapCellFindAtPoint.s")
 #else
-// C: imported/global_asm/mapCellFindAtPoint.c (tools/import_fn.py)
+// C: imported/global_asm/mapCellFindAtPoint.c
 #endif
 
 typedef struct {
@@ -765,7 +765,7 @@ s32 mapNodeBoxContainsPoint(Chunk78_7C *arg0, f32 arg1, f32 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapNodeTriangleContainsPoint)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapNodeTriangleContainsPoint.s")
 #else
-// C: imported/global_asm/mapNodeTriangleContainsPoint.c (tools/import_fn.py)
+// C: imported/global_asm/mapNodeTriangleContainsPoint.c
 #endif
 
 /*
@@ -934,7 +934,7 @@ void mapChunkRequestStreaming(s16 index) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapChunkUpdateAssetStreaming)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapChunkUpdateAssetStreaming.s")
 #else
-// C: imported/global_asm/mapChunkUpdateAssetStreaming.c (tools/import_fn.py)
+// C: imported/global_asm/mapChunkUpdateAssetStreaming.c
 #endif
 
 void mapChunkRenderNodes(f32 arg0, f32 arg1, f32 arg2) {
@@ -971,13 +971,13 @@ void mapChunkBuildClipFrusta(f32 arg0, f32 arg1, f32 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapScreenRectBuildFrustum)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapScreenRectBuildFrustum.s")
 #else
-// C: imported/global_asm/mapScreenRectBuildFrustum.c (tools/import_fn.py)
+// C: imported/global_asm/mapScreenRectBuildFrustum.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_mapTriggerCollectZonesAtPoint)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapTriggerCollectZonesAtPoint.s")
 #else
-// C: imported/global_asm/mapTriggerCollectZonesAtPoint.c (tools/import_fn.py)
+// C: imported/global_asm/mapTriggerCollectZonesAtPoint.c
 #endif
 
 extern u8 D_global_asm_807F7048[];
@@ -1042,7 +1042,7 @@ void mapCellSetFlag(s32 arg0, u8 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapTriangleHeightAtPoint)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapTriangleHeightAtPoint.s")
 #else
-// C: imported/global_asm/mapTriangleHeightAtPoint.c (tools/import_fn.py)
+// C: imported/global_asm/mapTriangleHeightAtPoint.c
 #endif
 
 s32 mapTriangleBoundsContainPoint(Struct80654E84 *arg0, f32 arg1, f32 arg2) {
@@ -1077,7 +1077,7 @@ s32 mapTriangleBoundsContainPoint(Struct80654E84 *arg0, f32 arg1, f32 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapTriangleContainsPoint)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapTriangleContainsPoint.s")
 #else
-// C: imported/global_asm/mapTriangleContainsPoint.c (tools/import_fn.py)
+// C: imported/global_asm/mapTriangleContainsPoint.c
 #endif
 
 
@@ -1117,7 +1117,7 @@ void mapCellUpdateVisibility(f32 arg0, f32 arg1, f32 arg2, s32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapChunksApplyLights)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapChunksApplyLights.s")
 #else
-// C: imported/global_asm/mapChunksApplyLights.c (tools/import_fn.py)
+// C: imported/global_asm/mapChunksApplyLights.c
 #endif
 
 void mapChunkFreeIdleBuffers(void) {
@@ -1378,7 +1378,7 @@ Gfx *mapChunksRender(Gfx * dl, Struct80655DD0_arg1 * arg1, f32 arg2, f32 arg3, f
 #if !defined(NONMATCHING) || defined(NMOFF_mapChunkEmitLayerDisplayLists)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapChunkEmitLayerDisplayLists.s")
 #else
-// C: imported/global_asm/mapChunkEmitLayerDisplayLists.c (tools/import_fn.py)
+// C: imported/global_asm/mapChunkEmitLayerDisplayLists.c
 #endif
 
 void mapChunkEffectSetFlag(s16 arg0, s16 arg1, u8 arg2, u8 arg3) {
@@ -1582,7 +1582,7 @@ u8 mapGridPointEmit(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapGridQuadContainsPoint)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapGridQuadContainsPoint.s")
 #else
-// C: imported/global_asm/mapGridQuadContainsPoint.c (tools/import_fn.py)
+// C: imported/global_asm/mapGridQuadContainsPoint.c
 #endif
 
 void mapGridPointBuildVectors(s32 arg0, f32 arg1, f32 arg2, f32 arg3, Struct80657974_arg4* arg4) {
@@ -1742,13 +1742,13 @@ s32 mapGridQuadClipToFrustum(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_mapPolyClipToFrustumPlane)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapPolyClipToFrustumPlane.s")
 #else
-// C: imported/global_asm/mapPolyClipToFrustumPlane.c (tools/import_fn.py)
+// C: imported/global_asm/mapPolyClipToFrustumPlane.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_mapFrustumPlaneIntersectEdge)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_55B20/mapFrustumPlaneIntersectEdge.s")
 #else
-// C: imported/global_asm/mapFrustumPlaneIntersectEdge.c (tools/import_fn.py)
+// C: imported/global_asm/mapFrustumPlaneIntersectEdge.c
 #endif
 
 /*

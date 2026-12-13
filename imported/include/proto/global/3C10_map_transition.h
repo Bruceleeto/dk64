@@ -15,7 +15,7 @@ u8 mapGetWorldIndex(u8);
 s32 mapGetConfigValue(s32, s32);
 #endif
 #ifndef PROTO_SKIP_mapGetHubWorldIndex
-u8 mapGetHubWorldIndex(u8, u8);
+u8 getLevelIndex(u8, u8);
 #endif
 #ifndef PROTO_SKIP_mapHasCollectedSufficientItems
 u8 mapHasCollectedSufficientItems(void);

@@ -6,7 +6,7 @@
 struct MenuShopActor;
 struct MenuShopState;
 #ifndef PROTO_SKIP_menuOtherKongHasUpgrade
-s32 menuOtherKongHasUpgrade(struct MenuShopState *, s32);
+s32 func_menu_80025AF0(struct MenuShopState *, s32);
 #endif
 #ifndef PROTO_SKIP_menuDrawShopCostPrompt
 Gfx *menuDrawShopCostPrompt(Gfx *, struct MenuShopActor *);
@@ -21,10 +21,10 @@ void menuSetBitgridBit(struct MenuShopState *, s32);
 void menuApplyUpgradeToAllKongs(struct MenuShopState *, u8);
 #endif
 #ifndef PROTO_SKIP_menuApplyPurchase
-void menuApplyPurchase(struct MenuShopState *, u8 *);
+void func_menu_80025E04(struct MenuShopState *, u8 *);
 #endif
 #ifndef PROTO_SKIP_menuSelectNextShopOffer
-void menuSelectNextShopOffer(struct MenuShopState *, u8 *, s32);
+void func_menu_80025FB4(struct MenuShopState *, u8 *, s32);
 #endif
 #ifndef PROTO_SKIP_menuGetOptionAvailability
 s32 menuGetOptionAvailability(struct MenuShopState *, s32);
@@ -42,25 +42,25 @@ void menuFormatShopPurchaseText(struct MenuShopState *, void *, s32);
 void menuDispatchSubmenuAction(struct MenuShopState *, u8 *, s32);
 #endif
 #ifndef PROTO_SKIP_menuExitSubmenu
-s32 menuExitSubmenu(struct MenuShopState *, u8 *, s32);
+s32 func_menu_800266F0(struct MenuShopState *, u8 *, s32);
 #endif
 #ifndef PROTO_SKIP_menuTransitionToSubmenu
-void menuTransitionToSubmenu(struct MenuShopState *, u8 *);
+void func_menu_80026804(struct MenuShopState *, u8 *);
 #endif
 #ifndef PROTO_SKIP_menuUpdateShopPurchaseStep
 void menuUpdateShopPurchaseStep(struct MenuShopState *, u8 *);
 #endif
 #ifndef PROTO_SKIP_menuUpdateShopDialogueStep
-void menuUpdateShopDialogueStep(struct MenuShopState *, void *, s32);
+void func_menu_80026B28(struct MenuShopState *, void *, s32);
 #endif
 #ifndef PROTO_SKIP_menuUpdateShopExitingStep
 void menuUpdateShopExitingStep(struct MenuShopState *, u8 *, s32);
 #endif
 #ifndef PROTO_SKIP_menuDispatchCurrentMenuAction
-void menuDispatchCurrentMenuAction(struct MenuShopState *, u8 *, s32);
+void func_menu_80027028(struct MenuShopState *, u8 *, s32);
 #endif
 #ifndef PROTO_SKIP_menuUpdateCrankyShopActor
-void menuUpdateCrankyShopActor(void);
+void func_menu_800270E0(void);
 #endif
 #ifndef PROTO_SKIP_menuDecodeAddressConstant
 s32 menuDecodeAddressConstant(s32);
@@ -72,10 +72,10 @@ void menuUpdateCandyShopActor(void);
 void menuUpdateFunkyShopActor(void);
 #endif
 #ifndef PROTO_SKIP_menuDrawTransformedWidgets
-Gfx *menuDrawTransformedWidgets(Gfx *, Actor *);
+Gfx *func_menu_80027808(Gfx *, Actor *);
 #endif
 #ifndef PROTO_SKIP_menuUpdateTransformedWidgets
-void menuUpdateTransformedWidgets(void);
+void func_menu_80027988(void);
 #endif
 #ifndef PROTO_SKIP_menuUpdateOverlayWidgetActor
 void menuUpdateOverlayWidgetActor(void);

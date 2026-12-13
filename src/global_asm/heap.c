@@ -498,13 +498,13 @@ void heapSortPools(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_heapReleasePool)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/heapReleasePool.s")
 #else
-// C: imported/global_asm/heapReleasePool.c (tools/import_fn.py)
+// C: imported/global_asm/heapReleasePool.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_malloc)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/malloc.s")
 #else
-// C: imported/global_asm/malloc.c (tools/import_fn.py)
+// C: imported/global_asm/malloc.c
 #endif
 
 u8 heapGetFlags(void) {
@@ -650,7 +650,7 @@ void heapQueueDeferredFree(void *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_heapFreeToPool)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/heap/heapFreeToPool.s")
 #else
-// C: imported/global_asm/heapFreeToPool.c (tools/import_fn.py)
+// C: imported/global_asm/heapFreeToPool.c
 #endif
 
 void heapCoalesce(Struct807F0988_unk8 *arg0)

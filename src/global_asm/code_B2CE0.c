@@ -88,7 +88,7 @@ void behaviourSearchlightScan(f32 arg0, f32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_behaviourMeleePatrolEnemyUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_B2CE0/behaviourMeleePatrolEnemyUpdate.s")
 #else
-// C: imported/global_asm/behaviourMeleePatrolEnemyUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/behaviourMeleePatrolEnemyUpdate.c
 #endif
 
 void enemyAggroStateUpdate(s16, s16, s16);
@@ -279,7 +279,7 @@ void behaviourTryStartShot(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_behaviourProjectileEnemyUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_B2CE0/behaviourProjectileEnemyUpdate.s")
 #else
-// C: imported/global_asm/behaviourProjectileEnemyUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/behaviourProjectileEnemyUpdate.c
 #endif
 
 // Kop
@@ -377,7 +377,7 @@ void effectSpawnActorParticleBurst(u8 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_behaviourArmoredEnemyUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_B2CE0/behaviourArmoredEnemyUpdate.s")
 #else
-// C: imported/global_asm/behaviourArmoredEnemyUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/behaviourArmoredEnemyUpdate.c
 #endif
 
 /*
@@ -645,7 +645,7 @@ s32 behaviourDetectNearbyExplosive(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_behaviourExplosiveAwareEnemyUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_B2CE0/behaviourExplosiveAwareEnemyUpdate.s")
 #else
-// C: imported/global_asm/behaviourExplosiveAwareEnemyUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/behaviourExplosiveAwareEnemyUpdate.c
 #endif
 
 /*

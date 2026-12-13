@@ -31,7 +31,7 @@ void *textFontLoadSheet(s16);
 void textFontAgeSheets(void);
 #endif
 #ifndef PROTO_SKIP_textGetStringWidth
-s32 textGetStringWidth(s16, const u8 *);
+s32 getCenterOfString(s16, const u8 *);
 #endif
 #ifndef PROTO_SKIP_textCountNonSpace
 s16 textCountNonSpace(const u8 *);
@@ -40,7 +40,7 @@ s16 textCountNonSpace(const u8 *);
 Gfx *textLoadFontSheetGfx(Gfx *, u8, s16);
 #endif
 #ifndef PROTO_SKIP_textDrawStringVtx
-Gfx *textDrawStringVtx(Gfx *, s16, s16, s16, const u8 *, u8);
+Gfx *printStyledText(Gfx *, s16, s16, s16, const u8 *, u8);
 #endif
 #ifndef PROTO_SKIP_textObjectDrawFlat
 Gfx *textObjectDrawFlat(Gfx *, struct TextObject *);

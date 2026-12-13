@@ -39,7 +39,7 @@ s32 tagBarrelIsSpecial(Actor *actor) {
 #if !defined(NONMATCHING) || defined(NMOFF_launchBarrelUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/launchBarrelUpdate.s")
 #else
-// C: imported/global_asm/launchBarrelUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/launchBarrelUpdate.c
 #endif
 
 void controllerAnimSetState(Actor*, s32, f32, f32);
@@ -178,7 +178,7 @@ void tagBarrelPeerUpdate(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_tagBarrelAnimSetSpeed)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/tagBarrelAnimSetSpeed.s")
 #else
-// C: imported/global_asm/tagBarrelAnimSetSpeed.c (tools/import_fn.py)
+// C: imported/global_asm/tagBarrelAnimSetSpeed.c
 #endif
 
 extern u8 D_global_asm_807FBBA8;
@@ -538,7 +538,7 @@ void actorTransformCameraUpdateD(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_throwableBarrelUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/throwableBarrelUpdate.s")
 #else
-// C: imported/global_asm/throwableBarrelUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/throwableBarrelUpdate.c
 #endif
 
 int effectTumbleBounceUpdate(); // TODO: Signature
@@ -733,7 +733,7 @@ void transformBarrelWrapperUpdateD(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_transformBarrelUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/transformBarrelUpdate.s")
 #else
-// C: imported/global_asm/transformBarrelUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/transformBarrelUpdate.c
 #endif
 
 void tagBarrelDespawnOnKongDeselect(void) {
@@ -751,7 +751,7 @@ void tagBarrelDespawnOnKongDeselect(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_movingLaunchBarrelUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/movingLaunchBarrelUpdate.s")
 #else
-// C: imported/global_asm/movingLaunchBarrelUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/movingLaunchBarrelUpdate.c
 #endif
 
 void tagBarrelUpdateInteractable(void) {
@@ -813,7 +813,7 @@ u8 tagBarrelGetKongType(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_tagBarrelActorUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/tagBarrelActorUpdate.s")
 #else
-// C: imported/global_asm/tagBarrelActorUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/tagBarrelActorUpdate.c
 #endif
 
 typedef struct {
@@ -1203,7 +1203,7 @@ void cannonUpdate(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_tagBarrelOrbitKongs)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/tagBarrelOrbitKongs.s")
 #else
-// C: imported/global_asm/tagBarrelOrbitKongs.c (tools/import_fn.py)
+// C: imported/global_asm/tagBarrelOrbitKongs.c
 #endif
 
 typedef struct {
@@ -1381,7 +1381,7 @@ int tagBarrelCheckKongFlag(Actors arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_tagBarrelStartSelection)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/tagBarrelStartSelection.s")
 #else
-// C: imported/global_asm/tagBarrelStartSelection.c (tools/import_fn.py)
+// C: imported/global_asm/tagBarrelStartSelection.c
 #endif
 
 /*
@@ -1484,7 +1484,7 @@ block_6:
 #if !defined(NONMATCHING) || defined(NMOFF_tagBarrelUpdateSelection)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/tagBarrelUpdateSelection.s")
 #else
-// C: imported/global_asm/tagBarrelUpdateSelection.c (tools/import_fn.py)
+// C: imported/global_asm/tagBarrelUpdateSelection.c
 #endif
 
 // TODO: This is probably wrong
@@ -1510,7 +1510,7 @@ s32 tagBarrelGetKongName(Struct80683A80_arg0 *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_tagBarrelRenderSelectionHud)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_80150/tagBarrelRenderSelectionHud.s")
 #else
-// C: imported/global_asm/tagBarrelRenderSelectionHud.c (tools/import_fn.py)
+// C: imported/global_asm/tagBarrelRenderSelectionHud.c
 #endif
 
 void tagBarrelInitUnlockedKongs(Actor *arg0) {

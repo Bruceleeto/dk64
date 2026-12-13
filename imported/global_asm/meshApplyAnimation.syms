@@ -1,6 +1,0 @@
-# host src/global_asm/code_10E1D0.c
-# their meshApplyAnimation src/global/10E1D0_screen_transition.c
-mtxLookDirPosF mtxLookDirPosF
-mtxMulAffineF mtxMulAffineF
-mtxRotateZDegF mtxRotateZDegF
-meshApplyAnimation meshApplyAnimation

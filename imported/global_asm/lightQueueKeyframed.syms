@@ -1,7 +1,0 @@
-# host src/global_asm/code_63810.c
-# their lightQueueKeyframed src/global/63810_light_queue.c
-gFrameCounter object_timer
-gLightKeyframeTable D_global_asm_80748430 weak
-gLightQueue D_global_asm_807F9070
-gLightQueueCount D_global_asm_80748A84 weak
-lightQueueKeyframed lightQueueKeyframed

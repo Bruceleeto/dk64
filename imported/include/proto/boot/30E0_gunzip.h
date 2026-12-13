@@ -3,7 +3,7 @@
 #define PROTO_BOOT_30E0_GUNZIP_H
 #include "common.h"
 #ifndef PROTO_SKIP_gunzip
-void gunzip(u8 **, u8 **, void *);
+void func_dk64_boot_800024E0(u8 **, u8 **, void *);
 #endif
 #ifndef PROTO_SKIP_get_method
 s32 get_method(void);

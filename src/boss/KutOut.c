@@ -86,7 +86,7 @@ static const u8 D_boss_80036B80[4] = {0x3D, 0xCC, 0xCC, 0xCD}; // TODO: Unused?
 #if !defined(NONMATCHING) || defined(NMOFF_func_boss_80031AA0)
 #pragma GLOBAL_ASM("asm/nonmatchings/boss/KutOut/func_boss_80031AA0.s")
 #else
-// C: imported/boss/func_boss_80031AA0.c (tools/import_fn.py)
+// C: imported/boss/func_boss_80031AA0.c
 #endif
 
 void playerSetKongByActorType(s16);
@@ -488,7 +488,7 @@ void func_boss_80031AA0(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_boss_80032B08)
 #pragma GLOBAL_ASM("asm/nonmatchings/boss/KutOut/func_boss_80032B08.s")
 #else
-// C: imported/boss/func_boss_80032B08.c (tools/import_fn.py)
+// C: imported/boss/func_boss_80032B08.c
 #endif
 
 /*

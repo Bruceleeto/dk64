@@ -105,7 +105,7 @@ typedef struct N_Event {
     } msg;
 } N_Event;
 
-// The sequence player itself (gSeqPlayers[], 0x8C bytes). Its first 0x7C bytes are libaudio.h's ALCSPlayer
+// The sequence player itself (D_global_asm_8076BF20[], 0x8C bytes). Its first 0x7C bytes are libaudio.h's ALCSPlayer
 // field for field; `al` is that SDK view, passed to the libaudio.h API (alCSPPlay, alCSPGetState, ...), while the
 // game code uses the game-typed members (chanState/vAlloc*/nextEvent differ from the SDK element types).
 typedef struct N_CSPlayer {

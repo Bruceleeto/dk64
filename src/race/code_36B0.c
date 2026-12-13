@@ -71,7 +71,7 @@ typedef struct {
     f32 unk4;
 } Struct8002FBD0;
 
-IMPORTED_DATA Struct8002FBD0 D_race_8002FBD0[] = {
+Struct8002FBD0 D_race_8002FBD0[] = {
     { -1000.0f, 0.6999999881f },
     { -200.0f, 1.200000048f },
     { -70.0f, 1.200000048f },
@@ -80,13 +80,13 @@ IMPORTED_DATA Struct8002FBD0 D_race_8002FBD0[] = {
     { 1000.0f, 2.400000095f },
 };
 
-IMPORTED_DATA f32 D_race_8002FC00[] = {
+f32 D_race_8002FC00[] = {
     0.7f,
     1.2f,
     2.4f,
 };
 
-IMPORTED_DATA s32 D_race_8002FC0C[] = {
+s32 D_race_8002FC0C[] = {
     0x00000002,
     0x00000001,
     0x00000004,
@@ -120,7 +120,7 @@ s32 func_race_800276B0(s32 arg0, RaceStruct15 *arg1, RaceStruct15 *arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_race_80027710)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_36B0/func_race_80027710.s")
 #else
-// C: imported/race/func_race_80027710.c (tools/import_fn.py)
+// C: imported/race/func_race_80027710.c
 #endif
 
 f32 func_race_80027880(s32 arg0, u16 arg1, u16 arg2) {
@@ -243,7 +243,7 @@ void func_race_80027C60(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_race_80027CE8)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_36B0/func_race_80027CE8.s")
 #else
-// C: imported/race/func_race_80027CE8.c (tools/import_fn.py)
+// C: imported/race/func_race_80027CE8.c
 #endif
 
 void func_race_800280E8(Struct800280E8 *arg0) {
@@ -317,13 +317,13 @@ void func_race_800283D4(f32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_race_80028440)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_36B0/func_race_80028440.s")
 #else
-// C: imported/race/func_race_80028440.c (tools/import_fn.py)
+// C: imported/race/func_race_80028440.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_func_race_80028AD0)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_36B0/func_race_80028AD0.s")
 #else
-// C: imported/race/func_race_80028AD0.c (tools/import_fn.py)
+// C: imported/race/func_race_80028AD0.c
 #endif
 
 void func_race_80028E20(Struct80028E20_arg0 *arg0) {

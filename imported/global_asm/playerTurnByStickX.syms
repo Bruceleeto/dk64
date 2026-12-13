@@ -1,8 +1,0 @@
-# host src/global_asm/code_E4090.c
-# their playerTurnByStickX src/global/E4090_player_input.c
-gActivePlayerState extra_player_info_pointer
-gCurrentActor gCurrentActorPointer
-gCurrentPlayerIndex cc_player_index
-gPlayerPadState D_global_asm_807FD610
-playerUpdateMoveTargetFromStick playerUpdateMoveTargetFromStick
-playerTurnByStickX playerTurnByStickX

@@ -319,7 +319,7 @@ Gfx *func_multiplayer_800245B0(Gfx *dl, s16 *arg1, s16 arg2, void *arg3, s32 arg
 #if !defined(NONMATCHING) || defined(NMOFF_func_multiplayer_800246EC)
 #pragma GLOBAL_ASM("asm/nonmatchings/multiplayer/code_0/func_multiplayer_800246EC.s")
 #else
-// C: imported/multiplayer/func_multiplayer_800246EC.c (tools/import_fn.py)
+// C: imported/multiplayer/func_multiplayer_800246EC.c
 #endif
 
 Gfx *func_multiplayer_800245B0(Gfx *, s16 *, s16, void *, s32);

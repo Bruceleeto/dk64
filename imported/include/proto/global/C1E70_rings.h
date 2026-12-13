@@ -12,6 +12,6 @@ void actorNodeRingUpdate(void);
 void actorRingUpdate(void);
 #endif
 #ifndef PROTO_SKIP_ringAllCleared
-s32 ringAllCleared(void);
+s32 areAllKeysTurnedIn(void);
 #endif
 #endif

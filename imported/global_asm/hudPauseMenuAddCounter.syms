@@ -1,9 +1,0 @@
-# host src/global_asm/code_ACDC0.c
-# their hudPauseMenuAddCounter src/global/ACDC0_pause_menu.c
-_sprintf _sprintf
-sPauseCounterTextWidth D_global_asm_807FC810
-sPauseTextCounts D_global_asm_807FC7F8
-sPauseTextLists D_global_asm_807FC7F0
-sqrtf sqrtf
-textGetStringWidth getCenterOfString
-hudPauseMenuAddCounter hudPauseMenuAddCounter

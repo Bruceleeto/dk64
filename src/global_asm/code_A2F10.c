@@ -51,7 +51,7 @@ extern char *D_global_asm_80750338[];
 #if !defined(NONMATCHING) || defined(NMOFF_actorTriggerRampWithSfx)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A2F10/actorTriggerRampWithSfx.s")
 #else
-// C: imported/global_asm/actorTriggerRampWithSfx.c (tools/import_fn.py)
+// C: imported/global_asm/actorTriggerRampWithSfx.c
 #endif
 
 s32 controllerAnimSetState(Actor *, s32, f32, f32);
@@ -162,7 +162,7 @@ s32 actorTypeToNodeIndex(Actors actorBehaviourIndex) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorLightPulseUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A2F10/actorLightPulseUpdate.s")
 #else
-// C: imported/global_asm/actorLightPulseUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/actorLightPulseUpdate.c
 #endif
 
 // TODO: Add to aaD union
@@ -329,7 +329,7 @@ s32 actorIsTargetInCylinder(s16 arg0, s16 arg1, s16 arg2, s16 arg3, f32 distance
 #if !defined(NONMATCHING) || defined(NMOFF_actorShockwaveUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_A2F10/actorShockwaveUpdate.s")
 #else
-// C: imported/global_asm/actorShockwaveUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/actorShockwaveUpdate.c
 #endif
 
 /*

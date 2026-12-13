@@ -438,7 +438,7 @@ void effectGroundDecalSpinUpdate(Struct80717D84 *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_effectInterpolationUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_11BE00/effectInterpolationUpdate.s")
 #else
-// C: imported/global_asm/effectInterpolationUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/effectInterpolationUpdate.c
 #endif
 
 extern f32 D_807FDB50;
@@ -1476,7 +1476,7 @@ void effectGrowExpandMatrixUpdate(Struct80717D84 *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_effectWispWanderUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_11BE00/effectWispWanderUpdate.s")
 #else
-// C: imported/global_asm/effectWispWanderUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/effectWispWanderUpdate.c
 #endif
 
 /*

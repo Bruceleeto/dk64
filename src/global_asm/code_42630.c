@@ -19,7 +19,7 @@ extern u8 D_global_asm_807F693F;
 #if !defined(NONMATCHING) || defined(NMOFF_csModelIdTableReset)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_42630/csModelIdTableReset.s")
 #else
-// C: imported/global_asm/csModelIdTableReset.c (tools/import_fn.py)
+// C: imported/global_asm/csModelIdTableReset.c
 #endif
 
 extern u8 D_global_asm_807F66F0[];
@@ -122,7 +122,7 @@ void csTimerQueueFire(s16 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_csScriptLoad)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_42630/csScriptLoad.s")
 #else
-// C: imported/global_asm/csScriptLoad.c (tools/import_fn.py)
+// C: imported/global_asm/csScriptLoad.c
 #endif
 
 typedef struct Struct8063DE68_arg0_unkA0 Struct8063DE68_arg0_unkA0;
@@ -243,7 +243,7 @@ void csStateTickTimers(Prop_ScriptData *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_csStateUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_42630/csStateUpdate.s")
 #else
-// C: imported/global_asm/csStateUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/csStateUpdate.c
 #endif
 
 s32 modelSlotTransformBoundsAndNodes(s16, f32, f32, f32, f32, f32, f32, f32, f32, u8, s32, u8, u8, s32);
@@ -963,7 +963,7 @@ u8 csCondEval(PropScriptInstruction *arg0, Prop_ScriptData *arg1, s16 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_csCmdExec)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_42630/csCmdExec.s")
 #else
-// C: imported/global_asm/csCmdExec.c (tools/import_fn.py)
+// C: imported/global_asm/csCmdExec.c
 #endif
 
 

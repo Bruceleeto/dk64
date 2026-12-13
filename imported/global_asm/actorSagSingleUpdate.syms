@@ -1,9 +1,0 @@
-# host src/global_asm/code_9DD70.c
-# their actorSagSingleUpdate src/global/9DD70.c
-actorUpdateModelMatrix renderActor
-gActorGlobalState D_global_asm_807FBB70
-gCurrentActor gCurrentActorPointer
-heapAlloc malloc
-sinApprox sinApprox
-sqrtf sqrtf
-actorSagSingleUpdate actorSagSingleUpdate

@@ -1,6 +1,0 @@
-# host src/global_asm/code_36880.c
-# their spriteListBuildDisplayChain src/global/36880_model_slot.c
-modelCalcFacingAngles modelCalcFacingAngles
-spriteListInsertByTexture spriteListInsertByTexture
-sqrtf sqrtf
-spriteListBuildDisplayChain spriteListBuildDisplayChain

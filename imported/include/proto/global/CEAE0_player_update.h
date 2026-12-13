@@ -208,7 +208,7 @@ void playerSetTerminalVelocity658(void);
 void playerSetTerminalVelocity754(void);
 #endif
 #ifndef PROTO_SKIP_playerSetBaseGravity
-void playerSetBaseGravity(void);
+void setYAccelerationFrom80753578(void);
 #endif
 #ifndef PROTO_SKIP_playerSetTerminalVelocity594
 void playerSetTerminalVelocity594(void);

@@ -293,7 +293,7 @@ void mountedBarrelUpdate(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_vehicleUpdateMotion)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/vehicleUpdateMotion.s")
 #else
-// C: imported/global_asm/vehicleUpdateMotion.c (tools/import_fn.py)
+// C: imported/global_asm/vehicleUpdateMotion.c
 #endif
 
 typedef struct {
@@ -569,7 +569,7 @@ typedef struct {
 #if !defined(NONMATCHING) || defined(NMOFF_projectileSteerTowardTarget)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/projectileSteerTowardTarget.s")
 #else
-// C: imported/global_asm/projectileSteerTowardTarget.c (tools/import_fn.py)
+// C: imported/global_asm/projectileSteerTowardTarget.c
 #endif
 
 s32 projectileFindHomingTarget(u16, s32 *, Actor **, s32, s32, s32, f32 *, f32 *, f32 *);
@@ -652,7 +652,7 @@ void projectileSteerTowardTarget(u16 arg0, Actor *arg1, SpriteData *arg2, u8 arg
 #if !defined(NONMATCHING) || defined(NMOFF_projectileFindHomingTarget)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/projectileFindHomingTarget.s")
 #else
-// C: imported/global_asm/projectileFindHomingTarget.c (tools/import_fn.py)
+// C: imported/global_asm/projectileFindHomingTarget.c
 #endif
 
 void actorSpawnSparkleBurst(void) {
@@ -729,7 +729,7 @@ void projectileSpawnSpriteRing(u8 arg0, u8 arg1, f32 arg2, f32 arg3, u8 arg4, u8
 #if !defined(NONMATCHING) || defined(NMOFF_projectileBounceParticleUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/projectileBounceParticleUpdate.s")
 #else
-// C: imported/global_asm/projectileBounceParticleUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/projectileBounceParticleUpdate.c
 #endif
 
 typedef struct {
@@ -1070,7 +1070,7 @@ void projectileSpawnExplosion(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_projectileBounceExplodeScaledUpdate)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_936B0/projectileBounceExplodeScaledUpdate.s")
 #else
-// C: imported/global_asm/projectileBounceExplodeScaledUpdate.c (tools/import_fn.py)
+// C: imported/global_asm/projectileBounceExplodeScaledUpdate.c
 #endif
 
 typedef struct {

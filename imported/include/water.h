@@ -3,8 +3,8 @@
 
 #include "common.h"
 
-// Water surface grids: gEffectNodeList nodes (63EC0 builds and animates them, sizeof = 0x54 by
-// heapAlloc; 6AD90 samples their height). WaterSurfaceDef is the map's per-surface definition.
+// Water surface grids: D_global_asm_807F93C0 nodes (63EC0 builds and animates them, sizeof = 0x54 by
+// malloc; 6AD90 samples their height). WaterSurfaceDef is the map's per-surface definition.
 typedef struct WaterSurfaceDef {
     /* 0x00 */ f32 texScale;
     /* 0x04 */ f32 waveFreqX;

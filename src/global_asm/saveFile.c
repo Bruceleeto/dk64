@@ -585,7 +585,7 @@ void eepromRequestValidateSlots(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_eepromValidateSaveSlots)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/saveFile/eepromValidateSaveSlots.s")
 #else
-// C: imported/global_asm/eepromValidateSaveSlots.c (tools/import_fn.py)
+// C: imported/global_asm/eepromValidateSaveSlots.c
 #endif
 
 extern s8 D_global_asm_80744530;
@@ -757,7 +757,7 @@ void eepromReadAllSectors(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_eepromSaveRecords)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/saveFile/eepromSaveRecords.s")
 #else
-// C: imported/global_asm/eepromSaveRecords.c (tools/import_fn.py)
+// C: imported/global_asm/eepromSaveRecords.c
 #endif
 
 void osWritebackDCacheAll(void);

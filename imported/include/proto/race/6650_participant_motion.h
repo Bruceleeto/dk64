@@ -17,7 +17,7 @@ Gfx *raceParticleRenderCallback(Gfx *, Actor *);
 void raceParticipantMotionUpdate(void);
 #endif
 #ifndef PROTO_SKIP_raceSteerTowardTargetWaypoint
-void raceSteerTowardTargetWaypoint(RaceParticipant *, RaceTarget *);
+void func_race_8002B180(RaceParticipant *, RaceTarget *);
 #endif
 #ifndef PROTO_SKIP_raceUpdateCountdownState
 void raceUpdateCountdownState(RaceParticipant *);

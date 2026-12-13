@@ -265,10 +265,10 @@ enum CollisionRebuildMode {
     COLLISION_REBUILD_PLAYER_IN_RADIUS = 4
 };
 
-// Per-model cutscene playback state (ModelSlot.unk7C: heapAlloc(0xA4) + csStateInit, 42630.c). csStateUpdate hands the
-// same pointer to csCmdExec (gCsCmdTable handlers) and csCondEval (gCsCondTable handlers, 478F0.c).
+// Per-model cutscene playback state (ModelSlot.unk7C: malloc(0xA4) + csStateInit, 42630.c). csStateUpdate hands the
+// same pointer to csCmdExec (D_global_asm_80747E70 handlers) and csCondEval (gCsCondTable handlers, 478F0.c).
 typedef struct CsState {
-    /* 0x00 */ void *data; // heap block (csStateFree heapFree()s it)
+    /* 0x00 */ void *data; // heap block (csStateFree free()s it)
     /* 0x04 */ u32 alphaStepFrame;
     /* 0x08 */ f32 riderDriftX;
     /* 0x0C */ f32 riderDriftZ;
@@ -335,7 +335,7 @@ typedef struct CsPlayer {
     /* 0x4 */ Actor *unk4;
 } CsPlayer;
 
-// Cutscene command handler (table gCsCmdTable, indexed by the command's a field).
+// Cutscene command handler (table D_global_asm_80747E70, indexed by the command's a field).
 typedef void (*CsCmdFunc)(CsState *, s16, s16, s16);
 
 // Cutscene condition/command list node (one script step).
@@ -349,7 +349,7 @@ typedef struct CsNode {
     /* 0x4C */ struct CsNode *next;
 } CsNode; // size = 0x50
 
-// Countdown state of the cutscene countdown command (csCmdCountdownTimer, 478F0; heapAlloc(0x20) into
+// Countdown state of the cutscene countdown command (csCmdCountdownTimer, 478F0; malloc(0x20) into
 // CsState.data), drawn by 90D80's renderHitCounterHUD/renderCountdownTimerHUD callbacks.
 typedef struct CsCountdown {
     /* 0x00 */ u64 last;

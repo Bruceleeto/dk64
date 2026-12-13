@@ -118,7 +118,7 @@ void addActorRecolor(Actor *actor, s16 x, s16 y, s16 z, u8 alpha, u8 red, u8 gre
 #if !defined(NONMATCHING) || defined(NMOFF_commandApplyToLight)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_126260/commandApplyToLight.s")
 #else
-// C: imported/global_asm/commandApplyToLight.c (tools/import_fn.py)
+// C: imported/global_asm/commandApplyToLight.c
 #endif
 
 void commandQueueReset(void) {
@@ -129,5 +129,5 @@ void commandQueueReset(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorBuildLightDisplayList)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_126260/actorBuildLightDisplayList.s")
 #else
-// C: imported/global_asm/actorBuildLightDisplayList.c (tools/import_fn.py)
+// C: imported/global_asm/actorBuildLightDisplayList.c
 #endif

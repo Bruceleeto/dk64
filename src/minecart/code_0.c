@@ -331,7 +331,7 @@ void func_minecart_80024914(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_minecart_80024B00)
 #pragma GLOBAL_ASM("asm/nonmatchings/minecart/code_0/func_minecart_80024B00.s")
 #else
-// C: imported/minecart/func_minecart_80024B00.c (tools/import_fn.py)
+// C: imported/minecart/func_minecart_80024B00.c
 #endif
 
 /*
@@ -557,5 +557,5 @@ void func_minecart_8002538C(MinecartStruct0 *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_minecart_800253C0)
 #pragma GLOBAL_ASM("asm/nonmatchings/minecart/code_0/func_minecart_800253C0.s")
 #else
-// C: imported/minecart/func_minecart_800253C0.c (tools/import_fn.py)
+// C: imported/minecart/func_minecart_800253C0.c
 #endif

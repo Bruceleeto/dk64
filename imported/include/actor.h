@@ -395,7 +395,7 @@ typedef struct ActorSub4 {
     /* 0x08 */ AnimSlot *blendFrom;      // previous animation while blendTime < blendDuration
     /* 0x0C */ AnimSlot *blendFromLayer; // previous layer, weighted by blendFromLayerWeight
     /* 0x10 */ f32 blendWeight;          // (blendDuration - blendTime) / blendDuration
-    /* 0x14 */ Mtx *boneMtx[2];          // boneCount matrices each, indexed by gGfxBufferIndex
+    /* 0x14 */ Mtx *boneMtx[2];          // boneCount matrices each, indexed by D_global_asm_807444FC
     /* 0x1C */ BoneRotation *boneRotations;
     /* 0x20 */ BoneVector *boneScales;
     /* 0x24 */ BoneVector *boneOffsets;
@@ -411,7 +411,7 @@ typedef struct ActorSub4 {
             /* 0x38 */ f32 scaleY;
             /* 0x3C */ f32 scaleZ;
         };
-        /* 0x34 */ f32 scale[3]; // indexed by axis (raceManagerBehaviorUpdate's per-axis loop)
+        /* 0x34 */ f32 scale[3]; // indexed by axis (func_race_8002D778's per-axis loop)
     };
     /* 0x40 */ f32 blendTime;
     /* 0x44 */ f32 blendDuration;
@@ -423,7 +423,7 @@ typedef struct ActorSub4 {
     /* 0x5C */ u16 returnScriptId;       // script call: animId and offset to resume at
     /* 0x5E */ u8 pad5E[2];
     /* 0x60 */ s32 returnOffset;
-    /* 0x64 */ u16 animId;               // id of the running script (actorScriptStart)
+    /* 0x64 */ u16 animId;               // id of the running script (playActorAnimation)
     /* 0x66 */ u8 pad66[2];
     /* 0x68 */ u8 *scriptStart;          // NULL: no script
     /* 0x6C */ u8 *scriptPc;
@@ -438,7 +438,7 @@ typedef struct ActorSub4 {
 } ActorSub4; // size = 0x90
 
 // Head of the actor script asset (asset table 0xD, loaded by actorInit in 7CA80): byte offsets from the asset start
-// of its sound, animation and index tables. actorScriptStart (19A00) reads script offsets as s32 words from the
+// of its sound, animation and index tables. playActorAnimation (19A00) reads script offsets as s32 words from the
 // same start.
 typedef struct ActorAssetHeader {
     /* 0x0 */ s32 pad0;
@@ -505,7 +505,7 @@ typedef struct ActorSub140 {
     /* 0x6C */ u8 hasSlotHit;
     /* 0x6D */ u8 pad6D[3];
     /* 0x70 */ void *modelMtxF;
-    /* 0x74 */ Mtx *nodeMtx[2]; /* per gfx buffer, indexed by gGfxBufferIndex */
+    /* 0x74 */ Mtx *nodeMtx[2]; /* per gfx buffer, indexed by D_global_asm_807444FC */
     /* 0x7C */ s32 spheresFrame;
     /* 0x80 */ s32 posFrame;
     /* 0x84 */ s32 subNodesFrame;
@@ -518,7 +518,7 @@ typedef struct ActorSub140 {
     /* 0xA0 */ void *boxes;
     /* 0xA4 */ struct CollisionBox *box_start; /* transformed boxes (actorSub140BuildBoxes) */
     /* 0xA8 */ struct CollisionBox *box_end; /* one past the last valid box */
-    /* 0xAC */ u8 pushBothSides; // copied to gCollisionPushBothSides; only ever zeroed (actorSub140 allocation), so never set in practice
+    /* 0xAC */ u8 pushBothSides; // copied to D_global_asm_807FB603; only ever zeroed (actorSub140 allocation), so never set in practice
     /* 0xAD */ u8 padAD[3];
     /* 0xB0 */ s32 boxContactX; // last box contact x/z (actorComputeBoxNormal)
     /* 0xB4 */ s32 boxContactZ;
@@ -622,9 +622,9 @@ typedef struct ActorEntry {
     /* 0x04 */ s32 unk4;
 } ActorEntry; // size = 0x8
 
-extern ActorEntry gActiveActors[];
-extern u16 gActiveActorCount;
-extern struct Actor *gCamActor; // camera actor (camera state in customState), defined in 201B0.c
+extern ActorEntry D_global_asm_807FB930[];
+extern u16 D_global_asm_807FBB34;
+extern struct Actor *D_global_asm_807F5D10; // camera actor (camera state in customState), defined in 201B0.c
 
 typedef struct ActorCollisionHit {
     f32 pos[3];
@@ -1195,7 +1195,7 @@ enum ActorClass {
 typedef struct Actor {
     /* 0x000 */ void *animState;
     /* 0x004 */ ActorSub4 *sub4;
-    /* 0x008 */ Mtx *boneMtx;               // sub4->boneMtx[gGfxBufferIndex] (actorCheckWorldBounds)
+    /* 0x008 */ Mtx *boneMtx;               // sub4->boneMtx[D_global_asm_807444FC] (actorCheckWorldBounds)
     /* 0x00C */ f32 modelMtx[4][4];
     /* 0x04C */ void *overrideModel;        // drawn instead of animState when set
     /* 0x050 */ void *stateModel;           // drawn instead of both when set
@@ -1317,13 +1317,13 @@ typedef struct Actor {
     /* 0x144 */ u8 collisionMode;
     /* 0x145 */ u8 unk145;
     /* 0x146 */ s16 segmentFlags;
-    /* 0x148 */ void *segmentBuffers[2]; // per gfx buffer (renderActorEntryBuildDisplayList indexes gGfxBufferIndex)
+    /* 0x148 */ void *segmentBuffers[2]; // per gfx buffer (renderActorEntryBuildDisplayList indexes D_global_asm_807444FC)
     /* 0x150 */ struct CollisionStaticTri *floorTriangle;
     /* 0x154 */ u8 state;
     union {
         /* 0x155 */ u8 subState;         // step / in-state counter of `state`, reset with every state change
         /* 0x155 */ u8 projectileKind; // type 0x116: ProjectileConfig.type, read by playerHandleDamageReaction (7CA80.c)
-        /* 0x155 */ u8 menuCharacter;  // type 0x151: selected character index (menuCharacterSelectUpdateActor, 3E10.c)
+        /* 0x155 */ u8 menuCharacter;  // type 0x151: selected character index (func_menu_8002CB18, 3E10.c)
         /* 0x155 */ u8 optionCursor;   // type 0x157: highlighted option, 2 = quit chosen (hudTwoOptionMenuUpdate, ACDC0.c)
         /* 0x155 */ u8 counterValue;   // type 0x58: number shown by textUpdateTwoDigitCounter (9DD70.c)
     };
@@ -1352,7 +1352,7 @@ typedef struct Actor {
         /* 0x15F */ u8 formationIndex; // type 0x94 group: 0 = leader, 1..11 children, group = index / 3 (A2F10.c)
         /* 0x15F */ u8 debrisUpright; // type 0xED tumble debris: nonzero = drawn upright, 0 = flipped (B2CE0.c)
         /* 0x15F */ u8 pathHandle;    // behaviour state 8: pathPlayback handle from pathPlaybackStart, walked every frame (12E800.c)
-        /* 0x15F */ u8 camSegListIndex; // camera path look / follow actor: gCamActivePaths->segLists index, clamps the spline keys
+        /* 0x15F */ u8 camSegListIndex; // camera path look / follow actor: D_global_asm_807476FC->segLists index, clamps the spline keys
                                       // around yawSpeed (camComputeEyeFocus, 201B0.c); zeroed by look actors Mad Jack 0xD8 at
                                       // init (boss/52B0.c) and the race opponent 0xC0 after its result path (race/0.c)
         /* 0x15F */ u8 hasOwnHitNode; // type 0xFF light pulse: nonzero = own model node sized with the pulse, hurts players even
@@ -1369,7 +1369,7 @@ typedef struct Actor {
                                         // timer 0x5A), bits 0-6 = phase: 0 wait for flags 0x2000000, 1 wait for its clear, 2 done (C8C10.c)
         /* 0x15F */ u8 itemRaise;     // type 0x108: extra height 20 while it holds the flag item it spawned (movePitch), added to y (C8C10.c)
         /* 0x15F */ u8 camEyeYawDeg;  // minecart escort 0x11C: camera eye yaw in degrees for camSetTarget, 180 counted down by 12 (minecart/25F0.c)
-        /* 0x15F */ u8 trackIndex;    // minecart follower 0x11F: gMinecartTrackPoints track it chases (yawSpeed = point index), from
+        /* 0x15F */ u8 trackIndex;    // minecart follower 0x11F: D_global_asm_807F5FD4 track it chases (yawSpeed = point index), from
                                       // the player cart's route cursor (minecart/25F0.c)
     };
     union {
@@ -1383,7 +1383,7 @@ typedef struct Actor {
     /* 0x16D */ u8 tintA;
     /* 0x16E */ u8 shadowScale[6];
     // Component pointers: actorAllocate stores one pointer per entry of the type's component
-    // list (gActorTypeComponents[type], 0 to 5 entries) from 0x174 on, the component data from the
+    // list (D_global_asm_8074E218[type], 0 to 5 entries) from 0x174 on, the component data from the
     // next 8-byte boundary. 0x174 is the first component; 0x178, 0x17C... are pointers only
     // for types with that many components (for 1-component types 0x178 is already the
     // component's data), so they stay in per-type views { Actor base; T *unk178; ... }.
@@ -1534,7 +1534,7 @@ typedef struct Zone {
     /* 0x21 */ u8 pad21[3];
 } Zone; // size = 0x24
 
-// The map's zone table (gZoneTable): count + array of Zone (1295B0.c, C2A90.c).
+// The map's zone table (D_global_asm_80755690): count + array of Zone (1295B0.c, C2A90.c).
 typedef struct ZoneTable {
     /* 0x0 */ s16 count;
     /* 0x2 */ u8 pad2[2];
@@ -1549,8 +1549,8 @@ enum BonusChallengeType {
     BONUS_FORCED_KONG = 15
 };
 
-// Map spawn node; a behaviour actor's gBehaviourAnimState and gBehaviourExtraState both point
-// at its node (behaviourFrameBegin: both = gBehaviourWorkState->node).
+// Map spawn node; a behaviour actor's D_global_asm_807FDC98 and D_global_asm_807FDC9C both point
+// at its node (initializeCharacterSpawnerActor: both = D_global_asm_807FDC90->node).
 typedef struct SpawnNode {
     /* 0x00 */ u8 baseEntryIndex;
     /* 0x01 */ u8 pad1;
@@ -1644,11 +1644,11 @@ typedef struct SpawnEntry {
     /* 0x17 */ u8 animSpeedDivisor;
 } SpawnEntry; // size = 0x18
 
-// gBehaviourWorkState: actor component 31 (gActorComponentSizes[31] = 0x40), the first component of every
-// actor type whose update calls behaviourFrameBegin.
+// D_global_asm_807FDC90: actor component 31 (D_global_asm_8074DA58[31] = 0x40), the first component of every
+// actor type whose update calls initializeCharacterSpawnerActor.
 typedef struct BehaviourWorkState {
     /* 0x00 */ SpawnNode *node;
-    /* 0x04 */ Actor *targetActor; // behaviourFrameBegin copies it to gBehaviourTargetActor
+    /* 0x04 */ Actor *targetActor; // initializeCharacterSpawnerActor copies it to D_global_asm_807FDC94
     /* 0x08 */ s16 targetYaw; // yaw actorTurnTowardTarget eases toward
     /* 0x0A */ s16 targetX;
     /* 0x0C */ s16 targetY;
@@ -1656,7 +1656,7 @@ typedef struct BehaviourWorkState {
     /* 0x10 */ s16 lastValidX; // spawn position, then the last position inside the zone (restored on leaving it)
     /* 0x12 */ s16 lastValidY;
     /* 0x14 */ s16 lastValidZ;
-    /* 0x16 */ s16 targetAnimId; // target model animId when last synced (behaviourFrameBegin)
+    /* 0x16 */ s16 targetAnimId; // target model animId when last synced (initializeCharacterSpawnerActor)
     /* 0x18 */ u16 stepCount;
     /* 0x1A */ u16 flags;
     /* 0x1C */ u16 prevFlags; // flags before the current zone update
@@ -1676,13 +1676,13 @@ typedef struct BehaviourWorkState {
     /* 0x25 */ u8 waypointIndex; // current zone entry / path step (bit 7: direction in 12E800)
     /* 0x26 */ s16 targetSpeed;
     union {
-        /* 0x28 */ u32 idleAnimFrame; // gFrameCounter when the idle variant last played (currentActorAnimTryIdleVariant)
+        /* 0x28 */ u32 idleAnimFrame; // object_timer when the idle variant last played (currentActorAnimTryIdleVariant)
         /* 0x28 */ u32 animBounceState; // boss/8520.c: packed anim frame (& 0xF), direction bit 0x80, flag 0x8000
     };
     /* 0x2C */ s16 timer;
     union {
         /* 0x2E */ s16 countdown;       // countdown: set, decremented to 0 (BC3B0.c, BDEE0.c, C2A90.c, C8C10.c, CB230.c, race/0.c, boss/9230.c)
-        /* 0x2E */ s16 riseSpeed;   // Army Dillo rocket rise: +10/+4 per frame, capped 0x12C, copied to speedY (bossArmydilloStep, boss/0.c)
+        /* 0x2E */ s16 riseSpeed;   // Army Dillo rocket rise: +10/+4 per frame, capped 0x12C, copied to speedY (func_boss_800254D0, boss/0.c)
         /* 0x2E */ s16 spinSpeed;   // Mad Jack state 0x46: signed yaw step, eased by +-2 within +-0x32 (bossMadJackStep, boss/52B0.c)
         /* 0x2E */ s16 emergeDepth; // state 0x36 emerge: distance below the node the rise starts from (behaviourUpdateContactAndState, 12E800.c)
     };
@@ -1704,7 +1704,7 @@ enum MpPickupEffect {
     MP_PICKUP_RANDOM = 4
 };
 
-// gActivePlayerState: typedef only; other files still declare gActivePlayerState with their own types.
+// extra_player_info_pointer: typedef only; other files still declare extra_player_info_pointer with their own types.
 typedef struct PlayerState {
     /* 0x000 */ s16 prevState;
     /* 0x002 */ u8 pad2[2];
@@ -1923,7 +1923,7 @@ typedef struct PlayerState {
     /* 0x269 */ u8 pad269[3];
 } PlayerState;
 
-// One kong's 0x5E-byte row of gPlayerInventoryTable (EEPROM fields 1-0xB; see 104F0.c).
+// One kong's 0x5E-byte row of D_global_asm_807FC950 (EEPROM fields 1-0xB; see 104F0.c).
 // The table's declarations still differ per file; this is the row type, not a new extern.
 typedef struct KongInventory {
     union {
@@ -1944,7 +1944,7 @@ typedef struct KongInventory {
     /* 0x42 */ u16 goldenBananas[14]; // per world (HUD slot 8; slot 9 shows the total)
 } KongInventory; /* sizeof 0x5E */
 
-// One player's 0x306-byte block of gPlayerInventoryTable: eight kong rows, then the shared counters.
+// One player's 0x306-byte block of D_global_asm_807FC950: eight kong rows, then the shared counters.
 typedef struct PlayerInventory {
     /* 0x000 */ KongInventory kong[8];
     /* 0x2F0 */ u16 ammo; // HUD slot 2: standard shots
@@ -1960,7 +1960,7 @@ typedef struct PlayerInventory {
 } PlayerInventory; // size = 0x306
 
 // Per-player inventory (4 players at 0x807FC950); gCurrentKongInventory points at the current kong's row.
-extern PlayerInventory gPlayerInventoryTable[];
+extern PlayerInventory D_global_asm_807FC950[];
 extern KongInventory *gCurrentKongInventory;
 
 enum CharacterId {
@@ -1976,9 +1976,9 @@ enum CharacterId {
 
 // Character (kong) id of each of the 4 players (0x8074E77C-F): indexes gKongCharacterTable (CC800) and
 // PlayerInventory.kong; single player uses [0].
-extern u8 gPlayerCharacterId[];
+extern u8 current_character_index[];
 
-// One row of the two five-entry high-score tables gRambiHighScores / gEnguardeHighScores (EEPROM fields 0x16-0x19 and
+// One row of the two five-entry high-score tables D_global_asm_80744548 / D_global_asm_80744568 (EEPROM fields 0x16-0x19 and
 // 0x1A-0x1D, see 104F0.c eepromInitConfigs; defaults sRambiDefaultHighScores / sEnguardeDefaultHighScores).
 typedef struct MenuHighScoreEntry {
     /* 0x0 */ s16 score;
@@ -1986,15 +1986,15 @@ typedef struct MenuHighScoreEntry {
 } MenuHighScoreEntry; /* sizeof 0x6 */
 
 // Collectible totals (0x807FC828), recomputed by hudPauseMenuRefreshTotals (ACDC0): [0] golden bananas over all
-// kongs, [1] set flags of sPauseCrownFlags, [2] set flags of the gWorldClearedFlags list, [3] flags 0x225-0x24C, [4] flag 0x17B,
+// kongs, [1] set flags of sPauseCrownFlags, [2] set flags of the D_global_asm_80744710 list, [3] flags 0x225-0x24C, [4] flag 0x17B,
 // [5] flags 0x24D-0x260, [6] flag 0x84, [7] flags 0x1FD-0x224, [8] always 1. The first seven weigh into
 // menuCalculateGamePercentage (3E10) and the 117190 gate totals; the pause menu's page 3 shows the first eight.
-extern s16 gPauseCollectibleCounts[9];
+extern s16 D_global_asm_807FC828[9];
 
-// The pause menu's per-kong tables, sPauseKongTables (ACDC0.c, 0x807505A4).
+// The pause menu's per-kong tables, D_global_asm_807505A4 (ACDC0.c, 0x807505A4).
 typedef struct PauseKongTables {
     /* 0x00 */ s16 carouselAngle[5]; // carousel angle of each kong's icon (steps of 0x333 around the 0x1000 turn)
-    /* 0x0A */ s16 unlockFlag[5]; // flag set once each kong is freed (sPauseKongUnlocked); DK's 0 is never read
+    /* 0x0A */ s16 unlockFlag[5]; // flag set once each kong is freed (D_global_asm_80750530); DK's 0 is never read
 } PauseKongTables; // size = 0x14
 
 // One entry of the per-map flag tables (135D30.c: gMapObjectFlags, gSpawnFlagConditions, gTriggerOnceFlags, gFlagTempEntries).
@@ -2033,7 +2033,7 @@ enum ModelAssetId {
 };
 
 // One row of the per-character table gKongCharacterTable (CC800 data, 0x10 per character id): the kong actor type, the
-// character index the row selects (gCurrentCharacterIndex), its model, and the actor flags.
+// character index the row selects (D_global_asm_807FD584), its model, and the actor flags.
 typedef struct KongCharacterEntry {
     /* 0x0 */ s32 actorType;
     /* 0x4 */ s32 characterIndex;
@@ -2104,8 +2104,8 @@ enum CamMode {
     CAM_MODE_GUN_CROUCH = 13
 };
 
-// customState of the camera actor (type 0xBC, component 4: 0x100 bytes, gActorComponentSizes[4]);
-// reached as gCamActor->customState or PlayerState.camActor->customState.
+// customState of the camera actor (type 0xBC, component 4: 0x100 bytes, D_global_asm_8074DA58[4]);
+// reached as D_global_asm_807F5D10->customState or PlayerState.camActor->customState.
 typedef struct CamState {
     /* 0x00 */ struct Actor *followActor;
     /* 0x04 */ struct Actor *secondTarget;
@@ -2191,7 +2191,7 @@ typedef struct CamState {
     /* 0xFF */ u8 clearYawFails;
 } CamState; // size = 0x100
 
-// One floor probe result: collisionRecordTriangleS (6AD90) appends to sCamFloorHits, camSortFloorHits (201B0)
+// One floor probe result: collisionRecordTriangleS (6AD90) appends to D_global_asm_807F94C0, camSortFloorHits (201B0)
 // sorts them by height and camFloorSnap reads the first.
 typedef struct CamFloorHit {
     /* 0x0 */ f32 height;
@@ -2200,10 +2200,10 @@ typedef struct CamFloorHit {
     /* 0x7 */ u8 unk7;
 } CamFloorHit; // size = 0x8
 
-extern CamFloorHit sCamFloorHits[];
-extern u8 sCamFloorHitCount;
+extern CamFloorHit D_global_asm_807F94C0[];
+extern u8 D_global_asm_807F9510;
 
-// One row of the floor tilt table sActorTiltTable[19] (69E60.c), indexed by an actor's floorSlopeType or
+// One row of the floor tilt table D_global_asm_80748D40[19] (69E60.c), indexed by an actor's floorSlopeType or
 // floorSurfaceType; actorAllocate (7CA80) points a new actor's floorTiltEntry at entry 1.
 typedef struct {
     s16 slopeDivisor;
@@ -2287,18 +2287,18 @@ typedef struct ActorSpawnInfo {
     void *spawnData;
 } ActorSpawnInfo;
 
-extern BehaviourWorkState *gBehaviourWorkState;
-extern Actor *gBehaviourTargetActor;
-extern SpawnNode *gBehaviourAnimState;
-extern SpawnNode *gBehaviourExtraState;
+extern BehaviourWorkState *D_global_asm_807FDC90;
+extern Actor *D_global_asm_807FDC94;
+extern SpawnNode *D_global_asm_807FDC98;
+extern SpawnNode *D_global_asm_807FDC9C;
 extern const SpawnEntry gSpawnEntryTable[];
-extern Zone *gBehaviourZone; // gBehaviourAnimState->zone, latched by behaviourFrameBegin
-extern ZoneTable *gZoneTable;
+extern Zone *D_global_asm_807FDCA0; // D_global_asm_807FDC98->zone, latched by initializeCharacterSpawnerActor
+extern ZoneTable *D_global_asm_80755690;
 extern SpawnNodeList *gSpawnNodeList;
-extern ActorGlobalState gActorGlobalState;
+extern ActorGlobalState D_global_asm_807FBB70;
 // Cutscene condition flag (0x807F6903, defined in 42630.c): cutscene command 0x96 sets it, condition 0x3D
-// reads it; playerInputCheckMultiplayerPlayerTarget (E4090.c) handles gActorGlobalState.unk14 3/5 only while it is 0.
-extern u8 gCsCondFlag;
+// reads it; playerInputCheckMultiplayerPlayerTarget (E4090.c) handles D_global_asm_807FBB70.unk14 3/5 only while it is 0.
+extern u8 D_global_asm_807F6903;
 
 
 // One overlap of the source actor's collision node sourceNodeIndex with the receiving actor's node nodeIndex
@@ -2372,9 +2372,9 @@ typedef struct MpSettings {
     s32 mapIndex;
 } MpSettings; /* size 0x24 */
 
-extern MpSettings gMpSettings;
+extern MpSettings D_global_asm_807552E4;
 
-// Per-player pad record (gPlayerPadState at 0x807FD610).
+// Per-player pad record (D_global_asm_807FD610 at 0x807FD610).
 typedef struct PadInputState {
     /* 0x00 */ s32 stickHeldFrames;
     /* 0x04 */ f32 stickMag;
@@ -2392,6 +2392,6 @@ typedef struct PadInputState {
     /* 0x32 */ u8 pad32[2];
 } PadInputState; // size = 0x34
 
-extern PadInputState gPlayerPadState[];
+extern PadInputState D_global_asm_807FD610[];
 
 #endif

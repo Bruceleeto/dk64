@@ -15,7 +15,7 @@ typedef struct global_asm_struct_21 {
 #if !defined(NONMATCHING) || defined(NMOFF_healthHudDraw)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_10D2D0/healthHudDraw.s")
 #else
-// C: imported/global_asm/healthHudDraw.c (tools/import_fn.py)
+// C: imported/global_asm/healthHudDraw.c
 #endif
 
 /*
@@ -128,7 +128,7 @@ void healthApplyPendingDelta(s32 playerIndex, CharacterChange *arg1, PlayerProgr
 #if !defined(NONMATCHING) || defined(NMOFF_healthHudUpdateDraw)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_10D2D0/healthHudUpdateDraw.s")
 #else
-// C: imported/global_asm/healthHudUpdateDraw.c (tools/import_fn.py)
+// C: imported/global_asm/healthHudUpdateDraw.c
 #endif
 
 /*

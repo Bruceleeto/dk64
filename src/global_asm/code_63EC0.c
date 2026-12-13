@@ -155,7 +155,7 @@ void effectUpdateNodes(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_effectWaterUpdateMeshes)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectWaterUpdateMeshes.s")
 #else
-// C: imported/global_asm/effectWaterUpdateMeshes.c (tools/import_fn.py)
+// C: imported/global_asm/effectWaterUpdateMeshes.c
 #endif
 
 
@@ -348,13 +348,13 @@ Gfx *effectWaterSetScissor(Gfx *dl, GlobalASMStruct58 *arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_effectWaterBuildMeshGdl)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectWaterBuildMeshGdl.s")
 #else
-// C: imported/global_asm/effectWaterBuildMeshGdl.c (tools/import_fn.py)
+// C: imported/global_asm/effectWaterBuildMeshGdl.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_effectWaterSetMeshHeightsAlpha)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectWaterSetMeshHeightsAlpha.s")
 #else
-// C: imported/global_asm/effectWaterSetMeshHeightsAlpha.c (tools/import_fn.py)
+// C: imported/global_asm/effectWaterSetMeshHeightsAlpha.c
 #endif
 
 typedef struct {
@@ -402,13 +402,13 @@ void effectWaterSetMeshColors(Struct80660830_arg0 *arg0, GlobalASMStruct58 *arg1
 #if !defined(NONMATCHING) || defined(NMOFF_effectWaterGetHeightAt)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectWaterGetHeightAt.s")
 #else
-// C: imported/global_asm/effectWaterGetHeightAt.c (tools/import_fn.py)
+// C: imported/global_asm/effectWaterGetHeightAt.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_effectWaterSetMeshPositionsUV)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectWaterSetMeshPositionsUV.s")
 #else
-// C: imported/global_asm/effectWaterSetMeshPositionsUV.c (tools/import_fn.py)
+// C: imported/global_asm/effectWaterSetMeshPositionsUV.c
 #endif
 
 s32 mathBitwiseNot(s32 arg0) {
@@ -418,7 +418,7 @@ s32 mathBitwiseNot(s32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_effectUpdateAndDispatch)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectUpdateAndDispatch.s")
 #else
-// C: imported/global_asm/effectUpdateAndDispatch.c (tools/import_fn.py)
+// C: imported/global_asm/effectUpdateAndDispatch.c
 #endif
 
 void effectNodeSetSubVal(s32 arg0, u8 arg1) {
@@ -571,7 +571,7 @@ void effectInitTextureTableRGBA32(u8 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_effectBuildGdlTexture32x32RGBA)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectBuildGdlTexture32x32RGBA.s")
 #else
-// C: imported/global_asm/effectBuildGdlTexture32x32RGBA.c (tools/import_fn.py)
+// C: imported/global_asm/effectBuildGdlTexture32x32RGBA.c
 #endif
 
 // TODO: Could this just be an array of void*?

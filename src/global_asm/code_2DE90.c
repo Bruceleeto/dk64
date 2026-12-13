@@ -277,7 +277,7 @@ void blurBuildDivTable(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_screenBlurApply)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2DE90/screenBlurApply.s")
 #else
-// C: imported/global_asm/screenBlurApply.c (tools/import_fn.py)
+// C: imported/global_asm/screenBlurApply.c
 #endif
 
 void screenBufferAllocate(void) {

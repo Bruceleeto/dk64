@@ -4,7 +4,7 @@
 #if !defined(NONMATCHING) || defined(NMOFF_modelSlotAllocAnimBuffers)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_54150/modelSlotAllocAnimBuffers.s")
 #else
-// C: imported/global_asm/modelSlotAllocAnimBuffers.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotAllocAnimBuffers.c
 #endif
 
 s32 modelSlotDataSize(s16 arg0) {
@@ -177,13 +177,13 @@ void modelAnimEntryQueueMatrixCopies(void *arg0, void *arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_modelAnimEntryBuildKeyMatrix)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_54150/modelAnimEntryBuildKeyMatrix.s")
 #else
-// C: imported/global_asm/modelAnimEntryBuildKeyMatrix.c (tools/import_fn.py)
+// C: imported/global_asm/modelAnimEntryBuildKeyMatrix.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_modelAnimEntryAdvance)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_54150/modelAnimEntryAdvance.s")
 #else
-// C: imported/global_asm/modelAnimEntryAdvance.c (tools/import_fn.py)
+// C: imported/global_asm/modelAnimEntryAdvance.c
 #endif
 
 typedef struct {

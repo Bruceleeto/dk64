@@ -297,7 +297,7 @@ void mtxTranslateL(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3) {
 #if !defined(NONMATCHING) || defined(NMOFF_mtxLookDirF)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/math/matrix/mtxLookDirF.s")
 #else
-// C: imported/global_asm/mtxLookDirF.c (tools/import_fn.py)
+// C: imported/global_asm/mtxLookDirF.c
 #endif
 
 /*
@@ -399,7 +399,7 @@ void mtxLookDirL(Mtx *arg0, Mtx *arg1, f32 arg2, f32 arg3, f32 arg4) {
 #if !defined(NONMATCHING) || defined(NMOFF_mtxLookDirPosF)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/math/matrix/mtxLookDirPosF.s")
 #else
-// C: imported/global_asm/mtxLookDirPosF.c (tools/import_fn.py)
+// C: imported/global_asm/mtxLookDirPosF.c
 #endif
 
 void mtxLookDirPosL(Mtx *arg0, Mtx *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {

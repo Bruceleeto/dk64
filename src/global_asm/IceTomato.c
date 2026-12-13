@@ -5,7 +5,7 @@
 #if !defined(NONMATCHING) || defined(NMOFF_enemyGridStateStep)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/IceTomato/enemyGridStateStep.s")
 #else
-// C: imported/global_asm/enemyGridStateStep.c (tools/import_fn.py)
+// C: imported/global_asm/enemyGridStateStep.c
 #endif
 
 // Caves Ice Tomato Board State

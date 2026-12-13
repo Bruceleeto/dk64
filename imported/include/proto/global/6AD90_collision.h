@@ -197,7 +197,7 @@ void assetSetLoadPersistent(void);
 void assetSetLoadPool(s32);
 #endif
 #ifndef PROTO_SKIP_assetLoad
-void *assetLoad(s32, s32, u8, u8);
+void *getPointerTableFile(s32, s32, u8, u8);
 #endif
 #ifndef PROTO_SKIP_assetSetImmediateFree
 void assetSetImmediateFree(void);

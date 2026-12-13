@@ -23,13 +23,13 @@ void renderCallbacksReset(void);
 void renderCallbacksDisableForActor(Actor *);
 #endif
 #ifndef PROTO_SKIP_renderCallbacksRegister
-void renderCallbacksRegister(void *, void *, u8);
+void addActorToTextOverlayRenderArray(void *, void *, u8);
 #endif
 #ifndef PROTO_SKIP_renderRotatedQuad
 Gfx *renderRotatedQuad(Gfx *, void *, s16, s16, s16);
 #endif
 #ifndef PROTO_SKIP_renderRotatedSprite
-Gfx *renderRotatedSprite(Gfx *, u16, s32, u32, u8, u8, s16, s16, f32, f32, s32, f32);
+Gfx *displayImage(Gfx *, u16, s32, u32, u8, u8, s16, s16, f32, f32, s32, f32);
 #endif
 #ifndef PROTO_SKIP_renderScrollingBackdropQuad
 Gfx *renderScrollingBackdropQuad(Gfx *, f32 *);

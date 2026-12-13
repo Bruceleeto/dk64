@@ -48,7 +48,7 @@ s32 countBananaFairies(void);
 u16 slotQueueGetMaxValue(s32, s32);
 #endif
 #ifndef PROTO_SKIP_slotQueueAddValue
-void slotQueueAddValue(s32, u8, s16);
+void changeCollectableCount(s32, u8, s16);
 #endif
 #ifndef PROTO_SKIP_bitfieldSetMappedFlag
 void bitfieldSetMappedFlag(u16 *, s32);

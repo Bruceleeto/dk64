@@ -197,5 +197,5 @@ void func_boss_8002A8B8(s32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_boss_8002A92C)
 #pragma GLOBAL_ASM("asm/nonmatchings/boss/Dogadon/func_boss_8002A92C.s")
 #else
-// C: imported/boss/func_boss_8002A92C.c (tools/import_fn.py)
+// C: imported/boss/func_boss_8002A92C.c
 #endif

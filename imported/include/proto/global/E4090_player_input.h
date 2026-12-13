@@ -24,7 +24,7 @@ void mathAngleStepTowardThreshold(s16 *, s16, s16, s16);
 void mathAngleStepForward(s16 *, s16, s16);
 #endif
 #ifndef PROTO_SKIP_playerInputUpdate
-s32 playerInputUpdate(s32);
+s32 handleInputsForControlState(s32);
 #endif
 #ifndef PROTO_SKIP_inputRemapButtons
 u16 inputRemapButtons(u16, u16 *);

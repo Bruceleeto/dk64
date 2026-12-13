@@ -39,7 +39,7 @@ Gfx *raceDrawHudText(Gfx *, RaceParticipant *);
 Gfx *raceRenderHud(Gfx *, Actor *, RaceParticipant *);
 #endif
 #ifndef PROTO_SKIP_raceRenderMinimapAndCountdown
-Gfx *raceRenderMinimapAndCountdown(Gfx *, Actor *);
+Gfx *func_race_8002CBEC(Gfx *, Actor *);
 #endif
 #ifndef PROTO_SKIP_raceInitCarRaceManager
 void raceInitCarRaceManager(void);
@@ -54,13 +54,13 @@ void raceInitCompetitorRaceManager(void);
 void raceInitBeetleRaceManager(void);
 #endif
 #ifndef PROTO_SKIP_raceSetParticipantRaceStatus
-void raceSetParticipantRaceStatus(struct RacePair *, u8);
+void func_race_8002D148(struct RacePair *, u8);
 #endif
 #ifndef PROTO_SKIP_raceSetAllParticipantsStatus
-void raceSetAllParticipantsStatus(u8);
+void func_race_8002D224(u8);
 #endif
 #ifndef PROTO_SKIP_raceGetHandicapSpeedBonus
-f32 raceGetHandicapSpeedBonus(RaceParticipant *);
+f32 func_race_8002D2C0(RaceParticipant *);
 #endif
 #ifndef PROTO_SKIP_raceDespawnProjectile
 void raceDespawnProjectile(Actor *, RaceAuxState *);
@@ -69,22 +69,22 @@ void raceDespawnProjectile(Actor *, RaceAuxState *);
 Actor *raceFindNearestParticipant(Actor *);
 #endif
 #ifndef PROTO_SKIP_racePlayResultSfx
-void racePlayResultSfx(void);
+void func_race_8002D40C(void);
 #endif
 #ifndef PROTO_SKIP_racePlayStartRaceMusic
-void racePlayStartRaceMusic(void);
+void func_race_8002D4A0(void);
 #endif
 #ifndef PROTO_SKIP_raceUpdateStandings
-void raceUpdateStandings(void);
+void func_race_8002D524(void);
 #endif
 #ifndef PROTO_SKIP_raceSetIntroCutscenePhase
-void raceSetIntroCutscenePhase(Actor *);
+void func_race_8002D72C(Actor *);
 #endif
 #ifndef PROTO_SKIP_raceClearIntroCutscenePhase
-void raceClearIntroCutscenePhase(Actor *);
+void func_race_8002D754(Actor *);
 #endif
 #ifndef PROTO_SKIP_raceManagerBehaviorUpdate
-void raceManagerBehaviorUpdate(void);
+void func_race_8002D778(void);
 #endif
 #ifndef PROTO_SKIP_raceUpdateFinishLineFlagBobbing
 void raceUpdateFinishLineFlagBobbing(struct RaceBannerState *);
@@ -105,13 +105,13 @@ f32 raceLerp(f32, f32, f32, f32, f32);
 f32 raceEvaluatePiecewiseCurve(f32, struct RaceCurvePoint *);
 #endif
 #ifndef PROTO_SKIP_raceSetPiecewiseCurveMode
-void raceSetPiecewiseCurveMode(RaceTarget *, u8, RaceCurvePoint *, RaceVec3f *);
+void func_race_8002DE78(RaceTarget *, u8, RaceCurvePoint *, RaceVec3f *);
 #endif
 #ifndef PROTO_SKIP_raceEvaluateCurveWithRubberband
-f32 raceEvaluateCurveWithRubberband(RaceTarget *, f32, RaceCurvePoint *, RaceVec3f *);
+f32 func_race_8002DF38(RaceTarget *, f32, RaceCurvePoint *, RaceVec3f *);
 #endif
 #ifndef PROTO_SKIP_raceEvaluateCurveTargetSpeed
-f32 raceEvaluateCurveTargetSpeed(RaceTarget *, f32, RaceCurvePoint *, RaceVec3f *);
+f32 func_race_8002E1C8(RaceTarget *, f32, RaceCurvePoint *, RaceVec3f *);
 #endif
 #ifndef PROTO_SKIP_raceInitBeetleRaceParticipants
 void raceInitBeetleRaceParticipants(Actor *);
@@ -123,9 +123,9 @@ Gfx *racePlayerHudRenderCallback(Gfx *, Actor *);
 void racePlayerTrackerBehaviorUpdate(void);
 #endif
 #ifndef PROTO_SKIP_raceHandleRacerCollision
-void raceHandleRacerCollision(RaceTarget *);
+void func_race_8002E644(RaceTarget *);
 #endif
 #ifndef PROTO_SKIP_raceCheckLapCompletionThreshold
-s32 raceCheckLapCompletionThreshold(RaceParticipant *, RaceParticipant *, s32);
+s32 func_race_8002E8EC(RaceParticipant *, RaceParticipant *, s32);
 #endif
 #endif

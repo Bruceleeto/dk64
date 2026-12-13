@@ -233,7 +233,7 @@ Gfx *playerViewDrawCameraShutter(Gfx *dl, Actor *arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_color5551ToSepia)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/color5551ToSepia.s")
 #else
-// C: imported/global_asm/color5551ToSepia.c (tools/import_fn.py)
+// C: imported/global_asm/color5551ToSepia.c
 #endif
 
 s16 color5551ToSepia(u16);
@@ -305,7 +305,7 @@ u16 *playerViewCaptureSepiaPhoto(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_color5551LerpToWhite)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/color5551LerpToWhite.s")
 #else
-// C: imported/global_asm/color5551LerpToWhite.c (tools/import_fn.py)
+// C: imported/global_asm/color5551LerpToWhite.c
 #endif
 
 s32 color5551LerpToWhite(f32 arg0, s32 arg1);
@@ -333,7 +333,7 @@ void color5551CopyLerpToWhite(u16 *arg0, s16 **arg1, f32 arg2) {
 #if !defined(NONMATCHING) || defined(NMOFF_lensFlareAddSource)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/lensFlareAddSource.s")
 #else
-// C: imported/global_asm/lensFlareAddSource.c (tools/import_fn.py)
+// C: imported/global_asm/lensFlareAddSource.c
 #endif
 
 Gfx *playerViewSetPrimaryViewport(Gfx *dl) {
@@ -456,7 +456,7 @@ u16 zbufferReadDepth(s16 arg0, s16 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerViewUpdateDepthProbes)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/playerViewUpdateDepthProbes.s")
 #else
-// C: imported/global_asm/playerViewUpdateDepthProbes.c (tools/import_fn.py)
+// C: imported/global_asm/playerViewUpdateDepthProbes.c
 #endif
 
 // Displaylist stuff
@@ -691,7 +691,7 @@ void gfxDrawTexturedTileGridSimple(Gfx **dl, void *texture, s32 arg2, s32 arg3, 
 #if !defined(NONMATCHING) || defined(NMOFF_gfxDrawTexturedTileGrid)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/gfxDrawTexturedTileGrid.s")
 #else
-// C: imported/global_asm/gfxDrawTexturedTileGrid.c (tools/import_fn.py)
+// C: imported/global_asm/gfxDrawTexturedTileGrid.c
 #endif
 
 Gfx *gfxFillScreenColor(Gfx *dl, u8 r, u8 g, u8 b, u8 a) {
@@ -880,7 +880,7 @@ void vtxSetColor(Struct80704130 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 ar
 #if !defined(NONMATCHING) || defined(NMOFF_vtxSetQuadGradientColors)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_103AB0/vtxSetQuadGradientColors.s")
 #else
-// C: imported/global_asm/vtxSetQuadGradientColors.c (tools/import_fn.py)
+// C: imported/global_asm/vtxSetQuadGradientColors.c
 #endif
 
 extern u8 D_global_asm_807FD896;

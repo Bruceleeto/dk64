@@ -1,7 +1,0 @@
-# host src/global_asm/code_55B20.c
-# their mapScreenRectBuildFrustum src/global/55B20_map_chunk.c
-frustumOrientPolyNormals frustumOrientPolyNormals
-gPlayerSlots character_change_array
-guMtxXFMF guMtxXFMF
-sFrustumCornerRays D_global_asm_807F5DF0
-mapScreenRectBuildFrustum mapScreenRectBuildFrustum

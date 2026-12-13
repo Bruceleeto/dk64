@@ -35,7 +35,7 @@ struct ResQueueLink *resQueueGetOrCreate(Actor *);
 void resQueueAddEntry(struct ResQueueLink *, u16, u8);
 #endif
 #ifndef PROTO_SKIP_resQueueAttachActor
-void resQueueAttachActor(Actor *, u16, u8);
+void loadText(Actor *, u16, u8);
 #endif
 #ifndef PROTO_SKIP_resNodeFindById
 struct ResNode *resNodeFindById(u16);
@@ -86,7 +86,7 @@ void resGridBuildGroups(struct ResQueueActorState *, struct ResItem *, struct Re
 void resApplyKind(Actor *, u16, u8);
 #endif
 #ifndef PROTO_SKIP_textTableGetString
-u8 *textTableGetString(s32, s32, s32);
+u8 *getTextString(s32, s32, s32);
 #endif
 #ifndef PROTO_SKIP_resQueueProcessNext
 void resQueueProcessNext(Actor *, Actor *);

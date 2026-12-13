@@ -14,7 +14,7 @@ void func_80677EC8(s32);
 s32 actorSpawnFromInfo(struct ActorSpawnInfo *);
 #endif
 #ifndef PROTO_SKIP_actorSpawn
-s32 actorSpawn(s32, s32);
+s32 spawnActor(s32, s32);
 #endif
 #ifndef PROTO_SKIP_actorSpawnSkipTypeInit
 s32 actorSpawnSkipTypeInit(s32);
@@ -23,7 +23,7 @@ s32 actorSpawnSkipTypeInit(s32);
 s32 actorAllocate(u16 type);
 #endif
 #ifndef PROTO_SKIP_actorDespawn
-s32 actorDespawn(Actor *);
+s32 deleteActor(Actor *);
 #endif
 #ifndef PROTO_SKIP_actorQueueOrDespawn
 s32 actorQueueOrDespawn(Actor *);
@@ -224,7 +224,7 @@ void playerSetActiveGlobals(Actor *);
 u8 playerFindIndexByActor(Actor *);
 #endif
 #ifndef PROTO_SKIP_actorCopyPoseAndScale
-void actorCopyPoseAndScale(Actor *, Actor *, f32);
+void moveAndScaleActorToAnother(Actor *, Actor *, f32);
 #endif
 #ifndef PROTO_SKIP_actorTypeAEUpdate
 void actorTypeAEUpdate(void);

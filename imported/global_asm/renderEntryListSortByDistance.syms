@@ -1,4 +1,0 @@
-# host src/global_asm/code_35000.c
-# their renderEntryListSortByDistance src/global/35000_render_entry.c
-sqrtf sqrtf
-renderEntryListSortByDistance renderEntryListSortByDistance

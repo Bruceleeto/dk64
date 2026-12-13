@@ -524,7 +524,7 @@ void proxPathFollowerStep(Struct807300BC *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_proxPathActorFollowSpline)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_133A90/proxPathActorFollowSpline.s")
 #else
-// C: imported/global_asm/proxPathActorFollowSpline.c (tools/import_fn.py)
+// C: imported/global_asm/proxPathActorFollowSpline.c
 #endif
 
 void proxPathInterpolatePosition(u8 arg0, f32 arg1, Struct807FDCC0 *arg2, f32 *arg3, f32 *arg4, f32 *arg5) {

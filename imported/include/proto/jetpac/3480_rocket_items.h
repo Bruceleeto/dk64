@@ -22,10 +22,10 @@ void jetpacRocketItemUpdate(struct JetpacItem *);
 void jetpacDrawItem(struct JetpacItem *, s32);
 #endif
 #ifndef PROTO_SKIP_jetpacSpawnBonusItem
-void jetpacSpawnBonusItem(struct JetpacPlayer *);
+void func_jetpac_80027D64(struct JetpacPlayer *);
 #endif
 #ifndef PROTO_SKIP_jetpacBonusItemUpdate
-void jetpacBonusItemUpdate(struct JetpacItem *);
+void func_jetpac_80027EC0(struct JetpacItem *);
 #endif
 #ifndef PROTO_SKIP_jetpacSpawnFuelPod
 void jetpacSpawnFuelPod(struct JetpacPlayer *);
@@ -61,7 +61,7 @@ void jetpacInitLedge(struct JetpacLedge *, s32, s32, s32, u8, u8, u8);
 void jetpacInitLedges(void);
 #endif
 #ifndef PROTO_SKIP_jetpacCheckLedgeCollision
-s32 jetpacCheckLedgeCollision(f32, f32, f32, f32, s32);
+s32 func_jetpac_80028CF8(f32, f32, f32, f32, s32);
 #endif
 #ifndef PROTO_SKIP_jetpacCheckLedgeEdge
 s32 jetpacCheckLedgeEdge(s32, s32, s32);

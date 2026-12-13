@@ -1,9 +1,0 @@
-# host src/menu/code_3E10.c
-# their menuMysteryDrawFileSlotLabel src/menu/3E10_screens.c
-_sprintf _sprintf
-hudDrawScaledText printText
-menuCheckSaveFile func_menu_800322D0
-menuComputeElementPosition func_menu_800317E8
-sMenuSelectedFile D_menu_80033F48
-sMenuTextTable label_string_pointer_array
-menuMysteryDrawFileSlotLabel func_menu_8002A088

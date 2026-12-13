@@ -10,16 +10,16 @@ struct CritterZone;
 void critterSetTargetSpeed(struct CritterObj *, struct CritterGroup *, f32);
 #endif
 #ifndef PROTO_SKIP_critterInitGroupType4
-void critterInitGroupType4(struct CritterGroup *);
+void func_critter_8002409C(struct CritterGroup *);
 #endif
 #ifndef PROTO_SKIP_critterInitGroupType01
-void critterInitGroupType01(struct CritterGroup *);
+void func_critter_800240EC(struct CritterGroup *);
 #endif
 #ifndef PROTO_SKIP_critterInitGroupType3
-void critterInitGroupType3(struct CritterGroup *);
+void func_critter_80024154(struct CritterGroup *);
 #endif
 #ifndef PROTO_SKIP_critterInitGroupType2
-void critterInitGroupType2(struct CritterGroup *);
+void func_critter_8002427C(struct CritterGroup *);
 #endif
 #ifndef PROTO_SKIP_critterPlayAudio
 void critterPlayAudio(struct CritterObj *);
@@ -73,13 +73,13 @@ Gfx *critterRenderGroups(Gfx *, struct CritterGroups *);
 void critterSetOffsetAtAngle(struct CritterZone *, struct CritterObj *, u8, s16, u8);
 #endif
 #ifndef PROTO_SKIP_critterSetRandomOffset
-void critterSetRandomOffset(struct CritterZone *, struct CritterObj *, u8, u8);
+void func_critter_80025F3C(struct CritterZone *, struct CritterObj *, u8, u8);
 #endif
 #ifndef PROTO_SKIP_critterPlaceInZone
-void critterPlaceInZone(struct CritterZone *, struct CritterObj *, u8);
+void func_critter_80025F8C(struct CritterZone *, struct CritterObj *, u8);
 #endif
 #ifndef PROTO_SKIP_critterUpdateZoneProximity
-void critterUpdateZoneProximity(struct CritterObj *);
+void func_critter_8002601C(struct CritterObj *);
 #endif
 #ifndef PROTO_SKIP_critterGetZone
 struct CritterZone *critterGetZone(struct CritterGroup *, u8);
@@ -127,6 +127,6 @@ Gfx *critterRender(Gfx *);
 void critterCleanup(struct CritterGroup *);
 #endif
 #ifndef PROTO_SKIP_critterInitGroup
-void critterInitGroup(struct CritterGroup *);
+void func_critter_80027118(struct CritterGroup *);
 #endif
 #endif

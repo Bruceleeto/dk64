@@ -330,7 +330,7 @@ void playerUpdateSlopeSlidePhysics(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerUpdateCommon)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_CEAE0/playerUpdateCommon.s")
 #else
-// C: imported/global_asm/playerUpdateCommon.c (tools/import_fn.py)
+// C: imported/global_asm/playerUpdateCommon.c
 #endif
 
 void playerCheckLedgeGrab();
@@ -929,7 +929,7 @@ void playerDecelerateAndApplyMotion(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerApplyDecelVelocityVector)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_CEAE0/playerApplyDecelVelocityVector.s")
 #else
-// C: imported/global_asm/playerApplyDecelVelocityVector.c (tools/import_fn.py)
+// C: imported/global_asm/playerApplyDecelVelocityVector.c
 #endif
 
 /*
@@ -1069,14 +1069,14 @@ s32 playerIsDamageOrKnockbackState(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerUpdateHorizontalVelocity)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_CEAE0/playerUpdateHorizontalVelocity.s")
 #else
-// C: imported/global_asm/playerUpdateHorizontalVelocity.c (tools/import_fn.py)
+// C: imported/global_asm/playerUpdateHorizontalVelocity.c
 #endif
 
 // doable
 #if !defined(NONMATCHING) || defined(NMOFF_playerApproachVelocity)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_CEAE0/playerApproachVelocity.s")
 #else
-// C: imported/global_asm/playerApproachVelocity.c (tools/import_fn.py)
+// C: imported/global_asm/playerApproachVelocity.c
 #endif
 
 /*
@@ -1771,7 +1771,7 @@ void playerComputePickupHoldPitch(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerHeldActorFollowStep)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_CEAE0/playerHeldActorFollowStep.s")
 #else
-// C: imported/global_asm/playerHeldActorFollowStep.c (tools/import_fn.py)
+// C: imported/global_asm/playerHeldActorFollowStep.c
 #endif
 
 /*
@@ -1815,7 +1815,7 @@ void playerRegisterHeldActorAlign(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_playerHeldActorAlignStep)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_CEAE0/playerHeldActorAlignStep.s")
 #else
-// C: imported/global_asm/playerHeldActorAlignStep.c (tools/import_fn.py)
+// C: imported/global_asm/playerHeldActorAlignStep.c
 #endif
 
 /*

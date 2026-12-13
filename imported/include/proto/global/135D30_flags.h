@@ -12,13 +12,13 @@ void flagsClearAllBank0(void);
 void flagsClearAllBank1(void);
 #endif
 #ifndef PROTO_SKIP_flagGet
-u8 flagGet(s16, u8);
+u8 isFlagSet(s16, u8);
 #endif
 #ifndef PROTO_SKIP_flagUpdateRangeCompletion
 void flagUpdateRangeCompletion(s16);
 #endif
 #ifndef PROTO_SKIP_flagSet
-void flagSet(s16, u8, u8);
+void setFlag(s16, u8, u8);
 #endif
 #ifndef PROTO_SKIP_flagTempsPruneUnloadedMaps
 void flagTempsPruneUnloadedMaps(void);

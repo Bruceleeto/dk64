@@ -88,7 +88,7 @@ u8 actorGetFloorSnapped(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_actorUpdateFloorContactAndTilt)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_69E60/actorUpdateFloorContactAndTilt.s")
 #else
-// C: imported/global_asm/actorUpdateFloorContactAndTilt.c (tools/import_fn.py)
+// C: imported/global_asm/actorUpdateFloorContactAndTilt.c
 #endif
 
 // TODO: What is this....?
