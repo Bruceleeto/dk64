@@ -3,6 +3,7 @@
 #include <kos.h>
 #include "gfx.h"
 
+// The PVR flips at the end of its scene; portGfxPresent (below) only drives the profiler.
 void portGfxInit(void) {
     gfx_window_init(320, 240, 1);
 }
@@ -15,11 +16,6 @@ int portGfxSetInterp(int level) {
 void portGfxRunDeferred(void) {
 }
 
-// The PVR flips at the end of its scene.
-void portGfxPresent(void *fb, int black) {
-    (void)fb;
-    (void)black;
-}
 
 void portGfxPumpEvents(void) {
 }
@@ -56,4 +52,66 @@ void pc_frame_list_begin(pvr_list_t list) {
 }
 
 void pc_frame_lists_done(void) {
+}
+
+// DC_PROF=1: where the time goes. Timer 1 samples the interrupted PC a few thousand times a second from 20 s to
+// 50 s after start; the counts (one per 32 bytes of code) go to /pc/prof_samples.bin, which tools/dc_prof.py reads.
+#if DC_PROF
+#define PROF_BASE 0x8c010000u
+#define PROF_BUCKETS (2048u * 1024u / 32u)
+static unsigned short sSamples[PROF_BUCKETS];
+static unsigned int sSampleInfo[4]; // samples, outside the range, bucket bytes, base
+static uint64_t sProfStart;
+static int sProfState;
+
+static void profIrq(irq_t code, irq_context_t *context, void *data) {
+    unsigned int bucket = (context->pc - PROF_BASE) / 32u;
+
+    (void)code;
+    (void)data;
+    timer_clear(TMU1);
+    sSampleInfo[0]++;
+    if (bucket >= PROF_BUCKETS) {
+        sSampleInfo[1]++;
+    } else if (sSamples[bucket] != 0xFFFF) {
+        sSamples[bucket]++;
+    }
+}
+
+static void profTick(void) {
+    uint64_t now = timer_ms_gettime64();
+
+    if (sProfState == 0) {
+        sProfStart = now;
+        sProfState = 1;
+    } else if (sProfState == 1 && now - sProfStart >= 20000) {
+        sSampleInfo[2] = 32;
+        sSampleInfo[3] = PROF_BASE;
+        irq_set_handler(EXC_TMU1_TUNI1, profIrq, NULL);
+        timer_prime(TMU1, 3989, 1);
+        timer_start(TMU1);
+        sProfState = 2;
+        printf("prof: sampling\n");
+    } else if (sProfState == 2 && now - sProfStart >= 50000) {
+        file_t f;
+
+        timer_stop(TMU1);
+        f = fs_open("/pc/prof_samples.bin", O_WRONLY | O_CREAT | O_TRUNC);
+        if (f != FILEHND_INVALID) {
+            fs_write(f, sSampleInfo, sizeof(sSampleInfo));
+            fs_write(f, sSamples, sizeof(sSamples));
+            fs_close(f);
+        }
+        sProfState = 3;
+        printf("prof: %u samples written to /pc/prof_samples.bin\n", sSampleInfo[0]);
+    }
+}
+#else
+#define profTick() ((void)0)
+#endif
+
+void portGfxPresent(void *fb, int black) {
+    (void)fb;
+    (void)black;
+    profTick();
 }
