@@ -805,6 +805,12 @@ def cmd_obj(src_syms, obj):
         ren.append(f'{their} {new}')
         if 'weak' in f[2:]:
             weak.append(new)
+    # The ports (IMPORT_PORT=1) give the game's own malloc, free and rand the names include/port_libc.h does, which
+    # the libc's keep theirs.
+    if os.environ.get('IMPORT_PORT'):
+        port = dict(re.findall(r'^#define (\w+) (dk64_\w+)$', open(os.path.join(ROOT, 'include/port_libc.h')).read(), re.M))
+        ren = [' '.join([r.split()[0], port.get(r.split()[1], r.split()[1])]) for r in ren]
+        weak = [port.get(w, w) for w in weak]
     # Targets whose C symbols carry a leading underscore (sh-elf: the Dreamcast build) set IMPORT_SYM_PREFIX.
     pre = os.environ.get('IMPORT_SYM_PREFIX', '')
     if pre:
