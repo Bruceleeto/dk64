@@ -1,6 +1,6 @@
-# Dreamcast port (KallistiOS), on the same code as the Linux port (Makefile.pc): the game C, the
-# TARGET_PC fixes, linux/reimpl.c and linux/main.c, the asset swappers and the audio HLE. Only the
-# SDL/GL pieces differ: dreamcast/gfx_pvr.c draws, dreamcast/null.c stands in for audio output, dreamcast/input.c reads the controller.
+# Dreamcast port (KallistiOS): the game C with its TARGET_PC fixes, the OS layer (linux/reimpl.c, linux/main.c),
+# the asset swappers and the audio HLE. DKR's Dreamcast renderer draws (dreamcast/gfx.c, on enDjinn, which owns
+# the PVR); dreamcast/null.c stands in for audio output, dreamcast/input.c reads the controller.
 #   source /opt/toolchains/dc/kos/environ.sh
 #   make -f Makefile.dc -j8          # build dk64.elf
 #   make -f Makefile.dc clean
@@ -44,7 +44,7 @@ endif
 CFLAGS_HOST     := $(filter-out -fno-builtin,$(BASE_CFLAGS)) -std=gnu11 -D__DREAMCAST__ -D_arch_dreamcast -D_arch_sub_pristine \
                    -DTARGET_PC -DLINUX -DDREAMCAST -D_LANGUAGE_C -DF3DEX_GBI_2 $(KOS_INC_PATHS) \
                    -DPC_ROM_PATH='"$(DC_ROM_MOUNT)/baserom.us.z64"' -DPC_PACK_PATH='"$(DC_ROM_MOUNT)/assets.bin"' -DPC_TEX_PATH='"$(DC_ROM_MOUNT)/textures.bin"' -DPC_NAT_PATH='"$(DC_ROM_MOUNT)/models.bin"' \
-                   -I include -I include/2.0L -I$(KOS_PORTS)/include
+                   -I include -I include/2.0L -I$(KOS_PORTS)/include -I dreamcast
 # The link goes through kos-cc, which adds KallistiOS's startup, linker script and libraries.
 KOS_LINK := $(KOS_BASE)/utils/build_wrappers/kos-cc
 
@@ -52,10 +52,12 @@ LIBULTRA_KEEP := createmesgqueue createthread destroythread getthreadid getthrea
                  recvmesg sendmesg seteventmesg setthreadpri startthread stopthread thread \
                  yieldthread getcurrfaultthread gettime settime settimer timerintr \
                  resetglobalintmask setglobalintmask virtualtophysical
-# Shared with Makefile.pc: everything but the GL renderer backend (gfx_gl.c, gfx_fb.c, gfx_combiner.c;
-# dreamcast/gfx_pvr.c draws instead), linux/audio/output.c and linux/input.c.
-SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c dreamcast/null.c dreamcast/input.c dreamcast/profile.c \
-             linux/gfx/gfx.c linux/gfx/gfx_tmem.c linux/gfx/gfx_native.c dreamcast/gfx_pvr.c \
+# enDjinn (third_party/enDjinn): video, the PVR's lists, controllers, its quick font.
+ENJ_DIR   := third_party/enDjinn
+ENJ_SRC   := $(filter-out %/enj_sound.c,$(wildcard $(ENJ_DIR)/code/*.c))
+# DKR's renderer and the port's hooks on it. native.c and native_state.c join once DK64 feeds them.
+DC_SRC    := dreamcast/gfx.c dreamcast/port_gfx.c dreamcast/null.c dreamcast/input.c
+SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c $(DC_SRC) $(ENJ_SRC) \
              $(wildcard port/*/*.c) \
              $(filter-out src/dk64_boot/ll.c src/global_asm/code_15010.hasm.c \
                           src/dk64_boot/os/% src/dk64_boot/io/%, \
@@ -68,15 +70,23 @@ DATA_DIR  := $(BUILD)/data
 O_FILES := $(addprefix $(BUILD)/,$(SRC_FILES:.c=.o) $(IMPORTED:.c=.o))
 
 .PHONY: all clean
-all: $(TARGET) pc/assets.bin pc/textures.bin pc/models.bin
+all: $(TARGET) pc/assets.bin
 
-# the asset pack and pre-converted textures, made by Makefile.pc, where testcast's /pc finds them
-.PHONY: assets-pack
-assets-pack:
-	env -u CC -u CFLAGS -u LDFLAGS $(MAKE) -f Makefile.pc build/assets.bin build/textures.bin build/models.bin
-pc/assets.bin pc/textures.bin pc/models.bin: pc/%: assets-pack
+# The asset pack, where testcast's /pc finds it: tools/pc_pack.py unpacks every pointer-table file, then
+# pc_packswap (a 32-bit host program) runs each through the game's own swappers.
+HOST_CFLAGS := -m32 -O2 -w -fno-common -fsigned-char -DTARGET_PC -DLINUX -D_LANGUAGE_C -DF3DEX_GBI_2 \
+               -I include -I include/2.0L -I port -I dreamcast
+SWAP_SRC := $(filter-out port/endian/audio_swap.c,$(wildcard port/endian/*.c))
+build/pc_packswap: tools/pc_packswap.c $(SWAP_SRC)
+	@mkdir -p $(dir $@)
+	env -u CC -u CFLAGS -u LDFLAGS gcc $(HOST_CFLAGS) -o $@ $^
+build/assets.v1.bin: baserom.us.z64 tools/pc_pack.py
+	python3 tools/pc_pack.py $< $@
+build/assets.bin: build/assets.v1.bin build/pc_packswap
+	build/pc_packswap $< $@
+pc/assets.bin: build/assets.bin
 	mkdir -p pc
-	cmp -s build/$* $@ || cp build/$* $@
+	cmp -s $< $@ || cp $< $@
 
 # Data and symbol pins, as for the PC (tools/pc_data.py writes plain gas that the SH4 assembler
 # takes too). sh-elf C symbols carry a leading underscore, so the data's get one.
@@ -108,9 +118,15 @@ $(BUILD)/linux/%.o: linux/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS_HOST) -c -o $@ $<
 
+# DKR's renderer and enDjinn: as DKR builds them (gnu23, sh4zam's fsrra/fsca).
+CFLAGS_ENJ := $(filter-out -std=gnu11,$(CFLAGS_HOST)) -std=gnu23 -mfsrra -mfsca -I $(ENJ_DIR)/include -I$(KOS_BASE)/utils \
+              -DENJ_CBASEPATH='"$(DC_ROM_MOUNT)/"' -DENJ_INJECT_QFONT=1 -DSHZ_BACKEND=SHZ_SH4
 $(BUILD)/dreamcast/%.o: dreamcast/%.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS_HOST) -I linux/gfx -c -o $@ $<
+	$(CC) $(CFLAGS_ENJ) -c -o $@ $<
+$(BUILD)/$(ENJ_DIR)/%.o: $(ENJ_DIR)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_ENJ) -c -o $@ $<
 
 # Warp menu map names, from the Maps enum.
 $(BUILD)/warp_maps.h: tools/pc_warp_maps.py include/enums.h

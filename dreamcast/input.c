@@ -7,7 +7,6 @@
 // Controllers with more inputs (twin sticks, arcade sticks): Z -> L, C -> C-up, D -> C-right,
 // second d-pad -> N64 d-pad, second stick -> C buttons.
 #include <kos.h>
-#include "profile.h"
 
 // CONT_* button bits from PR/os_cont.h.
 #define BTN_A 0x8000
@@ -81,10 +80,6 @@ void pc_input_poll(void) {
     sStickX = 0;
     sStickY = 0;
     if (dev == NULL || (st = (cont_state_t *) maple_dev_status(dev)) == NULL) {
-        return;
-    }
-    // both triggers and Y: the profiler's (the game doesn't see them)
-    if (profOverlayPad(st->ltrig, st->rtrig, (st->buttons & CONT_Y) != 0)) {
         return;
     }
     for (i = 0; i < COUNT(sPadButtons); i++) {
