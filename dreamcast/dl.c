@@ -69,12 +69,38 @@ static void batchDraw(void *data) {
     gfx_draw_tris(&sVerts[b->first], b->count);
 }
 
+#define NEAR_W 0.01f
+
+// dreamcast/dl_xf.c: x, y, z, w and the screen position of n vertices, written to the start of each Vert
+void dl_transform(const float *mvp, const short *vtx, int n, void *out, unsigned int outStride, float nearW, float ax,
+                  float bx, float ay, float by);
+
 // ---- RSP state
 typedef struct {
     float x, y, z, w; // clip space
+    float sx, sy;     // screen pixels, when w is past the near plane
     float u, v;       // texels, before the tile's offset
-    u8 r, g, b, a;
+    u8 r, g, b, a;    // shade
+    u8 cr, cg, cb, ca; // through the combiner, as of gen
+    u32 gen;
 } Vert;
+
+// The combiner for the batch's state, as a line in the shade colour: out = k0 + k1 * shade, per channel (0..255).
+// Made again when the state changes (gen).
+static struct {
+    float k0[4], k1[4];
+    u32 gen;
+    int dirty, textured;
+} C = { .dirty = 1 };
+static void ccCompile(void);
+static inline void ccVert(Vert *d) {
+    float c;
+    c = C.k0[0] + C.k1[0] * d->r; d->cr = c <= 0.0f ? 0 : c >= 255.0f ? 255 : (u8)c;
+    c = C.k0[1] + C.k1[1] * d->g; d->cg = c <= 0.0f ? 0 : c >= 255.0f ? 255 : (u8)c;
+    c = C.k0[2] + C.k1[2] * d->b; d->cb = c <= 0.0f ? 0 : c >= 255.0f ? 255 : (u8)c;
+    c = C.k0[3] + C.k1[3] * d->a; d->ca = c <= 0.0f ? 0 : c >= 255.0f ? 255 : (u8)c;
+    d->gen = C.gen;
+}
 
 typedef struct {
     u8 fmt, siz, pal, cms, cmt, masks, maskt, shifts, shiftt;
@@ -92,7 +118,8 @@ typedef struct {
 
 static struct {
     u32 seg[16];
-    float mv[10][4][4], proj[4][4], mvp[4][4];
+    float mvp[4][4] __attribute__((aligned(32)));
+    float mv[10][4][4], proj[4][4];
     int mvDepth, mvpDirty;
     float vpScale[3], vpTrans[3];
     Vert vtx[64];
@@ -187,16 +214,19 @@ static void loadVertices(u32 addr, int n, int v0) {
     if ((R.geometry & G_LIGHTING) && R.lightsDirty) {
         lightsUpdate();
     }
+    if (C.dirty) {
+        ccCompile();
+    }
+    // R.mvp is row vectors times the matrix: XMTRX's column-major layout as it is
+    dl_transform(&R.mvp[0][0], (const short *)src, n, &R.vtx[v0], sizeof(Vert), NEAR_W, R.vpScale[0], R.vpTrans[0],
+                 -R.vpScale[1], R.vpTrans[1]);
+    {
+    float su = R.texScaleS / (32.0f * 65536.0f), sv = R.texScaleT / (32.0f * 65536.0f);
     for (i = 0; i < n; i++) {
         const Vtx_t *v = &src[i].v;
         Vert *d = &R.vtx[v0 + i];
-        float x = v->ob[0], y = v->ob[1], z = v->ob[2];
-        d->x = x * R.mvp[0][0] + y * R.mvp[1][0] + z * R.mvp[2][0] + R.mvp[3][0];
-        d->y = x * R.mvp[0][1] + y * R.mvp[1][1] + z * R.mvp[2][1] + R.mvp[3][1];
-        d->z = x * R.mvp[0][2] + y * R.mvp[1][2] + z * R.mvp[2][2] + R.mvp[3][2];
-        d->w = x * R.mvp[0][3] + y * R.mvp[1][3] + z * R.mvp[2][3] + R.mvp[3][3];
-        d->u = v->tc[0] / 32.0f * (R.texScaleS / 65536.0f);
-        d->v = v->tc[1] / 32.0f * (R.texScaleT / 65536.0f);
+        d->u = v->tc[0] * su;
+        d->v = v->tc[1] * sv;
         if (R.geometry & G_LIGHTING) {
             const Vtx_tn *t = &src[i].n;
             float nx = t->n[0], ny = t->n[1], nz = t->n[2];
@@ -220,6 +250,8 @@ static void loadVertices(u32 addr, int n, int v0) {
             d->b = v->cn[2];
             d->a = v->cn[3];
         }
+        ccVert(d);
+    }
     }
 }
 
@@ -278,19 +310,12 @@ static int ccUsesTexel(void) {
 #undef TXC
 }
 
-static void combine(const Vert *v, GfxTriVert *o) {
+static void combineShade(const float *shade, float *comb) {
     u32 w0 = R.combine0, w1 = R.combine1;
     int two = ((R.otherH >> G_MDSFT_CYCLETYPE) & 3) == 1;
-    float shade[4], comb[4] = { 0, 0, 0, 0 }, out[4];
+    float out[4];
     int cyc, ch;
-    if (R.geometry & G_SHADE) {
-        shade[0] = v->r / 255.0f;
-        shade[1] = v->g / 255.0f;
-        shade[2] = v->b / 255.0f;
-        shade[3] = v->a / 255.0f;
-    } else {
-        shade[0] = shade[1] = shade[2] = shade[3] = 1.0f;
-    }
+    comb[0] = comb[1] = comb[2] = comb[3] = 0.0f;
     for (cyc = 0; cyc <= two; cyc++) {
         int a = cyc ? (w0 >> 5) & 0xF : (w0 >> 20) & 0xF;
         int c = cyc ? w0 & 0x1F : (w0 >> 15) & 0x1F;
@@ -312,6 +337,34 @@ static void combine(const Vert *v, GfxTriVert *o) {
             comb[ch] = out[ch] < 0.0f ? 0.0f : out[ch] > 1.0f ? 1.0f : out[ch];
         }
     }
+}
+
+static void ccCompile(void) {
+    static const float zero[4] = { 0, 0, 0, 0 }, one[4] = { 1, 1, 1, 1 };
+    float a[4], b[4];
+    int ch;
+    combineShade((R.geometry & G_SHADE) ? zero : one, a);
+    combineShade(one, b);
+    for (ch = 0; ch < 4; ch++) {
+        C.k0[ch] = a[ch] * 255.0f;
+        C.k1[ch] = b[ch] - a[ch];
+    }
+    C.textured = R.texOn && ccUsesTexel();
+    C.gen++;
+    C.dirty = 0;
+}
+
+static void combine(const Vert *v, GfxTriVert *o) {
+    float shade[4], comb[4];
+    if (R.geometry & G_SHADE) {
+        shade[0] = v->r / 255.0f;
+        shade[1] = v->g / 255.0f;
+        shade[2] = v->b / 255.0f;
+        shade[3] = v->a / 255.0f;
+    } else {
+        shade[0] = shade[1] = shade[2] = shade[3] = 1.0f;
+    }
+    combineShade(shade, comb);
     o->r = (u8)(comb[0] * 255.0f);
     o->g = (u8)(comb[1] * 255.0f);
     o->b = (u8)(comb[2] * 255.0f);
@@ -337,6 +390,17 @@ typedef struct {
 } TexEntry;
 static TexEntry sTex[TEX_CACHE];
 static u32 sTexRgba[256 * 256];
+
+static void texEvict(u32 age) {
+    int i;
+    for (i = 0; i < TEX_CACHE; i++) {
+        if (sTex[i].handle != 0 && R.frame - sTex[i].frame >= age) {
+            gfx_delete_texture(sTex[i].handle);
+            sTex[i].handle = 0;
+            sTex[i].src = NULL;
+        }
+    }
+}
 
 static const Load *findLoad(const Load *list, int n, u16 tmem) {
     int i;
@@ -378,6 +442,19 @@ static u32 hashBytes(const u8 *p, u32 n) {
         h = (h ^ *(const u32 *)(p + i)) * 16777619u;
     }
     return h;
+}
+
+// whether a texture changed: 32 words spread over it, not all of it, each frame
+static u32 hashSample(const u8 *p, u32 n) {
+    u32 h = 2166136261u, i, step;
+    if (n <= 128) {
+        return hashBytes(p, n);
+    }
+    step = (n / 32) & ~3u;
+    for (i = 0; i < 32; i++) {
+        h = (h ^ *(const u32 *)(p + i * step)) * 16777619u;
+    }
+    return (h ^ *(const u32 *)(p + ((n - 4) & ~3u))) * 16777619u;
 }
 
 static u32 textureFor(int ti, int *w, int *h) {
@@ -429,13 +506,13 @@ static u32 textureFor(int ti, int *w, int *h) {
         if (e->frame == R.frame) {
             return e->handle;
         }
-        hash = hashBytes(l->src, bytes) ^ (pal ? hashBytes(pal, 32) : 0);
+        hash = hashSample(l->src, bytes) ^ (pal ? hashBytes(pal, 32) : 0);
         e->frame = R.frame;
         if (hash == e->hash) {
             return e->handle;
         }
     } else {
-        hash = hashBytes(l->src, bytes) ^ (pal ? hashBytes(pal, 32) : 0);
+        hash = hashSample(l->src, bytes) ^ (pal ? hashBytes(pal, 32) : 0);
     }
     if (e->handle != 0) {
         gfx_delete_texture(e->handle);
@@ -485,6 +562,11 @@ static u32 textureFor(int ti, int *w, int *h) {
         }
     }
     e->handle = gfx_create_texture(sTexRgba, tw, th, t->cms, t->cmt);
+    if (e->handle == 0) {
+        // video memory or the renderer's slots are full: drop what this frame and the last haven't drawn
+        texEvict(2);
+        e->handle = gfx_create_texture(sTexRgba, tw, th, t->cms, t->cmt);
+    }
     e->src = l->src;
     e->pal = pal;
     e->key = key;
@@ -557,17 +639,6 @@ static void emit(Batch *b, const GfxTriVert *t) {
     b->count += 3;
 }
 
-static void project(const Vert *v, const Tile *t, float tw, float th, GfxTriVert *o) {
-    float iw = 1.0f / v->w;
-    o->x = v->x * iw * R.vpScale[0] + R.vpTrans[0];
-    o->y = -v->y * iw * R.vpScale[1] + R.vpTrans[1];
-    o->z = v->z * iw;
-    o->w = v->w;
-    o->u = (v->u * shiftScale(t->shifts) - t->uls / 4.0f) / tw;
-    o->v = (v->v * shiftScale(t->shiftt) - t->ult / 4.0f) / th;
-    o->fog = 0.0f;
-}
-
 static void lerpVert(const Vert *a, const Vert *b, float f, Vert *o) {
     o->x = a->x + (b->x - a->x) * f;
     o->y = a->y + (b->y - a->y) * f;
@@ -581,23 +652,46 @@ static void lerpVert(const Vert *a, const Vert *b, float f, Vert *o) {
     o->a = (u8)(a->a + (b->a - a->a) * f);
 }
 
-#define NEAR_W 0.01f
+// the batch's texture coordinates: u = s * ku + bu, over the tile's size
+static float sKu, sBu, sKv, sBv;
 
-static void triangle(int i0, int i1, int i2) {
-    const Vert *in[3] = { &R.vtx[i0], &R.vtx[i1], &R.vtx[i2] };
-    Vert poly[4];
-    int n = 0, i, textured = R.texOn && ccUsesTexel();
+static void batchUv(void) {
     const Tile *t = &R.tile[R.texTile];
     float tw = 1.0f, th = 1.0f;
-    GfxTriVert out[4], tri[3];
+    if (C.textured) {
+        tw = ((t->lrs - t->uls) >> 2) + 1;
+        th = ((t->lrt - t->ult) >> 2) + 1;
+        if (t->masks && (1 << t->masks) < tw) tw = 1 << t->masks;
+        if (t->maskt && (1 << t->maskt) < th) th = 1 << t->maskt;
+    }
+    sKu = shiftScale(t->shifts) / tw;
+    sBu = -(t->uls / 4.0f) / tw;
+    sKv = shiftScale(t->shiftt) / th;
+    sBv = -(t->ult / 4.0f) / th;
+}
 
-    if (R.cimg != NULL && R.cimg == R.zimg) {
-        return;
+static inline void corner(Vert *v, GfxTriVert *o) {
+    if (v->gen != C.gen) {
+        ccVert(v);
     }
-    if (in[0]->w < NEAR_W && in[1]->w < NEAR_W && in[2]->w < NEAR_W) {
-        return;
-    }
-    // near plane: a triangle becomes at most a quad
+    o->x = v->sx;
+    o->y = v->sy;
+    o->z = 0.0f;
+    o->w = v->w;
+    o->u = v->u * sKu + sBu;
+    o->v = v->v * sKv + sBv;
+    o->fog = 0.0f;
+    o->r = v->cr;
+    o->g = v->cg;
+    o->b = v->cb;
+    o->a = v->ca;
+}
+
+static __attribute__((noinline)) void triangleNear(Vert **in) {
+    Vert poly[4];
+    GfxTriVert out[4], tri[3];
+    int n = 0, i;
+
     for (i = 0; i < 3; i++) {
         const Vert *a = in[i], *b = in[(i + 1) % 3];
         int ain = a->w >= NEAR_W, bin = b->w >= NEAR_W;
@@ -605,24 +699,16 @@ static void triangle(int i0, int i1, int i2) {
             poly[n++] = *a;
         }
         if (ain != bin) {
-            lerpVert(a, b, (NEAR_W - a->w) / (b->w - a->w), &poly[n++]);
+            lerpVert(a, b, (NEAR_W - a->w) / (b->w - a->w), &poly[n]);
+            poly[n].gen = 0;
+            n++;
         }
-    }
-    if (sCur == NULL) {
-        sCur = batchOpen(textured, 0);
-        if (sCur == NULL) {
-            return;
-        }
-    }
-    if (textured) {
-        tw = ((t->lrs - t->uls) >> 2) + 1;
-        th = ((t->lrt - t->ult) >> 2) + 1;
-        if (t->masks && (1 << t->masks) < tw) tw = 1 << t->masks;
-        if (t->maskt && (1 << t->maskt) < th) th = 1 << t->maskt;
     }
     for (i = 0; i < n; i++) {
-        project(&poly[i], t, tw, th, &out[i]);
-        combine(&poly[i], &out[i]);
+        float iw = 1.0f / poly[i].w;
+        poly[i].sx = poly[i].x * iw * R.vpScale[0] + R.vpTrans[0];
+        poly[i].sy = -poly[i].y * iw * R.vpScale[1] + R.vpTrans[1];
+        corner(&poly[i], &out[i]);
     }
     tri[0] = out[0];
     tri[1] = out[1];
@@ -633,6 +719,50 @@ static void triangle(int i0, int i1, int i2) {
         tri[2] = out[3];
         emit(sCur, tri);
     }
+}
+
+static void triangle(int i0, int i1, int i2) {
+    Vert *in[3] = { &R.vtx[i0], &R.vtx[i1], &R.vtx[i2] };
+    int near = (in[0]->w < NEAR_W) + (in[1]->w < NEAR_W) + (in[2]->w < NEAR_W);
+    GfxTriVert *o;
+
+    if (near == 3 || (R.cimg != NULL && R.cimg == R.zimg)) {
+        return;
+    }
+    if (C.dirty) {
+        ccCompile();
+    }
+    if (near == 0 && (R.geometry & (G_CULL_FRONT | G_CULL_BACK))) {
+        float area = (in[1]->sx - in[0]->sx) * (in[2]->sy - in[0]->sy) - (in[2]->sx - in[0]->sx) * (in[1]->sy - in[0]->sy);
+        if (R.vpScale[0] * R.vpScale[1] < 0.0f) {
+            area = -area;
+        }
+        // y runs down the screen: a front face (anticlockwise in the N64's view) has a negative area here
+        if (area < 0.0f ? (R.geometry & G_CULL_FRONT) : (R.geometry & G_CULL_BACK)) {
+            return;
+        }
+    }
+    if (sCur == NULL) {
+        sCur = batchOpen(C.textured, 0);
+        if (sCur == NULL) {
+            return;
+        }
+        batchUv();
+    }
+    if (near) {
+        triangleNear(in);
+        return;
+    }
+    if (sVertCount + 3 > MAX_TRI_VERTS) {
+        sFull = 1;
+        return;
+    }
+    o = &sVerts[sVertCount];
+    corner(in[0], &o[0]);
+    corner(in[1], &o[1]);
+    corner(in[2], &o[2]);
+    sVertCount += 3;
+    sCur->count += 3;
 }
 
 static void rect(float x0, float y0, float x1, float y1, float s0, float t0, float s1, float t1, int textured) {
@@ -686,6 +816,7 @@ static void setOther(u32 *mode, u32 w0, u32 w1) {
 
 static void dirty(void) {
     sCur = NULL;
+    C.dirty = 1;
 }
 
 static void run(const u32 *cmd) {
