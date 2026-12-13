@@ -1,4 +1,7 @@
 #include "common.h"
+void mapSaveSlotAndTransition(s32 map, s32 exitIndex, s32 returnExitIndex, s16 flags);
+void projectileTrySpawnFromSlot(Actor *arg0);
+void sfxPlayScriptActorSoundForPlayer(Actor *actor, s16 sound, u8 slot);
 
 extern u8 D_global_asm_80750AB8;
 extern s32 D_global_asm_80750FF0;

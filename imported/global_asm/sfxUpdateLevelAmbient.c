@@ -127,7 +127,7 @@ f32 gAmbientGroupSentVolume[16];
 f32 gAmbientGroupSentPan[16];
 u8 sfxGetBankIndex(s16 sfxId);
 u8 sfxGetChannelIndex(s16 sfxId);
-void sfxSetMode();
+void sfxSetMode(u8 arg0);
 
 
 extern PlayerStruct *gPlayerSlots;
@@ -140,11 +140,11 @@ void sfxPlayCurrent(u8 unused0, u8 unused1, u8 unused2);
 extern N_CSPlayer *gSeqPlayers[];
 void sfxUpdateChannels(void);
 void sfxAllocateChannel(s32 sfxId, f32 volume);
-void sfxStopChannel();
+void sfxStopChannel(s32 arg0, u8 arg1);
 void sfxStopAllChannels(void);
 void seqRouteChannelVolume(s32 sfxId, f32 volume);
-void sfxSetChannelParam();
-f32 sfxGetChannelVolume();
+void sfxSetChannelParam(s32 arg0, s32 arg1, u8 arg2);
+f32 sfxGetChannelVolume(s32 arg0);
 void sfxSetChannelTempo(s32 sfxId, f32 scale);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)

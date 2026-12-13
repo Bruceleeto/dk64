@@ -195,7 +195,7 @@ extern Actor *gActivePlayerActor;
 
 extern u32 gGlobalCutsceneFlags;
 void hudSpawnCountdownTimer(s32, s32, u8, void *);
-void modelAnimEntrySetUnkC();
+void modelAnimEntrySetUnkC(s16 arg0, s16 arg1, s16 arg2);
  // ORIG: case 0x4C passes h in a2 as computed (sll/sra at 0x29cc/0x29d0) into jal 0x29e0; the shared (s16, s16, s16) prototype re-narrows a2 before the call; owner 54150 narrows a0 itself (sll/sra at 0x15c0) and an s32 owner does not fdiff
 
 void csCmdExec(CsCmd *cmd, CsState *cs, s16 csId) {

@@ -219,7 +219,7 @@ u8 proxPathGetActorPosition(Actor *arg0, u8 arg1, f32 *arg2, f32 *arg3, f32 *arg
             break;
         case 1:
         case 2:
-            propIndex = hashTableLookup(arg0);
+            propIndex = hashTableLookup((s32)arg0);
             *arg2 = D_global_asm_807F6000[propIndex].x_position;
             *arg3 = D_global_asm_807F6000[propIndex].y_position;
             *arg4 = D_global_asm_807F6000[propIndex].z_position;
@@ -265,8 +265,8 @@ u8 proxPathFindNearestSegment(Actor *arg0, Struct807FDCC0 *arg1, f32 *arg2, s8 *
                     break;
                 case 1:
                 case 2:
-                    modelSlotGetNodePos(arg1->unk0, 1, boneIndex1, &x1, &y1, &z1);
-                    modelSlotGetNodePos(arg1->unk0, 1, boneIndex2, &x2, &y2, &z2);
+                    modelSlotGetNodePos((s32)arg1->unk0, 1, boneIndex1, &x1, &y1, &z1);
+                    modelSlotGetNodePos((s32)arg1->unk0, 1, boneIndex2, &x2, &y2, &z2);
                     break;
             }
             camClosestPointOnSegment(arg0->x_position, arg0->y_position, arg0->z_position, x1, y1, z1, x2, y2, z2, &cx, &cy, &cz);
@@ -293,7 +293,7 @@ s32 proxPathSegmentAngleCheck(Struct807FDCC0 *arg0, s32 arg1, s16 arg2) {
     if (!arg0->unk4) {
         return TRUE;
     }
-    propIndex = hashTableLookup(arg0->unk0);
+    propIndex = hashTableLookup((s32)arg0->unk0);
     switch (D_global_asm_807F6000[propIndex].object_type) {
         case 0xC9: // Ladder
         case 0xCA: // Ladder
@@ -331,8 +331,8 @@ f32 proxPathAttachToSegment(Actor *arg0, PlayerAdditionalActorData *arg1, Struct
             break;
         case 1:
         case 2:
-            modelSlotGetNodePos(arg2->unk0, 1, boneIndex1, &x1, &y1, &z1);
-            modelSlotGetNodePos(arg2->unk0, 1, boneIndex2, &x2, &y2, &z2);
+            modelSlotGetNodePos((s32)arg2->unk0, 1, boneIndex1, &x1, &y1, &z1);
+            modelSlotGetNodePos((s32)arg2->unk0, 1, boneIndex2, &x2, &y2, &z2);
             break;
     }
     getBonePosition(arg0, 1, &x3, &y3, &z3);
@@ -484,14 +484,14 @@ void proxPathFollowerStep(Struct807300BC *arg0) {
     bone2 = current->unk34[seg].unk1;
     switch (current->unk6) {
         case 0:
-            proxPathGetSegmentMatrices(current->unk0, current->unk4, bone1, bone2, &mtx1, &mtx2);
+            proxPathGetSegmentMatrices(current->unk0, current->unk4, bone1, bone2, (void **)&mtx1, (void **)&mtx2);
             mtxLerpL(mtx1, mtx2, 1.0 - frac, &blend);
             angle = (actor->y_rotation - PaaD->unk130->y_rotation) & 0xFFF;
             guRotateF(sp60, (angle / 4095.0) * 360.0, 0.0f, 1.0f, 0.0f);
             guTranslateF(spA0, 0.0f, PaaD->unk138 + -80.0, 0.0f);
             guMtxCatF(sp60, spA0, spA0);
-            guMtxL2F(&actor->unkC, &blend);
-            guMtxCatF(spA0, &actor->unkC, &actor->unkC);
+            guMtxL2F((float (*)[4])&actor->unkC, &blend);
+            guMtxCatF(spA0, (float (*)[4])&actor->unkC, (float (*)[4])&actor->unkC);
             getBonePosition(actor, 8, &actor->x_position, &actor->y_position, &actor->z_position);
             PaaD->unk19C = 0;
             PaaD->unk19E = 0xFFF;
@@ -538,10 +538,10 @@ void proxPathInterpolatePosition(u8 arg0, f32 arg1, Struct807FDCC0 *arg2, f32 *a
     switch (arg2->unk4) {
         case 1:
         case 2:
-            modelSlotGetNodePos(arg2->unk0, 1, bones[0], &sp4C[0][0], &sp4C[0][1], &sp4C[0][2]);
-            modelSlotGetNodePos(arg2->unk0, 1, bones[1], &sp4C[1][0], &sp4C[1][1], &sp4C[1][2]);
-            modelSlotGetNodePos(arg2->unk0, 1, bones[2], &sp4C[2][0], &sp4C[2][1], &sp4C[2][2]);
-            modelSlotGetNodePos(arg2->unk0, 1, bones[3], &sp4C[3][0], &sp4C[3][1], &sp4C[3][2]);
+            modelSlotGetNodePos((s32)arg2->unk0, 1, bones[0], &sp4C[0][0], &sp4C[0][1], &sp4C[0][2]);
+            modelSlotGetNodePos((s32)arg2->unk0, 1, bones[1], &sp4C[1][0], &sp4C[1][1], &sp4C[1][2]);
+            modelSlotGetNodePos((s32)arg2->unk0, 1, bones[2], &sp4C[2][0], &sp4C[2][1], &sp4C[2][2]);
+            modelSlotGetNodePos((s32)arg2->unk0, 1, bones[3], &sp4C[3][0], &sp4C[3][1], &sp4C[3][2]);
             break;
         case 0:
             getBonePosition(arg2->unk0, bones[0], &sp4C[0][0], &sp4C[0][1], &sp4C[0][2]);
@@ -558,14 +558,14 @@ void proxPathInterpolatePosition(u8 arg0, f32 arg1, Struct807FDCC0 *arg2, f32 *a
 void proxPathGetSegmentMatrices(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, void **arg4, void **arg5) {
     switch (arg1) {
         case 0:
-            *arg4 = actorStepSubNodeList(arg0, arg2);
-            *arg5 = actorStepSubNodeList(arg0, arg3);
+            *arg4 = (void *)(actorStepSubNodeList(arg0, arg2));
+            *arg5 = (void *)(actorStepSubNodeList(arg0, arg3));
             break;
         case 1:
         case 2:
-            *arg4 = modelSlotGetNodeMatrix(arg0, 1, arg2);
+            *arg4 = modelSlotGetNodeMatrix((s32)arg0, 1, arg2);
             heapFreeDeferred(*arg4);
-            *arg5 = modelSlotGetNodeMatrix(arg0, 1, arg3);
+            *arg5 = modelSlotGetNodeMatrix((s32)arg0, 1, arg3);
             heapFreeDeferred(*arg5);
             break;
     }

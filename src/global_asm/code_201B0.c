@@ -1,4 +1,10 @@
 #include "common.h"
+#ifdef TARGET_PC // the N64 side calls it with 3 arguments (camComputeFocusPosOffset)
+void camComputeFocusPos(void *st, f32 *outX, f32 *outY, f32 *outZ);
+#endif
+void camCueTimerTick(void);
+s16 camPathGetLength(s16 startPath);
+void camUpdateFollow(Actor *camActor, f32 *eyeX, f32 *eyeY, f32 *eyeZ, f32 *focusX, f32 *focusY, f32 *focusZ);
 
 typedef struct CutsceneBank_unk0 {
     u8 pad0[4];
@@ -350,7 +356,7 @@ void camSetTarget(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg
         }
         aaD->unkF3 = arg2;
     } else {
-        camReturnToFollow(arg0, aaD->unk0);
+        camReturnToFollow(arg0, (Actor *)aaD->unk0);
     }
 }
 
@@ -428,7 +434,7 @@ void camSetTargetScaled(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s
         global_properties_bitfield |= 0x2000;
         camResetPlayerViewports(aaD->unkFB);
     } else {
-        camReturnToFollow(arg0, aaD->unk0);
+        camReturnToFollow(arg0, (Actor *)aaD->unk0);
     }
 }
 
@@ -1200,10 +1206,10 @@ void camUpdate(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4, f32* arg
     if (AAD->unkF7 != 0) {
         AAD->unkF7--;
     }
-    camUpdateFollowHeight(AAD);
+    camUpdateFollowHeight((Struct_8061D060_arg0 *)AAD);
     camUpdateFollowTargetDistance(arg0);
     arg0->z_rotation = mathAngleEaseToward(arg0->z_rotation, temp_v0->z_rotation, 20.0f);
-    camUpdatePlayerYaw(AAD);
+    camUpdatePlayerYaw((AAD_8061C0FC *)AAD);
     switch (is_cutscene_active) {
         case 0:
             if ((AAD->unkAC & 0x100) == 0) {
@@ -1231,7 +1237,7 @@ void camUpdate(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4, f32* arg
                     }
                 }
             }
-            camCalculateTargetDistanceAndAngles(AAD);
+            camCalculateTargetDistanceAndAngles((Struct_8061D6A8_arg0 *)AAD);
             if (AAD->unkAC & 0x80000000) {
                 camApplyFixedView(arg0);
             } else {
@@ -1278,9 +1284,9 @@ void camUpdate(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4, f32* arg
             if (camCueTimerIsRunning()) {
                 camCueTimerTick();
             }
-            camSampleFloorHeight(arg0, AAD, *arg1, *arg3);
+            camSampleFloorHeight(arg0, (Struct8061B7E0 *)AAD, *arg1, *arg3);
             if (D_global_asm_807F5CF4 & 0x40) {
-                camApplySway(AAD, arg1, arg2, arg3, 0.2f, 0.1f, 50.0f, 40.0f);
+                camApplySway((Struct8061B660 *)AAD, arg1, arg2, arg3, 0.2f, 0.1f, 50.0f, 40.0f);
             } else {
                 if (D_global_asm_807476E4 != 0) {
                     D_global_asm_807476E4--;
@@ -1349,10 +1355,10 @@ void camUpdate(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4, f32* arg
                                             camSetZoomForDistance(arg0, (s16) (s32) AAD->unkA0);
                                         }
                                         AAD->unk94 = AAD->unkA0 / 3.0;
-                                        camStartBlendRamp(AAD, 0x1E);
+                                        camStartBlendRamp((AAD_8061F164 *)AAD, 0x1E);
                                         AAD->unkF3 = 1U;
                                         global_properties_bitfield &= ~0x2000;
-                                        camCalculateTargetDistanceAndAngles(AAD);
+                                        camCalculateTargetDistanceAndAngles((Struct_8061D6A8_arg0 *)AAD);
                                     }
                                     break;
                                 case 14:
@@ -1443,7 +1449,7 @@ void camUpdate(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4, f32* arg
                             *arg6 = AAD->unk80;
                     }
                     if (AAD->unkF2) {
-                        camApplyShake(AAD, arg1, arg2, arg3, AAD->unkC0, 0);
+                        camApplyShake((Struct8061EDA0 *)AAD, arg1, arg2, arg3, AAD->unkC0, 0);
                     }
                 }
             }
@@ -1456,7 +1462,7 @@ void camUpdate(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4, f32* arg
         AAD->unkAC &= ~4;
     }
     if (AAD->unkF2 != 0) {
-        camApplyShake(AAD, arg4, arg5, arg6, AAD->unkC0 * 0.333, 1);
+        camApplyShake((Struct8061EDA0 *)AAD, arg4, arg5, arg6, AAD->unkC0 * 0.333, 1);
     }
     if (!(AAD->unkAC & 0x100)) {
         camPolarFromPoints(&sp84, &sp80, *arg4, *arg5, *arg6, *arg1, *arg2, *arg3);
@@ -1575,7 +1581,7 @@ void camStartBlendRampToEye(Actor *arg0, f32 arg1, f32 arg2, f32 arg3) {
     sp2A = mathAngleBetweenPoints2D(aaD->unk0->x_position, aaD->unk0->z_position, arg1, arg3);
     sp26 = mathAngleDistance(sp2A, mathAngleBetweenPoints2D(aaD->unk0->x_position, aaD->unk0->z_position, arg0->unk88, arg0->unk90));
     d = sqrtf(SQ(arg1 - arg0->unk88) + SQ(arg2 - arg0->unk8C) + SQ(arg3 - arg0->unk90));
-    camStartBlendRamp(aaD, d * MAX(1.0, sp26 * 0.0009765625));
+    camStartBlendRamp((AAD_8061F164 *)aaD, d * MAX(1.0, sp26 * 0.0009765625));
 }
 
 void camClosestPointOnSegment(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 *arg9, f32 *argA, f32 *argB) {
@@ -1620,7 +1626,7 @@ void camApplyZoneWeightLinks(u8 *arg0) {
         temp_v1 = *((new_var = arg0) + i);
         temp_a1 = new_var + i;
         if (temp_v1 != 0) {
-            temp_a2 = &D_global_asm_807476FC->lock_regions[temp_v1];
+            temp_a2 = (u8 *)&D_global_asm_807476FC->lock_regions[temp_v1];
             temp_a2[-4] |= temp_a1[6] & 0xF;
         }
     }
@@ -1864,7 +1870,7 @@ typedef struct {
 void camComputeFocusPosOffset(Struct8062210C *arg0, f32 *arg1, s32 arg2, f32 *arg3, f32 arg4) {
 #ifdef TARGET_PC
     // It takes (st, x, y, z); on MIPS z is still in a3.
-    camComputeFocusPos(arg0, arg1, arg2, arg3);
+    camComputeFocusPos(arg0, arg1, (f32 *)arg2, arg3);
 #else
     camComputeFocusPos(arg0, arg1, arg2);
 #endif
@@ -2001,7 +2007,7 @@ void camReturnToFollow(Actor *arg0, Actor *arg1) {
     // TODO: Sort this out, possibly a switch case or an else if situation
     if (oldF3Value != 2) {
         if ((oldF3Value == 3) || (oldF3Value == 0xB)) {
-            camStartBlendRamp(aaD, 0xA);
+            camStartBlendRamp((AAD_8061F164 *)aaD, 0xA);
             aaD->unkB2 = arg1->y_rotation;
             return;
         }
@@ -2012,7 +2018,7 @@ void camReturnToFollow(Actor *arg0, Actor *arg1) {
     }
     aaD->unkED = 0xFF;
 block_10:
-    camStartBlendRamp(aaD, 0x14);
+    camStartBlendRamp((AAD_8061F164 *)aaD, 0x14);
 }
 
 typedef struct {
@@ -2517,7 +2523,7 @@ s16 camExitFirstPerson(Actor *arg0) {
     aaD->unk78 = aaD->unk0->x_position;
     aaD->unk7C = aaD->unk0->y_position + aaD->unk0->unk15E;
     aaD->unk80 = aaD->unk0->z_position;
-    camSetSettleMode(aaD, 0xB);
+    camSetSettleMode((CameraPaad *)aaD, 0xB);
     sfxStopSlotSound(aaD->unk0, 0);
     aaD->unk0->unk6A &= 0xDFFF;
     return sp22;

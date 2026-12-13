@@ -48,7 +48,7 @@ void func_boss_8002DC60(void) {
     spawnActor(ACTOR_BOSS_KROOL_LIGHT, 0xE3);
     gLastSpawnedActor->object_properties_bitfield |= 0x400;
     gLastSpawnedActor->unk11C = gCurrentActorPointer;
-    sp1C->unk0 = gLastSpawnedActor;
+    sp1C->unk0 = (s32)gLastSpawnedActor;
     moveAndScaleActorToAnother(gLastSpawnedActor, gCurrentActorPointer, gCurrentActorPointer->animation_state->scale_y);
 }
 

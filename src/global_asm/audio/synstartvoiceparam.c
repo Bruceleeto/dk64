@@ -25,7 +25,7 @@ void func_global_asm_8073CDD0(ALVoice *v, ALWaveTable *w,
     ALStartParamAlt_0 *update;
 
     if (v->pvoice != NULL) {
-        update = __n_allocParam();
+        update = (ALStartParamAlt_0 *)(__n_allocParam());
         ALFailIf(update == 0, ERR_ALSYN_NO_UPDATE);
         update->delta = (s32) (n_syn->paramSamples + ((CustomPVoice *)v->pvoice)->unk88);
         update->next = 0;
@@ -39,7 +39,7 @@ void func_global_asm_8073CDD0(ALVoice *v, ALWaveTable *w,
         update->unk15 = arg6;
         update->unk18 = arg7;
         update->samples = _n_timeToSamples(arg9);
-        update->wave = w;
-        n_alEnvmixerParam(v->pvoice, AL_FILTER_ADD_UPDATE, update);
+        update->wave = (s32)w;
+        n_alEnvmixerParam((CustomPVoice *)v->pvoice, AL_FILTER_ADD_UPDATE, (ALStartParamAlt *)update);
     }
 }

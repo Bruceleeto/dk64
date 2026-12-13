@@ -1,4 +1,6 @@
 #include "common.h"
+void func_global_asm_8073B830(ALVoice *arg0, s16 arg1, s32 arg2);
+void func_global_asm_8073E8A0(ALVoice *arg0, s16 priority);
 
 typedef struct {
     s32 unk0;
@@ -191,15 +193,15 @@ void __n_seqpReleaseVoice(N_ALSeqPlayer *seqp, N_ALVoice *voice, ALMicroTime del
 	vs->envGain  = 0;
 	vs->envEndTime = seqp->curTime + deltaTime;
 
-	func_global_asm_8073E8A0(voice, 0); /* make candidate for stealing */
-	func_global_asm_8073B830(voice, 0, deltaTime);
+	func_global_asm_8073E8A0((ALVoice *)voice, 0); /* make candidate for stealing */
+	func_global_asm_8073B830((ALVoice *)voice, 0, deltaTime);
 
 	evt.type = AL_NOTE_END_EVT;
 	evt.msg.note.voice = voice;
 
 	deltaTime += AL_USEC_PER_FRAME * 2;
 
-	alEvtqPostEvent(&seqp->evtq, &evt, deltaTime);
+	alEvtqPostEvent(&seqp->evtq, (ALEvent *)&evt, deltaTime);
 }
 
 u8 __n_voiceNeedsNoteKill(N_ALSeqPlayer *seqp, N_ALVoice *voice, ALMicroTime killTime)
@@ -367,12 +369,12 @@ void __n_initFromBank(N_ALSeqPlayer *arg0, ALBank *arg1) {
         sp18 = arg1->instArray[i];
     }
     for (i = 0; i < arg0->maxChannels; i++) {
-        __n_resetPerfChanState(arg0, i);
-        __n_setInstChanState(arg0, sp18, i);
+        __n_resetPerfChanState((Struct8073AB00 *)arg0, i);
+        __n_setInstChanState((Struct8073AB00 *)arg0, (Struct8073AD50_arg1 *)sp18, i);
     }
     if (arg1->percussion != 0) {
-        __n_resetPerfChanState(arg0, i);
-        __n_setInstChanState(arg0, arg1->percussion, 9);
+        __n_resetPerfChanState((Struct8073AB00 *)arg0, i);
+        __n_setInstChanState((Struct8073AB00 *)arg0, (Struct8073AD50_arg1 *)arg1->percussion, 9);
     }
 }
 
@@ -407,7 +409,7 @@ void __n_resetPerfChanState(Struct8073AB00 *arg0, s32 arg1) {
 
 void __n_setInstChanState(Struct8073AB00 *arg0, Struct8073AD50_arg1 *arg1, s32 arg2) {
     Struct8073AD50_arg1_unk10 *temp;
-    arg0->unk60[arg2].unk0 = arg1;
+    arg0->unk60[arg2].unk0 = (s32)arg1;
     arg0->unk60[arg2].unk7 = arg1->unk1;
     arg0->unk60[arg2].unk9 = arg1->unk0;
     arg0->unk60[arg2].unk8 = arg1->unk2;

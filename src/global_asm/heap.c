@@ -1,6 +1,7 @@
 #include "common.h"
 #ifdef TARGET_PC
 #include "port/port.h"
+void heapFreeToPool(void *block);
 #endif
 
 #ifdef TARGET_PC
@@ -238,8 +239,8 @@ void loadOverlay(u8 arg0, u8 arg1, s32 arg2) {
             *gHeapObjectSlots[i] = (s32 *) (temp_s2 + sizeof(HeapStruct));
             hdr = GET_OBJ_HEADER(current_object);
             var_s3 = hdr->size + sizeof(HeapStruct);
-            heapMoveWords(hdr, (s32*)temp_s2, var_s3);
-            heapRebaseHandles(hdr, (s32*)temp_s2, var_s3);
+            heapMoveWords((s32 *)hdr, (s32*)temp_s2, var_s3);
+            heapRebaseHandles((s32)hdr, (s32)((s32*)temp_s2), var_s3);
         }
         last_header = GET_OBJ_HEADER(*gHeapObjectSlots[0]);
         temp_s2 = (s32)addr[0];
@@ -250,8 +251,8 @@ void loadOverlay(u8 arg0, u8 arg1, s32 arg2) {
             var_s3 += hdr->size + sizeof(HeapStruct);
             *gHeapObjectSlots[i] = (s32 *) (((s32) current_object + temp_s2) - (s32) last_header);
         }
-        heapMoveWords(last_header, (s32*)temp_s2, var_s3);
-        heapRebaseHandles(last_header, (s32*)temp_s2, var_s3);
+        heapMoveWords((s32 *)last_header, (s32*)temp_s2, var_s3);
+        heapRebaseHandles((s32)last_header, (s32)((s32*)temp_s2), var_s3);
         hdr = GET_OBJ_HEADER(*gHeapObjectSlots[0]);
         sp84 = hdr->size;
         sp80 = hdr->prev_obj;
@@ -415,7 +416,7 @@ s32 heapInitGeneralPool(void *arg0, Struct80610BD8_arg1 *arg1, s32 arg2, HeapAre
     end -= 0x10;
     ((u64 *)end)[0] = 0;
     ((u64 *)end)[1] = 0;
-    ((Struct80610BD8_arg1 *)end)->unk0 = (s32)arg1;
+    ((Struct80610BD8_arg1 *)end)->unk0 = (void *)((s32)arg1);
     ((Struct80610BD8_arg1 *)end)->unkB = 2;
     return D_global_asm_807F0A28++;
 }
@@ -450,7 +451,7 @@ s32 heapInitBlockPool(void *arg0, void *arg1, u32 arg2, u16 arg3) {
     D_global_asm_807F0988[D_global_asm_807F0A28].bin_size = arg2;
     D_global_asm_807F0988[D_global_asm_807F0A28].chunk_size = arg3;
     var_v0 = arg1;
-    temp_a2 = (u8*)var_v0 + arg2 - 0x10;
+    temp_a2 = (Struct80610BD8_arg1 *)((u8*)var_v0 + arg2 - 0x10);
     var_a0 = NULL;
     do {
         temp_v1_2 = (Struct80610BD8_arg1 *) ((u8 *) var_v0 + (temp_t0));
@@ -527,13 +528,13 @@ s32 heapFreeBytes(void) {
     while (var_v0 != NULL) {
         size += var_v0->size + sizeof(HeapHeader);
         // TODO: WTF, union in the HeapHeader struct maybe?
-        var_v0 = *((u32*)&var_v0->unk8);
+        var_v0 = (HeapHeader *)(*((u32*)&var_v0->unk8));
     }
     return size;
 }
 
 s32 heapAllocFromPool(s32 arg0, s32 arg1) {
-    s32 temp_v0 = heapBestFitAlloc(arg0, (arg1 + 0xF) & ~0xF);
+    s32 temp_v0 = (s32)(heapBestFitAlloc(arg0, (arg1 + 0xF) & ~0xF));
     if (temp_v0) {
         temp_v0 += 0x10;
         return temp_v0;
@@ -587,7 +588,7 @@ void *heapBestFitAlloc(s32 arg0, u32 arg1) {
 
     if (var_v1 != NULL) {
         temp_a0 = var_v1->unk4 - arg1;
-        temp_v0 = (u8*)var_v1 + temp_a0;
+        temp_v0 = (Struct807F0988_unk8 *)((u8*)var_v1 + temp_a0);
         if (temp_a0 >= 0x10) {
             // Split the block?
             ((u64*)temp_v0)[0] = 0;
@@ -595,7 +596,7 @@ void *heapBestFitAlloc(s32 arg0, u32 arg1) {
             temp_v0->unk4 = arg1;
             temp_v0->unk0 = var_v1;
             var_v1->unk4 = temp_a0 - 0x10;
-            temp_v0_3 = (u8*)temp_v0 + arg1;
+            temp_v0_3 = (Struct807F0988_unk8 *)((u8*)temp_v0 + arg1);
             temp_v0_3[1].unk0 = temp_v0;
             return (void*)temp_v0;
         }
@@ -665,7 +666,7 @@ void heapCoalesce(Struct807F0988_unk8 *arg0)
     }
 
     if (arg0->unkC == arg0->unk0) {
-        temp_v1 = ((u8*)(arg0 + 1)) + arg0->unk4;
+        temp_v1 = (Struct807F0988_unk8 *)(((u8*)(arg0 + 1)) + arg0->unk4);
         temp_v1->unk0 = arg0->unkC;
 
         temp_v1 = arg0->unkC;
@@ -696,7 +697,7 @@ void heapRegisterSurvivor(HeapHeader **arg) {
 
     v1->unkB = 2;
 
-    D_global_asm_807F5A70[D_global_asm_807F5A68++] = arg;
+    D_global_asm_807F5A70[D_global_asm_807F5A68++] = (s32)arg;
 
     if (D_global_asm_807F5A68 == 0x20) {
         raiseException(0xD, 0, 0, 0);
@@ -743,7 +744,7 @@ void heapFillBlock(HeapHeader *arg0, s32 arg1) {
     s32 *var_v0;
     u16 var_v1;
 
-    var_v0 = arg0;
+    var_v0 = (s32 *)arg0;
     var_v1 = arg0[-1].size / 4U;
     while (var_v1--) {
         *var_v0++ = arg1;

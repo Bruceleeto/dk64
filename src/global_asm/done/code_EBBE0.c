@@ -1,5 +1,6 @@
 
 #include "common.h"
+void func_global_asm_80737924(s32);
 
 typedef struct {
     s16 unk0;
@@ -451,10 +452,10 @@ void playerInputReadLaneSteer(Actor *arg0, RaceAdditionalActorData *arg1) {
         arg1->unkC = 0.0125f * (MIN(80.0f, D_global_asm_807FD610[cc_player_index].unk30) * phi_a0);
         arg1->unkC *= D_global_asm_80750FFC;
         if (arg1->unk20 == 0) {
-            arg1->unk20 = (arg0->unkB8 < D_global_asm_80750FF8) & temp_t1;
+            arg1->unk20 = (RaaD_unk20 *)((arg0->unkB8 < D_global_asm_80750FF8) & temp_t1);
             return;
         } else {
-            arg1->unk20 = temp_t1;
+            arg1->unk20 = (RaaD_unk20 *)temp_t1;
             return;
         }
     }
@@ -512,7 +513,7 @@ void playerInputPlayHeldActorClimbSfx(void) {
             sp1C = 0x55;
         }
         aaD = vehicle->additional_actor_data;
-        playerInputReadLaneSteer(vehicle, aaD);
+        playerInputReadLaneSteer(vehicle, (RaceAdditionalActorData *)aaD);
         if ((camIsCutsceneActive() == 0) && (playerAnimationState = gCurrentPlayer->animation_state, (playerAnimationState->unk64 != 0x3B5))) {
             if ((aaD->unkC < 0.2f) && (aaD->unkC > -0.2f) && ((sp24 != playerAnimationState->unk0->unk10))) {
                 if ((playerAnimationState->unk0->unk24 >= 0.0f) && (playerAnimationState->unk0->unk4 > 0.0f)) {
@@ -524,11 +525,11 @@ void playerInputPlayHeldActorClimbSfx(void) {
                 }
             } else {
                 if (aaD->unkC < -0.2f) {
-                    playerInputUpdateSteerAnim(aaD, sp24, var_a2);
+                    playerInputUpdateSteerAnim((Struct806E854C_arg0 *)aaD, sp24, var_a2);
                     return;
                 }
                 if (aaD->unkC > 0.2f) {
-                    playerInputUpdateSteerAnim(aaD, sp24, sp1C);
+                    playerInputUpdateSteerAnim((Struct806E854C_arg0 *)aaD, sp24, sp1C);
                 }
             }
         }

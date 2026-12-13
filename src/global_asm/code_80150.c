@@ -1,4 +1,14 @@
 #include "common.h"
+void carryObjectUpdate(void);
+void hudSpawnCountdownTimer(s16 arg0, s16 arg1, u8 arg2);
+void launchBarrelUpdate(void);
+void slotQueuePopActiveMask(void);
+void tagBarrelActorUpdate(void);
+void tagBarrelAnimSetSpeed(s32 spawnType);
+void tagBarrelStartSelection(void *data);
+void tagBarrelUpdateSelection(void *data);
+void throwableBarrelUpdate(void);
+void transformBarrelUpdate(void);
 
 typedef struct {
     u16 unk0;
@@ -288,7 +298,7 @@ typedef struct {
 void tagBarrelCheckProximity(void) {
     s8 sp1F = 0;
     AAD_8067BDF8 *temp_a1 = gCurrentActorPointer->additional_actor_data;
-    tagBarrelCheckProximityAndFall(0x13, temp_a1, &temp_a1->unk1, &sp1F);
+    tagBarrelCheckProximityAndFall(0x13, (u8 *)temp_a1, &temp_a1->unk1, &sp1F);
 }
 
 typedef struct {
@@ -1093,7 +1103,7 @@ void cannonUpdate(void) {
         actorSetTriangleEnableById(gCurrentActorPointer, 0, 1U);
     }
     if (temp_s1->unk2) {
-        addActorToTextOverlayRenderArray(renderRemainingShotsHUD, temp_s1, 3U);
+        addActorToTextOverlayRenderArray(renderRemainingShotsHUD, (Actor *)temp_s1, 3U);
     }
     if ((gCurrentActorPointer->unk11C) && (temp_s1->unk2) && (gCurrentActorPointer->unk11C->control_state == 5) && (temp_s1->unk1 == 0)) {
         temp_s1->unk1 = 0x1EU;
@@ -1311,7 +1321,7 @@ void tagBarrelInteractiveUpdate(void) {
         gCurrentActorPointer->object_properties_bitfield |= 0x1000;
         gCurrentActorPointer->animation_state->unk1C = malloc(32 * sizeof(AnimationStateUnk1C));
         heapClearBlock(gCurrentActorPointer->animation_state->unk1C);
-        kongChainInit(0, gCurrentActorPointer->unk178, aaD->unk0);
+        kongChainInit(0, (s32)gCurrentActorPointer->unk178, aaD->unk0);
         switch (aaD->unk0) {
             case 2:
                 aaD->unk4 = playerWeaponAimTarget;
@@ -1491,7 +1501,7 @@ s32 tagBarrelGetKongName(Struct80683A80_arg0 *arg0, s32 arg1) {
     new_var = arg0[arg1 + 2].unk8->unk58;
     var_a2 = 0;
     if ((new_var ^ 0x13C) == 0) {
-        var_a2 = getTextString(2, D_global_asm_8074E85C[arg1], 1);
+        var_a2 = (s32)(getTextString(2, D_global_asm_8074E85C[arg1], 1));
     }
     return var_a2;
 }

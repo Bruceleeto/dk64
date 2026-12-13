@@ -1,4 +1,5 @@
 #include "common.h"
+s32 meshBlobParse(void *blob, void **outMesh, void **outAnim, void **outEnd);
 
 #ifdef TARGET_PC
 void portGfxSyncRdram(const void *p, u32 len); // linux/gfx: copies GPU-drawn RDRAM back
@@ -94,7 +95,7 @@ void transitionStart(u8 arg0) { // init zipper
             }
             break;
     }
-    func_global_asm_80737638(D_global_asm_8076D1F8, 0x1BC, 0x7FFF, 0x3F, 1.0f, 0, &D_global_asm_807FD9C8);
+    func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, 0x1BC, 0x7FFF, 0x3F, 1.0f, 0, (struct sndstate **)&D_global_asm_807FD9C8);
 }
 
 extern TexEntry *D_global_asm_807FD9B4;
@@ -392,7 +393,7 @@ void transitionRunFrame(enum map_e arg0, s32 arg1) {
         }
     } else {
         transitionBeginDisplayList(&D_global_asm_8076A048->unk0, &sp34);
-        if (transitionRender(&sp34, D_global_asm_807FD9B8, D_global_asm_807FD9B0) != 0) {
+        if (transitionRender(&sp34, (s32)D_global_asm_807FD9B8, (s32)D_global_asm_807FD9B0) != 0) {
             switch (D_global_asm_807444F8) {        /* switch 2; irregular */
             case 1:                                 /* switch 2 */
                 osViBlack(1U);
@@ -402,10 +403,10 @@ void transitionRunFrame(enum map_e arg0, s32 arg1) {
                 break;
             case 2:                                 /* switch 2 */
                 heapFreeDeferred(D_global_asm_807FD9B0);
-                heapFreeDeferred(D_global_asm_807FD9A8->unk8);
+                heapFreeDeferred((void *)D_global_asm_807FD9A8->unk8);
                 heapFreeDeferred(D_global_asm_807FD9B4);
-                heapFreeDeferred(D_global_asm_807FD9A8->unk10);
-                heapFreeDeferred(D_global_asm_807FD9A8->unk14);
+                heapFreeDeferred((void *)D_global_asm_807FD9A8->unk10);
+                heapFreeDeferred((void *)D_global_asm_807FD9A8->unk14);
                 assetFreeBuffer(D_global_asm_807FD9B8, 0x24B, 0x4A);
                 is_cutscene_active = D_global_asm_807444F4;
                 if ((is_cutscene_active == 1) && (D_global_asm_807FBB64 & 1)) {
@@ -485,11 +486,11 @@ void transitionInit(void) {
     }
     D_global_asm_807FD9B8 = getPointerTableFile(TABLE_19_UNKNOWN, 1, 1, 1);
     D_global_asm_807FD9B0 = malloc(D_global_asm_80744490 * D_global_asm_80744494 * 2);
-    fbCopySetAlpha(D_global_asm_807FD9B0, D_global_asm_80744470[D_global_asm_807444FC]);
-    meshBlobParse(D_global_asm_807FD9B8, &D_global_asm_807FD9A8, &D_global_asm_807FD9AC, 0);
+    fbCopySetAlpha(D_global_asm_807FD9B0, (Struct8070A848 *)D_global_asm_80744470[D_global_asm_807444FC]);
+    meshBlobParse(D_global_asm_807FD9B8, (void **)&D_global_asm_807FD9A8, &D_global_asm_807FD9AC, 0);
     meshComputeVertexRanges(D_global_asm_807FD9A8);
-    D_global_asm_807FD9A4 = D_global_asm_807FD9A8->unk8;
-    D_global_asm_807FD9A8->unk8 = malloc(D_global_asm_807FD9A8->unk0 * 0xC);
+    D_global_asm_807FD9A4 = (void *)D_global_asm_807FD9A8->unk8;
+    D_global_asm_807FD9A8->unk8 = (s32)(malloc(D_global_asm_807FD9A8->unk0 * 0xC));
     fbBuildTileTable(D_global_asm_807FD9A8->unk24, D_global_asm_807FD9A8->unk28);
 }
 
@@ -677,7 +678,7 @@ u8 transitionRender(Gfx **arg0, s32 arg1, s32 arg2) {
     }
 
     var_f0 = D_global_asm_80755068 / 120.0;
-    transitionSetAudioVolume(1.0f - var_f0, D_global_asm_807444F8 == 1, &spC4);
+    transitionSetAudioVolume(1.0f - var_f0, D_global_asm_807444F8 == 1, (s32 *)&spC4);
     gDPSetCycleType(spF4++, G_CYC_1CYCLE);
     gSPGeometryMode(spF4++, -1, 0);
     gSPGeometryMode(spF4++, 0, 0x200005);
@@ -699,7 +700,7 @@ u8 transitionRender(Gfx **arg0, s32 arg1, s32 arg2) {
         D_global_asm_807FD9A0 = ((D_global_asm_80755068 * 0xF0) - 0x4B0) / 80;
     }
     if ((D_global_asm_80755068 >= 5) && (D_global_asm_80755068 < 0x56)) {
-        transitionMaskFramebuffer(arg2);
+        transitionMaskFramebuffer((u16 *)arg2);
     }
     if ((D_global_asm_80755068 >= 0x6D) && ((f64) D_global_asm_80755068 <= 120.0)) {
         D_global_asm_8075506C = 0xDC - (D_global_asm_80755068 * 2);
@@ -714,7 +715,7 @@ u8 transitionRender(Gfx **arg0, s32 arg1, s32 arg2) {
 
     gDPSetColorDither(spF4++, G_CD_DISABLE);
     gDPSetAlphaDither(spF4++, G_AD_DISABLE);
-    meshDrawTextured(&spF4, D_global_asm_807FD9A8, arg2);
+    meshDrawTextured(&spF4, (Struct80709BC4 *)D_global_asm_807FD9A8, (u16 *)arg2);
     D_global_asm_80755068 += spDF;
     D_global_asm_807FD9C0 = getPointerTableFile(TABLE_14_TEXTURES_HUD, 0x6A - MIN(MAX((s16)(D_global_asm_807FD9A0 / 26), 0), 9), 1U, 1U);
     assetFreeBuffer(D_global_asm_807FD9C0, 0x381, 0x4A);

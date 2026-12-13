@@ -21,7 +21,8 @@ void actorSpawnNodeEffectFacingCamera(s32, u8);
 void mountedBarrelUpdate(void);
 #endif
 #ifndef PROTO_SKIP_vehicleUpdateMotion
-void vehicleUpdateMotion();
+struct VehicleMotion;
+void vehicleUpdateMotion(RaceParticipant *vehicle, struct VehicleMotion *motion, u8 applyBuoyancy, u8 tilt);
 #endif
 #ifndef PROTO_SKIP_actorInterpolateAngles
 void actorInterpolateAngles(u8, RaceParticipant *, struct VehicleMotion *);
@@ -33,7 +34,7 @@ void actorAllocSubBuffer(Actor *, s32);
 void actorInitAnimations(Actor *, Actor *);
 #endif
 #ifndef PROTO_SKIP_vehicleUpdateEngineSound
-void vehicleUpdateEngineSound();
+void vehicleUpdateEngineSound(void *arg0, s32 arg1);
 #endif
 #ifndef PROTO_SKIP_actorInitFromSpawnPoint
 void actorInitFromSpawnPoint(Actor *, RaceParticipant *);
@@ -72,7 +73,7 @@ void projectileClampAngleAndSpawn(s16, s16, s16, s16, f32, f32, f32, f32, f32, A
 void projectileAimFromActorAndSpawn(s16, s16, f32, Actor *, s32, f32, Actor *);
 #endif
 #ifndef PROTO_SKIP_projectileSteerTowardTarget
-void projectileSteerTowardTarget();
+void projectileSteerTowardTarget(u16 collisionMask, Actor *proj, void *trailEffect, u8 straight);
 #endif
 #ifndef PROTO_SKIP_projectileFindHomingTarget
 s32 projectileFindHomingTarget(u16, Actor **, Actor *, u8, u8, u8, f32 *, f32 *, f32 *);

@@ -1,4 +1,6 @@
 #include "common.h"
+void fbCopySetAlpha(void *arg0, void *arg1);
+void screenBlurApply(void);
 
 extern s32 D_global_asm_80744470[];
 extern s16 D_global_asm_80744490;
@@ -51,7 +53,7 @@ void screenWipeStart(u8 arg0) {
         if (D_global_asm_807F5D84 == 0) {
             D_global_asm_807F5D80 = malloc(D_global_asm_80744490 * D_global_asm_80744494 * 2);
         }
-        fbCopySetAlpha(D_global_asm_807F5D80, D_global_asm_80744470[D_global_asm_807444FC]);
+        fbCopySetAlpha(D_global_asm_807F5D80, (void *)D_global_asm_80744470[D_global_asm_807444FC]);
         D_global_asm_807F5D84 = 1;
         D_global_asm_80747B20 = 5;
         switch (arg0) {

@@ -158,7 +158,7 @@ void billboardCacheEvictStale(void) {
     D_global_asm_807F8E88 = 0;
     for (i = 0; i < 4; i++) {
         if ((D_global_asm_807F8E90[i].unk0 != -1) && ((object_timer - D_global_asm_807F8E90[i].unk0) >= 0x15U)) {
-            assetFreeBuffer(D_global_asm_807F8E90[i].unk8, 0x65, 0x4D);
+            assetFreeBuffer((void *)D_global_asm_807F8E90[i].unk8, 0x65, 0x4D);
             D_global_asm_807F8E90[i].unk0 = -1;
         }
     }
@@ -240,7 +240,7 @@ void billboardSubmit(Actor *actor, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 a
         if (!found) {
             return;
         }
-        D_global_asm_807F8E90[i].unk8 = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, arg1, 0, 0);
+        D_global_asm_807F8E90[i].unk8 = (s32)(getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, arg1, 0, 0));
         D_global_asm_807F8E90[i].unk4 = arg1;
     }
 
@@ -384,7 +384,7 @@ u8 *matrixCacheInsert(u32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4, u8 arg5) 
         prev->unk18 = obj;
     }
     obj->unk18 = NULL;
-    data = (u8 *) (obj + 1);
+    data = (Mtx *)((u8 *) (obj + 1));
     obj->unk0 = D_global_asm_8076A0B4[arg1];
     obj->unk4 = D_global_asm_8076A0B8[arg1];
     obj->unk8 = D_global_asm_8076A0BC[arg1];
@@ -419,7 +419,7 @@ u8 *matrixCacheInsert(u32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4, u8 arg5) 
         }
     }
 
-    return &data[arg0];
+    return (u8 *)&data[arg0];
 }
 
 extern u32 D_global_asm_807F9064;

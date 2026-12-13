@@ -47,11 +47,11 @@ s32 effectGridFindByTargetId(s32 arg0) {
     var_v1 = D_global_asm_807FDB00;
     while (var_v1 != NULL) {
         if (arg0 == var_v1->unk4) {
-            return var_v1->unk0;
+            return (s32)var_v1->unk0;
         }
         var_v1 = var_v1->next;
     }
-    return D_global_asm_807FDB00->unk0;
+    return (s32)D_global_asm_807FDB00->unk0;
 }
 
 // TODO: Struct?
@@ -76,7 +76,7 @@ void effectGridGetScaledDimensions(u8 *arg0, s16 *arg1, s16 *arg2) {
     u8 sp1A;
 
     effectGridGetByteDimensions(arg0, &sp1B, &sp1A);
-    effectGridGetCellDimensions(arg0, arg1, arg2);
+    effectGridGetCellDimensions((s16 *)arg0, arg1, arg2);
     *arg1 *= sp1B;
     *arg2 *= sp1A;
 }
@@ -269,7 +269,7 @@ Struct80717D84 *effectCreate(void *sprite, f32 scale, f32 x, f32 y, f32 z, Actor
         D_global_asm_807FDB08->unk39C = sp2C;
         sp2C->unk398 = D_global_asm_807FDB08;
     } else {
-        D_global_asm_807FDB04 = sp2C;
+        D_global_asm_807FDB04 = (Struct807FDB04 *)sp2C;
         sp2C->unk398 = NULL;
     }
     D_global_asm_807FDB08 = sp2C;
@@ -321,7 +321,7 @@ Struct80717D84 *effectCreate(void *sprite, f32 scale, f32 x, f32 y, f32 z, Actor
     } else {
         sp2C->unk34C = D_global_asm_807FDB3A;
     }
-    sp2C->unk330 = var_s0;
+    sp2C->unk330 = (Struct80717D84_unk330 *)var_s0;
     sp2C->unk39C = 0;
     sp2C->unk328 = D_global_asm_807FDB14;
     sp2C->unk384 = 0;
@@ -434,7 +434,7 @@ void effectFreeByOwner(Actor *arg0) {
     var_s0 = D_global_asm_807FDB04;
     while (var_s0 != NULL) {
         if (arg0 == var_s0->unk338) {
-            effectFreeAndUnlink(var_s0);
+            effectFreeAndUnlink((Struct80717D84 *)var_s0);
         }
         var_s0 = var_s0->next;
     }
@@ -447,7 +447,7 @@ void effectFreeAll(void) {
     var_s0 = D_global_asm_807FDB04;
     while (var_s0 != NULL) {
         temp_s1 = var_s0->next;
-        effectFreeAndUnlink(var_s0);
+        effectFreeAndUnlink((Struct80717D84 *)var_s0);
         var_s0 = temp_s1;
     }
 }
@@ -495,7 +495,7 @@ void effectFreeAndUnlink(Struct80717D84 *arg0) {
     if (temp_s0 != NULL) {
         temp_s0->unk39C = temp_s1;
     } else {
-        D_global_asm_807FDB04 = temp_s1;
+        D_global_asm_807FDB04 = (Struct807FDB04 *)temp_s1;
     }
     if (temp_s1 != NULL) {
         new_var = temp_s1;
@@ -576,8 +576,8 @@ void effectComputeTransformMatrix(Mtx* arg0, u8 arg1, f32 arg2, f32 arg3, f32 ar
         guMtxCatF(spB4, sp74, spB4);
     }
     if ((arg1 == 1) || (arg1 == 2)) {
-        guMtxF2L(spB4, sp30);
-        guMtxCatL(arg0, sp30, arg0);
+        guMtxF2L(spB4, (Mtx *)sp30);
+        guMtxCatL(arg0, (Mtx *)sp30, arg0);
         return;
     }
     guMtxF2L(spB4, arg0);
@@ -633,7 +633,7 @@ Gfx * effectGridBuildDisplayList(Struct80717D84* sprite, Gfx *dl, s16 arg2) {
             }
         }
     }
-    temp_s0 = sprite->unk0[sprite->unk21++].unk0[D_global_asm_807444FC];
+    temp_s0 = (Gfx *)sprite->unk0[sprite->unk21++].unk0[D_global_asm_807444FC];
     gSPDisplayList(dl++, osVirtualToPhysical(temp_s0));
     gDPPipeSync(temp_s0++);
     gDPSetCycleType(temp_s0++, G_CYC_1CYCLE);
@@ -746,7 +746,7 @@ void effectZRotationMatrixUpdate(Struct80717D84 *arg0, s32 arg1) {
     guScaleF(sp68, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp28, arg0->unk35C, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp68, sp28, sp68);
-    guMtxF2L(sp68, &arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp68, (Mtx *)&arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }
 
@@ -765,11 +765,11 @@ void effectZSpinMatrixUpdate(Struct80717D84 *arg0, s32 arg1) {
         arg0->unk384->unk0 = (randomLcgNext() % 36000U) / 100;
         arg0->unk384->unk4 = (randomLcgNext() % 400U) / 100;
     }
-    var_v1 = arg0->unk384;
+    var_v1 = (Struct80717D84_unk384_80716FB4 *)arg0->unk384;
     var_v1->unk0 += var_v1->unk4;
     guScaleF(sp70, arg0->unk360, arg0->unk364, 0.0f);
     guRotateF(sp30, arg0->unk384->unk0, 0.0f, 0.0f, 1.0f);
     guMtxCatF(sp70, sp30, sp70);
-    guMtxF2L(sp70, &arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp70, (Mtx *)&arg0->unk128[0][D_global_asm_807444FC]);
     arg0->unk32C = 2;
 }

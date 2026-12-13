@@ -3,6 +3,10 @@
 void func_arcade_80024000(void);
 void func_jetpac_80024000(void);
 #include "port/port.h"
+void frameTimingUpdate(void);
+void heapTickDeferredFrees(void);
+void playerViewUpdateDepthProbes(void);
+void transitionRunFrame(enum map_e arg0, s32 arg1);
 extern int pcBootMap; // linux/main.c
 void controllerSetActiveMask(u8);
 #endif
@@ -108,7 +112,7 @@ void viModeApplyHighRes(void) {
 #endif
     }
     osWritebackDCacheAll();
-    temp_s0 = &D_global_asm_80744470[1][0x6400];
+    temp_s0 = (s32 *)&D_global_asm_80744470[1][0x6400];
 #ifdef TARGET_PC
     // the image is file 94 of table 14 (looked up by hand below): the asset pack has it unpacked
     if (pc_pack_file(14, 94, D_global_asm_80744470[1], 0x6400 * 2, NULL) >= 0) {
@@ -119,10 +123,10 @@ void viModeApplyHighRes(void) {
     seg11DmaRead(0x38, 0x10, temp_s0);
     seg11DmaRead(BE32(temp_s0[0]) + 0x178, 0x10, temp_s0);
     seg11DmaRead(BE32(temp_s0[0]), BE32(temp_s0[1]) - BE32(temp_s0[0]), temp_s0);
-    sp3C = temp_s0;
-    sp38 = D_global_asm_80744470[1];
+    sp3C = (s32)temp_s0;
+    sp38 = (u32)D_global_asm_80744470[1];
     sp4C = D_global_asm_80744470[1];
-    func_dk64_boot_800024E0(&sp3C, &sp38, &D_global_asm_80744470[1][0xAF00]);
+    func_dk64_boot_800024E0((u8 **)&sp3C, &sp38, (s32)&D_global_asm_80744470[1][0xAF00]);
     }
     var_v1 = &D_global_asm_80744470[0][0x7840];
     for (y = 0; y < 0x30; y++) {
@@ -274,7 +278,7 @@ void mainResetEngineState(void) {
     osWritebackDCacheAll();
     osInvalDCache((void*)0x80000000, 0x800000);
     D_global_asm_8076A080 = &D_global_asm_807FF100;
-    dmaReadAssetDecompress(D_dk64_boot_8000DDE4, D_global_asm_8076A080, &D_global_asm_8076A084, 0, 0, 0, 0);
+    dmaReadAssetDecompress(D_dk64_boot_8000DDE4, (u8 *)D_global_asm_8076A080, &D_global_asm_8076A084, 0, 0, 0, 0);
 #ifdef TARGET_PC
     // Segment 1: two Vp (s16) at 0x00-0x1F, then display lists.
     portSwap16(D_global_asm_8076A080, 0x20 / 2);
@@ -326,7 +330,7 @@ void mainThreadLoop(s32 arg0) {
     osViSetSpecialFeatures(VI_CTRL_TYPE_16 | VI_CTRL_SERRATE_ON);
     mainResetEngineState();
     D_global_asm_8076A070 = D_global_asm_80767CC0 - 2;
-    osRecvMesg(&D_global_asm_8076A110, &sp38, 1);
+    osRecvMesg(&D_global_asm_8076A110, (void **)&sp38, 1);
     while (TRUE) {
         D_global_asm_8074682C = 0xC8;
 
@@ -400,7 +404,7 @@ void mainThreadLoop(s32 arg0) {
             raiseException(2, 0, 0, 0);
         }
         if (phi_s4) {
-            osSendMesg(D_global_asm_807655E0, 0x309, OS_MESG_BLOCK);
+            osSendMesg((OSMesgQueue *)D_global_asm_807655E0, (OSMesg)(0x309), OS_MESG_BLOCK);
             phi_s4 = 0;
         }
         if (D_global_asm_8076A0B1 & 1 && D_global_asm_807FD888 == 31.0f) {

@@ -1,4 +1,7 @@
 #include "common.h"
+void kongChainInit(s32 mode, void *chains, u32 kind);
+void playerStartPickupApproach(Actor *arg0);
+void sfxPlayScriptActorSoundForPlayer(Actor *actor, s16 sound, u8 slot);
 
 typedef struct BoulderAAD {
     u32 unk0;
@@ -2838,7 +2841,7 @@ void playerStateWalkToDestPoint(void) {
     f32 dz;
     
     if (D_global_asm_807FBB70.unkE4) {    
-        extra_player_info_pointer->unkDC = D_global_asm_807FBB70.unkEC;
+        extra_player_info_pointer->unkDC = (Actor *)D_global_asm_807FBB70.unkEC;
         extra_player_info_pointer->unk9C = gCurrentActorPointer->x_position;
         extra_player_info_pointer->unkA0 = gCurrentActorPointer->z_position;
         extra_player_info_pointer->unkA4 = D_global_asm_807FBB70.unkD8;
@@ -2972,7 +2975,7 @@ void playerStateWarpPad(void) {
             gCurrentActorPointer->y_position = extra_player_info_pointer->unk208;
             gCurrentActorPointer->unk8C = gCurrentActorPointer->y_position;
             gCurrentActorPointer->z_position = extra_player_info_pointer->unk20C;
-            kongChainInit(0, gCurrentActorPointer->unk178, gCurrentActorPointer->unk58, gCurrentActorPointer);
+            kongChainInit(0, gCurrentActorPointer->unk178, gCurrentActorPointer->unk58);
             camResetPlayer(gCurrentActorPointer, extra_player_info_pointer->unk1A4);
             extra_player_info_pointer->unk23C = 0x14;
             screenWipeStart(2);
@@ -3997,7 +4000,7 @@ void playerStateDialogueWait(void) {
             }
             aaD->unk16 = gCurrentActorPointer->z_rotation;
             aaD->unk14 = gCurrentActorPointer->x_rotation;
-            lightGetColor(aaD, &aaD->unk4, &aaD->unk8, aaD->unk18);
+            lightGetColor((f32 *)aaD, (f32 *)&aaD->unk4, (f32 *)&aaD->unk8, aaD->unk18);
             lightSetColor(1.0f, 1.0f, 1.0f, aaD->unk18);
             spawnActor(ACTOR_SPOTLIGHT, 0xA8);
             moveAndScaleActorToAnother(gLastSpawnedActor,

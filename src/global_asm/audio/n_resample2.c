@@ -29,7 +29,7 @@ void *func_global_asm_80740C50(CustomPVoice *arg0, s16 *arg1, s32 arg2, Acmd *ar
     }
     if (arg0->unk92 > 0) {
         if (arg0->unkB8 != 0) {
-            rebuildLowPassCoefficients(&arg0->unk90, 22050.0f);
+            rebuildLowPassCoefficients((Struct8073BC74 *)&arg0->unk90, 22050.0f);
         }
         sp1C = sp2C++;
         sp1C->words.w0 = 0x0B000020;
@@ -39,7 +39,7 @@ void *func_global_asm_80740C50(CustomPVoice *arg0, s16 *arg1, s32 arg2, Acmd *ar
         }
         sp18 = sp2C++;
         sp18->words.w0 = ((*arg1 & 0xFFFF) | (((arg0->unkB8 & 0xFF) << 0x10) | 0x0E000000));
-        sp18->words.w1 = (osVirtualToPhysical(arg0->unkBC) & 0xFFFFFF & 0xFFFFFF);
+        sp18->words.w1 = (osVirtualToPhysical((void *)arg0->unkBC) & 0xFFFFFF & 0xFFFFFF);
         arg0->unkB8 = 0;
     }
     return sp2C;

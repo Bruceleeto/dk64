@@ -167,20 +167,20 @@ void func_race_8002E9F8(u8 *arg0) {
     if (!arg0) {
         return;
     }
-    var_s1 = arg0;
-    memcpy(D_race_8002FCF0, var_s1, 1U);
+    var_s1 = (s32)arg0;
+    memcpy(D_race_8002FCF0, (const void *)var_s1, 1U);
     var_s1++;
-    memcpy(&D_race_8002FCF0->unk8, var_s1, 2U);
+    memcpy(&D_race_8002FCF0->unk8, (const void *)var_s1, 2U);
     var_s1 += 2;
     D_race_8002FCF0->unk4 = malloc(D_race_8002FCF0->unk0 * sizeof(RaceStruct2_unk4));
     heapClearBlock(D_race_8002FCF0->unk4);
     var_s2 = D_race_8002FCF0->unk4;
     for (l = 0; l < D_race_8002FCF0->unk0; l++) {
-        memcpy(var_s2, var_s1, 2U);
+        memcpy(var_s2, (const void *)var_s1, 2U);
         var_s1 += 2;
         var_s2->unk4 = malloc(var_s2->unk0 * sizeof(s16));
         size = var_s2->unk0 * 2;
-        memcpy(var_s2->unk4, var_s1, size);
+        memcpy(var_s2->unk4, (const void *)var_s1, size);
         var_s1 += size;
         var_s2++;
     }
@@ -189,9 +189,9 @@ void func_race_8002E9F8(u8 *arg0) {
     heapClearBlock(D_race_8002FCF0->unkC);
     var_s0 = D_race_8002FCF0->unkC;
     for (j = 0; j < D_race_8002FCF0->unk8; j++) {
-        memcpy(var_s0, var_s1, 0x1CU);
+        memcpy(var_s0, (const void *)var_s1, 0x1CU);
         var_s1 += 0x1C;
-        func_race_8002EDD4(var_s0);
+        func_race_8002EDD4((Struct8002EDD4_arg0 *)var_s0);
         var_s0++;
     }
     var_s2 = D_race_8002FCF0->unk4;
@@ -212,7 +212,7 @@ void setupRaceOnMapLoad(Maps map) {
     s32 *checkpointFile = getPointerTableFile(TABLE_24_CHECKPOINTS, map, 1, 1);
     D_race_8002FCF0 = malloc(sizeof(RaceStruct2));
     heapClearBlock(D_race_8002FCF0);
-    func_race_8002E9F8(checkpointFile);
+    func_race_8002E9F8((u8 *)checkpointFile);
     switch (map) {
         case MAP_FACTORY_CAR_RACE:
             func_race_80025FDC();
@@ -437,7 +437,7 @@ void func_race_8002F490(Struct8002F490 *arg0) {
 
     tempActor = arg0->unk30;
     aadTemp = tempActor->AAD_as_array[0];
-    temp_v0 = func_race_8002E960(aadTemp->unk26);
+    temp_v0 = (RaceStruct2_unk4 *)(func_race_8002E960(aadTemp->unk26));
     if (!temp_v0) {
         return;
     }
@@ -462,11 +462,11 @@ void func_race_8002F490(Struct8002F490 *arg0) {
             character_change_array->look_at_eye_z);
     }
     if (arg0->unk38 != 0) {
-        arg0->unk38 = func_race_8002F280(temp_v0_2);
-    } else if (func_race_8002F280(temp_v0_2) != 0) {
+        arg0->unk38 = func_race_8002F280((Struct8002F280_arg0 *)temp_v0_2);
+    } else if (func_race_8002F280((Struct8002F280_arg0 *)temp_v0_2) != 0) {
         if (arg0->unk27 == 0) {
             if (temp_v0_2->unk10 != 0) {
-                if (func_race_8002F0AC(temp_v0_2) == 0) {
+                if (func_race_8002F0AC((Struct8002F0AC *)temp_v0_2) == 0) {
                     playSoundAtPosition(
                         temp_v0_2->unk0,
                         temp_v0_2->unk2,
@@ -481,7 +481,7 @@ void func_race_8002F490(Struct8002F490 *arg0) {
                     playSong(MUSIC_67_CHECKPOINT, 1.0f);
                 }
             }
-            func_race_8002F420(arg0, temp_v0);
+            func_race_8002F420((RaceStruct13 *)arg0, (RaceStruct13 *)temp_v0);
         }
         arg0->unk3A++;
         arg0->unk3A %= temp_v0->unk0;
@@ -490,9 +490,9 @@ void func_race_8002F490(Struct8002F490 *arg0) {
         }
         temp_v0_4 = temp_v0->unk4[arg0->unk3A];
         temp_v0_2 = func_race_8002E9AC(temp_v0_4);
-        arg0->unk38 = func_race_8002F280(temp_v0_2);
+        arg0->unk38 = func_race_8002F280((Struct8002F280_arg0 *)temp_v0_2);
     }
-    arg0->unk40 = func_race_8002F304(temp_v0_2,
+    arg0->unk40 = func_race_8002F304((RaceStruct10 *)temp_v0_2,
         gCurrentActorPointer->x_position,
         gCurrentActorPointer->z_position);
 }
@@ -629,16 +629,16 @@ void func_race_8002F950(Struct8002F950 *arg0) {
     f32 d;
     tuple_f *t;
 
-    temp_v0 = func_race_8002E960(arg0->unk26);
+    temp_v0 = (Struct8002F950_temp_v0 *)(func_race_8002E960(arg0->unk26));
     if (temp_v0 == NULL) {
         return;
     }
     for (j = 0; j < temp_v0->unk0; j++) {
-        cpoint = func_race_8002E9AC(temp_v0->unk4[j].unk1);
+        cpoint = (Struct8002F950_temp_v0_2 *)(func_race_8002E9AC(temp_v0->unk4[j].unk1));
         if (cpoint->unk10) {
             var_s2 = 0;
             for (i = 0; i < cc_number_of_players; i++) {
-                t = &character_change_array[i].look_at_eye_x;
+                t = (tuple_f *)&character_change_array[i].look_at_eye_x;
                 d = (
                     SQ(t->z - cpoint->unk4) +
                     (SQ(t->x - cpoint->unk0) +

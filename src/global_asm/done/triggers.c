@@ -118,7 +118,7 @@ void volumeTriggerTableLoad(TriggerFile *arg0) {
     if (arg0 == NULL) {
         return;
     }
-    var_s2 = &arg0->items;
+    var_s2 = (TriggerRawItem *)&arg0->items;
     D_global_asm_80755A14->count = arg0->count;
     for (i = 0; i < D_global_asm_80755A14->count; i++) {
         if (i == 0) {
@@ -150,7 +150,7 @@ void volumeTriggerTableInit(Maps map) {
         assetFreeBuffer(loadingZones, 0xC1, 0x3D);
     }
     for (i = 0; i < temp2; i++) {
-        actorFindActiveByType(D_global_asm_807557A0[i].unk2, &sp30);
+        actorFindActiveByType(D_global_asm_807557A0[i].unk2, (Actor **)&sp30);
         D_global_asm_807557A0[i].unk8 = sp30;
     }
 }
@@ -225,7 +225,7 @@ void volumeTriggerUpdateAll(void) {
                 }
                 actorAppendCallbackMemcpy8(
                     gCurrentActorPointer,
-                    D_global_asm_807557A0[var_s2->raw.data[k].type].unk8,
+                    (Actor *)(D_global_asm_807557A0[var_s2->raw.data[k].type].unk8),
                     0x01000000,
                     D_global_asm_807557A0[var_s2->raw.data[k].type].unk7,
                     &var_s2->raw.data[k].args,

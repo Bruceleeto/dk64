@@ -1,4 +1,5 @@
 #include "common.h"
+void mapSaveSlotAndTransition(s32 map, s32 exitIndex, s32 returnExitIndex, s16 flags);
 
 extern s32 D_global_asm_80718188;
 
@@ -601,8 +602,8 @@ void csCmdSplineLights(void **arg0, s32 arg1, s32 arg2, s32 arg3) {
         var_v1->unk4 = 0.0f;
     }
     var_v1 = *arg0;
-    csSplineLightStep(var_v1, 2, 0x16, 1.0f);
-    csSplineLightStep(&var_v1->unk4, 4, 0x18, 0.8f);
+    csSplineLightStep((s32)var_v1, 2, 0x16, 1.0f);
+    csSplineLightStep((s32)&var_v1->unk4, 4, 0x18, 0.8f);
 }
 
 void csCmdNodeSpotLightFov(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
@@ -1077,7 +1078,7 @@ void csCmdSpawnScaledSphereEffects(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
             y = (randomFloat() * 40.0) + D_global_asm_807F6220;
             z = ((randomFloat() * 30.0) + D_global_asm_807F6224) - 15.0;
         }
-        actorListSpawnNodeEntry(0x5A, x, y, z, 0, var_f28, NULL, &sp84[0]);
+        actorListSpawnNodeEntry(0x5A, x, y, z, 0, var_f28, NULL, (Struct807500B4 *)&sp84[0]);
     }
 }
 
@@ -1550,7 +1551,7 @@ void csCmdSfxFadeLoop(Prop_ScriptData* arg0, s16 arg1, s16 arg2, s16 arg3) {
     D_global_asm_807F7366 = (s32) ((var_v1->unk4 * -25.0f) + 995.0f);
     D_global_asm_807F6940 = var_v1->unk4;
     if (var_v1->unk4 != 0.0f) {
-        addActorToTextOverlayRenderArray(renderScrollingBackdropQuad, &var_v1->unk4, 5U);
+        addActorToTextOverlayRenderArray(renderScrollingBackdropQuad, (Actor *)&var_v1->unk4, 5U);
     }
 }
 
@@ -1757,7 +1758,7 @@ void csCmdLookupSlotKey(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
 
     target = D_global_asm_807F6000[hashTableLookup(arg1)].unk8A;
     found = FALSE;
-    current = &D_global_asm_807481C0;
+    current = (Struct807481C0 *)&D_global_asm_807481C0;
     while (!found) {
         if (target == current->unk0) {
             found = TRUE;
@@ -1808,7 +1809,7 @@ void csCmdModelStepAnimation(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3
     if (i < 15) {
         csModelStateTrySetByte(D_global_asm_807481F4[i + 1], 0xA, 0);
         idx = hashTableLookup(D_global_asm_807F6240[D_global_asm_807481F4[i + 1]]);
-        csSetObjectTrackParam(D_global_asm_807F6000[idx].unk7C, 0, 0);
+        csSetObjectTrackParam((Struct8064199C_arg0 *)D_global_asm_807F6000[idx].unk7C, 0, 0);
     }
     if (i > 0) {
         csModelStateTrySetByte(D_global_asm_807481F4[i - 1], 0x14, 0);
@@ -1856,7 +1857,7 @@ void csCmdCountdownTimer(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s16 arg3) {
         arg0->next_state[0] = 0x1E;
         arg0->unk0 = NULL;
     }
-    addActorToTextOverlayRenderArray(renderCountdownTimerHUD, temp_v0, 5);
+    addActorToTextOverlayRenderArray(renderCountdownTimerHUD, (Actor *)temp_v0, 5);
 }
 
 void csCmdNop(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -2416,7 +2417,7 @@ s32 csCondFindPlayerSlotByModel(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
         if (csFindPlayerSlotByModel(temp_a0, arg3) != -1) {
             return 0;
         } else {
-            modelSlotGetTransformVectors(temp_a0, &x, &y, &z, &xRot, &yRot, &zRot, &scale, &sp40, 1);
+            modelSlotGetTransformVectors(temp_a0, &x, &y, &z, &xRot, &yRot, &zRot, (f32 *)&scale, (f32 *)&sp40, 1);
             actorAppendEvent(
                 0,
                 character_change_array[temp_v0].playerPointer,
@@ -2727,7 +2728,7 @@ void csCmdSfxOnAnimChange(s32 **arg0, s16 arg1, s32 arg2, s32 arg3) {
         **arg0 = 0x64;
     }
     var_v1 = *arg0;
-    modelAnimEntryGetState(arg1, 1, &sp3E, &sp38, &sp37);
+    modelAnimEntryGetState(arg1, 1, &sp3E, (f32 *)&sp38, &sp37);
     if (sp3E != *var_v1) {
         *var_v1 = sp3E;
         playSoundAtProp(arg1, 0x129, 0xFF, 0x7F, 3, 0x50, 0.3f);
@@ -3333,22 +3334,22 @@ extern Struct807482DC D_global_asm_807482DC;
 
 void csCmdSeqMatchPattern4(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3) {
     Struct807482DC sp2C = D_global_asm_807482DC;
-    csSeqMatch(arg0, arg1, arg2, &sp2C, 4, 5, 0x14);
+    csSeqMatch(arg0, arg1, arg2, (u8 *)&sp2C, 4, 5, 0x14);
 }
 
 void csCmdSeqMatchPattern5(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3) {
     Struct807482E0 sp28 = D_global_asm_807482E0;
-    csSeqMatch(arg0, arg1, arg2, &sp28, 5, 4, 0x14);
+    csSeqMatch(arg0, arg1, arg2, (u8 *)&sp28, 5, 4, 0x14);
 }
 
 void csCmdSeqMatchPattern3(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3) {
     Struct807482E8 sp2C = D_global_asm_807482E8;
-    csSeqMatch(arg0, arg1, arg2, &sp2C, 3, 7, 0x14);
+    csSeqMatch(arg0, arg1, arg2, (u8 *)&sp2C, 3, 7, 0x14);
 }
 
 void csCmdSeqMatchPattern4B(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3) {
     Struct807482EC sp2C = D_global_asm_807482EC;
-    csSeqMatch(arg0, arg1, arg2, &sp2C, 3, 7, 0x14);
+    csSeqMatch(arg0, arg1, arg2, (u8 *)&sp2C, 3, 7, 0x14);
 }
 
 typedef struct {
@@ -3539,7 +3540,7 @@ s32 csCondCheckAllKongs(s32 arg0, s16 arg1, s32 arg2, s32 arg3) {
 
     phi_s3 = FALSE;
     for (phi_s0 = 2; phi_s0 < 7; phi_s0++) {
-        if (!csCondCheckKongItems(arg0, arg1, phi_s0, 1)) {
+        if (!csCondCheckKongItems((Prop_ScriptData *)arg0, arg1, phi_s0, 1)) {
             phi_s3 = TRUE;
         }
     }

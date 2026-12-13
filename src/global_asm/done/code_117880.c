@@ -1,5 +1,6 @@
 #include "common.h"
 #include "sprites.h"
+void viewportSetFromRect(CharacterChange250 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 extern s16 D_global_asm_80744490;
 extern s16 D_global_asm_80744494;
@@ -614,7 +615,7 @@ Gfx *menuDrawGameOverText(Gfx *dl) {
         gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, alpha);
         temp_f0 = (150 - temp_t0) / 40.0;
         // print "GAME OVER"
-        dl = printText(dl, 640, 480.0 - (temp_f0 * 32.0), temp_f0, &D_global_asm_80755378);
+        dl = printText(dl, 640, 480.0 - (temp_f0 * 32.0), temp_f0, (char *)&D_global_asm_80755378);
     }
     return dl;
 }
@@ -738,8 +739,8 @@ Gfx *screenStateTickAndDraw(Gfx *dl) {
     }
     if (D_global_asm_807552E0) {
         dl = menuOverlayGfxInit(dl);
-        _sprintf(&sp38, "SECURITY %d", D_global_asm_807552E0);
-        dl = printText(dl, 0x280, 0x1E0, 1.0f, &sp38);
+        _sprintf((char *)&sp38, "SECURITY %d", D_global_asm_807552E0);
+        dl = printText(dl, 0x280, 0x1E0, 1.0f, (char *)&sp38);
     }
     D_global_asm_807552E0 = 0;
     gDPPipeSync(dl++);
@@ -780,7 +781,7 @@ Gfx *screenStateTickAndDraw(Gfx *dl) {
     switch (game_mode_copy) {
         case GAME_MODE_NINTENDO_LOGO:
         case GAME_MODE_OPENING_CUTSCENE:
-            dl = mathIdentityS32(dl);
+            dl = (Gfx *)(mathIdentityS32((s32)dl));
             break;
         case GAME_MODE_DK_RAP:
             dl = menuDrawPromptOverlay(dl);
@@ -796,7 +797,7 @@ Gfx *screenStateTickAndDraw(Gfx *dl) {
             dl = hudDrawCountdownTimer(dl);
             break;
         case GAME_MODE_MAIN_MENU:
-            dl = mathIdentityS32B(dl);
+            dl = (Gfx *)(mathIdentityS32B((s32)dl));
             break;
         case GAME_MODE_DK_THEATRE:
             break;

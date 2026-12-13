@@ -70,18 +70,18 @@ void pathTableLoad(PathFile *arg0) {
         D_global_asm_807FDB90[i] = 0;
     }
     count = arg0->count;
-    var_s2 = &arg0->data;
+    var_s2 = (s16 *)&arg0->data;
     for (i = 0; i < count; i++) {
         k = *var_s2++;
         D_global_asm_807FDB90[k] = malloc(sizeof(PathUnk));
         D_global_asm_807FDB90[k]->unk4 = *var_s2++;
         var_s2++;
         D_global_asm_807FDB90[k]->unk0 = malloc((D_global_asm_807FDB90[k]->unk4 + 1) * sizeof(PathPoint));
-        arg0_dupe = var_s2;
+        arg0_dupe = (PathPoint *)var_s2;
         for (j = 0; j < D_global_asm_807FDB90[k]->unk4; j++) {
             D_global_asm_807FDB90[k]->unk0[j] = *(PathPoint *)arg0_dupe++;
         }
-        var_s2 = arg0_dupe;
+        var_s2 = (s16 *)arg0_dupe;
     }
     for (i = 0; i < 0x20; i++) {
         D_global_asm_807FDBF8[i] = 0;

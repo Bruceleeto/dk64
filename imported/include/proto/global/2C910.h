@@ -7,7 +7,7 @@
 void actorSetTintFromPalette(u8);
 #endif
 #ifndef PROTO_SKIP_textSpawnSubtitle
-void textSpawnSubtitle();
+void textSpawnSubtitle(u8 arg0, s16 arg1, u8 arg2);
 #endif
 #ifndef PROTO_SKIP_actorFromSpawnNodeOrDefault
 Actor *actorFromSpawnNodeOrDefault(s16);

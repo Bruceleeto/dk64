@@ -1,4 +1,6 @@
 #include "common.h"
+Gfx *hudDrawItemLabel(Gfx *dl, void *entry, s32 itemIndex);
+void hudPauseMenuAddCounter(void *hud, s16 x, s16 y, s16 dx, s16 dy, s32 value, s32 style, s32 format);
 
 // .rodata
 const char D_global_asm_8075AA80[] = "JUNGLE";
@@ -97,7 +99,7 @@ void hudFreeBuffers(void) {
 
     heapFreeDeferred(D_global_asm_807FC7E0);
     for (i = 0; i < 9; i++) {
-        heapFreeDeferred(D_global_asm_807FC7E8[i]);
+        heapFreeDeferred((void *)D_global_asm_807FC7E8[i]);
     }
 
     heapFreeDeferred(D_global_asm_807FC7E8);
@@ -1100,7 +1102,7 @@ void hudPauseMenuSpawnIcon(PauseAAD *arg0, SpriteData *arg1, s32 arg2, s32 arg3,
     effectSetFrameDelay(arg5);
     effectSetScreenSpace();
     effectSetDuration(-1);
-    effectSetSpeed(arg0);
+    effectSetSpeed((s32)arg0);
     effectSetCallback(&hudPauseMenuIconUpdate);
     effectSetFlags(0x101U);
     if ((s32)arg1 < 0) {
@@ -1114,7 +1116,7 @@ void hudPauseMenuSpawnIcon(PauseAAD *arg0, SpriteData *arg1, s32 arg2, s32 arg3,
         var_v0_2 = 0xA;
     }
     temp_v0 = malloc(var_v0_2 * 4);
-    var_v0->unk384 = temp_v0;
+    var_v0->unk384 = (Struct80717D84_unk384 *)temp_v0;
     if (arg6 == 9) {
         arg6 = 7;
         var_v0->unk360 = -var_v0->unk360;

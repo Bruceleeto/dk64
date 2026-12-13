@@ -1,4 +1,5 @@
 #include "common.h"
+void func_menu_80027988(void);
 
 typedef struct menu_struct_1 {
     s16 unk0;
@@ -573,7 +574,7 @@ void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
                 D_menu_80033500[3] = var_a2;
                 D_menu_80033500[6] = var_t0;
                 D_menu_80033500[7] = var_t1;
-                sp44 = &D_menu_80033500;
+                sp44 = (MenuStruct1 *)&D_menu_80033500;
                 sp42 = 9;
                 break;
             case ACTOR_CRANKY: // Cranky
@@ -586,7 +587,7 @@ void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
                     sp2C = 0xF;
                 }
                 sp42 = 8;
-                sp44 = &D_menu_800334EC;
+                sp44 = (MenuStruct1 *)&D_menu_800334EC;
                 if (arg0->unkA == 0) {
                     if (isFlagSet(TEMPFLAG_JETPAC_IN_STORY_MODE, FLAG_TYPE_TEMPORARY)) {
                         setFlag(TEMPFLAG_JETPAC_IN_STORY_MODE, FALSE, FLAG_TYPE_TEMPORARY);
@@ -616,10 +617,10 @@ void func_menu_800262A8(MenuStruct1 *arg0, CharacterProgress *arg1, s32 arg2) {
                 D_menu_800334EC[0] = var_v1;
                 break;
             case ACTOR_FUNKY: // Funky
-                sp44 = &D_menu_80033514;
+                sp44 = (MenuStruct1 *)&D_menu_80033514;
                 sp3A = 3;
                 if (arg0->unkB == 3) {
-                    sp44 = &D_menu_80033528;
+                    sp44 = (MenuStruct1 *)&D_menu_80033528;
                 } else {
                     var_a0 = 4;
                     if ((arg0->unkB >= 0) && (((u8 *) arg1)[arg0->unkB] & 1)) {
@@ -1071,9 +1072,9 @@ void func_menu_800275FC(void) {
                 *sp1C = func_menu_800275EC(0x03BE0BB9);
             }
 #endif
-            func_menu_800266F0(a178, sp30, 0x175);
+            func_menu_800266F0((MenuStruct1 *)a178, sp30, 0x175);
         }
-        func_menu_80027028(a178, sp30, 0x175);
+        func_menu_80027028((MenuStruct1 *)a178, sp30, 0x175);
     }
     if (gCurrentActorPointer->object_properties_bitfield & 0x10000000) {
         initializeCharacterSpawnerActor();
@@ -1125,7 +1126,7 @@ Gfx *func_menu_80027808(Gfx *dl, Actor *arg1) {
     for (i = 0; i < 2; i++) {
         if (aaD->unk0[i] != NULL) {
             gSPMatrix(dl++, &aaD->unk10[i], G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-            dl = printStyledText(dl, D_menu_8003353C[i], 0, 0, aaD->unk0[i], 0x80);
+            dl = printStyledText(dl, D_menu_8003353C[i], 0, 0, (u8 *)aaD->unk0[i], 0x80);
             gSPPopMatrix(dl++, G_MTX_MODELVIEW);
         }
     }

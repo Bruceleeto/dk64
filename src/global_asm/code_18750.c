@@ -1,4 +1,6 @@
 #include "common.h"
+void controllerAnimCacheFree(Actor *arg0, AnimationStateUnk0 *arg1);
+void sfxPlayScriptActorSoundForPlayer(Actor *actor, s16 sound, u8 slot);
 
 extern u8 *D_global_asm_807F5AF0;
 extern u16 *D_global_asm_807FBB54;
@@ -125,7 +127,7 @@ void controllerAnimSetDirect(Actor *arg0, u16 arg1, f32 arg2, u8 arg3) {
     }
     temp_v0 = controllerAnimCacheGetOrLoad(arg1);
     if (temp_v0 != NULL) {
-        aaS4->unk0 = temp_v0;
+        aaS4->unk0 = (AnimationStateUnk0_0 *)temp_v0;
         aaS4->unk10 = arg1;
         aaS4->unk1C = temp_v0->unk4;
         aaS4->unk14 = 0.0f;
@@ -181,7 +183,7 @@ void *controllerAnimCacheGetOrLoad(s32 arg0) {
     }
     temp_v0 = getPointerTableFile(TABLE_11_ANIMATIONS, arg0, 1U, 1U);
     temp_v0->unk6 += 6;
-    D_global_asm_807FB7B0[D_global_asm_807FBB32].unk8 = temp_v0;
+    D_global_asm_807FB7B0[D_global_asm_807FBB32].unk8 = (AnimationStateUnk0_0 *)temp_v0;
     D_global_asm_807FB7B0[D_global_asm_807FBB32].unk4++;
     D_global_asm_807FB7B0[D_global_asm_807FBB32].unk0 = arg0;
     D_global_asm_807FBB32++;
@@ -218,7 +220,7 @@ void actorCheckWorldBounds(Actor *arg0) {
     if (arg0->x_position >= -8192.0f) {
         if (arg0->y_position >= -8192.0f) {
             if ((arg0->z_position >= -8192.0f) && (arg0->x_position <= 8192.0f) && (arg0->y_position <= 8192.0f) && (arg0->z_position <= 8192.0f)) {
-                arg0->unk8 = arg0->animation_state->bone_arrays[D_global_asm_807444FC];
+                arg0->unk8 = (u32 *)arg0->animation_state->bone_arrays[D_global_asm_807444FC];
 #if defined(NONMATCHING) || defined(__GNUC__)
                 actorBuildBoneMatrices(arg0);
 #else
@@ -237,17 +239,17 @@ Gfx *renderActorDisplayList(Gfx *dl, Actor *arg1) {
     ActorModelHeader *var_s0;
     s32 var_v1;
 
-    var_s0 = arg1->unk0;
+    var_s0 = (ActorModelHeader *)arg1->unk0;
     if (arg1->unk4C != NULL) {
-        var_s0 = arg1->unk4C;
+        var_s0 = (ActorModelHeader *)arg1->unk4C;
     }
     if (arg1->unk50 != NULL) {
-        var_s0 = arg1->unk50;
+        var_s0 = (ActorModelHeader *)arg1->unk50;
     }
     dl = animSetSegments(dl, arg1);
     dl = renderEmitSegmentNodes(dl, arg1, var_s0);
     gSPSegment(dl++, 0x04, osVirtualToPhysical(arg1->unk8));
-    gSPSegment(dl++, 0x03, osVirtualToPhysical(var_s0->unk0));
+    gSPSegment(dl++, 0x03, osVirtualToPhysical((void *)var_s0->unk0));
     for (var_v1 = 0; var_v1 < var_s0->unk21; var_v1++) {
         gSPDisplayList(dl++, var_s0->unk4[var_v1]);
     }
@@ -314,13 +316,13 @@ void actorScriptExecute(Actor *arg0) {
     aaS = arg0->animation_state;
     if (aaS->unk68 != 0) {
         D_global_asm_807F5AF4 = 1;
-        D_global_asm_807F5AF0 = aaS->unk6C;
+        D_global_asm_807F5AF0 = (u8 *)aaS->unk6C;
         while ((aaS->unk78 == 0) && (D_global_asm_807F5AF4 != 0)) {
             D_global_asm_807F5AF4 = D_global_asm_80746BEC[D_global_asm_807F5AF0[0]](arg0);
         }
-        aaS->unk6C = D_global_asm_807F5AF0;
+        aaS->unk6C = (s32)D_global_asm_807F5AF0;
         if (aaS->unk70 != NULL) {
-            D_global_asm_807F5AF0 = aaS->unk74;
+            D_global_asm_807F5AF0 = (u8 *)aaS->unk74;
             aaS->unk70(arg0);
         }
     }
@@ -348,9 +350,9 @@ void playActorAnimation(Actor *arg0, s32 arg1) {
         D_global_asm_807F5AF4 = 0;
     } else {
         aaS->unk64 = arg1;
-        aaS->unk68 = (u8 *) D_global_asm_807FBB50 + D_global_asm_807FBB50[arg1];
+        aaS->unk68 = (s32)((u8 *) D_global_asm_807FBB50 + D_global_asm_807FBB50[arg1]);
         aaS->unk6C = aaS->unk68;
-        D_global_asm_807F5AF0 = aaS->unk68;
+        D_global_asm_807F5AF0 = (u8 *)aaS->unk68;
     }
 }
 
@@ -507,7 +509,7 @@ s32 scriptOpSetRampTarget(Actor *arg0) {
     f32 sp1C;
 
     D_global_asm_807F5AF0++;
-    getAnimationArg32(&sp1C);
+    getAnimationArg32((s32 *)&sp1C);
     if (sp1C < 0.0f) {
         sp1C = arg0->animation_state->unk88;
     }
@@ -526,7 +528,7 @@ s32 scriptOpApproachRampTarget(Actor *arg0) {
         var_v0 = arg0->animation_state->unk0;
     }
     D_global_asm_807F5AF0++;
-    getAnimationArg32(&sp24);
+    getAnimationArg32((s32 *)&sp24);
     if (sp24 < 0.0f) {
         sp24 = arg0->animation_state->unk88;
     }
@@ -559,7 +561,7 @@ s32 scriptOpStepRampValue(Actor *arg0) {
 
     aaS = arg0->animation_state;
     D_global_asm_807F5AF0++;
-    getAnimationArg32(&sp1C);
+    getAnimationArg32((s32 *)&sp1C);
     if (aaS->unk8->unk0) {
         if (sp1C < aaS->unk44) {
             aaS->unk44 = sp1C;
@@ -612,7 +614,7 @@ s32 scriptOpSetActionVelocity(Actor *arg0) {
         var_v1 = arg0->animation_state->unk0;
     }
     D_global_asm_807F5AF0++;
-    getAnimationArg32(&sp24);
+    getAnimationArg32((s32 *)&sp24);
     if (sp24 < var_v1->unk0->unk12) {
         var_v1->unk14 = sp24;
     }
@@ -629,7 +631,7 @@ s32 scriptOpAccelerateAction(Actor *arg0) {
         var_v1 = arg0->animation_state->unk0;
     }
     D_global_asm_807F5AF0++;
-    getAnimationArg32(&sp24);
+    getAnimationArg32((s32 *)&sp24);
     if (sp24 < var_v1->unk0->unk12) {
         var_v1->unk18 = sp24;
     }
@@ -647,8 +649,8 @@ s32 scriptOpApproachActionTarget(Actor *arg0) {
         var_v1 = arg0->animation_state->unk0;
     }
     D_global_asm_807F5AF0++;
-    getAnimationArg32(&sp24);
-    getAnimationArg32(&sp20);
+    getAnimationArg32((s32 *)&sp24);
+    getAnimationArg32((s32 *)&sp20);
     if (sp24 < var_v1->unk0->unk12) {
         var_v1->unk14 = sp24;
     }
@@ -708,7 +710,7 @@ s32 scriptOpAnimSetRemapBlend(Actor *arg0) {
 
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp1E);
-    getAnimationArg32(&sp18);
+    getAnimationArg32((s32 *)&sp18);
     controllerAnimSetStateIfChanged(arg0, sp1E, 0.0f, sp18);
     return 1;
 }
@@ -748,7 +750,7 @@ s32 scriptOpAnimSetStateRemapBlend(Actor *arg0) {
 
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp1E);
-    getAnimationArg32(&sp18);
+    getAnimationArg32((s32 *)&sp18);
     controllerAnimSetStateRemap(arg0, sp1E, 0.0f, sp18);
     return 1;
 }
@@ -901,7 +903,7 @@ s32 scriptOpScaleMotionVelocity(Actor *arg0) {
         sp1C = arg0->animation_state->unk0;
     }
     D_global_asm_807F5AF0++;
-    getAnimationArg32(&sp20);
+    getAnimationArg32((s32 *)&sp20);
     if (sp1C->unk0 != NULL) {
         var_f0 = sp1C->unk0->unk0;
     } else {
@@ -932,8 +934,8 @@ s32 scriptOpAccelerateMotionVelocity(Actor *arg0) {
         sp1C = aaS->unk0;
     }
     D_global_asm_807F5AF0++;
-    getAnimationArg32(&sp24);
-    getAnimationArg32(&sp20);
+    getAnimationArg32((s32 *)&sp24);
+    getAnimationArg32((s32 *)&sp20);
     if (sp20 > 0.0f) {
         sp1C->unk34 = sp20;
         sp1C->unk2C = sp24;
@@ -991,8 +993,8 @@ s32 scriptOpSetActorRampTarget(Actor *arg0) {
     f32 sp18;
 
     D_global_asm_807F5AF0++;
-    getAnimationArg32(&sp1C);
-    getAnimationArg32(&sp18);
+    getAnimationArg32((s32 *)&sp1C);
+    getAnimationArg32((s32 *)&sp18);
     scriptSetActorRampTarget(arg0, sp1C, sp18);
     return 1;
 }
@@ -1003,7 +1005,7 @@ s32 scriptOpCallScriptByIndex(Actor *arg0) {
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp1E);
     playAnimation(arg0, sp1E);
-    D_global_asm_807F5AF0 = arg0->animation_state->unk6C;
+    D_global_asm_807F5AF0 = (u8 *)arg0->animation_state->unk6C;
     return D_global_asm_807F5AF4;
 }
 
@@ -1013,7 +1015,7 @@ s32 scriptOpGotoScript(Actor *arg0) {
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp1E);
     playActorAnimation(arg0, sp1E);
-    D_global_asm_807F5AF0 = arg0->animation_state->unk6C;
+    D_global_asm_807F5AF0 = (u8 *)arg0->animation_state->unk6C;
     return D_global_asm_807F5AF4;
 }
 
@@ -1035,7 +1037,7 @@ s32 scriptOpResetRampVelocity(Actor *arg0) {
     }
     sp20 = sp20;
     D_global_asm_807F5AF0++;
-    getAnimationArg32(&sp24);
+    getAnimationArg32((s32 *)&sp24);
     arg0->animation_state->unk88 = sp20->unk4 - sp24;
     return 1;
 }
@@ -1089,7 +1091,7 @@ s32 scriptOpJump(Actor *arg0) {
 
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp1E);
-    D_global_asm_807F5AF0 = arg0->animation_state->unk68 + sp1E;
+    D_global_asm_807F5AF0 = (u8 *)(arg0->animation_state->unk68 + sp1E);
     return 1;
 }
 
@@ -1099,7 +1101,7 @@ s32 scriptOpJumpIfRegisterNonZero(Actor *arg0) {
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp1E);
     if (arg0->animation_state->unk88 != 0) {
-        D_global_asm_807F5AF0 = arg0->animation_state->unk68 + sp1E;
+        D_global_asm_807F5AF0 = (u8 *)(arg0->animation_state->unk68 + sp1E);
     }
     return 1;
 }
@@ -1110,7 +1112,7 @@ s32 scriptOpJumpIfRegisterZero(Actor *arg0) {
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp1E);
     if (arg0->animation_state->unk88 == 0) {
-        D_global_asm_807F5AF0 = arg0->animation_state->unk68 + sp1E;
+        D_global_asm_807F5AF0 = (u8 *)(arg0->animation_state->unk68 + sp1E);
     }
     return 1;
 }
@@ -1121,7 +1123,7 @@ s32 scriptOpJumpIfRegisterPositive(Actor *arg0) {
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp1E);
     if (arg0->animation_state->unk88 > 0) {
-        D_global_asm_807F5AF0 = arg0->animation_state->unk68 + sp1E;
+        D_global_asm_807F5AF0 = (u8 *)(arg0->animation_state->unk68 + sp1E);
     }
     return 1;
 }
@@ -1132,13 +1134,13 @@ s32 scriptOpJumpIfRegisterNegative(Actor *arg0) {
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp1E);
     if (arg0->animation_state->unk88 < 0) {
-        D_global_asm_807F5AF0 = arg0->animation_state->unk68 + sp1E;
+        D_global_asm_807F5AF0 = (u8 *)(arg0->animation_state->unk68 + sp1E);
     }
     return 1;
 }
 
 s32 scriptOpRestart(Actor *arg0) {
-    D_global_asm_807F5AF0 = arg0->animation_state->unk68;
+    D_global_asm_807F5AF0 = (u8 *)arg0->animation_state->unk68;
     return 1;
 }
 
@@ -1147,7 +1149,7 @@ s32 scriptOpJumpTable(Actor *arg0) {
 
     D_global_asm_807F5AF0 += (arg0->animation_state->unk88 * 2) + 1;
     getAnimationArg16(&sp1E);
-    D_global_asm_807F5AF0 = arg0->animation_state->unk68 + sp1E;
+    D_global_asm_807F5AF0 = (u8 *)(arg0->animation_state->unk68 + sp1E);
     return 1;
 }
 
@@ -1161,9 +1163,9 @@ s32 scriptOpCallSaveReturn(Actor *arg0) {
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp22);
     aaS->unk5C = aaS->unk64;
-    aaS->unk60 = D_global_asm_807F5AF0 - aaS->unk68;
+    aaS->unk60 = (s32)(D_global_asm_807F5AF0 - aaS->unk68);
     playActorAnimation(arg0, sp22);
-    D_global_asm_807F5AF0 = aaS->unk6C;
+    D_global_asm_807F5AF0 = (u8 *)aaS->unk6C;
     aaS->unk88 = sp24;
     return D_global_asm_807F5AF4;
 }
@@ -1176,9 +1178,9 @@ s32 scriptOpCall(Actor *arg0) {
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp1E);
     aaS->unk5C = aaS->unk64;
-    aaS->unk60 = D_global_asm_807F5AF0 - aaS->unk68;
+    aaS->unk60 = (s32)(D_global_asm_807F5AF0 - aaS->unk68);
     playAnimation(arg0, sp1E);
-    D_global_asm_807F5AF0 = aaS->unk6C;
+    D_global_asm_807F5AF0 = (u8 *)aaS->unk6C;
     return D_global_asm_807F5AF4;
 }
 
@@ -1189,7 +1191,7 @@ s32 scriptOpReturn(Actor *arg0) {
     aaS = arg0->animation_state;
     sp1C = arg0->animation_state->unk88;
     playActorAnimation(arg0, aaS->unk5C);
-    D_global_asm_807F5AF0 = aaS->unk68 + aaS->unk60;
+    D_global_asm_807F5AF0 = (u8 *)(aaS->unk68 + aaS->unk60);
     aaS->unk5C = 0;
     aaS->unk60 = 0;
     aaS->unk88 = sp1C;
@@ -1215,7 +1217,7 @@ s32 scriptOpSetCommandHandler(Actor *arg0) {
     D_global_asm_807F5AF0++;
     getAnimationArg16(&sp1E);
     aaS->unk70 = D_global_asm_80746D64[sp1E];
-    aaS->unk74 = D_global_asm_807F5AF0;
+    aaS->unk74 = (s32)D_global_asm_807F5AF0;
     if (sp1E != 0) {
         aaS->unk70(arg0);
     }
@@ -1316,7 +1318,7 @@ s32 scriptOpOrComponentFlags(Actor *arg0) {
     A17C_80616DB4 *a17C;
     u8 sp1B;
 
-    a17C = arg0->unk17C;
+    a17C = (A17C_80616DB4 *)arg0->unk17C;
     D_global_asm_807F5AF0++;
     getAnimationArg8(&sp1B);
     a17C->unkD |= sp1B;
@@ -1484,7 +1486,7 @@ s32 scriptOpPlayPositionalSoundAtNode(Actor *arg0) {
     getAnimationArg8(&sp3F);
     getAnimationArg8(&sp49);
     getAnimationArg8(&sp43);
-    getAnimationArg32(&sp38);
+    getAnimationArg32((s32 *)&sp38);
     getAnimationArg8(&boneIndex);
     getAnimationArg8(&sp41);
     if (arg0->object_properties_bitfield & 4) {
@@ -1605,7 +1607,7 @@ s32 scriptOpSetSoundVolumeAndPan(Actor *arg0) {
 
     D_global_asm_807F5AF0++;
     getAnimationArg8(&sp1A);
-    getAnimationArg32(&sp1C);
+    getAnimationArg32((s32 *)&sp1C);
     getAnimationArg8(&sp1B);
     sfxSetVolumeAndPan(arg0->unk6E[sp1A], sp1C, sp1B);
     return 1;
@@ -1716,21 +1718,21 @@ s32 scriptOpBranchOnCondition(Actor *arg0, s16 arg1) {
         case 1:
             if (arg1 == sp2C) {
                 getAnimationArg16(&sp2A);
-                D_global_asm_807F5AF0 = arg0->animation_state->unk68 + sp2A;
+                D_global_asm_807F5AF0 = (u8 *)(arg0->animation_state->unk68 + sp2A);
                 return 1;
             }
             break;
         case 2:
             if (arg1 < sp2C) {
                 getAnimationArg16(&sp2A);
-                D_global_asm_807F5AF0 = arg0->animation_state->unk68 + sp2A;
+                D_global_asm_807F5AF0 = (u8 *)(arg0->animation_state->unk68 + sp2A);
                 return 1;
             }
             break;
         case 3:
             if (sp2C < arg1) {
                 getAnimationArg16(&sp2A);
-                D_global_asm_807F5AF0 = arg0->animation_state->unk68 + sp2A;
+                D_global_asm_807F5AF0 = (u8 *)(arg0->animation_state->unk68 + sp2A);
                 return 1;
             }
             break;
@@ -1738,7 +1740,7 @@ s32 scriptOpBranchOnCondition(Actor *arg0, s16 arg1) {
             if (arg1 == sp2C) {
                 getAnimationArg16(&sp2A);
                 arg0->animation_state->unk88 = sp2A;
-                scriptSkipBranchCases(arg0);
+                scriptSkipBranchCases((s32)arg0);
                 return 1;
             }
             break;
@@ -1746,7 +1748,7 @@ s32 scriptOpBranchOnCondition(Actor *arg0, s16 arg1) {
             if (arg1 < sp2C) {
                 getAnimationArg16(&sp2A);
                 arg0->animation_state->unk88 = sp2A;
-                scriptSkipBranchCases(arg0);
+                scriptSkipBranchCases((s32)arg0);
                 return 1;
             }
             break;
@@ -1754,14 +1756,14 @@ s32 scriptOpBranchOnCondition(Actor *arg0, s16 arg1) {
             if (sp2C < arg1) {
                 getAnimationArg16(&sp2A);
                 arg0->animation_state->unk88 = sp2A;
-                scriptSkipBranchCases(arg0);
+                scriptSkipBranchCases((s32)arg0);
                 return 1;
             }
             break;
         case 7:
             getAnimationArg16(&sp2A);
             arg0->animation_state->unk88 = sp2A;
-            scriptSkipBranchCases(arg0);
+            scriptSkipBranchCases((s32)arg0);
             return 1;
         }
         D_global_asm_807F5AF0 += 2;
@@ -1774,7 +1776,7 @@ s32 scriptOpSetTimer(Actor *arg0) {
     f32 sp1C;
 
     D_global_asm_807F5AF0++;
-    getAnimationArg32(&sp1C);
+    getAnimationArg32((s32 *)&sp1C);
     arg0->animation_state->unk8C = sp1C;
     return 1;
 }
@@ -1835,7 +1837,7 @@ void projectileTrySpawnFromSlot(Actor *arg0) {
         if (collisionTestSphere(arg0->x_position,
                 arg0->y_position + 30.0,
                 arg0->z_position,
-                var_f0, &sp40, &sp3E, 1, NULL)) {
+                var_f0, &sp40, &sp3E, 1, (u16)NULL)) {
             if (arg0->control_state == 2) {
                 var_a2 = mathAngleBetweenPoints2D(
                     character_change_array[cc_player_index].look_at_at_x,
@@ -1922,7 +1924,7 @@ void scriptCmdSpawnAttachedActor(Actor *arg0) {
         return;
     }
     playSoundAtActorPosition(arg0, 0x8A, 0x96, 0x7F, 0x32);
-    effectSetSpeed(arg0);
+    effectSetSpeed((s32)arg0);
     effectSetCallback(effectTimedLightIntensityFade);
     effectCreateAtActorBone(&D_global_asm_8072006C, 0.4f, arg0, sp3F, 2);
 }
@@ -1999,7 +2001,7 @@ void scriptCmdSetActorSpeedY(Actor *arg0) {
 void scriptCmdSetActorAccelY(Actor *arg0) {
     f32 sp1C;
 
-    getAnimationArg32(&sp1C);
+    getAnimationArg32((s32 *)&sp1C);
     arg0->y_acceleration = sp1C;
 }
 
@@ -2103,7 +2105,7 @@ void scriptCmdSpawnOrbitEffects(Actor *arg0) {
         effectSetStartDelay(1);
         effectSetSpeed(1);
         effectSetFlags(0x20U);
-        effectCreateAtActorBone(D_global_asm_80746B80[i], 0.2f, arg0, 7, 0U);
+        effectCreateAtActorBone((void *)D_global_asm_80746B80[i], 0.2f, arg0, 7, 0U);
     }
 }
 
@@ -2136,7 +2138,7 @@ void scriptCmdSpawnCharacterCompanion(Actor *arg0) {
     gLastSpawnedActor->z_rotation = arg0->z_rotation;
     gLastSpawnedActor->x_rotation = arg0->x_rotation;
     aaD = ((AAD_80618EE8*)gLastSpawnedActor->additional_actor_data);
-    getAnimationArg8(&aaD->unk6);
+    getAnimationArg8((u8 *)&aaD->unk6);
 }
 
 void scriptCmdSpawnSmokeRing(Actor *arg0) {
@@ -2167,7 +2169,7 @@ void scriptCmdSpawnSplashPuff(Actor *arg0) {
     getAnimationArg8(&sp1F);
     if (sp1F != 0) {
         if (arg0->unk12C != -1) {
-            lightGetColor(&D_global_asm_807F5AF8, &D_global_asm_807F5AFC, &D_global_asm_807F5B00, arg0->unk12C);
+            lightGetColor((f32 *)&D_global_asm_807F5AF8, &D_global_asm_807F5AFC, &D_global_asm_807F5B00, arg0->unk12C);
             lightSetColor(107.0f, 48.0f, 80.0f, arg0->unk12C);
         }
     } else {
@@ -2228,9 +2230,9 @@ void scriptCmdSpawnFallingEffect(Actor *arg0) {
         }
         y += sp49 * sp40;
         if (sp48 != 0) {
-            effectSetCallback(D_global_asm_80746BD4[sp48]);
+            effectSetCallback((void *)D_global_asm_80746BD4[sp48]);
         }
-        var_a1 = drawSpriteAtPosition(D_global_asm_80746B80[sp4E], sp40, x, y, z);
+        var_a1 = drawSpriteAtPosition((void *)D_global_asm_80746B80[sp4E], sp40, x, y, z);
         sp2F = 0;
         switch (sp48) {
             case 1:
@@ -2295,10 +2297,10 @@ void scriptCmdSpawnEffectChildAndNode(Actor *arg0) {
     }
     gLastSpawnedActor->y_position -= aaD->unk10;
     if (sp46 != 0xFFFF) {
-        effectCreateAtActorBone(D_global_asm_80746B80[sp46], scale, gLastSpawnedActor, 1, 2);
+        effectCreateAtActorBone((void *)D_global_asm_80746B80[sp46], scale, gLastSpawnedActor, 1, 2);
     }
     aaD->unk0 = sp44;
-    aaD->unk4 = arg0;
+    aaD->unk4 = (s32)arg0;
     aaD->unk8 = arg0->unk54;
     aaD->unkC = arg0->animation_state->unk64;
     aaD->unk2 = sp40;

@@ -1,4 +1,7 @@
 #include "common.h"
+s32 controllerAnimInit(Actor *arg0, u16 arg1);
+void kongChainInit(s32 mode, void *chains, u32 kind);
+void playerSetSizeMode(Actor *arg0, u8 arg1);
 
 // TODO: Add this to the aaD union
 typedef struct {
@@ -60,7 +63,7 @@ void playerSpawnMinecart(Actors actorIndex, u8 arg1, Actor *player) {
     spawnActor(actorIndex, 0x82);
     moveAndScaleActorToAnother(gLastSpawnedActor, player, 0.15f);
     temp_v0 = gLastSpawnedActor->additional_actor_data;
-    temp_v0->unk4 = player;
+    temp_v0->unk4 = (s32)player;
     temp_v0->unk8 = arg1;
 }
 
@@ -72,8 +75,8 @@ void playerMountBarrel(Actor *arg0, Actor *arg1) {
     spawnActor(ACTOR_ROCKETBARREL_ON_KONG, 0x8C);
     moveAndScaleActorToAnother(gLastSpawnedActor, gCurrentPlayer, 0.15f);
     temp_v0 = gLastSpawnedActor->additional_actor_data;
-    temp_v0->unk0 = arg0;
-    temp_v0->unk4 = arg1;
+    temp_v0->unk0 = (s32)arg0;
+    temp_v0->unk4 = (s32)arg1;
 }
 
 void playerSetupViewports(void) {
@@ -176,7 +179,7 @@ void playerAllocSlots(s32 arg0) {
         temp_s0->far = D_global_asm_807444C4;
         temp_s0->chunk = 0;
         temp_s0->unk294 = &D_global_asm_807ECD10[i];
-        temp_s0->new_controller_inputs = &newly_pressed_input[i];
+        temp_s0->new_controller_inputs = (OSContPad *)&newly_pressed_input[i];
         temp_s0->action_initiated = -1;
         temp_s0->unk2C0 = 1;
         temp_s0->unk2C1 = 1;
@@ -492,14 +495,14 @@ void playerSetKongByActorType(s16 arg0) {
 
     // TODO: D_global_asm_8075C410 element type is not the same as playerApplyCharacterModel() for arg0.
     // Not sure what is going on here.
-    playerApplyCharacterModel(&D_global_asm_8075C410[index]);
+    playerApplyCharacterModel((Struct806C8F8C_arg0 *)&D_global_asm_8075C410[index]);
 }
 
 void playerCycleKongDebug(void) {
     current_character_index[cc_player_index]++;
     current_character_index[cc_player_index] %= 8;
     extra_player_info_pointer->unk8C = 0;
-    playerApplyCharacterModel(&D_global_asm_8075C410[current_character_index[cc_player_index]]);
+    playerApplyCharacterModel((Struct806C8F8C_arg0 *)(&D_global_asm_8075C410[current_character_index[cc_player_index]]));
     timerQueueAdd(playerDebugMaxKongAbilities, 0x14, cc_player_index, 0, 0);
 }
 

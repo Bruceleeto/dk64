@@ -152,17 +152,17 @@ s32 mathFixedPointInterp(s32 arg0) {
     if (arg0 >= 0x7FE0) {
         var_v1 = 7;
         var_a1 = 3;
-        var_a2 = &D_global_asm_80746B4C;
+        var_a2 = (u16 *)&D_global_asm_80746B4C;
         arg0 -= 0x7FE0;
     } else if (arg0 >= 0x7800) {
         var_v1 = 0x1F;
         var_a1 = 5;
-        var_a2 = &D_global_asm_80746ACC;
+        var_a2 = (u16 *)&D_global_asm_80746ACC;
         arg0 -= 0x7800;
     } else {
         var_v1 = 0x1FF;
         var_a1 = 9;
-        var_a2 = &D_global_asm_80746A50;
+        var_a2 = (u16 *)&D_global_asm_80746A50;
     }
     i = arg0 >> var_a1;
     temp = var_a2[i];

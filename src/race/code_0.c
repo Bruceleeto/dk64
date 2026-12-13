@@ -191,7 +191,7 @@ void func_race_80024690(void) {
     Struct807FDCA0_unk14 *pt;
 
     a178 = gCurrentActorPointer->unk178;
-    a17C = gCurrentActorPointer->unk17C;
+    a17C = (A17C_80024690 *)gCurrentActorPointer->unk17C;
     aaD = NULL;
     sp4C = a178->unk30;
     if (current_map == MAP_CAVES_BEETLE_RACE) {
@@ -480,7 +480,7 @@ void func_race_80024690(void) {
                         sfxStopSlotSound(gCurrentPlayer, 0);
                         setAction(0x55, NULL, 0);
                         gCurrentActorPointer->unkB8 = 0.0f;
-                        if (func_race_80024634(a178, a17C)) {
+                        if (func_race_80024634((RaceStruct8 *)a178, (RaceStruct9 *)a17C)) {
                             gCurrentActorPointer->control_state = 0xA;
                             gCurrentActorPointer->control_state_progress = 0;
                         } else {
@@ -498,7 +498,7 @@ void func_race_80024690(void) {
                 case 2: // switch 3
                     if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
                         camResumePath();
-                        if (!func_race_80024634(a178, a17C)) {
+                        if (!func_race_80024634((RaceStruct8 *)a178, (RaceStruct9 *)a17C)) {
                             a178->unk35 = 4;
                         }
                         a178->unk35++;
@@ -541,7 +541,7 @@ void func_race_80024690(void) {
     actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
     billboardSubmit(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xE, 0xE, 1, 0x96, 0x78, 0, 1.0f);
     if (a178->unk34 == 2) {
-        func_race_8002F490(a178);
+        func_race_8002F490((Struct8002F490 *)a178);
     }
     renderActor(gCurrentActorPointer, 0);
 }

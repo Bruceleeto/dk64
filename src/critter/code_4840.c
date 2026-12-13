@@ -55,8 +55,8 @@ s16 func_critter_800288A8(AAD_critter_8002904C *arg0, u8 *arg1, s16 arg2) {
     u8 count;
     s16 i;
 
-    _strcpy(&sp4C, arg1);
-    temp_v0 = _strtok(&sp4C, " ");
+    _strcpy((u8 *)&sp4C, arg1);
+    temp_v0 = _strtok((u8 *)&sp4C, " ");
     temp_f16 = getCenterOfString(6, temp_v0) * 0.5 * 4.0;
     count = 0;
     sp70[count] = arg2;
@@ -86,18 +86,18 @@ Gfx *func_critter_80028A9C(Gfx *dl, AAD_critter_8002904C *arg1, s8 *arg2, u8 arg
     s16 temp_t1;
     s16 sp4C;
 
-    guMtxIdentF(&sp98);
+    guMtxIdentF((float (*)[4])&sp98);
     if (arg1->unk810[arg3]) {
         sp50 = arg1->unk810[arg3] / 12.0f;
         arg1->unk810[arg3]--;
         temp_t1 = arg1->unk8[arg3] - arg1->unk4[arg3];
-        guTranslateF(&sp98, -temp_t1, -26.0f, 0.0f);
-        guScaleF(&sp58,
+        guTranslateF((float (*)[4])&sp98, -temp_t1, -26.0f, 0.0f);
+        guScaleF((float (*)[4])&sp58,
             (mathSinF(sp50 * 2048.0f) * 0.5) + 1.0,
             (mathSinF(sp50 * 2048.0f) * 0.8) + 1.0,
             1.0f);
         guMtxCatF(sp98, sp58, sp98);
-        guTranslateF(&sp58, temp_t1, 26.0f, 0.0f);
+        guTranslateF((float (*)[4])&sp58, temp_t1, 26.0f, 0.0f);
         guMtxCatF(sp98, sp58, sp98);
         sp57 = (mathSinF(sp50 * 2048.0f) * 127.0f) + 128.0f;
     }
@@ -143,7 +143,7 @@ void func_critter_80028EE8(u8 arg0, s32 arg1, s16 arg2, u8 arg3, u16 arg5, u16 a
 
     sp2A = (D_global_asm_80744490 - getCenterOfString(
         arg0,
-        &D_critter_8002A1C0[0] + arg3)) * 2;
+        (u8 *)(&D_critter_8002A1C0[0] + arg3))) * 2;
     if (D_critter_8002A1C4 != NULL) {
         aaD = D_critter_8002A1C4->additional_actor_data;
         free(aaD->unk8);
@@ -157,11 +157,11 @@ void func_critter_80028EE8(u8 arg0, s32 arg1, s16 arg2, u8 arg3, u16 arg5, u16 a
     }
     D_critter_8002A1C4->x_position = func_critter_800288A8(
         aaD,
-        &D_critter_8002A1C0[0] + arg3,
+        (u8 *)(&D_critter_8002A1C0[0] + arg3),
         sp2A);
     D_critter_8002A1C4->unkEE = 0;
     D_critter_8002A1C4->unk168 = arg6 + 0xE;
-    _strcpy(&aaD->unk810[0x10], &D_critter_8002A1C0[0] + arg3);
+    _strcpy(&aaD->unk810[0x10], (const u8 *)(&D_critter_8002A1C0[0] + arg3));
     for (i = 1; i < 0x10; i++) {
         aaD->unk810[i] = 0;
     }

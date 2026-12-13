@@ -48,7 +48,7 @@ extern f32 sScreenWipeInnerRadius;
 extern f32 sScreenWipeSweepAngle;
 
 extern u16 *sScreenWipeImage;
-void screenWipeStart();
+void screenWipeStart(u8 arg0);
 
 
 extern Gfx D_1000118;

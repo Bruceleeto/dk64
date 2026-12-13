@@ -17,7 +17,7 @@ extern u16 gModelCacheCount;
 extern PlayerState *gActivePlayerState;
 extern u8 gDemoFixedAnimRate;
 extern u8 gDefaultModelBone[0x1C];
-AnimInitData *controllerAnimStateLoadAsset();
+AnimInitData *controllerAnimStateLoadAsset(Actor *arg0, s32 arg1, u8 arg2);
 void gfxSwapGeometryModeCullBits(Gfx *cmdStart, void *cmdEnd);
 void controllerAnimLoadStateAsset(Actor *actor, s16 assetId);
 void controllerAnimLoadStateAsset1(Actor *actor, s16 assetId);

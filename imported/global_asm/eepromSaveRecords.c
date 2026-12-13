@@ -53,8 +53,8 @@ void eepromDispatchCommand(s32 cmd);
 u32 eepromCalculateCrc32(u8 *data, u16 length);
 u8 eepromGetSectorForSlot(s32 slot);
 void eepromCopySlot(void);
-void eepromWriteBitfield();
-s32 eepromReadBitfield();
+void eepromWriteBitfield(u32 arg0, u16 arg1, u8 arg2);
+s32 eepromReadBitfield(u16 arg0, u8 arg1);
 void eepromGetKongFieldOffset(s32 field, u8 index, u8 subIndex, u16 *offset, u8 *width);
 void eepromGetSaveDataSectionOffset(s32 field, u8 index, u16 *offset, u8 *width);
 void eepromGetGlobalFieldOffset(s32 field, u8 index, u16 *offset, u8 *width);
@@ -64,7 +64,7 @@ s32 eepromScaleFieldValue(s32 field, u32 value, s32 encode);
 void eepromSetField(s32 field, u8 index, u8 subIndex, u8 slot, s32 value);
 s32 eepromGetField(s32 field, u8 index, u8 subIndex, u8 slot);
 s32 eepromGetNextSaveCount(u8 slot);
-void eepromClearSlotData();
+void eepromClearSlotData(u8 fileIndex, s32 arg1);
 void eepromSetCurrentSlot(u8 slotId, s32 save);
 
 

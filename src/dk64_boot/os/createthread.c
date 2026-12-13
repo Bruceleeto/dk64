@@ -1,5 +1,7 @@
 #include <ultra64.h>
 #include <R4300.h>
+u32 __osDisableInt(void);
+void __osRestoreInt(u32);
 
 void __osCleanupThread(void);
 extern OSThread *__osActiveQueue;

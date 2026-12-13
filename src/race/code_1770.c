@@ -1,4 +1,5 @@
 #include "common.h"
+void func_race_80026354(void *pathState, void *participant, u8 spawnSparks);
 
 typedef struct {
     u8 pad0[0x10 - 0x0];
@@ -169,13 +170,13 @@ void func_race_80025E9C(Actor *arg0) {
     func_race_8002BC2C(arg0, 0, sp40, a178);
     a178->unk37 = 0;
     a178->unk27 = one;
-    a178->unk30 = arg0;
+    a178->unk30 = (s32)arg0;
     a178->unk36 = 0;
     a17C = (Actor17C_race_80025E9C *) sp40->unk17C;
     a17C->unk30 = playerCar;
     a17C->unk34 = raceCamera;
     a178 = (Actor178_race_80025E9C_2 *) raceCamera->RaaD;
-    a178->unk30 = arg0;
+    a178->unk30 = (s32)arg0;
     a17C = raceCamera->unk178;
     a17C->unk30 = playerCar;
     D_global_asm_80750AC4 = 0;
@@ -304,7 +305,7 @@ void func_race_80026B20(Struct80026B20 *arg0) {
         arg0->unk2A--;
         spawnActor(ACTOR_MISSILE_CAR, 0x96);
         a178_2 = gLastSpawnedActor->unk178;
-        a17C = gLastSpawnedActor->unk17C;
+        a17C = (A17C_race_80026B20 *)gLastSpawnedActor->unk17C;
         a17C->unkC = gCurrentActorPointer;
         a17C->unk8 = func_race_8002D360(gCurrentActorPointer);
         arg0->unk2C = gLastSpawnedActor;
@@ -542,7 +543,7 @@ void func_race_800274C0(void) {
         }
     }
     if (var_v1) {
-        func_race_8002D338(gCurrentActorPointer, temp_s1);
+        func_race_8002D338(gCurrentActorPointer, (RaceStruct0 *)temp_s1);
     }
     renderActor(gCurrentActorPointer, 0);
 }

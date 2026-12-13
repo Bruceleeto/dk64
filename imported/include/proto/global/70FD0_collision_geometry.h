@@ -49,7 +49,7 @@ s32 collisionIsTriangleDegenerate(struct CollisionTri *);
 s8 collisionTriangleSlopeClass(s16 *);
 #endif
 #ifndef PROTO_SKIP_collisionTriangleNormalYaw
-s16 collisionTriangleNormalYaw();
+s16 collisionTriangleNormalYaw(s16 *verts, u8 *outFlag);
 #endif
 #ifndef PROTO_SKIP_collisionBuildStaticTri
 s32 collisionBuildStaticTri(void *, void *);

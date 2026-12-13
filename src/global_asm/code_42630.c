@@ -716,7 +716,7 @@ u8 csCondEval(PropScriptInstruction *arg0, Prop_ScriptData *arg1, s16 arg2) {
             }
             break;
         case 0x7:
-            var_t1 = csCompareVar(&arg1->unk14, arg0->args[0], arg0->args[1]);
+            var_t1 = csCompareVar((f32 *)&arg1->unk14, arg0->args[0], arg0->args[1]);
             break;
         case 0x31:
             obj_id = hashTableLookup(D_global_asm_807F6240[arg0->args[0]]);

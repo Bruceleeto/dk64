@@ -28,7 +28,7 @@ void behaviourArmadilloMoveTowardTarget(f32);
 void behaviourArmadilloStepPatrol(void);
 #endif
 #ifndef PROTO_SKIP_behaviourRockingWalk
-void behaviourRockingWalk();
+void behaviourRockingWalk(u8 sideOffset, u8 rollAmount, u8 pivotZ);
 #endif
 #ifndef PROTO_SKIP_behaviourFairyUpdate
 void behaviourFairyUpdate(void);

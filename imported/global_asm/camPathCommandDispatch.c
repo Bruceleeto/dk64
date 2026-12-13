@@ -111,8 +111,8 @@ extern Rgb8 sScriptTintColors[5];
 extern u16 sScriptAnimBase[254];
 extern Rgb8 sScriptParticleColors[8];
 void actorSetTintFromPalette(u8 paletteIdx);
-void textSpawnMarkerChecked();
-void textSpawnSubtitle();
+void textSpawnMarkerChecked(u8 arg0, s16 arg1, s16 arg2, char *arg3, u16 arg4, u16 arg5, u8 arg6, u8 arg7);
+void textSpawnSubtitle(u8 arg0, s16 arg1, u8 arg2);
 
 
 extern Actor *gPrimaryPlayerActor;

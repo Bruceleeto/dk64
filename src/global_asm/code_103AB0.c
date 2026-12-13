@@ -291,7 +291,7 @@ u16 *playerViewCaptureSepiaPhoto(void) {
     do {
         var_s0 = 0;
         do {
-            var_s1 = sepiaCopyFramebufferTile(var_s1, ((var_s0 << 1) << 5) + var_s2);
+            var_s1 = sepiaCopyFramebufferTile(var_s1, (s16 *)(((var_s0 << 1) << 5) + var_s2));
             var_s0 += 1;
         } while (var_s0 < 5);
         var_s2 += (D_global_asm_80744490 << 3) << 4;
@@ -487,9 +487,9 @@ Gfx* lensFlareDrawSource(Gfx* dl, Struct807FD808 arg1, u8 arg5) {
     tuple_f spC4;
 
     spF0 = arg5 / 5.0;
-    vec3fSet(&sp160, arg1.position.x, arg1.position.y, arg1.position.z);
-    vec3fSet(&sp178, character_change_array->unk21C, character_change_array->unk220, character_change_array->unk224);
-    vec3fSet(&sp16C, character_change_array->unk234, character_change_array->unk238, character_change_array->unk23C);
+    vec3fSet((f32 *)&sp160, arg1.position.x, arg1.position.y, arg1.position.z);
+    vec3fSet((f32 *)&sp178, character_change_array->unk21C, character_change_array->unk220, character_change_array->unk224);
+    vec3fSet((f32 *)&sp16C, character_change_array->unk234, character_change_array->unk238, character_change_array->unk23C);
     vec3fSub(&spD0, sp16C, sp178);
     vec3fNormalize(&sp19C, spD0);
     vec3fScale(&spD0, sp19C, 5000.0f);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "sched.h"
+s32 __osMotorAccess(OSPfs *pfs, s32 flag);
 
 typedef struct Unk807F0540 {
 	/* 0x00 */ char unk_00[0x18];
@@ -495,7 +496,7 @@ void schedHandleRetrace(Struct131B0_2* arg0) {
         D_global_asm_80746824 = D_global_asm_80746820;
         D_global_asm_80746820 = arg0->unk_284 + 1;
         osDpSetStatus(8);
-        temp_a0 = D_global_asm_807F04E0->msgQ;
+        temp_a0 = (s32)D_global_asm_807F04E0->msgQ;
         if (temp_a0 != 0) {
             schedSendMesgTimed((OSMesgQueue* ) temp_a0, (void* ) D_global_asm_807F04E0->msg, 0);
         }
@@ -508,18 +509,18 @@ void schedHandleRetrace(Struct131B0_2* arg0) {
     }
     for (i = 0, sp48 = arg0->unk_60; i < sp48; i++) {
         //the i == -1 is definitely fake, but we have no way to know what was actually written here
-        if (osRecvMesg(&arg0->mesgQueue, &sp54, OS_MESG_NOBLOCK) == -1 || i == -1) {
+        if (osRecvMesg((OSMesgQueue *)&arg0->mesgQueue, (void **)&sp54, OS_MESG_NOBLOCK) == -1 || i == -1) {
             
         }
         if (((u32) arg0->unk_284 % (u32) sp54->unk_50->unk_08) == 0) {
             schedAppendTask(arg0, (Struct131B0_1* ) sp54);
         } else {
-            osSendMesg(&arg0->mesgQueue, sp54, OS_MESG_NOBLOCK);
+            osSendMesg((OSMesgQueue *)&arg0->mesgQueue, sp54, OS_MESG_NOBLOCK);
         }        
     }
 
     if ((arg0->unk264 != 0) && !(arg0->unk_284 & 1)) {
-        osSetTimer(&D_global_asm_807F0540, 280000, 0, arg0->unk264->unk_50->unk_04, (void* )5);
+        osSetTimer((OSTimer *)&D_global_asm_807F0540, 280000, 0, (OSMesgQueue *)arg0->unk264->unk_50->unk_04, (void* )5);
     }
     
     for (temp_v0_3 = arg0->unk260; temp_v0_3 != NULL; temp_v0_3 = temp_v0_3->next) {
@@ -696,7 +697,7 @@ void schedStartTask(Struct131B0_2* arg0, s32 arg1) {
     OSScTask* var_s1;
 
     if (arg1 == 0) {
-        var_s1 = arg0->unk264;
+        var_s1 = (OSScTask *)arg0->unk264;
         if (arg0->unk264 != NULL) {
             arg0->unk264 = arg0->unk264->next;
             if (arg0->unk264 == NULL) {
@@ -707,7 +708,7 @@ void schedStartTask(Struct131B0_2* arg0, s32 arg1) {
             return;
         }
     } else {
-        var_s1 = arg0->unk268;
+        var_s1 = (OSScTask *)arg0->unk268;
         if ((u8) D_global_asm_80746828 != 0) {
             arg0->unk290 = osGetTime();
             D_global_asm_807F04F0 = (osGetTime() - D_global_asm_807F04F8) / 0x1E91;

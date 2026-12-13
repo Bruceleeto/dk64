@@ -1,4 +1,5 @@
 #include "common.h"
+void lightUpdateFromActorLighting(u8 *arg0, u8 *arg1, u8 *arg2);
 
 void enemyAggroStateUpdate(s32, s16, s32);
 extern s16 D_global_asm_80770710[];

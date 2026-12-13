@@ -28,7 +28,7 @@ s32 (*func_critter_80029110(s32))(s32 *, s32);
 // const char D_critter_8002A19C[] = "TIME OUT!";
 
 s32 (*func_critter_80029110(s32 arg0))(s32 *, s32) {
-    return ~arg0;
+    return (s32 (*)(s32 *, s32))(~arg0);
 }
 
 extern OSIoMesg D_global_asm_807ECE00;
@@ -123,7 +123,7 @@ void func_critter_80029118(void) {
             while ((u32)(var_s0) & 7) {
                 var_s0++;
             }
-            temp = &osWritebackDCache;
+            temp = (u32)&osWritebackDCache;
             temp_v1 = func_critter_80029110(~temp);
             if (D_critter_80029FA0 <= 0) {
                 gCurrentActorPointer->control_state = 3;
@@ -131,18 +131,18 @@ void func_critter_80029118(void) {
             temp_v1(var_s0, 0x10);
 
             sp50 = func_critter_80029110(-0xDC1);
-            temp = &osPiStartDma;
-            dmafunc = func_critter_80029110(~temp);
-            dmafunc(&D_global_asm_807ECE00, 0, 0, sp50, var_s0, 0x10, &D_global_asm_807655F0);
+            temp = (u32)&osPiStartDma;
+            dmafunc = (s32 (*)(OSIoMesg *, s32,  s32,  u32,  s32 *, u32,  OSMesgQueue *))(func_critter_80029110(~temp));
+            dmafunc(&D_global_asm_807ECE00, 0, 0, (u32)sp50, var_s0, 0x10, (OSMesgQueue *)&D_global_asm_807655F0);
 
             if (gCurrentActorPointer->unk11C->control_state == 5) {
                 gCurrentActorPointer->control_state = 0xFF;
             }
-            temp = &osRecvMesg;
-            recvfunc = func_critter_80029110(~temp);
-            recvfunc(&D_global_asm_807655F0, NULL, 1);
+            temp = (u32)&osRecvMesg;
+            recvfunc = (s32 (*)(OSMesgQueue *, void **, s32))(func_critter_80029110(~temp));
+            recvfunc((OSMesgQueue *)&D_global_asm_807655F0, NULL, 1);
 
-            temp = &osInvalDCache;
+            temp = (u32)&osInvalDCache;
             temp_v1 = func_critter_80029110(~temp);
             temp_v1(var_s0, 0x10);
             // fake match

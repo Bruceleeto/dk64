@@ -1,6 +1,9 @@
 #include "common.h"
 #ifdef TARGET_PC
 #include "port/port.h"
+void actorUpdateCollisionSpheres(Actor *actor, u8 force);
+void actorUpdateNodePositions(void *sub, u8 force);
+s32 func_global_asm_806744A8(void *box, s32 x, s32 y, s32 z, s32 r);
 #endif
 
 typedef struct PropFileStruct {
@@ -121,14 +124,14 @@ void collisionBuildSlotBoxes(s32 arg0, PropFileStruct *arg1, f32 arg2, f32 arg3,
     Prop_UnkWallData *sp54;
 
     var_s6 = -1;
-    var_t0 = &D_global_asm_807F6000[arg0].unk28;
-    temp_a2 = D_global_asm_807F6000[arg0].unk78;
+    var_t0 = (Struct8066C2D0_0 *)&D_global_asm_807F6000[arg0].unk28;
+    temp_a2 = (s32 *)D_global_asm_807F6000[arg0].unk78;
     if (temp_a2 != NULL) {
         sp58 = temp_a2[D_global_asm_807444FC];
     } else {
         sp58 = 0;
     }
-    sp54 = arg1->unk60 + (s32)arg1;
+    sp54 = (Prop_UnkWallData *)(arg1->unk60 + (s32)arg1);
     var_t0->unkC = arg1->unk20 * arg8 * 8.0f * 1.5;
     var_t0->unk0 = arg2 * 8.0f;
     var_t0->unk4 = arg3 * 8.0f;
@@ -139,7 +142,7 @@ void collisionBuildSlotBoxes(s32 arg0, PropFileStruct *arg1, f32 arg2, f32 arg3,
         if ((var_t0->unk15 & 1) == 0) {
             var_t0->unk18 = malloc(count * sizeof(Struct8066C2D0_1));
         }
-        var_s0 = &((Prop_WallData*)(arg1->unk4C + (s32)arg1))->walls;
+        var_s0 = (Prop_Wall *)(&((Prop_WallData*)(arg1->unk4C + (s32)arg1))->walls);
         var_s1 = var_t0->unk18;
         guScaleF(sp124, arg8, arg8, arg8);
         guRotateF(spE4, arg5, 1.0f, 0.0f, 0.0f);
@@ -152,22 +155,22 @@ void collisionBuildSlotBoxes(s32 arg0, PropFileStruct *arg1, f32 arg2, f32 arg3,
         guMtxCatF(sp124, spE4, sp124);
         for (i = 0; i < count; i++) {
             if (var_s0->unk14 == -1) {
-                if (collisionTransformTriangle(var_s0, var_s1, &sp124)) {
+                if (collisionTransformTriangle(var_s0, var_s1, (f32 (*)[4])&sp124)) {
                     var_s1++;
                 }
             } else {
                 if (var_s6 != var_s0->unk14) {
-                    modelBuildBoneChainMatrix(&sp54[var_s0->unk14], sp58, &spA4);
+                    modelBuildBoneChainMatrix(&sp54[var_s0->unk14], sp58, (f32 (*)[4])&spA4);
                     guMtxCatF(spA4, sp124, sp64);
                     var_s6 = var_s0->unk14;
                 }
-                if (collisionTransformTriangle(var_s0, var_s1, &sp64)) {
+                if (collisionTransformTriangle(var_s0, var_s1, (f32 (*)[4])&sp64)) {
                     var_s1++;
                 }
             }
             var_s0++;
         }
-        var_t0->unk1C = var_s1;
+        var_t0->unk1C = (s32)var_s1;
     } else {
         var_t0->unk18 = 0;
         var_t0->unk1C = 0;
@@ -192,13 +195,13 @@ void modelSlotBuildTransformMatrix(s16 arg0, s8 arg1, f32 (*arg2)[4]) {
     Prop_UnkWallData *sp44;
     Struct8066C2D0_0 *var_t0;
 
-    temp_v0 = D_global_asm_807F6000[arg0].unk78;
+    temp_v0 = (s32 *)D_global_asm_807F6000[arg0].unk78;
     if (temp_v0 != NULL) {
         sp48 = temp_v0[D_global_asm_807444FC];
     } else {
         sp48 = 0;
     }
-    sp44 = (s32)D_global_asm_807F6000[arg0].unk24 + D_global_asm_807F6000[arg0].unk24->unk60;
+    sp44 = (Prop_UnkWallData *)((s32)D_global_asm_807F6000[arg0].unk24 + D_global_asm_807F6000[arg0].unk24->unk60);
     modelSlotGetTransformVectors(arg0, &spEC, &spE8, &spE4, &spE0, &spDC, &spD8, &spD4, &spD0, 0);
     guScaleF(sp8C, spD4, spD4, spD4);
     guRotateF(sp4C, spE0, 1.0f, 0.0f, 0.0f);
@@ -222,16 +225,16 @@ void modelBuildBoneChainMatrix(Prop_UnkWallData *arg0, s32 arg1, f32 (*arg2)[4])
     Mtx sp38;
 
     i = 1;
-    memcpy(&sp38, arg0->unk0[0] + arg1, 0x40U);
+    memcpy(&sp38, (const void *)(arg0->unk0[0] + arg1), 0x40U);
     while (arg0->unk0[i] != -1) {
-        guMtxCatL(&sp38, arg0->unk0[i] + arg1, &sp38);
+        guMtxCatL(&sp38, (Mtx *)(arg0->unk0[i] + arg1), &sp38);
         i++;
     }
     guMtxL2F(arg2, &sp38);
 }
 
 void collisionTransformNode(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
-    collisionBuildSlotBoxes(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+    collisionBuildSlotBoxes(arg0, (PropFileStruct *)arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 }
 
 void dynamicBufferFree(Prop_unk28 *arg0) {
@@ -288,7 +291,7 @@ void collisionLoadStaticCell(s32 arg0) {
         if (sp54 != 0) {
             if (D_global_asm_807FB549 == 0) {
                 D_global_asm_807FB534[arg0].unk4 = malloc(sp54);
-                dmaReadAssetDecompress((u32) D_global_asm_807FB534[arg0].unkC, D_global_asm_807FB534[arg0].unk4->pad0, &sp54, 0U, 0U, 0U, sp54 * 0);
+                dmaReadAssetDecompress((u32) D_global_asm_807FB534[arg0].unkC, D_global_asm_807FB534[arg0].unk4->pad0, &sp54, 0U, 0U, 0U, (u8 *)(sp54 * 0));
 #ifdef TARGET_PC
                 portSwapCollisionTris(D_global_asm_807FB534[arg0].unk4, sp54); // streamed straight from ROM
 #endif
@@ -343,7 +346,7 @@ void modelSlotExpireNextBuffers(void) {
             temp_a0_2 = &var_v1->unk48;
         }
         if ((temp_a0_2->unk24 & 1) && (((u32) (object_timer - temp_a0_2->unk8)) >= 0x1FU)) {
-            modelSlotTriBufferRelease(temp_a0_2);
+            modelSlotTriBufferRelease((Prop_unk48 *)temp_a0_2);
         }
     }
 }
@@ -436,7 +439,7 @@ s32 collisionTransformTriangle(Prop_Wall *arg0, Struct8066C2D0_1 *arg1, f32 (*ar
     arg1->unk3C = sp3C * 8.0f;
     arg1->unk40 = sp38 * 8.0f;
     arg1->unk44 = sp34 * 8.0f;
-    sp58.unk12 = collisionTriangleNormalYaw(&sp58, &sp58.unk14);
+    sp58.unk12 = collisionTriangleNormalYaw((s16 *)&sp58, &sp58.unk14);
     arg1->unk4B = collisionTriangleSlopeClass(&sp58);
     arg1->unk48 = sp58.unk12;
     arg1->unk4C = sp58.unk14;
@@ -744,9 +747,9 @@ LedgeInfo *actorSub140Alloc(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f3
     ledgeInfo->unk10 = arg5 * arg3 * 8.0f;
     ledgeInfo->unk14 = arg4;
     ledgeInfo->unk18 = arg5;
-    ledgeInfo->unk70 = arg6;
+    ledgeInfo->unk70 = (Mtx *)arg6;
     ledgeInfo->unk74[0] = arg7;
-    ledgeInfo->unk74[1] = arg8;
+    ledgeInfo->unk74[1] = (Mtx *)arg8;
     ledgeInfo->unk7C = -1;
     ledgeInfo->unk80 = -2;
     ledgeInfo->unk84 = -1;
@@ -1010,7 +1013,7 @@ s32 collisionBuildBoxFromMatrix(Struct8066EE50_1 *arg0, Struct8066EE50_2 *arg1) 
     arg1->unk3C = arg0->unk8 * 8.0f;
     arg1->unk40 = arg0->unk14 * 8.0f;
     arg1->unk44 = arg0->unk20 * 8.0f;
-    sp20.unk12 = collisionTriangleNormalYaw(&sp20, &sp20.unk14);
+    sp20.unk12 = collisionTriangleNormalYaw((s16 *)&sp20, &sp20.unk14);
     arg1->next_state = collisionTriangleSlopeClass(&sp20);
     arg1->unk4D = 0;
     arg1->unk4F = 0;
@@ -1052,9 +1055,9 @@ void actorSub140TransformTriangles(LedgeInfo *arg0) {
             for (j = 0; j != 0xC; j += 4) {
                 if (spB0->unk48 == -1) {
                     memcpy(&sp6C, arg0->unk70, 0x40);
-                    guMtxXFMF(&sp6C, spB0->unk0, spB0->unkC, spB0->unk18, var_s1, var_s2, var_s3);
+                    guMtxXFMF((float (*)[4])&sp6C, spB0->unk0, spB0->unkC, spB0->unk18, (float *)var_s1, (float *)var_s2, (float *)var_s3);
                 } else {
-                    guMtxXFML((Mtx *) (((((u32) spB0->unk48) >> 6) << 6) + ((s32) temp_s6)), spB0->unk0, spB0->unkC, spB0->unk18, var_s1, var_s2, var_s3);
+                    guMtxXFML((Mtx *) (((((u32) spB0->unk48) >> 6) << 6) + ((s32) temp_s6)), spB0->unk0, spB0->unkC, spB0->unk18, (float *)var_s1, (float *)var_s2, (float *)var_s3);
                 }
                 spB0 = (LedgeInfo98 *) (((s32) spB0) + 4);
                 var_s1++;
@@ -1611,11 +1614,11 @@ u8 collisionTestSphere(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 *arg4, s16 *a
     actorSetCameraBoundaryMode(arg7);
     if (arg6) {
         sp4F = func_global_asm_806734E4(arg0, arg1, arg2, arg3, arg4, arg5);
-        sp4F |= collisionTestSphereSlots(arg0, arg1, arg2, arg3, arg4, arg5);
+        sp4F |= collisionTestSphereSlots(arg0, arg1, arg2, arg3, (s32)arg4, (s32)arg5);
     } else {
         sp4F = func_global_asm_806730A4(arg0, arg1, arg2, arg3);
         if (!sp4F) {
-            sp4F = collisionTestSphereSlots(arg0, arg1, arg2, arg3, arg4, arg5);
+            sp4F = collisionTestSphereSlots(arg0, arg1, arg2, arg3, (s32)arg4, (s32)arg5);
         }
     }
     return sp4F;
@@ -1642,7 +1645,7 @@ u8 collisionTestSphereSlots(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s3
         temp_s0 = &D_global_asm_807F6000[i];
         if (temp_s0_2->unk18 != 0) {
             if ((D_global_asm_807FB53C != 0xBC) || (D_global_asm_807F6000[i].unk48.unk24 & 2)) {
-                if (collisionSpheresOverlap(arg0, arg1, arg2, arg3, temp_s0_2->unk0, temp_s0_2->unk4, temp_s0_2->unk8, temp_s0_2->unkC) != 0) {
+                if (collisionSpheresOverlap(arg0, arg1, arg2, arg3, (s32)temp_s0_2->unk0, temp_s0_2->unk4, temp_s0_2->unk8, temp_s0_2->unkC) != 0) {
                     if (temp_s0_2->unk15 & 1) {
                         temp_v0 = D_global_asm_807F6000[i].unk7C;
                         if ((temp_v0 == NULL) || (temp_v0->unk70 != 0)) {

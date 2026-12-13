@@ -13,7 +13,7 @@ void func_global_asm_8073C820(ALVoice *arg0, u8 arg1) {
         sp1C->type = AL_SEQP_STOP_EVT;
         sp1C->data.i = arg1;
         sp1C->next = 0;
-        n_alEnvmixerParam(arg0->pvoice, 3, sp1C);
+        n_alEnvmixerParam((Struct8073F1E4 *)arg0->pvoice, 3, sp1C);
     }
 }
 
@@ -21,9 +21,9 @@ extern s32 n_alFxPull(s32, Acmd *, s32);  // Unsure of this sig, used for an & r
 s32 n_alSynGetFXDelay(s16 arg0) {
     N_ALMAinBus *sp4;
 
-    sp4 = n_syn->mainBus;
+    sp4 = (N_ALMAinBus *)n_syn->mainBus;
     if ((s32)(sp4->handler) == (s32)&n_alFxPull) {
-        return ((Struct8073BC74_auxbus *)n_syn->auxBus)[arg0].unk20;
+        return (s32)(((Struct8073BC74_auxbus *)n_syn->auxBus)[arg0].unk20);
     } else {
         return 0;
     }
@@ -32,9 +32,9 @@ s32 n_alSynGetFXDelay(s16 arg0) {
 s32 n_alSynGetFXFeedback(s16 arg0) {
     N_ALMAinBus *sp4;
 
-    sp4 = n_syn->mainBus;
+    sp4 = (N_ALMAinBus *)n_syn->mainBus;
     if ((s32)(sp4->handler) == (s32)&n_alFxPull) {
-        return ((Struct8073BC74_auxbus *)n_syn->auxBus)[arg0].unk44;
+        return (s32)(((Struct8073BC74_auxbus *)n_syn->auxBus)[arg0].unk44);
     } else {
         return 0;
     }
@@ -60,5 +60,5 @@ void n_alSynSetFXFilterParam(Struct8073CA04_arg0 *arg0, s16 arg1, s32 *arg2) {
     } else if (arg1 == 9) {
         arg0->unk0 = *arg2;
     }
-    rebuildLowPassCoefficients(arg0, n_syn->outputRate);
+    rebuildLowPassCoefficients((Struct8073BC74 *)arg0, n_syn->outputRate);
 }

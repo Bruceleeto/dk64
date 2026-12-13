@@ -1,4 +1,5 @@
 #include "common.h"
+void func_jetpac_80027010(JetpacPlayerStruct *arg0);
 
 extern s32 D_jetpac_8002BA6C;
 extern uSprite D_jetpac_8002E800[]; // sprites: 16-bit fields (pc_data.py lays the data out by this type)
@@ -95,7 +96,7 @@ s32 func_jetpac_80029064(JetpacStruct* arg0) {
     if (var_v1 != 0) {
         ms->spatial_state.entity_state = JETPAC_ENTITY_STATE_DYING;
         ms->spatial_state.unk1C.counter = 0;
-        func_jetpac_80027010(ms, arg0);
+        func_jetpac_80027010(ms);
         func_jetpac_800291AC(arg0);
     }
     return var_v1;

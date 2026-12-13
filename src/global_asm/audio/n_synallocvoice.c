@@ -75,18 +75,18 @@ s32 __n_allocPVoice(N_PVoice **pvoice, s16 priority) {
     s32 stolen = FALSE;
 
     if ((dl = n_syn->pLameList.next) != NULL) { /* check the lame list first */
-        *pvoice = dl;
+        *pvoice = (N_PVoice *)dl;
         alUnlink(dl);
         alLink(dl, &n_syn->pAllocList);
     } else if ((dl = n_syn->pFreeList.next) != 0) { /* from the free list */
-        *pvoice = dl;
+        *pvoice = (N_PVoice *)dl;
         alUnlink(dl);
         alLink(dl, &n_syn->pAllocList);
     } else { /* steal one */
         for (dl = n_syn->pAllocList.next; dl; dl = dl->next) {
-            pv = dl;
+            pv = (CustomPVoice *)dl;
             if ((pv->vvoice->priority <= priority) && (pv->unk88 == 0)) {
-                *pvoice = pv;
+                *pvoice = (N_PVoice *)pv;
                 priority = pv->vvoice->priority;
                 stolen = TRUE;
             }

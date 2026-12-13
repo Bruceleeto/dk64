@@ -1,4 +1,6 @@
 #include "common.h"
+void effectWaterSetMeshHeightsAlpha(Vtx *vtx, void *water);
+void effectWaterSetMeshPositionsUV(Vtx *vtx, void *water);
 
 extern u8 D_global_asm_807F93C4;
 extern f32 D_global_asm_807F93C8[2]; // x, y (TODO: probably z too)
@@ -75,12 +77,12 @@ void effectWaterInitNodes(MapGeometryHeader* arg0) {
             temp_s3 = ((var_v1[i].unk4A - var_v1[i].unk46) / var_v1[i].unk44) + 1;
             temp_s4 = ((var_v1[i].unk4C - var_v1[i].unk48) / var_v1[i].unk44) + 1;
             temp_v0_2->unk48 = (temp_s3 + 1) * (temp_s4 + 1);
-            temp_v0_2->unk1C[0] = malloc(temp_v0_2->unk48 * 0x10);
-            effectWaterSetMeshPositionsUV(temp_v0_2->unk1C[0], temp_v0_2);
-            effectWaterSetMeshHeightsAlpha(temp_v0_2->unk1C[0], temp_v0_2);
-            temp_v0_2->unk1C[1] = malloc(temp_v0_2->unk48 * 0x10);
-            effectWaterSetMeshPositionsUV(temp_v0_2->unk1C[1], temp_v0_2);
-            effectWaterSetMeshHeightsAlpha(temp_v0_2->unk1C[1], temp_v0_2);
+            temp_v0_2->unk1C[0] = (s32)(malloc(temp_v0_2->unk48 * 0x10));
+            effectWaterSetMeshPositionsUV((Vtx *)temp_v0_2->unk1C[0], temp_v0_2);
+            effectWaterSetMeshHeightsAlpha((Vtx *)temp_v0_2->unk1C[0], temp_v0_2);
+            temp_v0_2->unk1C[1] = (s32)(malloc(temp_v0_2->unk48 * 0x10));
+            effectWaterSetMeshPositionsUV((Vtx *)temp_v0_2->unk1C[1], temp_v0_2);
+            effectWaterSetMeshHeightsAlpha((Vtx *)temp_v0_2->unk1C[1], temp_v0_2);
             temp_s1 = ((temp_s3 * temp_s4) + ((((temp_s3 / 16) + 1) * temp_s4) * 2)) + 0xC8;
             temp_v0_2->unk24[0] = malloc(temp_s1 * sizeof(Gfx));
             temp_v0_2->unk24[1] = malloc(temp_s1 * sizeof(Gfx));
@@ -259,8 +261,8 @@ void effectWaterApplyLights(f32 arg0, f32 arg1, f32 arg2) {
                 D_global_asm_807F7EF0 = D_global_asm_8076A0B8[temp_s1];
                 D_global_asm_807F7EF4 = D_global_asm_8076A0BC[temp_s1];
                 if (global_properties_bitfield & 0x10) {
-                    temp_a0 = current->unk1C[D_global_asm_807444FC];
-                    lightApplyToVertices(temp_a0, &temp_a0[current->unk48], 1, &D_global_asm_807F78C0, temp_v0_3, chunk_array_pointer[temp_s1].unk3 == 1);
+                    temp_a0 = (Struct8065FB64 *)current->unk1C[D_global_asm_807444FC];
+                    lightApplyToVertices((s32)temp_a0, (s32)&temp_a0[current->unk48], 1, &D_global_asm_807F78C0, temp_v0_3, chunk_array_pointer[temp_s1].unk3 == 1);
                 }
                 current->unk4C |= 2;
             }
@@ -318,7 +320,7 @@ Gfx *effectWaterSetScissor(Gfx *dl, GlobalASMStruct58 *arg1) {
     Struct8065FEB8_arg1_unk0 *temp_v1;
 
     gDPPipeSync(dl++);
-    temp_v1 = arg1->unk0;
+    temp_v1 = (Struct8065FEB8_arg1_unk0 *)arg1->unk0;
     if (temp_v1->unk67 == 1) {
         chunkIndex = temp_v1->unk50;
         gDPSetScissor(

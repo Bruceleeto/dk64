@@ -6,7 +6,7 @@
 struct AnimTable;
 struct MeshBlob;
 #ifndef PROTO_SKIP_transitionStart
-void transitionStart();
+void transitionStart(u8 arg0);
 #endif
 #ifndef PROTO_SKIP_fbBuildTileTable
 void fbBuildTileTable(s32, s32);

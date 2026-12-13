@@ -1,4 +1,6 @@
 #include "common.h"
+void eepromSaveRecords(s32 recordsOnly);
+s32 func_dk64_boot_80002B0C(const u8 *str1, const u8 *str2);
 
 s32 eepromReadBitfield(u16, u8);
 void eepromClearSlotData(u8, s32);
@@ -94,7 +96,7 @@ void eepromDispatchCommand(s32 arg0) {
         return;
     }
     if (D_global_asm_80744460 == 0) {
-        osSendMesg(&D_global_asm_807F02B8, arg0, 0);
+        osSendMesg(&D_global_asm_807F02B8, (OSMesg)arg0, 0);
     }
 }
 
@@ -147,7 +149,7 @@ void eepromWriteBitfield(u32 arg0, u16 arg1, u8 arg2) {
     var_v0 = -1;
     var_v1 = 0;
     bit_index = arg1 & 0x1F;
-    var_t1 = &D_global_asm_807ECEA8[(arg1 >> 5) << 2];
+    var_t1 = (s32 *)&D_global_asm_807ECEA8[(arg1 >> 5) << 2];
     while (arg2) {
         var_v0 ^= 1 << bit_index;
         var_v1 |= (arg0 & 1) << bit_index;
@@ -179,7 +181,7 @@ s32 eepromReadBitfield(u16 arg0, u8 arg1) {
     var_t1 = arg0 & 0x1F;
     var_t2 = 0;
     var_a1 = arg1;
-    var_t4 = &D_global_asm_807ECEA8[(arg0 >> 5) << 2];
+    var_t4 = (s32 *)&D_global_asm_807ECEA8[(arg0 >> 5) << 2];
     while (arg1) {
         var_t2 |= 1 << var_t1;
         var_t1++;
@@ -725,7 +727,7 @@ void eepromReadAllSectors(void) {
     s32 size;
 
     var_s2 = 0;
-    var_s1 = &D_global_asm_807ED6A8;
+    var_s1 = (u8 *)&D_global_asm_807ED6A8;
     if (D_global_asm_807EDEAC != 2) {
         eepromResetAllSlots();
         D_global_asm_807467CC = 1;
@@ -971,7 +973,7 @@ void eepromThreadMain(s32 arg0) {
     s32 sp2C;
 
     while (TRUE) {
-        osRecvMesg(&D_global_asm_807F02B8, &sp2C, 1);
+        osRecvMesg(&D_global_asm_807F02B8, (void **)&sp2C, 1);
         D_global_asm_807467D0[sp2C]();
     }
 }
@@ -980,9 +982,9 @@ void eepromInit(void) {
     eepromInitModelCount();
     D_global_asm_807EDEAC = osEepromProbe(&D_global_asm_807ECCF0);
     osCreateMesgQueue(&D_global_asm_807EE0D0, &D_global_asm_807EE0B0, 8);
-    osCreateMesgQueue(&D_global_asm_807F02B8, &D_global_asm_807F0298, 8);
-    osCreateThread(&D_global_asm_807EE0E8, 9, eepromThreadMain, 0, &D_global_asm_807F0298, 0xC);
-    osStartThread(&D_global_asm_807EE0E8);
+    osCreateMesgQueue(&D_global_asm_807F02B8, (void **)&D_global_asm_807F0298, 8);
+    osCreateThread((OSThread *)&D_global_asm_807EE0E8, 9, (void (*)(void *))eepromThreadMain, 0, &D_global_asm_807F0298, 0xC);
+    osStartThread((OSThread *)&D_global_asm_807EE0E8);
     D_global_asm_807467E0 = 1;
     eepromDispatchCommand(0);
 }
@@ -996,7 +998,7 @@ u8 *getFlagBlockAddress(u8 flagType) {
             if ((gameIsInDKTVMode()) || (cc_number_of_players >= 2)) {
                 flagsClearAllBank2(); // clearTemporaryFlags()
                 bzero(&D_global_asm_807EDEB0, FILE_SIZE_BYTES);
-                phi_v1 = &D_global_asm_807EDEB0;
+                phi_v1 = (u8 *)&D_global_asm_807EDEB0;
             } else {
                 phi_v1 = &D_global_asm_807ECEA8[getEEPROMSaveSlot(current_file) * FILE_SIZE_BYTES];
             }

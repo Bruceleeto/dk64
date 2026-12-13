@@ -234,19 +234,19 @@ Gfx* hudDrawRollingCounter(Gfx* dl, s16 arg1, s16 arg2, s16* arg3, s16 arg4, u8*
     sp64[1] = 0;
     sp74 = sinApprox((((arg5[0] / 12.0) * MATH_HALF_PI_D) + MATH_HALF_PI_D)) * 96.0;
     if (arg4 == arg3[0]) {
-        dl = printStyledText(dl, 3, arg1 * 4, arg2 * 4, &sp70, 1U);
-        dl = printStyledText(dl, 3, (s16) ((arg1 * 4) + 0x50), (s16) arg2 * 4, &sp6C, 1U);
+        dl = printStyledText(dl, 3, arg1 * 4, arg2 * 4, (u8 *)&sp70, 1U);
+        dl = printStyledText(dl, 3, (s16) ((arg1 * 4) + 0x50), (s16) arg2 * 4, (u8 *)&sp6C, 1U);
     } else if (sp70[0] != sp68[0]) {
         temp_f6 = ((arg2 * 4) - 0x60) + sp74;
         temp_f18 = ((arg2 * 4) + 4) + sp74;
-        dl = printStyledText(dl, 3, arg1 * 4, temp_f6, &sp68, 1U);
-        dl = printStyledText(dl, 3, arg1 * 4, temp_f18, &sp70, 1U);
-        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, temp_f6, &sp64, 1U);
-        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, temp_f18, &sp6C, 1U);
+        dl = printStyledText(dl, 3, arg1 * 4, temp_f6, (u8 *)&sp68, 1U);
+        dl = printStyledText(dl, 3, arg1 * 4, temp_f18, (u8 *)&sp70, 1U);
+        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, temp_f6, (u8 *)&sp64, 1U);
+        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, temp_f18, (u8 *)&sp6C, 1U);
     } else {
-        dl = printStyledText(dl, 3, arg1 * 4, arg2 * 4, &sp70, 1U);
-        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, ((arg2 * 4) - 0x60) + sp74, &sp64, 1U);
-        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, ((arg2 * 4) + 4) + sp74, &sp6C, 1U);
+        dl = printStyledText(dl, 3, arg1 * 4, arg2 * 4, (u8 *)&sp70, 1U);
+        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, ((arg2 * 4) - 0x60) + sp74, (u8 *)&sp64, 1U);
+        dl = printStyledText(dl, 3, (arg1 * 4) + 0x50, ((arg2 * 4) + 4) + sp74, (u8 *)&sp6C, 1U);
     }
     if ((arg3[0] + sp5E) >= 0x64) {
         var_v1_2 = arg1 - 0x14;
@@ -259,12 +259,12 @@ Gfx* hudDrawRollingCounter(Gfx* dl, s16 arg1, s16 arg2, s16* arg3, s16 arg4, u8*
             arg1 + 0x34,
             arg2 + 0x1B
         );
-        _sprintf(&sp60, "%d", var_s0);
+        _sprintf((char *)&sp60, "%d", var_s0);
         if ((arg3[0] >= 0x64) && (arg3[0] != 0xC7)) {
-            dl = printStyledText(dl, 3, ((arg1 * 4) - 0x50), (arg2 * 4), &sp60, 1U);
+            dl = printStyledText(dl, 3, ((arg1 * 4) - 0x50), (arg2 * 4), (u8 *)&sp60, 1U);
         } else if ((arg3[0] == 0x63) || (arg3[0] == 0xC7)) {
             temp_s0 = (arg1 * 4) - 0x50;
-            dl = printStyledText(dl, 3, temp_s0, ((arg2 * 4) - 0x60) + sp74, &sp60, 1U);
+            dl = printStyledText(dl, 3, temp_s0, ((arg2 * 4) - 0x60) + sp74, (u8 *)&sp60, 1U);
             if (arg3[0] == 0xC7) {
                 dl = printStyledText(dl, 3, temp_s0, ((arg2 * 4) + 4) + sp74, "1", 1U);
             }

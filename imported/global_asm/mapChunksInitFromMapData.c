@@ -217,7 +217,7 @@ void mapChunksInitFromMapData(MapFileHeader *data) {
             total = gMapChunks[n].layerSize0;
             if (gMapChunks[n].kind == 2) {
                 gMapHasCellLitChunks = 1;
-                mapChunkBuildCellTable(gMapChunks[n].layerDl0, gMapChunks[n].layerSize0, buf, &count, 0, n);
+                mapChunkBuildCellTable(gMapChunks[n].layerDl0, gMapChunks[n].layerSize0, (MapChunkCell *)buf, &count, 0, n);
             }
             if (*(s32 *)p != -1) {
                 *(s32 *)p += (s32)(file + dlBase);
@@ -228,7 +228,7 @@ void mapChunksInitFromMapData(MapFileHeader *data) {
             size = gMapChunks[n].layerSize1;
             total += size;
             if (gMapChunks[n].kind == 2) {
-                mapChunkBuildCellTable(gMapChunks[n].layerDl1, size, buf, &count, 1, n);
+                mapChunkBuildCellTable(gMapChunks[n].layerDl1, size, (MapChunkCell *)buf, &count, 1, n);
             }
             if (*(s32 *)p != -1) {
                 *(s32 *)p += (s32)(file + dlBase);
@@ -239,7 +239,7 @@ void mapChunksInitFromMapData(MapFileHeader *data) {
             size = gMapChunks[n].layerSize2;
             total += size;
             if (gMapChunks[n].kind == 2) {
-                mapChunkBuildCellTable(gMapChunks[n].layerDl2, size, buf, &count, 2, n);
+                mapChunkBuildCellTable(gMapChunks[n].layerDl2, size, (MapChunkCell *)buf, &count, 2, n);
             }
             if (*(s32 *)p != -1) {
                 *(s32 *)p += (s32)(file + dlBase);
@@ -252,7 +252,7 @@ void mapChunksInitFromMapData(MapFileHeader *data) {
             gMapChunks[n].loadStart = (u8 *)gMapChunks[n].layerDl0;
             gMapChunks[n].loadEnd = gMapChunks[n].loadCursor;
             if (gMapChunks[n].kind == 2) {
-                mapChunkBuildCellTable(gMapChunks[n].layerDl3, gMapChunks[n].layerSize3, buf, &count, 3, n);
+                mapChunkBuildCellTable(gMapChunks[n].layerDl3, gMapChunks[n].layerSize3, (MapChunkCell *)buf, &count, 3, n);
             }
             gMapChunks[n].vtxSize = *(s32 *)(p + 4);
             p += 8;
@@ -352,7 +352,7 @@ typedef struct MapCell {
     /* 0x19 */ u8 seen;
     /* 0x1A */ u8 pad1A[0x2];
 } MapCell;
-void mapChunkBuildCellTable();
+void mapChunkBuildCellTable(s32 list, s32 size, MapChunkCell *buf, s32 *count, u8 kind, s32 chunk);
 u8 mapChunkIsInUse(s16 chunk);
 void mapChunkSetEnabled(s16 chunk, u8 enabled);
 void mapPortalSlotSetEnabled(s16 pair, u8 side, u8 enabled);

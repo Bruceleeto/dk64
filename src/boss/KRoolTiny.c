@@ -318,11 +318,11 @@ void func_boss_8002FC98(Actor *arg0, u8 arg1, s32 arg2, u8 arg3) {
     Actor *actor;
     s16 i;
 
-    a17C = arg0->unk17C;
+    a17C = (A17C_8002FC98 *)arg0->unk17C;
     for (i = 0; i < 4; i++) {
         if (arg1 & (1 << i)) {
             if (i != 0) {
-                actor = a17C->unk0[i - 1];
+                actor = (Actor *)a17C->unk0[i - 1];
             } else {
                 actor = arg0;
             }
@@ -407,7 +407,7 @@ void func_boss_8002FF74(void) {
     u8 var_a1;
 
     temp_s1 = gCurrentActorPointer->unk178;
-    sp68 = gCurrentActorPointer->unk17C;
+    sp68 = (KRoolFootAAD17C *)gCurrentActorPointer->unk17C;
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         setIntroStoryPlaying(0U);
@@ -418,9 +418,9 @@ void func_boss_8002FF74(void) {
         gCurrentActorPointer->control_state = 0;
         gCurrentActorPointer->control_state_progress = 0;
         actorAllocBoneScales(2, 1);
-        func_boss_8002FEC0(sp68, 0U, 0x6D);
-        func_boss_8002FEC0(sp68, 1U, 0x6E);
-        func_boss_8002FEC0(sp68, 2U, 0x6F);
+        func_boss_8002FEC0((Actor **)sp68, 0U, 0x6D);
+        func_boss_8002FEC0((Actor **)sp68, 1U, 0x6E);
+        func_boss_8002FEC0((Actor **)sp68, 2U, 0x6F);
         temp_s1->unk12 = 0U;
         if (isFlagSet(TEMPFLAG_K_ROOL_TOE_1_DAMAGED, FLAG_TYPE_TEMPORARY) != 0) {
             func_boss_8002FC48(gCurrentActorPointer, 4U);

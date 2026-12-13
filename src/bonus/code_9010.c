@@ -83,7 +83,7 @@ Gfx *func_bonus_8002D010(Gfx *dl, Actor *arg1) {
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
 
     dl = textDrawAnimated(dl, aaD->unk3, 8, 30.0f, 36.0f, 0.0f, 1.0f);
-    dl = hudDrawRollingCounter(dl, 0x26, 0x2D, &aaD->unk8, aaD->unkA, &aaD->unk6);
+    dl = hudDrawRollingCounter(dl, 0x26, 0x2D, (s16 *)&aaD->unk8, aaD->unkA, &aaD->unk6);
 
     if (aaD->unk6 > 0) {
         aaD->unk6 -= 2;

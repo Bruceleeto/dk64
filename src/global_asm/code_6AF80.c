@@ -1,6 +1,8 @@
 #include "common.h"
 #ifdef TARGET_PC
 #include "port/port.h"
+void assetRefBstSortFlatItems(void *arr, s32 low, s32 high);
+void func_dk64_boot_800024E0(u8 **arg0, s32 *arg1, void *arg2);
 #endif
 
 extern void *D_global_asm_80748E14; // TODO: Datatype
@@ -204,15 +206,15 @@ void collisionCheckSlopeAngle(f32 arg0, f32 arg1, u8 arg2, Actor *arg3, u8 arg4)
             switch (character_change_array[cc_player_index].unk2C0) {
                 default:
                     // TODO: Any way to match this without having the statements on the same line?
-                    var_v0 = &D_global_asm_80752F98;var_v1 = &D_global_asm_80752F7C;
+                    var_v0 = (f32 *)&D_global_asm_80752F98;var_v1 = (f32 *)&D_global_asm_80752F7C;
                     break;
                 case 2:
-                    var_v0 = &D_global_asm_80753008;
-                    var_v1 = &D_global_asm_80752FEC;
+                    var_v0 = (f32 *)&D_global_asm_80753008;
+                    var_v1 = (f32 *)&D_global_asm_80752FEC;
                     break;
                 case 0:
-                    var_v0 = &D_global_asm_80752FD0;
-                    var_v1 = &D_global_asm_80752FB4;
+                    var_v0 = (f32 *)&D_global_asm_80752FD0;
+                    var_v1 = (f32 *)&D_global_asm_80752FB4;
                     break;
             }
             var_f0 = var_v0[D_global_asm_807FD584];
@@ -504,7 +506,7 @@ void collisionRecordTriangleS(Struct806685E0_arg0 *arg0, f32 arg1) {
 
     if (D_global_asm_807F9510 != 0xA) {
         D_global_asm_807F94C0[D_global_asm_807F9510].unk0 = arg1 / 6.0f;
-        if (collisionCheckTriangleWindingS16(arg0) != 0) {
+        if (collisionCheckTriangleWindingS16((Struct8066893C *)arg0) != 0) {
             var_v0 = &D_global_asm_807F94C0[D_global_asm_807F9510];
             var_v0->unk6 = 1;
         } else {
@@ -517,7 +519,7 @@ void collisionRecordTriangleS(Struct806685E0_arg0 *arg0, f32 arg1) {
         if (arg0->unk12 & 0x400) {
             var_v0->unk6 = var_v0->unk6 | 8;
         }
-        collisionStoreTriangleNormalAnglesS16(0, arg0, 0);
+        collisionStoreTriangleNormalAnglesS16(0, (Struct8066893C *)arg0, 0);
         D_global_asm_807F94C0[D_global_asm_807F9510].unk4 = D_global_asm_807F94A8;
         D_global_asm_807F9510++;
     }
@@ -543,7 +545,7 @@ void collisionCellEnsureLoaded(s32 arg0) {
         if (sp34 != 0) {
             D_global_asm_807F9514[arg0].unk0 = malloc(sp34);
             D_global_asm_807F9514[arg0].unk4 = &D_global_asm_807F9514[arg0].unk0[sp34 / 24U];
-            dmaReadAssetDecompress(D_global_asm_807F9514[arg0].unkC, D_global_asm_807F9514[arg0].unk0, &sp34, 0, 0, 0, 0);
+            dmaReadAssetDecompress(D_global_asm_807F9514[arg0].unkC, (u8 *)D_global_asm_807F9514[arg0].unk0, &sp34, 0, 0, 0, 0);
 #ifdef TARGET_PC
             portSwapCollisionTris(D_global_asm_807F9514[arg0].unk0, D_global_asm_807F9514[arg0].unk10); // streamed straight from ROM
 #endif
@@ -763,12 +765,12 @@ void collisionStoreTriangleNormalAnglesF32(s32 arg0, Struct80669830 *arg1, u8 ar
 void collisionRecordTriangleF(s32 arg0, f32 arg1) {
     if (D_global_asm_807F9510 != 0xA) {
         D_global_asm_807F94C0[D_global_asm_807F9510].unk0 = arg1;
-        if (collisionCheckTriangleWindingF32(arg0) != 0) {
+        if (collisionCheckTriangleWindingF32((f32 (*)[4])arg0) != 0) {
             D_global_asm_807F94C0[D_global_asm_807F9510].unk6 = 1;
         } else {
             D_global_asm_807F94C0[D_global_asm_807F9510].unk6 = 2;
         }
-        collisionStoreTriangleNormalAnglesF32(0, arg0, 0);
+        collisionStoreTriangleNormalAnglesF32(0, (Struct80669830 *)arg0, 0);
         D_global_asm_807F94C0[D_global_asm_807F9510].unk4 = D_global_asm_807F94A8;
         D_global_asm_807F9510++;
     }
@@ -818,7 +820,7 @@ void actorCheckNearbyNodeInteractions(Actor *arg0, s16 arg1, Struct806696A0 *arg
         dy = (arg2->unk4 - arg0->y_position);
         if (d < 5.0) {
             if (dy > 0.0f && dy < 25.0) {
-                collisionAttachActorToObjectNode(arg0, arg1, -1, 0, arg2->unk0, arg2->unk4, arg2->unk8);
+                collisionAttachActorToObjectNode((Struct806699C4 *)arg0, arg1, -1, 0, arg2->unk0, arg2->unk4, arg2->unk8);
                 arg0->locked_to_pad = 3;
                 arg0->unk12F = var_s2;
                 D_global_asm_807F946C = 1;
@@ -872,7 +874,7 @@ void collisionAttachActorToObjectNode(Struct806699C4 *arg0, s16 arg1, s8 arg2, u
     arg0->unk10C = D_global_asm_807F6000[arg1].unk88;
     arg0->unk10E = arg3;
     arg0->unk10F = arg2;
-    modelSlotBuildTransformMatrix(arg1, arg2, &spB0);
+    modelSlotBuildTransformMatrix(arg1, arg2, (f32 (*)[4])&spB0);
     matrix4Invert(&sp30[0], &spB0);
     guMtxXFMF(sp30, x, y, z, &arg0->unk100, &arg0->unk104, &arg0->unk108);
 }
@@ -1260,7 +1262,7 @@ void assetInitTables(void) {
 
     sp40 = 0x80;
     D_global_asm_807F9520 = malloc(0x80);
-    dmaReadAssetDecompress(gOverlayTable[11].rom_code_start, D_global_asm_807F9520, &sp40, 0, 0, 0, 0);
+    dmaReadAssetDecompress(gOverlayTable[11].rom_code_start, (u8 *)D_global_asm_807F9520, &sp40, 0, 0, 0, 0);
     BE32_BUF(D_global_asm_807F9520, 0x80);
     for (i = 0; i < 0x20; i++) {
         D_global_asm_807F9528[i] = NULL;
@@ -1293,7 +1295,7 @@ void assetInflateAndFree(void *arg0, s32 arg1) {
     if (!D_global_asm_80748E14) {
         D_global_asm_80748E14 = malloc(0x2400);
     }
-    func_dk64_boot_800024E0(&sp24, &sp20, D_global_asm_80748E14);
+    func_dk64_boot_800024E0((u8 **)&sp24, &sp20, D_global_asm_80748E14);
     free(arg0);
 }
 
@@ -1394,11 +1396,11 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
             assetRefBstInsertByHash(fileIndex, pointerTableIndex, 0);
             D_global_asm_807F967C = 0;
             D_global_asm_807F9678 = 0;
-            return fileIndex;
+            return (void *)fileIndex;
         }
-        var_v0 = assetGetTableEntry(pointerTableIndex, fileIndex);
+        var_v0 = (void *)(assetGetTableEntry(pointerTableIndex, fileIndex));
         if (var_v0 != NULL) {
-            assetRefBstInsertByHash(var_v0, pointerTableIndex, fileIndex);
+            assetRefBstInsertByHash((u32)var_v0, pointerTableIndex, fileIndex);
             D_global_asm_807F967C = 0;
             D_global_asm_807F9678 = 0;
             return var_v0;
@@ -1424,7 +1426,7 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
         if (D_global_asm_807F9678 == 0) {
             var_v0 = malloc(var_a1 + PC_TEXTURE_TAIL);
         } else {
-            var_v0 = heapAllocFromPool(D_global_asm_807F9678, var_a1 + PC_TEXTURE_TAIL);
+            var_v0 = (void *)(heapAllocFromPool(D_global_asm_807F9678, var_a1 + PC_TEXTURE_TAIL));
         }
         for (i = 0; var_v0 != NULL && i < PC_TEXTURE_TAIL; i++) {
             ((u8 *)var_v0)[var_a1 + i] = 0;
@@ -1434,7 +1436,7 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
     if (D_global_asm_807F9678 == 0) {
         var_v0 = malloc(var_a1);
     } else {
-        var_v0 = heapAllocFromPool(D_global_asm_807F9678, var_a1);
+        var_v0 = (void *)(heapAllocFromPool(D_global_asm_807F9678, var_a1));
     }
 #ifdef TARGET_PC
     // the asset pack has the file unpacked and (nearly always) swapped: no ROM read, no inflate, nothing to queue
@@ -1449,7 +1451,7 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
         if (D_global_asm_80748E18[pointerTableIndex] != 0) {
             sp40 = malloc(sp4C);
             dmaReadAssetDecompress(sp50, sp40, &sp4C, 0, 0, 0, 0);
-            assetInflateAndFree(sp40, var_v0);
+            assetInflateAndFree(sp40, (s32)var_v0);
         } else {
             dmaReadAssetDecompress(sp50, var_v0, &sp4C, 0, 0, 0, 0);
         }
@@ -1463,20 +1465,20 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
         D_global_asm_807FA8A0[D_global_asm_807F9680].unk8 = D_global_asm_80748E18[pointerTableIndex];
         if (D_global_asm_80748E18[pointerTableIndex] != 0) {
             D_global_asm_807FA8A0[D_global_asm_807F9680].unk0 = malloc(sp4C);
-            D_global_asm_807FA8A0[D_global_asm_807F9680].unk4 = var_v0;
+            D_global_asm_807FA8A0[D_global_asm_807F9680].unk4 = (s32)var_v0;
         } else {
-            D_global_asm_807FA8A0[D_global_asm_807F9680].unk4 = var_v0;
+            D_global_asm_807FA8A0[D_global_asm_807F9680].unk4 = (s32)var_v0;
             D_global_asm_807FA8A0[D_global_asm_807F9680].unk0 = var_v0;
         }
         osInvalDCache(D_global_asm_807FA8A0[D_global_asm_807F9680].unk0, sp4C);
-        osPiStartDma(&D_global_asm_807F9688[D_global_asm_807F9680].unk0, 0, 0, sp50, D_global_asm_807FA8A0[D_global_asm_807F9680].unk0, sp4C, &D_global_asm_807656D0);
+        osPiStartDma((OSIoMesg *)&D_global_asm_807F9688[D_global_asm_807F9680].unk0, 0, 0, sp50, D_global_asm_807FA8A0[D_global_asm_807F9680].unk0, sp4C, &D_global_asm_807656D0);
 #ifdef TARGET_PC
         portAssetQueued(D_global_asm_807F9680, pointerTableIndex, fileIndex, var_v0, var_a1);
 #endif
         D_global_asm_807F9680++;
     }
-    assetSetTableEntry(pointerTableIndex, fileIndex, var_v0);
-    assetRefBstInsertByHash(var_v0, pointerTableIndex, fileIndex);
+    assetSetTableEntry(pointerTableIndex, fileIndex, (s32)var_v0);
+    assetRefBstInsertByHash((u32)var_v0, pointerTableIndex, fileIndex);
     D_global_asm_807F967C = 0;
     D_global_asm_807F9678 = 0;
     return var_v0;
@@ -1492,7 +1494,7 @@ void assetFreeBuffer(void *arg0, s32 arg1, s32 arg2) {
     s32 sp18;
 
     if (assetRefBstLookupAndDecrementByHash(arg0) == 0) {
-        assetRefBstDeleteByHash(arg0, &sp1C, &sp18);
+        assetRefBstDeleteByHash((s32)arg0, (s32)&sp1C, (s32)&sp18);
         assetSetTableEntry(sp1C, sp18, 0);
         if (D_global_asm_807F967D == 0) {
             heapFreeDeferred(arg0);
@@ -1525,7 +1527,7 @@ s32 assetResolveRomRange(s32 pointerTableIndex, s32 fileIndex, s32 *romAddress, 
     if (offset & 0x80000000) {
         headerSize = 8;
         offset &= 0x7FFFFFFF;
-        dmaReadAssetDecompress(gOverlayTable[11].rom_code_start + offset, &header, &headerSize, 0, 0, 0, 0);
+        dmaReadAssetDecompress(gOverlayTable[11].rom_code_start + offset, (u8 *)&header, &headerSize, 0, 0, 0, 0);
 #ifdef TARGET_PC
         redirect = BE16(*(s16 *)&header); // first big-endian halfword
 #else
@@ -1649,7 +1651,7 @@ s32 assetRefBstCountNodes(GlobalASMStruct40 *arg0) {
 }
 
 void assetRefBstLookupByHash(s32 arg0, s32 arg1, s32 arg2) {
-    assetRefBstLookupOrAssert(D_global_asm_807F9628[assetRefBucketIndex(arg0)], arg0, arg1, arg2);
+    assetRefBstLookupOrAssert((GlobalASMStruct40 *)D_global_asm_807F9628[assetRefBucketIndex(arg0)], arg0, (s32 *)arg1, (s32 *)arg2);
 }
 
 void assetRefBstLookupOrAssert(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 *arg3) {
@@ -1678,7 +1680,7 @@ void assetRefBstLookupOrAssert(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32
 
 void assetRefBstInsertByHash(u32 arg0, s32 pointerTableIndex, s32 arg2) {
     u32 sp1C = assetRefBucketIndex(arg0);
-    D_global_asm_807F9628[sp1C] = assetRefBstInsert(D_global_asm_807F9628[sp1C], arg0, pointerTableIndex, arg2);
+    D_global_asm_807F9628[sp1C] = (s32)(assetRefBstInsert((GlobalASMStruct40 *)D_global_asm_807F9628[sp1C], arg0, pointerTableIndex, arg2));
 }
 
 GlobalASMStruct40 *assetRefBstInsert(GlobalASMStruct40 *arg0, u32 arg1, s32 pointerTableIndex, s32 arg3) {
@@ -1726,7 +1728,7 @@ typedef struct {
 s32 assetRefBstLookupAndDecrement(Struct8066BB44 *arg0, u32 arg1);
 
 s32 assetRefBstLookupAndDecrementByHash(void *arg0) {
-    return assetRefBstLookupAndDecrement(D_global_asm_807F9628[assetRefBucketIndex(arg0)], arg0);
+    return assetRefBstLookupAndDecrement((Struct8066BB44 *)D_global_asm_807F9628[assetRefBucketIndex((u32)arg0)], (u32)arg0);
 }
 
 typedef struct {
@@ -1799,14 +1801,14 @@ s32 assetRefBstLookupAndDecrement(Struct8066BB44 *arg0, u32 arg1) {
         return arg0->unkC;
     }
     if (arg0->unk0 < arg1) {
-        return assetRefBstLookupAndDecrement(arg0->unk18, arg1);
+        return assetRefBstLookupAndDecrement((Struct8066BB44 *)arg0->unk18, arg1);
     }
-    return assetRefBstLookupAndDecrement(arg0->unk14, arg1);
+    return assetRefBstLookupAndDecrement((Struct8066BB44 *)arg0->unk14, arg1);
 }
 
 void assetRefBstDeleteByHash(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp1C = assetRefBucketIndex(arg0);
-    D_global_asm_807F9628[sp1C] = assetRefBstDelete(D_global_asm_807F9628[sp1C], arg0, arg1, arg2);
+    D_global_asm_807F9628[sp1C] = (s32)(assetRefBstDelete((GlobalASMStruct40 *)D_global_asm_807F9628[sp1C], arg0, (s32 *)arg1, (s32 *)arg2));
 }
 
 GlobalASMStruct40 *assetRefBstDelete(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 *arg3) {
@@ -1829,7 +1831,7 @@ GlobalASMStruct40 *assetRefBstDelete(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg
                     arg0 = arg0->unk14;
                     free(phi_s0);
                 } else {
-                    arg0->unk18 = assetRefBstExtractMin(arg0->unk18, arg0, &arg0->unk4, &arg0->unk8, &arg0->unkC, &arg0->unk10);
+                    arg0->unk18 = assetRefBstExtractMin(arg0->unk18, (s32 *)arg0, &arg0->unk4, &arg0->unk8, &arg0->unkC, &arg0->unk10);
                 }
             }
         } else if (arg0->unk0 < arg1) {
@@ -1873,13 +1875,13 @@ void assetRefBstRebalanceBucket(s32 arg0) {
     s32 sp28;
 
     sp28 = 0;
-    temp_v0 = assetRefBstCountNodes(D_global_asm_807F9628[arg0]);
+    temp_v0 = assetRefBstCountNodes((GlobalASMStruct40 *)D_global_asm_807F9628[arg0]);
     if (temp_v0 != 0) {
         sp30 = malloc(temp_v0 * sizeof(GlobalASMStruct65));
-        assetRefBstFlatten(D_global_asm_807F9628[arg0], sp30, &sp28);
+        assetRefBstFlatten((GlobalASMStruct40 *)D_global_asm_807F9628[arg0], (Struct8066BFF0 *)sp30, &sp28);
         assetRefBstSortFlatItems(sp30, 0, temp_v0 - 1);
-        sp2C = assetRefBstBuildBalanced(sp30, 0, temp_v0 - 1);
-        assetRefBstFreeTree(D_global_asm_807F9628[arg0]);
+        sp2C = (s32)(assetRefBstBuildBalanced((GlobalASMStruct65 *)sp30, 0, temp_v0 - 1));
+        assetRefBstFreeTree((GlobalASMStruct40 *)D_global_asm_807F9628[arg0]);
         D_global_asm_807F9628[arg0] = sp2C;
         free(sp30);
     }

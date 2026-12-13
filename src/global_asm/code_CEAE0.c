@@ -1,4 +1,6 @@
 #include "common.h"
+void playerUpdateHorizontalVelocity(u8 apply);
+void playerWeaponSpawnMuzzleFlash(Actor *arg0, u16 arg1);
 
 typedef struct {
     void *unk0; // function pointer
@@ -1728,8 +1730,8 @@ void playerStartPickupApproach(Actor *arg0) {
         var_f2 = 360.0 - var_f2;
     }
     extra_player_info_pointer->unk80 = (var_f2 * 4095.0) / 360.0;
-    guRotateF(&sp40, var_f2, 0.0f, 1.0f, 0.0f);
-    guMtxXFMF(&sp40, 0, 0, sp84, &sp3C, &sp38, &sp34);
+    guRotateF((float (*)[4])&sp40, var_f2, 0.0f, 1.0f, 0.0f);
+    guMtxXFMF((float (*)[4])&sp40, 0, 0, sp84, &sp3C, &sp38, &sp34);
     temp_f0 = 0xF;
     extra_player_info_pointer->unk78 = ((arg0->x_position - sp3C) - gCurrentActorPointer->x_position) / temp_f0;
     extra_player_info_pointer->unk7C = ((arg0->z_position - sp34) - gCurrentActorPointer->z_position) / temp_f0;
@@ -2853,7 +2855,7 @@ void playerStateSquishDeath(void) {
     }
     if (currentActorTestClearFlag() || --extra_player_info_pointer->unk23C == 0) {
         if (!gameIsInSnidesBonusGameMode()) {
-            sp28 = mapFindClosestTargetNearSavedPos(&sp1C, 3, &sp2C);
+            sp28 = mapFindClosestTargetNearSavedPos((s32)&sp1C, 3, &sp2C);
             actorListSetCustomFloat(sp2C, sp28, 7, 2.0f);
         }
         mapTransitionToPreviousOrExit();

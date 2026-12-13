@@ -1,4 +1,6 @@
 #include "common.h"
+void heapUnregisterSurvivor(HeapHeader **arg0);
+void modelRecordFindAndSet(void *arg0, s32 arg1, s16 arg2, s16 arg3);
 
 typedef struct {
     s32 unk0;
@@ -660,10 +662,10 @@ void mapSlotFree(Maps map) {
         }
     }
     if (phi_v1) {
-        heapUnregisterSurvivor(&D_global_asm_8076A160[i].unk18);
+        heapUnregisterSurvivor((HeapHeader **)&D_global_asm_8076A160[i].unk18);
         free(D_global_asm_8076A160[i].unk18);
         if (D_global_asm_8076A160[i].unk1C != 0) {
-            heapUnregisterSurvivor(&D_global_asm_8076A160[i].unk20);
+            heapUnregisterSurvivor((HeapHeader **)&D_global_asm_8076A160[i].unk20);
             free(D_global_asm_8076A160[i].unk20);
         }
         D_global_asm_8076A160[i].unk0 = FALSE;
@@ -675,10 +677,10 @@ void mapSlotArrayResetAll(void) {
     s32 i;
     for (i = 0; i < 18; i++) {
         if (D_global_asm_8076A160[i].unk0) {
-            heapUnregisterSurvivor(&D_global_asm_8076A160[i].unk18);
+            heapUnregisterSurvivor((HeapHeader **)&D_global_asm_8076A160[i].unk18);
             free(D_global_asm_8076A160[i].unk18);
             if (D_global_asm_8076A160[i].unk1C != 0) {
-                heapUnregisterSurvivor(&D_global_asm_8076A160[i].unk20);
+                heapUnregisterSurvivor((HeapHeader **)&D_global_asm_8076A160[i].unk20);
                 free(D_global_asm_8076A160[i].unk20);
             }
             D_global_asm_8076A160[i].unk0 = FALSE;

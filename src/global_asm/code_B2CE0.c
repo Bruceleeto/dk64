@@ -30,7 +30,7 @@ void behaviourTumbleDebrisUpdate(void) {
         matrixMakeRotationX(sp48, 180.0f);
         guMtxCatF(sp88, sp48, sp88);
         guTranslateF(sp48, 0.0f, 30.0f, 0.0f);
-        guMtxCatF(sp88, sp48, &gCurrentActorPointer->unkC);
+        guMtxCatF(sp88, sp48, (float (*)[4])&gCurrentActorPointer->unkC);
         renderActor(gCurrentActorPointer, 1);
     }
     if (((gCurrentActorPointer->unk6A & 1) != 0) && !(gCurrentActorPointer->unk6C & 1)) {
@@ -555,7 +555,7 @@ void behaviourAmbushEnemyUpdate(void) {
             if (gCurrentActorPointer->animation_state->unk64 == 0x378) {
                 gCurrentActorPointer->control_state = 0x23;
                 gCurrentActorPointer->control_state_progress = 0;
-            } else if ((actorIsTargetWithinDistance(0x64) != 0) && (zoneCanReachPoint(gCurrentActorPointer, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->y_position, D_global_asm_807FDC94->z_position, D_global_asm_807FDCA0) != 0)) {
+            } else if ((actorIsTargetWithinDistance(0x64) != 0) && (zoneCanReachPoint(gCurrentActorPointer, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->y_position, D_global_asm_807FDC94->z_position, (FenceStruct *)D_global_asm_807FDCA0) != 0)) {
                 playActorAnimation(gCurrentActorPointer, 0x37B);
                 gCurrentActorPointer->control_state = 0x23;
                 gCurrentActorPointer->control_state_progress = 0;
@@ -579,7 +579,7 @@ void behaviourAmbushEnemyUpdate(void) {
                         } else {
                             actorTurnTowardActorYaw(0xA, D_global_asm_807FDC94);
                         }
-                        if ((actorIsTargetWithinDistance(0xC8) == 0) || (zoneCanReachPoint(gCurrentActorPointer, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->y_position, D_global_asm_807FDC94->z_position, D_global_asm_807FDCA0) == 0)) {
+                        if ((actorIsTargetWithinDistance(0xC8) == 0) || (zoneCanReachPoint(gCurrentActorPointer, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->y_position, D_global_asm_807FDC94->z_position, (FenceStruct *)D_global_asm_807FDCA0) == 0)) {
                             playActorAnimation(gCurrentActorPointer, 0x37C);
                             gCurrentActorPointer->control_state = 4;
                             gCurrentActorPointer->control_state_progress = 0;

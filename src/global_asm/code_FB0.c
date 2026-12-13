@@ -1,4 +1,9 @@
 #include "common.h"
+void actorMapModelsSetup(s32 arg0, u8 arg1, u8 arg2);
+void audioResetAll(void);
+void camInit(void *mapPathSrc);
+void mapChunkAllocLists(MapGeometryHeader *arg0);
+void playerAllocSlots(s32 arg0);
 
 // .data
 OSTime D_global_asm_807445B0 = 0;
@@ -317,7 +322,7 @@ void playerViewsBuildMatrices(Struct805FD088 *arg0) {
         offset = 0.0f;
     }
     guPerspective(
-        arg0,
+        (Mtx *)arg0,
         &D_global_asm_8076A09C,
         character_change_array[0].fov_y,
         var_f20 * fov,
@@ -395,7 +400,7 @@ void gfxBuildFrameDisplayLists(Struct805FD088 *arg0, Gfx **arg1, Gfx **arg2) {
     guOrtho(&arg0->unk140, 0.0f, 2.0 * (f32) D_global_asm_80744490 - 1.0, 2.0 * (f32) D_global_asm_80744494 - 1.0, 0.0f, -20000.0f, 20000.0f, 1.0f);
     guOrtho(&arg0->unk100, (f32) character_change_array->unk270[0] * 4.0, (f32) character_change_array->unk270[2] * 4.0 - 1.0, (f32) character_change_array->unk270[3] * 4.0 - 1.0, (f32) character_change_array->unk270[1] * 4.0, -20000.0f, 20000.0f, 1.0f);
     temp0 = cameraStepAspectScale();
-    guPerspective(arg0, &D_global_asm_8076A09C, D_global_asm_807444B8, temp0 * D_global_asm_807444BC, D_global_asm_807444C8, D_global_asm_807444C4, 1.0f);
+    guPerspective((Mtx *)arg0, &D_global_asm_8076A09C, D_global_asm_807444B8, temp0 * D_global_asm_807444BC, D_global_asm_807444C8, D_global_asm_807444C4, 1.0f);
     gSPMatrix(dl_0++, &D_2000000, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gSPMatrix(dl_0++, &D_2000200, G_MTX_NOPUSH | G_MTX_MUL | G_MTX_PROJECTION);
     gSPMatrix(dl_0++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
@@ -411,7 +416,7 @@ void gfxBuildFrameDisplayLists(Struct805FD088 *arg0, Gfx **arg1, Gfx **arg2) {
     gDPSetCycleType(dl++, G_CYC_1CYCLE);
     gSPClearGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA)
     gSPSetGeometryMode(dl++, G_SHADE | G_CULL_BACK | G_SHADING_SMOOTH);
-    dl = playerViewsRender(dl, arg0);
+    dl = playerViewsRender(dl, (s32)arg0);
     dl = underwaterTintBuildDisplayList(dl);
     if (cc_number_of_players == 1) {
         dl = lensFlareBuildDisplayList(dl);
@@ -696,8 +701,8 @@ void mapLoadLevel(void) {
         pathFreeAsset(current_map); // Load path file
         mapGeometry = getPointerTableFile(TABLE_01_MAP_GEOMETRY, current_map, 1, 1);
         renderEntryListsReset();
-        mapChunkAllocLists(mapGeometry);
-        mapHeaderLoad(mapGeometry);
+        mapChunkAllocLists((MapGeometryHeader *)mapGeometry);
+        mapHeaderLoad((MapGeometryHeader *)mapGeometry);
         loadExits(current_map);
         billboardCacheInit();
         mapLoadNodeAsset(current_map); // Load per map file, pointer table 20
@@ -706,7 +711,7 @@ void mapLoadLevel(void) {
         displayListFreeQueueReset();
         mapSetup = getPointerTableFile(TABLE_09_SETUP, current_map, 1, 1);
         modelSlotsAllocate(current_map, 1);
-        actorMapModelsSetup(mapSetup, 0, 0);
+        actorMapModelsSetup((s32)mapSetup, 0, 0);
         actorInitTargetEntries();
         lightInitGlobals();
         actorInit();

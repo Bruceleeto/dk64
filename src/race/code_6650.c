@@ -1,4 +1,6 @@
 #include "common.h"
+void func_race_8002B180(void *arg0, void *arg1);
+void func_race_8002E644(void *arg0);
 
 typedef struct {
     s32 unk0;
@@ -139,17 +141,17 @@ void initializeCastleCarRace(Actor *arg0) {
         sp58 = sp54->unk178;
         sp58->unk27 = 1;
         func_race_8002BC2C(arg0, var_s1, sp54, sp58);
-        temp_a2 = sp54->unk17C;
-        func_race_8002BCB0(arg0, 0, temp_a2, &temp_a2->unk4);
+        temp_a2 = (A17C_initializeCastleCarRace *)sp54->unk17C;
+        func_race_8002BCB0(arg0, 0, (s32 *)temp_a2, &temp_a2->unk4);
         aaD->unk25 = 1;
     } else {
         aaD->unk25 = 0;
     }
     for (playerIndex = 0; playerIndex < numRacers; playerIndex++) {
-        func_race_8002BCB0(arg0, playerIndex, &sp54, &sp58);
+        func_race_8002BCB0(arg0, playerIndex, (s32 *)&sp54, (s32 *)&sp58);
         sp58->unk36 = playerIndex;
         sp58->unk30 = arg0;
-        actorInitFromSpawnPoint(sp54, sp58);
+        actorInitFromSpawnPoint(sp54, (RaceAdditionalActorData *)sp58);
     }
     aaD->unk26 = 0;
 }
@@ -261,7 +263,7 @@ void func_race_8002A7F8(A178_race_8002B964 *arg0) {
     actorApplyVelocity(gCurrentActorPointer);
     actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0);
     if (D_global_asm_807FBB64 & 0x2000) {
-        func_race_8002F490(arg0);
+        func_race_8002F490((Struct8002F490 *)arg0);
     }
 }
 
@@ -275,7 +277,7 @@ void func_race_8002AE6C(Gfx *dl, Actor *arg1) {
 #ifdef TARGET_PC
     return
 #endif
-    actorDrawAnimatedEffect(func_race_8002CAC8(dl, arg1, arg1->PaaD), arg1);
+    actorDrawAnimatedEffect(func_race_8002CAC8(dl, arg1, (RaceAdditionalActorData *)arg1->PaaD), arg1);
 }
 
 typedef struct {
@@ -325,7 +327,7 @@ void func_race_8002AE9C(void) {
         case 3:
         case 4:
             func_race_80026D2C(gCurrentActorPointer->unkB8 * 0.03076923f);
-            func_race_8002A7F8(aaD);
+            func_race_8002A7F8((A178_race_8002B964 *)aaD);
             break;
         case 5:
             if (aaD->unk35 == 0) {
@@ -464,7 +466,7 @@ void func_race_8002B610(Struct8002B610_arg0 *arg0, Struct8002B610_arg1 *arg1) {
         Struct8002B610_arg4 *T = arg1->unk4;
         Actor *A = character_change_array[T->unk28].playerPointer;
         PlayerAdditionalActorData *PaaD = A->PaaD;
-        camSetTargetScaled(PaaD->unk104, arg1->unk0, 4, 0x800, 0xBE, 0, 0x4A, 0xAE, 0x2D, 0, 0.2f);
+        camSetTargetScaled(PaaD->unk104, (Actor *)arg1->unk0, 4, 0x800, 0xBE, 0, 0x4A, 0xAE, 0x2D, 0, 0.2f);
         arg0->unk35++;
     }
     func_race_800282D8();
@@ -508,7 +510,7 @@ void func_race_8002B76C(RaceAdditionalActorData *arg0, void *arg1) {
         case 1:
             if (currentActorTestClearFlag()) {
                 currentActorClearFlag();
-                loadText(gCurrentActorPointer, 0x22, func_race_8002B6C8(arg0, arg1));
+                loadText(gCurrentActorPointer, 0x22, func_race_8002B6C8((Struct8002E8EC_arg1 *)arg0, arg1));
                 arg0->unk35++;
             }
             break;
@@ -520,7 +522,7 @@ void func_race_8002B76C(RaceAdditionalActorData *arg0, void *arg1) {
             break;
         case 3:
             if (currentActorTestClearFlag()) {
-                temp_s0 = func_race_8002B6C8(arg0, arg1);
+                temp_s0 = func_race_8002B6C8((Struct8002E8EC_arg1 *)arg0, arg1);
                 currentActorClearFlag();
                 if (temp_s0 == 0) {
                     csModelStateSetFirstByte(1, 0xA);
@@ -548,11 +550,11 @@ void func_race_8002B964(void) {
     s32 i;
 
     a178 = gCurrentActorPointer->unk178;
-    a17C = gCurrentActorPointer->unk17C;
+    a17C = (A17C_race_8002B964 *)gCurrentActorPointer->unk17C;
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         a17C->unk10 = 1;
-        func_race_8002DE78(a17C, 5, &D_race_8002FC70, &D_race_8002FCA0);
+        func_race_8002DE78(a17C, 5, &D_race_8002FC70, (s32)&D_race_8002FCA0);
         gCurrentActorPointer->noclip_byte = 0x3C;
         gCurrentActorPointer->object_properties_bitfield &= ~0x20001;
         a178->unk10 = 1.0f;
@@ -571,16 +573,16 @@ void func_race_8002B964(void) {
     }
     switch (a178->unk34) {
         case 0:
-            func_race_8002B518(a178);
+            func_race_8002B518((Struct8002B610_arg0 *)a178);
             break;
         case 1:
-            func_race_8002B610(a178, a17C);
+            func_race_8002B610((Struct8002B610_arg0 *)a178, (Struct8002B610_arg1 *)a17C);
             break;
         case 4:
-            func_race_8002B6F4(a178, a17C->unk4);
+            func_race_8002B6F4((RaceStruct7 *)a178, a17C->unk4);
             break;
         case 5:
-            func_race_8002B76C(a178, a17C->unk4);
+            func_race_8002B76C((RaceAdditionalActorData *)a178, (void *)a17C->unk4);
             break;
     }
     if (a178->unk34 < 5) {

@@ -1,4 +1,6 @@
 #include "common.h"
+void projectileBounceParticleUpdate(void *effectCfg);
+void vehicleUpdateMotion(void *vehicle, void *motion, u8 applyBuoyancy, u8 tilt);
 
 extern u8 D_global_asm_80750270;
 extern s16 D_global_asm_807502D0;
@@ -284,7 +286,7 @@ void mountedBarrelUpdate(void) {
         x - gCurrentActorPointer->x_position,
         y - gCurrentActorPointer->y_position,
         z - gCurrentActorPointer->z_position);
-    guMtxCatF(spD4, sp94, &gCurrentActorPointer->unkC);
+    guMtxCatF(spD4, sp94, (float (*)[4])&gCurrentActorPointer->unkC);
     renderActor(gCurrentActorPointer, 1);
 }
 
@@ -443,14 +445,14 @@ void actorUpdatePlayerInteraction(void) {
     aaD_104 = PaaD->unk104->additional_actor_data;
     sp4B = gCurrentActorPointer->unk6A & 1;
     aaD->unk34 = 2;
-    vehicleUpdateEngineSound(aaD, a178);
+    vehicleUpdateEngineSound((Struct80690190 *)aaD, (s32)a178);
     if (is_cutscene_active == 0) {
         if (aaD_104->unkF3 != 4) {
             camSetTargetScaled(PaaD->unk104, gCurrentActorPointer, 4, 0x800, 0xA0, 0, 6, 0x12C, 0x8F, 0, 0.2f);
         }
     }
     vehicleUpdateMotion(aaD, a178, 1, 1);
-    actorInterpolateAngles(sp4B, aaD, a178);
+    actorInterpolateAngles(sp4B, (Struct8068FF40_arg1 *)aaD, (Struct8068FF40_arg2 *)a178);
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->y_acceleration = D_global_asm_80750300;
         gCurrentActorPointer->noclip_byte = 0x3C;
@@ -503,7 +505,7 @@ void projectileSpawnNodeEntry(s16 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4, 
     sp28[3] = arg2;
     sp28[4] = arg1;
     sp28[5] = D_global_asm_80750270;
-    actorListSpawnNodeEntry(arg0, D_global_asm_807FC7B0, D_global_asm_807FC7B4, D_global_asm_807FC7B8, 0, arg2, arg6, &sp28);
+    actorListSpawnNodeEntry(arg0, D_global_asm_807FC7B0, D_global_asm_807FC7B4, D_global_asm_807FC7B8, 0, arg2, arg6, (Struct807500B4 *)&sp28);
     D_global_asm_80750270 = 0;
 }
 
@@ -1490,9 +1492,9 @@ void projectileMatrixRotationUpdate(void) {
     if ((aaD->unk0 + life) < D_global_asm_8076A068) {
         deleteActor(gCurrentActorPointer);
     }
-    guRotateF(&gCurrentActorPointer->unkC, aaD->unkC, 0.0f, 0.0f, 1.0f);
+    guRotateF((float (*)[4])&gCurrentActorPointer->unkC, aaD->unkC, 0.0f, 0.0f, 1.0f);
     guRotateF(&sp44[0], aaD->unk8, 1.0f, 0.0f, 0.0f);
-    guMtxCatF(&gCurrentActorPointer->unkC, &sp44[0], &gCurrentActorPointer->unkC);
+    guMtxCatF((float (*)[4])&gCurrentActorPointer->unkC, &sp44[0], (float (*)[4])&gCurrentActorPointer->unkC);
     renderActor(gCurrentActorPointer, 1U);
     return;
 }
@@ -1587,7 +1589,7 @@ void projectileRotatingLightUpdate(f32 arg0, u8 arg1) {
 void actorApplyTransformAndRender(void) {
     AnotherAdditionalActorData *sp1C = gCurrentActorPointer->AaaD;
     projectileRotatingLightUpdate(0, 1);
-    matrixMakeRotationX(&gCurrentActorPointer->unkC, sp1C->unk8);
+    matrixMakeRotationX((f32 (*)[4])&gCurrentActorPointer->unkC, sp1C->unk8);
     renderActor(gCurrentActorPointer, 1);
 }
 
@@ -1774,7 +1776,7 @@ void projectileFallBounceUpdate(void) {
     if (D_global_asm_807FBB70.unk200 == 5) {
         aaD1FC = D_global_asm_807FBB70.unk1FC->additional_actor_data;
         if ((aaD1FC->unk88 != NULL) && (((aaD1FC->unk88->unk58 == 0x1D)) || (aaD1FC->unk88->unk58 == 0x50))) {
-            camStartShake(aaD1FC->unk104, 0xA, 0x14);
+            camStartShake((Actor *)aaD1FC->unk104, 0xA, 0x14);
             setAction(0x34, gCurrentActorPointer, 0);
             effectSpawnScatterRandom(&D_global_asm_8071FFA0, 0, 1.0f, 4, 0x14, 0x96, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position);
             deleteActor(gCurrentActorPointer);

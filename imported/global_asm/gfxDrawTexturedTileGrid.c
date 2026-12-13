@@ -152,7 +152,7 @@ void gfxDrawTexturedTileGridSimple(Gfx **gfx, void *texture, s32 fmt, u32 texWid
 
 
 
-void gfxDrawTexturedTileGrid(Gfx **gfx, void *texture, s32 fmt, u32 texWidth, s32 texHeight, u32 tileW, u32 tileH, f32 x0, f32 y0, f32 x1, f32 y1, f32 s0, f32 t0, u8 texScale, u8 bitSize, u8 edgeFade, void (*vtxCallback)()) {
+void gfxDrawTexturedTileGrid(Gfx **gfx, void *texture, s32 fmt, u32 texWidth, s32 texHeight, u32 tileW, u32 tileH, f32 x0, f32 y0, f32 x1, f32 y1, f32 s0, f32 t0, u8 texScale, u8 bitSize, u8 edgeFade, void (*vtxCallback)(s32 left, s32 top, Vtx *vtx)) {
     Gfx *dl;
     s32 y;
     Vtx *vtx;

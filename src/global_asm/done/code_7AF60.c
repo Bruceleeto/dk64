@@ -171,7 +171,7 @@ int actorTargetIsMiniKong(s32 arg0, Actor *arg1, s32 arg2) {
 }
 
 u8 actorGiantKongInReach(s32 arg0, Actor *arg1, s32 arg2) {
-    return actorTargetIsGiantKong(arg0, arg1, arg2) && actorCheckPlayerProximityVertical(arg0, arg1, arg2);
+    return actorTargetIsGiantKong(arg0, arg1, arg2) && actorCheckPlayerProximityVertical((Actor *)arg0, arg1, (Struct80676CB0 *)arg2);
 }
 
 // TODO: Simplify this

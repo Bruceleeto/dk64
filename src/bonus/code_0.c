@@ -71,7 +71,7 @@ Gfx *func_bonus_80024000(Gfx *dl, Actor *arg1) {
         gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
         gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
         dl = textDrawAnimated(dl, a178->unk9, 8, 30.0f, 36.0f, 0.0f, 1.5f);
-        dl = hudDrawRollingCounter(dl, 0x26, 0x32, &a178->unk2, a178->unk4, &a178->unk8);
+        dl = hudDrawRollingCounter(dl, 0x26, 0x32, (s16 *)&a178->unk2, a178->unk4, &a178->unk8);
     }
     return dl;
 }
@@ -445,7 +445,7 @@ void func_bonus_80024E38(void) {
         a178->unk0 = 0x12C;
         a178->unkA = 0;
         a178->unk8 = 0;
-        func_global_asm_80737638(D_global_asm_8076D1F8, 0x1E6, 0, 0x40, 1.0f, 0x80, &a178->unk4);
+        func_global_asm_80737638(D_global_asm_8076D1F8, 0x1E6, 0, 0x40, 1.0f, 0x80, (struct sndstate **)&a178->unk4);
         hudSpawnCountdownTimer(0xDC, 0x2A, D_global_asm_807FDC9C->unkA_u8[1]);
         spawnNodeActivateAndSetState(1, 0x40, 0x10);
         spawnNodeActivateAndSetState(2, 0x40, 0x10);

@@ -1,4 +1,5 @@
 #include "common.h"
+void hudSpawnCountdownTimer(s16 arg0, s16 arg1, u8 arg2);
 
 extern void effectWispHomeUpdate(void* arg0, s32 arg1);
 
@@ -90,7 +91,7 @@ static BossStruct1 D_boss_800359D0[8] = {
     { MAP_CAVES_ARMY_DILLO,    0, TEMPFLAG_CAVES_DILLO_INTRO,      0x0B, 0x00 },
     { MAP_AZTEC_DOGADON,       0, TEMPFLAG_AZTEC_DOGADON_INTRO,    0x0B, 0x14 },
     { MAP_CASTLE_KING_KUT_OUT, 0, TEMPFLAG_CASTLE_KUTOUT_INTRO,    0x03, 0x01 },
-    { MAP_TEST_MAP,            0, NULL,                            0x00, 0x00 }, // TODO: Padding?
+    { MAP_TEST_MAP,            0, 0,                               0x00, 0x00 }, // TODO: Padding?
 };
 
 extern u8 D_global_asm_80750AD4;
@@ -106,7 +107,7 @@ void func_boss_80027840(u8 *arg0) {
     }
     D_global_asm_807FDC9C->unk11 = *arg0;
     D_global_asm_807FDC98->unk20 = malloc(*arg0 * sizeof(Struct80027840));
-    var_v1 = D_global_asm_807FDC98->unk20;
+    var_v1 = (Struct80027840 *)D_global_asm_807FDC98->unk20;
     for (i = 0; i < *arg0; i++, var_v1++) {
         var_v1->unk0 = arg0[i + 1];
         var_v1->unk1 = 0;
@@ -315,13 +316,13 @@ state_42:
             sp2E = TRUE;
             break;
         case 0x67:
-            func_boss_80027950(a178, arg0);
+            func_boss_80027950((Struct80027A30_arg0 *)a178, arg0);
             sp2F = FALSE;
             gCurrentActorPointer->control_state = 0x42;
             gCurrentActorPointer->control_state_progress = 0;
             goto state_42;
         case 0x4C:
-            func_boss_80027A30(a178, arg0);
+            func_boss_80027A30((Struct80027A30_arg0 *)a178, arg0);
             sp2F = FALSE;
             gCurrentActorPointer->control_state = 0x42;
             gCurrentActorPointer->control_state_progress = 0;
@@ -357,7 +358,7 @@ state_42:
                     if (gCurrentActorPointer->control_state == 0x49) {
                         D_global_asm_807FDC90->unk25 = arg0[a178->unk15++];
                     } else {
-                        func_boss_80027950(a178, arg0);
+                        func_boss_80027950((Struct80027A30_arg0 *)a178, arg0);
                     }
                     patrolPathStep(0x49, 0);
                     gCurrentActorPointer->x_position = D_global_asm_807FDC90->unkA;
@@ -455,7 +456,7 @@ void func_boss_80028878(u8 *arg0) {
 
     a178 = gCurrentActorPointer->unk178;
     sp43 = current_map - MAP_KROOL_FIGHT_DK_PHASE;
-    a17C = gCurrentActorPointer->unk17C;
+    a17C = (A17C_80028878 *)gCurrentActorPointer->unk17C;
     if (gPlayerPointer->y_position < 30.0f) {
         gPlayerPointer->x_position = 780.0f;
         gPlayerPointer->y_position = 50.0f;
@@ -481,8 +482,8 @@ void func_boss_80028878(u8 *arg0) {
                 gCurrentActorPointer->control_state_progress = 0;
             }
         }
-        func_global_asm_80737638(D_global_asm_8076D1F8, 0x1E6, 0, 0x40, 1.0f, 0x80, &a17C->unk4);
-        func_global_asm_80737638(D_global_asm_8076D1F8, 0x119, 0, 0x40, 1.0f, 0x80, &a17C->unk8);
+        func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, 0x1E6, 0, 0x40, 1.0f, 0x80, (struct sndstate **)&a17C->unk4);
+        func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, 0x119, 0, 0x40, 1.0f, 0x80, (struct sndstate **)&a17C->unk8);
     }
 
     if (volumeTriggerApplyActorState()) {

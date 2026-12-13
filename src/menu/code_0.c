@@ -1,4 +1,5 @@
 #include "common.h"
+void slotQueueUpdateGoldenBananaTotal(u8 playerIndex);
 
 typedef struct menu_struct_0 {
     u8  unk0;
@@ -68,7 +69,7 @@ static u8 D_menu_800330C0[16] = {
 };
 Mtx *D_menu_800330D0 = NULL;
 Vtx *D_menu_800330D4 = NULL;
-static s16 D_menu_800330D8 = NULL;
+static s16 D_menu_800330D8 = (s16)NULL;
 static Vtx D_menu_800330E0[20] = {
     {{{120,  132,  -10}, 0, {0x0000, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
     {{{1160, 132,  -10}, 0, {0x2800, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
@@ -233,7 +234,7 @@ void func_menu_80024224(MenuStruct0 *arg0, s32 arg1) {
             }
             if (currentActorTestClearFlag()) {
                 currentActorClearFlag();
-                func_menu_80024000(arg0);
+                func_menu_80024000((MenuStruct80024000 *)arg0);
             }
             break;
     }
@@ -485,16 +486,16 @@ void func_menu_80024CB0(void) {
             a180->unk1 = 0;
         }
         currentActorClearFlag();
-        func_menu_800240BC(a180);
+        func_menu_800240BC((MenuStruct0 *)a180);
         var_v1 = D_menu_80032F50;
         D_menu_80032F50 = 0;
     }
     switch (a180->unk0) {
         case 0:
-            func_menu_80024224(a180, 1);
+            func_menu_80024224((MenuStruct0 *)a180, 1);
             break;
         case 3:
-            func_menu_80024224(a180, 0);
+            func_menu_80024224((MenuStruct0 *)a180, 0);
             break;
         case 1:
             sp28 = 4;
@@ -506,13 +507,13 @@ void func_menu_80024CB0(void) {
             if (var_v1 != 0) {
                 sp28 = 0xB;
             }
-            func_menu_80024418(a180, sp28);
+            func_menu_80024418((MenuStruct0 *)a180, sp28);
             break;
         case 4:
-            func_menu_80024788(a180);
+            func_menu_80024788((SnideAaD180 *)a180);
             break;
         case 5:
-            func_menu_80024BFC(a180);
+            func_menu_80024BFC((MenuStruct0 *)a180);
             break;
     }
     initializeCharacterSpawnerActor();

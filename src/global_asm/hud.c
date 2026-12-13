@@ -1,4 +1,5 @@
 #include "common.h"
+void slotQueueSpawnNodes(s32 slot);
 
 typedef struct global_asm_struct_72 GlobalASMStruct72;
 
@@ -160,7 +161,7 @@ void slotQueueInit(s32 arg0) {
     for (playerIndex = 0; playerIndex < cc_number_of_players; playerIndex++) {
         pad88 = &D_global_asm_807FC950[playerIndex];
         sp84 = &pad88->character_progress[playerGetResolvedKongId(playerIndex)];
-        playerHUD = slotQueueGetAddress(playerIndex);
+        playerHUD = (HUDDisplay *)(slotQueueGetAddress(playerIndex));
         for (HUDItemIndex = 0; HUDItemIndex < 0xF; HUDItemIndex++) {
             var_s7 = 0;
             if (arg0 != 0) {
@@ -380,7 +381,7 @@ void slotQueueCancel(s32 HUDItemIndex, s32 arg1) {
     D_global_asm_80754280->hud_item[HUDItemIndex].unk_1c = 0;
     while (phi_v0) {
         phi_v0->unk0 &= ~(1 << HUDItemIndex);
-        phi_v0 = phi_v0->unk4;
+        phi_v0 = (GlobalASMStruct71 *)phi_v0->unk4;
     }
     slotQueueClearFlags(HUDItemIndex, arg1);
 }
@@ -495,7 +496,7 @@ void changeCollectableCount(s32 HUDItemIndex, u8 playerIndex, s16 amount) {
     s32 pad2;
 
     sp48 = &D_global_asm_807FC950[playerIndex].character_progress[playerGetResolvedKongId(playerIndex)];
-    HUDItem = slotQueueGetAddress(playerIndex);
+    HUDItem = (HUDDisplay *)(slotQueueGetAddress(playerIndex));
     if (((HUDItem[HUDItemIndex].unk_2d == 0) || (amount >= 0)) && (HUDItem[HUDItemIndex].unk_2c == 0)) {
         if ((HUDItemIndex != 0xA) && (HUDItemIndex != 0xC)) {
             if (((*HUDItem[HUDItemIndex].actual_count_pointer) + amount) < 0) {
@@ -650,7 +651,7 @@ void effectSpawnSprite(Struct806F9744_arg0 *arg0, s32 arg1, f32 arg2, f32 arg3, 
     if (arg1 == 3) {
         changeActorColor(0xFF, 0, 0, 0xFF);
     }
-    temp_s0->unk8 = drawSpriteAtPosition(slotQueueGetSpriteAsset(arg1), 1.0f, arg2, arg3, -10.0f);
+    temp_s0->unk8 = (s32)(drawSpriteAtPosition(slotQueueGetSpriteAsset(arg1), 1.0f, arg2, arg3, -10.0f));
     temp_s0->unk2 = 0;
     if (arg1 == 7) {
         temp_s0->unk4 = 1;
@@ -658,7 +659,7 @@ void effectSpawnSprite(Struct806F9744_arg0 *arg0, s32 arg1, f32 arg2, f32 arg3, 
         temp_s0->unk4 = 0;
     }
     // TODO: unk8 is Struct80717D84*?
-    slotQueueNormalizeSpriteScale(temp_s0->unk8, arg1);
+    slotQueueNormalizeSpriteScale((Struct806F94AC_arg0 *)temp_s0->unk8, arg1);
 }
 
 #if !defined(NONMATCHING) || defined(NMOFF_slotQueueSpawnNodes)
@@ -691,8 +692,8 @@ void slotQueueInitEffectSprites(s32 arg0) {
     // Below is equivalent to &D_global_asm_80754280->hud_item[arg0].counter_pointer
     // but need to change the syntax to fix regalloc.
     counter = &(*(arg0 + D_global_asm_80754280->hud_item)).counter_pointer;
-    slotQueueAllocLabelNode(counter);
-    effectSetDirection(*counter, 0);
+    slotQueueAllocLabelNode((Struct806F9744_arg0 **)counter);
+    effectSetDirection((GS71_F32 *)(*counter), 0);
     (*counter)->unk10 = 0;
     previousCounter = (*counter)->unk14;
     previousCounter->unk0 = D_global_asm_80754280->hud_item[arg0].screen_x + 20;
@@ -715,11 +716,11 @@ void slotQueueSpawnSingleNode(s32 arg0) {
     // Below is equivalent to &D_global_asm_80754280->hud_item[arg0].counter_pointer
     // but need to change the syntax to fix regalloc.
     temp_s0 = &(*(arg0 + D_global_asm_80754280->hud_item)).counter_pointer;
-    slotQueueAllocSpriteNode(temp_s0);
+    slotQueueAllocSpriteNode((Struct806F9744_arg0 **)temp_s0);
     sp30 = (*temp_s0)->unk14;
-    effectSetDirection(*temp_s0, arg0);
-    effectSpawnSprite(*temp_s0, arg0, D_global_asm_80754280->hud_item[arg0].screen_x, D_global_asm_80754280->hud_item[arg0].screen_y, 0);
-    slotQueueSetIconAlpha(sp30, 0, arg0);
+    effectSetDirection((GS71_F32 *)(*temp_s0), arg0);
+    effectSpawnSprite((Struct806F9744_arg0 *)(*temp_s0), arg0, D_global_asm_80754280->hud_item[arg0].screen_x, D_global_asm_80754280->hud_item[arg0].screen_y, 0);
+    slotQueueSetIconAlpha((u8 *)sp30, 0, arg0);
     (*temp_s0)->unk10 = 0;
 }
 
@@ -838,7 +839,7 @@ Gfx *slotQueueDrawPlayerLabels(s32 arg0, GS71_F32 *arg1, Gfx *dl) {
                 scale = 1.5f;
                 D_global_asm_80754280->hud_item[arg0].hud_count = D_global_asm_807FC992[i][levelIndex];
             }
-            dl = slotQueueDrawLabel(arg0, arg1, dl);
+            dl = slotQueueDrawLabel(arg0, (Struct806FA504_arg1 *)arg1, dl);
             if (i != kongIndex) {
                 gDPSetPrimColor(dl++, 0, 0, 0, 0, 0, D_global_asm_807FD7E4 >> 1);
             }
@@ -862,7 +863,7 @@ Gfx *slotQueueNodeUpdate(s32 arg0, Struct806FA504_arg1 *arg1, s32 arg2, Gfx *dl)
         if (arg0 != 8) {
             dl = slotQueueDrawLabel(arg0, arg1, dl);
         } else {
-            dl = slotQueueDrawPlayerLabels(arg0, arg1, dl);
+            dl = slotQueueDrawPlayerLabels(arg0, (GS71_F32 *)arg1, dl);
         }
     } else if ((arg0 == 8) || (arg0 == 0xA) || (arg0 == 0xC)) {
         slotQueueSetIconAlpha(arg1->unk14, arg2, arg0);
@@ -914,7 +915,7 @@ Gfx *slotQueueStateFadeIn(s32 HUDItemIndex, Gfx *dl) {
             if (counter->unk10 > 0x400) {
                 counter->unk10 = 0x400;
             }
-            dl = slotQueueNodeUpdate(HUDItemIndex, counter, var_s1, dl);
+            dl = slotQueueNodeUpdate(HUDItemIndex, (Struct806FA504_arg1 *)counter, var_s1, dl);
         }
         if (counter->unk0 == 1) {
             var_s1++;
@@ -960,7 +961,7 @@ Gfx *slotQueueStateFadeOut(s32 arg0, Gfx *dl) {
     counter = D_global_asm_80754280->hud_item[arg0].counter_pointer;
     var_s1 = 0;
     while (counter != NULL) {
-        dl = slotQueueNodeUpdate(arg0, counter, var_s1, dl);
+        dl = slotQueueNodeUpdate(arg0, (Struct806FA504_arg1 *)counter, var_s1, dl);
         if (counter->unk0 == 1) {
             var_s1++;
         }
@@ -1200,7 +1201,7 @@ void slotQueuePushActiveMask(void) {
     GlobalASMStruct71 **var_a2 = &D_global_asm_80754284;
 
     while (*var_a2 != NULL) {
-        var_a2 = &(*var_a2)->unk4;
+        var_a2 = (GlobalASMStruct71 **)(&(*var_a2)->unk4);
     }
 
     *var_a2 = malloc(8);
@@ -1254,7 +1255,7 @@ void slotQueuePopActiveMask(void) {
     var_s1 = &D_global_asm_80754284;
     if (D_global_asm_80754284) {
         while ((*var_s1)->unk4) {
-            var_s1 = &(*var_s1)->unk4;
+            var_s1 = (GlobalASMStruct71 **)(&(*var_s1)->unk4);
         }
         for (i = 0; i != 0xF; i++) {
             if ((*var_s1)->unk0 & (1 << i)) {

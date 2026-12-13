@@ -1,4 +1,5 @@
 #include "common.h"
+void playerFireWeapon(u8 arg0, u8 arg1);
 
 // TODO: Is this just a float array? Matrix? idk
 typedef struct {
@@ -386,7 +387,7 @@ void playerScriptCmdNop(s32 arg0) {
 void scriptCmdCompareSpeedXZ(Actor *arg0) {
     f32 sp1C;
 
-    getAnimationArg32(&sp1C);
+    getAnimationArg32((s32 *)&sp1C);
     arg0->animation_state->unk88 = arg0->unkB8 - sp1C;
 }
 
@@ -419,7 +420,7 @@ void playerKongCalculateHealthScale(Actor *arg0) {
     f32 temp_f16;
     s32 temp_v0;
 
-    getAnimationArg32(&sp54);
+    getAnimationArg32((s32 *)&sp54);
     getAnimationArg8(&sp53);
     temp_f16 = arg0->animation_state->unk0->unk4;
     arg0->animation_state->unk88 = 0;
@@ -631,8 +632,8 @@ void playerWeaponAimTarget(Actor *arg0, AnimationStateUnk1C *arg1, s32 *arg2) {
     var_fp = -0x80;
     var_f24 = 0.0f;
     var_f26 = 0.0f;
-    var_s1 = &temp_s0->unk1C;
-    sp90 = playerWeaponCalculateTrajectory26(arg0, temp_s0, 2);
+    var_s1 = (KongTagBarrelAAD178_sub1C *)&temp_s0->unk1C;
+    sp90 = playerWeaponCalculateTrajectory26(arg0, (Struct806F1B58 *)temp_s0, 2);
     sp80 = 0.0f;
     sp7C = 0.0f;
     var_s4 = *arg2;
@@ -647,16 +648,16 @@ void playerWeaponAimTarget(Actor *arg0, AnimationStateUnk1C *arg1, s32 *arg2) {
             temp_s0->unk14--;
         }
     } else {
-        temp_f0_2 = mathAngleRadDeltaTurns(temp_s0, temp_f0);
+        temp_f0_2 = mathAngleRadDeltaTurns((f32 *)temp_s0, temp_f0);
         temp_s0->unk10 += ((-128.0f - temp_s0->unk10) * 0.3);
         var_fp = temp_s0->unk10;
         var_f26 = 0.4f * temp_f0_2;
-        var_f24 = playerWeaponCalculateTrajectory25(arg0, temp_s0, 0.02f);
+        var_f24 = playerWeaponCalculateTrajectory25(arg0, (GlobalASMStruct74 *)temp_s0, 0.02f);
     }
     for (i = 0; i < 4; i++) {
         if (sp90) {
-            playerWeaponCalculateTrajectory24(var_f24, 0.06f, var_s1, &sp80);
-            playerWeaponCalculateTrajectory24(var_f26, 0.06f, &var_s1->unkC, &sp7C);
+            playerWeaponCalculateTrajectory24(var_f24, 0.06f, (GlobalASMStruct74 *)var_s1, &sp80);
+            playerWeaponCalculateTrajectory24(var_f26, 0.06f, (GlobalASMStruct74 *)&var_s1->unkC, &sp7C);
         }
         arg1[var_s4].unk0 = var_fp;
         arg1[var_s4].unk1 = var_s3;
@@ -898,9 +899,9 @@ void playerWeaponSpawnMuzzleFlash(Actor* arg0, u16 arg1) {
     temp_v0 = arg0->animation_state;
     sp64 = temp_v0->unk1C;
     sp60 = temp_v0->unk20;
-    sp5C = temp_v0->unk24;
+    sp5C = (u8 *)temp_v0->unk24;
     sp70 = 0;
-    sp6C = NULL;
+    sp6C = (s32)NULL;
     if ((mpIsMatchType(0)) && ((sp74->unk21E != 0x1E) || (arg0->control_state == 0x34))) {
         playerWeaponCrosshairRender(arg0, sp60, &sp6C);
     }
@@ -943,26 +944,26 @@ void playerWeaponSpawnMuzzleFlash(Actor* arg0, u16 arg1) {
                         var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 6.0f);
                         var_f2 = MIN(1.0, var_f2 / 17.0);
                         var_f0 = current_map == MAP_KROOL_FIGHT_LANKY_PHASE ? 17.0 : 2.5;
-                        playerWeaponFireGun(arg0, &sp60->unk0, &sp6C, 10, 11, var_f2, var_f0);
+                        playerWeaponFireGun((s32)arg0, (AnimationStateUnk20 *)&sp60->unk0, &sp6C, 10, 11, var_f2, var_f0);
                     }
                     break;
                 case 39:
                     var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 6.0f);
                     var_f2 = MIN(1.0, var_f2 / 17.0);
                     var_f0 = current_map == MAP_KROOL_FIGHT_LANKY_PHASE ? 17.0 : 2.5;
-                    playerWeaponFireGun(arg0, &sp60->unk0, &sp6C, 5, 6, var_f2, var_f0);
+                    playerWeaponFireGun((s32)arg0, (AnimationStateUnk20 *)&sp60->unk0, &sp6C, 5, 6, var_f2, var_f0);
                     break;
                 case 40:
                     var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 7.0f);
                     var_f2 = MIN(1.0, var_f2 / 14.0);
-                    playerWeaponFireGun(arg0, sp60, &sp6C, 9, 11, var_f2, 1.8f);
-                    playerWeaponFireGun(arg0, sp60, &sp6C, 4, 6, var_f2, 1.8f);
+                    playerWeaponFireGun((s32)arg0, sp60, &sp6C, 9, 11, var_f2, 1.8f);
+                    playerWeaponFireGun((s32)arg0, sp60, &sp6C, 4, 6, var_f2, 1.8f);
                     break;
                 case 41:
                     var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 4.0f);
                     var_f2 = MIN(1.0, var_f2 / 6.0);
-                    playerWeaponFireGun(arg0, sp60, &sp6C, 9, 11, var_f2, 1.3f);
-                    playerWeaponFireGun(arg0, sp60, &sp6C, 4, 6, var_f2, 1.3f);
+                    playerWeaponFireGun((s32)arg0, sp60, &sp6C, 9, 11, var_f2, 1.3f);
+                    playerWeaponFireGun((s32)arg0, sp60, &sp6C, 4, 6, var_f2, 1.3f);
                     break;
             }
             break;
@@ -1027,7 +1028,7 @@ void playerWaypointPathStart(u8 arg0, Actor *arg1, Actor *arg2, s16 arg3, u8 arg
         D_global_asm_807FD710 = arg1;
         temp_v0->unk1F0 &= ~1;
         D_global_asm_807FD714 = 0;
-        D_global_asm_807FD708 = &D_global_asm_80753E90->items[arg0];
+        D_global_asm_807FD708 = (Struct80753E90_2 *)&D_global_asm_80753E90->items[arg0];
         D_global_asm_807FD70C = D_global_asm_807FD708->unk4;
         D_global_asm_807FD718 = arg3;
         D_global_asm_807FD71C = arg2;
@@ -1060,7 +1061,7 @@ void playerWaypointPathStartLineFromPoint(Actor *arg0, ExitData *arg1, u8 arg2) 
     Struct80753E90_unk4 *temp;
     Struct80753E90_2 *temp_v1;
 
-    temp_v1 = &D_global_asm_80753E90->items[D_global_asm_80753E90->count];
+    temp_v1 = (Struct80753E90_2 *)&D_global_asm_80753E90->items[D_global_asm_80753E90->count];
     temp_v1->unk0 = 2;
     temp_v1->unk4 = malloc(0x24);
     heapClearBlock(temp_v1->unk4);
@@ -1086,7 +1087,7 @@ void playerWaypointPathStartLineFromActor(Actor *arg0, s16 arg1, s16 arg2, u8 ar
     Struct80753E90_2 *temp_a1;
 
     sp3A = mathAngleBetweenPoints2D(arg1, arg2, arg0->x_position, arg0->z_position);
-    temp_a1 = &D_global_asm_80753E90->items[D_global_asm_80753E90->count];
+    temp_a1 = (Struct80753E90_2 *)&D_global_asm_80753E90->items[D_global_asm_80753E90->count];
     if (arg0->control_state != 0x44) {
         temp_a1->unk0 = 2;
         temp_a1->unk4 = malloc(0x24);
@@ -1151,25 +1152,25 @@ void playerWaypointPathsParse(AutowalkFile *arg0) {
     s16 i, j;
 
     if (arg0 != NULL) {
-        temp_a1 = &arg0->data;
+        temp_a1 = (AutowalkFile *)&arg0->data;
         D_global_asm_80753E90->count = arg0->count;
-        sp34 = temp_a1;
+        sp34 = (s16)temp_a1;
         D_global_asm_80753E90->items = malloc((D_global_asm_80753E90->count * 8) + 8);
         var_s2 = D_global_asm_80753E90->items;
         for (i = 0; i < D_global_asm_80753E90->count; i++) {
-            var_s1 = &temp_a1->data;
+            var_s1 = (AutowalkInternal *)&temp_a1->data;
             var_s2->count = temp_a1->count;
             for (j = 0; j < var_s2->count; j++) {
                 if (j == 0) {
                     sp38++;
                     var_s2->items = malloc(var_s2->count * sizeof(AutowalkInternal));
-                    sp38 = var_s2->items;
+                    sp38 = (AutowalkInternal *)var_s2->items;
                 } else {
                     sp38++;
                 }
                 *sp38 = *var_s1++;
             }
-            temp_a1 = var_s1;
+            temp_a1 = (AutowalkFile *)var_s1;
             var_s2++;
 
         }

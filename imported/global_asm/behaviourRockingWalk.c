@@ -140,10 +140,7 @@ typedef struct RockingActor {
 } RockingActor;
 #define ROCKING_ACTOR ((RockingActor *)gCurrentActor)
 
-void behaviourRockingWalk(sideOffset, rollAmount, pivotZ)
-u8 sideOffset;
-u8 rollAmount;
-u8 pivotZ;
+void behaviourRockingWalk(u8 sideOffset, u8 rollAmount, u8 pivotZ)
 {
     RockTiltState *rock;
     f32 modelMtx[4][4];

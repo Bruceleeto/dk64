@@ -83,7 +83,7 @@ void gfxDrawTexturedTileGridDefault(Gfx **, void *, s32, s32, s32, s32, s32, f32
 void gfxDrawTexturedTileGridSimple(Gfx **, void *, s32, u32, u32, s32, s32, f32, f32, f32, f32, f32, f32, u8, u8);
 #endif
 #ifndef PROTO_SKIP_gfxDrawTexturedTileGrid
-void gfxDrawTexturedTileGrid(Gfx **, void *, s32, u32, s32, u32, u32, f32, f32, f32, f32, f32, f32, u8, u8, u8, void (*)());
+void gfxDrawTexturedTileGrid(Gfx **, void *, s32, u32, s32, u32, u32, f32, f32, f32, f32, f32, f32, u8, u8, u8, void (*)(s32, s32, Vtx *));
 #endif
 #ifndef PROTO_SKIP_gfxFillScreenColor
 Gfx *gfxFillScreenColor(Gfx *, u8, u8, u8, u8);

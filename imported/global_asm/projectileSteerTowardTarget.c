@@ -106,7 +106,7 @@ void mountedBarrelUpdate(void);
 
 extern s16 gVehicleWaterJumpSpeed;
 void func_8002F490(void *);
-void vehicleUpdateMotion();
+void vehicleUpdateMotion(RaceParticipant *vehicle, VehicleMotion *motion, u8 applyBuoyancy, u8 tilt);
 void actorInterpolateAngles(u8 resetting, RaceParticipant *vehicle, VehicleMotion *motion);
 void actorAllocSubBuffer(Actor *actor, s32 count);
 void actorInitAnimations(Actor *actor, Actor *owner);
@@ -117,7 +117,7 @@ extern s16 gSfxSourceVoice[];
 extern f32 gSfxVoicePitch[];
 
 extern f32 gSfxVoiceModCounter[];
-void vehicleUpdateEngineSound();
+void vehicleUpdateEngineSound(void *arg0, s32 arg1);
 void actorInitFromSpawnPoint(Actor *actor, RaceParticipant *vehicle);
 
 
@@ -196,11 +196,7 @@ typedef struct ProjectileState {
 void func_800268C0(s32);
 
 
-void projectileSteerTowardTarget(collisionMask, proj, trailEffect, straight)
-u16 collisionMask;
-Actor *proj;
-void *trailEffect;
-u8 straight;
+void projectileSteerTowardTarget(u16 collisionMask, Actor *proj, void *trailEffect, u8 straight)
 {
     PlayerState *ownerState; // named pointer-chain locals: colour the two chain loads into v0/v1
     Actor *target;

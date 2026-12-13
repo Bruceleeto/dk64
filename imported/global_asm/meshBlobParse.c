@@ -39,7 +39,7 @@ extern u8 sTransitionRenderDelay;
 extern union { f32 f; s32 bits; } sTransitionSoundPitch;
  // sound pitch, posted as raw event bits
 extern struct GfSndState *sTransitionSound;
-void transitionStart();
+void transitionStart(u8 arg0);
 
 
 /* A texture tile: texel offset into its RGBA16 image (the framebuffer or sSolidTileTexels), width and height. */

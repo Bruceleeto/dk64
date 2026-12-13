@@ -158,7 +158,7 @@ void collisionPurgeExpiredBuffers(void);
 s32 collisionTransformTriangle(CollisionAssetTri *tri, CollisionBox *out, f32 (*mtx)[4]);
 s32 collisionIsTriangleDegenerate(CollisionTri *tri);
 s8 collisionTriangleSlopeClass(s16 *a);
-s16 collisionTriangleNormalYaw();
+s16 collisionTriangleNormalYaw(s16 *verts, u8 *outFlag);
 s32 collisionBuildStaticTri(void *inData, void *outData);
 s32 collisionBuildPlane(CollisionBox *box);
 void actorSub140Free(ActorSub140 *sub);

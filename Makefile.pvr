@@ -16,8 +16,8 @@ DEFINES := -DTARGET_PC -DLINUX -D_LANGUAGE_C -D_FINALROM -DNDEBUG -DNONMATCHING 
 INCLUDES := -I . -I include -I include/2.0L -I include/2.0L/PR
 BASE_CFLAGS := -m32 -fno-pie -Os -g -MMD -MP -w -fno-builtin -fno-common -fno-strict-aliasing \
                -fsigned-char -msse2 -mfpmath=sse -ffp-contract=off -malign-data=abi -fwrapv -fno-aggressive-loop-optimizations
-CFLAGS          := $(BASE_CFLAGS) -std=gnu89 $(DEFINES) $(INCLUDES)
-CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 $(DEFINES) -I imported/include $(INCLUDES)
+CFLAGS          := $(BASE_CFLAGS) -std=gnu23 $(DEFINES) $(INCLUDES)
+CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu23 $(DEFINES) -I imported/include $(INCLUDES)
 CFLAGS_LINUX    := $(BASE_CFLAGS) -std=gnu11 -DTARGET_PC -DLINUX -D_LANGUAGE_C -DF3DEX_GBI_2 -I include -I include/2.0L \
                    -I dreamcast
 

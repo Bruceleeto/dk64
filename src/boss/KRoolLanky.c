@@ -82,7 +82,7 @@ void func_boss_8002E9B8(s32 arg0, s16 arg1) {
     BossActor178 *sp1C = gCurrentActorPointer->boss178;
     playActorAnimation(gCurrentActorPointer, arg0);
     actorScriptExecute(gCurrentActorPointer);
-    controllerAnimSetState(sp1C->unk0, arg1, 0.0f, 6.0f);
+    controllerAnimSetState((Actor *)sp1C->unk0, arg1, 0.0f, 6.0f);
 }
 
 void func_boss_8002EA14(void) {

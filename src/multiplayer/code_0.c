@@ -1,4 +1,5 @@
 #include "common.h"
+void playerSetSizeMode(Actor *arg0, u8 arg1);
 
 typedef struct {
     s32 unk0;
@@ -101,7 +102,7 @@ static Struct80026FA4 D_multiplayer_80026FA4[4] = {
     {
         MAP_KONG_BATTLE_BATTLE_ARENA,
         0x00000001,
-        D_multiplayer_80026F74,
+        (MultiplayerStruct3 *)D_multiplayer_80026F74,
         0xFFFFFFFF,
         0xFFFFFFFF,
         0xFFFFFFFF,
@@ -111,7 +112,7 @@ static Struct80026FA4 D_multiplayer_80026FA4[4] = {
     {
         MAP_KONG_BATTLE_ARENA_1,
         0x00000001,
-        D_multiplayer_80026F80,
+        (MultiplayerStruct3 *)D_multiplayer_80026F80,
         0x00000050,
         0x00000051,
         0x00000052,
@@ -121,7 +122,7 @@ static Struct80026FA4 D_multiplayer_80026FA4[4] = {
     {
         MAP_KONG_BATTLE_ARENA_2,
         0x00000001,
-        D_multiplayer_80026F8C,
+        (MultiplayerStruct3 *)D_multiplayer_80026F8C,
         0x00000028,
         0x00000046,
         0x00000049,
@@ -131,7 +132,7 @@ static Struct80026FA4 D_multiplayer_80026FA4[4] = {
     {
         MAP_KONG_BATTLE_ARENA_3,
         0x00000001,
-        D_multiplayer_80026F98,
+        (MultiplayerStruct3 *)D_multiplayer_80026F98,
         0x00000026,
         0x00000028,
         0x00000027,
@@ -410,7 +411,7 @@ Gfx *func_multiplayer_800249D8(Gfx *dl, Actor *arg1) {
     temp0 = aaD->unk20;
     temp_f20 = temp0->unk6 + 8;
     gDPSetScissor(dl++, G_SC_NON_INTERLACE, 0, 0, D_global_asm_80744490, D_global_asm_80744494);
-    dl = func_multiplayer_800246EC(dl, aaD, temp_f24);
+    dl = func_multiplayer_800246EC(dl, (Struct800246EC *)aaD, temp_f24);
     if (D_global_asm_807552E4.unk4 != 3) {
         gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xB4);
         gSPDisplayList(dl++, &D_1000118);
@@ -421,11 +422,11 @@ Gfx *func_multiplayer_800249D8(Gfx *dl, Actor *arg1) {
         gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xB4);
         temp_f20 += 8.0f;
         for (i = 0; i < cc_number_of_players; i++) {
-            temp0 = func_multiplayer_80024254(i);
-            _sprintf(&sp98, "%d", temp0);
-            temp1 = getCenterOfString(1, &sp98);
+            temp0 = (AAD_800249D8_unk20 *)(func_multiplayer_80024254(i));
+            _sprintf((char *)&sp98, "%d", temp0);
+            temp1 = getCenterOfString(1, (u8 *)&sp98);
             x = (((i + 1) * temp_f24) - ((f32)(temp1 * 0.25))) * 8.0f;
-            dl = printStyledText(dl, 1, x, temp_f20 * 8.0f, &sp98, 4);
+            dl = printStyledText(dl, 1, x, temp_f20 * 8.0f, (u8 *)&sp98, 4);
         }
     }
     return dl;
@@ -478,7 +479,7 @@ Gfx *func_multiplayer_80024CA4(Gfx *dl, Actor *arg1) {
     aaD = arg1->AAD_as_array[0];
     spF0 = textGetFontHeight(1);
     spC0 = textGetFontHeight(1);
-    dl = func_multiplayer_800246EC(dl, aaD, 0.0f);
+    dl = func_multiplayer_800246EC(dl, (Struct800246EC *)aaD, 0.0f);
     gSPDisplayList(dl++, &D_1000118);
     gSPMatrix(dl++, &D_20000C0, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
     gSPMatrix(dl++, aaD->unk30, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
@@ -491,10 +492,10 @@ Gfx *func_multiplayer_80024CA4(Gfx *dl, Actor *arg1) {
             temp_f20 = (temp_s4->unk6 + ((temp_s4->unkA - temp_s4->unk6) * 0.5));
             alpha = character_change_array[i].playerPointer->shadow_opacity;
             gDPSetPrimColor(dl++, 0, 0, 255, 255, 255, 255 - alpha);
-            _sprintf(&spCC, "BAD LUCK");
-            temp_f22 -= (getCenterOfString(1, &spCC) * 0.25);
+            _sprintf((char *)&spCC, "BAD LUCK");
+            temp_f22 -= (getCenterOfString(1, (u8 *)&spCC) * 0.25);
             temp_f20 -= (spF0 * 0.25);
-            dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20 * 8.0f, &spCC, 4);
+            dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20 * 8.0f, (u8 *)&spCC, 4);
         } else {
             alpha = 255;
         }
@@ -509,27 +510,27 @@ Gfx *func_multiplayer_80024CA4(Gfx *dl, Actor *arg1) {
             temp_v0_3 = slotQueueGetValue(3, i);
             if (temp_v0_3) {
                 gDPSetPrimColor(dl++, 0, 0, 100, 30, 0, alpha);
-                _sprintf(&spCC, "%d", temp_v0_3);
+                _sprintf((char *)&spCC, "%d", temp_v0_3);
             } else {
                 temp1 = slotQueueGetValue(2, i);
-                _sprintf(&spCC, "%d", temp1);
+                _sprintf((char *)&spCC, "%d", temp1);
             }
-            dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20, &spCC, 4);
+            dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20, (u8 *)&spCC, 4);
             if (temp_v0_3) {
                 gDPSetPrimColor(dl++, 0, 0, 255, 255, 255, alpha);
             }
             temp1 = slotQueueGetValue(4, i);
-            _sprintf(&spCC, "%d", temp1);
-            temp2 = getCenterOfString(1, &spCC);
+            _sprintf((char *)&spCC, "%d", temp1);
+            temp2 = getCenterOfString(1, (u8 *)&spCC);
             temp_f22 = temp_s4->unk8 - ((temp2 + 8) * 0.5f);
-            dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20, &spCC, 4);
+            dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20, (u8 *)&spCC, 4);
         }
-        _sprintf(&spCC, "%d", func_multiplayer_80024254(i));
-        temp3 = getCenterOfString(1, &spCC) * 0.5f;
+        _sprintf((char *)&spCC, "%d", func_multiplayer_80024254(i));
+        temp3 = getCenterOfString(1, (u8 *)&spCC) * 0.5f;
         temp_f22 = temp_s4->unk8 - (temp3 + 50.0f);
         temp_f20 = temp_s4->unk6 + (8.0 + ((8.0f - (spC0 * 0.5f)) * 0.5));
         temp_f20 *= 8.0f;
-        dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20, &spCC, 4);
+        dl = printStyledText(dl, 1, temp_f22 * 8.0f, temp_f20, (u8 *)&spCC, 4);
     }
     return dl;
 }
@@ -920,7 +921,7 @@ void func_multiplayer_80026094(void) {
 		aad->unk38 = 0;
 		aad->unk42 = 0;
 		aad->unk40 = 0;
-		func_global_asm_80737638(D_global_asm_8076D1F8, 0x1E6, 0, 0x40, 1.0f, 0x80, &aad->unk3C);
+		func_global_asm_80737638(D_global_asm_8076D1F8, 0x1E6, 0, 0x40, 1.0f, 0x80, (struct sndstate **)&aad->unk3C);
 		D_multiplayer_80026F70 = 0;
 		switch (D_global_asm_807552E4.unk4) {
     		case 3:
@@ -928,7 +929,7 @@ void func_multiplayer_80026094(void) {
     			var_s2 = 1;
     		case 2:
     			if (var_s2) {
-    				temp_t0 = func_multiplayer_80025378()->unk8;
+    				temp_t0 = (Struct80026094_0 *)(func_multiplayer_80025378()->unk8);
     				delayedSpawnQueueAddModel(0x1D2, temp_t0->unk0, temp_t0->unk2, temp_t0->unk4, 0xA);
     			}
     			break;
@@ -964,7 +965,7 @@ void func_multiplayer_80026094(void) {
     		switch (D_global_asm_807552E4.unk4) {
     		case 3:
     		case 5:
-    			func_multiplayer_80025654(aad);
+    			func_multiplayer_80025654((MultiplayerStruct4 *)aad);
     			break;
     		case 2:
     			func_multiplayer_80025794();
@@ -987,17 +988,17 @@ void func_multiplayer_80026094(void) {
 			func_multiplayer_80025CE8(i);
 		}
 		if (cc_number_of_players == 2) {
-			func_multiplayer_80025B48(aad);
+			func_multiplayer_80025B48((Struct80025B48 *)aad);
 		}
 	} else if ((global_properties_bitfield & 2) || (((s16) (aad->unk10 * 0.033333335f)) & 1)) {
-		func_multiplayer_80025FFC(aad);
+		func_multiplayer_80025FFC((Struct80025FFC *)aad);
 	} else if (aad->unk70 == 0) {
 		for (k = 0; k < 2; k++) {
 			for (j = 0; j < cc_number_of_players; j++) {
 				if (!character_change_array[j].does_player_exist) {
                     continue;
                 }
-                temp_s0 = aad->unk20[j];
+                temp_s0 = (Struct80026094_1 *)aad->unk20[j];
                 effectSetScreenSpace();
                 effectSetDuration(-1);
                 effectSetFrameDelay(0);

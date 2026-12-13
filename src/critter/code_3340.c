@@ -486,7 +486,7 @@ void func_critter_80028120(void) {
         case 0xB:
             break;
     }
-    currentActorAnimTryIdleVariant(0, &gCurrentActorPointer->unk160);
+    currentActorAnimTryIdleVariant(0, (u32 *)&gCurrentActorPointer->unk160);
     if (gCurrentActorPointer->control_state == 0) {
         gCurrentActorPointer->object_properties_bitfield &= ~4;
     } else {

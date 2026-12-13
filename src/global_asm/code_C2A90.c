@@ -1,4 +1,9 @@
 #include "common.h"
+void controllerStepMotionWindows(Actor *actor);
+void kongChainInit(s32 mode, void *chains, u32 kind);
+void kongChainUpdateDiddy(Actor *actor, void *slots, s32 *count);
+void lightUpdateFromActorLighting(u8 *arg0, u8 *arg1, u8 *arg2);
+void playerWeaponSpawnProjectile(Actor *actor, void *slots, s32 *count);
 
 extern s16 D_global_asm_80750AC8;
 

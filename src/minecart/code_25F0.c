@@ -608,7 +608,7 @@ void func_minecart_800280BC(void) {
                 temp_v0_2 = malloc(2);
                 temp_v0_2[0] = temp_v1->unk2;
                 temp_v0_2[1] = 0xFF;
-                sp54->unk34 = temp_v0_2;
+                sp54->unk34 = (s32)temp_v0_2;
                 sp54->unk10 = temp_v1->unk4;
                 D_global_asm_807FDC90->unk26 = 0x46;
                 gCurrentActorPointer->unkB8 = 0.0f;
@@ -625,10 +625,10 @@ void func_minecart_800280BC(void) {
             func_minecart_80027E04();
             actorSpawnNodeEffectFacingCamera(6, 0xFF);
             actorApproachTargetSpeed(0x200);
-            func_minecart_800253C0(sp54, 0x7FFF, 0x23);
+            func_minecart_800253C0((AAD_minecart_80027DA0 *)sp54, 0x7FFF, 0x23);
             getBonePosition(gCurrentActorPointer, 5, &x, &y, &z);
             addActorRecolor(gCurrentActorPointer, x, y, z, 0xFF, 0xFF, 0xFF, 0xFF, 0);
-            func_minecart_80027EE8(sp54);
+            func_minecart_80027EE8((AAD_minecart_80027DA0 *)sp54);
             break;
         case 2:
             gCurrentActorPointer->control_state = 0x40;
@@ -764,7 +764,7 @@ void func_minecart_800286EC(void) {
             }
             actorApproachTargetSpeed(0x200);
             actorSpawnNodeEffectFacingCamera(6, 0xFF);
-            func_minecart_800253C0(a178, 0x7FFF, 0x23);
+            func_minecart_800253C0((AAD_minecart_80027DA0 *)a178, 0x7FFF, 0x23);
             getBonePosition(gCurrentActorPointer, 5, &x, &y, &z);
             addActorRecolor(gCurrentActorPointer, x, y, z, 0xFF, 0xFF, 0xFF, 0xFF, 0);
             if ((gPlayerPointer->control_state == 0x70) || (a178->unk10 == 0x90)) {

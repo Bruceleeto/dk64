@@ -174,7 +174,7 @@ void modelSlotClearAssetTextures(ModelAssetHeader *, struct ModelSlotAsset *);
 void modelSlotsFreeAll(void);
 #endif
 #ifndef PROTO_SKIP_modelSlotFreeByIndex
-void modelSlotFreeByIndex();
+void modelSlotFreeByIndex(s32 arg0, u8 arg1);
 #endif
 #ifndef PROTO_SKIP_modelSlotGetTransformVectors
 void modelSlotGetTransformVectors(s32, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, u8);
@@ -216,7 +216,7 @@ void displayListFreeQueueProcess(void);
 void modelSegmentFreeUnusedTextures(ModelSlot *, ModelAssetHeader *, struct ModelType1ObjAddrs *);
 #endif
 #ifndef PROTO_SKIP_dlFreeUnusedTextures
-void dlFreeUnusedTextures();
+void dlFreeUnusedTextures(Gfx *arg0, Gfx *arg1, void *arg2, u8 arg3, u8 arg4);
 #endif
 #ifndef PROTO_SKIP_modelSlotInitFromAsset
 void modelSlotInitFromAsset(struct ModelSlot *, s32);

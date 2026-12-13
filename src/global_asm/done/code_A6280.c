@@ -176,7 +176,7 @@ void actorSparkCutsceneUpdate(void) {
             }
             break;
         case 3:
-            currentActorAnimTryIdleVariant(0, &gCurrentActorPointer->unkEC);
+            currentActorAnimTryIdleVariant(0, (u32 *)&gCurrentActorPointer->unkEC);
             break;
     }
     renderActor(gCurrentActorPointer, 0);
@@ -343,6 +343,6 @@ void actorPlaceModelAtCamera(void) {
     guTranslateF(sp3C, character_change_array[0].look_at_eye_x, character_change_array[0].look_at_eye_y, character_change_array[0].look_at_eye_z);
     guMtxCatF(sp7C, sp3C, sp7C);
     guMtxXFMF(sp7C, 0.0f, 0.0f, -11.0f, &gCurrentActorPointer->x_position, &gCurrentActorPointer->y_position, &gCurrentActorPointer->z_position);
-    guTranslateF(&gCurrentActorPointer->unkC, 0.0f, -20.0f, 0.0f);
+    guTranslateF((float (*)[4])&gCurrentActorPointer->unkC, 0.0f, -20.0f, 0.0f);
     renderActor(gCurrentActorPointer, 1);
 }

@@ -160,9 +160,7 @@ s32 collisionIsTriangleDegenerate(CollisionTri *tri);
 s8 collisionTriangleSlopeClass(s16 *a);
 
 
-s16 collisionTriangleNormalYaw(verts, outFlag)
-s16 *verts;
-u8 *outFlag;
+s16 collisionTriangleNormalYaw(s16 *verts, u8 *outFlag)
 {
     f32 edgeA[3];
     f32 edgeB[3];

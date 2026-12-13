@@ -17,7 +17,7 @@ void alCSPSetChlPanVolume(ALSeqPlayer *seqp, f32 arg1, f32 arg2) {
     sp18.type = AL_18_EVT;
     sp18.msg.evt18.unk00 = arg1;
     sp18.msg.evt18.unk04 = arg2;
-    alEvtqPostEvent(&seqp->evtq, &sp18, 0);
+    alEvtqPostEvent(&seqp->evtq, (ALEvent *)&sp18, 0);
 }
 
 void alCSPSetChlFX2Mix(ALSeqPlayer *seqp, u8 arg1, u8 arg2) {

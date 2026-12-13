@@ -92,7 +92,7 @@ void n_alSynNew(ALSynConfig *c) {
 	n_syn->paramList = 0;
 
 	for (i = 0; i < c->maxUpdates; i++) {
-		paramPtr = &params[i];
+		paramPtr = (ALParam *)&params[i];
 		paramPtr->next = n_syn->paramList;
 
 		n_syn->paramList = paramPtr;
