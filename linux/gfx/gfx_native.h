@@ -17,8 +17,11 @@
 #define PORT_GFX_NATIVE_H
 #include "gfx.h"
 
-#define NAT_VERSION 7
+#define NAT_VERSION 8
 #define NAT_LIVE_MAX 64 /* commands in one NAT_LIVE */
+#define NAT_PEND 0x8000 /* NAT_PSTRIP: the strip ends at this corner */
+#define NAT_PSTRIP_MAX 16384 /* corners in one NAT_PSTRIP */
+#define NAT_POINTS 1024 /* vertices a list loads that NAT_PSTRIP can name: the list's NAT_VTX ops number theirs from 0 */
 
 enum {
     NAT_VTX = 1,   /* w0, w1: the G_VTX */
@@ -39,6 +42,12 @@ enum {
     NAT_STRIP = 11,  /* w0: vertex count n (3 or more); then (n + 7) / 8 ops of slots, 8 to an op, a byte each,
                         w0 then w1, low byte first. Triangle k is slots k, k+1, k+2, the first two swapped when k is
                         odd: the list's triangles in their order (corners maybe rotated), NAT_TRI's in a run joined */
+    NAT_PSTRIP = 12, /* a run of strips under one state, over the list's loaded vertices rather than the 32 slots, so
+                        it runs on across vertex loads and matrices (as DKR's batches: one header, the strips' corners
+                        one after another). w0: corner count n; then (n + 3) / 4 ops of corners, a u16 each, low half
+                        first: the vertex number, NAT_PEND on a strip's last. Vertex v is the v-th the list loaded
+                        (NAT_VTX), as it was loaded. A strip's triangle k: corners k, k+1, k+2, the first two swapped
+                        when k is odd */
 };
 
 typedef struct {

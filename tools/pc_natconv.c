@@ -477,14 +477,18 @@ static void startState(GfxState *st, float ts[2], int ones) {
     for (int t = 0; t < 8; t++) {
         st->tiles[t].natKey[0] = st->tiles[t].natKey[1] = 0; // not RDP state: the interpreter never sets them
     }
+    gfxTmemDropLoads();
     memset(gGfxTmem, ones ? 0xFF : 0, sizeof gGfxTmem);
     ts[0] = ones ? 0.5f : 1.0f;
     ts[1] = ones ? 0.25f : 1.0f;
 }
 
 // the triangles waiting to become strips, in their order
-static u8 sTri[4096][3];
+static u16 sTri[4096][3];
 static u32 sNTri;
+static int sTriPts;      // the waiting triangles are vertex numbers (NAT_PSTRIP), not slots
+static int sSlotPt[64];  // the vertex number in each slot (-1: none this list loaded, or past NAT_POINTS)
+static u32 sPtNext;
 
 static void putOp(u32 w0, u32 w1) {
     sOut.ops = grow(sOut.ops, &sOut.capOps, sOut.nOps + 1, sizeof(Op));
@@ -496,19 +500,20 @@ static void putOp(u32 w0, u32 w1) {
 // the waiting triangles as strips, their order kept: each strip starts with the corner rotation that carries it
 // furthest
 static void flushStrips(void) {
-    u32 i = 0;
+    static u16 batch[NAT_PSTRIP_MAX];
+    u32 i = 0, nb = 0;
     while (i < sNTri) {
-        u8 best[4096 + 2];
+        static u16 best[4096 + 2];
         u32 bestN = 0, bestEnd = i, r;
         for (r = 0; r < 3; r++) {
-            u8 st[4096 + 2];
+            static u16 st[4096 + 2];
             u32 n = 3, k = i + 1;
             st[0] = sTri[i][r];
             st[1] = sTri[i][(r + 1) % 3];
             st[2] = sTri[i][(r + 2) % 3];
             for (; k < sNTri; k++) {
                 // triangle n - 2 of the strip: its first two corners, swapped when odd, are the last two
-                u8 a = (n - 2) % 2 == 0 ? st[n - 2] : st[n - 1], b = (n - 2) % 2 == 0 ? st[n - 1] : st[n - 2];
+                u16 a = (n - 2) % 2 == 0 ? st[n - 2] : st[n - 1], b = (n - 2) % 2 == 0 ? st[n - 1] : st[n - 2];
                 u32 q;
                 int found = -1;
                 for (q = 0; q < 3; q++) {
@@ -524,8 +529,18 @@ static void flushStrips(void) {
             if (k > bestEnd) {
                 bestEnd = k;
                 bestN = n;
-                memcpy(best, st, n);
+                memcpy(best, st, n * sizeof *st);
             }
+        }
+        if (sTriPts) {
+            if (nb + bestN > NAT_PSTRIP_MAX) {
+                pc_fatal("pc_natconv: a run of strips past NAT_PSTRIP_MAX");
+            }
+            for (r = 0; r < bestN; r++) {
+                batch[nb++] = best[r] | (r == bestN - 1 ? NAT_PEND : 0);
+            }
+            i = bestEnd;
+            continue;
         }
         putOp(((u32)NAT_STRIP << 24) | bestN, 0);
         for (r = 0; r < bestN; r += 8) {
@@ -536,6 +551,17 @@ static void flushStrips(void) {
             putOp(w[0], w[1]);
         }
         i = bestEnd;
+    }
+    if (nb != 0) {
+        u32 r;
+        putOp(((u32)NAT_PSTRIP << 24) | nb, 0);
+        for (r = 0; r < nb; r += 4) {
+            u32 w[2] = { 0, 0 }, q;
+            for (q = 0; q < 4 && r + q < nb; q++) {
+                w[q / 2] |= (u32)batch[r + q] << (16 * (q % 2));
+            }
+            putOp(w[0], w[1]);
+        }
     }
     sNTri = 0;
 }
@@ -706,6 +732,11 @@ static void natOne(u32 offset, const u32 *seg) {
     // what it is whether the section was drawn or not)
     firstOp = sOut.nOps;
     firstState = sOut.nStates;
+    sPtNext = 0;
+    sTriPts = 1;
+    for (i = 0; i < 64; i++) {
+        sSlotPt[i] = -1;
+    }
     for (i = 0; i < sRun[0].nOp; i++) {
         Op o = sRun[0].op[i];
         if ((o.w0 >> 24) == NAT_SECTION || (o.w0 >> 24) == NAT_MARK) {
@@ -758,13 +789,38 @@ static void natOne(u32 offset, const u32 *seg) {
             lastState = o.w1;
         }
         if ((o.w0 >> 24) == NAT_TRI) {
-            if (sNTri == 4096) {
+            u32 s3[3] = { (o.w0 >> 16) & 0xFF, (o.w0 >> 8) & 0xFF, o.w0 & 0xFF }, q;
+            int pts = 1;
+            for (q = 0; q < 3; q++) {
+                pts &= s3[q] < 64 && sSlotPt[s3[q]] >= 0;
+            }
+            if (sNTri == 4096 || (sNTri != 0 && sTriPts && !pts)) {
+                flushStrips(); // a slot no load of this list filled: slots from here, as the triangle is
+            }
+            if (sNTri == 0) {
+                sTriPts = pts;
+            }
+            for (q = 0; q < 3; q++) {
+                sTri[sNTri][q] = (u16)(sTriPts ? (u32)sSlotPt[s3[q]] : s3[q]);
+            }
+            sNTri++;
+            continue;
+        }
+        if ((o.w0 >> 24) == NAT_VTX || (o.w0 >> 24) == NAT_MTX || (o.w0 >> 24) == NAT_POPMTX) {
+            // vertex numbers outlive the slots and the matrices: strips over them run on
+            if (!sTriPts) {
                 flushStrips();
             }
-            sTri[sNTri][0] = (u8)(o.w0 >> 16);
-            sTri[sNTri][1] = (u8)(o.w0 >> 8);
-            sTri[sNTri][2] = (u8)o.w0;
-            sNTri++;
+            putOp(o.w0, o.w1);
+            if ((o.w0 >> 24) == NAT_VTX) {
+                u32 n = (o.w0 >> 12) & 0xFF, end = (o.w0 >> 1) & 0x7F, q;
+                for (q = 0; q < n; q++) {
+                    if (end - n + q < 64) {
+                        sSlotPt[end - n + q] = sPtNext + q < NAT_POINTS ? (int)(sPtNext + q) : -1;
+                    }
+                }
+                sPtNext += n;
+            }
             continue;
         }
         flushStrips();

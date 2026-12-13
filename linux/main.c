@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "pc.h"
+#include "gfx/profile.h"
 extern int gGfxNative; // linux/gfx/gfx_native.c
 
 // Where the ROM is: Makefile.dc sets it to /pc/ or /cd/ (DC_ROM_MOUNT).
@@ -78,8 +79,10 @@ static u32 be32(const u8 *p) { // game RAM is native-endian; this reads our ints
 // refresh that shows them the game has moved on and changed or freed what they read (objects popped out).
 void pcGfxTaskStarted(OSTask *task) {
     if (!sHeadless) {
+        unsigned prof = PROF_ENTER(Gfx);
         portGfxRunTask(task);
         portGfxRunDeferred();
+        PROF_LEAVE(prof);
     }
 }
 
@@ -99,7 +102,9 @@ static void frame(void) {
             post(OS_EVENT_DP); // drawn already, in pcGfxTaskStarted
         } else if (task->t.type == M_AUDTASK && !gPcAudioOff) {
             // with nowhere to play it, the mix isn't made: the HLE mixer is most of the Dreamcast's CPU time
+            unsigned prof = PROF_ENTER(Audio);
             portAudioRunTask(task);
+            PROF_LEAVE(prof);
         }
     }
     D_A4500004 = osAiGetLength();
@@ -180,7 +185,11 @@ int main(int argc, char **argv) {
 
                 ts.tv_sec = wait / 1000000000LL;
                 ts.tv_nsec = wait % 1000000000LL;
-                nanosleep(&ts, NULL);
+                {
+                    unsigned prof = PROF_ENTER(Idle);
+                    nanosleep(&ts, NULL);
+                    PROF_LEAVE(prof);
+                }
             }
         }
         pc_vi_tick();

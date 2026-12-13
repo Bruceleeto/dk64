@@ -1,6 +1,7 @@
 /* Converted display lists (gfx_native.h): which model files the game has loaded, their blocks of the pack,
  * and the list a G_DL lands on. Shared by the Linux and Dreamcast builds. */
 #include "gfx_native.h"
+#include "profile.h"
 #include <stdio.h>
 
 #ifndef PC_NAT_PATH
@@ -85,6 +86,7 @@ static void slotsDropRange(const u8 *p, u32 size) {
  * an actor model the game patches (controllerSetCommand, gfxSwapGeometryModeCullBits) */
 void portNatForget(void *p) {
     u32 i;
+    gfxTexFileFreed(p); /* textures read from it are named by their bytes again */
     if (sSlots == 0 || p == NULL) {
         return;
     }
@@ -99,6 +101,7 @@ void portNatFileLoaded(s32 table, s32 index, void *buf, u32 size) {
     u8 *p = buf;
     u32 key = (u32)table << 16 | (u32)index, lo = 0, hi, i;
     NatBlock *b;
+    gfxTexFileLoaded(buf, size);
     if (!gGfxNative || buf == NULL) {
         return;
     }
@@ -121,6 +124,13 @@ void portNatFileLoaded(s32 table, s32 index, void *buf, u32 size) {
         return;
     }
     if ((b = malloc(sDir[lo].size)) == NULL) {
+        /* out of memory: the file's lists are interpreted */
+        static u32 reported;
+        if (reported++ < 16) {
+            printf("PORT: no memory for the converted lists of %d/%d (%u bytes): interpreted\n", table, index,
+                   sDir[lo].size);
+        }
+        PROF_COUNT(NatNoMemory, 1);
         return;
     }
     if (fseek(sFile, (long)sDir[lo].offset, SEEK_SET) != 0 || fread(b, 1, sDir[lo].size, sFile) != sDir[lo].size) {
@@ -202,10 +212,8 @@ static int sTexTried;
                     ((x & 32) << 5) | ((x & 64) << 6) | ((x & 128) << 7) | ((x & 256) << 8) | ((x & 512) << 9))
 #define TWIDOUT(x, y) (TWIDTAB((y)) | (TWIDTAB((x)) << 1))
 
-int __attribute__((weak)) gfxNatTexels(u64 key, u32 w, u32 h, u8 *rgba) {
-    static u16 *tw;
-    u32 lo = 0, hi, x, y, min, mask;
-    const TexEntry *e;
+static const TexEntry *natTexFind(u64 key, u32 w, u32 h) {
+    u32 lo = 0, hi;
     if (!sTexTried) {
         u32 head[4]; /* 'DKTX', version, count, pad */
         sTexTried = 1;
@@ -213,7 +221,7 @@ int __attribute__((weak)) gfxNatTexels(u64 key, u32 w, u32 h, u8 *rgba) {
             memcmp(head, "DKTX", 4) != 0 || (sTex = malloc(head[2] * sizeof *sTex)) == NULL ||
             fread(sTex, sizeof *sTex, head[2], sTexFile) != head[2]) {
             printf("PORT: no texture pack (%s) for the converted lists\n", PC_TEX_PATH);
-            return 0;
+            return NULL;
         }
         sTexCount = head[2];
     }
@@ -233,9 +241,23 @@ int __attribute__((weak)) gfxNatTexels(u64 key, u32 w, u32 h, u8 *rgba) {
         }
     }
     if (lo >= sTexCount || (((u64)sTex[lo].keyHi << 32) | sTex[lo].keyLo) != key || sTex[lo].w != w || sTex[lo].h != h) {
+        return NULL;
+    }
+    return &sTex[lo];
+}
+
+/* the pack has texels for this key and size */
+int gfxNatHas(const u32 natKey[2], u32 w, u32 h) {
+    return natTexFind(((u64)natKey[1] << 32) | natKey[0], w, h) != NULL;
+}
+
+int __attribute__((weak)) gfxNatTexels(u64 key, u32 w, u32 h, u8 *rgba) {
+    static u16 *tw;
+    u32 x, y, min, mask;
+    const TexEntry *e = natTexFind(key, w, h);
+    if (e == NULL) {
         return 0;
     }
-    e = &sTex[lo];
     if (tw == NULL && (tw = malloc(1024 * 1024 * 2)) == NULL) {
         return 0;
     }
