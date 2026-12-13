@@ -6,8 +6,11 @@
  * - RGBA32 tiles split each texel: R,G in the lower 2 KB, B,A at the same offset in the upper 2 KB.
  * - a TLUT entry fills 8 bytes (its 2 bytes four times), as on hardware: entry i of a palette at 0x800 + i * 8. */
 #include "gfx.h"
+#include "profile.h"
+#include "gfx_native.h"
 
 u8 gGfxTmem[4096];
+u32 gGfxTmemGen;
 
 /* port-only, never game-visible: lives above 16 MB (see memory model) */
 static u8 *sDecoded;
@@ -24,16 +27,28 @@ static u32 texelBytesX2(u32 siz) {
 
 enum { LOAD_NORMAL, LOAD_RGBA32, LOAD_TLUT };
 
+/* tile `ti` as decoded by gfxTmemDecode: size, TMEM layout and the cache key of its texels and parameters */
+typedef struct {
+    u32 w, h, base, stride, tt;
+} TileLayout;
+
+static int isRgba32(const GfxTile *t) {
+    return t->siz == G_IM_SIZ_32b && t->fmt == G_IM_FMT_RGBA;
+}
+
+static u64 hashBytes(u64 h, const u8 *p, u32 n);
+
 /* Ported from RT64's loadToTMEMCommon (MIT, Copyright (c) 2024 RT64 Contributors, see port/third_party/rt64/LICENSE;
  * src/hle/rt64_rdp.cpp at d9817c68ffd7328cd0af383af124971489366e18). Packs need RT64's TMEM bytes, quirks included,
  * not hardware accuracy. Copies are fixed-size: a per-byte loop costs load throughput. */
-static void loadToTmem(u32 src, u32 srcStride, u32 tmemStart, u32 tmemStride, u32 wordsPerRow, u32 rowCount, u32 dxt,
+static void loadToTmemBody(u32 src, u32 srcStride, u32 tmemStart, u32 tmemStride, u32 wordsPerRow, u32 rowCount, u32 dxt,
                        int mode) {
     const u32 tmemMask = mode == LOAD_RGBA32 ? 0x7FF : 0xFFF;
     const u32 tmemAdvance = mode == LOAD_RGBA32 ? 4 : 8;
     const u32 srcAdvance = mode == LOAD_TLUT ? 2 : 8;
     u32 xr = 0, counter = 0;
     u32 srcRow = src, tmemRow = tmemStart & tmemMask;
+    gGfxTmemGen++;
     /* RT64 skips rows a wrapping load overwrites anyway (its tmemAddressRow line kept as is) */
     if (tmemStride > 0 && wordsPerRow * tmemAdvance <= tmemStride) {
         s32 rowsToSkip = (s32)rowCount - (s32)((tmemMask + tmemStride) / tmemStride);
@@ -90,9 +105,298 @@ static void loadToTmem(u32 src, u32 srcStride, u32 tmemStart, u32 tmemStride, u3
     }
 }
 
-static int isRgba32(const GfxTile *t) {
-    return t->siz == G_IM_SIZ_32b && t->fmt == G_IM_FMT_RGBA;
+/* ---------------------------------------------------------------- loads, as DKR does them
+ * A load command only records where it reads from. TMEM is filled (the loads above, in order) only when something
+ * needs its bytes: a texture seen for the first time. Otherwise a tile's key comes from what loaded it: the loads
+ * that cover its bytes, read from a file the game loaded (its content doesn't change while it's loaded), name the
+ * texture as well as its bytes would, and the key worked out the first time is kept for them. A tile whose bytes
+ * came from anywhere else (a buffer the game writes), or from a load too awkward to follow, is hashed as before. */
+
+/* TMEM in 4-byte units: which bytes a load writes, or a read needs */
+#define MASK_WORDS (4096 / 4 / 32)
+typedef u32 TmemMask[MASK_WORDS];
+
+static void maskRange(TmemMask m, u32 lo, u32 hi) {
+    u32 a = lo >> 2, b = (hi + 3) >> 2;
+    if (b > 1024) {
+        b = 1024;
+    }
+    while (a < b && (a & 31) != 0) {
+        m[a >> 5] |= 1u << (a & 31);
+        a++;
+    }
+    while (a + 32 <= b) {
+        m[a >> 5] = ~0u;
+        a += 32;
+    }
+    while (a < b) {
+        m[a >> 5] |= 1u << (a & 31);
+        a++;
+    }
 }
+
+static int maskOverlaps(const TmemMask a, const TmemMask b) {
+    u32 i, o = 0;
+    for (i = 0; i < MASK_WORDS; i++) {
+        o |= a[i] & b[i];
+    }
+    return o != 0;
+}
+
+static int maskEmpty(const TmemMask a) {
+    u32 i, o = 0;
+    for (i = 0; i < MASK_WORDS; i++) {
+        o |= a[i];
+    }
+    return o == 0;
+}
+
+typedef struct {
+    u32 src, srcStride, tmemStart, tmemStride, wordsPerRow, rowCount, dxt;
+    u8 mode, applied, simple; /* simple: writes exactly the bytes of `mask` */
+    u32 srcLo, srcHi;          /* the bytes it reads */
+    TmemMask mask;             /* what it writes; all of TMEM if it isn't simple (it may write anywhere) */
+} TmemLoadRec;
+
+#define TMEM_LOADS 64
+static TmemLoadRec sLoads[TMEM_LOADS]; /* a ring, newest at sLoadNext - 1 */
+static u32 sLoadNext, sLoadCount;      /* sLoadCount: how many of the ring are known (since the last forget) */
+
+#define LOAD_AT(i) (&sLoads[(sLoadNext - 1 - (i)) % TMEM_LOADS]) /* 0 the newest */
+
+static void applyLoad(TmemLoadRec *r) {
+    unsigned prof = PROF_ENTER(TmemLoad);
+    loadToTmemBody(r->src, r->srcStride, r->tmemStart, r->tmemStride, r->wordsPerRow, r->rowCount, r->dxt, r->mode);
+    PROF_LEAVE(prof);
+    r->applied = 1;
+}
+
+/* make the loads still pending */
+void gfxTmemSync(void) {
+    u32 i;
+    for (i = sLoadCount; i-- > 0;) {
+        TmemLoadRec *r = LOAD_AT(i);
+        if (!r->applied) {
+            applyLoad(r);
+        }
+    }
+}
+
+/* make the pending loads that the bytes of `need` depend on: those that write them, and before each of those the
+ * older pending loads it overlaps (so no pending load is ever older than an applied one it overlaps, and making the
+ * rest later, in order, gives the same TMEM) */
+static void syncMask(const TmemMask need) {
+    TmemMask m;
+    u64 marked = 0;
+    u32 i, k;
+    memcpy(m, need, sizeof m);
+    for (i = 0; i < sLoadCount; i++) {
+        const TmemLoadRec *r = LOAD_AT(i);
+        if (!r->applied && maskOverlaps(r->mask, m)) {
+            marked |= 1ull << i;
+            for (k = 0; k < MASK_WORDS; k++) {
+                m[k] |= r->mask[k];
+            }
+        }
+    }
+    for (i = sLoadCount; i-- > 0;) {
+        if (marked >> i & 1) {
+            applyLoad(LOAD_AT(i));
+        }
+    }
+}
+
+/* TMEM is about to be read or written whole from outside: bring it up to date and stop following its loads */
+void gfxTmemForgetLoads(void) {
+    gfxTmemSync();
+    sLoadCount = 0;
+}
+
+/* the same, dropping the loads not yet made (TMEM is about to be put back as it was) */
+void gfxTmemDropLoads(void) {
+    sLoadCount = 0;
+}
+
+/* every byte the oldest load writes is written again by newer simple loads: it needn't be made */
+static int overwritten(const TmemLoadRec *old) {
+    TmemMask m;
+    u32 i, k;
+    if (!old->simple) {
+        return 0;
+    }
+    memcpy(m, old->mask, sizeof m);
+    for (i = 0; i + 1 < sLoadCount; i++) {
+        const TmemLoadRec *r = LOAD_AT(i);
+        if (r->simple) {
+            for (k = 0; k < MASK_WORDS; k++) {
+                m[k] &= ~r->mask[k];
+            }
+        }
+    }
+    return maskEmpty(m);
+}
+
+static void loadToTmem(u32 src, u32 srcStride, u32 tmemStart, u32 tmemStride, u32 wordsPerRow, u32 rowCount, u32 dxt, int mode) {
+    TmemLoadRec *r;
+    u32 adv = mode == LOAD_RGBA32 ? 4 : 8, top = mode == LOAD_RGBA32 ? 0x800 : 0x1000, bytes = wordsPerRow * adv * rowCount;
+    if (sLoadCount == TMEM_LOADS) {
+        TmemLoadRec *old = LOAD_AT(TMEM_LOADS - 1);
+        if (!old->applied && !overwritten(old)) {
+            applyLoad(old); /* the oldest: nothing pending is older */
+        }
+        sLoadCount--;
+    }
+    r = &sLoads[sLoadNext % TMEM_LOADS];
+    sLoadNext++;
+    sLoadCount++;
+    gGfxTmemGen++;
+    PROF_COUNT(TmemLoads, 1);
+    r->src = src;
+    r->srcStride = srcStride;
+    r->tmemStart = tmemStart;
+    r->tmemStride = tmemStride;
+    r->wordsPerRow = wordsPerRow;
+    r->rowCount = rowCount;
+    r->dxt = dxt;
+    r->mode = (u8)mode;
+    r->applied = 0;
+    /* contiguous in TMEM, without wrapping: one row (a block, or a palette), or rows exactly a stride apart. RGBA32
+     * writes the same span in both halves. */
+    r->simple = tmemStart < top && wordsPerRow != 0 && rowCount != 0 &&
+                (rowCount == 1 ? (dxt == 0 || tmemStride == 0) : tmemStride == wordsPerRow * adv) &&
+                tmemStart + bytes <= top;
+    memset(r->mask, 0, sizeof r->mask);
+    if (!r->simple) {
+        memset(r->mask, 0xFF, sizeof r->mask);
+    } else {
+        maskRange(r->mask, tmemStart, tmemStart + bytes);
+        if (mode == LOAD_RGBA32) {
+            maskRange(r->mask, tmemStart + 0x800, tmemStart + 0x800 + bytes);
+        }
+    }
+    r->srcLo = src;
+    r->srcHi = src + srcStride * (rowCount - 1) + wordsPerRow * (mode == LOAD_TLUT ? 2 : 8);
+}
+
+/* the files the game has loaded: their bytes stay as loaded until they go */
+typedef struct {
+    u32 lo, hi, id; /* id: new for every load, so a file loaded where another was names its textures afresh */
+} FileRange;
+static FileRange *sFiles;
+static u32 sNFiles, sCapFiles, sFileIds;
+
+static u32 fileFirstEndingAfter(u32 a) {
+    u32 lo = 0, hi = sNFiles;
+    while (lo < hi) {
+        u32 mid = (lo + hi) / 2;
+        if (sFiles[mid].hi <= a) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return lo;
+}
+
+/* the id of the file holding lo .. hi, 0 if none */
+static u32 inFile(u32 lo, u32 hi) {
+    u32 i = fileFirstEndingAfter(lo);
+    return i < sNFiles && sFiles[i].lo <= lo && hi <= sFiles[i].hi ? sFiles[i].id : 0;
+}
+
+void gfxTexFileLoaded(void *buf, u32 size) {
+    u32 lo = (u32)buf, hi = lo + size, i, j;
+    if (buf == NULL || size == 0) {
+        return;
+    }
+    i = fileFirstEndingAfter(lo);
+    for (j = i; j < sNFiles && sFiles[j].lo < hi; j++) {
+    }
+    if (j > i) {
+        memmove(&sFiles[i], &sFiles[j], (sNFiles - j) * sizeof *sFiles);
+        sNFiles -= j - i;
+    }
+    if (sNFiles == sCapFiles) {
+        FileRange *n = realloc(sFiles, (sCapFiles = sCapFiles ? sCapFiles * 2 : 256) * sizeof *sFiles);
+        if (n == NULL) {
+            sNFiles = 0;
+            return;
+        }
+        sFiles = n;
+    }
+    memmove(&sFiles[i + 1], &sFiles[i], (sNFiles - i) * sizeof *sFiles);
+    sFiles[i].lo = lo;
+    sFiles[i].hi = hi;
+    sFiles[i].id = ++sFileIds;
+    sNFiles++;
+}
+
+void gfxTexFileFreed(void *p) {
+    u32 a = (u32)p, i = fileFirstEndingAfter(a);
+    if (i < sNFiles && sFiles[i].lo <= a) {
+        memmove(&sFiles[i], &sFiles[i + 1], (sNFiles - i - 1) * sizeof *sFiles);
+        sNFiles--;
+    }
+}
+
+/* the loads that wrote the bytes of `need`, newest first, hashed into *h; 0 if they can't name them */
+static int loadsCover(const TmemMask need, u64 *h) {
+    TmemMask left;
+    u32 i, k, id;
+    memcpy(left, need, sizeof left);
+    for (i = 0; i < sLoadCount; i++) {
+        const TmemLoadRec *r = LOAD_AT(i);
+        if (!maskOverlaps(r->mask, left)) {
+            continue;
+        }
+        if (!r->simple || (id = inFile(r->srcLo, r->srcHi)) == 0) {
+            return 0;
+        }
+        {
+            u32 d[9] = { r->src, r->srcStride, r->tmemStart, r->tmemStride, r->wordsPerRow, r->rowCount, r->dxt, r->mode,
+                         id };
+            *h = hashBytes(*h, (const u8 *)d, sizeof d);
+        }
+        for (k = 0; k < MASK_WORDS; k++) {
+            left[k] &= ~r->mask[k];
+        }
+        if (maskEmpty(left)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* the TMEM a tile reads: its texels (both halves for RGBA32) and a palette's whole area (all 256 entries for
+ * 8-bit); 0 if it wraps around TMEM */
+static int tileNeeds(const GfxState *st, const GfxTile *t, const TileLayout *l, u32 span, TmemMask m) {
+    memset(m, 0, sizeof(TmemMask));
+    if (isRgba32(t)) {
+        if (l->base + span > 0x800) {
+            return 0;
+        }
+        maskRange(m, l->base, l->base + span);
+        maskRange(m, l->base + 0x800, l->base + 0x800 + span);
+        return 1;
+    }
+    if (l->base + span > 0x1000) {
+        return 0;
+    }
+    maskRange(m, l->base, l->base + span);
+    if (t->fmt == G_IM_FMT_CI && l->tt != G_TT_NONE) {
+        u32 first = t->siz == G_IM_SIZ_4b ? (u32)t->palette << 4 : 0, count = t->siz == G_IM_SIZ_4b ? 16 : 256;
+        maskRange(m, 0x800 + first * 8, 0x800 + (first + count) * 8);
+    }
+    (void)st;
+    return 1;
+}
+
+/* what the loads came to: a tile's key, by the name of its loads */
+#define KEY_CACHE 4096
+static struct {
+    u64 name, key;
+} sKeyCache[KEY_CACHE];
+
 
 void gfxTmemLoadBlock(const GfxState *st, u32 timg, u32 timgSiz, u32 timgWidth, int tile, u32 uls, u32 ult, u32 lrs,
                       u32 dxt) {
@@ -207,10 +511,6 @@ static void tlutColor(u32 tt, u32 index, u8 *o) {
     }
 }
 
-/* tile `ti` as decoded by gfxTmemDecode: size, TMEM layout and the cache key of its texels and parameters */
-typedef struct {
-    u32 w, h, base, stride, tt;
-} TileLayout;
 
 /* hashes n bytes of TMEM from start & mask, wrapping at mask + 1, each address OR'd with orAddr */
 static u64 hashSpan(u64 k, u32 start, u32 n, u32 mask, u32 orAddr) {
@@ -222,11 +522,12 @@ static u64 hashSpan(u64 k, u32 start, u32 n, u32 mask, u32 orAddr) {
     return hashBytes(k, &gGfxTmem[orAddr], n - first);
 }
 
+static int tileLayoutHash(const GfxState *st, int ti, const TileLayout *l, u32 span, u64 *key);
+
 static int tileLayout(const GfxState *st, int ti, TileLayout *l, u64 *key) {
     const GfxTile *t = &st->tiles[ti];
     int rgba32 = isRgba32(t);
     u32 span;
-    u64 k = 1469598103934665603ull;
     l->w = gfxTileWidth(t);
     l->h = gfxTileHeight(t);
     l->base = (u32)t->tmem * 8;
@@ -242,8 +543,62 @@ static int tileLayout(const GfxState *st, int ti, TileLayout *l, u64 *key) {
         *key = ((u64)t->natKey[1] << 32) | t->natKey[0];
         return 1;
     }
-    /* sampling wraps at the end of TMEM (TMEM_AT below), so the key covers the wrapped span */
     span = l->stride * l->h;
+    {
+        /* named by its loads: the tile's bytes, and a palette's whole area (all 256 entries for 8-bit) */
+        u64 name = 0xCBF29CE484222325ull;
+        u32 params[7] = { t->fmt, t->siz, l->w, l->h, l->stride, t->fmt == G_IM_FMT_CI ? t->palette | (l->tt << 8) : 0,
+                          l->base };
+        TmemMask need;
+        int wraps = !tileNeeds(st, t, l, span, need);
+        if (!wraps && loadsCover(need, &name)) {
+            u32 slot;
+            name = hashBytes(name, (const u8 *)params, sizeof params);
+            /* two ways a set: textures drawn alternately mustn't keep evicting each other */
+            slot = ((u32)(name >> 32) ^ (u32)name) * 0x9E3779B1u >> 20 & (KEY_CACHE - 2);
+            if (sKeyCache[slot].name != name && sKeyCache[slot + 1].name == name) {
+                slot++;
+            }
+            if (sKeyCache[slot].name == name) {
+                PROF_COUNT(TexKeyHits, 1);
+                *key = sKeyCache[slot].key;
+#ifndef __DREAMCAST__
+                if (gGfxNative == 2) { /* --native-check: the bytes must say the same */
+                    u64 real;
+                    syncMask(need);
+                    if (tileLayoutHash(st, ti, l, span, &real) && real != *key) {
+                        gfxWarnOnce("texname", "PORT: gfx texture named by its loads differs from its bytes");
+                    }
+                }
+#endif
+                return 1;
+            }
+            PROF_COUNT(TexKeyMisses, 1);
+            syncMask(need);
+            if (!tileLayoutHash(st, ti, l, span, key)) {
+                return 0;
+            }
+            sKeyCache[slot + 1] = sKeyCache[slot]; /* the older of the set goes */
+            sKeyCache[slot].name = name;
+            sKeyCache[slot].key = *key;
+            return 1;
+        }
+        PROF_COUNT(TexKeyHashed, 1);
+        if (wraps) {
+            gfxTmemSync();
+        } else {
+            syncMask(need);
+        }
+        return tileLayoutHash(st, ti, l, span, key);
+    }
+}
+
+/* the key from TMEM's bytes (synced) */
+static int tileLayoutHash(const GfxState *st, int ti, const TileLayout *l, u32 span, u64 *key) {
+    const GfxTile *t = &st->tiles[ti];
+    int rgba32 = isRgba32(t);
+    u64 k = 1469598103934665603ull;
+    /* sampling wraps at the end of TMEM (TMEM_AT below), so the key covers the wrapped span */
     if (rgba32) {
         if (span > 0x800) {
             span = 0x800;
@@ -319,6 +674,15 @@ int gfxTmemDecode(const GfxState *st, int ti, GfxTexImage *out) {
     out->rgba = sDecoded;
     if (t->natKey[0] | t->natKey[1]) {
         return gfxNatTexels(out->key, w, h, sDecoded);
+    }
+    {
+        /* named by its loads: TMEM may not hold them yet */
+        TmemMask need;
+        if (tileNeeds(st, t, &l, l.stride * l.h, need)) {
+            syncMask(need);
+        } else {
+            gfxTmemSync();
+        }
     }
     for (y = 0; y < h; y++) {
         u32 rowAddr = base + y * stride;

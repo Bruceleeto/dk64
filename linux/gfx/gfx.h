@@ -44,6 +44,13 @@ typedef struct {
 extern GfxState gGfx;
 extern float gGfxTargetWide; /* current colour image: FBO width / (N64 width * GfxFb.scale), >= 1 */
 extern u8 gGfxTmem[4096];
+extern u32 gGfxTmemGen; /* goes up whenever TMEM is written */
+/* loads are recorded and made only when TMEM's bytes are needed (gfx_tmem.c) */
+void gfxTmemSync(void);        /* make the loads still pending */
+void gfxTmemForgetLoads(void); /* sync, and stop naming textures by the loads so far (TMEM is about to be copied) */
+void gfxTmemDropLoads(void);   /* drop the pending loads (TMEM is about to be overwritten whole) */
+void gfxTexFileLoaded(void *buf, u32 size); /* a file the game loaded: its bytes stay put until it goes */
+void gfxTexFileFreed(void *p);
 
 /* gfx_tmem.c */
 void gfxTmemLoadBlock(const GfxState *st, u32 timg, u32 timgSiz, u32 timgWidth, int tile, u32 uls, u32 ult, u32 lrs, u32 dxt);
@@ -78,6 +85,7 @@ static inline int gfxUsesTile1(const GfxState *st) {
 /* gfx_native.c: texels for a converted list's texture key (Linux reads them from the Dreamcast's texture pack);
  * returns 0 when it has none */
 int gfxNatTexels(u64 key, u32 w, u32 h, u8 *rgba);
+int gfxNatHas(const u32 natKey[2], u32 w, u32 h); /* the pack has texels for this key and size (Linux) */
 u32 gfxTileHeight(const GfxTile *t);
 
 /* backend (gfx_gl.c or gfx_null.c) */
@@ -88,11 +96,36 @@ void gfxBackendBeginTask(void);
 void gfxBackendEndTask(void);
 void gfxBackendSetColorImage(u32 addr, u32 width, u32 siz);
 void gfxBackendDrawTriangles(const GfxState *st, const GfxVtx *v, u32 count);
-/* A strip (gfx_native.h's NAT_STRIP): triangle k is v[k], v[k+1], v[k+2], the first two swapped when k is odd. The
- * backend culls (st->geometry's G_CULL_FRONT/BACK) and returns 0, having drawn nothing, if it can't take it whole
- * (it crosses the scissor): gfx.c then draws its triangles. Only called if gGfxBackendStrips (the Dreamcast). */
-extern const int gGfxBackendStrips;
-int gfxBackendDrawStrip(const GfxState *st, const GfxVtx *v, u32 count);
+/* Converted strips under one state (gfx_native.h's NAT_PSTRIP, NAT_STRIP), as DKR draws a batch: nv vertices, each
+ * worked out once, and nc corners, corner[k] the vertex's index, GFX_CORNER_END on a strip's last. A strip's triangle
+ * k: its corners k, k+1, k+2, the first two swapped when k is odd. Only called if gGfxBackendStrips (the Dreamcast).
+ * The backend culls (st->geometry's G_CULL_FRONT/BACK) and keeps what it works out for a state (header, colour
+ * formula, texture) under stateId, the same number whenever st and the texture scale are the same. It writes to
+ * skip[] the triangles it didn't draw (behind the near plane, crossing the scissor), as the corner index of the
+ * triangle's first corner, GFX_SKIP_ODD when it is an odd triangle of its strip, and returns how many: gfx.c draws
+ * those one by one. */
+#define GFX_CORNER_END 0x8000
+#define GFX_SKIP_ODD 0x80000000u
+#define GFX_BATCH_VERTS 2304 /* vertices in one call */
+extern int gGfxBackendStrips; /* not const: a const weak 0 is folded into gfx.c, and the backend's 1 never seen */
+/* a vertex after the RSP: clip space, lit colour, texture coordinates, screen position */
+typedef struct {
+    float x, y, z, w;      /* clip space */
+    float r, g, b, a;      /* 0..1 */
+    float s, t;            /* texels (render tile scale applied) */
+    u8 clip;               /* outcode: 1/2 x, 4/8 y, 16 near, 32 far */
+    float sx, sy, sz;      /* screen position (N64 pixels) for G_BRANCH_Z / MODIFYVTX */
+    float iw;              /* 1 / w (0 if w is) */
+    s16 ob[3];             /* object-space position, for the debug probe */
+} GfxPoint;
+
+/* the backend draws a converted list's strips straight from its vertices (gGfxBackendPoints): corners are indices
+ * into p (GFX_CORNER_END on a strip's last); returns the triangles it left to the caller, as gfxBackendDrawBatch */
+extern int gGfxBackendPoints;
+u32 gfxBackendDrawPoints(const GfxState *st, u32 stateId, const GfxPoint *p, u32 np, const u16 *corner, u32 nc,
+                         u32 *skip);
+u32 gfxBackendDrawBatch(const GfxState *st, u32 stateId, const GfxVtx *v, u32 nv, const u16 *corner, u32 nc,
+                        u32 *skip);
 /* screen-space rectangle in N64 pixels (lrx/lry exclusive) */
 void gfxBackendFillRect(const GfxState *st, float ulx, float uly, float lrx, float lry);
 void gfxBackendTexRect(const GfxState *st, int tile, float ulx, float uly, float lrx, float lry,

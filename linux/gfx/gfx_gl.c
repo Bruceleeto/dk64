@@ -501,6 +501,19 @@ static int bindMipTiles(const GfxState *st, int tile, int maxLevel, float *tileP
     if (n < 1) {
         return 0;
     }
+    if (st->tiles[tile & 7].natKey[0] | st->tiles[tile & 7].natKey[1]) {
+        /* a converted list: the pack has the levels the Dreamcast draws (the first), maybe not the rest. The chain
+         * ends before the first level it has no texels for. */
+        for (k = 1; k <= n; k++) {
+            if (!gfxNatHas(st->tiles[(tile + k) & 7].natKey, w[k], h[k])) {
+                break;
+            }
+        }
+        n = k - 1;
+        if (n < 1) {
+            return 0;
+        }
+    }
     key = (key ^ (u64)n) * 1099511628211ull;
     e = texCacheFind(key, w0, h0);
     if (e == NULL) {

@@ -39,11 +39,12 @@ ifneq ($(DC_ROM_MOUNT),/cd)
 $(error DC_ROM_MOUNT must be /pc or /cd)
 endif
 endif
-# linux/ and dreamcast/ use KallistiOS's headers.
-CFLAGS_HOST     := $(BASE_CFLAGS) -std=gnu11 -D__DREAMCAST__ -D_arch_dreamcast -D_arch_sub_pristine \
+# linux/ and dreamcast/ use KallistiOS's headers, and its libc: memcpy and the rest may be built in there (the game's
+# own libc, renamed dk64_*, keeps -fno-builtin).
+CFLAGS_HOST     := $(filter-out -fno-builtin,$(BASE_CFLAGS)) -std=gnu11 -D__DREAMCAST__ -D_arch_dreamcast -D_arch_sub_pristine \
                    -DTARGET_PC -DLINUX -DDREAMCAST -D_LANGUAGE_C -DF3DEX_GBI_2 $(KOS_INC_PATHS) \
                    -DPC_ROM_PATH='"$(DC_ROM_MOUNT)/baserom.us.z64"' -DPC_PACK_PATH='"$(DC_ROM_MOUNT)/assets.bin"' -DPC_TEX_PATH='"$(DC_ROM_MOUNT)/textures.bin"' -DPC_NAT_PATH='"$(DC_ROM_MOUNT)/models.bin"' \
-                   -I include -I include/2.0L
+                   -I include -I include/2.0L -I$(KOS_PORTS)/include
 # The link goes through kos-cc, which adds KallistiOS's startup, linker script and libraries.
 KOS_LINK := $(KOS_BASE)/utils/build_wrappers/kos-cc
 
@@ -53,7 +54,7 @@ LIBULTRA_KEEP := createmesgqueue createthread destroythread getthreadid getthrea
                  resetglobalintmask setglobalintmask virtualtophysical
 # Shared with Makefile.pc: everything but the GL renderer backend (gfx_gl.c, gfx_fb.c, gfx_combiner.c;
 # dreamcast/gfx_pvr.c draws instead), linux/audio/output.c and linux/input.c.
-SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c dreamcast/null.c dreamcast/input.c \
+SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c dreamcast/null.c dreamcast/input.c dreamcast/profile.c \
              linux/gfx/gfx.c linux/gfx/gfx_tmem.c linux/gfx/gfx_native.c dreamcast/gfx_pvr.c \
              $(wildcard port/*/*.c) \
              $(filter-out src/dk64_boot/ll.c src/global_asm/code_15010.hasm.c \
@@ -97,7 +98,7 @@ $(DATA_DIR)/pins_dc.ld: $(DATA_DIR)/.stamp Makefile.dc
 
 $(TARGET): $(O_FILES) $(DATA_DIR)/data.o $(DATA_DIR)/pins_dc.ld
 	$(KOS_LINK) -fno-lto -o $@ $(O_FILES) $(DATA_DIR)/data.o $(DATA_DIR)/pins_dc.ld \
-		-L$(KOS_BASE)/addons/lib/$(KOS_ARCH) -lpthread
+		-L$(KOS_BASE)/addons/lib/$(KOS_ARCH) -L$(KOS_PORTS)/lib -lsh4zam -lpthread
 
 $(BUILD)/port/%.o: port/%.c
 	@mkdir -p $(dir $@)
