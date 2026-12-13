@@ -3,17 +3,8 @@
 #include <kos.h>
 #include "gfx.h"
 
-typedef struct OSTask OSTask;
-
 void portGfxInit(void) {
     gfx_window_init(320, 240, 1);
-}
-
-// The game's task is complete: its draws are in the frame's lists, and the scene goes out.
-void portGfxRunTask(OSTask *task) {
-    (void)task;
-    gfx_frame_queue();
-    gfx_frame_submitted();
 }
 
 int portGfxSetInterp(int level) {
