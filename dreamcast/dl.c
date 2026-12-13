@@ -37,6 +37,13 @@ void *memset(void *, int, unsigned int);
 int printf(const char *, ...);
 
 extern char _end[];
+// game memory: the program and what follows it (gPcRam is in its BSS)
+#ifdef _arch_dreamcast
+#define DL_RAM_START 0x8C000000u
+#else
+extern char __executable_start[];
+#define DL_RAM_START ((u32)__executable_start)
+#endif
 
 // ---- per-frame output: batches of triangles, each one state
 #define MAX_TRI_VERTS (3 * 12000)
@@ -122,6 +129,7 @@ static struct {
     float mv[10][4][4], proj[4][4];
     int mvDepth, mvpDirty;
     float vpScale[3], vpTrans[3];
+    float fbScale; // 320 / the colour image's width: the boot logo draws to a 640-wide one
     Vert vtx[64];
     u32 geometry, otherH, otherL, combine0, combine1;
     u32 prim, env, fill, fog;
@@ -148,7 +156,7 @@ static struct {
 
 static u8 *host(u32 a) {
     u32 p = a >= 0x10000000 ? a : R.seg[(a >> 24) & 0xF] + (a & 0x00FFFFFF);
-    if (p < 0x8C000000u || p >= (u32)_end) {
+    if (p < DL_RAM_START || p >= (u32)_end) {
         return NULL;
     }
     return (u8 *)p;
@@ -218,8 +226,8 @@ static void loadVertices(u32 addr, int n, int v0) {
         ccCompile();
     }
     // R.mvp is row vectors times the matrix: XMTRX's column-major layout as it is
-    dl_transform(&R.mvp[0][0], (const short *)src, n, &R.vtx[v0], sizeof(Vert), NEAR_W, R.vpScale[0], R.vpTrans[0],
-                 -R.vpScale[1], R.vpTrans[1]);
+    dl_transform(&R.mvp[0][0], (const short *)src, n, &R.vtx[v0], sizeof(Vert), NEAR_W, R.vpScale[0] * R.fbScale,
+                 R.vpTrans[0] * R.fbScale, -R.vpScale[1] * R.fbScale, R.vpTrans[1] * R.fbScale);
     {
     float su = R.texScaleS / (32.0f * 65536.0f), sv = R.texScaleT / (32.0f * 65536.0f);
     for (i = 0; i < n; i++) {
@@ -402,6 +410,18 @@ static void texEvict(u32 age) {
     }
 }
 
+// A load replaces what TMEM held where it lands: the older loads it overlaps are forgotten.
+static void loadOverwrites(Load *list, int n, const Load *l) {
+    u32 end = l->tmem + (l->words ? l->words : 1);
+    int i;
+    for (i = 0; i < n; i++) {
+        Load *o = &list[i];
+        if (o != l && o->src != NULL && o->tmem < end && l->tmem < o->tmem + (o->words ? o->words : 1)) {
+            o->src = NULL;
+        }
+    }
+}
+
 static const Load *findLoad(const Load *list, int n, u16 tmem) {
     int i;
     for (i = 0; i < n; i++) {
@@ -476,7 +496,7 @@ static u32 textureFor(int ti, int *w, int *h) {
     if (th > 256) th = 256;
     *w = tw;
     *h = th;
-    if (l->src < (const u8 *)0x8C000000u || l->src >= (const u8 *)_end) {
+    if ((u32)l->src < DL_RAM_START || l->src >= (const u8 *)_end) {
         return 0;
     }
     if (rowBytes == 0) {
@@ -706,8 +726,8 @@ static __attribute__((noinline)) void triangleNear(Vert **in) {
     }
     for (i = 0; i < n; i++) {
         float iw = 1.0f / poly[i].w;
-        poly[i].sx = poly[i].x * iw * R.vpScale[0] + R.vpTrans[0];
-        poly[i].sy = -poly[i].y * iw * R.vpScale[1] + R.vpTrans[1];
+        poly[i].sx = (poly[i].x * iw * R.vpScale[0] + R.vpTrans[0]) * R.fbScale;
+        poly[i].sy = (-poly[i].y * iw * R.vpScale[1] + R.vpTrans[1]) * R.fbScale;
         corner(&poly[i], &out[i]);
     }
     tri[0] = out[0];
@@ -793,8 +813,8 @@ static void rect(float x0, float y0, float x1, float y1, float s0, float t0, flo
     }
     for (i = 0; i < 4; i++) {
         v[i] = v[0];
-        v[i].x = (i & 1) ? x1 : x0;
-        v[i].y = (i & 2) ? y1 : y0;
+        v[i].x = ((i & 1) ? x1 : x0) * R.fbScale;
+        v[i].y = ((i & 2) ? y1 : y0) * R.fbScale;
         v[i].u = (i & 1) ? s1 : s0;
         v[i].v = (i & 2) ? t1 : t0;
         v[i].z = 0.0f;
@@ -1027,6 +1047,8 @@ static void run(const u32 *cmd) {
                     l->tmem = t->tmem;
                     l->words = ((lrs - uls) >> 2) + 1;
                     l->swizzled = 0;
+                    loadOverwrites(R.tluts, 4, l);
+                    dirty();
                     break;
                 }
                 l = &R.loads[R.loadNext++ & 7];
@@ -1042,14 +1064,7 @@ static void run(const u32 *cmd) {
                     l->words = (((lrt - ult) >> 2) + 1) * t->line;
                     l->swizzled = 0;
                 }
-                {
-                    int i;
-                    for (i = 0; i < 8; i++) {
-                        if (&R.loads[i] != l && R.loads[i].tmem == l->tmem) {
-                            R.loads[i].src = NULL;
-                        }
-                    }
-                }
+                loadOverwrites(R.loads, 8, l);
                 dirty();
                 break;
             }
@@ -1093,7 +1108,7 @@ static void run(const u32 *cmd) {
                 }
                 if (((R.otherH >> G_MDSFT_CYCLETYPE) & 3) == 3) {
                     u32 rgba = rgba16(c);
-                    if (x0 <= 0.0f && y0 <= 0.0f && x1 >= 320.0f && y1 >= 240.0f) {
+                    if (x0 <= 0.0f && y0 <= 0.0f && x1 * R.fbScale >= 320.0f && y1 * R.fbScale >= 240.0f) {
                         pvr_set_bg_color((rgba & 0xFF) / 255.0f, ((rgba >> 8) & 0xFF) / 255.0f,
                                          ((rgba >> 16) & 0xFF) / 255.0f);
                         break;
@@ -1113,6 +1128,7 @@ static void run(const u32 *cmd) {
             }
             case G_SETCIMG:
                 R.cimg = host(w1);
+                R.fbScale = 320.0f / ((w0 & 0xFFF) + 1);
                 dirty();
                 break;
             case G_SETZIMG:
@@ -1154,6 +1170,7 @@ void portGfxRunTask(OSTask *task) {
     R.mvpDirty = 1;
     R.seenDepth = 0;
     R.cimg = R.zimg = NULL;
+    R.fbScale = 1.0f;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
             R.mv[0][i][j] = R.proj[i][j] = i == j;

@@ -1,0 +1,114 @@
+# The Dreamcast port on the PC, to see what it draws wrong: the game C, the OS layer (linux/), the Dreamcast
+# renderer (dreamcast/gfx.c fed by dreamcast/dl.c) and sh4zam's portable backend, on gpu_pvr (third_party/gpu_pvr:
+# the KOS PVR API on libpvr, a software PVR, in an SDL3 window). The picture is the PVR's, from the same headers
+# and vertices the Dreamcast gets. Audio is silent (dreamcast/null.c), as on the Dreamcast for now.
+#
+#   make -f Makefile.pvr -j$(nproc)     # ./dk64pvr; reads build/assets.bin
+#   ./dk64pvr [--map M]                 # Esc quits; DK64_SCALE=2 for a bigger window
+CC      := gcc
+CXX     := g++
+BUILD   := build/pvr
+TARGET  := dk64pvr
+
+DEFINES := -DTARGET_PC -DLINUX -D_LANGUAGE_C -D_FINALROM -DNDEBUG -DNONMATCHING -DAVOID_UB \
+           -DF3DEX_GBI_2 -DN_MICRO -D_MIPS_SZLONG=32 -D_MIPS_SZINT=32 -DVERSION=0
+LIBC_CLASH := malloc free memcpy memset rand strlen vsprintf
+DEFINES += $(foreach f,$(LIBC_CLASH),-D$(f)=dk64_$(f))
+INCLUDES := -I . -I include -I include/2.0L -I include/2.0L/PR -I include/libc
+BASE_CFLAGS := -m32 -fno-pie -Os -g -MMD -MP -w -fno-builtin -fno-common -fno-strict-aliasing \
+               -fsigned-char -msse2 -mfpmath=sse -ffp-contract=off -malign-data=abi -fwrapv -fno-aggressive-loop-optimizations
+CFLAGS          := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) $(INCLUDES)
+CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu89 -nostdinc -ffreestanding $(DEFINES) -I imported/include $(INCLUDES)
+CFLAGS_LINUX    := $(BASE_CFLAGS) -std=gnu11 -DTARGET_PC -DLINUX -D_LANGUAGE_C -DF3DEX_GBI_2 -I include -I include/2.0L \
+                   -I dreamcast
+
+# gpu_pvr: 32-bit (it keeps host pointers in 32-bit PVR addresses, as KOS does), 8 MB of video memory as a Dreamcast.
+ARCH_FLAGS  := -m32 -fno-pie -DGPU_PVR_VRAM_MB=8
+SDL_CFLAGS  := $(shell pkg-config --cflags sdl3)
+GPU_PVR_DIR := $(CURDIR)/third_party/gpu_pvr
+GPU_PVR_OUT := $(BUILD)/gpu_pvr
+include third_party/gpu_pvr/gpu_pvr.mk
+# dreamcast/: KOS's headers are gpu_pvr's and dreamcast/host/kos.h; sh4zam's portable backend.
+CFLAGS_DC := $(filter-out -fno-builtin,$(BASE_CFLAGS)) -std=gnu2x -I dreamcast/host -I dreamcast $(GPU_PVR_CFLAGS) \
+             -I lib/sh4zam/include $(SDL_CFLAGS)
+LIBS := -m32 -no-pie -Wl,-Ttext-segment=0x40000000 -lSDL3 -lpthread -lm -lstdc++
+
+LIBULTRA_KEEP := createmesgqueue createthread destroythread getthreadid getthreadpri jammesg \
+                 recvmesg sendmesg seteventmesg setthreadpri startthread stopthread thread \
+                 yieldthread getcurrfaultthread gettime settime settimer timerintr \
+                 resetglobalintmask setglobalintmask virtualtophysical
+SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c $(wildcard port/*/*.c) \
+             $(filter-out src/dk64_boot/ll.c src/global_asm/code_15010.hasm.c \
+                          src/dk64_boot/os/% src/dk64_boot/io/%, \
+                          $(shell find src -name '*.c')) \
+             $(LIBULTRA_KEEP:%=src/dk64_boot/os/%.c) \
+             src/dk64_boot/io/crc.c src/dk64_boot/io/vitbl.c
+DC_FILES  := dreamcast/gfx.c dreamcast/dl.c dreamcast/dl_xf.c dreamcast/port_gfx.c dreamcast/null.c \
+             dreamcast/host/host.c third_party/gpu_pvr/kos_fog.c
+IMPORTED  := $(shell find imported -name '*.c')
+DATA_DIR  := $(BUILD)/data
+SHZ_SRC   := $(wildcard lib/sh4zam/source/sw/*.c)
+
+O_FILES := $(addprefix $(BUILD)/,$(SRC_FILES:.c=.o) $(IMPORTED:.c=.o) $(DC_FILES:.c=.o) $(SHZ_SRC:.c=.o))
+
+.PHONY: all clean
+all: $(TARGET) build/assets.bin
+
+# the asset pack, as Makefile.dc makes it
+build/assets.bin:
+	$(MAKE) -f Makefile.dc build/assets.bin
+
+# Data and symbol pins, generated from splat's asm/data/, laid out by the C's types.
+$(DATA_DIR)/.stamp: tools/pc_data.py $(shell find asm/data -name '*.s') $(wildcard undefined_syms*.txt) \
+		$(shell find include src imported -name '*.[ch]' -o -name '*.syms')
+	@rm -rf $(DATA_DIR)
+	python3 tools/pc_data.py $(DATA_DIR)
+	@touch $@
+$(DATA_DIR)/data.o: $(DATA_DIR)/.stamp
+	@for f in $$(find $(DATA_DIR) -name '*.s'); do as --32 -o $${f%.s}.o $$f || exit 1; done
+	ld -m elf_i386 -r -o $@ $$(find $(DATA_DIR) -name '*.o' ! -name data.o)
+	objcopy $(foreach f,$(LIBC_CLASH),--redefine-sym $(f)=dk64_$(f)) $@
+
+$(TARGET): $(O_FILES) $(DATA_DIR)/data.o $(GPU_PVR_LIB)
+	$(CXX) -o $@ $(O_FILES) $(DATA_DIR)/data.o $(DATA_DIR)/pins.ld $(GPU_PVR_LIB) $(LIBS)
+
+$(BUILD)/port/%.o: port/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_LINUX) -I port -c -o $@ $<
+$(BUILD)/linux/%.o: linux/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_LINUX) -c -o $@ $<
+$(BUILD)/dreamcast/dl.o: dreamcast/dl.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_LINUX) -I include/2.0L/PR -c -o $@ $<
+$(BUILD)/dreamcast/%.o: dreamcast/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_DC) -c -o $@ $<
+$(BUILD)/third_party/gpu_pvr/%.o: third_party/gpu_pvr/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_DC) -c -o $@ $<
+$(BUILD)/lib/sh4zam/%.o: lib/sh4zam/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(BASE_CFLAGS) -std=gnu2x -I lib/sh4zam/include -c -o $@ $<
+
+# Warp menu map names, from the Maps enum.
+$(BUILD)/warp_maps.h: tools/pc_warp_maps.py include/enums.h
+	@mkdir -p $(dir $@)
+	python3 tools/pc_warp_maps.py include/enums.h $@
+$(BUILD)/linux/warp.o: $(BUILD)/warp_maps.h
+$(BUILD)/linux/warp.o: CFLAGS_LINUX += -I $(BUILD)
+
+# Imported functions come with another repo's names: rename them to ours.
+$(BUILD)/imported/%.o: imported/%.c imported/%.syms
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_IMPORTED) -c -o $@ $<
+	IMPORT_OBJCOPY=objcopy python3 tools/import_fn.py obj imported/$*.syms $@
+	objcopy $(foreach f,$(LIBC_CLASH),--redefine-sym $(f)=dk64_$(f)) $@
+$(BUILD)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+clean:
+	rm -rf $(BUILD) $(TARGET)
+
+-include $(O_FILES:.o=.d)

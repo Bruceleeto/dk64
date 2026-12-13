@@ -4,7 +4,14 @@
 #include "gfx.h"
 
 // The PVR flips at the end of its scene; portGfxPresent (below) only drives the profiler.
+#ifndef _arch_dreamcast
+void pc_host_window(void); // dreamcast/host/host.c: the window gpu_pvr draws in
+#endif
+
 void portGfxInit(void) {
+#ifndef _arch_dreamcast
+    pc_host_window();
+#endif
     gfx_window_init(320, 240, 1);
 }
 
