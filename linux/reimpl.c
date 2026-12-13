@@ -12,7 +12,12 @@
 
 // ---------------------------------------------------------------- threads
 
+// Game threads use under 9 KB (measured on the Dreamcast); the renderer and the interrupts run on main()'s stack.
+#ifdef __DREAMCAST__
+#define HOST_STACK_SIZE (64 * 1024)
+#else
 #define HOST_STACK_SIZE (1024 * 1024)
+#endif
 
 typedef struct {
     OSThread *t;

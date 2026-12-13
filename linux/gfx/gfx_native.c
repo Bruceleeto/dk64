@@ -253,13 +253,19 @@ int gfxNatHas(const u32 natKey[2], u32 w, u32 h) {
 
 int __attribute__((weak)) gfxNatTexels(u64 key, u32 w, u32 h, u8 *rgba) {
     static u16 *tw;
+    static u32 twSize;
     u32 x, y, min, mask;
     const TexEntry *e = natTexFind(key, w, h);
     if (e == NULL) {
         return 0;
     }
-    if (tw == NULL && (tw = malloc(1024 * 1024 * 2)) == NULL) {
-        return 0;
+    if ((u32)e->pw * e->ph * 2 > twSize) { /* grown as needed */
+        free(tw);
+        twSize = (u32)e->pw * e->ph * 2;
+        if ((tw = malloc(twSize)) == NULL) {
+            twSize = 0;
+            return 0;
+        }
     }
     if (fseek(sTexFile, (long)e->offset, SEEK_SET) != 0 ||
         fread(tw, 2, (size_t)e->pw * e->ph, sTexFile) != (size_t)e->pw * e->ph) {

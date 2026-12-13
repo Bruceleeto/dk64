@@ -122,6 +122,9 @@ typedef struct {
 /* the backend draws a converted list's strips straight from its vertices (gGfxBackendPoints): corners are indices
  * into p (GFX_CORNER_END on a strip's last); returns the triangles it left to the caller, as gfxBackendDrawBatch */
 extern int gGfxBackendPoints;
+/* The backend draws a triangle as it comes (the Dreamcast, as OoT's port does): no batch. 0: the caller batches it. */
+extern int gGfxBackendDirect;
+int gfxBackendTri(const GfxState *st, u32 stateId, const GfxPoint *a, const GfxPoint *b, const GfxPoint *c);
 u32 gfxBackendDrawPoints(const GfxState *st, u32 stateId, const GfxPoint *p, u32 np, const u16 *corner, u32 nc,
                          u32 *skip);
 u32 gfxBackendDrawBatch(const GfxState *st, u32 stateId, const GfxVtx *v, u32 nv, const u16 *corner, u32 nc,
