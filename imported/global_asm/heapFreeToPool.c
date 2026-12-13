@@ -86,6 +86,10 @@ void heapFreeToPool(HeapBlock *block) {
         void portNatForget(void *p); // linux/gfx/gfx_native.c: a loaded file's converted lists go with it
         portNatForget(block + 1);
     }
+    {
+        void portGfxFreed(void *p, s32 size); // dreamcast/dl.c: textures drawn from the block leave video memory
+        portGfxFreed(block + 1, block->size);
+    }
 #endif
 
     for (i = 0; i < D_global_asm_807F0A28; i++) {
