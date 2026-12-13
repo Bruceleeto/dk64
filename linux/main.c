@@ -7,12 +7,25 @@
 #include "pc.h"
 #include "profile.h"
 
-// Where the ROM is: Makefile.dc sets it to /pc/ or /cd/ (DC_ROM_MOUNT).
-#ifndef PC_PACK_PATH
-#define PC_PACK_PATH "build/assets.bin" // tools/pc_pack.py
-#endif
-#ifndef PC_ROM_PATH
+// Where the asset pack is (tools/pc_pack.py), and the ROM without one.
+#define PC_PACK_PATH "build/assets.bin"
 #define PC_ROM_PATH "baserom.us.z64"
+
+#ifdef DREAMCAST
+// The Dreamcast reads its files from the disc (/cd) when the disc has the pack, else from dcload's host
+// folder (/pc, pc/ beside dk64.elf). The audio's files are there too (dreamcast/audio_aicaflow.c).
+const char *gPcMount = "/pc";
+static char sPackPath[32], sRomPath[32];
+
+static void pcFindMount(void) {
+    FILE *f = fopen("/cd/assets.bin", "rb");
+    if (f != NULL) {
+        fclose(f);
+        gPcMount = "/cd";
+    }
+    snprintf(sPackPath, sizeof(sPackPath), "%s/assets.bin", gPcMount);
+    snprintf(sRomPath, sizeof(sRomPath), "%s/baserom.us.z64", gPcMount);
+}
 #endif
 
 static int sHeadless;
@@ -126,11 +139,17 @@ int pcBootMap = -1; // --map (code_450.c)
 int main(int argc, char **argv) {
     static OSThread idle;
     struct timespec next;
+    const char *pack = PC_PACK_PATH;
     const char *rom = PC_ROM_PATH;
     s32 seconds = 0;
     s32 fast = 0;
     s32 i;
 
+#ifdef DREAMCAST
+    pcFindMount();
+    pack = sPackPath;
+    rom = sRomPath;
+#endif
     for (i = 1; i < argc; i++) {
         if (!__builtin_strcmp(argv[i], "--seconds") && i + 1 < argc) {
             seconds = atoi(argv[++i]);
@@ -145,9 +164,10 @@ int main(int argc, char **argv) {
             gPcHeadless = 1;
         } else {
             rom = argv[i];
+            pack = NULL; // a ROM named on the command line: no pack
         }
     }
-    pc_rom_open(rom == PC_ROM_PATH ? PC_PACK_PATH : NULL, rom); // a ROM named on the command line: no pack
+    pc_rom_open(pack, rom);
     if (!sHeadless) {
         portGfxInit();
     }

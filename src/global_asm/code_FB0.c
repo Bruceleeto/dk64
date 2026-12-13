@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef DK64_AICAFLOW
+#include "dreamcast/audio_aicaflow.h"
+#endif
 void actorMapModelsSetup(s32 arg0, u8 arg1, u8 arg2);
 void audioResetAll(void);
 void camInit(void *mapPathSrc);
@@ -648,6 +651,9 @@ void mapLoadLevel(void) {
     D_global_asm_80744500 = 0;
     timerQueueInit();
     current_map = next_map;
+#ifdef DK64_AICAFLOW
+    dk64_afx_scene(current_map); // the map's sounds into AICA RAM (dreamcast/dk64.afsfx)
+#endif
     map = current_map;
     if (current_map != MAP_MAIN_MENU) {
         if (current_map != MAP_TITLE_SCREEN_NOT_FOR_RESALE_VERSION) {

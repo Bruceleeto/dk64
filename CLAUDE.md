@@ -266,6 +266,18 @@ reads `/pc/assets.bin` (and `/pc/textures.bin`); `make -f Makefile.dc` puts them
 (`pc/` is git-ignored). Look for `dcload: /pc/ is ./pc` in its log. `-headless-seconds N`
 runs without a window.
 
+**Audio and frame pacing are tied.** The scheduler (`code_131B0.c`, `schedHandleRetrace`) arms the timer that sends
+the audio thread its message 5 only while an audio task is queued, and its audio slot paces the frames. With no audio
+task the audio thread stalls after one frame and the game runs at ~60 fps instead of 30. So under `DK64_AICAFLOW` the
+audio thread still submits a task each frame, an empty one (`audioAfxTask`, `code_6710.c`).
+
+**Possible bug: DK Rap words lag the song on hardware.** The AICA plays music in real time, but the rap captions count
+game frames (`func_critter_8002904C`, `src/critter/code_4840.c`: `D_critter_8002A1CE++` once a frame, no lag factor),
+so they only keep time at a steady 30 fps. In a hardware log the rap scene (map 0x4C) ran 15-20% slow (120 VIs took
+2.2-2.5 s of AICA ticks, ~1000 a second). Catching up dropped VIs in `linux/main.c` (1 s limit instead of 100 ms)
+didn't help and stuttered. Fixes: make that scene hold 30 fps on hardware, or set the song's tempo from the game's
+real speed. Not yet checked: whether ares holds exactly 30 fps there (`object_timer` +30 a second).
+
 ## Asset packs (both ports; like DKR's assets.bin)
 
 The game doesn't read the ROM at runtime. Everything is made from `baserom.us.z64` at build
