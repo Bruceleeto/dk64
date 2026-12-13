@@ -1,9 +1,10 @@
 // The game's graphics task, walked on the CPU: F3DEX2 display lists turned into batches of triangles for DKR's
 // Dreamcast renderer (dreamcast/gfx.c). Vertices are lit and projected here, textures are decoded straight from
 // game RAM (no TMEM), and each batch goes into its PVR list's bin (gfx_list_add), drawn when the scene goes out.
-// N64 headers only: gfx.c's API is declared below in plain C types.
+// gfx.c's API is declared below in plain C types (its header brings KOS's).
 #include <ultra64.h>
 #include <PR/gbi.h>
+#include <sh4zam/shz_sh4zam.h>
 
 // ---- dreamcast/gfx.c
 typedef struct {
@@ -94,10 +95,6 @@ static void batchDraw(void *data) {
 
 #define NEAR_W 0.01f
 
-// dreamcast/dl_xf.c: x, y, z, w and the screen position of n vertices, written to the start of each Vert
-void dl_transform(const float *mvp, const short *vtx, int n, void *out, unsigned int outStride, float nearW, float ax,
-                  float bx, float ay, float by);
-
 // ---- RSP state
 typedef struct {
     float x, y, z, w; // clip space
@@ -107,6 +104,28 @@ typedef struct {
     u8 cr, cg, cb, ca; // through the combiner, as of gen
     u32 gen;
 } Vert;
+
+/** n vertices (the N64's 16-byte Vtx: x, y, z first) through mvp on the matrix unit, and onto the screen as
+ * ax * x / w + bx. */
+static void transform(const float *mvp, const Vtx *vtx, int n, Vert *out, float ax, float bx, float ay, float by) {
+    int i;
+
+    shz_xmtrx_load_4x4((const shz_mat4x4_t *)mvp);
+    for (i = 0; i < n; i++) {
+        Vert *d = &out[i];
+        shz_vec4_t c = shz_xmtrx_transform_vec4(shz_vec4_init(vtx[i].v.ob[0], vtx[i].v.ob[1], vtx[i].v.ob[2], 1.0f));
+
+        d->x = c.x;
+        d->y = c.y;
+        d->z = c.z;
+        d->w = c.w;
+        if (c.w >= NEAR_W) {
+            float iw = shz_invf_fsrra(c.w);
+            d->sx = c.x * iw * ax + bx;
+            d->sy = c.y * iw * ay + by;
+        }
+    }
+}
 
 // The combiner for the batch's state, as a line in the shade colour: out = k0 + k1 * shade, per channel (0..255).
 // Made again when the state changes (gen).
@@ -167,6 +186,8 @@ static struct {
     u8 lightCol[8][3];
     s8 lightDir[8][3];
     float lightObj[8][3];
+    s8 lookat[2][3];      // G_MVO_LOOKATX/Y: the camera's x and y axes, for G_TEXTURE_GEN
+    float lookatObj[2][3];
     int lightsDirty;
     const u8 *cimg, *zimg;
     int seenDepth;
@@ -216,10 +237,21 @@ static void lightsUpdate(void) {
         float oy = m[1][0] * x + m[1][1] * y + m[1][2] * z;
         float oz = m[2][0] * x + m[2][1] * y + m[2][2] * z;
         float len = ox * ox + oy * oy + oz * oz;
-        len = len > 0.0f ? 1.0f / __builtin_sqrtf(len) : 0.0f;
+        len = len > 0.0f ? shz_inv_sqrtf(len) : 0.0f;
         R.lightObj[i][0] = ox * len;
         R.lightObj[i][1] = oy * len;
         R.lightObj[i][2] = oz * len;
+    }
+    for (i = 0; i < 2; i++) {
+        float x = R.lookat[i][0], y = R.lookat[i][1], z = R.lookat[i][2];
+        float ox = m[0][0] * x + m[0][1] * y + m[0][2] * z;
+        float oy = m[1][0] * x + m[1][1] * y + m[1][2] * z;
+        float oz = m[2][0] * x + m[2][1] * y + m[2][2] * z;
+        float len = ox * ox + oy * oy + oz * oz;
+        len = len > 0.0f ? shz_inv_sqrtf(len) : 0.0f;
+        R.lookatObj[i][0] = ox * len;
+        R.lookatObj[i][1] = oy * len;
+        R.lookatObj[i][2] = oz * len;
     }
     R.lightsDirty = 0;
 }
@@ -245,7 +277,7 @@ static void loadVertices(u32 addr, int n, int v0) {
         ccCompile();
     }
     // R.mvp is row vectors times the matrix: XMTRX's column-major layout as it is
-    dl_transform(&R.mvp[0][0], (const short *)src, n, &R.vtx[v0], sizeof(Vert), NEAR_W, R.vpScale[0] * R.fbScale,
+    transform(&R.mvp[0][0], src, n, &R.vtx[v0], R.vpScale[0] * R.fbScale,
                  R.vpTrans[0] * R.fbScale, -R.vpScale[1] * R.fbScale, R.vpTrans[1] * R.fbScale);
     {
     float su = R.texScaleS / (32.0f * 65536.0f), sv = R.texScaleT / (32.0f * 65536.0f);
@@ -271,6 +303,23 @@ static void loadVertices(u32 addr, int n, int v0) {
             d->g = g > 255.0f ? 255 : (u8)g;
             d->b = b > 255.0f ? 255 : (u8)b;
             d->a = t->a;
+            if (R.geometry & G_TEXTURE_GEN) {
+                // Environment mapping: the normal against the camera's x and y axes picks the texel, 0..1 across
+                // the texture's scale (0x7C0 spans a 32-texel one), arccos-spaced when linear.
+                float s = (nx * R.lookatObj[0][0] + ny * R.lookatObj[0][1] + nz * R.lookatObj[0][2]) / 127.0f;
+                float tt = (nx * R.lookatObj[1][0] + ny * R.lookatObj[1][1] + nz * R.lookatObj[1][2]) / 127.0f;
+                s = s > 1.0f ? 1.0f : s < -1.0f ? -1.0f : s;
+                tt = tt > 1.0f ? 1.0f : tt < -1.0f ? -1.0f : tt;
+                if (R.geometry & G_TEXTURE_GEN_LINEAR) {
+                    s = shz_acosf(-s) * (1.0f / SHZ_F_PI);
+                    tt = shz_acosf(-tt) * (1.0f / SHZ_F_PI);
+                } else {
+                    s = (s + 1.0f) * 0.5f;
+                    tt = (tt + 1.0f) * 0.5f;
+                }
+                d->u = s * R.texScaleS * (1.0f / 64.0f);
+                d->v = tt * R.texScaleT * (1.0f / 64.0f);
+            }
         } else {
             d->r = v->cn[0];
             d->g = v->cn[1];
@@ -1032,6 +1081,10 @@ static void run(const u32 *cmd) {
                     const s16 *vp = (const s16 *)p;
                     R.vpScale[0] = vp[0] / 4.0f, R.vpScale[1] = vp[1] / 4.0f, R.vpScale[2] = vp[2] / 4.0f;
                     R.vpTrans[0] = vp[4] / 4.0f, R.vpTrans[1] = vp[5] / 4.0f, R.vpTrans[2] = vp[6] / 4.0f;
+                } else if (index == G_MV_LIGHT && offset < 48) {
+                    int l = offset / 24;
+                    R.lookat[l][0] = p[8], R.lookat[l][1] = p[9], R.lookat[l][2] = p[10];
+                    R.lightsDirty = 1;
                 } else if (index == G_MV_LIGHT && offset >= 48) {
                     int l = (offset - 48) / 24;
                     if (l < 8) {
