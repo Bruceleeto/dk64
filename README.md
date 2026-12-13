@@ -12,28 +12,25 @@ make -j8 COMPILER=gcc       # gcc, all C
 
 Output: `build/us/donkeykong64.us.z64`.
 
-### Linux and Dreamcast ports
-
-Run `make` (above) once first: it extracts `asm/data/` from the ROM, which the ports build from.
-The ports never read the ROM at run time. Their asset packs are made from `baserom.us.z64`
-at build time (into `build/` and `pc/`, both git-ignored), so nothing has to be made by hand.
+### Dreamcast port
 
 ```sh
-# Linux (32-bit, SDL2 + OpenGL): ./dk64, plus build/assets.bin
-make -f Makefile.pc -j8
-./dk64                      # --map 0x07 starts in a level, --headless --seconds N for tests
-
-# Dreamcast (KallistiOS): dk64.elf, plus pc/assets.bin and pc/textures.bin
+git clone --recursive -b dreamcast2 <this repo>
+# put baserom.us.z64 in the root (see Setup below), then:
+make -j8                                   # once: extracts asm/data/ from the ROM, which the port builds from
 source /opt/toolchains/dc/kos/environ.sh
-make -f Makefile.dc -j8     # also runs Makefile.pc for the packs
-./testcast dk64.elf         # flycast with dcload serving pc/ as /pc
+make -f Makefile.dc -j8                    # dk64.elf, plus pc/assets.bin and pc/aicaflow/ (music and sounds)
+./testcast dk64.elf                        # flycast with dcload serving pc/ as /pc
+make -f Makefile.dc cdi                    # dk64.cdi: a disc with the ELF and its files
 ```
 
-Linux needs a 32-bit host gcc (`gcc-multilib`) and the 32-bit SDL2 and OpenGL dev packages
-(Ubuntu: `sudo dpkg --add-architecture i386`, then `libsdl2-dev:i386 libgl-dev:i386`). The Dreamcast
-build needs a KallistiOS toolchain in `/opt/toolchains/dc`. Its texture pack (`textures.bin`) is
-pre-converted offline by walking every map, model and actor through the renderer
-(`tools/pc_texwalk.c`, `tools/pc_textures.c`).
+The port never reads the ROM at run time. Its packs are made from `baserom.us.z64` at build time
+(into `build/` and `pc/`, both git-ignored). At start it reads them from the disc (`/cd`) when
+`/cd/assets.bin` is there, else from dcload's `/pc`.
+
+Needs a KallistiOS toolchain in `/opt/toolchains/dc`, `clang` on the host (only for AICAforge's
+music and sound converters, which run at build time), and `mkdcdisc` for `cdi`. The Linux port lives
+on `main` and `dreamcast`.
 
 Code layout notes (names, where the maths lives in `src/global_asm/math/`) are in `CLAUDE.md`.
 
