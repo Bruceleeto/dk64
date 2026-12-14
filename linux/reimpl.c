@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "pc.h"
+#include "profile.h"
 
 // ---------------------------------------------------------------- threads
 
@@ -24,6 +25,7 @@ typedef struct {
     OSThread *t;
     pthread_cond_t go;
     s32 baton; // set when it may run
+    unsigned zone; // the profiler zone current when it last gave up the baton (0: its thread zone)
 } HostThread;
 
 static HostThread sHost[32];
@@ -84,6 +86,7 @@ static HostThread *host_slot(OSThread *t) {
     }
     sHost[i].t = t;
     sHost[i].baton = 0;
+    sHost[i].zone = 0;
     return &sHost[i];
 }
 
@@ -136,6 +139,19 @@ OSThread *__osPopThread(OSThread **queue) {
     return t;
 }
 
+#ifdef __DREAMCAST__
+// The profiler's time follows the baton: what no zone claims goes to the thread running, by its OS id.
+static unsigned thread_zone(HostThread *h) {
+    static const char *const names[] = { "T0 pi/vi mgr", "T1 idle+main", "T2 boot", "T3 game", "T4", "T5 sched",
+                                         "T6 audio?", "T7", "T8 fault", "T9 eeprom", "T10", "T11 boot" };
+    if (h->zone == 0) {
+        OSId id = h->t != NULL ? h->t->id : 0;
+        h->zone = profZone(id >= 0 && id < (OSId)(sizeof names / sizeof names[0]) ? names[id] : "T other");
+    }
+    return h->zone;
+}
+#endif
+
 // Hands the baton to the next runnable thread. `from` waits for it to come back, or, when its
 // thread has been destroyed (NULL), gives up its slot and ends.
 static void switch_to(HostThread *from) {
@@ -147,6 +163,14 @@ static void switch_to(HostThread *from) {
     if (h == from) {
         return;
     }
+#ifdef __DREAMCAST__
+    {
+        unsigned was = profEnter(thread_zone(h));
+        if (from != NULL) {
+            from->zone = was;
+        }
+    }
+#endif
     baton_give(h);
     if (from != NULL) {
         baton_wait(from);

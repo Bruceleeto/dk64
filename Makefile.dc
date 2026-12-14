@@ -47,7 +47,7 @@ LIBULTRA_KEEP := createmesgqueue createthread destroythread getthreadid getthrea
                  resetglobalintmask setglobalintmask virtualtophysical
 # DKR's renderer and the port's hooks on it. native.c and native_state.c join once DK64 feeds them.
 DC_SRC    := dreamcast/gfx.c dreamcast/dl.c dreamcast/port_gfx.c dreamcast/null.c dreamcast/input.c \
-             dreamcast/audio_aicaflow.c
+             dreamcast/audio_aicaflow.c dreamcast/profile.c
 SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c $(DC_SRC) \
              $(wildcard port/*/*.c) \
              $(filter-out src/dk64_boot/ll.c src/global_asm/code_15010.hasm.c \

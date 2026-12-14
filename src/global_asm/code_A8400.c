@@ -1,4 +1,7 @@
 #include "common.h"
+#ifdef TARGET_PC
+#include "dreamcast/profile.h"
+#endif
 void textBoxRenderNode(Gfx **gdl, void *state, void *row, void *glyph);
 
 const u16 D_global_asm_8075A740[] = {
@@ -161,6 +164,9 @@ Gfx *textBoxRenderTail(Gfx *arg0, AAD_global_asm_806A4DDC *arg1, s32 arg2) {
 }
 
 Gfx* textBoxRender(Gfx* dl, Actor* arg1) {
+#ifdef TARGET_PC
+    unsigned prof_ = PROF_ENTER(TextBox);
+#endif
     AAD_global_asm_806A4DDC* temp_s2;
     Struct806A57C0_2* var_s1;
     s32 i;
@@ -239,6 +245,9 @@ Gfx* textBoxRender(Gfx* dl, Actor* arg1) {
     temp_s2->unk1C %= 16;
     gSPEndDisplayList(dl_0++);
     gSPDisplayList(dl++, dl_0_start);
+#ifdef TARGET_PC
+    PROF_LEAVE(prof_);
+#endif
     return dl;
 }
 
