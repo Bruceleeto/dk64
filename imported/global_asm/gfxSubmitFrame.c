@@ -2,6 +2,12 @@
 // Every other function and all data there are declarations only.
 #ifndef NMOFF_gfxSubmitFrame
 #include "common.h"
+#ifdef TARGET_PC
+#include "dreamcast/profile.h"
+#else
+#define PROF_ENTER(name) 0u
+#define PROF_LEAVE(prev) ((void)(prev))
+#endif
 #include "map.h"
 #include "actor.h"
 #include "render.h"
@@ -267,6 +273,7 @@ void mainThreadLoop(void *arg);
 void gfxSubmitFrame(void) {
     Gfx *glist;
     Gfx *gfxEnd;
+    unsigned prof;
 
     controllerStartRead();
     schedSubmitGfxTask(D_global_asm_8076A050[D_global_asm_807444FC], D_global_asm_8076A088, 3, (D_global_asm_8076A0A4 != 0) ? 0 : 1, 0x4D2, 1);
@@ -290,19 +297,27 @@ void gfxSubmitFrame(void) {
         playerViewsBuildMatrices(D_global_asm_8076A048);
     } else {
         lightClearCount();
+        prof = PROF_ENTER(GameActors);
         actorUpdateSpawnsWrapper();
+        PROF_LEAVE(prof);
         playerViewsBuildMatrices(D_global_asm_8076A048);
         billboardCacheEvictStale();
+        prof = PROF_ENTER(GameCollision);
         actorProximityUpdate();
         collisionBufferCacheUpdate();
+        PROF_LEAVE(prof);
         modelSlotExpireNextBuffers();
+        prof = PROF_ENTER(GameEffects);
         effectUpdateAndDispatch();
         actorGlobalCallbacksReset();
         triggerZoneUpdate();
         effectUpdateAll(0);
+        PROF_LEAVE(prof);
+        prof = PROF_ENTER(GameSfx);
         sfxUpdateLevelAmbient();
         sfxUpdateChannels();
         sfxUpdateSourceGroups();
+        PROF_LEAVE(prof);
         gridTickPlayers();
     }
     resListTick();
@@ -312,7 +327,9 @@ void gfxSubmitFrame(void) {
         gfxEnd = D_global_asm_8076A048->subDisplayList;
         renderCallbacksReset();
     } else {
+        prof = PROF_ENTER(GameDisplayLists);
         gfxBuildFrameDisplayLists(D_global_asm_8076A048, &glist, &gfxEnd);
+        PROF_LEAVE(prof);
     }
     if (global_properties_bitfield & 0x100) {
         global_properties_bitfield &= ~0x100;

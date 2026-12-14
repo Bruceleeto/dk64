@@ -278,6 +278,16 @@ Flycast. A `sed` line in `Makefile.dc` adds `EXTERN(...)` for every symbol a pin
 cleaner fixes are `-Wl,--no-gc-sections` on the `dk64.elf` link, or `tools/pc_data.py` writing the `EXTERN`s. A
 silent reboot is a jump to 0: check `sh-elf-nm dk64.elf` for pins at `00000000`.
 
+**Profiler.** `dreamcast/profile.c` (from the `dreamcast` branch): both triggers + Y shows the overlay. Zones are
+exclusive (`PROF_ENTER`/`PROF_LEAVE` in `profile.h`); each thread switch (`switch_to`, `linux/reimpl.c`) enters a zone
+named after the thread. The list shows ms a frame, the worst frame and calls a frame.
+
+**Texture re-uploads.** The game frees textures and loads them again, and each reload is decoded and uploaded again
+(`portGfxFreed` drops it). Cranky's speech bubble was the worst case: its cloud is 8 HUD textures (0x52-0x59) shown 2
+frames each, and the HUD cache (`texCacheUpdate`, `code_8F4B0.c`) freed each after 2 frames unused, so ~20 ms a frame
+went to re-uploads (18 fps). The ports keep HUD textures 20 updates over 64 slots, and `gfx_create_texture` converts
+only the real texels and doesn't twiddle (as OoT's and MK64's ports).
+
 **Possible bug: DK Rap words lag the song on hardware.** The AICA plays music in real time, but the rap captions count
 game frames (`func_critter_8002904C`, `src/critter/code_4840.c`: `D_critter_8002A1CE++` once a frame, no lag factor),
 so they only keep time at a steady 30 fps. In a hardware log the rap scene (map 0x4C) ran 15-20% slow (120 VIs took

@@ -3,6 +3,7 @@
 // game RAM (no TMEM), and each batch goes into its PVR list's bin (gfx_list_add), drawn when the scene goes out.
 // gfx.c's API is declared below in plain C types (its header brings KOS's).
 #include <string.h>
+#include "profile.h"
 #include <ultra64.h>
 #include <PR/gbi.h>
 #include <sh4zam/shz_sh4zam.h>
@@ -602,6 +603,7 @@ static u32 textureFor(int ti, int *w, int *h) {
     const u8 *pal = NULL;
     TexEntry *e;
     int x, y;
+    unsigned prof;
 
     if (l == NULL || tw <= 0 || th <= 0) {
         return 0;
@@ -654,6 +656,8 @@ static u32 textureFor(int ti, int *w, int *h) {
         gfx_delete_texture(e->handle);
         e->handle = 0;
     }
+    prof = PROF_ENTER(Textures); // decoding and uploading (gfx_create_texture)
+    PROF_COUNT(TexDecodes, 1);
     for (y = 0; y < th; y++) {
         for (x = 0; x < tw; x++) {
             u32 c;
@@ -708,6 +712,7 @@ static u32 textureFor(int ti, int *w, int *h) {
     e->key = key;
     e->hash = hash;
     e->frame = R.frame;
+    PROF_LEAVE(prof);
     return e->handle;
 }
 
@@ -812,6 +817,7 @@ static Batch *batchOpen(int textured, int is2d) {
         R.seenDepth = 1;
     }
     sBatchCount++;
+    PROF_COUNT(Batches, 1);
     gfx_list_add(list, batchDraw, b);
     return b;
 }

@@ -6,6 +6,7 @@
 #endif
 
 #include <kos.h>
+#include "profile.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,8 +28,10 @@ static DKR_HOT int sRenderW = DC_SCREEN_W << DKR_FSAA;
 #ifndef DKR_CUTOUT_1555
 #define DKR_CUTOUT_1555 1
 #endif
+// Off for DK64: the game re-uploads textures it frees and loads again (the speech bubble's animated cloud), and KOS's
+// twiddle reorders every texel on the CPU (half the cost of an upload). MK64's port found the same.
 #ifndef DKR_TWIDDLE
-#define DKR_TWIDDLE 1
+#define DKR_TWIDDLE 0
 #endif
 // How cutout textures are stored and drawn. Set at build time; the debug view
 // (DEBUG_VIEW=1) switches them while a frame is held, to compare the results.
@@ -264,6 +267,7 @@ void gfx_window_init(int width, int height, int scale) {
     pvr_ta_sq_addr = (void *)SQ_MASK_DEST(PVR_TA_INPUT);
 
     sFpsTex = pvr_mem_malloc(FPS_TEX_W * FPS_TEX_H * 2);
+    profOverlayInit();
 
     sPvrReady = 1;
 }
@@ -371,59 +375,71 @@ unsigned int gfx_create_texture(const void *rgba, int width, int height, int cmS
     cutout = cutout && !opaque;
     format = opaque ? PVR_TXRFMT_RGB565 : (cutout && sCutout1555) ? PVR_TXRFMT_ARGB1555 : PVR_TXRFMT_ARGB4444;
 
-    // Into the padded buffer. Samples outside the original clamp to its edge
-    // (replicate), which keeps the padding from darkening the border under
-    // bilinear filtering.
-    for (y = 0; y < ph; y++) {
-        int sy = (y < height) ? y : height - 1;
-        for (x = 0; x < pw; x++) {
-            int sx = (x < width) ? x : width - 1;
-            const unsigned char *p = &src[(sy * width + sx) * 4];
+    // The texture's own texels, one pass, then the padding (as OoT's and MK64's ports do): the padding repeats the
+    // last column and row, which keeps it from darkening the border under bilinear filtering. Converting the padding
+    // texel by texel (and running the rim fix over it) was most of the cost of a re-upload.
+    for (y = 0; y < height; y++) {
+        const unsigned char *row = &src[y * width * 4];
+        unsigned short *out = &tmp[y * pw];
+
+        for (x = 0; x < width; x++) {
+            const unsigned char *p = &row[x * 4];
             unsigned int r = p[0], g = p[1], b = p[2], a = p[3];
 
             if (opaque) {
-                tmp[y * pw + x] = (unsigned short) (((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
-            } else {
-                if ((a >> 4) == 0 && sCutoutBleed) {
-                    // An invisible texel still lends its colour to the visible
-                    // ones beside it when the texture is filtered, and on the
-                    // cartridge that colour is usually black, which draws a dark
-                    // rim round every plant and sprite. Give it the average
-                    // colour of its visible neighbours instead.
-                    unsigned int nr = 0, ng = 0, nb = 0, n = 0;
-                    int dx, dy;
+                out[x] = (unsigned short) (((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+                continue;
+            }
+            if ((a >> 4) == 0 && sCutoutBleed) {
+                // An invisible texel still lends its colour to the visible
+                // ones beside it when the texture is filtered, and on the
+                // cartridge that colour is usually black, which draws a dark
+                // rim round every plant and sprite. Give it the average
+                // colour of its visible neighbours instead (a reciprocal,
+                // not a divide: the SH4 has no integer divide).
+                static const unsigned short recip[9] = { 0, 65535, 32768, 21846, 16384, 13108, 10923, 9363, 8192 };
+                unsigned int nr = 0, ng = 0, nb = 0, n = 0;
+                int dx, dy;
 
-                    for (dy = -1; dy <= 1; dy++) {
-                        for (dx = -1; dx <= 1; dx++) {
-                            int qx = sx + dx, qy = sy + dy;
+                for (dy = -1; dy <= 1; dy++) {
+                    int qy = y + dy;
 
-                            if (qx >= 0 && qx < width && qy >= 0 && qy < height) {
-                                const unsigned char *q = &src[(qy * width + qx) * 4];
+                    if (qy < 0 || qy >= height) {
+                        continue;
+                    }
+                    for (dx = -1; dx <= 1; dx++) {
+                        int qx = x + dx;
 
-                                if ((q[3] >> 4) != 0) {
-                                    nr += q[0];
-                                    ng += q[1];
-                                    nb += q[2];
-                                    n++;
-                                }
+                        if (qx >= 0 && qx < width) {
+                            const unsigned char *q = &src[(qy * width + qx) * 4];
+
+                            if ((q[3] >> 4) != 0) {
+                                nr += q[0];
+                                ng += q[1];
+                                nb += q[2];
+                                n++;
                             }
                         }
                     }
-                    if (n != 0) {
-                        r = nr / n;
-                        g = ng / n;
-                        b = nb / n;
-                    }
                 }
-                if (format == PVR_TXRFMT_ARGB1555) {
-                    tmp[y * pw + x] =
-                        (unsigned short) (((a >> 7) << 15) | ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
-                } else {
-                    tmp[y * pw + x] =
-                        (unsigned short) (((a >> 4) << 12) | ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4));
+                if (n != 0) {
+                    r = (nr * recip[n]) >> 16;
+                    g = (ng * recip[n]) >> 16;
+                    b = (nb * recip[n]) >> 16;
                 }
             }
+            if (format == PVR_TXRFMT_ARGB1555) {
+                out[x] = (unsigned short) (((a >> 7) << 15) | ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
+            } else {
+                out[x] = (unsigned short) (((a >> 4) << 12) | ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4));
+            }
         }
+        for (x = width; x < pw; x++) {
+            out[x] = out[width - 1];
+        }
+    }
+    for (y = height; y < ph; y++) {
+        memcpy(&tmp[y * pw], &tmp[(height - 1) * pw], (size_t) pw * 2);
     }
 
     vram = pvr_mem_malloc((size_t) pw * ph * 2);
@@ -1833,21 +1849,28 @@ static void frame_done(void) {
 /** The frame is complete: its draws are in the lists. Each list is one pass, then the frame rate goes last. */
 void gfx_frame_queue(void) {
     int list, i;
+    unsigned prof;
 
     if (!sPvrReady) {
         return;
     }
     fps_tick();
-    pvr_wait_ready();
+    {
+        unsigned prof = PROF_ENTER(Wait);
+        pvr_wait_ready();
+        PROF_LEAVE(prof);
+    }
+    prof = PROF_ENTER(Submit);
     pvr_scene_begin();
     sInScene = 1;
     pc_frame_begin();
     for (list = PVR_LIST_OP_POLY; list <= PVR_LIST_PT_POLY; list++) {
         GfxList *l = &sLists[list];
         int fps = list == PVR_LIST_PT_POLY && gShowFps;
+        int overlay = list == PVR_LIST_TR_POLY && profOverlayVisible(); // the profiler, over everything
 
         // only the lists pvr_init gave bins (no modifier volumes)
-        if (list == PVR_LIST_OP_MOD || list == PVR_LIST_TR_MOD || (l->count == 0 && !fps)) {
+        if (list == PVR_LIST_OP_MOD || list == PVR_LIST_TR_MOD || (l->count == 0 && !fps && !overlay)) {
             continue;
         }
         pvr_list_begin(list);
@@ -1859,11 +1882,16 @@ void gfx_frame_queue(void) {
         if (fps) {
             fps_draw();
         }
+        if (overlay) {
+            profOverlayDraw();
+        }
         pvr_list_finish();
     }
     pc_frame_lists_done();
     fog_registers_set(); // the lists have set the frame's fog
     pvr_scene_finish();
+    PROF_LEAVE(prof);
+    profEndFrame();
     gfx_lists_clear();
 }
 

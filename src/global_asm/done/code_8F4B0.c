@@ -758,10 +758,24 @@ typedef struct {
 
 extern Struct807FC690 D_global_asm_807FC690[];
 
+// The HUD texture cache frees a texture after 2 updates unused. The speech bubble's cloud is an animation of 8 textures
+// (0x52-0x59), each shown 2 frames, so every one was freed during the 14 frames until its turn came again, then read
+// and converted again: on the Dreamcast that was a third of the frame. The ports keep a texture 20 updates, over more
+// slots so the longer life doesn't fill the cache (a full cache hands out slot 0's texture).
+#ifdef TARGET_PC
+#define TEX_CACHE_SLOTS 64
+#define TEX_CACHE_LIFE 20
+static Struct807FC690 sPcHudTexCache[TEX_CACHE_SLOTS];
+#define D_global_asm_807FC690 sPcHudTexCache
+#else
+#define TEX_CACHE_SLOTS 0x20
+#define TEX_CACHE_LIFE 2
+#endif
+
 void texCacheReset(void) {
     s16 i;
 
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < TEX_CACHE_SLOTS; i++) {
         D_global_asm_807FC690[i].unk6 = 0;
     }
 }
@@ -769,7 +783,7 @@ void texCacheReset(void) {
 void texCacheUpdate(void) {
     s16 i;
 
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < TEX_CACHE_SLOTS; i++) {
         if (D_global_asm_807FC690[i].unk6 != 0) {
             D_global_asm_807FC690[i].unk6--;
             if (D_global_asm_807FC690[i].unk6 == 0) {
@@ -783,23 +797,23 @@ void texCacheUpdate(void) {
 void *texCacheFindOrLoad(u16 textureIndex) {
     s16 i;
 
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < TEX_CACHE_SLOTS; i++) {
         if ((textureIndex == D_global_asm_807FC690[i].textureIndex) && (D_global_asm_807FC690[i].unk6 != 0)) {
-            D_global_asm_807FC690[i].unk6 = 2;
+            D_global_asm_807FC690[i].unk6 = TEX_CACHE_LIFE;
             return D_global_asm_807FC690[i].texturePointer;
         }
     }
 
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < TEX_CACHE_SLOTS; i++) {
         if (D_global_asm_807FC690[i].unk6 == 0) {
             D_global_asm_807FC690[i].texturePointer = getPointerTableFile(TABLE_14_TEXTURES_HUD, textureIndex, 0, 0);
-            D_global_asm_807FC690[i].unk6 = 2;
+            D_global_asm_807FC690[i].unk6 = TEX_CACHE_LIFE;
             D_global_asm_807FC690[i].textureIndex = textureIndex;
             return D_global_asm_807FC690[i].texturePointer;
         }
     }
 
-    D_global_asm_807FC690[0].unk6 = 2;
+    D_global_asm_807FC690[0].unk6 = TEX_CACHE_LIFE;
     return D_global_asm_807FC690[0].texturePointer;
 }
 
