@@ -586,10 +586,16 @@ static u32 hashSample(const u8 *p, u32 n) {
     return (h ^ load32(p + ((n - 4) & ~3u))) * 16777619u;
 }
 
+// A tile's size in texels. Its corners are 12-bit (10.2) and wrap: the game scrolls water by moving the
+// upper left past the lower right, and the mask then sets the size.
+static int tileSpan(u16 ul, u16 lr) {
+    return (((lr - ul) & 0xFFF) >> 2) + 1;
+}
+
 static u32 textureFor(int ti, int *w, int *h) {
     const Tile *t = &R.tile[ti];
     const Load *l = findLoad(R.loads, 8, t->tmem);
-    int tw = ((t->lrs - t->uls) >> 2) + 1, th = ((t->lrt - t->ult) >> 2) + 1;
+    int tw = tileSpan(t->uls, t->lrs), th = tileSpan(t->ult, t->lrt);
     // A 32-bit texture's rows are split across TMEM's two halves, so its tile line counts half of each.
     u32 rowBytes = t->line * (t->siz == G_IM_SIZ_32b ? 16 : 8), bytes, key, hash, slot, i;
     int tlutType = (R.otherH >> G_MDSFT_TEXTLUT) & 3;
@@ -840,8 +846,8 @@ static void batchUv(void) {
     const Tile *t = &R.tile[R.texTile];
     float tw = 1.0f, th = 1.0f;
     if (C.textured) {
-        tw = ((t->lrs - t->uls) >> 2) + 1;
-        th = ((t->lrt - t->ult) >> 2) + 1;
+        tw = tileSpan(t->uls, t->lrs);
+        th = tileSpan(t->ult, t->lrt);
         if (t->masks && (1 << t->masks) < tw) tw = 1 << t->masks;
         if (t->maskt && (1 << t->maskt) < th) th = 1 << t->maskt;
     }
@@ -963,8 +969,8 @@ static void rect(float x0, float y0, float x1, float y1, float s0, float t0, flo
         return;
     }
     if (textured && b->tex) {
-        tw = ((t->lrs - t->uls) >> 2) + 1;
-        th = ((t->lrt - t->ult) >> 2) + 1;
+        tw = tileSpan(t->uls, t->lrs);
+        th = tileSpan(t->ult, t->lrt);
         if (t->masks && (1 << t->masks) < tw) tw = 1 << t->masks;
         if (t->maskt && (1 << t->maskt) < th) th = 1 << t->maskt;
         s0 = (s0 - t->uls / 4.0f) / tw;
