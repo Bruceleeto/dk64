@@ -271,6 +271,13 @@ the audio thread its message 5 only while an audio task is queued, and its audio
 task the audio thread stalls after one frame and the game runs at ~60 fps instead of 30. So under `DK64_AICAFLOW` the
 audio thread still submits a task each frame, an empty one (`audioAfxTask`, `code_6710.c`).
 
+**Linker GC drops functions only data names.** KallistiOS links with `-Wl,--gc-sections`, and a function that only a
+pin in `pins_dc.ld` names (`ptr_806DDAB0 = playerStateLedgeHang`, the player state table) isn't a root, so it was
+dropped and its pin came out 0. Grabbing a ledge then called address 0, the BIOS: a silent reboot, on hardware and in
+Flycast. A `sed` line in `Makefile.dc` adds `EXTERN(...)` for every symbol a pin names. It's a workaround: the
+cleaner fixes are `-Wl,--no-gc-sections` on the `dk64.elf` link, or `tools/pc_data.py` writing the `EXTERN`s. A
+silent reboot is a jump to 0: check `sh-elf-nm dk64.elf` for pins at `00000000`.
+
 **Possible bug: DK Rap words lag the song on hardware.** The AICA plays music in real time, but the rap captions count
 game frames (`func_critter_8002904C`, `src/critter/code_4840.c`: `D_critter_8002A1CE++` once a frame, no lag factor),
 so they only keep time at a steady 30 fps. In a hardware log the rap scene (map 0x4C) ran 15-20% slow (120 VIs took

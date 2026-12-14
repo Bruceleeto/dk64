@@ -33,11 +33,6 @@ void portGfxCpuWrote(const void *p, unsigned int len) {
     (void)len;
 }
 
-void portGfxSyncRdram(const void *p, unsigned int len) {
-    (void)p;
-    (void)len;
-}
-
 // Asset files the game loads and frees: the native meshes (dreamcast/native.c) will key on them.
 void portNatFileLoaded(int table, int index, void *buf, unsigned int size) {
     (void)table;

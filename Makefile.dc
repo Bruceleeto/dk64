@@ -95,6 +95,10 @@ $(DATA_DIR)/pins_dc.ld: $(DATA_DIR)/.stamp Makefile.dc
 	@# The C names __executable_start and _end (gfx, naudio.c): KallistiOS's linker script defines
 	@# them without the extra underscore sh-elf gives C names.
 	echo 'PROVIDE(___executable_start = __executable_start); PROVIDE(__end = _end);' >> $@
+	@# KallistiOS links with --gc-sections, which drops a function only a pin names (the player state table's
+	@# ptr_806DDAB0 = playerStateLedgeHang): the pin then came out 0, and grabbing a ledge jumped to the BIOS.
+	@# EXTERN makes every symbol a pin names a root the linker keeps.
+	sed -nE 's/^PROVIDE\([A-Za-z0-9_]+ = ([A-Za-z_][A-Za-z0-9_]*).*/EXTERN(_\1)/p' $(DATA_DIR)/pins.ld | sort -u >> $@
 
 # Music and sound effects on the AICA, as DKR plays its own: AICAflow (third_party/aicaflow) runs them, and
 # tools/dc_aicaflow.py converts every song and sound with AICAforge's afx_n64 into pc/aicaflow
