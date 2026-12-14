@@ -241,6 +241,8 @@ void gfx_list_begin(pvr_list_t list);
 int gfx_list_translucent(void);
 int gfx_prof_list_skipped(void); // PROF_SKIP: leave the list that is open out
 void gfx_frame_queue(void);
+void gfx_present_framebuffer(const unsigned short *fb); // a 320x240 frame the CPU drew (the boot logo)
+void gfx_release_framebuffer(void);
 void gfx_frame_submitted(void);
 extern int gShowFps; // the frame rate in the corner: starts as SHOW_FPS
 // dreamcast/main.c: the frame's setup, a list's start, and the end of the last.

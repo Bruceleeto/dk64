@@ -1837,6 +1837,84 @@ static void fps_draw(void) {
     pvr_prim(&v, sizeof(v));
 }
 
+// A framebuffer the CPU drew, with no display list after it: the boot screen's red Nintendo logo, which the game
+// copies into the framebuffer itself and shows while it loads the first map (code_450.c). The PVR only shows
+// scenes, so it goes out as one: the picture as a texture over the whole screen.
+#define CPU_FB_W 320
+#define CPU_FB_H 240
+#define CPU_FB_TEX_W 512 // a power of two, for a non-twiddled texture
+#define CPU_FB_TEX_H 256
+static pvr_ptr_t sCpuFbTex;
+static int sCpuFbRelease;
+
+/** Show a 320x240 RGBA5551 big-endian framebuffer (as the N64 keeps it). */
+void gfx_present_framebuffer(const unsigned short *fb) {
+    unsigned short *tmp;
+    pvr_poly_cxt_t cxt;
+    pvr_poly_hdr_t hdr;
+    pvr_vertex_t v;
+    float u1 = (float) CPU_FB_W / CPU_FB_TEX_W, v1 = (float) CPU_FB_H / CPU_FB_TEX_H;
+    int x, y;
+
+    if (!sPvrReady) {
+        return;
+    }
+    if (sCpuFbTex == NULL) {
+        sCpuFbTex = pvr_mem_malloc(CPU_FB_TEX_W * CPU_FB_TEX_H * 2);
+        if (sCpuFbTex == NULL) {
+            return;
+        }
+    }
+    sCpuFbRelease = 0;
+    tmp = (unsigned short *) malloc(CPU_FB_TEX_W * CPU_FB_H * 2);
+    if (tmp == NULL) {
+        return;
+    }
+    for (y = 0; y < CPU_FB_H; y++) {
+        const unsigned char *row = (const unsigned char *) &fb[y * CPU_FB_W];
+        unsigned short *out = &tmp[y * CPU_FB_TEX_W];
+
+        for (x = 0; x < CPU_FB_W; x++) {
+            unsigned int c = (row[x * 2] << 8) | row[x * 2 + 1]; // r5 g5 b5 a1
+
+            out[x] = (unsigned short) (0x8000 | (c >> 1)); // 1 r5 g5 b5: opaque
+        }
+        memset(&out[CPU_FB_W], 0, (CPU_FB_TEX_W - CPU_FB_W) * 2);
+    }
+    pvr_wait_ready();
+    pvr_txr_load(tmp, sCpuFbTex, CPU_FB_TEX_W * CPU_FB_H * 2);
+    free(tmp);
+
+    pvr_scene_begin();
+    pvr_list_begin(PVR_LIST_OP_POLY);
+    pvr_poly_cxt_txr(&cxt, PVR_LIST_OP_POLY, PVR_TXRFMT_ARGB1555 | PVR_TXRFMT_NONTWIDDLED, CPU_FB_TEX_W, CPU_FB_TEX_H,
+                     sCpuFbTex, PVR_FILTER_BILINEAR);
+    cxt.depth.comparison = PVR_DEPTHCMP_ALWAYS;
+    cxt.depth.write = PVR_DEPTHWRITE_DISABLE;
+    pvr_poly_compile(&hdr, &cxt);
+    pvr_prim(&hdr, sizeof(hdr));
+    v.argb = 0xFFFFFFFF;
+    v.oargb = 0;
+    v.z = 1.0f;
+    v.flags = PVR_CMD_VERTEX;
+    v.x = 0.0f; v.y = 480.0f; v.u = 0.0f; v.v = v1;
+    pvr_prim(&v, sizeof(v));
+    v.x = 0.0f; v.y = 0.0f; v.u = 0.0f; v.v = 0.0f;
+    pvr_prim(&v, sizeof(v));
+    v.x = (float) DC_RENDER_W; v.y = 480.0f; v.u = u1; v.v = v1;
+    pvr_prim(&v, sizeof(v));
+    v.flags = PVR_CMD_VERTEX_EOL;
+    v.x = (float) DC_RENDER_W; v.y = 0.0f; v.u = u1; v.v = 0.0f;
+    pvr_prim(&v, sizeof(v));
+    pvr_list_finish();
+    pvr_scene_finish();
+}
+
+/** The game draws its frames again: the texture goes once the PVR is done with it (gfx_frame_queue). */
+void gfx_release_framebuffer(void) {
+    sCpuFbRelease = sCpuFbTex != NULL;
+}
+
 /** After the scene is submitted. */
 static void frame_done(void) {
     sInScene = 0;
@@ -1859,6 +1937,11 @@ void gfx_frame_queue(void) {
         unsigned prof = PROF_ENTER(Wait);
         pvr_wait_ready();
         PROF_LEAVE(prof);
+    }
+    if (sCpuFbRelease) { // the last scene that drew it is done
+        pvr_mem_free(sCpuFbTex);
+        sCpuFbTex = NULL;
+        sCpuFbRelease = 0;
     }
     prof = PROF_ENTER(Submit);
     pvr_scene_begin();
