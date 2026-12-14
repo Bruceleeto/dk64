@@ -479,6 +479,24 @@ static void texEvict(u32 age) {
     }
 }
 
+// The depth image the last frame drew to (R.zimg is cleared at each frame's start).
+static const u8 *sDepthImage;
+
+// The game reads single depth pixels (func_global_asm_80700AE4: the camera checks that nothing is between it and
+// the player, and pulls in when something is). The PVR's depth buffer can't be read back, so they read as the far
+// plane, a cleared pixel (G_MAXFBZ << 2, as GPACK_ZDZ packs it): nothing in front. Left as they were, RDRAM held a
+// stale value and the camera snapped in and out. Framebuffer copies (photo, wipes) aren't drawn yet.
+void portGfxSyncRdram(const void *p, unsigned int len) {
+    const u8 *a = p;
+    u32 i;
+    if (sDepthImage == NULL || a < sDepthImage || a + len > sDepthImage + 640 * 480 * 2 || len > 64) {
+        return;
+    }
+    for (i = 0; i + 1 < len; i += 2) {
+        *(u16 *)(a + i) = GPACK_ZDZ(G_MAXFBZ, 0);
+    }
+}
+
 // The game freed a heap block: textures read from it (or with their palette in it) go too, as DKR's
 // pc_gfx_invalidate_range does. Without this, video memory only ever filled up.
 void portGfxFreed(void *p, s32 size) {
@@ -1000,6 +1018,7 @@ static void run(const u32 *cmd) {
                 if (vi < 64) {
                     if (where == G_MWO_POINT_RGBA) {
                         R.vtx[vi].r = w1 >> 24, R.vtx[vi].g = w1 >> 16, R.vtx[vi].b = w1 >> 8, R.vtx[vi].a = w1;
+                        R.vtx[vi].gen = C.gen - 1; // its combined colour is stale (the menu's sky gradient)
                     } else if (where == G_MWO_POINT_ST) {
                         R.vtx[vi].u = (s16)(w1 >> 16) / 32.0f;
                         R.vtx[vi].v = (s16)w1 / 32.0f;
@@ -1292,6 +1311,7 @@ static void run(const u32 *cmd) {
                 break;
             case G_SETZIMG:
                 R.zimg = host(w1);
+                sDepthImage = R.zimg;
                 break;
             default:
                 break;
