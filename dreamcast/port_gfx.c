@@ -27,10 +27,36 @@ void portGfxRunDeferred(void) {
 void portGfxPumpEvents(void) {
 }
 
-// CPU framebuffer effects (photo, wipes, blur): not drawn yet.
+// Framebuffers the CPU drew since the last display list. One the game then shows is put on screen as it is (the boot
+// screen's red Nintendo logo). A display list clears them: what it draws is what the PVR shows. The CPU framebuffer
+// effects (photo, wipes, blur) aren't drawn yet.
+static const void *sCpuFb[2];
+
 void portGfxCpuWrote(const void *p, unsigned int len) {
-    (void)p;
-    (void)len;
+    int i;
+
+    if (len < 320 * 240 * 2) {
+        return;
+    }
+    for (i = 0; i < 2; i++) {
+        if (sCpuFb[i] == p) {
+            return;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        if (sCpuFb[i] == NULL) {
+            sCpuFb[i] = p;
+            return;
+        }
+    }
+    sCpuFb[0] = p;
+}
+
+void portGfxDisplayListRan(void) {
+    if (sCpuFb[0] != NULL || sCpuFb[1] != NULL) {
+        sCpuFb[0] = sCpuFb[1] = NULL;
+        gfx_release_framebuffer();
+    }
 }
 
 // Asset files the game loads and frees: the native meshes (dreamcast/native.c) will key on them.
@@ -113,7 +139,9 @@ static void profTick(void) {
 #endif
 
 void portGfxPresent(void *fb, int black) {
-    (void)fb;
     (void)black;
+    if (fb != NULL && (fb == sCpuFb[0] || fb == sCpuFb[1])) {
+        gfx_present_framebuffer((const unsigned short *)fb);
+    }
     profTick();
 }

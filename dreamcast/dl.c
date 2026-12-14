@@ -1343,6 +1343,8 @@ static void init(void) {
     }
 }
 
+void portGfxDisplayListRan(void); // port_gfx.c
+
 void portGfxRunTask(OSTask *task) {
     int i, j;
 
@@ -1371,6 +1373,7 @@ void portGfxRunTask(OSTask *task) {
             R.mv[0][i][j] = R.proj[i][j] = i == j;
         }
     }
+    portGfxDisplayListRan();
     run((const u32 *)task->t.data_ptr);
     if (sFull) {
         static int warned;
