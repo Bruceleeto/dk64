@@ -3,6 +3,12 @@
 A Dreamcast port built from the Donkey Kong 64 decompilation. You need your own copy of the US ROM: the
 build makes everything the port uses from it, and nothing from the ROM is in this repository.
 
+## Credits
+
+This port is built on the decompilation by the [dk64_decomp](https://gitlab.com/dk64_decomp/dk64) project. The
+decompiled game code, the tools that split and rebuild the ROM, and the names and research behind them are
+their work.
+
 ## What you need
 
 - **Linux** (Ubuntu or similar) with `git`, `make`, `python3` (with `venv`), `clang`, and a 32-bit host
