@@ -17,7 +17,7 @@ import subprocess
 import sys
 import tempfile
 
-ARES_TEST = os.environ.get('ARES_TEST', '/home/bruce/Downloads/ares-64/build_headless/test-runner/ares-test')
+ARES_TEST = os.environ.get('ARES_TEST', 'ares-test')
 
 SCRIPT = r'''
 const [rom, seconds, watchJson, stepArg] = ares.args;

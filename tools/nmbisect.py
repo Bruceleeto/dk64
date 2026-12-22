@@ -13,12 +13,13 @@ running tools/boottest.py. Pass = reaches current_map 0x4C (the menu map) by
   python3 tools/nmbisect.py --demote     # repeat; each culprit that is an m2c draft is
                                          # switched back to NMDRAFT (asm) until it boots
 """
+import os
 import re, subprocess, sys
 
 PLAY = '--play' in sys.argv
 if PLAY:
     sys.argv.remove('--play')
-ARES_TEST = '/home/bruce/Downloads/ares-64/build_headless/test-runner/ares-test'
+ARES_TEST = os.environ.get('ARES_TEST', 'ares-test')  # the ares fork's headless test runner
 
 
 def plays():

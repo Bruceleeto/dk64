@@ -28,7 +28,7 @@ JOBS = str(os.cpu_count() or 4)
 
 
 PLAY = False
-ARES_TEST = '/home/bruce/Downloads/ares-64/build_headless/test-runner/ares-test'
+ARES_TEST = os.environ.get('ARES_TEST', 'ares-test')  # the ares fork's headless test runner
 
 def sh(cmd, **kw):
     return subprocess.run(cmd, cwd=ROOT, shell=isinstance(cmd, str), capture_output=True, text=True, **kw)
