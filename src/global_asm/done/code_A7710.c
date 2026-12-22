@@ -8,7 +8,7 @@ typedef struct {
     u8 unk10;
 } AAD_global_asm_806A2A10;
 
-void func_global_asm_806A2A10(s16 arg0, s16 arg1, u8 arg2) {
+void hudSpawnCountdownTimer(s16 arg0, s16 arg1, u8 arg2) {
     spawnActor(ACTOR_TIMER, 0);
     if (arg0 & 0x8000) {
         arg2--;
@@ -26,13 +26,13 @@ void func_global_asm_806A2A10(s16 arg0, s16 arg1, u8 arg2) {
     gLastSpawnedActor->shadow_opacity = 0;
 }
 
-void func_global_asm_806A2B08(Actor *arg0) {
+void hudCountdownTimerStart(Actor *arg0) {
     arg0->control_state = 2;
     arg0->control_state_progress = 0;
     arg0->shadow_opacity = 0xFF;
 }
 
-void func_global_asm_806A2B20(Actor *arg0) {
+void hudCountdownTimerHold(Actor *arg0) {
     if (arg0 != 0) {
         arg0->control_state = 1;
         arg0->control_state_progress = 0;
@@ -43,18 +43,18 @@ void func_global_asm_806A2B20(Actor *arg0) {
 
 OSTime D_global_asm_807FC7D0;
 
-void func_global_asm_806A2B38(Actor *arg0) {
+void hudCountdownTimerSaveElapsed(Actor *arg0) {
     D_global_asm_807FC7D0 = osGetTime() - 
         ((AAD_global_asm_806A2A10 *)arg0->additional_actor_data)->unk0;
 }
 
 
-void func_global_asm_806A2B80(Actor *arg0) {
+void hudCountdownTimerResume(Actor *arg0) {
     arg0->control_state = 3;
     arg0->control_state_progress = 0;
 }
 
-Gfx *func_global_asm_806A2B90(Gfx *dl, Actor *arg1) {
+Gfx *renderActorSpriteCallback(Gfx *dl, Actor *arg1) {
     AAD_global_asm_806A2A10 *sp5C;
     s32 sp58;
     s32 sp54;
@@ -69,7 +69,7 @@ Gfx *func_global_asm_806A2B90(Gfx *dl, Actor *arg1) {
     s32 sp30;
 
     sp5C = arg1->additional_actor_data;
-    if (func_global_asm_805FCA64()) {
+    if (hudCanRender()) {
         gSPDisplayList(dl++, &D_1000118);
         gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
         gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, arg1->shadow_opacity);
@@ -77,8 +77,8 @@ Gfx *func_global_asm_806A2B90(Gfx *dl, Actor *arg1) {
         gDPSetRenderMode(dl++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
         sp30 = arg1->unk15F;
         if (sp30 == 0xB) {
-            dl = func_global_asm_8070068C(dl);
-            temp = func_global_asm_806FD9B4(sp5C->unk10);
+            dl = playerViewSetPrimaryViewport(dl);
+            temp = gfxResourceFindById(sp5C->unk10);
             dl = printStyledText(dl, 0x86, 
                 arg1->x_position * 4.0f,
                 ((character_change_array->unk270[3] * 4) - 0x3C),
@@ -89,15 +89,15 @@ Gfx *func_global_asm_806A2B90(Gfx *dl, Actor *arg1) {
             if (arg1->unk168 == 3) {
                 var_v0 = -7;
             }
-            dl = func_global_asm_806FE078(dl, 
+            dl = textDrawAnimated(dl, 
                 sp5C->unk10, sp30, 
                 arg1->x_position + var_v0, 
                 arg1->y_position + 5.0f, 0.0f, 1.0f);
             if (arg1->control_state == 2) {
-                dl = func_global_asm_8070068C(dl);
-                func_global_asm_8071495C();
-                sp34 = func_global_asm_80612D1C(sp40);
-                sp38 = func_global_asm_80612D10(sp40);
+                dl = playerViewSetPrimaryViewport(dl);
+                effectSetScreenSpace();
+                sp34 = sinApprox(sp40);
+                sp38 = cosApprox(sp40);
                 drawSpriteAtPosition(&D_global_asm_8071FC58, 0.5f,
                     (sp34 * 40.0) + (40.0f + arg1->x_position), 
                     (sp38 * 25.0) + arg1->y_position,
@@ -112,7 +112,7 @@ u8 D_global_asm_807FC7D8;
 extern OSTime D_global_asm_807445B0;
 extern OSTime D_global_asm_807476C8;
 
-void func_global_asm_806A2E30(void) {
+void hudCountdownTimerUpdate(void) {
     f32 sp84;
     f32 temp_f2;
     char sp60[0x20]; // 60
@@ -128,7 +128,7 @@ void func_global_asm_806A2E30(void) {
         } else {
             _sprintf(sp60, "%.2d:%.2d:00", aad->unkC / 60U, aad->unkC % 60U);
         }
-        aad->unk10 = func_global_asm_806FDB8C(gCurrentActorPointer->unk15F == 0xB ? 6 : 3, &sp60, gCurrentActorPointer->unk15F, 0.0f, 0.0f, 0.0f);
+        aad->unk10 = gfxResourceCreate(gCurrentActorPointer->unk15F == 0xB ? 6 : 3, (u8 *)&sp60, gCurrentActorPointer->unk15F, 0.0f, 0.0f, 0.0f);
     }
     if (gCurrentActorPointer->control_state == 3) {
         aad->unk0 = osGetTime() - D_global_asm_807FC7D0;
@@ -145,9 +145,9 @@ void func_global_asm_806A2E30(void) {
     if (D_global_asm_807476C8 == 0) {
         D_global_asm_807FC7D8 = res / 0x2710 % 100;
     }
-    sp84 = ((f32) (s32) ((func_global_asm_806FDA8C(aad->unk10) - MATH_HALFPI_F) / MATH_PI_F) * MATH_PI_F) + MATH_PI_F + MATH_HALFPI_F;
+    sp84 = ((f32) (s32) ((gfxResourceGetTimer(aad->unk10) - MATH_HALFPI_F) / MATH_PI_F) * MATH_PI_F) + MATH_PI_F + MATH_HALFPI_F;
     temp_f2 = (f32) ((((__ull_to_d(res) / 10000.0) / 100.0) * 3.1415927410125732) + 1.5707963705062866);
-    func_global_asm_806FDAB8(aad->unk10, 0.0f);
+    gfxResourceSetTimer(aad->unk10, 0.0f);
     
     delta = aad->unkC - aad->unk8;
     switch (gCurrentActorPointer->control_state) {
@@ -155,7 +155,7 @@ void func_global_asm_806A2E30(void) {
         if (gCurrentActorPointer->shadow_opacity < 0xFF) {
             gCurrentActorPointer->shadow_opacity = MIN(0xFF, gCurrentActorPointer->shadow_opacity + 3);
         }
-        func_global_asm_806FDAB8(aad->unk10, MATH_HALFPI_F);
+        gfxResourceSetTimer(aad->unk10, MATH_HALFPI_F);
         gCurrentActorPointer->unk168 = 0;
         break;
     case 4:
@@ -170,7 +170,7 @@ void func_global_asm_806A2E30(void) {
         }
         delta = aad->unkC - aad->unk8;
         if (delta >= 0) {
-            func_global_asm_806FDAB8(aad->unk10, MAX(0.0f, temp_f2));
+            gfxResourceSetTimer(aad->unk10, MAX(0.0f, temp_f2));
             gCurrentActorPointer->unk160 = MAX(0.0f, temp_f2);
             if (sp84 <= temp_f2) {
                 if (
@@ -200,12 +200,12 @@ void func_global_asm_806A2E30(void) {
             } else {
                 _sprintf(sp60, "00:00:00");
             }
-            gCurrentActorPointer->unk168 = strlen(&sp60);
-            func_global_asm_806FDF1C(aad->unk10, &sp60);
+            gCurrentActorPointer->unk168 = strlen((const char *)&sp60);
+            gfxResourceSetString(aad->unk10, (char *)&sp60);
         } else {
             gCurrentActorPointer->control_state = 5;
             gCurrentActorPointer->control_state_progress = 0;
-            func_global_asm_806FDF1C(aad->unk10, "00:00:00");
+            gfxResourceSetString(aad->unk10, "00:00:00");
         }
         break;
     case 5:
@@ -255,7 +255,7 @@ void func_global_asm_806A2E30(void) {
         }
         gCurrentActorPointer->unk168 = 0;
         if ((delta <= 0) && (delta >= -2)) {
-            func_global_asm_806FDAB8(aad->unk10,
+            gfxResourceSetTimer(aad->unk10,
                 (
                     (
                         (rand() >> 0xF) % 180 / 180.0
@@ -265,10 +265,10 @@ void func_global_asm_806A2E30(void) {
         }
         break;
     }
-    addActorToTextOverlayRenderArray(func_global_asm_806A2B90, gCurrentActorPointer, 7U);
+    addActorToTextOverlayRenderArray(renderActorSpriteCallback, gCurrentActorPointer, 7U);
 }
 
-void func_global_asm_806A36F4(void) {
+void hudCountdownTimerHostUpdate(void) {
 
 }
 

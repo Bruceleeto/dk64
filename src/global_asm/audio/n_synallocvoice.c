@@ -3,7 +3,7 @@
 
 
 s32     n_alEnvmixerParam(N_PVoice *p, s32 paramID, void *param);
-s32 func_global_asm_8073CC94(N_PVoice **pvoice, s16 priority);
+s32 __n_allocPVoice(N_PVoice **pvoice, s16 priority);
 
 // n_alSynAllocVoice
 s32 func_global_asm_8073CAC0(N_ALVoice *voice, ALVoiceConfig *vc)
@@ -20,7 +20,7 @@ s32 func_global_asm_8073CAC0(N_ALVoice *voice, ALVoiceConfig *vc)
 	voice->state      = AL_STOPPED;
 	voice->pvoice     = 0;
 
-	stolen = func_global_asm_8073CC94( &pvoice, vc->priority);
+	stolen = __n_allocPVoice( &pvoice, vc->priority);
 
 	if (pvoice) {    /* if we were able to allocate a voice */
 		if (stolen) {
@@ -68,25 +68,25 @@ s32 func_global_asm_8073CAC0(N_ALVoice *voice, ALVoiceConfig *vc)
 	return (pvoice != 0);
 }
 
-s32 func_global_asm_8073CC94(N_PVoice **pvoice, s16 priority) {
+s32 __n_allocPVoice(N_PVoice **pvoice, s16 priority) {
     // _allocatePVoice
     ALLink *dl;
     CustomPVoice *pv;
     s32 stolen = FALSE;
 
     if ((dl = n_syn->pLameList.next) != NULL) { /* check the lame list first */
-        *pvoice = dl;
+        *pvoice = (N_PVoice *)dl;
         alUnlink(dl);
         alLink(dl, &n_syn->pAllocList);
     } else if ((dl = n_syn->pFreeList.next) != 0) { /* from the free list */
-        *pvoice = dl;
+        *pvoice = (N_PVoice *)dl;
         alUnlink(dl);
         alLink(dl, &n_syn->pAllocList);
     } else { /* steal one */
         for (dl = n_syn->pAllocList.next; dl; dl = dl->next) {
-            pv = dl;
+            pv = (CustomPVoice *)dl;
             if ((pv->vvoice->priority <= priority) && (pv->unk88 == 0)) {
-                *pvoice = pv;
+                *pvoice = (N_PVoice *)pv;
                 priority = pv->vvoice->priority;
                 stolen = TRUE;
             }

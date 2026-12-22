@@ -1,7 +1,0 @@
-# host src/global_asm/code_127B00.c
-# their pathPlaybackStart src/global/127B00_path_playback.c
-gPathPlaybacks D_global_asm_807FDBF8
-gPathTable D_global_asm_807FDB90
-heapAlloc malloc
-memcpy memcpy
-pathPlaybackStart func_global_asm_80723020

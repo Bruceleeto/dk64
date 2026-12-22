@@ -1,4 +1,9 @@
 #include "common.h"
+Gfx *func_menu_800291CC(Actor *arg0, Gfx *dl);
+Gfx *func_menu_8002A088(Actor *arg0, Gfx *dl);
+void func_menu_8002ADC8(Actor *actor, s32 buttons);
+Gfx *func_menu_8002C634(Actor *actor, Gfx *dl);
+void func_menu_8002EF68(Actor *arg0, s32 arg1);
 
 extern s8 D_global_asm_80745844;
 extern s8 D_global_asm_80745844;
@@ -430,7 +435,7 @@ void func_menu_80027E10(void) {
             phi_a0 = 4;
             break;
     }
-    func_global_asm_80737C20(phi_a0);
+    configureCSPOutputMode(phi_a0);
 }
 
 void func_menu_80027E60(Actor *arg0, s32 arg1) {
@@ -448,7 +453,7 @@ void func_menu_80027E60(Actor *arg0, s32 arg1) {
         MaaD->unk16 = -1;
         MaaD->unk0 = 1.0f;
         func_menu_80030340(arg0, 0, NULL, 0);
-        func_global_asm_8061D4E4(D_global_asm_807F5D10);
+        camEndPath(D_global_asm_807F5D10);
         playSound(0x2C9, 0x7FFF, 63.0f, 1.25f, 0, 0);
         opening_cutscene_transition = 0;
     }
@@ -540,10 +545,10 @@ void func_menu_80027FAC(Actor *arg0, s32 arg1) {
                     MaaD->unk13 = 9;
                     break;
             }
-            if (func_global_asm_8061CB50()) {
-                func_global_asm_8061D4E4(D_global_asm_807F5D10);
+            if (camIsCutsceneActive()) {
+                camEndPath(D_global_asm_807F5D10);
             }
-            func_global_asm_80726E60(0x40, 0x3C);
+            spawnNodesSetActorStateByFlag(0x40, 0x3C);
             if (is_raining) {
                 sp4F = -1;
             }
@@ -588,8 +593,8 @@ void func_menu_80027FAC(Actor *arg0, s32 arg1) {
                     menu_cutscene_index += 2;
                 } else {
                     i = 0;
-                    max = func_global_asm_806119FC() * 10.0f;
-                    menu_cutscene_timer = (func_global_asm_806119A0() & 0x7F) + 300;
+                    max = randomFloat() * 10.0f;
+                    menu_cutscene_timer = (randomLcgNext() & 0x7F) + 300;
                     menu_cutscene_index = 0;
                     if (max >= 0xB) {
                         max = 0;
@@ -617,7 +622,7 @@ void func_menu_80027FAC(Actor *arg0, s32 arg1) {
         }
     }
     if (sp4F) {
-        func_global_asm_8072E7DC(0xC, &sp50);
+        actorFindActiveByType(0xC, &sp50);
         if (sp4F < 0) {
             is_raining = 0;
             var_v0_2 = 2;
@@ -625,7 +630,7 @@ void func_menu_80027FAC(Actor *arg0, s32 arg1) {
             is_raining = 1;
             var_v0_2 = 1;
         }
-        func_global_asm_8067AB20(D_global_asm_807F5D10, sp50, 0x01000000, var_v0_2, &sp54, 0);
+        actorAppendCallbackMemcpy8(D_global_asm_807F5D10, sp50, 0x01000000, var_v0_2, &sp54, 0);
     }
     if (is_night) {
         var_f16 = 0.0f;
@@ -642,8 +647,8 @@ void func_menu_80027FAC(Actor *arg0, s32 arg1) {
         }
     }
     foreground_shading_intensity += ((var_f16 - foreground_shading_intensity) * 0.01);
-    func_global_asm_80659670((foreground_shading_intensity * 0.83) + 0.17, (foreground_shading_intensity * 0.8) + 0.2, (foreground_shading_intensity * 0.6) + 0.4, -1);
-    func_global_asm_80708574(day_night_transition);
+    lightSetColor((foreground_shading_intensity * 0.83) + 0.17, (foreground_shading_intensity * 0.8) + 0.2, (foreground_shading_intensity * 0.6) + 0.4, -1);
+    gfxSetBackgroundBlend(day_night_transition);
 }
 
 extern char **label_string_pointer_array;
@@ -666,7 +671,7 @@ Gfx *func_menu_800286C8(Actor *arg0, Gfx *dl) {
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
     spD0 = func_menu_800317E8(aaD, 160.0f, 20.0f, &spC4, &spC0, 5, 1, 0.3f);
     sp38 = malloc(sizeof(Mtx));
-    func_global_asm_8061134C(sp38);
+    heapFreeDeferred(sp38);
     guScaleF(sp7C, 0.7f, 0.7f, 1.0f);
     guTranslateF(sp3C, spC4 * 4.0, spC0 * 4.0, 0);
     guMtxCatF(sp7C, sp3C, sp7C);
@@ -685,15 +690,15 @@ void func_menu_80028834(Actor *arg0, s32 arg1) {
     inputs_enabled_timer = 0;
     gPlayerPointer->control_state = 0x85;
     gPlayerPointer->control_state_progress = 0;
-    D_global_asm_80745844 = func_global_asm_8060C6B8(0x1E, 0, 0, 0);
+    D_global_asm_80745844 = eepromGetField(0x1E, 0, 0, 0);
     func_menu_80027E10();
     MaaD->unk17 = D_8076A0D0[1];
     func_menu_80030894(MaaD, &D_global_asm_80720C34, 160, 210, 0.75f, 2, 0);
-    func_menu_80030894(MaaD, (s32)&D_global_asm_80721444, 0,   0,   1.2f, 2, 0x12);
-    func_menu_80030894(MaaD, (s32)&D_global_asm_80721444, 1,   0,   1.2f, 2, 0x12);
-    func_menu_80030894(MaaD, (s32)&D_global_asm_80721444, 2,   0,   1.2f, 2, 0x12);
-    func_menu_80030894(MaaD, (s32)&D_global_asm_80721444, 3,   0,   1.2f, 2, 0x12);
-    func_menu_80030894(MaaD, (s32)&D_global_asm_80721444, 4,   0,   1.2f, 2, 0x12);
+    func_menu_80030894(MaaD, (void *)((s32)&D_global_asm_80721444), 0,   0,   1.2f, 2, 0x12);
+    func_menu_80030894(MaaD, (void *)((s32)&D_global_asm_80721444), 1,   0,   1.2f, 2, 0x12);
+    func_menu_80030894(MaaD, (void *)((s32)&D_global_asm_80721444), 2,   0,   1.2f, 2, 0x12);
+    func_menu_80030894(MaaD, (void *)((s32)&D_global_asm_80721444), 3,   0,   1.2f, 2, 0x12);
+    func_menu_80030894(MaaD, (void *)((s32)&D_global_asm_80721444), 4,   0,   1.2f, 2, 0x12);
     func_menu_80030894(MaaD, &D_global_asm_8072052C, 0,   0,   0.6f, 2, 6);
     func_menu_80030894(MaaD, &D_global_asm_807211D0, 1,   0,   0.8f, 2, 6);
     // Is the mystery menu not unlocked?
@@ -804,15 +809,15 @@ void func_menu_80028EA8(Actor *arg0, s32 arg1) {
     if (func_menu_800322D0(0)) {
         D_menu_80033F38 = 0;
     }
-    func_menu_80030894(MaaD, (s32)&D_global_asm_8072052C, 0, 0, 1.0f, 2, 2);
+    func_menu_80030894(MaaD, (void *)((s32)&D_global_asm_8072052C), 0, 0, 1.0f, 2, 2);
     if (func_menu_800322D0(1)) {
         D_menu_80033F38 = 0;
     }
-    func_menu_80030894(MaaD, (s32)&D_global_asm_8072052C, 1, 0, 1.0f, 2, 2);
+    func_menu_80030894(MaaD, (void *)((s32)&D_global_asm_8072052C), 1, 0, 1.0f, 2, 2);
     if (func_menu_800322D0(2)) {
         D_menu_80033F38 = 0;
     }
-    func_menu_80030894(MaaD, (s32)&D_global_asm_8072052C, 3, 0, 1.0f, 2, 2);
+    func_menu_80030894(MaaD, (void *)((s32)&D_global_asm_8072052C), 3, 0, 1.0f, 2, 2);
     func_menu_80030894(MaaD, &D_global_asm_807204BC, 2, 0, 1.0f, 2, 2);
     func_menu_80030894(MaaD, &D_global_asm_80720CF0, 0x122, 0xD2, 0.75f, 2, 0);
     func_menu_80030894(MaaD, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2, 0);
@@ -838,15 +843,15 @@ void func_menu_8002907C(void) {
 }
 
 void func_menu_8002FC1C(Actor *, MenuAdditionalActorData *, s32);
-void func_global_asm_8060AA58(u8);
+void controllerSetActiveMask(u8);
 
 void func_menu_80029114(Actor *arg0, s32 arg1) {
     MenuAdditionalActorData *MaaD = arg0->MaaD;
 
     if ((MaaD->unk0 == 0.0f) && (MaaD->unk4 == 0.0f)) {
         if (arg1 & 1) {
-            func_global_asm_8060AA58(1);
-            func_global_asm_807144B8(D_menu_80033F48);
+            controllerSetActiveMask(1);
+            menuStartGameFromSave(D_menu_80033F48);
         } else if ((arg1 & 2) != 0) {
             playSound(0x2C9, 0x7FFF, 63.0f, 1.0f, 0, 0);
             MaaD->unk16 = 0;
@@ -861,7 +866,7 @@ void func_menu_80029114(Actor *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_800291CC)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_800291CC.s")
 #else
-// C: imported/menu/func_menu_800291CC.c (tools/import_fn.py)
+// C: imported/menu/func_menu_800291CC.c
 #endif
 
 extern f32 D_menu_80033F4C;
@@ -912,7 +917,7 @@ Gfx *func_menu_800291CC(Actor *arg0, Gfx *dl) {
     temp_s0 += 0x8C;
     _sprintf(&spA4, "%03d:%02d", D_menu_80033810, D_menu_80033814);
     dl = printStyledText(dl, 1, 0x280, temp_s0, &spA4, 0x81U);
-    temp_f2 = func_global_asm_80612794((object_timer * 0x78) & 0xFFF);
+    temp_f2 = mathSinF((object_timer * 0x78) & 0xFFF);
     temp_f2 = (temp_f2 * 0.1f) + 0.5f;
     temp_f22 = temp_s0 + 40.0f;
     spD0 = 85.0f * 4.0f;
@@ -951,7 +956,7 @@ extern s32 D_menu_8003380C;
 extern s32 D_menu_80033810;
 extern f32 D_menu_80033F4C;
 extern s8 D_menu_80033F51;
-extern void func_global_asm_80671880(void);
+extern void actorUpdateCollisionSpheres(void);
 
 #define INSTRUCTION_OBSFUSCATE 0x1EFF0
 
@@ -972,7 +977,7 @@ void func_menu_800297B8(Actor *arg0, s32 arg1) {
     func_menu_80030894(MaaD, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2U, 0);
     func_menu_80030894(MaaD, &D_global_asm_8072052C, 0x76, 0x91, 0.6f, 2U, 9);
     D_menu_80033F4C = 1600.0f;
-    func_global_asm_8060DC3C(D_menu_80033F48, 0);
+    eepromLoadPlayerData(D_menu_80033F48, 0);
     D_menu_80033804[0] = 1;
     for (i = 1; i < 5; i++) {
         temp = isFlagSet(D_global_asm_807505B0[i - 1], 0U);
@@ -986,7 +991,7 @@ void func_menu_800297B8(Actor *arg0, s32 arg1) {
     temp2 = func_menu_800297A8(0x0109082B - INSTRUCTION_OBSFUSCATE);
     if (sp64 != temp2) {
         // stub func
-        *(s32*)func_global_asm_80671880 = 0x03E00008;
+        *(s32*)actorUpdateCollisionSpheres = 0x03E00008;
     }
     D_menu_8003380C = 0;
     for (j = 0; j < 5; j++) {
@@ -1073,15 +1078,15 @@ void func_menu_80029D30(Actor *arg0, s32 arg1) {
     if (func_menu_800322D0(0)) {
         D_menu_80033F38 = 0;
     }
-    func_menu_80030894(MaaD, (s32)&D_global_asm_8072052C, 0, 0, 1.0f, 2, 3);
+    func_menu_80030894(MaaD, (void *)((s32)&D_global_asm_8072052C), 0, 0, 1.0f, 2, 3);
     if (func_menu_800322D0(1)) {
         D_menu_80033F38 = 0;
     }
-    func_menu_80030894(MaaD, (s32)&D_global_asm_8072052C, 1, 0, 1.0f, 2, 3);
+    func_menu_80030894(MaaD, (void *)((s32)&D_global_asm_8072052C), 1, 0, 1.0f, 2, 3);
     if (func_menu_800322D0(2)) {
         D_menu_80033F38 = 0;
     }
-    func_menu_80030894(MaaD, (s32)&D_global_asm_8072052C, 2, 0, 1.0f, 2, 3);
+    func_menu_80030894(MaaD, (void *)((s32)&D_global_asm_8072052C), 2, 0, 1.0f, 2, 3);
     func_menu_80030894(MaaD, &D_global_asm_807204BC, 0xA0, 0x78, 1.0f, 2, 4);
     func_menu_80030894(MaaD, &D_global_asm_80720C34, 0xA0, 0xD2, 0.75f, 2, 0);
 }
@@ -1093,12 +1098,12 @@ void func_menu_80029EF8(Actor *arg0, s32 arg1) {
     if ((MaaD->unk0 == 0.0f) && (MaaD->unk4 == 0.0f)) {
         if (arg1 & 1) {
             if ((arg1 & 8) && (D_menu_80033FAC != 0)) {
-                func_global_asm_8071495C();
+                effectSetScreenSpace();
                 drawSpriteAtPosition(&D_global_asm_8071FBC8, 10.3f, 240.0f, 120.0f, -10.0f);
-                func_global_asm_8071495C();
+                effectSetScreenSpace();
                 drawSpriteAtPosition(&D_global_asm_8071FE08, 10.3f, 240.0f, 120.0f, -10.0f);
                 playSound(0xF6, 0x7FFF, 63.0f, 1.0f, 0, 0);
-                func_global_asm_8060C830(D_menu_80033F48, 1);
+                eepromSetCurrentSlot(D_menu_80033F48, 1);
                 MaaD->unk16 = 0;
                 MaaD->unk13 = 2;
             } else if ((arg1 & 4) && (D_menu_80033FAC != 0)) {
@@ -1120,7 +1125,7 @@ void func_menu_80029EF8(Actor *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002A088)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002A088.s")
 #else
-// C: imported/menu/func_menu_8002A088.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002A088.c
 #endif
 
 /*
@@ -1223,16 +1228,16 @@ Gfx *func_menu_8002A638(Actor* arg0, Gfx* dl) {
     temp_v0 = func_menu_800317E8(MaaD, 160.0f, 20.0f, &sp174, &sp170, 2, 1, 0.7f);
     dl = printStyledText(dl, 1, sp174 * 4.0f, sp170 * 4.0f, label_string_pointer_array[12 + temp_v0], 0x81U);
     if (temp_v0 == 0) {
-        _sprintf(&sp98, "%s %d", label_string_pointer_array[14], D_global_asm_80744538 + 1);
+        _sprintf((char *)&sp98, "%s %d", label_string_pointer_array[14], D_global_asm_80744538 + 1);
         func_menu_800317E8(MaaD, 160.0f, 207.0f, &sp174, &sp170, 2, 0, 0.7f);
-        dl = printText(dl, sp174 * 4.0f, sp170 * 4.0f, 0.6f, &sp98);
+        dl = printText(dl, sp174 * 4.0f, sp170 * 4.0f, 0.6f, (char *)&sp98);
     }
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
     for (i = 0; i < 0x1000; i += 0x800) {
         temp_v0_2 = i - (MaaD->unk17 * 0x800);
         temp_v0_2 -= (s32) (MaaD->unk4 * 2048.0);
-        sp174 = 160.0 - (func_global_asm_80612794(temp_v0_2) * 50.0);
-        sp170 = 120.0 - (func_global_asm_80612790(temp_v0_2) * 50.0);
+        sp174 = 160.0 - (mathSinF(temp_v0_2) * 50.0);
+        sp170 = 120.0 - (mathCosF(temp_v0_2) * 50.0);
         func_menu_800317E8(MaaD, sp174, sp170, &sp174, &sp170, 2, 0, 1.5f);
         sp174 += 12.0;
         sp174 *= 4.0f;
@@ -1368,7 +1373,7 @@ s32 func_menu_8002AD50(s32 arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002ADC8)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002ADC8.s")
 #else
-// C: imported/menu/func_menu_8002ADC8.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002ADC8.c
 #endif
 
 extern s8 D_menu_80033FAD;
@@ -1437,30 +1442,30 @@ Gfx* func_menu_8002B708(Actor* arg0, Gfx* dl) {
         switch (D_menu_80033850[var_t0]) {
         case 0:
             if (D_80744520 >= 2) {
-                _sprintf(&sp70, "%d %s", D_80744520, label_string_pointer_array[23]);
+                _sprintf((char *)&sp70, "%d %s", D_80744520, label_string_pointer_array[23]);
             } else {
-                _sprintf(&sp70, "%d %s", D_80744520, label_string_pointer_array[22]);
+                _sprintf((char *)&sp70, "%d %s", D_80744520, label_string_pointer_array[22]);
             }
             break;
         case 1:
             if (D_80744520 >= 2) {
-                _sprintf(&sp70, "%d %s", D_80744520, label_string_pointer_array[25]);
+                _sprintf((char *)&sp70, "%d %s", D_80744520, label_string_pointer_array[25]);
             } else {
-                _sprintf(&sp70, "%d %s", D_80744520, label_string_pointer_array[24]);
+                _sprintf((char *)&sp70, "%d %s", D_80744520, label_string_pointer_array[24]);
             }
             break;
         case 2:
             if (D_80744520 >= 2) {
-                _sprintf(&sp70, "%d %s", D_80744520, label_string_pointer_array[27]);
+                _sprintf((char *)&sp70, "%d %s", D_80744520, label_string_pointer_array[27]);
             } else {
-                _sprintf(&sp70, "%d %s", D_80744520, label_string_pointer_array[26]);
+                _sprintf((char *)&sp70, "%d %s", D_80744520, label_string_pointer_array[26]);
             }
             break;
         case 3:
-            _sprintf(&sp70, "%d", D_80744520);
+            _sprintf((char *)&sp70, "%d", D_80744520);
             break;
         }
-        dl = printStyledText(dl, 1, sp154 * 4.0f, sp138, &sp70, 0x81U);
+        dl = printStyledText(dl, 1, sp154 * 4.0f, sp138, (u8 *)&sp70, 0x81U);
     }
     if (MaaD->unkC < -241.0f) {
         gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -1536,23 +1541,23 @@ void func_menu_8002C0C8(Actor *arg0, s32 arg1) {
         temp_v1->unk0 = arg0;
         temp_v1->unk8 = 0;
     }
-    func_menu_80030894(temp_s6, &D_global_asm_80720CF0, 0x122, 0xD2, 0.75f, 2, 0);
-    func_menu_80030894(temp_s6, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2, 0);
-    func_menu_80030894(temp_s6, &D_global_asm_80720C34, 0xA0, 0x7D, 0.75f, 2, 4);
-    func_menu_80030894(temp_s6, &D_global_asm_80720D80, 0xA0, 0x10, 0.5f, 2, 0);
-    func_menu_80030894(temp_s6, &D_global_asm_807211AC, 0xA0, 0xDC, 0.75f, 2, 0);
-    func_menu_80030894(temp_s6, &D_global_asm_807211D0, 1, 1, 0.8f, 2, 0xF);
-    func_menu_80030894(temp_s6, &D_global_asm_807211D0, 2, 2, 0.8f, 2, 0xF);
-    func_menu_80030894(temp_s6, &D_global_asm_807211D0, 3, 3, 0.8f, 2, 0xF);
-    func_menu_80030894(temp_s6, &D_global_asm_80720CF0, 0x122, 0xD2, 0.75f, 2, 0xB);
-    func_menu_80030894(temp_s6, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2, 0xB);
-    func_menu_80030894(temp_s6, &D_global_asm_80720C34, 0xA0, 0x16D, 0.75f, 2, 4);
-    func_menu_80030894(temp_s6, &D_global_asm_80720D5C, 0xA0, 0xDC, 0.5f, 2, 0xB);
-    func_menu_80030894(temp_s6, &D_global_asm_80720D80, 0xA0, 0x10, 0.5f, 2, 0x13);
-    func_menu_80030894(temp_s6, &D_global_asm_80720CF0, 0x122, 0xD2, 0.75f, 2, 0xD);
-    func_menu_80030894(temp_s6, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2, 0xD);
-    func_menu_80030894(temp_s6, &D_global_asm_80720C34, 0xA0, 0x23F, 0.75f, 2, 4);
-    func_menu_80030894(temp_s6, &D_global_asm_80720D5C, 0xA0, 0xDC, 0.5f, 2, 0xD);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720CF0, 0x122, 0xD2, 0.75f, 2, 0);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2, 0);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720C34, 0xA0, 0x7D, 0.75f, 2, 4);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720D80, 0xA0, 0x10, 0.5f, 2, 0);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_807211AC, 0xA0, 0xDC, 0.75f, 2, 0);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_807211D0, 1, 1, 0.8f, 2, 0xF);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_807211D0, 2, 2, 0.8f, 2, 0xF);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_807211D0, 3, 3, 0.8f, 2, 0xF);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720CF0, 0x122, 0xD2, 0.75f, 2, 0xB);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2, 0xB);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720C34, 0xA0, 0x16D, 0.75f, 2, 4);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720D5C, 0xA0, 0xDC, 0.5f, 2, 0xB);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720D80, 0xA0, 0x10, 0.5f, 2, 0x13);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720CF0, 0x122, 0xD2, 0.75f, 2, 0xD);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2, 0xD);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720C34, 0xA0, 0x23F, 0.75f, 2, 4);
+    func_menu_80030894((MenuAdditionalActorData *)temp_s6, &D_global_asm_80720D5C, 0xA0, 0xDC, 0.5f, 2, 0xD);
 }
 
 void func_menu_8002FC1C(Actor*, MenuAdditionalActorData*, s32);
@@ -1575,7 +1580,7 @@ void func_menu_8002C584(Actor *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002C634)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002C634.s")
 #else
-// C: imported/menu/func_menu_8002C634.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002C634.c
 #endif
 
 extern u8 D_menu_80033F20[];
@@ -1612,7 +1617,7 @@ void func_menu_8002C91C(Actor *arg0, s32 arg1) {
     MaaD->unk17 = 0;
     for (i = 0; i < D_menu_80033878; i++) {
         spawnActor(ACTOR_MAIN_MENU_MULTIPLAYER_KONG, D_menu_8003386C[D_menu_8003387C[i]]);
-        a17C = gLastSpawnedActor->unk17C;
+        a17C = (AAD_8002C91C *)gLastSpawnedActor->unk17C;
         a17C->unk0 = D_menu_8003386C[D_menu_8003387C[i]];
         gLastSpawnedActor->control_state = D_menu_80033F20[i] | 0x80;
         gLastSpawnedActor->control_state_progress = D_menu_8003387C[i];
@@ -1627,7 +1632,7 @@ void func_menu_8002C91C(Actor *arg0, s32 arg1) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002CB18)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002CB18.s")
 #else
-// C: imported/menu/func_menu_8002CB18.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002CB18.c
 #endif
 
 extern u8 D_menu_80033F24[];
@@ -1649,20 +1654,20 @@ void func_menu_8002CB18(void) {
     aaD1 = gCurrentActorPointer->additional_actor_data;
     aad2 = aaD1->controller->additional_actor_data;
     delete_actor = FALSE;
-    func_global_asm_806BF920();
+    actorKongChainUpdate();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->animation_state->scale[0] *= 2.0f;
         gCurrentActorPointer->animation_state->scale[1] *= 2.0f;
         gCurrentActorPointer->animation_state->scale[2] *= 2.0f;
         playActorAnimation(gCurrentActorPointer, D_menu_800338B4[aaD1->unk8][gCurrentActorPointer->control_state_progress & 0xF]);
-        func_global_asm_806F0C18(gCurrentActorPointer);
+        playerKongHolsterGun(gCurrentActorPointer);
         gCurrentActorPointer->object_properties_bitfield |= 0x1000;
         aaD1->unk4 = D_global_asm_8076A100[gCurrentActorPointer->control_state & 0xF];
-        func_global_asm_8068A4C8(gCurrentActorPointer, gCurrentActorPointer->control_state_progress + 2, D_global_asm_8076A100[gCurrentActorPointer->control_state & 0xF]);
+        actorConfigApplyAnimFrameByType(gCurrentActorPointer, gCurrentActorPointer->control_state_progress + 2, D_global_asm_8076A100[gCurrentActorPointer->control_state & 0xF]);
     }
     if (!(gCurrentActorPointer->control_state & 0x80)) {
         if (aaD1->unk4 != D_global_asm_8076A100[gCurrentActorPointer->control_state]) {
-            func_global_asm_8068A4C8(gCurrentActorPointer, gCurrentActorPointer->control_state_progress + 2, D_global_asm_8076A100[var_t0]);
+            actorConfigApplyAnimFrameByType(gCurrentActorPointer, gCurrentActorPointer->control_state_progress + 2, D_global_asm_8076A100[var_t0]);
             aaD1->unk4 = D_global_asm_8076A100[gCurrentActorPointer->control_state];
         }
         temp_t7 = D_global_asm_8076A0E4[gCurrentActorPointer->control_state] & 0x7F;
@@ -1710,7 +1715,7 @@ extern s8 D_global_asm_80745844;
 extern Struct80757044 D_global_asm_80744548[];
 extern Struct80757044 D_global_asm_80744568[];
 
-void func_global_asm_8060A398(s32);
+void seqUpdateVolume(s32);
 
 void func_menu_8002CFA4(Actor *arg0, s32 arg1) {
     MenuAdditionalActorData *MaaD = arg0->MaaD;
@@ -1752,10 +1757,10 @@ void func_menu_8002CFA4(Actor *arg0, s32 arg1) {
                             D_global_asm_8074583C = 0;
                         }
                     }
-                    func_global_asm_80737B58(0, ((D_global_asm_8074583C * 0x61A8) / 40));
-                    func_global_asm_80737B58(1, ((D_global_asm_8074583C * 0x61A8) / 40));
-                    func_global_asm_80737B58(2, ((D_global_asm_8074583C * 0x61A8) / 40));
-                    func_global_asm_80737B58(3, ((D_global_asm_8074583C * 0x61A8) / 40));
+                    n_alSndpSetGroupVol(0, ((D_global_asm_8074583C * 0x61A8) / 40));
+                    n_alSndpSetGroupVol(1, ((D_global_asm_8074583C * 0x61A8) / 40));
+                    n_alSndpSetGroupVol(2, ((D_global_asm_8074583C * 0x61A8) / 40));
+                    n_alSndpSetGroupVol(3, ((D_global_asm_8074583C * 0x61A8) / 40));
                     break;
                 case 2:
                     if (arg1 & 0x10) {
@@ -1769,29 +1774,29 @@ void func_menu_8002CFA4(Actor *arg0, s32 arg1) {
                             D_global_asm_80745840 = 0;
                         }
                     }
-                    func_global_asm_8060A398(0);
-                    func_global_asm_8060A398(2);
+                    seqUpdateVolume(0);
+                    seqUpdateVolume(2);
                     break;
                 case 3:
                     if (arg1 & 0x100) {
                         D_global_asm_80745844 = 0;
                         D_global_asm_8074583C = 0x28;
                         D_global_asm_80745840 = 0x28;
-                        func_global_asm_80737B58(0, ((D_global_asm_8074583C * 0x61A8) / 40));
-                        func_global_asm_80737B58(1, ((D_global_asm_8074583C * 0x61A8) / 40));
-                        func_global_asm_80737B58(2, ((D_global_asm_8074583C * 0x61A8) / 40));
-                        func_global_asm_80737B58(3, ((D_global_asm_8074583C * 0x61A8) / 40));
-                        func_global_asm_8060A398(0);
-                        func_global_asm_8060A398(2);
+                        n_alSndpSetGroupVol(0, ((D_global_asm_8074583C * 0x61A8) / 40));
+                        n_alSndpSetGroupVol(1, ((D_global_asm_8074583C * 0x61A8) / 40));
+                        n_alSndpSetGroupVol(2, ((D_global_asm_8074583C * 0x61A8) / 40));
+                        n_alSndpSetGroupVol(3, ((D_global_asm_8074583C * 0x61A8) / 40));
+                        seqUpdateVolume(0);
+                        seqUpdateVolume(2);
                         sp23 = 1;
                         func_menu_80027E10();
                     }
                     break;
             }
             if (arg1 & 2) {
-                if (func_global_asm_8060C6B8(0x1E, 0, 0, 0) != D_global_asm_80745844) {
-                    func_global_asm_8060C648(0x1E, 0, 0, 0, D_global_asm_80745844);
-                    func_global_asm_8060DEA8();
+                if (eepromGetField(0x1E, 0, 0, 0) != D_global_asm_80745844) {
+                    eepromSetField(0x1E, 0, 0, 0, D_global_asm_80745844);
+                    eepromRequestSaveRecords();
                 }
                 playSound(0x2C9, 0x7FFF, 63.0f, 1.0f, 0, 0);
                 MaaD->unk16 = 0;
@@ -1829,7 +1834,7 @@ Gfx *func_menu_8002D520(Actor *arg0, Gfx *dl) {
     global_properties_bitfield &= ~0x10;
     func_menu_800317E8(MaaD, 160.0f, 20.0f, &sp58, &sp54, 2, 0, 1.5f);
     dl = printStyledText(dl, 1, 0x280, sp54 * 4.0f, label_string_pointer_array[32], 0x81U);
-    dl = func_menu_8002F980(dl, MaaD, &label_string_pointer_array[33], 4, &sp60, 1, &sp50, 80.0f, -1);
+    dl = func_menu_8002F980(dl, MaaD, (s8 **)&label_string_pointer_array[33], 4, &sp60, 1, &sp50, 80.0f, -1);
     D_menu_80033674 = 0x3E8;
     dl = dl;
     func_menu_800317E8(MaaD, 160.0f, 150.0f, &sp58, &sp54, 2, 0, 1.5f);
@@ -1844,7 +1849,7 @@ Gfx *func_menu_8002D520(Actor *arg0, Gfx *dl) {
             dl = printStyledText(dl, 1, sp58, temp_f10, label_string_pointer_array[40], 0x81U);
             var_v0 = sp60 == 1 ? D_global_asm_8074583C : D_global_asm_80745840;
             _sprintf(sp40, "%d", (var_v0 + 1) >> 1);
-            dl = printStyledText(dl, 1, sp58, temp_f10 + 0x78, &sp40, 0x81U);
+            dl = printStyledText(dl, 1, sp58, temp_f10 + 0x78, (u8 *)&sp40, 0x81U);
             break;
         case 3:
             D_menu_80033674 = 0;
@@ -1902,7 +1907,7 @@ void func_menu_8002D8AC(Actor *arg0, s32 arg1) {
                     break;
                 case 2:
                     if (arg1 & 0x100) {
-                        func_global_asm_8060C8AC(0xFF);
+                        eepromInitConfigs(0xFF);
                         playSound(0x23C, 0x7FFF, 63.0f, 1.0f, 0, 0);
                     }
                     break;
@@ -1924,27 +1929,27 @@ void func_menu_8002D8AC(Actor *arg0, s32 arg1) {
                     D_global_asm_807550C8 &= 3;
                     if (optionChanged) {
                         for (i = 0; i < 101; i++) {
-                            func_global_asm_8061134C((label_string_pointer_array[i]));
+                            heapFreeDeferred((label_string_pointer_array[i]));
                         }
-                        func_global_asm_8061134C(label_string_pointer_array);
+                        heapFreeDeferred(label_string_pointer_array);
                         func_menu_800324CC();
                     }
                     break;
             }
             if (arg1 & 2) {
-                func_global_asm_8060C648(0x1F, 0, 0, 0, D_global_asm_807550C8);
-                func_global_asm_8060C648(0x20, 0, 0, 0, D_global_asm_80744530);
-                func_global_asm_8060DEA8();
+                eepromSetField(0x1F, 0, 0, 0, D_global_asm_807550C8);
+                eepromSetField(0x20, 0, 0, 0, D_global_asm_80744530);
+                eepromRequestSaveRecords();
                 playSound(0x2C9, 0x7FFF, 63.0f, 1.0f, 0, 0);
                 aaD->unk16 = 0;
                 aaD->unk13 = 1;
             } else {
-                func_menu_8002FD38(aaD, D_menu_800338FC, arg1);
+                func_menu_8002FD38((MenuAdditionalActorData *)aaD, D_menu_800338FC, arg1);
             }
         }
-        func_menu_8002FE08(aaD, D_menu_800338FC);
+        func_menu_8002FE08((MenuAdditionalActorData *)aaD, D_menu_800338FC);
     }
-    func_menu_8002FC1C(arg0, aaD, 1);
+    func_menu_8002FC1C(arg0, (MenuAdditionalActorData *)aaD, 1);
     if (newly_pressed_input_copy & (U_CBUTTONS | D_CBUTTONS)) {
         D_global_asm_80744544 ^= 0x100;
     }
@@ -1974,7 +1979,7 @@ Gfx *func_menu_8002DBDC(Actor *arg0, Gfx *dl) {
     global_properties_bitfield &= ~0x10;
     func_menu_800317E8(aaD, 160.0f, 20.0f, &x, &sp60, D_menu_800338FC, 0, 1.5f);
     dl = printStyledText(dl, 1, 640, sp60 * 4.0f, label_string_pointer_array[41], 0x81);
-    dl = func_menu_8002F980(dl, aaD, &label_string_pointer_array[42], D_menu_800338FC, &sp68, 1, &sp5C, 80.0f, -1);
+    dl = func_menu_8002F980(dl, aaD, (s8 **)&label_string_pointer_array[42], D_menu_800338FC, &sp68, 1, &sp5C, 80.0f, -1);
     D_menu_80033674 = 1000;
     func_menu_800317E8(aaD, 160.0f, 150.0f, &x, &sp60, 2, 0, 1.5f);
     y = sp60 * 4.0f;
@@ -2051,12 +2056,12 @@ void func_menu_8002DFA8(Actor *arg0, s32 arg1) {
                     switch (screen) {
                     case 0:
                         if (sp39 != 0xD) {
-                            func_global_asm_80712634(
+                            menuTransitionRequestTypeB(
                                 D_menu_80033900[sp39].map,
                                 D_menu_80033900[sp39].cutscene);
                         } else {
                             // End Sequence
-                            func_global_asm_807127F4(1);
+                            menuTransitionToCreditsOrMap28(1);
                         }
                         D_global_asm_80744514 = 3;
                         break;
@@ -2075,7 +2080,7 @@ void func_menu_8002DFA8(Actor *arg0, s32 arg1) {
                                 D_menu_800339A8 = 1;
                                 break;
                             default:
-                                func_global_asm_807126B0(
+                                menuSetupPlayerInventory(
                                     D_menu_80033978[sp39].map, 0,
                                     D_menu_80033978[sp39].kong, 3, 3, 1, 3);
                                     D_global_asm_80744514 = 5;
@@ -2083,7 +2088,7 @@ void func_menu_8002DFA8(Actor *arg0, s32 arg1) {
                         }
                         break;
                     case 2:
-                        func_global_asm_807126B0(
+                        menuSetupPlayerInventory(
                             D_menu_80033938[sp39].warp.map,
                             0,
                             D_menu_80033938[sp39].warp.kong,
@@ -2149,9 +2154,9 @@ Gfx *func_menu_8002E420(Actor *arg0, Gfx *dl) {
     func_menu_800317E8(MaaD, 160.0f, 20.0f, &sp114, &sp110, 2, 0, 1.5f);
     sp108 = sp110 * 4.0f;
     dl = printStyledText(dl, 1, 0x280, sp108, label_string_pointer_array[54], 0x81U);
-    dl = func_menu_8002F980(dl, MaaD, &label_string_pointer_array[55], 5, &sp118, 1, &sp10C, 140.0f, D_menu_800339A4);
-    _sprintf(&sp40, "%d", D_menu_80033990[sp118]);
-    dl = printStyledText(dl, 3, 0x2A8, sp108 + 0xC8, &sp40, 1U);
+    dl = func_menu_8002F980(dl, MaaD, (s8 **)&label_string_pointer_array[55], 5, &sp118, 1, &sp10C, 140.0f, D_menu_800339A4);
+    _sprintf((char *)&sp40, "%d", D_menu_80033990[sp118]);
+    dl = printStyledText(dl, 3, 0x2A8, sp108 + 0xC8, (u8 *)&sp40, 1U);
     D_menu_80033674 = 0x3E8;
     func_menu_800317E8(MaaD, 160.0f, 160.0f, &sp114, &sp110, 1, 0, 1.5f);
     sp108 = sp110 * 4.0f;
@@ -2168,11 +2173,11 @@ Gfx *func_menu_8002E420(Actor *arg0, Gfx *dl) {
             dl = printStyledText(dl, 1, sp114, sp108 + 0x40, label_string_pointer_array[0x4A + D_8074453E], 0x81U);
             break;
         case 3:
-            _sprintf(&sp40, "%s:%s", label_string_pointer_array[0x5E], label_string_pointer_array[0x31 + (D_global_asm_80744544 & 1)]);
+            _sprintf((char *)&sp40, "%s:%s", label_string_pointer_array[0x5E], label_string_pointer_array[0x31 + (D_global_asm_80744544 & 1)]);
             dl = printStyledText(dl, 1, sp114, sp108 + 0x40, (u8 *) &sp40, 0x81U);
             break;
         case 4:
-            _sprintf(&sp40, "%s:%s", label_string_pointer_array[0x56 + D_80744540], label_string_pointer_array[0x31 + (((1 << (D_80744540 + 1)) & D_global_asm_80744544) != 0)]);
+            _sprintf((char *)&sp40, "%s:%s", label_string_pointer_array[0x56 + D_80744540], label_string_pointer_array[0x31 + (((1 << (D_80744540 + 1)) & D_global_asm_80744544) != 0)]);
             dl = printStyledText(dl, 1, sp114, sp108 + 0x40, (u8 *) &sp40, 0x81U);
             break;
         }
@@ -2284,15 +2289,15 @@ void func_menu_8002E8B8(Actor *arg0, s32 arg1) {
 void func_menu_8002ECE8(void) {
     s32 i;
     for (i = 0; i < 5; i++) {
-        D_global_asm_80744548[i].score = func_global_asm_8060C6B8(0x19, 0, i, 0);
-        D_global_asm_80744548[i].initials[0] = func_global_asm_8060C6B8(0x16, 0, i, 0);
-        D_global_asm_80744548[i].initials[1] = func_global_asm_8060C6B8(0x17, 0, i, 0);
-        D_global_asm_80744548[i].initials[2] = func_global_asm_8060C6B8(0x18, 0, i, 0);
+        D_global_asm_80744548[i].score = eepromGetField(0x19, 0, i, 0);
+        D_global_asm_80744548[i].initials[0] = eepromGetField(0x16, 0, i, 0);
+        D_global_asm_80744548[i].initials[1] = eepromGetField(0x17, 0, i, 0);
+        D_global_asm_80744548[i].initials[2] = eepromGetField(0x18, 0, i, 0);
         D_global_asm_80744548[i].pad = 0;
-        D_global_asm_80744568[i].score = func_global_asm_8060C6B8(0x1D, 0, i, 0);
-        D_global_asm_80744568[i].initials[0] = func_global_asm_8060C6B8(0x1A, 0, i, 0);
-        D_global_asm_80744568[i].initials[1] = func_global_asm_8060C6B8(0x1B, 0, i, 0);
-        D_global_asm_80744568[i].initials[2] = func_global_asm_8060C6B8(0x1C, 0, i, 0);
+        D_global_asm_80744568[i].score = eepromGetField(0x1D, 0, i, 0);
+        D_global_asm_80744568[i].initials[0] = eepromGetField(0x1A, 0, i, 0);
+        D_global_asm_80744568[i].initials[1] = eepromGetField(0x1B, 0, i, 0);
+        D_global_asm_80744568[i].initials[2] = eepromGetField(0x1C, 0, i, 0);
         D_global_asm_80744568[i].pad = 0;
     }
 }
@@ -2300,22 +2305,22 @@ void func_menu_8002ECE8(void) {
 void func_menu_8002EE18(void) {
     s32 i;
     for (i = 0; i < 5; i++) {
-        func_global_asm_8060C648(0x19, 0, i, 0, D_global_asm_80744548[i].score);
-        func_global_asm_8060C648(0x16, 0, i, 0, D_global_asm_80744548[i].initials[0]);
-        func_global_asm_8060C648(0x17, 0, i, 0, D_global_asm_80744548[i].initials[1]);
-        func_global_asm_8060C648(0x18, 0, i, 0, D_global_asm_80744548[i].initials[2]);
-        func_global_asm_8060C648(0x1D, 0, i, 0, D_global_asm_80744568[i].score);
-        func_global_asm_8060C648(0x1A, 0, i, 0, D_global_asm_80744568[i].initials[0]);
-        func_global_asm_8060C648(0x1B, 0, i, 0, D_global_asm_80744568[i].initials[1]);
-        func_global_asm_8060C648(0x1C, 0, i, 0, D_global_asm_80744568[i].initials[2]);
+        eepromSetField(0x19, 0, i, 0, D_global_asm_80744548[i].score);
+        eepromSetField(0x16, 0, i, 0, D_global_asm_80744548[i].initials[0]);
+        eepromSetField(0x17, 0, i, 0, D_global_asm_80744548[i].initials[1]);
+        eepromSetField(0x18, 0, i, 0, D_global_asm_80744548[i].initials[2]);
+        eepromSetField(0x1D, 0, i, 0, D_global_asm_80744568[i].score);
+        eepromSetField(0x1A, 0, i, 0, D_global_asm_80744568[i].initials[0]);
+        eepromSetField(0x1B, 0, i, 0, D_global_asm_80744568[i].initials[1]);
+        eepromSetField(0x1C, 0, i, 0, D_global_asm_80744568[i].initials[2]);
     }
-    func_global_asm_8060DEA8();
+    eepromRequestSaveRecords();
 }
 
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002EF68)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002EF68.s")
 #else
-// C: imported/menu/func_menu_8002EF68.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002EF68.c
 #endif
 
 extern s8 D_menu_80033F60;
@@ -2338,7 +2343,7 @@ void func_menu_8002EF68(Actor *arg0, s32 arg1) {
     if (MaaD->unk0 == 0.0f) {
         if (D_menu_80033F60 < 0) {
             if (arg1 & 1) {
-                func_global_asm_807126B0(D_menu_800339B8[D_menu_800339A8].map, 0, D_menu_800339B8[D_menu_800339A8].kong, 3, 3, 1, 3);
+                menuSetupPlayerInventory(D_menu_800339B8[D_menu_800339A8].map, 0, D_menu_800339B8[D_menu_800339A8].kong, 3, 3, 1, 3);
                 D_global_asm_80744514 = D_menu_800339A8 + 6;
             }
             if (arg1 & 2) {
@@ -2472,8 +2477,8 @@ void func_menu_8002F6C8(Actor *arg0, s32 arg1) {
     PlayerAdditionalActorData* PaaD = arg0->PaaD; // TODO: Might be MaaD
 
     if (D_menu_80033F60 == -1) {
-        func_menu_80030894(PaaD, &D_global_asm_80720CF0, 0x122, 0xD2, 0.75f, 2, 0);
-        func_menu_80030894(PaaD, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2, 0);
+        func_menu_80030894((MenuAdditionalActorData *)PaaD, &D_global_asm_80720CF0, 0x122, 0xD2, 0.75f, 2, 0);
+        func_menu_80030894((MenuAdditionalActorData *)PaaD, &D_global_asm_80720D14, 0x23, 0xD2, 0.75f, 2, 0);
     }
 }
 
@@ -2525,7 +2530,7 @@ void func_menu_8002F8EC(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8002F980)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8002F980.s")
 #else
-// C: imported/menu/func_menu_8002F980.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8002F980.c
 #endif
 
 typedef struct {
@@ -2696,7 +2701,7 @@ void func_menu_8002FEBC(void) {
             gPlayerPointer->control_state_progress = 0;
             playActorAnimation(gPlayerPointer, 0x347);
             gPlayerPointer->control_state_progress = 6;
-            func_global_asm_8061B650(D_global_asm_807F5D10);
+            camSetHoldMode(D_global_asm_807F5D10);
             menu_icon_transition_scale = 1.0f;
             PaaD->unk23C = 0x50;
         }
@@ -2739,8 +2744,8 @@ void func_menu_8002FEBC(void) {
         D_menu_80033F30 = 0;
         func_menu_80030340(gCurrentActorPointer, 0, NULL, 0);
         D_global_asm_80744514 = 0;
-        func_global_asm_8060AA58(0xFF);
-        func_global_asm_8060CB9C();
+        controllerSetActiveMask(0xFF);
+        eepromRequestValidateSlots();
     }
     func_menu_80030340(gCurrentActorPointer, 2, NULL, 0);
     addActorToTextOverlayRenderArray(func_menu_80030258, gCurrentActorPointer, 3U);
@@ -2824,7 +2829,7 @@ Gfx *func_menu_80030340(Actor *actor, s32 arg1, Gfx *dl, s32 arg3) {
             break;
         case 2:
             D_8076A0D0[aaD->unk12] = aaD->unk17;
-            func_global_asm_80659670(1.0f, 1.0f, 1.0f, 0);
+            lightSetColor(1.0f, 1.0f, 1.0f, 0);
             break;
     }
     switch (aaD->unk12) {
@@ -2991,15 +2996,15 @@ void func_menu_80030894(MenuAdditionalActorData *arg0, void *sprite, s32 x, s32 
     f32 d;
     f32 temp_f2;
 
-    func_global_asm_80714998(arg5);
-    func_global_asm_8071495C();
-    func_global_asm_807149FC(-1);
-    func_global_asm_80714950((s32)arg0);
-    func_global_asm_8071498C(func_menu_80030C14);
-    func_global_asm_80714A28(1);
+    effectSetFrameDelay(arg5);
+    effectSetScreenSpace();
+    effectSetDuration(-1);
+    effectSetSpeed((s32)arg0);
+    effectSetCallback(func_menu_80030C14);
+    effectSetFlags(1);
     sp3C = drawSpriteAtPosition(sprite, scale, x, y, -10.0f);
     temp_v0 = malloc(sizeof(Struct80717D84_80030894));
-    sp3C->unk384 = temp_v0;
+    sp3C->unk384 = (Struct80717D84_unk384 *)temp_v0;
     temp_v0->unk0 = arg6;
     temp_v0->unk4 = arg0->unk15;
     temp_v0->unk8 = sp3C->unk340;
@@ -3062,11 +3067,11 @@ void func_menu_80030A90(Struct80717D84 *arg0, s32 arg1) {
 
     if (arg0->unk384 == NULL) {
         arg0->unk384 = malloc(0x10);
-        var_v0 = arg0->unk384;
-        sp72 = func_global_asm_806119A0() * 0x10;
-        var_v0->unk0 = func_global_asm_80612794(sp72) * 60.0f;
-        var_v0->unk4 = func_global_asm_80612790(sp72) * 60.0f;
-        var_v0->unk8 = func_global_asm_806119FC() * 3.141f;
+        var_v0 = (Struct80030A90_malloc *)arg0->unk384;
+        sp72 = randomLcgNext() * 0x10;
+        var_v0->unk0 = mathSinF(sp72) * 60.0f;
+        var_v0->unk4 = mathCosF(sp72) * 60.0f;
+        var_v0->unk8 = randomFloat() * 3.141f;
         arg0->unk340 += (var_v0->unk0 * 3.0f);
         arg0->unk344 += (var_v0->unk4 * 3.0f);
         if (var_v0->unk0 > 0.0f) {
@@ -3075,25 +3080,25 @@ void func_menu_80030A90(Struct80717D84 *arg0, s32 arg1) {
             var_v0->unkC = -0.3f;
         }
     }
-    var_v0 = arg0->unk384;
+    var_v0 = (Struct80030A90_malloc *)arg0->unk384;
     arg0->unk340 += var_v0->unk0;
     arg0->unk344 += var_v0->unk4;
     var_v0->unk8 += var_v0->unkC;
     guRotateF(sp30, var_v0->unk8, 0, 0, 1.0f);
-    guMtxF2L(sp30, &arg0->unk128[0][D_global_asm_807444FC]);
+    guMtxF2L(sp30, (Mtx *)&arg0->unk128[0][D_global_asm_807444FC]);
 }
 
 // Jumptable
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_80030C14)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_80030C14.s")
 #else
-// C: imported/menu/func_menu_80030C14.c (tools/import_fn.py)
+// C: imported/menu/func_menu_80030C14.c
 #endif
 
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_8003155C)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_8003155C.s")
 #else
-// C: imported/menu/func_menu_8003155C.c (tools/import_fn.py)
+// C: imported/menu/func_menu_8003155C.c
 #endif
 
 s32 func_menu_800317E8(MenuAdditionalActorData *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, s32 arg5, s8 arg6, f32 arg7) {
@@ -3201,7 +3206,7 @@ void func_menu_80031B08(void) {
             gCurrentActorPointer->y_rotation = 0x800;
             gCurrentActorPointer->control_state_progress = 1;
             playActorAnimation(gCurrentActorPointer, 0x346);
-            func_global_asm_8061B650(D_global_asm_807F5D10);
+            camSetHoldMode(D_global_asm_807F5D10);
             dk_screen_transition_height = -35.0f;
             break;
         case 1:
@@ -3244,13 +3249,13 @@ void func_menu_80031B08(void) {
                 aaD->unk23C = 0x3E8;
             }
             if (aaD->unk23C == 8) {
-                func_global_asm_8071495C();
+                effectSetScreenSpace();
                 drawSpriteAtPosition(&D_global_asm_8071FE08, 8.3f, 160.0f, 120.0f, -10.0f);
                 playSound(0x23, 0x7FFF, 63.0f, 1.0f, 0, 0);
                 playSound(0x17, 0x7FFF, 63.0f, 1.0f, 0, 0);
                 for (i = 0; i != 5; i++) {
-                    func_global_asm_8071498C(func_menu_80030A90);
-                    func_global_asm_8071495C();
+                    effectSetCallback(func_menu_80030A90);
+                    effectSetScreenSpace();
                     drawSpriteAtPosition(&D_global_asm_8071FE64, 1.8f, 160.0f, 120.0f, -10.0f);
                 }
             }
@@ -3286,7 +3291,7 @@ void func_menu_80031B08(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_80032024)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_3E10/func_menu_80032024.s")
 #else
-// C: imported/menu/func_menu_80032024.c (tools/import_fn.py)
+// C: imported/menu/func_menu_80032024.c
 #endif
 
 /*
@@ -3329,7 +3334,7 @@ void func_menu_80032024(void) {
             MaaD->unk8 = gCurrentActorPointer->z_position;
             gCurrentActorPointer->y_rotation = 0;
             gCurrentActorPointer->z_rotation = 0x400;
-            func_global_asm_80626F8C(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, &sp54, &sp50, 0, 1.0f, 0);
+            camProjectToScreen(gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, &sp54, &sp50, 0, 1.0f, 0);
             sp50 -= 120.0f;
             if (sp50 < -35.0f && sp50 > -75.0f) {
                 D_menu_8003378C[0] = sp50;
@@ -3351,7 +3356,7 @@ void func_menu_80032024(void) {
 */
 
 s32 func_menu_800322D0(s32 fileIndex) {
-    return !func_global_asm_8060C6B8(0xD, 0, 0, fileIndex);
+    return !eepromGetField(0xD, 0, 0, fileIndex);
 }
 
 extern s16 D_global_asm_807FC828[];
@@ -3360,7 +3365,7 @@ extern s16 D_global_asm_807FC828[];
 s32 func_menu_80032304(void) {
     f32 completionPercentage;
 
-    func_global_asm_806ABE3C();
+    hudPauseMenuRefreshTotals();
     completionPercentage = 0.0f;
     completionPercentage += ((f32)D_global_asm_807FC828[0] * 0.4);
     completionPercentage += ((f32)D_global_asm_807FC828[2] * 0.25);

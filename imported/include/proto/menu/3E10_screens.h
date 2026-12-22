@@ -45,7 +45,7 @@ void menuCheckCheatCodeSequence(void);
 void menuHandleConfirmationInput(Actor *, s32);
 #endif
 #ifndef PROTO_SKIP_menuDrawFileSummary
-Gfx *menuDrawFileSummary(Actor *, Gfx *);
+Gfx *func_menu_800291CC(Actor *, Gfx *);
 #endif
 #ifndef PROTO_SKIP_menuDecodePiAddressConstant
 s32 menuDecodePiAddressConstant(s32);
@@ -66,7 +66,7 @@ void menuInitFileSelect(Actor *, s32);
 void menuMysteryHandleInput(Actor *, s32);
 #endif
 #ifndef PROTO_SKIP_menuMysteryDrawFileSlotLabel
-Gfx *menuMysteryDrawFileSlotLabel(Actor *, Gfx *);
+Gfx *func_menu_8002A088(Actor *, Gfx *);
 #endif
 #ifndef PROTO_SKIP_menuMysteryInit
 void menuMysteryInit(Actor *, s32);
@@ -78,22 +78,22 @@ void menuBossReplayHandleInput(Actor *, s32);
 Gfx *menuDrawSubmenuRing(Actor *, Gfx *);
 #endif
 #ifndef PROTO_SKIP_menuAssignPlayerControllerSlot
-void menuAssignPlayerControllerSlot(s32, s32);
+void func_menu_8002AA98(s32, s32);
 #endif
 #ifndef PROTO_SKIP_menuReleasePlayerControllerSlot
-void menuReleasePlayerControllerSlot(s32);
+void func_menu_8002AB28(s32);
 #endif
 #ifndef PROTO_SKIP_menuInitControllerSlots
 void menuInitControllerSlots(Actor *, s32);
 #endif
 #ifndef PROTO_SKIP_menuNextFreeControllerSlot
-s32 menuNextFreeControllerSlot(s32);
+s32 func_menu_8002ACD4(s32);
 #endif
 #ifndef PROTO_SKIP_menuPrevFreeControllerSlot
-s32 menuPrevFreeControllerSlot(s32);
+s32 func_menu_8002AD50(s32);
 #endif
 #ifndef PROTO_SKIP_menuHandleControllerSlotInput
-void menuHandleControllerSlotInput(Actor *, s32);
+void func_menu_8002ADC8(Actor *, s32);
 #endif
 #ifndef PROTO_SKIP_menuDrawCharacterSelect
 Gfx *menuDrawCharacterSelect(Actor *, Gfx *);
@@ -105,13 +105,13 @@ void menuInitCharacterSelect(Actor *, s32);
 void menuMultiplayerResultsHandleInput(Actor *, s32);
 #endif
 #ifndef PROTO_SKIP_menuDrawMultiplayerResults
-Gfx *menuDrawMultiplayerResults(Actor *, Gfx *);
+Gfx *func_menu_8002C634(Actor *, Gfx *);
 #endif
 #ifndef PROTO_SKIP_menuInitMultiplayerResults
 void menuInitMultiplayerResults(Actor *, s32);
 #endif
 #ifndef PROTO_SKIP_menuCharacterSelectUpdateActor
-void menuCharacterSelectUpdateActor(void);
+void func_menu_8002CB18(void);
 #endif
 #ifndef PROTO_SKIP_menuHandleSoundOptionsInput
 void menuHandleSoundOptionsInput(Actor *, s32);
@@ -144,10 +144,10 @@ void menuInitCheats(Actor *, s32);
 void menuLoadHighScores(void);
 #endif
 #ifndef PROTO_SKIP_menuSaveHighScores
-void menuSaveHighScores(void);
+void func_menu_8002EE18(void);
 #endif
 #ifndef PROTO_SKIP_menuHandleHighScoreNameEntryInput
-void menuHandleHighScoreNameEntryInput(Actor *, s32);
+void func_menu_8002EF68(Actor *, s32);
 #endif
 #ifndef PROTO_SKIP_menuDrawHighScoreTable
 Gfx *menuDrawHighScoreTable(Actor *, Gfx *);
@@ -159,22 +159,22 @@ void menuInitHighScores(Actor *, s32);
 void menuInsertHighScore(void);
 #endif
 #ifndef PROTO_SKIP_menuUpdateCameraPositions
-void menuUpdateCameraPositions(void);
+void func_menu_8002F8EC(void);
 #endif
 #ifndef PROTO_SKIP_menuDrawScrollSelector
-Gfx *menuDrawScrollSelector(Gfx *, struct MenuScreenState *, u8 **, s32, u32 *, s16, f32 *, f32, s16);
+Gfx *func_menu_8002F980(Gfx *, struct MenuScreenState *, u8 **, s32, u32 *, s16, f32 *, f32, s16);
 #endif
 #ifndef PROTO_SKIP_menuSetElementCoordinates
-Gfx *menuSetElementCoordinates(Gfx *, s32, f32, f32, f32);
+Gfx *func_menu_8002FB88(Gfx *, s32, f32, f32, f32);
 #endif
 #ifndef PROTO_SKIP_menuUpdateItemTransition
-void menuUpdateItemTransition(void *, struct MenuScreenState *, s32);
+void func_menu_8002FC1C(void *, struct MenuScreenState *, s32);
 #endif
 #ifndef PROTO_SKIP_menuHandleScrollInput
-void menuHandleScrollInput(struct MenuScreenState *, s32, s32);
+void func_menu_8002FD38(struct MenuScreenState *, s32, s32);
 #endif
 #ifndef PROTO_SKIP_menuUpdateScrollAnimation
-void menuUpdateScrollAnimation(struct MenuScreenState *, s32);
+void func_menu_8002FE08(struct MenuScreenState *, s32);
 #endif
 #ifndef PROTO_SKIP_menuInit
 void menuInit(void);
@@ -186,22 +186,22 @@ Gfx *menuInitGfxState(Gfx *, Actor *);
 Gfx *menuUpdateStateDispatch(Actor *, s32, Gfx *, s32);
 #endif
 #ifndef PROTO_SKIP_menuSpawnUiElementEffect
-void menuSpawnUiElementEffect(struct MenuScreenState *, void *, s32, s32, f32, s32, s32);
+void func_menu_80030894(struct MenuScreenState *, void *, s32, s32, f32, s32, s32);
 #endif
 #ifndef PROTO_SKIP_menuSparkleParticleUpdate
 void menuSparkleParticleUpdate(EffectNode *, u8 *);
 #endif
 #ifndef PROTO_SKIP_menuUpdateElementTargetAndColor
-void menuUpdateElementTargetAndColor(EffectNode *, u8 *);
+void func_menu_80030C14(EffectNode *, u8 *);
 #endif
 #ifndef PROTO_SKIP_menuEvaluateSelectorSpline
-s32 menuEvaluateSelectorSpline(struct MenuScreenState *, s32, f32 *, f32 *, f32 *, s16 *, s16 *);
+s32 func_menu_8003155C(struct MenuScreenState *, s32, f32 *, f32 *, f32 *, s16 *, s16 *);
 #endif
 #ifndef PROTO_SKIP_menuComputeElementPosition
-s32 menuComputeElementPosition(struct MenuScreenState *, f32, f32, f32 *, f32 *, s32, s8, f32);
+s32 func_menu_800317E8(struct MenuScreenState *, f32, f32, f32 *, f32 *, s32, s8, f32);
 #endif
 #ifndef PROTO_SKIP_menuEvaluateSpline
-f32 menuEvaluateSpline(f32 *, f32, f32 *);
+f32 func_menu_80031980(f32 *, f32, f32 *);
 #endif
 #ifndef PROTO_SKIP_menuActorStateDispatch
 void menuActorStateDispatch(void);
@@ -210,10 +210,10 @@ void menuActorStateDispatch(void);
 void menuUpdateKioskActor(void);
 #endif
 #ifndef PROTO_SKIP_menuUpdateKioskPodActor
-void menuUpdateKioskPodActor(void);
+void func_menu_80032024(void);
 #endif
 #ifndef PROTO_SKIP_menuCheckSaveFile
-s32 menuCheckSaveFile(s32);
+s32 func_menu_800322D0(s32);
 #endif
 #ifndef PROTO_SKIP_menuCalculateGamePercentage
 s32 menuCalculateGamePercentage(void);

@@ -190,7 +190,7 @@ s32 n_alFxParamHdl(void *filter, s32 paramID, void *param)
 	case LPFILT_PARAM:
 		if (f->delay[s].lp) {
 			f->delay[s].lp->fc = (s16)val;
-			_init_lpfilter(f->delay[s].lp);
+			_init_lpfilter((Struct8073BC74 *)f->delay[s].lp);
 		}
 		break;
 	}
@@ -316,11 +316,11 @@ Acmd *_n_saveBuffer(ALFx *arg0, s32 arg1, s16 *arg2, s32 arg3, Acmd *arg4) {
     Acmd *sp18;
 
     sp34 = arg4;
-    sp24 = &arg0->base[arg1][arg0->length];
+    sp24 = (u32)&arg0->base[arg1][arg0->length];
     if ((u32)arg2 < (u32)arg0->base[arg1]) {
         arg2 += arg0->length;
     }
-    sp28 = &arg2[184];
+    sp28 = (u32)&arg2[184];
     if (sp28 > sp24) {
         sp30 = (s32) (sp28 - sp24) >> 1;
         sp2C = (s32) (sp24 - (s32)arg2) >> 1;
@@ -370,7 +370,7 @@ f32 _doModFunc(ALDelay *arg0, s32 arg1) {
 
 Acmd *func_global_asm_8073FD90(s32, Acmd *);
 
-s32 *func_global_asm_8073E800(s32 arg0, Acmd *arg1) {
+s32 *n_alSynOutputPull(s32 arg0, Acmd *arg1) {
     Acmd *sp24;
     Acmd *sp20;
     Acmd *sp1C;
@@ -382,5 +382,5 @@ s32 *func_global_asm_8073E800(s32 arg0, Acmd *arg1) {
     sp1C = sp24++;
     sp1C->words.w0 = 0x062E0000;
     sp1C->words.w1 = n_syn->sv_dramout;
-    return sp24;
+    return (s32 *)sp24;
 }

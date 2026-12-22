@@ -3,7 +3,7 @@
 #define PROTO_GLOBAL_9CE20_PROJECTILE_BEHAVIOURS_H
 #include "common.h"
 #ifndef PROTO_SKIP_actorBoneChainSwingUpdate
-void actorBoneChainSwingUpdate();
+void actorBoneChainSwingUpdate(u8 nodeCount);
 #endif
 #ifndef PROTO_SKIP_projectileBehaviourEntryA
 void projectileBehaviourEntryA(void);

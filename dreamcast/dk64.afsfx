@@ -1,0 +1,7 @@
+# DK64's AICAflow sound residency map (DKR's dreamcast/aicaflow_tools/dkr.afsfx).
+#
+# Sound IDs are the game's sound numbers: entries 1.. of the effect bank's one instrument
+# (func_global_asm_80737638). `bank core` sounds load at boot and stay; `scene M` sounds load with
+# map M. A sound no pack lists loads on its own when it is first played (a disc read mid-scene).
+
+bank core

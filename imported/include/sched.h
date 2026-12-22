@@ -81,7 +81,7 @@ typedef struct {
 
 struct Actor;
 
-// Player struct array (stride 0x2F0) pointed to by gPlayerSlots
+// Player struct array (stride 0x2F0) pointed to by character_change_array
 // Health HUD state block (PlayerStruct.healthHud, healthHudReset in 10D2D0.c).
 typedef struct HealthHudInit {
     /* 0x0 */ f32 unk0;

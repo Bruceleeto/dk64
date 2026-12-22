@@ -180,7 +180,7 @@ Struct80755DA8 D_global_asm_80755DA8[0x1F] = {
     { MAP_DK_ISLES_OVERWORLD,           0x0007, PERMFLAG_ITEM_FAIRY_ISLES_KREM_ISLES,       FALSE },
     { MAP_HELM,                         0x0019, PERMFLAG_ITEM_FAIRY_HELM_1,                 FALSE },
     { MAP_HELM,                         0x001A, PERMFLAG_ITEM_FAIRY_HELM_2,                 FALSE },
-    { 0xFF,                             NULL,   NULL,                                       FALSE },
+    { 0xFF,                             0,      0,                                          FALSE },
 };
 
 typedef struct {
@@ -340,7 +340,7 @@ static Struct807FDCD0 D_global_asm_807FDCD0[0x18];
 
 static u8 temporary_flag_block[0xE];
 
-void func_global_asm_80731030(void) { // clearTemporaryFlags()
+void flagsClearAllBank2(void) { // clearTemporaryFlags()
     s32 flagIndex;
     
     for (flagIndex = 0; flagIndex != 0xE; flagIndex++) {
@@ -375,13 +375,13 @@ u8 isFlagSet(s16 flagIndex, u8 flagType) { // TODO: Can we use the FlagTypes enu
             flagBlock = getFlagBlockAddress(flagType);
             break;
         case FLAG_TYPE_TEMPORARY:
-            flagBlock = &temporary_flag_block;
+            flagBlock = (u8 *)&temporary_flag_block;
     }
     flagByte = flagIndex >> 3;
     return flagBlock[flagByte] >> (s16)(flagIndex - flagByte * 8) & 1;
 }
 
-void func_global_asm_807311C4(s16 flagIndex) {
+void flagUpdateRangeCompletion(s16 flagIndex) {
     s32 i;
     s32 chosenFlag;
 
@@ -411,7 +411,7 @@ void setFlag(s16 flagIndex, u8 newValue, u8 flagType) {
                 flagBlock = getFlagBlockAddress(flagType);
                 break;
             case FLAG_TYPE_TEMPORARY:
-                flagBlock = &temporary_flag_block;
+                flagBlock = (u8 *)&temporary_flag_block;
                 break;
         }
         flagByte = flagIndex >> 3;
@@ -421,22 +421,22 @@ void setFlag(s16 flagIndex, u8 newValue, u8 flagType) {
             flagBlock[flagByte] &= ~(1 << (s16)(flagIndex - (flagByte * 8)));
         }
         if (newValue && (flagType == FLAG_TYPE_PERMANENT)) {
-            func_global_asm_807311C4(flagIndex);
+            flagUpdateRangeCompletion(flagIndex);
         }
     }
 }
 
-void func_global_asm_807313BC(void) {
+void flagTempsPruneUnloadedMaps(void) {
     s32 i;
 
     for (i = 0; i < 24; i++) {
-        if (!func_global_asm_805FF938(D_global_asm_807FDCD0[i].unk0)) {
+        if (!mapFindSlotByMap(D_global_asm_807FDCD0[i].unk0)) {
             D_global_asm_807FDCD0[i].unk7 = 0;
         }
     }
 }
 
-void func_global_asm_80731410(s16 arg0, s16 arg1, s16 arg2, u8 arg3) {
+void flagTempRegister(s16 arg0, s16 arg1, s16 arg2, u8 arg3) {
     s32 i;
 
     for (i = 0; i < 24; i++) {
@@ -451,7 +451,7 @@ void func_global_asm_80731410(s16 arg0, s16 arg1, s16 arg2, u8 arg3) {
     }
 }
 
-void func_global_asm_807314F4(s16 arg0, s16 arg1) {
+void flagSetForMapObject(s16 arg0, s16 arg1) {
     s32 max = 0x71;
     s32 i;
 
@@ -471,7 +471,7 @@ void func_global_asm_807314F4(s16 arg0, s16 arg1) {
     }
 }
 
-u8 func_global_asm_807315D4(s16 arg0, s16 arg1) {
+u8 flagGetForMapObject(s16 arg0, s16 arg1) {
     s32 i;
     s32 max = 0x71;
 
@@ -483,7 +483,7 @@ u8 func_global_asm_807315D4(s16 arg0, s16 arg1) {
     return FALSE;
 }
 
-u8 func_global_asm_80731654(s16 arg0, s16 arg1) {
+u8 flagValueForMapObject(s16 arg0, s16 arg1) {
     s32 i;
     s32 max = 0x71;
 
@@ -506,7 +506,7 @@ u8 func_global_asm_80731654(s16 arg0, s16 arg1) {
     return 0;
 }
 
-s16 func_global_asm_80731784(s16 map, s16 spawnerID, s32 *arg2) {
+s16 spawnFlagLookup(s16 map, s16 spawnerID, s32 *arg2) {
     s16 max = 0x1F;
 
     for (*arg2 = 0; *arg2 < max; *arg2 = *arg2 + 1) {
@@ -520,12 +520,12 @@ s16 func_global_asm_80731784(s16 map, s16 spawnerID, s32 *arg2) {
     return -1;
 }
 
-s32 func_global_asm_807317FC(s16 arg0, s16 arg1) {
+s32 spawnFlagConditionMet(s16 arg0, s16 arg1) {
     s32 flagIndex;
     s32 sp20;
     u8 flagIsSet;
 
-    flagIndex = func_global_asm_80731784(arg0, arg1, &sp20);
+    flagIndex = spawnFlagLookup(arg0, arg1, &sp20);
     if ((flagIndex >= 0)) {
         flagIsSet = isFlagSet(flagIndex, FLAG_TYPE_PERMANENT);
         if (flagIsSet && D_global_asm_80755DA8[sp20].unk6) {
@@ -539,7 +539,7 @@ s32 func_global_asm_807317FC(s16 arg0, s16 arg1) {
     return TRUE;
 }
 
-s32 func_global_asm_807318AC(s16 arg0, s16 arg1) {
+s32 flagTryTriggerOnce(s16 arg0, s16 arg1) {
     s32 i;
     s32 max = 0x16;
     s32 pad;
@@ -564,14 +564,14 @@ typedef struct {
     s16 s2;
 } Struct8073195C;
 
-s16 func_global_asm_8073195C(s16 arg0) {
+s16 flagLookupIdByIndex(s16 arg0) {
     if (arg0 == 0) {
         return -1;
     }
     return ((Struct8073195C*)(&D_global_asm_80755EA0[21].flagIndex))[arg0].s1;
 }
 
-u8 func_global_asm_8073198C(s16 arg0) {
+u8 flagLookupValueById(s16 arg0) {
     s32 i;
     s32 max = 0x35;
 
@@ -584,7 +584,7 @@ u8 func_global_asm_8073198C(s16 arg0) {
 }
 
 // Returns a permanent flag index
-s32 func_global_asm_807319D8(s32 arg0, s32 arg1, s32 arg2) {
+s32 flagGridIndex(s32 arg0, s32 arg1, s32 arg2) {
     s32 flagIndex = -1;
     if (arg1 < 8) {
         if (arg2 < 5) {
@@ -594,7 +594,7 @@ s32 func_global_asm_807319D8(s32 arg0, s32 arg1, s32 arg2) {
     return flagIndex;
 }
 
-s32 func_global_asm_80731A04(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 flagGridSumRows(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 flagIndex;
     s32 i;
     s32 count;
@@ -605,7 +605,7 @@ s32 func_global_asm_80731A04(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     
     for (i = arg1; i <= arg2; i++) {
-        flagIndex = func_global_asm_807319D8(arg0, i, arg3);
+        flagIndex = flagGridIndex(arg0, i, arg3);
         if (flagIndex >= 0) {
             count += isFlagSet(flagIndex, FLAG_TYPE_PERMANENT);
         }

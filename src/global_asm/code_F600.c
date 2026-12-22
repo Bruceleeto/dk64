@@ -12,9 +12,9 @@ extern OSContPad D_global_asm_807ECD28;
 extern OSContPad *D_global_asm_807ECDE8;
 extern OSContPad *D_global_asm_807ECDF4;
 
-void func_global_asm_8060AA58(u8);
+void controllerSetActiveMask(u8);
 
-u8 func_global_asm_8060A900(void) {
+u8 controllerInit(void) {
     osCreateMesgQueue(&D_global_asm_807ECCF0, &D_global_asm_807ECCE0, 4);
     osSetEventMesg(5, &D_global_asm_807ECCF0, NULL);
     osContInit(&D_global_asm_807ECCF0, &D_global_asm_807ECD09, &D_global_asm_807ECCD0);
@@ -25,22 +25,22 @@ u8 func_global_asm_8060A900(void) {
     D_global_asm_807ECD08 = 0;
     D_global_asm_807ECDE8 = &D_global_asm_807ECD10[0];
     D_global_asm_807ECDF4 = &D_global_asm_807ECD28;
-    func_global_asm_8060AA58(0xFF);
-    func_global_asm_8060E958();
+    controllerSetActiveMask(0xFF);
+    rumbleInit();
     return D_global_asm_807ECD09;
 }
 
 extern volatile u8 D_global_asm_807467C4; // should_poll_input
 
-void func_global_asm_8060A9BC(void) {
-    func_global_asm_8060AA04();
+void controllerStartRead(void) {
+    controllerWaitRead();
     if (D_global_asm_807467C4 == 0) {
         D_global_asm_807ECD08 = 1;
         osContStartReadData(&D_global_asm_807ECCF0);
     }
 }
 
-void func_global_asm_8060AA04(void) {
+void controllerWaitRead(void) {
     if (D_global_asm_807ECD08 != 0) {
         D_global_asm_80746834 = 2;
         osRecvMesg(&D_global_asm_807ECCF0, NULL, 1);
@@ -60,7 +60,7 @@ extern u8 D_global_asm_807ECD09;
 extern u8 D_global_asm_807ECDF8;
 extern u8 D_global_asm_807ECDFC[4];
 
-void func_global_asm_8060AA58(u8 arg0) {
+void controllerSetActiveMask(u8 arg0) {
     s32 i;
     u8 new_var;
     s32 j;
@@ -87,11 +87,11 @@ void func_global_asm_8060AA58(u8 arg0) {
     }
 }
 
-u8 func_global_asm_8060AB38(s32 arg0) {
+u8 controllerGetPort(s32 arg0) {
     return D_global_asm_807ECDFC[arg0];
 }
 
-void func_global_asm_8060AB48(OSContPad *arg0) {
+void controllerCompactPads(OSContPad *arg0) {
     s32 i, j;
 
     j = 0;
@@ -105,11 +105,11 @@ void func_global_asm_8060AB48(OSContPad *arg0) {
     }
 }
 
-u8 func_global_asm_8060AC28(void) {
+u8 controllerGetActiveMask(void) {
     return D_global_asm_807ECDF8;
 }
 
-void func_global_asm_8060AC34(OSContPad *arg0) {
+void controllerGetReadData(OSContPad *arg0) {
     if (D_global_asm_807467C4 == 0) {
         if (D_global_asm_807ECD08 != 0) {
             osContGetReadData(arg0);
@@ -118,15 +118,15 @@ void func_global_asm_8060AC34(OSContPad *arg0) {
     D_global_asm_807ECD08 = 0;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8060AC7C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F600/func_global_asm_8060AC7C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_controllerUpdate)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F600/controllerUpdate.s")
 #else
-// C: imported/global_asm/func_global_asm_8060AC7C.c (tools/import_fn.py)
+// C: imported/global_asm/controllerUpdate.c
 #endif
 
 //Matches outside of bss nonsense
 /*
-void func_global_asm_806F3E0C(OSContPad *, OSContPad *);
+void playerStateWaypointAimUpdate(OSContPad *, OSContPad *);
 OSContPad D_global_asm_807ECD60;
 extern UnkInputStruct D_global_asm_807ECD68[4];
 extern s8 D_global_asm_80746834;
@@ -135,10 +135,10 @@ extern OSMesgQueue D_global_asm_807ECCF0;
 extern u8 D_global_asm_807ECD09;
 extern u16 D_global_asm_807ECDF0;
 extern u8 D_global_asm_807ECDF8;
-void func_global_asm_80611730(void);
-void func_global_asm_80611844(void);
+void heapTickDeferredFrees(void);
+void heapCodeEnd(void);
 
-void func_global_asm_8060AC7C(void) {
+void controllerUpdate(void) {
     s16 temp_a1_3;
     u16 var_t2;
     s32 *var_v0_2;
@@ -164,17 +164,17 @@ void func_global_asm_8060AC7C(void) {
             D_global_asm_80746834 = 3;
             osRecvMesg(&D_global_asm_807ECCF0, NULL, 1);
             D_global_asm_80746834 = 0;
-            func_global_asm_8060EA28();
+            rumbleUpdate();
         }
         switch (is_autowalking) {
         case 0:
-            func_global_asm_80712944(D_global_asm_807ECDE8);
-            func_global_asm_8060B110(D_global_asm_807ECDE8);
+            controllerFilterInput(D_global_asm_807ECDE8);
+            controllerLatchPad(D_global_asm_807ECDE8);
             break;
         case 2:
-            func_global_asm_80712944(D_global_asm_807ECDF4);
-            func_global_asm_8060B110(D_global_asm_807ECDF4);
-            func_global_asm_8060B4D4(D_global_asm_807ECDE8);
+            controllerFilterInput(D_global_asm_807ECDF4);
+            controllerLatchPad(D_global_asm_807ECDF4);
+            demoPlaybackReadPad(D_global_asm_807ECDE8);
             for (i = 0; i < 4; i++) {
                 if (D_global_asm_807ECD09 & (1 << i)) {
                     D_global_asm_807ECDE8[i].button |= D_global_asm_807ECDF4[i].button & 0x1000;
@@ -182,19 +182,19 @@ void func_global_asm_8060AC7C(void) {
             }
             break;
         case 3:
-            func_global_asm_80712944(D_global_asm_807ECDF4);
-            func_global_asm_8060B110(D_global_asm_807ECDF4);
-            func_global_asm_806F3E0C(D_global_asm_807ECDE8, D_global_asm_807ECDF4);
+            controllerFilterInput(D_global_asm_807ECDF4);
+            controllerLatchPad(D_global_asm_807ECDF4);
+            playerStateWaypointAimUpdate(D_global_asm_807ECDE8, D_global_asm_807ECDF4);
         }
     }
     if (in_adventure) {
-        func_global_asm_8060AB48(D_global_asm_807ECDE8);
+        controllerCompactPads(D_global_asm_807ECDE8);
     }
     // Anti-tamper
     newly_pressed_input_copy = (D_global_asm_807ECD58.button ^ D_global_asm_807ECD60.button) & D_global_asm_807ECD58.button;
     var_v1 = 0;
-    var_v0_2 = (s32 *)func_global_asm_80611730;
-    var_a0 = func_global_asm_80611844;
+    var_v0_2 = (s32 *)heapTickDeferredFrees;
+    var_a0 = heapCodeEnd;
     while (var_v0_2 < var_a0) {
         var_v1 += *var_v0_2++;
     }
@@ -252,7 +252,7 @@ void func_global_asm_8060AC7C(void) {
 }
 */
 
-void func_global_asm_8060B110(OSContPad *arg0) {
+void controllerLatchPad(OSContPad *arg0) {
     D_global_asm_807ECD58.button = arg0->button;
     D_global_asm_807ECD58.stick_x = arg0->stick_x;
     D_global_asm_807ECD58.stick_y = arg0->stick_y;

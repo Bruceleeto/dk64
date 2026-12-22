@@ -21,7 +21,7 @@ extern u16 *D_global_asm_807ECE94;
 
 extern DKTV_OSContPad *D_global_asm_807ECE98;
 
-void func_global_asm_8060B430(Actor *arg0, DKTVExtraData *arg1) {
+void demoApplyPositionRecord(Actor *arg0, DKTVExtraData *arg1) {
     arg0->x_position = arg1->startingXPosition;
     arg0->y_position = arg1->startingYPosition;
     arg0->z_position = arg1->startingZPosition;
@@ -29,13 +29,13 @@ void func_global_asm_8060B430(Actor *arg0, DKTVExtraData *arg1) {
     memcpy(&D_global_asm_807FC950->character_progress[arg1->characterIndex], &arg1->characterProgress, sizeof(CharacterProgress));
 }
 
-s16 func_global_asm_8060B49C(Actor *arg0, s32 arg1) {
+s16 demoPlaybackStart(Actor *arg0, s32 arg1) {
     is_autowalking = 2;
-    func_global_asm_8060B430(arg0, &D_global_asm_807ECE20);
+    demoApplyPositionRecord(arg0, &D_global_asm_807ECE20);
     return D_global_asm_807463B0;
 }
 
-void func_global_asm_8060B4D4(OSContPad *arg0) {
+void demoPlaybackReadPad(OSContPad *arg0) {
     if (D_global_asm_807463AC < (D_global_asm_807463B0 - 1)) {
         arg0->stick_x = D_global_asm_807ECE98->stick_x;
         arg0->stick_y = D_global_asm_807ECE98->stick_y;
@@ -47,7 +47,7 @@ void func_global_asm_8060B4D4(OSContPad *arg0) {
     }
 }
 
-void func_global_asm_8060B55C(u16 *arg0) {
+void demoPlaybackReadCamYaw(u16 *arg0) {
     if (D_global_asm_807463AC < (D_global_asm_807463B0 - 1)) {
         *arg0 = D_global_asm_807ECE98->button & 0x7FFF;
         D_global_asm_807ECE98++;
@@ -57,7 +57,7 @@ void func_global_asm_8060B55C(u16 *arg0) {
     is_autowalking = 0;
 }
 
-void func_global_asm_8060B5C0(u8 *file) {
+void recordInitPositionBuffers(u8 *file) {
     s32 size;
 
     // Allocate buffer for camera + stick inputs
@@ -100,7 +100,7 @@ void func_global_asm_8060B5C0(u8 *file) {
     if (size);
 }
 
-void func_global_asm_8060B6CC(void) {
+void demoPlaybackReset(void) {
     D_global_asm_807463A8 = NULL;
     D_global_asm_807ECE90 = NULL;
     D_global_asm_807463AC = 0;
@@ -109,23 +109,23 @@ void func_global_asm_8060B6CC(void) {
     is_autowalking = 0;
 }
 
-void func_global_asm_8060B700(void) {
+void demoPlaybackFree(void) {
     if (D_global_asm_807463A8) {
         free(D_global_asm_807463A8);
     }
     if (D_global_asm_807ECE90) {
         free(D_global_asm_807ECE90);
     }
-    func_global_asm_8060B6CC();
+    demoPlaybackReset();
 }
 
-void func_global_asm_8060B750(s32 fileIndex) {
+void demoPlaybackLoad(s32 fileIndex) {
     void* file;
 
     // DK TV Inputs
     file = getPointerTableFile(TABLE_17_DKTV, fileIndex, 1, 1);
-    func_global_asm_8060B5C0(file);
-    func_global_asm_8066B434(file, 0xF8, 0x33);
+    recordInitPositionBuffers(file);
+    assetFreeBuffer(file, 0xF8, 0x33);
     D_global_asm_807ECE98 = D_global_asm_807463A8;
     D_global_asm_807ECE94 = D_global_asm_807ECE90;
     D_global_asm_807463AC = 0;
@@ -133,11 +133,11 @@ void func_global_asm_8060B750(s32 fileIndex) {
 }
 
 // This is assigned to current_character_index
-u8 func_global_asm_8060B7C4(void) {
+u8 demoGetStartKong(void) {
     return D_global_asm_807ECE30;
 }
 
-void func_global_asm_8060B7D0(Maps *mapPointer, s32 *exitPointer) {
+void demoGetStartMap(Maps *mapPointer, s32 *exitPointer) {
     *mapPointer = D_global_asm_807ECE20.map;
     *exitPointer = D_global_asm_807ECE20.exit;
 }

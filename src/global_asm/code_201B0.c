@@ -1,4 +1,10 @@
 #include "common.h"
+#ifdef TARGET_PC // the N64 side calls it with 3 arguments (camComputeFocusPosOffset)
+void camComputeFocusPos(void *st, f32 *outX, f32 *outY, f32 *outZ);
+#endif
+void camCueTimerTick(void);
+s16 camPathGetLength(s16 startPath);
+void camUpdateFollow(Actor *camActor, f32 *eyeX, f32 *eyeY, f32 *eyeZ, f32 *focusX, f32 *focusY, f32 *focusZ);
 
 typedef struct CutsceneBank_unk0 {
     u8 pad0[4];
@@ -47,7 +53,7 @@ typedef struct CutsceneBank {
     f32 unkDC;
 } CutsceneBank;
 
-void func_global_asm_80622B24(Actor *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, void *);
+void camComputeEyeFocus(Actor *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *, void *);
 
 extern OSTime D_global_asm_807F5CE0; // Needs to be static but that requires bss migration
 extern f32 D_global_asm_807574E0;
@@ -88,16 +94,16 @@ extern s16 D_global_asm_807476DC;
 extern s16 D_global_asm_807476E0;
 extern s16 D_global_asm_807476E8;
 
-u8 func_global_asm_8061B4B0(void) {
+u8 camCueTimerIsRunning(void) {
     return D_global_asm_807F5CE0 != 0;
 }
 
 // Matches, but D_global_asm_807F5CE0 needs to be static which requires .bss migration
 // https://decomp.me/scratch/Ssf91
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061B4E4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061B4E4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camCueTimerTick)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camCueTimerTick.s")
 #else
-// C: imported/global_asm/func_global_asm_8061B4E4.c (tools/import_fn.py)
+// C: imported/global_asm/camCueTimerTick.c
 #endif
 
 typedef struct {
@@ -111,9 +117,9 @@ typedef struct {
 extern Struct80747708 D_global_asm_80747708[];
 
 /*
-void func_global_asm_8061B4E4(void) {
+void camCueTimerTick(void) {
     if ((u32)(((((osGetTime() - D_global_asm_807F5CE0) * 64U))) / 3000U / 10000U) >= D_global_asm_80747708[D_global_asm_807F5D14].unk0) {
-        func_global_asm_80712524(D_global_asm_80747708[D_global_asm_807F5D14].unk4, D_global_asm_80747708[D_global_asm_807F5D14].unk5);
+        menuTransitionToMap(D_global_asm_80747708[D_global_asm_807F5D14].unk4, D_global_asm_80747708[D_global_asm_807F5D14].unk5);
         if (++D_global_asm_807F5D14 > 5) {
             D_global_asm_807F5CE0 = 0;
         }
@@ -121,7 +127,7 @@ void func_global_asm_8061B4E4(void) {
 }
 */
 
-void func_global_asm_8061B5C4(s16 playerIndex) {
+void camResetPlayerViewports(s16 playerIndex) {
     character_change_array[playerIndex].unk2D0 = character_change_array[playerIndex].unk2C4;
     character_change_array[playerIndex].unk2E9 = 0x18;
 }
@@ -132,7 +138,7 @@ typedef struct {
     u8 unkF3;
 } AAD_8061B610;
 
-void func_global_asm_8061B610(Actor *arg0) {
+void camSnapToTargetHeight(Actor *arg0) {
     AAD_8061B610 *aaD;
 
     aaD = arg0->additional_actor_data;
@@ -147,7 +153,7 @@ typedef struct {
     u8 unkF3;
 } AAD_8061B650;
 
-void func_global_asm_8061B650(Actor *arg0) {
+void camSetHoldMode(Actor *arg0) {
     AAD_8061B650 *aaD = arg0->additional_actor_data;
     aaD->unkF3 = 9;
 }
@@ -157,10 +163,10 @@ typedef struct {
     s16 unkB2;
 } Struct8061B660;
 
-void func_global_asm_8061B660(Struct8061B660 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
-    *arg1 += arg4 * func_global_asm_80612794(object_timer * arg6) * func_global_asm_80612794(arg0->unkB2 + 0x400);
-    *arg3 += arg4 * func_global_asm_80612794(object_timer * arg6) * func_global_asm_80612790(arg0->unkB2 + 0x400);
-    *arg2 += arg5 * func_global_asm_80612794(object_timer * arg7);
+void camApplySway(Struct8061B660 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
+    *arg1 += arg4 * mathSinF(object_timer * arg6) * mathSinF(arg0->unkB2 + 0x400);
+    *arg3 += arg4 * mathSinF(object_timer * arg6) * mathCosF(arg0->unkB2 + 0x400);
+    *arg2 += arg5 * mathSinF(object_timer * arg7);
 }
 
 typedef struct {
@@ -170,16 +176,16 @@ typedef struct {
     s8 unkFA;
 } Struct8061B7E0;
 
-void func_global_asm_8061B7E0(Actor *arg0, Struct8061B7E0 *arg1, f32 x, f32 z) {
+void camSampleFloorHeight(Actor *arg0, Struct8061B7E0 *arg1, f32 x, f32 z) {
     f32 y;
 
     y = 99999.0f;
     arg1->unkFA = 0;
-    func_global_asm_8066635C(arg0, x, y, z, &y);
-    arg1->unkFA = func_global_asm_8066715C(&arg1->unk90);
+    collisionCheckActorFloor(arg0, x, y, z, &y);
+    arg1->unkFA = collisionGetWaterSurface(&arg1->unk90);
 }
 
-void func_global_asm_8061B840(CameraPaad *arg0, s8 arg1) {
+void camSetSettleMode(CameraPaad *arg0, s8 arg1) {
     arg0->unkF7 = arg1;
 }
 
@@ -193,7 +199,7 @@ typedef struct {
 extern Struct807F94C0 D_global_asm_807F94C0[];
 extern u8 D_global_asm_807F9510;
 
-void func_global_asm_8061B84C(void) {
+void camSortFloorHits(void) {
     s16 i;
     s16 j;
     Struct807F94C0 temp;
@@ -214,10 +220,10 @@ void func_global_asm_8061B84C(void) {
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061B9B0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061B9B0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camFloorSnap)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camFloorSnap.s")
 #else
-// C: imported/global_asm/func_global_asm_8061B9B0.c (tools/import_fn.py)
+// C: imported/global_asm/camFloorSnap.c
 #endif
 
 typedef struct {
@@ -230,8 +236,8 @@ typedef struct {
     u8 unkFB;
 } AAD_8061C0FC;
 
-void func_global_asm_8061C0FC(AAD_8061C0FC *arg0) {
-    character_change_array[arg0->unkFB].unk2C4 = func_global_asm_80665E48(
+void camUpdatePlayerYaw(AAD_8061C0FC *arg0) {
+    character_change_array[arg0->unkFB].unk2C4 = mathAngleBetweenPointsRad(
         character_change_array[arg0->unkFB].look_at_eye_x,
         character_change_array[arg0->unkFB].look_at_eye_z,
         character_change_array[arg0->unkFB].look_at_at_x,
@@ -243,7 +249,7 @@ void func_global_asm_8061C0FC(AAD_8061C0FC *arg0) {
             character_change_array[arg0->unkFB].unk2C8 = (arg0->unkA8 * 4096.0) / TWO_PI;
             break;
         case 2:
-            func_global_asm_8060B55C(&character_change_array[arg0->unkFB].unk2C8);
+            demoPlaybackReadCamYaw(&character_change_array[arg0->unkFB].unk2C8);
             break;
         case 3:
             character_change_array[arg0->unkFB].unk2C8 = (arg0->unkA8 * 4096.0) / TWO_PI;
@@ -254,25 +260,25 @@ void func_global_asm_8061C0FC(AAD_8061C0FC *arg0) {
     }
 }
 
-void func_global_asm_8061C2C4(Actor *arg0, s32 arg1) {
+void camSetFlags(Actor *arg0, s32 arg1) {
     s32 temp;
     temp = arg0->CaaD->unkAC | arg1;
     arg0->CaaD->unkAC = temp;
 }
 
-void func_global_asm_8061C2D8(Actor *camera, s32 arg1) {
+void camClearFlags(Actor *camera, s32 arg1) {
     CameraPaad *aaD;
 
     aaD = camera->CaaD;
     aaD->unkAC &= ~arg1;
 }
 
-void func_global_asm_8061C2F0(Actor *camera, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, u8 arg7) {
+void camSetFixedView(Actor *camera, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, u8 arg7) {
     CameraPaad *aaD;
 
     aaD = camera->CaaD;
     if ((is_cutscene_active == 1) && (arg7 != 0)) {
-        func_global_asm_8061D4E4(camera);
+        camEndPath(camera);
     }
     if ((is_cutscene_active != 1) || (arg7 != 0)) {
         aaD->unkAC |= 0x80000000;
@@ -285,7 +291,7 @@ void func_global_asm_8061C2F0(Actor *camera, f32 arg1, f32 arg2, f32 arg3, f32 a
     aaD->unk34 = arg6;
 }
 
-void func_global_asm_8061C39C(Actor *camera) {
+void camApplyFixedView(Actor *camera) {
     CameraPaad *aaD;
 
     aaD = camera->CaaD;
@@ -297,7 +303,7 @@ void func_global_asm_8061C39C(Actor *camera) {
     character_change_array[aaD->unkFB].look_at_at_z = aaD->unk34;
 }
 
-void func_global_asm_8061C458(Actor *camera, s32 arg1) {
+void camSetTargetFocusActor(Actor *camera, s32 arg1) {
     CameraPaad *aaD;
 
     aaD = camera->CaaD;
@@ -328,7 +334,7 @@ typedef struct {
     u8 unkFB;
 } AAD_8061C464;
 
-void func_global_asm_8061C464(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA) {
+void camSetTarget(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA) {
     AAD_8061C464 *aaD;
     AAD_8061C464_unk44 *aaD44;
 
@@ -346,36 +352,36 @@ void func_global_asm_8061C464(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 a
         aaD44->unk14 = arg9;
         aaD44->unk18 = argA;
         if (aaD->unkF3 == 3) {
-            func_global_asm_806EAB44(gPlayerPointer, 0);
+            playerLeaveViewMode(gPlayerPointer, 0);
         }
         aaD->unkF3 = arg2;
     } else {
-        func_global_asm_806224CC(arg0, aaD->unk0);
+        camReturnToFollow(arg0, (Actor *)aaD->unk0);
     }
 }
 
-void func_global_asm_8061C518(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA) {
+void camSetTargetCutsceneUnscaled(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA) {
     f32 sp3C;
 
     sp3C = arg1->animation_state->scale[1];
     if (is_cutscene_active == 1) {
-        func_global_asm_8061D4E4(arg0);
+        camEndPath(arg0);
     }
     D_global_asm_8076A0B3 = 0;
     D_global_asm_8076A0B1 |= 0x10;
     arg1->animation_state->scale[1] = 0.15f;
-    func_global_asm_8061C6A8(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, argA);
+    camSetTargetScaled(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, argA);
     arg1->animation_state->scale[1] = sp3C;
     global_properties_bitfield &= ~1;
 }
 
-void func_global_asm_8061C600(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA) {
+void camSetTargetCutscene(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA) {
     if (is_cutscene_active == 1) {
-        func_global_asm_8061D4E4(arg0);
+        camEndPath(arg0);
     }
     D_global_asm_8076A0B3 = 0;
     D_global_asm_8076A0B1 |= 0x10;
-    func_global_asm_8061C464(
+    camSetTarget(
         arg0,
         arg1,
         arg2,
@@ -390,7 +396,7 @@ void func_global_asm_8061C600(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 a
     );
 }
 
-void func_global_asm_8061C6A8(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 arg10) {
+void camSetTargetScaled(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 arg10) {
     AAD_8061C464 *new_var3;
     Actor *new_var2;
     AAD_8061C464 *new_var;
@@ -422,24 +428,24 @@ void func_global_asm_8061C6A8(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 a
         aaD44->unk14 = arg9;
         aaD44->unk18 = arg10;
         if (aaD->unkF3 == 3) {
-            func_global_asm_806EAB44(gPlayerPointer, 0);
+            playerLeaveViewMode(gPlayerPointer, 0);
         }
         aaD->unkF3 = arg2;
         global_properties_bitfield |= 0x2000;
-        func_global_asm_8061B5C4(aaD->unkFB);
+        camResetPlayerViewports(aaD->unkFB);
     } else {
-        func_global_asm_806224CC(arg0, aaD->unk0);
+        camReturnToFollow(arg0, (Actor *)aaD->unk0);
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061C804)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061C804.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camPathGetLength)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camPathGetLength.s")
 #else
-// C: imported/global_asm/func_global_asm_8061C804.c (tools/import_fn.py)
+// C: imported/global_asm/camPathGetLength.c
 #endif
 
 /*
-s16 func_global_asm_8061C804(s16 arg0) {
+s16 camPathGetLength(s16 arg0) {
     s16 spA6;
     u8 spA0;
     f32 sp94;
@@ -491,14 +497,14 @@ s16 func_global_asm_8061C804(s16 arg0) {
                     D_global_asm_807476F4 = var_s4;
                     D_global_asm_807F5CF0 = i;
                     sp80 = character_change_array->look_at_at_z;
-                    func_global_asm_8061D898();
-                    func_global_asm_80622B24(D_global_asm_807F5D10, &sp94, &sp90, &sp8C, &sp88, &sp84, &sp80, D_global_asm_807F5CE8);
+                    camLoadPathPoint();
+                    camComputeEyeFocus(D_global_asm_807F5D10, &sp94, &sp90, &sp8C, &sp88, &sp84, &sp80, D_global_asm_807F5CE8);
                     D_global_asm_807F5CF0 = 0;
                     D_global_asm_807476F4 = arg0;
                     D_global_asm_807F5D04 = sp94;
                     D_global_asm_807F5D06 = sp90;
                     D_global_asm_807F5D08 = sp8C;
-                    D_global_asm_807F5D0A = func_global_asm_80665DE0(sp88, sp80, sp94, sp8C);
+                    D_global_asm_807F5D0A = mathAngleBetweenPoints2D(sp88, sp80, sp94, sp8C);
                     D_global_asm_807F5CF4 |= 0x20;
                     D_global_asm_807F5CEC = 0;
                     D_global_asm_807F5CE8->unk168 = temp_s1;
@@ -513,7 +519,7 @@ s16 func_global_asm_8061C804(s16 arg0) {
 }
 */
 
-void func_global_asm_8061CAD8(void) {
+void camPausePath(void) {
     if (!(D_global_asm_807F5CF4 & 2)) {
         D_global_asm_807F5CF4 |= 0x40;
     } else {
@@ -521,7 +527,7 @@ void func_global_asm_8061CAD8(void) {
     }
 }
 
-void func_global_asm_8061CB08(void) {
+void camResumePath(void) {
     if (D_global_asm_807F5CF4 & 0x40) {
         D_global_asm_807F5CF4 &= 0xFFBF;
     } else {
@@ -529,34 +535,34 @@ void func_global_asm_8061CB08(void) {
     }
 }
 
-u8 func_global_asm_8061CB38(void) {
+u8 camIsPathPaused(void) {
     return (D_global_asm_807F5CF4 & 0x40) != 0;
 }
 
-u8 func_global_asm_8061CB50(void) {
+u8 camIsCutsceneActive(void) {
     return (is_cutscene_active == 1) || (D_global_asm_8076A0B1 & 0x10);
 }
 
-u8 func_global_asm_8061CB80(void) {
+u8 camIsPathFlag4Active(void) {
     return (D_global_asm_807F5CF4 & 4) != 0;
 }
 
-u8 func_global_asm_8061CB98(u8 arg0) {
+u8 camIsPlayingPath(u8 arg0) {
     return (is_cutscene_active == 1) && (arg0 == D_global_asm_807476F8);
 }
 
-void func_global_asm_8061CBCC(void) {
+void camRestartPath(void) {
     D_global_asm_807476F4 = D_global_asm_807476F8;
     D_global_asm_807F5CF0 = 0;
-    func_global_asm_8061D898();
+    camLoadPathPoint();
 }
 
-u8 func_global_asm_8061CC00(void) {
+u8 camIsFollowingActive(void) {
     if (D_global_asm_807F5D10->CaaD);
     return (D_global_asm_807F5D10->CaaD->unkF3 == 3) || (D_global_asm_807F5D10->CaaD->unkF3 == 0xB);
 }
 
-void func_global_asm_8061CC30(void) {
+void camRequestPathLength(void) {
     D_global_asm_807476EC = 1;
 }
 
@@ -634,13 +640,13 @@ s32 playCutscene(Actor *arg0, s16 arg1, u8 arg2) {
     gPlayerPointer->object_properties_bitfield |= 0x400;
     extra_player_info_pointer->unk10 = 0;
     D_global_asm_807F5D10->x_rotation = 0;
-    func_global_asm_80629174();
+    currentActorClearFlag();
     if (D_global_asm_807476EC != 0) {
-        sp26 = func_global_asm_8061C804(arg1);
+        sp26 = camPathGetLength(arg1);
     }
     D_global_asm_807476EC = 0;
     if ((arg1 == 0) && (current_map == MAP_DK_ISLES_DK_THEATRE)) {
-        func_global_asm_806119F0(0x8E32B6F7U);
+        setRandomSeed(0x8E32B6F7U);
         D_global_asm_807F5CE0 = osGetTime();
         D_global_asm_807F5D14 = 0;
     } else if (!isIntroStoryPlaying()) {
@@ -713,13 +719,13 @@ s32 playCutscene(Actor *arg0, s16 arg1, u8 arg2) {
     gPlayerPointer->object_properties_bitfield |= 0x400;
     extra_player_info_pointer->unk10 = 0;
     D_global_asm_807F5D10->x_rotation = 0;
-    func_global_asm_80629174();
+    currentActorClearFlag();
     if (D_global_asm_807476EC != 0) {
-        sp26 = func_global_asm_8061C804(arg1);
+        sp26 = camPathGetLength(arg1);
     }
     D_global_asm_807476EC = 0;
     if ((arg1 == 0) && (current_map == MAP_DK_ISLES_DK_THEATRE)) {
-        func_global_asm_806119F0(0x8E32B6F7U);
+        setRandomSeed(0x8E32B6F7U);
         D_global_asm_807F5CE0 = osGetTime();
         D_global_asm_807F5D14 = 0;
     } else if (!isIntroStoryPlaying()) {
@@ -729,7 +735,7 @@ s32 playCutscene(Actor *arg0, s16 arg1, u8 arg2) {
 }
 */
 
-void func_global_asm_8061CF24(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3) {
+void camGetPathStartPose(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3) {
     if (D_global_asm_807F5CF4 & 0x20) {
         *arg0 = D_global_asm_807F5D04;
         *arg1 = D_global_asm_807F5D06;
@@ -739,11 +745,11 @@ void func_global_asm_8061CF24(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3) {
     }
 }
 
-void func_global_asm_8061CF80(s16 arg0) {
+void camSetPathLookAhead(s16 arg0) {
     D_global_asm_807F5CEE = arg0;
 }
 
-void func_global_asm_8061CF90(Actor *arg0, s16 arg1) {
+void camSetPathLookActor(Actor *arg0, s16 arg1) {
     if (arg0 != NULL) {
         D_global_asm_807F5CE8 = arg0;
     } else {
@@ -759,12 +765,12 @@ typedef struct {
     s32 unkAC;
 } AAD_8061CFCC;
 
-void func_global_asm_8061CFCC(Actor *arg0) {
+void camClearActorRefs(Actor *arg0) {
     AAD_8061CFCC *aaD;
 
     aaD = D_global_asm_807F5D10->additional_actor_data;
     if (arg0 == D_global_asm_807F5CE8) {
-        func_global_asm_8061CF90(NULL, 0);
+        camSetPathLookActor(NULL, 0);
     }
     if (arg0 == aaD->unk4) {
         aaD->unk4 = NULL;
@@ -775,7 +781,7 @@ void func_global_asm_8061CFCC(Actor *arg0) {
     }
 }
 
-void func_global_asm_8061D058(void) {
+void camNoop201B0(void) {
 
 }
 
@@ -791,7 +797,7 @@ typedef struct {
     f32 unkDC;
 } Struct_8061D060_arg0;
 
-void func_global_asm_8061D060(Struct_8061D060_arg0 *arg0) {
+void camUpdateFollowHeight(Struct_8061D060_arg0 *arg0) {
     f32 yPosition;
     Actor *actor;
 
@@ -858,7 +864,7 @@ void func_global_asm_8061D060(Struct_8061D060_arg0 *arg0) {
     }
 }
 
-void func_global_asm_8061D1FC(Actor* arg0) {
+void camUpdateFollowTargetDistance(Actor* arg0) {
     CameraPaad* CaaD;
     f32 temp_f2;
     f32 var_f0;
@@ -871,13 +877,13 @@ void func_global_asm_8061D1FC(Actor* arg0) {
             if (( CaaD->unkA == 0) || ((s32)  CaaD->unkA >= 0x9B)) {
                 CaaD->unkF0 = CaaD->unkEE;
             }
-            func_global_asm_8062217C(arg0, 1);
+            camSetZoomLevel(arg0, 1);
             CaaD->unkAC |= 8;
         } else {
             if ((CaaD->unkA) && ((s32) CaaD->unkA < 0x9B)) {
                 if (CaaD->unkEF) {
                     if ((CaaD->unkF0) && (CaaD->unkEF != CaaD->unkF0)) {
-                        func_global_asm_8062217C(arg0, CaaD->unkF0);
+                        camSetZoomLevel(arg0, CaaD->unkF0);
                     }
                     CaaD->unkAC &= ~8;
                 }
@@ -923,10 +929,10 @@ void func_global_asm_8061D1FC(Actor* arg0) {
 
 // Matched but needs .data migrated for D_global_asm_807476C8 to be marked static.
 // https://decomp.me/scratch/olW4u
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061D4E4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061D4E4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camEndPath)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camEndPath.s")
 #else
-// C: imported/global_asm/func_global_asm_8061D4E4.c (tools/import_fn.py)
+// C: imported/global_asm/camEndPath.c
 #endif
 
 extern OSTime D_global_asm_807476C8; // TODO: Not 100% on datatype, needs to be static and initialized to 0.
@@ -942,7 +948,7 @@ typedef struct {
 } AAD_8061D4E4;
 
 /*
-void func_global_asm_8061D4E4(Actor *arg0) {
+void camEndPath(Actor *arg0) {
     AAD_8061D4E4 *aaD;
 
     aaD = arg0->additional_actor_data;
@@ -950,7 +956,7 @@ void func_global_asm_8061D4E4(Actor *arg0) {
         if (D_global_asm_807F5CF4 & 4) {
             D_global_asm_807476FC = &D_global_asm_807F5B10;
         }
-        func_global_asm_80602488(0);
+        sfxSetMode(0);
         is_cutscene_active = 0;
         D_global_asm_8076A0B1 &= 0xFFEF;
         if (!(D_global_asm_807F5CF4 & 8)) {
@@ -962,13 +968,13 @@ void func_global_asm_8061D4E4(Actor *arg0) {
         aaD->unkC = -32768.0f;
         if (D_global_asm_807F5CF4 & 1) {
             global_properties_bitfield |= 0x2000;
-            func_global_asm_8061B5C4(aaD->unkFB);
+            camResetPlayerViewports(aaD->unkFB);
         }
         character_change_array[aaD->unkFB].fov_y = 45.0f;
         arg0->x_rotation = 0;
         D_global_asm_80770DC9 = D_global_asm_807F5CF6;
         D_global_asm_8076A068 += 0x1869F;
-        func_global_asm_80600C68();
+        timerQueuePurgeFlagged();
         D_global_asm_8076A068 += 0xFFFE7961;
         D_global_asm_807F5CF4 = 0;
         D_global_asm_807476C8 = 0;
@@ -995,7 +1001,7 @@ typedef struct {
 } Struct_8061D6A8_arg0;
 
 // TODO: Yuk, clean up stack and temp vars
-void func_global_asm_8061D6A8(Struct_8061D6A8_arg0 *arg0) {
+void camCalculateTargetDistanceAndAngles(Struct_8061D6A8_arg0 *arg0) {
     f32 dZ2;
     f32 dZ3;
     f32 dX2;
@@ -1016,10 +1022,10 @@ void func_global_asm_8061D6A8(Struct_8061D6A8_arg0 *arg0) {
 
     actor = arg0->unk0;
     D_global_asm_807476A8 = sqrtf(SQ(arg0->unk8C - actor->z_position) + SQ(arg0->unk84 - actor->x_position));
-    sp38 = func_global_asm_80612794(actor->y_rotation);
-    sp3C = func_global_asm_80612794(actor->y_rotation);
-    sp40 = func_global_asm_80612790(actor->y_rotation);
-    temp_f0_2 = func_global_asm_80612790(actor->y_rotation);
+    sp38 = mathSinF(actor->y_rotation);
+    sp3C = mathSinF(actor->y_rotation);
+    sp40 = mathCosF(actor->y_rotation);
+    temp_f0_2 = mathCosF(actor->y_rotation);
     temp_f2_2 = arg0->unk94;
     temp_f14 = arg0->unk8C;
     z = actor->z_position;
@@ -1028,10 +1034,10 @@ void func_global_asm_8061D6A8(Struct_8061D6A8_arg0 *arg0) {
     D_global_asm_807476AC = sqrtf(((temp_f14 - ((temp_f0_2 * temp_f2_2) + z)) * (temp_f14 - (z + (temp_f2_2 * sp40)))) + ((temp_f18 - (x + (temp_f2_2 * sp3C))) * (temp_f18 - (x + (temp_f2_2 * sp38)))));
     dZ2 = arg0->unk0->z_position - arg0->unk8C;
     dX2 = actor->x_position - arg0->unk84;
-    D_global_asm_807476B0 = func_global_asm_80611BB4(actor->y_position - arg0->unk88, sqrtf(SQ(dZ2) + SQ(dX2)));
+    D_global_asm_807476B0 = mathAtan2(actor->y_position - arg0->unk88, sqrtf(SQ(dZ2) + SQ(dX2)));
     dZ3 = actor->z_position - arg0->unk8C;
     dX3 = actor->x_position - arg0->unk84;
-    var_f2 = func_global_asm_80611BB4(arg0->unk6C - arg0->unk88, sqrtf(SQ(dZ3) + SQ(dX3)));
+    var_f2 = mathAtan2(arg0->unk6C - arg0->unk88, sqrtf(SQ(dZ3) + SQ(dX3)));
     if (D_global_asm_807476B0 > MATH_PI_F) {
         D_global_asm_807476B0 -= MATH_PI_F;
     } else {
@@ -1045,60 +1051,60 @@ void func_global_asm_8061D6A8(Struct_8061D6A8_arg0 *arg0) {
     D_global_asm_807476B0 -= var_f2;
 }
 
-void func_global_asm_8061D898(void) {
+void camLoadPathPoint(void) {
     D_global_asm_807F5D0C->unk168 = 0;
     D_global_asm_807F5D0C->unk160 = 0.0;
     D_global_asm_807F5CF2 = D_global_asm_807476FC->camera_bank[D_global_asm_807476F4].point_array[D_global_asm_807F5CF0];
     D_global_asm_807F5CEC = D_global_asm_807476FC->camera_bank[D_global_asm_807476F4].length_array[D_global_asm_807F5CF0];
-    func_global_asm_806F3DB0();
+    playerWaypointSnapInput();
 }
 
-void func_global_asm_8061D934(u8 arg0) {
+void camSetPath(u8 arg0) {
     D_global_asm_807476F4 = arg0;
     D_global_asm_807F5CF0 = 0;
-    func_global_asm_8061D898();
+    camLoadPathPoint();
 }
 
 extern u16 D_global_asm_807F5CF8;
 
-void func_global_asm_8061D968(u8 arg0, u8 arg1) {
+void camLoopPathStep(u8 arg0, u8 arg1) {
     if (D_global_asm_807476D8) {
         if (--D_global_asm_807476D8) {
             D_global_asm_807F5CF0 = D_global_asm_807F5CF8;
-            func_global_asm_8061D898();
+            camLoadPathPoint();
         }
     } else {
         D_global_asm_807476D8 = arg1;
         D_global_asm_807F5CF8 = arg0;
         D_global_asm_807F5CF0 = arg0;
-        func_global_asm_8061D898();
+        camLoadPathPoint();
     }
 }
 
-void func_global_asm_8061D9EC(s32 arg0, s32 arg1, s32 arg2) {
+void screenFadeOutCompleteCallback(s32 arg0, s32 arg1, s32 arg2) {
     loading_zone_transition_type = 0;
     loading_zone_transition_speed = -0.8f;
 }
 
-void func_global_asm_8061DA14(s32 arg0, s32 arg1, s32 arg2) {
+void screenFadeInStartCallback(s32 arg0, s32 arg1, s32 arg2) {
     D_global_asm_8076A0B1 |= 0x40;
     loading_zone_transition_type = 0;
     loading_zone_transition_speed = 0.8f;
-    func_global_asm_8060098C(&func_global_asm_8061D9EC, 0x8000003C, 0, 0, 0);
+    timerQueueAdd(&screenFadeOutCompleteCallback, 0x8000003C, 0, 0, 0);
 }
 
-void func_global_asm_8061DA84(s32 arg0, s32 arg1, s32 arg2) {
-    func_global_asm_8061CB08();
+void camResumePathCallback(s32 arg0, s32 arg1, s32 arg2) {
+    camResumePath();
 }
 
-void func_global_asm_8061DAAC(s16 arg0, s16 arg1, u16 arg2) {
+void camSetRollBlend(s16 arg0, s16 arg1, u16 arg2) {
     D_global_asm_807476E4 = arg2;
     D_global_asm_807476E8 = arg2;
     D_global_asm_807476DC = (arg0 << 0xC) / 360;
     D_global_asm_807476E0 = (arg1 << 0xC) / 360;
 }
 
-void func_global_asm_80620628(Actor *, f32, s16, u8);
+void camFindClearYaw(Actor *, f32, s16, u8);
 
 typedef struct {
     Actor *unk0;
@@ -1111,11 +1117,11 @@ typedef struct {
     u8 unkF6;
 } AAD_8061DB64;
 
-void func_global_asm_8061DB64(Actor *arg0) {
+void camSnapBehindTarget(Actor *arg0) {
     AAD_8061DB64 *aaD;
 
     aaD = arg0->additional_actor_data;
-    func_global_asm_80620628(arg0, -1.0f, aaD->unk0->y_rotation, 0);
+    camFindClearYaw(arg0, -1.0f, aaD->unk0->y_rotation, 0);
     aaD->unkF5 = 0xF;
     aaD->unkF6 = 0xF;
     global_properties_bitfield &= ~0x2000;
@@ -1136,18 +1142,18 @@ typedef struct {
     s16 unkEA;
 } AAD_8061F164;
 
-void func_global_asm_8061EDA0(Struct8061EDA0 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, u8 arg5);
-void func_global_asm_8061F164(AAD_8061F164 *aaD, s16 arg1);
-void func_global_asm_80622334(Actor*, s16);
-void func_global_asm_80627490(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
+void camApplyShake(Struct8061EDA0 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, u8 arg5);
+void camStartBlendRamp(AAD_8061F164 *aaD, s16 arg1);
+void camSetZoomForDistance(Actor*, s16);
+void camPolarFromPoints(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061DBD4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061DBD4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camUpdate)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camUpdate.s")
 #else
 extern s16 D_global_asm_807F5CD0;
 extern f32 D_global_asm_807476A4;
 // From Donkey-Kong-64-Recompiled, minus its interpolation lockdowns.
-void func_global_asm_80627F04(s32 arg0, s32 arg1, s32 arg2);
+void camPathCommandDispatch(s32 arg0, s32 arg1, s32 arg2);
 
 // View of CutsceneBank_FuncBank.params as either one s32 or two u16s.
 typedef union FuncBank_value {
@@ -1158,7 +1164,7 @@ typedef union FuncBank_value {
     } h;
 } FuncBank_value;
 
-void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4, f32* arg5, f32* arg6, f32* arg7, f32* arg8, f32* arg9) {
+void camUpdate(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4, f32* arg5, f32* arg6, f32* arg7, f32* arg8, f32* arg9) {
     CameraPaad* AAD;
     OSTime temp_v0_9;
     Actor* temp_v0; // 94
@@ -1174,7 +1180,7 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
     AAD = arg0->AAD_as_array[0];
     temp_v0 = AAD->unk0;
     D_global_asm_807F5CD0 = (s16) (s32) (temp_v0->unkAC - temp_v0->floor);
-    AAD->unk9E = func_global_asm_806CC190(AAD->unk9E, temp_v0->y_rotation, 4.0f);
+    AAD->unk9E = mathAngleEaseToward(AAD->unk9E, temp_v0->y_rotation, 4.0f);
     if ((temp_v0->object_properties_bitfield & 0x200) && !(AAD->unkAC & 0x100)) {
         getBonePosition(temp_v0, 8, &AAD->unkD8.x, &AAD->unkD8.y, &AAD->unkD8.z);
     } else {
@@ -1200,10 +1206,10 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
     if (AAD->unkF7 != 0) {
         AAD->unkF7--;
     }
-    func_global_asm_8061D060(AAD);
-    func_global_asm_8061D1FC(arg0);
-    arg0->z_rotation = func_global_asm_806CC190(arg0->z_rotation, temp_v0->z_rotation, 20.0f);
-    func_global_asm_8061C0FC(AAD);
+    camUpdateFollowHeight((Struct_8061D060_arg0 *)AAD);
+    camUpdateFollowTargetDistance(arg0);
+    arg0->z_rotation = mathAngleEaseToward(arg0->z_rotation, temp_v0->z_rotation, 20.0f);
+    camUpdatePlayerYaw((AAD_8061C0FC *)AAD);
     switch (is_cutscene_active) {
         case 0:
             if ((AAD->unkAC & 0x100) == 0) {
@@ -1231,11 +1237,11 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                     }
                 }
             }
-            func_global_asm_8061D6A8(AAD);
+            camCalculateTargetDistanceAndAngles((Struct_8061D6A8_arg0 *)AAD);
             if (AAD->unkAC & 0x80000000) {
-                func_global_asm_8061C39C(arg0);
+                camApplyFixedView(arg0);
             } else {
-                func_global_asm_80622B24(arg0, arg0->position.f, &arg0->position.f[1], &arg0->position.f[2], &AAD->unk78, &AAD->unk7C, &AAD->unk80, temp_v0);
+                camComputeEyeFocus(arg0, arg0->position.f, &arg0->position.f[1], &arg0->position.f[2], &AAD->unk78, &AAD->unk7C, &AAD->unk80, temp_v0);
                 if ((global_properties_bitfield & 0x2000) || (AAD->unkAC & 0x100000)) {
                     if (AAD->unkAC & 0x100000) {
                         temp_f0 = AAD->unk38;
@@ -1251,7 +1257,7 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                         arg0->position.f[2] = temp_f0;
                         *arg3 = temp_f0;
                         AAD->unk8C = temp_f0;
-                        func_global_asm_80602498();
+                        sfxStartAreaAmbient();
                     } else {
                         *arg1 = arg0->position.f[0];
                         AAD->unk84 = arg0->position.f[0];
@@ -1267,7 +1273,7 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                     *arg6 = AAD->unk80;
                     global_properties_bitfield ^= 0x2000;
                 } else {
-                    func_global_asm_80625320(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
+                    camUpdateFollow(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
                 }
             }
             break;
@@ -1275,12 +1281,12 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
             temp_v0_9 = osGetTime();
             D_global_asm_807476C8 = temp_v0_9 - D_global_asm_807476D0;
             D_global_asm_807476D0 = temp_v0_9;
-            if (func_global_asm_8061B4B0()) {
-                func_global_asm_8061B4E4();
+            if (camCueTimerIsRunning()) {
+                camCueTimerTick();
             }
-            func_global_asm_8061B7E0(arg0, AAD, *arg1, *arg3);
+            camSampleFloorHeight(arg0, (Struct8061B7E0 *)AAD, *arg1, *arg3);
             if (D_global_asm_807F5CF4 & 0x40) {
-                func_global_asm_8061B660(AAD, arg1, arg2, arg3, 0.2f, 0.1f, 50.0f, 40.0f);
+                camApplySway((Struct8061B660 *)AAD, arg1, arg2, arg3, 0.2f, 0.1f, 50.0f, 40.0f);
             } else {
                 if (D_global_asm_807476E4 != 0) {
                     D_global_asm_807476E4--;
@@ -1290,7 +1296,7 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                 do {
                     var_s1 = 0;
                     if (D_global_asm_807F5CEC == 0) {
-                        func_global_asm_8061D898();
+                        camLoadPathPoint();
                         D_global_asm_807F5CF0++;
                         if (D_global_asm_807476FC->camera_bank[D_global_asm_807476F4].point_count < D_global_asm_807F5CF0) {
                             if (D_global_asm_807F5CF4 & 0x10) {
@@ -1298,7 +1304,7 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                                     gPlayerPointer->unk6A |= 0x100;
                                 }
                             } else {
-                                func_global_asm_8061D4E4(arg0);
+                                camEndPath(arg0);
                             }
                         } else {
                             temp_t0 = D_global_asm_807476FC->camera_bank[D_global_asm_807476F4].length_array[D_global_asm_807F5CF0 - 1];
@@ -1313,7 +1319,7 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                                 case 12:
                                     playSong(params[0].h.valu16_0, 1.0f);
                                     if (D_global_asm_807F5CEC == 0) {
-                                        func_global_asm_8061D898();
+                                        camLoadPathPoint();
                                         D_global_asm_807F5CEC = 0;
                                         var_s1 = TRUE;
                                     }
@@ -1322,7 +1328,7 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                                     if (D_global_asm_807F5CF4 & 4) {
                                         D_global_asm_807476FC = &D_global_asm_807F5B10[0];
                                     }
-                                    func_global_asm_8061D4E4(arg0);
+                                    camEndPath(arg0);
                                     AAD->unkAC &= ~0x40000;
                                     if ((AAD->unkF3 != 0xB) && (AAD->unkF3 != 3)) {
                                         temp_f14_5 = gPlayerPointer->position.f[1];
@@ -1330,7 +1336,7 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                                         AAD->unk6C = temp_f14_5;
                                         AAD->unkA0 = sqrtf(SQ(*arg3 - gPlayerPointer->position.f[2]) + SQ(*arg1 - gPlayerPointer->position.f[0]));
                                         AAD->unkA4 = AAD->unkA0;
-                                        AAD->unkB2 = func_global_asm_80665DE0(gPlayerPointer->position.f[0], gPlayerPointer->position.f[2], *arg1, *arg3);
+                                        AAD->unkB2 = mathAngleBetweenPoints2D(gPlayerPointer->position.f[0], gPlayerPointer->position.f[2], *arg1, *arg3);
                                         temp_f14_5 = *arg2 - gPlayerPointer->position.f[1];
                                         AAD->unkB8 = temp_f14_5;
                                         arg0->distance_from_floor = temp_f14_5;
@@ -1344,44 +1350,44 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                                         AAD->unk7C = *arg5;
                                         AAD->unk80 = *arg6;
                                         if (D_global_asm_807FBB64 & 1) {
-                                            func_global_asm_8062217C(arg0, 2);
+                                            camSetZoomLevel(arg0, 2);
                                         } else {
-                                            func_global_asm_80622334(arg0, (s16) (s32) AAD->unkA0);
+                                            camSetZoomForDistance(arg0, (s16) (s32) AAD->unkA0);
                                         }
                                         AAD->unk94 = AAD->unkA0 / 3.0;
-                                        func_global_asm_8061F164(AAD, 0x1E);
+                                        camStartBlendRamp((AAD_8061F164 *)AAD, 0x1E);
                                         AAD->unkF3 = 1U;
                                         global_properties_bitfield &= ~0x2000;
-                                        func_global_asm_8061D6A8(AAD);
+                                        camCalculateTargetDistanceAndAngles((Struct_8061D6A8_arg0 *)AAD);
                                     }
                                     break;
                                 case 14:
-                                    func_global_asm_8060098C(func_global_asm_8061DA14,
+                                    timerQueueAdd(screenFadeInStartCallback,
                                         temp_t0 + 0x80000000, 0, 0, 0);
-                                    func_global_asm_8061D898();
+                                    camLoadPathPoint();
                                     D_global_asm_807F5CEC = 0;
                                     var_s1 = TRUE;
                                     break;
                                 case 13:
                                     if (temp_t0) {
-                                        func_global_asm_8060098C(func_global_asm_80627F04,
+                                        timerQueueAdd(camPathCommandDispatch,
                                             temp_t0 + 0x80000000,
                                             params[0].vals32,
                                             params[1].vals32,
                                             params[2].vals32);
                                     } else {
-                                        func_global_asm_80627F04(
+                                        camPathCommandDispatch(
                                             params[0].vals32,
                                             params[1].vals32,
                                             params[2].vals32);
                                     }
-                                    func_global_asm_8061D898();
+                                    camLoadPathPoint();
                                     D_global_asm_807F5CEC = 0;
                                     var_s1 = TRUE;
                                     break;
                                 case 6:
                                     D_global_asm_807F5CEE = temp_t0;
-                                    func_global_asm_8061D898();
+                                    camLoadPathPoint();
                                     D_global_asm_807F5CEC = 0;
                                     var_s1 = TRUE;
                                     break;
@@ -1413,14 +1419,14 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                             D_global_asm_807F5D0C->position.f[2] = D_global_asm_807F5CE8->position.f[2];
                             D_global_asm_807F5D0C->unk15E = MIN(0x14, D_global_asm_807F5CE8->unk15E);
                             D_global_asm_807F5D0C->y_rotation = D_global_asm_807F5CE8->y_rotation;
-                            func_global_asm_80622B24(arg0, arg1, arg2, arg3, &AAD->unk78, &AAD->unk7C, &AAD->unk80, D_global_asm_807F5D0C);
+                            camComputeEyeFocus(arg0, arg1, arg2, arg3, &AAD->unk78, &AAD->unk7C, &AAD->unk80, D_global_asm_807F5D0C);
                             *arg4 = AAD->unk78;
                             *arg5 = AAD->unk7C;
                             *arg6 = AAD->unk80;
                             break;
                         default:
                             D_global_asm_807476A4 = 0.3f;
-                            func_global_asm_80622B24(arg0, arg1, arg2, arg3, &AAD->unk78, &AAD->unk7C, &AAD->unk80, D_global_asm_807F5CE8);
+                            camComputeEyeFocus(arg0, arg1, arg2, arg3, &AAD->unk78, &AAD->unk7C, &AAD->unk80, D_global_asm_807F5CE8);
     
                             switch (D_global_asm_807476FC->function_bank[D_global_asm_807F5CF2].command) {
                                 case 7:
@@ -1429,7 +1435,7 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                                     break;
                                 default:
                                     var_f0 = D_global_asm_807F5CE8->distance_from_floor != 0.0f ? 0.3 : 0.1;
-                                    func_global_asm_80625994(arg0, var_f0, arg4, arg5, arg6);
+                                    camUpdateFocusPos(arg0, var_f0, arg4, arg5, arg6);
                                     break;
                             }
                             if ((global_properties_bitfield & 0x2000) == 0) {
@@ -1443,7 +1449,7 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
                             *arg6 = AAD->unk80;
                     }
                     if (AAD->unkF2) {
-                        func_global_asm_8061EDA0(AAD, arg1, arg2, arg3, AAD->unkC0, 0);
+                        camApplyShake((Struct8061EDA0 *)AAD, arg1, arg2, arg3, AAD->unkC0, 0);
                     }
                 }
             }
@@ -1456,14 +1462,14 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
         AAD->unkAC &= ~4;
     }
     if (AAD->unkF2 != 0) {
-        func_global_asm_8061EDA0(AAD, arg4, arg5, arg6, AAD->unkC0 * 0.333, 1);
+        camApplyShake((Struct8061EDA0 *)AAD, arg4, arg5, arg6, AAD->unkC0 * 0.333, 1);
     }
     if (!(AAD->unkAC & 0x100)) {
-        func_global_asm_80627490(&sp84, &sp80, *arg4, *arg5, *arg6, *arg1, *arg2, *arg3);
-        temp_f20 = func_global_asm_80612D10(sp80);
-        *arg8 = func_global_asm_80612790(arg0->x_rotation);
-        *arg7 = func_global_asm_80612794(arg0->x_rotation) * func_global_asm_80612D10(sp84) * temp_f20;
-        *arg9 = func_global_asm_80612794(arg0->x_rotation) * func_global_asm_80612D1C(sp84) * temp_f20;
+        camPolarFromPoints(&sp84, &sp80, *arg4, *arg5, *arg6, *arg1, *arg2, *arg3);
+        temp_f20 = cosApprox(sp80);
+        *arg8 = mathCosF(arg0->x_rotation);
+        *arg7 = mathSinF(arg0->x_rotation) * cosApprox(sp84) * temp_f20;
+        *arg9 = mathSinF(arg0->x_rotation) * sinApprox(sp84) * temp_f20;
         arg0->unkEC = arg0->x_rotation;
     }
     AAD->unkCC.x = temp_v0->position.f[0];
@@ -1472,24 +1478,24 @@ void func_global_asm_8061DBD4(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32*
 }
 #endif
 
-void func_global_asm_8061EA78(void) {
+void camResetAllPlayers(void) {
     u8 playerIndex;
     for (playerIndex = 0; playerIndex < cc_number_of_players; playerIndex++) {
         if (character_change_array[playerIndex].does_player_exist) {
-            func_global_asm_8061EB04(character_change_array[playerIndex].playerPointer, playerIndex);
+            camResetPlayer(character_change_array[playerIndex].playerPointer, playerIndex);
         }
     }
 }
 
 // rodata, doable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061EB04)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061EB04.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camResetPlayer)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camResetPlayer.s")
 #else
-// C: imported/global_asm/func_global_asm_8061EB04.c (tools/import_fn.py)
+// C: imported/global_asm/camResetPlayer.c
 #endif
 
 
-void func_global_asm_8061EDA0(Struct8061EDA0 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, u8 arg5) {
+void camApplyShake(Struct8061EDA0 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, u8 arg5) {
     s32 random;
     s32 temp_v1;
 
@@ -1508,7 +1514,7 @@ void func_global_asm_8061EDA0(Struct8061EDA0 *arg0, f32 *arg1, f32 *arg2, f32 *a
     }
 }
 
-void func_global_asm_8061EF4C(Actor *arg0, u8 arg1, u16 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
+void camStartShakeFromPoint(Actor *arg0, u8 arg1, u16 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
     f32 dX;
     f32 d;
     f32 dZ;
@@ -1520,9 +1526,9 @@ void func_global_asm_8061EF4C(Actor *arg0, u8 arg1, u16 arg2, f32 arg3, f32 arg4
     d = sqrtf(SQ(dX) + SQ(dY) + SQ(dZ));
     if (!(arg7 < d)) {
         if (d < arg6) {
-            func_global_asm_8061F0B0(arg0, arg1, arg2);
+            camStartShake(arg0, arg1, arg2);
         } else {
-            func_global_asm_8061F0B0(arg0, arg1, (arg2 * ((arg7 - d) / (arg7 - arg6))));
+            camStartShake(arg0, arg1, (arg2 * ((arg7 - d) / (arg7 - arg6))));
         }
     }
 }
@@ -1536,7 +1542,7 @@ typedef struct {
     u8 unkFB;
 } AAD_8061F0B0;
 
-void func_global_asm_8061F0B0(Actor *arg0, u8 arg1, u16 arg2) {
+void camStartShake(Actor *arg0, u8 arg1, u16 arg2) {
     AAD_8061F0B0 *aaD;
 
     aaD = arg0->additional_actor_data;
@@ -1549,11 +1555,11 @@ void func_global_asm_8061F0B0(Actor *arg0, u8 arg1, u16 arg2) {
     if (aaD->unkC0 <= arg2 * 100) {
         aaD->unkC0 = arg2 * 100;
     }
-    func_global_asm_8060E7EC(aaD->unkFB, MIN(0xFF, arg2 * 9), arg1 + 1);
+    rumbleRequest(aaD->unkFB, MIN(0xFF, arg2 * 9), arg1 + 1);
 }
 
 
-void func_global_asm_8061F164(AAD_8061F164 *aaD, s16 arg1) {
+void camStartBlendRamp(AAD_8061F164 *aaD, s16 arg1) {
     if (arg1 >= 0xB) {
         aaD->unkE8 = arg1;
         aaD->unkEA = aaD->unkE8;
@@ -1564,7 +1570,7 @@ typedef struct {
     Actor *unk0;
 } AAD_8061F18C;
 
-void func_global_asm_8061F18C(Actor *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void camStartBlendRampToEye(Actor *arg0, f32 arg1, f32 arg2, f32 arg3) {
     AAD_8061F18C *aaD;
     s16 sp2A;
     s16 pad;
@@ -1572,13 +1578,13 @@ void func_global_asm_8061F18C(Actor *arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 d;
 
     aaD = arg0->additional_actor_data;
-    sp2A = func_global_asm_80665DE0(aaD->unk0->x_position, aaD->unk0->z_position, arg1, arg3);
-    sp26 = func_global_asm_806CC14C(sp2A, func_global_asm_80665DE0(aaD->unk0->x_position, aaD->unk0->z_position, arg0->unk88, arg0->unk90));
+    sp2A = mathAngleBetweenPoints2D(aaD->unk0->x_position, aaD->unk0->z_position, arg1, arg3);
+    sp26 = mathAngleDistance(sp2A, mathAngleBetweenPoints2D(aaD->unk0->x_position, aaD->unk0->z_position, arg0->unk88, arg0->unk90));
     d = sqrtf(SQ(arg1 - arg0->unk88) + SQ(arg2 - arg0->unk8C) + SQ(arg3 - arg0->unk90));
-    func_global_asm_8061F164(aaD, d * MAX(1.0, sp26 * 0.0009765625));
+    camStartBlendRamp((AAD_8061F164 *)aaD, d * MAX(1.0, sp26 * 0.0009765625));
 }
 
-void func_global_asm_8061F2B8(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 *arg9, f32 *argA, f32 *argB) {
+void camClosestPointOnSegment(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 *arg9, f32 *argA, f32 *argB) {
     f32 d2;
     f32 d3;
     f32 d;
@@ -1609,7 +1615,7 @@ void func_global_asm_8061F2B8(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, 
     }
 }
 
-void func_global_asm_8061F4B0(u8 *arg0) {
+void camApplyZoneWeightLinks(u8 *arg0) {
     u8 *new_var;
     u8 *temp_a2;
     u8 i;
@@ -1620,7 +1626,7 @@ void func_global_asm_8061F4B0(u8 *arg0) {
         temp_v1 = *((new_var = arg0) + i);
         temp_a1 = new_var + i;
         if (temp_v1 != 0) {
-            temp_a2 = &D_global_asm_807476FC->lock_regions[temp_v1];
+            temp_a2 = (u8 *)&D_global_asm_807476FC->lock_regions[temp_v1];
             temp_a2[-4] |= temp_a1[6] & 0xF;
         }
     }
@@ -1641,28 +1647,28 @@ typedef struct {
 
 extern Struct807F5BD4 *D_global_asm_807F5BD4;
 
-void func_global_asm_8061F510(u8 arg0, u8 arg1) {
+void camSetZoneWeight(u8 arg0, u8 arg1) {
     D_global_asm_807F5BD4[arg0].unk18 = arg1;
 }
 
 // jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8061F53C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8061F53C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camEvaluateZones)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camEvaluateZones.s")
 #else
-// C: imported/global_asm/func_global_asm_8061F53C.c (tools/import_fn.py)
+// C: imported/global_asm/camEvaluateZones.c
 #endif
 
 #ifdef TARGET_PC
 // real return type: x86 sets only the low bytes, so the wider type read junk
-u8 func_global_asm_8062133C(Actor*, void*, f32*, f32*, f32*, f32);
+u8 camComputeFollowPos(Actor*, void*, f32*, f32*, f32*, f32);
 #else
-s32 func_global_asm_8062133C(Actor*, void*, f32*, f32*, f32*, f32);
+s32 camComputeFollowPos(Actor*, void*, f32*, f32*, f32*, f32);
 #endif
-void func_global_asm_80622334(Actor*, s16);
-void func_global_asm_80627490(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
+void camSetZoomForDistance(Actor*, s16);
+void camPolarFromPoints(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern s32 D_global_asm_807FBB68;
 
-void func_global_asm_80620628(Actor* arg0, f32 arg1, s16 arg2, u8 arg3) {
+void camFindClearYaw(Actor* arg0, f32 arg1, s16 arg2, u8 arg3) {
     CameraPaad* temp_s1;
     f32 temp_f24;
     s16 spBE;
@@ -1701,7 +1707,7 @@ void func_global_asm_80620628(Actor* arg0, f32 arg1, s16 arg2, u8 arg3) {
     if ((temp_v1->unk58 == 5) && (character_change_array[temp_s1->unkFB].unk2C0 != 1)) {
         var_f30 = 0.333f;
     }
-    func_global_asm_8062217C(arg0, 1);
+    camSetZoomLevel(arg0, 1);
     temp_f24 = var_f30 * 100.0f;
     temp_s1->unkB8 = 10.0f;
     arg0->distance_from_floor = 10.0f;
@@ -1709,19 +1715,19 @@ void func_global_asm_80620628(Actor* arg0, f32 arg1, s16 arg2, u8 arg3) {
     temp_s1->unkAC |= 0x80000;
     do {
         spA8 = FALSE;
-        var_s3 = func_global_asm_8062133C(arg0, temp_s1->unk0, &spB4, &spB0, &spAC, -1.0f) == 1;
+        var_s3 = camComputeFollowPos(arg0, temp_s1->unk0, &spB4, &spB0, &spAC, -1.0f) == 1;
         while (
             (temp_s1->unkA0 < temp_f24) &&
             (!var_s3) &&
             (
-                var_s4 = func_global_asm_80671E00(spB4, spB0, spAC, 10.0f * var_f30, &spBA, &spB8, 1U, 0xBCU),
+                var_s4 = collisionTestSphere(spB4, spB0, spAC, 10.0f * var_f30, &spBA, &spB8, 1U, 0xBCU),
                 !var_s4
             )
         ) {
             temp_s0 = temp_s1->unkB2;
             temp_s1->unkA0 += 10.0f * var_f30;
             arg0->distance_from_floor += var_f30 * 3.0f;
-            var_s3 = func_global_asm_8062133C(arg0, temp_s1->unk0, &spB4, &spB0, &spAC, -1.0f) == 1;
+            var_s3 = camComputeFollowPos(arg0, temp_s1->unk0, &spB4, &spB0, &spAC, -1.0f) == 1;
             temp_s1->unkB2 = temp_s0;
         }
         if (var_s4) {
@@ -1745,13 +1751,13 @@ void func_global_asm_80620628(Actor* arg0, f32 arg1, s16 arg2, u8 arg3) {
     } while (spA8);
     if ((spA5) || ((spBE < 0x1000) && (!var_s3))) {
         temp_s1->unkA4 = temp_s1->unkA0;
-        func_global_asm_80622334(arg0, temp_s1->unkA0);
+        camSetZoomForDistance(arg0, temp_s1->unkA0);
     } else {
         temp_s1->unkFF += arg3;
         spB4 = character_change_array->unk21C;
         spB0 = character_change_array->unk220;
         spAC = character_change_array->unk224;
-        func_global_asm_8062217C(arg0, 1);
+        camSetZoomLevel(arg0, 1);
         temp_s1->unkA0 = temp_s1->unkA4;
         arg0->distance_from_floor = temp_s1->unkB8;
         temp_s1->unkB2 = spAA;
@@ -1770,15 +1776,15 @@ void func_global_asm_80620628(Actor* arg0, f32 arg1, s16 arg2, u8 arg3) {
 
 
 // rodata
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80620B38)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80620B38.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camResolveWallCollision)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camResolveWallCollision.s")
 #else
-// C: imported/global_asm/func_global_asm_80620B38.c (tools/import_fn.py)
+// C: imported/global_asm/camResolveWallCollision.c
 #endif
 
 extern f32 D_global_asm_807476A8;
 
-s32 func_global_asm_80620F00(Actor* arg0, u8 arg1, u8 arg2) {
+s32 camHandleOcclusion(Actor* arg0, u8 arg1, u8 arg2) {
     f32 temp_f2;
     CameraPaad* temp_s0;
     PlayerAdditionalActorData* temp_v0;
@@ -1801,20 +1807,20 @@ s32 func_global_asm_80620F00(Actor* arg0, u8 arg1, u8 arg2) {
         if (arg1 && (temp_s0->unk0->unkB8 != 0.0f)) {
             if (var_a1 && !var_a2) {
                 temp_s0->unkB2 += 0x32;
-                func_global_asm_8061B840(temp_s0, 0xA);
+                camSetSettleMode(temp_s0, 0xA);
             } else if (var_a2 && !var_a1) {
                 temp_s0->unkB2 -= 0x32;
-                func_global_asm_8061B840(temp_s0, 0xA);
+                camSetSettleMode(temp_s0, 0xA);
             }
         }
         temp_s0->unkF4++;
         if (var_t7 && (temp_s0->unkF4 >= 0x15)) {
             temp_s0->unkF4 = 0U;
             if ((temp_s0->unk0->unkB8 != 0.0f) && (temp_s0->unk0->control_state != 0x59)) {
-                func_global_asm_80620628(arg0, 0.0f, temp_s0->unkB2, 1);
+                camFindClearYaw(arg0, 0.0f, temp_s0->unkB2, 1);
                 return TRUE;
             }
-            func_global_asm_80620628(arg0, 0.0f, temp_s0->unk0->y_rotation, 1);
+            camFindClearYaw(arg0, 0.0f, temp_s0->unk0->y_rotation, 1);
         }
         return TRUE;
     }
@@ -1825,7 +1831,7 @@ s32 func_global_asm_80620F00(Actor* arg0, u8 arg1, u8 arg2) {
 
 extern s8 D_global_asm_80744530;
 
-u8 func_global_asm_80621174(s32 arg0, PlayerAdditionalActorData *arg1, Actor *arg2) {
+u8 camShouldAutoRotate(s32 arg0, PlayerAdditionalActorData *arg1, Actor *arg2) {
     // Formatting is off here for better manual formatting. Whitespace doesn't affect the match here.
     return (arg2->control_state == 0x5B) || \
            ((D_global_asm_807FBB64 & 0x04000004) && (arg2->unkB8 != 0.0f)) || \
@@ -1843,17 +1849,17 @@ u8 func_global_asm_80621174(s32 arg0, PlayerAdditionalActorData *arg1, Actor *ar
 }
 
 // jumptable, rodata
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062133C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_8062133C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camComputeFollowPos)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camComputeFollowPos.s")
 #else
-// C: imported/global_asm/func_global_asm_8062133C.c (tools/import_fn.py)
+// C: imported/global_asm/camComputeFollowPos.c
 #endif
 
 // rodata
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80621E9C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80621E9C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camComputeFocusPos)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camComputeFocusPos.s")
 #else
-// C: imported/global_asm/func_global_asm_80621E9C.c (tools/import_fn.py)
+// C: imported/global_asm/camComputeFocusPos.c
 #endif
 
 typedef struct {
@@ -1861,15 +1867,15 @@ typedef struct {
     s16 unk9E;
 } Struct8062210C;
 
-void func_global_asm_8062210C(Struct8062210C *arg0, f32 *arg1, s32 arg2, f32 *arg3, f32 arg4) {
+void camComputeFocusPosOffset(Struct8062210C *arg0, f32 *arg1, s32 arg2, f32 *arg3, f32 arg4) {
 #ifdef TARGET_PC
     // It takes (st, x, y, z); on MIPS z is still in a3.
-    func_global_asm_80621E9C(arg0, arg1, arg2, arg3);
+    camComputeFocusPos(arg0, arg1, (f32 *)arg2, arg3);
 #else
-    func_global_asm_80621E9C(arg0, arg1, arg2);
+    camComputeFocusPos(arg0, arg1, arg2);
 #endif
-    *arg1 += arg4 * func_global_asm_80612794(arg0->unk9E);
-    *arg3 += arg4 * func_global_asm_80612790(arg0->unk9E);
+    *arg1 += arg4 * mathSinF(arg0->unk9E);
+    *arg3 += arg4 * mathCosF(arg0->unk9E);
 }
 
 
@@ -1881,7 +1887,7 @@ typedef struct {
 extern Struct80747B60 D_global_asm_80747B60[][4];
 extern s32 D_global_asm_807FBB68;
 
-u8 func_global_asm_8062217C(Actor *arg0, s16 arg1) {
+u8 camSetZoomLevel(Actor *arg0, s16 arg1) {
     CameraPaad *CaaD;
     u8 temp_v0;
     s16 mode;
@@ -1925,7 +1931,7 @@ u8 func_global_asm_8062217C(Actor *arg0, s16 arg1) {
 }
 
 
-void func_global_asm_80622334(Actor *arg0, s16 arg1) {
+void camSetZoomForDistance(Actor *arg0, s16 arg1) {
     s16 var_a2;
     s16 var_a3;
     s16 var_v0;
@@ -1965,7 +1971,7 @@ void func_global_asm_80622334(Actor *arg0, s16 arg1) {
         }
     }
 
-    func_global_asm_8062217C(arg0, var_a2);
+    camSetZoomLevel(arg0, var_a2);
 }
 
 typedef struct {
@@ -1982,7 +1988,7 @@ typedef struct {
     u8 unkF3;
 } AAD_806224CC;
 
-void func_global_asm_806224CC(Actor *arg0, Actor *arg1) {
+void camReturnToFollow(Actor *arg0, Actor *arg1) {
     AAD_806224CC *aaD;
     s32 pad2;
     s32 pad3;
@@ -1992,7 +1998,7 @@ void func_global_asm_806224CC(Actor *arg0, Actor *arg1) {
     aaD = arg0->additional_actor_data;
     oldF3Value = aaD->unkF3;
     if (gCurrentPlayer->unk6E[0] != -1) {
-        func_global_asm_80605314(gCurrentPlayer, 0);
+        sfxStopSlotSound(gCurrentPlayer, 0);
     }
     aaD->unk44 = 0;
     aaD->unkB0 = 0;
@@ -2001,18 +2007,18 @@ void func_global_asm_806224CC(Actor *arg0, Actor *arg1) {
     // TODO: Sort this out, possibly a switch case or an else if situation
     if (oldF3Value != 2) {
         if ((oldF3Value == 3) || (oldF3Value == 0xB)) {
-            func_global_asm_8061F164(aaD, 0xA);
+            camStartBlendRamp((AAD_8061F164 *)aaD, 0xA);
             aaD->unkB2 = arg1->y_rotation;
             return;
         }
         goto block_10;
     }
-    if ((aaD->unkED == 8) && (func_global_asm_806CC14C(aaD->unkB2, arg1->y_rotation) < 0x400)) {
-        func_global_asm_8061DB64(arg0);
+    if ((aaD->unkED == 8) && (mathAngleDistance(aaD->unkB2, arg1->y_rotation) < 0x400)) {
+        camSnapBehindTarget(arg0);
     }
     aaD->unkED = 0xFF;
 block_10:
-    func_global_asm_8061F164(aaD, 0x14);
+    camStartBlendRamp((AAD_8061F164 *)aaD, 0x14);
 }
 
 typedef struct {
@@ -2022,7 +2028,7 @@ typedef struct {
     u8 unkF3;
 } AAD_806225C0;
 
-void func_global_asm_806225C0(Actor *arg0) {
+void camSetFollowMode(Actor *arg0) {
     AAD_806225C0 *aaD;
 
     aaD = arg0->additional_actor_data;
@@ -2030,10 +2036,10 @@ void func_global_asm_806225C0(Actor *arg0) {
     aaD->unkF3 = 1;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806225D4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_806225D4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camComputeTargetEyePos)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camComputeTargetEyePos.s")
 #else
-// C: imported/global_asm/func_global_asm_806225D4.c (tools/import_fn.py)
+// C: imported/global_asm/camComputeTargetEyePos.c
 #endif
 
 typedef struct {
@@ -2056,17 +2062,17 @@ typedef struct {
     AAD_806228BC unk44; // TODO: Is this the right struct?
 } Struct806227F0_arg0;
 
-void func_global_asm_806227F0(Struct806227F0_arg0 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+void camComputeTargetFocusPos(Struct806227F0_arg0 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     AAD_806228BC *aaD = &arg0->unk44;
     s16 angle;
 
     angle = (aaD->unk0->y_rotation + aaD->unkC) & 0xFFF;
-    *arg1 = (func_global_asm_80612794(angle) * aaD->unkE) + aaD->unk4->x_position;
-    *arg3 = (func_global_asm_80612790(angle) * aaD->unkE) + aaD->unk4->z_position;
+    *arg1 = (mathSinF(angle) * aaD->unkE) + aaD->unk4->x_position;
+    *arg3 = (mathCosF(angle) * aaD->unkE) + aaD->unk4->z_position;
     *arg2 = aaD->unk4->y_position + aaD->unk12;
 }
 
-void func_global_asm_806228BC(Actor *actor, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, f32 *arg6) {
+void camComputeFirstPersonEyeFocus(Actor *actor, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, f32 *arg6) {
     AAD_806228BC *aaD;
     Actor *aaDActor;
     s16 temp_v0_5;
@@ -2084,16 +2090,16 @@ void func_global_asm_806228BC(Actor *actor, f32 *arg1, f32 *arg2, f32 *arg3, f32
     }
     *arg3 = aaDActor->z_position;
     if (aaDActor->unkFC != 0) {
-        temp_v0_5 = func_global_asm_80672A70(aaDActor->unkF4, aaDActor->unkF6);
-        *arg1 += (5.0 * func_global_asm_80612794(temp_v0_5));
-        *arg3 += (5.0 * func_global_asm_80612790(temp_v0_5));
+        temp_v0_5 = mathAngleArcMidpoint(aaDActor->unkF4, aaDActor->unkF6);
+        *arg1 += (5.0 * mathSinF(temp_v0_5));
+        *arg3 += (5.0 * mathCosF(temp_v0_5));
     }
-    *arg4 = aaDActor->x_position - (func_global_asm_80612794(aaD->unkB2) * 50.0f);
+    *arg4 = aaDActor->x_position - (mathSinF(aaD->unkB2) * 50.0f);
     *arg5 = aaDActor->y_position - (actor->distance_from_floor - 138.0f);
-    *arg6 = aaDActor->z_position - (func_global_asm_80612790(aaD->unkB2) * 50.0f);
+    *arg6 = aaDActor->z_position - (mathCosF(aaD->unkB2) * 50.0f);
 }
 
-f32 func_global_asm_80622ABC(f32 arg0, f32 arg1, f32 arg2) {
+f32 camAngleLerpRad(f32 arg0, f32 arg1, f32 arg2) {
     f32 temp_f0;
 
     temp_f0 = arg0 - arg1;
@@ -2105,25 +2111,25 @@ f32 func_global_asm_80622ABC(f32 arg0, f32 arg1, f32 arg2) {
     return ((arg1 - arg0) * arg2) + arg0;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80622B24)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80622B24.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camComputeEyeFocus)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camComputeEyeFocus.s")
 #else
-// C: imported/global_asm/func_global_asm_80622B24.c (tools/import_fn.py)
+// C: imported/global_asm/camComputeEyeFocus.c
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80624978)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80624978.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camTurnYawToward)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camTurnYawToward.s")
 #else
-// C: imported/global_asm/func_global_asm_80624978.c (tools/import_fn.py)
+// C: imported/global_asm/camTurnYawToward.c
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80624CA4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80624CA4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camUpdateFollowBlend)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camUpdateFollowBlend.s")
 #else
-// C: imported/global_asm/func_global_asm_80624CA4.c (tools/import_fn.py)
+// C: imported/global_asm/camUpdateFollowBlend.c
 #endif
 
-f32 func_global_asm_806252CC(f32 arg0, f32 arg1, f32 arg2) {
+f32 camApproachFloat(f32 arg0, f32 arg1, f32 arg2) {
     if (arg0 < arg1) {
         arg0 = arg0 + arg2;
         if (arg1 < arg0) {
@@ -2138,16 +2144,16 @@ f32 func_global_asm_806252CC(f32 arg0, f32 arg1, f32 arg2) {
     return arg0;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80625320)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80625320.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camUpdateFollow)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camUpdateFollow.s")
 #else
-// C: imported/global_asm/func_global_asm_80625320.c (tools/import_fn.py)
+// C: imported/global_asm/camUpdateFollow.c
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806256D0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_806256D0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camUpdateEyePos)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camUpdateEyePos.s")
 #else
-// C: imported/global_asm/func_global_asm_806256D0.c (tools/import_fn.py)
+// C: imported/global_asm/camUpdateEyePos.c
 #endif
 
 extern f32 D_global_asm_807476A4;
@@ -2159,7 +2165,7 @@ typedef struct {
     f32 unk80;
 } AAD_80625994;
 
-void func_global_asm_80625994(Actor *arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+void camUpdateFocusPos(Actor *arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     AAD_80625994 *aaD;
 
     aaD = arg0->additional_actor_data;
@@ -2172,7 +2178,7 @@ extern s16 D_global_asm_807F5CD2;
 extern s16 D_global_asm_807F5CD4;
 extern s16 D_global_asm_807F5CD8;
 
-s32 func_global_asm_806259FC(s16 arg0, s16 arg1) {
+s32 camIsCellNeighbour(s16 arg0, s16 arg1) {
     s16 i;
     s16 j;
 
@@ -2186,14 +2192,14 @@ s32 func_global_asm_806259FC(s16 arg0, s16 arg1) {
     return FALSE;
 }
 
-s16 func_global_asm_80625A80(s32 lockRegionIndex) {
+s16 camGetZoneCell(s32 lockRegionIndex) {
     CutsceneBank_LockRegion *lockRegion;
 
     lockRegion = &D_global_asm_807476FC->lock_regions[lockRegionIndex];
     return ((lockRegion->unk10 - D_global_asm_807F5CD2) / 400) + (((lockRegion->unk14 - D_global_asm_807F5CD4) / 400) * D_global_asm_807F5CD8);
 }
 
-void func_global_asm_80625B3C(s16 *arg0, s16 *arg1, s16 *arg2) {
+void camGetZoneBounds(s16 *arg0, s16 *arg1, s16 *arg2) {
     s16 i;
 
     *arg0 = 0x7FFF;
@@ -2215,10 +2221,10 @@ void func_global_asm_80625B3C(s16 *arg0, s16 *arg1, s16 *arg2) {
     *arg2 -= 200;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80625C30)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80625C30.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camInitZones)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camInitZones.s")
 #else
-// C: imported/global_asm/func_global_asm_80625C30.c (tools/import_fn.py)
+// C: imported/global_asm/camInitZones.c
 #endif
 
 typedef struct {
@@ -2233,20 +2239,20 @@ typedef struct {
     s16 unkB2;
 } AAD_80626110;
 
-void func_global_asm_80626110(Actor *arg0, s16 arg1, s16 arg2) {
+void camSetSecondTarget(Actor *arg0, s16 arg1, s16 arg2) {
     AAD_80626110 *aaD;
 
     aaD = arg0->additional_actor_data;
     aaD->unk4 = getSpawnerTiedActor(1, 0);
     if (aaD->unk4 != NULL) {
-        aaD->unkB2 = func_global_asm_80665DE0(aaD->unk4->x_position, aaD->unk4->z_position, aaD->unk0->x_position, aaD->unk0->z_position);
+        aaD->unkB2 = mathAngleBetweenPoints2D(aaD->unk4->x_position, aaD->unk4->z_position, aaD->unk0->x_position, aaD->unk0->z_position);
     } else {
         aaD->unkB2 = aaD->unk0->y_rotation;
     }
     if (arg1 != 0) {
         aaD->unk12 = arg1;
         aaD->unk14 = arg2;
-        aaD->unkB2 = func_global_asm_80665DE0(arg1, arg2, aaD->unk0->x_position, aaD->unk0->z_position);
+        aaD->unkB2 = mathAngleBetweenPoints2D(arg1, arg2, aaD->unk0->x_position, aaD->unk0->z_position);
     }
     aaD->unkAC |= 0x10004;
 }
@@ -2258,7 +2264,7 @@ typedef struct {
     s32 unkAC;
 } AAD_806261CC;
 
-void func_global_asm_806261CC(Actor *arg0) {
+void camClearSecondTarget(Actor *arg0) {
     AAD_806261CC *aaD;
 
     aaD = arg0->additional_actor_data;
@@ -2266,7 +2272,7 @@ void func_global_asm_806261CC(Actor *arg0) {
     aaD->unkAC &= 0xFFFEFFFB;
 }
 
-s32 func_global_asm_806264DC(s32, void*, u8);
+s32 camLoadPathData(s32, void*, u8);
 
 typedef struct {
     u8 unk0[0x3C1 - 0x0];
@@ -2288,8 +2294,8 @@ typedef struct {
     Struct806261EC_arg1_unkD8 *unkD8;
 } Struct806261EC_arg1;
 
-void func_global_asm_806261EC(s32 arg0, Struct806261EC_arg1 *arg1, u8 arg2) {
-    func_global_asm_806264DC(arg0, arg1, arg2);
+void camLoadPathTable(s32 arg0, Struct806261EC_arg1 *arg1, u8 arg2) {
+    camLoadPathData(arg0, arg1, arg2);
     arg1->unkD8->unk3C1 = 0xE;
     arg1->unkD8->unk3D5 = 0xB;
     arg1->unkD8->unk3E9 = 6;
@@ -2299,13 +2305,13 @@ void func_global_asm_806261EC(s32 arg0, Struct806261EC_arg1 *arg1, u8 arg2) {
 }
 
 // jumptable, rodata, close, doable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80626264)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80626264.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camInit)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camInit.s")
 #else
-// C: imported/global_asm/func_global_asm_80626264.c (tools/import_fn.py)
+// C: imported/global_asm/camInit.c
 #endif
 
-void func_global_asm_80625C30();
+void camInitZones();
 extern f32 D_807F5CCC;
 extern s8 D_global_asm_807476B4;
 extern s16 D_global_asm_807476B8;
@@ -2315,19 +2321,19 @@ extern Struct806261EC_arg1 *D_global_asm_80747700;
 extern s32 D_global_asm_80747704;
 
 /*
-void func_global_asm_80626264(s32 arg0) {
+void camInit(s32 arg0) {
     void *sp1C;
 
     sp1C = getPointerTableFile(8, 0, 1, 1);
-    func_global_asm_80627B58(0.5f);
+    splineSetBasisTension(0.5f);
     D_global_asm_807476FC = D_807F5B10;
     D_global_asm_807F5CF4 = 0;
     D_global_asm_807476C0 = 0;
     D_global_asm_80747704 = 0;
-    func_global_asm_806261EC(arg0, D_global_asm_807476FC, 1);
-    func_global_asm_806261EC(sp1C, D_global_asm_80747700, 0);
-    func_global_asm_8066B434(sp1C, 0x10B4, 0xC);
-    func_global_asm_80625C30();
+    camLoadPathTable(arg0, D_global_asm_807476FC, 1);
+    camLoadPathTable(sp1C, D_global_asm_80747700, 0);
+    assetFreeBuffer(sp1C, 0x10B4, 0xC);
+    camInitZones();
     D_global_asm_807476B4 = 0;
     D_global_asm_807476B8 = 0;
     D_global_asm_807476BC = 0;
@@ -2371,7 +2377,7 @@ void func_global_asm_80626264(s32 arg0) {
 }
 */
 
-void func_global_asm_80626478(s16 *arg0, s16 *arg1) {
+void camCopyVec3s(s16 *arg0, s16 *arg1) {
     arg0 += 2;
     arg1 += 2;
     arg0[-2] = arg1[-2];
@@ -2379,37 +2385,43 @@ void func_global_asm_80626478(s16 *arg0, s16 *arg1) {
     arg0[0] = arg1[0];
 }
 
-void *func_global_asm_8062649C(u8 *src, void *dest, u16 size) {
+void *camCopyPathPayload(u8 *src, void *dest, u16 size) {
     memcpy(dest, &src[4], size);
     return &src[4] + size;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806264DC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_806264DC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camLoadPathData)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camLoadPathData.s")
 #else
-// C: imported/global_asm/func_global_asm_806264DC.c (tools/import_fn.py)
+// C: imported/global_asm/camLoadPathData.c
 #endif
 
-s32 func_global_asm_80626BC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+s32 camDistance3D(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     u64 pad[3];
 
     return sqrtf((SQ((s64)(arg1 - arg4)) + (SQ((s64)(arg0 - arg3)) + SQ((s64)(arg2 - arg5)))));
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80626CAC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80626CAC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camClampEyeAngle)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camClampEyeAngle.s")
 #else
-// C: imported/global_asm/func_global_asm_80626CAC.c (tools/import_fn.py)
+// C: imported/global_asm/camClampEyeAngle.c
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80626F8C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/func_global_asm_80626F8C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_camProjectToScreen)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_201B0/camProjectToScreen.s")
 #else
-// C: imported/global_asm/func_global_asm_80626F8C.c (tools/import_fn.py)
+// C: imported/global_asm/camProjectToScreen.c
 #endif
 
-// TODO: Is the unused argument correct?
-void func_global_asm_80627388(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3, s32 unused, f32 *arg5, f32 *arg6, f32 *arg7, f32 *arg8) {
+// The unused argument is w, a float: callers pass one. Typed s32 it took the same slot on MIPS and x86,
+// but on SH4 floats and ints go in separate registers, so every pointer after it shifted and the last
+// result was stored through junk (it zeroed gGfxBufferIndex each frame: the camera matrix was never read).
+#ifdef TARGET_PC
+void camTransformPoint(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3, f32 unused, f32 *arg5, f32 *arg6, f32 *arg7, f32 *arg8) {
+#else
+void camTransformPoint(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3, s32 unused, f32 *arg5, f32 *arg6, f32 *arg7, f32 *arg8) {
+#endif
     f32 sp18[4][4];
     guMtxL2F(sp18, arg0);
     *arg5 = ((sp18[0][0] * arg1) + (sp18[1][0] * arg2) + (sp18[2][0] * arg3)) + sp18[3][0];
@@ -2418,20 +2430,20 @@ void func_global_asm_80627388(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3, s32 unuse
     *arg8 = ((sp18[0][3] * arg1) + (sp18[1][3] * arg2) + (sp18[2][3] * arg3)) + sp18[3][3];
 }
 
-void func_global_asm_80627490(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
+void camPolarFromPoints(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
     f32 temp_f14;
     f32 temp_f2;
 
-    *arg0 = func_global_asm_80665AE4(arg5, arg7, arg2, arg4) * (MATH_PI_F / 180.0f);
+    *arg0 = mathAngleBetweenPointsDeg(arg5, arg7, arg2, arg4) * (MATH_PI_F / 180.0f);
     temp_f2 = arg2 - arg5;
     temp_f14 = arg4 - arg7;
-    *arg1 = func_global_asm_80611BB4(arg3 - arg6, sqrtf(SQ(temp_f2) + SQ(temp_f14)));
+    *arg1 = mathAtan2(arg3 - arg6, sqrtf(SQ(temp_f2) + SQ(temp_f14)));
 }
 
-void func_global_asm_8062754C(f32 arg0) {
+void camSetSharedViewEye(f32 arg0) {
     s16 playerIndex;
 
-    func_global_asm_8061F2B8(
+    camClosestPointOnSegment(
         character_change_array->look_at_at_x,
         character_change_array->look_at_at_y,
         character_change_array->look_at_at_z,
@@ -2456,7 +2468,7 @@ void func_global_asm_8062754C(f32 arg0) {
     }
 }
 
-f32 func_global_asm_806276AC(void) {
+f32 camSetSharedViewFocus(void) {
     s16 playerIndex;
 
     for (playerIndex = 0; playerIndex < cc_number_of_players; playerIndex++) {
@@ -2491,28 +2503,28 @@ typedef struct {
     u8 unkFB;
 } AAD_8062773C;
 
-s16 func_global_asm_8062773C(Actor *arg0) {
+s16 camExitFirstPerson(Actor *arg0) {
     AAD_8062773C *aaD;
     s16 sp22;
 
     aaD = arg0->additional_actor_data;
     sp22 = aaD->unkB2 + 0x800;
     if (aaD->unkF0 != 0) {
-        func_global_asm_8062217C(arg0, aaD->unkF0);
+        camSetZoomLevel(arg0, aaD->unkF0);
     } else {
-        func_global_asm_8062217C(arg0, 1);
+        camSetZoomLevel(arg0, 1);
     }
     arg0->distance_from_floor = aaD->unkB8;
     aaD->unkF1 = 0xB;
     aaD->unkF3 = 1;
-    func_global_asm_80627888(arg0);
+    camRestoreYaw(arg0);
     aaD->unk94 = aaD->unkA0 / 3.0;
     character_change_array[aaD->unkFB].fov_y = 45.0f;
     aaD->unk78 = aaD->unk0->x_position;
     aaD->unk7C = aaD->unk0->y_position + aaD->unk0->unk15E;
     aaD->unk80 = aaD->unk0->z_position;
-    func_global_asm_8061B840(aaD, 0xB);
-    func_global_asm_80605314(aaD->unk0, 0);
+    camSetSettleMode((CameraPaad *)aaD, 0xB);
+    sfxStopSlotSound(aaD->unk0, 0);
     aaD->unk0->unk6A &= 0xDFFF;
     return sp22;
 }
@@ -2523,7 +2535,7 @@ typedef struct {
     s16 unkB4;
 } AAD_80627878;
 
-void func_global_asm_80627878(Actor *arg0) {
+void camSaveYaw(Actor *arg0) {
     AAD_80627878 *aaD;
 
     aaD = arg0->additional_actor_data;
@@ -2536,7 +2548,7 @@ typedef struct {
     s16 unkB4;
 } AAD_80627888;
 
-void func_global_asm_80627888(Actor *arg0) {
+void camRestoreYaw(Actor *arg0) {
     AAD_80627888 *aaD;
 
     aaD = arg0->additional_actor_data;
@@ -2544,12 +2556,12 @@ void func_global_asm_80627888(Actor *arg0) {
     arg0->unk15F = (aaD->unkB2 / 4095.0) * 255.0;
 }
 
-void func_global_asm_80627948(Actor *arg0, u8 arg1, u8 arg2, u8 arg3) {
+void camStartPathNearWall(Actor *arg0, u8 arg1, u8 arg2, u8 arg3) {
     s16 sp2E;
     s16 sp2C;
 
-    if (func_global_asm_80671E00(arg0->x_position, arg0->y_position, arg0->z_position, 80.0f, &sp2E, &sp2C, 1, 0xBC)) {
-        arg0->y_rotation = func_global_asm_80665DE0(character_change_array->look_at_eye_x, character_change_array->look_at_eye_z, arg0->x_position, arg0->z_position);
+    if (collisionTestSphere(arg0->x_position, arg0->y_position, arg0->z_position, 80.0f, &sp2E, &sp2C, 1, 0xBC)) {
+        arg0->y_rotation = mathAngleBetweenPoints2D(character_change_array->look_at_eye_x, character_change_array->look_at_eye_z, arg0->x_position, arg0->z_position);
         playCutscene(arg0, arg2, arg3);
     } else {
         playCutscene(arg0, arg1, arg3);

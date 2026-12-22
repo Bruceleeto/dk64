@@ -27,7 +27,7 @@ extern JetpacRenderingCell D_jetpac_8002F3D0[0x300];
 
 extern s32 D_jetpac_80045BD0;
 
-extern void func_global_asm_8070E8F0(Gfx**, uSprite*);
+extern void dlAppendTextureLoad(Gfx**, uSprite*);
 void func_jetpac_80025700(uSprite *, s32, s32, rgba*, s32);
 void func_jetpac_80026318(JetpacPlayerStruct*);
 void func_jetpac_80027010(JetpacPlayerStruct *arg0);
@@ -37,7 +37,7 @@ void func_jetpac_80027010(JetpacPlayerStruct *arg0);
 #if !defined(NONMATCHING) || defined(NMOFF_func_jetpac_80025700)
 #pragma GLOBAL_ASM("asm/nonmatchings/jetpac/code_15D4/func_jetpac_80025700.s")
 #else
-// C: imported/jetpac/func_jetpac_80025700.c (tools/import_fn.py)
+// C: imported/jetpac/func_jetpac_80025700.c
 #endif
 
 void func_jetpac_800254B8(uSprite *, s32, s32, rgba*, s32);
@@ -138,9 +138,9 @@ void func_jetpac_80025904(Gfx **arg0) {
                 gDPSetPrimColor(dl++, 0, 0, s3->hue.as_array[0], s3->hue.as_array[1], s3->hue.as_array[2], 0xFF);
             }
             for (k = 0; k < s3->num_entries; k++) {
-                func_global_asm_8070E8F0(&dl, s3->entries[k].draw_sprite);
-                func_global_asm_8070F2C8(0x400, 0x400, s3->entries[k].horizontal_flip, 0);
-                func_global_asm_8070F2FC(&dl, (s3->entries[k].x + 0x20) << 2, (s3->entries[k].y + 0x18) << 2);
+                dlAppendTextureLoad(&dl, s3->entries[k].draw_sprite);
+                dlSetTextureScaleAndFlip(0x400, 0x400, s3->entries[k].horizontal_flip, 0);
+                dlAppendTextureRectangle(&dl, (s3->entries[k].x + 0x20) << 2, (s3->entries[k].y + 0x18) << 2);
             }
             s3++;
         }
@@ -352,7 +352,7 @@ void func_jetpac_800260DC(JetpacPlayerStruct *arg0) {
         temp_v0->unk0.spatial_state.entity_state = JETPAC_ENTITY_STATE_ACTIVE;
         temp_v0->unk0.spatial_state.unk1C.counter = 0;
         temp_v0->unk0.counter_limit = (s32)(func_jetpac_80027210() * 8.0f) + 0xD;
-        temp_v0->unk48.unk0 = func_jetpac_80025CB0;
+        temp_v0->unk48.unk0 = (void (*)(struct JetpacStruct *))func_jetpac_80025CB0;
         temp_v0->unk48.unk4 = 0;
         func_jetpac_80024E70(6);
     }

@@ -61,7 +61,7 @@ typedef struct BossScriptState {
         /* 0x18 */ u8 byteVars[8];
         struct {
             /* 0x18 */ u8 pad18[4];
-            /* 0x1C */ struct GfSndState *sndHandle; // Pufftoss voice handle (bossPufftossStep: n_alSndpStop/n_alSndpPlay)
+            /* 0x1C */ struct GfSndState *sndHandle; // Pufftoss voice handle (func_boss_8002A92C: func_global_asm_80737924/func_global_asm_80737638)
         };
     };
 } BossScriptState;

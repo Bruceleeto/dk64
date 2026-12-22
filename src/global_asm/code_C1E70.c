@@ -13,7 +13,7 @@ typedef struct {
     Actor *unk4;
 } PadlockAAD;
 
-void func_global_asm_806BD170(void) {
+void actorNodeRingSpawnRings(void) {
     Actor* highest_priority_padlock;
     s16 keyIndex;
     s16 sp50;
@@ -38,8 +38,8 @@ void func_global_asm_806BD170(void) {
             gLastSpawnedActor->unk16C = 0xFF;
             gLastSpawnedActor->shadow_opacity = 0xFF;
 
-            gLastSpawnedActor->x_position = (func_global_asm_80612794(temp2) * 270.0f) + gCurrentActorPointer->x_position;
-            gLastSpawnedActor->z_position = (func_global_asm_80612790(temp2) * 270.0f) + gCurrentActorPointer->z_position;
+            gLastSpawnedActor->x_position = (mathSinF(temp2) * 270.0f) + gCurrentActorPointer->x_position;
+            gLastSpawnedActor->z_position = (mathCosF(temp2) * 270.0f) + gCurrentActorPointer->z_position;
             gLastSpawnedActor->y_position = 100.0f;
             gLastSpawnedActor->y_rotation = temp2;
             gLastSpawnedActor->unk146 = 0;
@@ -75,10 +75,10 @@ void func_global_asm_806BD170(void) {
 }
 
 // close
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806BD3E4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_C1E70/func_global_asm_806BD3E4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorNodeRingUpdate)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_C1E70/actorNodeRingUpdate.s")
 #else
-// C: imported/global_asm/func_global_asm_806BD3E4.c (tools/import_fn.py)
+// C: imported/global_asm/actorNodeRingUpdate.c
 #endif
 
 extern s8 D_global_asm_807506B4;
@@ -95,7 +95,7 @@ typedef struct {
 } Actor178_806BD3E4;
 
 /*
-void func_global_asm_806BD3E4(void) {
+void actorNodeRingUpdate(void) {
     Actor178_806BD3E4 *a178;
     s32 sp30;
     s32 sp2C;
@@ -123,7 +123,7 @@ void func_global_asm_806BD3E4(void) {
         gLastSpawnedActor->draw_distance = 0x7D0;
         a178->unk0 = gLastSpawnedActor;
         D_global_asm_807FC8D4 = 1000.0f;
-        func_global_asm_806BD170();
+        actorNodeRingSpawnRings();
         gCurrentActorPointer->control_state = 0;
         if (D_global_asm_80750660 != 0) {
             D_global_asm_80750660 = 0;
@@ -149,7 +149,7 @@ void func_global_asm_806BD3E4(void) {
             playCutscene(gPlayerPointer, 2, 1);
             break;
         case 2:
-            if (func_global_asm_80629148()) {
+            if (currentActorTestClearFlag()) {
                 playSong(MUSIC_125_K_LUMSY_CELEBRATION, 1.0f);
                 playActorAnimation(gCurrentActorPointer, 0x2F1);
                 gCurrentActorPointer->control_state = 3;
@@ -163,11 +163,11 @@ void func_global_asm_806BD3E4(void) {
             }
             break;
     }
-    if ((func_global_asm_8061CB50() == 0) && (gCurrentActorPointer->animation_state->unk64 != 0x2F0)) {
+    if ((camIsCutsceneActive() == 0) && (gCurrentActorPointer->animation_state->unk64 != 0x2F0)) {
         playActorAnimation(gCurrentActorPointer, 0x2F0);
     }
     if (sp28) {
-        func_global_asm_8061F0B0(D_global_asm_807F5D10, sp2B, sp28);
+        camStartShake(D_global_asm_807F5D10, sp2B, sp28);
     }
     if (var_t0 >= 0) {
         if (var_t0 == D_global_asm_807506A8[D_global_asm_807506B4]) {
@@ -218,7 +218,7 @@ typedef struct {
     Actor *unk0;
 } A178_806BD7B0;
 
-void func_global_asm_806BD7B0(void) {
+void actorRingUpdate(void) {
     AAD_806BD7B0 *aaD;
     f32 sp48;
     f32 sp44;
@@ -233,7 +233,7 @@ void func_global_asm_806BD7B0(void) {
             break;
 
         case 5:
-            if (D_global_asm_807506A4 && !func_global_asm_8061CB50()) {
+            if (D_global_asm_807506A4 && !camIsCutsceneActive()) {
                 aaD->unk0++;
                 if (aaD->unk0 >= 0x29) {
                     D_global_asm_807506A4 = 0;
@@ -268,7 +268,7 @@ void func_global_asm_806BD7B0(void) {
                 break;
             }
             if (gCurrentActorPointer->control_state_progress == 2) {
-                func_global_asm_80602B60(0x3B, 1);
+                sfxStopChannel(0x3B, 1);
                 gCurrentActorPointer->shadow_opacity -= 8;
                 if (gCurrentActorPointer->shadow_opacity <= 0) {
                     gCurrentActorPointer->shadow_opacity = 0;
@@ -285,21 +285,21 @@ void func_global_asm_806BD7B0(void) {
                         aaD->unk4->control_state = 3;
                         aaD->unk4->control_state_progress = 0;
                         playCutscene(NULL, 1, 1);
-                        func_global_asm_8063DA40(sp30.unk0_s8arr[aaD->unk2], 2);
+                        csModelStateSetFirstByte(sp30.unk0_s8arr[aaD->unk2], 2);
                     }
                 }
                 if (gCurrentActorPointer->shadow_opacity < 0x80) {
                     gCurrentActorPointer->y_position -= 6.0;
                 }
             } else {
-                func_global_asm_80714950(0x10064);
-                func_global_asm_8071498C(func_global_asm_8071AADC);
+                effectSetSpeed(0x10064);
+                effectSetCallback(effectLightFlickerDecay);
                 changeActorColor(0xFF, 0xFF, 0xFF, 0xFF);
-                temp = func_global_asm_806119FC();
+                temp = randomFloat();
                 sp48 = (temp * 30.0) + gCurrentActorPointer->x_position;
-                temp = func_global_asm_806119FC();
+                temp = randomFloat();
                 sp44 = (temp * 30.0) + (gCurrentActorPointer->y_position + 20.0);
-                temp = func_global_asm_806119FC();
+                temp = randomFloat();
                 temp = (temp * 30.0) + gCurrentActorPointer->z_position;
                 drawSpriteAtPosition(&D_global_asm_80720A7C, 1.2f, sp48, sp44, temp);
                 break;
@@ -312,7 +312,7 @@ void func_global_asm_806BD7B0(void) {
                 AAD178->unk0->y_position += 5.0;
                 if (aaD->unk0 == 0x10E) {
                     setFlag(PERMFLAG_PROGRESS_K_LUMSY_FREE, TRUE, FLAG_TYPE_PERMANENT);
-                    func_global_asm_80712524(D_global_asm_80750664[7].unk0, D_global_asm_80750664[7].unk2);
+                    menuTransitionToMap(D_global_asm_80750664[7].unk0, D_global_asm_80750664[7].unk2);
                 }
             }
             sp38 = 0xB4;
@@ -327,8 +327,8 @@ void func_global_asm_806BD7B0(void) {
                 if ((aaD->unk2 == 2) || (aaD->unk2 == 7)) {
                     setFlag(PERMFLAG_PROGRESS_KEY_1_TURNED + aaD->unk2, TRUE, FLAG_TYPE_PERMANENT);
                     if (!areAllKeysTurnedIn()) {
-                        func_global_asm_8061CB08();
-                        func_global_asm_80602B60(0x7D, 1);
+                        camResumePath();
+                        sfxStopChannel(0x7D, 1);
                         D_global_asm_807506A4 = 1;
                     }
                 } else {
@@ -336,7 +336,7 @@ void func_global_asm_806BD7B0(void) {
                     if (gCurrentActorPointer->y_position && gCurrentActorPointer->y_position) {
                     }
 
-                    func_global_asm_80712524(
+                    menuTransitionToMap(
                         D_global_asm_80750664[aaD->unk2].unk0,
                         D_global_asm_80750664[aaD->unk2].unk2);
                 }

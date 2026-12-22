@@ -29,7 +29,7 @@ void *func_global_asm_80740C50(CustomPVoice *arg0, s16 *arg1, s32 arg2, Acmd *ar
     }
     if (arg0->unk92 > 0) {
         if (arg0->unkB8 != 0) {
-            func_global_asm_8073BE54(&arg0->unk90, 22050.0f);
+            rebuildLowPassCoefficients((Struct8073BC74 *)&arg0->unk90, 22050.0f);
         }
         sp1C = sp2C++;
         sp1C->words.w0 = 0x0B000020;
@@ -39,13 +39,13 @@ void *func_global_asm_80740C50(CustomPVoice *arg0, s16 *arg1, s32 arg2, Acmd *ar
         }
         sp18 = sp2C++;
         sp18->words.w0 = ((*arg1 & 0xFFFF) | (((arg0->unkB8 & 0xFF) << 0x10) | 0x0E000000));
-        sp18->words.w1 = (osVirtualToPhysical(arg0->unkBC) & 0xFFFFFF & 0xFFFFFF);
+        sp18->words.w1 = (osVirtualToPhysical((void *)arg0->unkBC) & 0xFFFFFF & 0xFFFFFF);
         arg0->unkB8 = 0;
     }
     return sp2C;
 }
 
-void func_global_asm_807407A8(void *, s32, void*);
+void _decodeChunk(void *, s32, void*);
 
 typedef struct {
     u8 unk0[0x8C - 0x0];
@@ -74,7 +74,7 @@ s32 func_global_asm_80740F48(N_PVoice *filter, s32 paramID, void *param)
 	switch (paramID) {
 	case (AL_FILTER_RESET):
 		filter->fx.unk02 = 0;
-		func_global_asm_807407A8(filter, AL_FILTER_RESET, param);
+		_decodeChunk(filter, AL_FILTER_RESET, param);
 		break;
 	case (AL_FILTER_12):
 		filter->fx.unk02 = (s32) param;
@@ -88,7 +88,7 @@ s32 func_global_asm_80740F48(N_PVoice *filter, s32 paramID, void *param)
 		filter->unk8c = (u8)param;
 		break;
 	default:
-		func_global_asm_807407A8(filter, paramID, param);
+		_decodeChunk(filter, paramID, param);
 		break;
 	}
 

@@ -7,7 +7,7 @@ void n_alCSeqNew(ALCSeq *seq, u8 *music_midi_bin) {
     u32 tmpOff;
     s32 track_bitfield;
 
-    seq->base = music_midi_bin;
+    seq->base = (ALCMidiHdr *)music_midi_bin;
     seq->validTracks = 0;
     seq->lastDeltaTicks = 0;
     seq->lastTicks = 0;
@@ -212,7 +212,7 @@ void n_alCSeqNewMarker(ALCSeq *seq, ALCSeqMarker *m, u32 ticks) {
     ALCSeq tempSeq;
     s32 i;
 
-    n_alCSeqNew(&tempSeq, seq->base);
+    n_alCSeqNew(&tempSeq, (u8 *)seq->base);
     do {
         m->validTracks = tempSeq.validTracks;
         m->lastTicks = tempSeq.lastTicks;
@@ -224,12 +224,12 @@ void n_alCSeqNewMarker(ALCSeq *seq, ALCSeqMarker *m, u32 ticks) {
             m->lastStatus[i] = tempSeq.lastStatus[i];
             m->evtDeltaTicks[i] = tempSeq.evtDeltaTicks[i];
         }
-        n_alCSeqNextEvent(&tempSeq, &event, 0);
+        n_alCSeqNextEvent(&tempSeq, (N_ALEvent *)&event, 0);
         if (event.type == AL_SEQ_END_EVT) break;
     } while (tempSeq.lastTicks < ticks);
 }
 
-void func_global_asm_80738E58(ALCSeq *seq, ALCSeqMarker *m, u32 ticks, u32 arg3) {
+void __n_alCSeqNextDelta(ALCSeq *seq, ALCSeqMarker *m, u32 ticks, u32 arg3) {
     N_ALEvent evt;
 	ALCSeq tempSeq;
 	s32 i;

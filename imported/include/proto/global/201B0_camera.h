@@ -96,7 +96,7 @@ u8 camIsFollowingActive(void);
 void camRequestPathLength(void);
 #endif
 #ifndef PROTO_SKIP_camStartPath
-u16 camStartPath(Actor *, s16, u8);
+u16 playCutscene(Actor *, s16, u8);
 #endif
 #ifndef PROTO_SKIP_camGetPathStartPose
 void camGetPathStartPose(s16 *, s16 *, s16 *, s16 *);

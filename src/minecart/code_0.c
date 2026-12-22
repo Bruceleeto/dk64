@@ -112,11 +112,11 @@ extern s32 D_minecart_80028C20;
 /* function signatures */
 void func_minecart_80024E78(AAD_minecart_80027DA0* arg0, s32* arg1[], u8 arg2, u8 arg3);
 void func_minecart_800253C0(AAD_minecart_80027DA0*, s16, u8);
-void func_global_asm_806A2A10(s16 arg0, s16 arg1, u8 arg2);
+void hudSpawnCountdownTimer(s16 arg0, s16 arg1, u8 arg2);
 
 void func_minecart_80024000(u8 arg0, u8 arg1) {
     playSound(0x143, 0x7FFF, 63.0f, 1.0f, 0, 0);
-    func_global_asm_8069D2AC(0x81, 0, 0x78, getTextString(0x1A, arg1, 1), 0, 0x28, 8, 8);
+    textSpawnMarkerChecked(0x81, 0, 0x78, getTextString(0x1A, arg1, 1), 0, 0x28, 8, 8);
     gCurrentActorPointer->unk11C->control_state = 0;
     playSong(MUSIC_40_SUCCESS, 1.0f);
     setAction(0x44, NULL, 0);
@@ -128,7 +128,7 @@ void func_minecart_80024000(u8 arg0, u8 arg1) {
 
 void func_minecart_800240DC(u8 arg0, u8 arg1) {
     char *temp = getTextString(0x1A, arg1, 1);
-    func_global_asm_8069D2AC(0x81, 0, 0x78, temp, 0, 0x28, 8, 8);
+    textSpawnMarkerChecked(0x81, 0, 0x78, temp, 0, 0x28, 8, 8);
     gCurrentActorPointer->unk11C->control_state = 0;
     playSong(MUSIC_42_FAILURE, 1.0f);
     setAction(0x43, NULL, 0);
@@ -140,11 +140,11 @@ void func_minecart_800240DC(u8 arg0, u8 arg1) {
 
 void func_minecart_800241A0(s16 *arg0, u8 arg1, u8 arg2) {
     // TODO: Get rid of this typecast if possible
-    if (((func_global_asm_806119A0() & 0xFF) >= (u32)arg2) && (*arg0 == 0)) {
+    if (((randomLcgNext() & 0xFF) >= (u32)arg2) && (*arg0 == 0)) {
         playSoundAtActorPosition(gCurrentActorPointer, 0x8A, 0x96, 0x7F, 0x32);
-        func_global_asm_80714950((s32)gCurrentActorPointer);
-        func_global_asm_8071498C(func_global_asm_8071A440);
-        D_minecart_80028C30 = func_global_asm_80714C08(&D_global_asm_8072006C, 0.4f, gCurrentActorPointer, arg1 + 7, 2);
+        effectSetSpeed((s32)gCurrentActorPointer);
+        effectSetCallback(effectTimedLightIntensityFade);
+        D_minecart_80028C30 = effectCreateAtActorBone(&D_global_asm_8072006C, 0.4f, gCurrentActorPointer, arg1 + 7, 2);
     }
 }
 
@@ -189,7 +189,7 @@ void func_minecart_8002430C(u8 arg0, s32 arg1, s16 arg2, u8 arg3) {
             case MAP_JAPES_MINECART:
             case MAP_FUNGI_MINECART:
             case MAP_CASTLE_MINECART:
-                func_global_asm_806F8BC4(0xB, 1, 0);
+                slotQueueUpdate(0xB, 1, 0);
                 D_global_asm_80750AC4 = 0;
                 break;
         }
@@ -215,8 +215,8 @@ void func_minecart_8002430C(u8 arg0, s32 arg1, s16 arg2, u8 arg3) {
             }
             // fallthrough
         case 1:
-            func_minecart_800253C0(aaD, arg2, arg3);
-            func_global_asm_8061C6A8(PaaD->unk104, gCurrentActorPointer, 4, 0x800, 0x28, 0, 5, 0x19, 0x14, 0, 0.15f);
+            func_minecart_800253C0((AAD_minecart_80027DA0 *)aaD, arg2, arg3);
+            camSetTargetScaled(PaaD->unk104, gCurrentActorPointer, 4, 0x800, 0x28, 0, 5, 0x19, 0x14, 0, 0.15f);
             gCurrentActorPointer->control_state++;
             break;
         case 2:
@@ -231,25 +231,25 @@ void func_minecart_8002430C(u8 arg0, s32 arg1, s16 arg2, u8 arg3) {
         case 3:
         case 5:
             if (gCurrentActorPointer->unk168 == 0) {
-                if (func_global_asm_8061CB50() != 0) {
+                if (camIsCutsceneActive() != 0) {
                     gCurrentActorPointer->unk168 = 1;
                 }
             }
             if (gCurrentActorPointer->unk168 == 1) {
                 if (gCurrentActorPointer->control_state_progress == 0) {
-                    if (func_global_asm_8061CB50() != 0) {
+                    if (camIsCutsceneActive() != 0) {
                         PaaD->unk1F0 = PaaD->unk1F0 | 8;
                     } else {
-                        func_global_asm_8061C6A8(PaaD->unk104, gCurrentActorPointer, 4, 0x800, 0x28, 0, 5, 0x19, 0x14, 0, 0.15f);
+                        camSetTargetScaled(PaaD->unk104, gCurrentActorPointer, 4, 0x800, 0x28, 0, 5, 0x19, 0x14, 0, 0.15f);
                         PaaD->unk1F0 = PaaD->unk1F0 & ~8;
                         aaD->unk3E = 0x3C;
                         gCurrentActorPointer->control_state_progress++;
                     }
                 }
             }
-            func_global_asm_8068ECF4(6, 0xFF);
-            func_minecart_80024254(aaD);
-            func_minecart_800253C0(aaD, arg2, arg3);
+            actorSpawnNodeEffectFacingCamera(6, 0xFF);
+            func_minecart_80024254((Struct80024254_arg0 *)aaD);
+            func_minecart_800253C0((AAD_minecart_80027DA0 *)aaD, arg2, arg3);
             getBonePosition(gCurrentActorPointer, 5, &x, &y, &z);
             addActorRecolor(gCurrentActorPointer, x, y, z, 0xFF, 0xFF, 0xFF, 0xFF, 0);
             addActorRecolor(aaD->unk4, x, y, z, 0xFF, 0xFF, 0xFF, 0xFF, 0);
@@ -267,8 +267,8 @@ void func_minecart_80024768(void) {
         getBonePosition(gCurrentActorPointer, 1, &x1, &y1, &z1);
         getBonePosition(gCurrentActorPointer, 2, &x2, &y2, &z2);
     }
-    func_global_asm_8065A6F8(0xC8);
-    func_global_asm_8065A660(20.0f, 40.0f);
+    lightSetDistanceThreshold(0xC8);
+    lightSetFovAngles(20.0f, 40.0f);
     createLight(x1, y1, z1, x2, y2, z2, 0.0f, 1, 0xFF, 0xFF, 0xFF);
 }
 
@@ -280,7 +280,7 @@ void func_minecart_80024890(void) {
         temp_v1->unk24 = 0.1f;
         temp_v1->unk28 = 5.0f;
     }
-    func_minecart_8002430C(1, current_map == 6 ? &D_minecart_80028C34 : &D_minecart_80028C3C, 0x7FFF, 0x23);
+    func_minecart_8002430C(1, (s32)(current_map == 6 ? &D_minecart_80028C34 : &D_minecart_80028C3C), 0x7FFF, 0x23);
     func_minecart_80024768();
 }
 
@@ -309,14 +309,14 @@ void func_minecart_80024914(void) {
         gCurrentActorPointer->y_acceleration = D_global_asm_807502F8;
     }
     temp_s0->unk0 = temp_s0->unk0 + (gCurrentActorPointer->y_velocity * temp);
-    func_global_asm_80729E6C();
+    actorApplyGravity();
     if (temp_s0->unk0 < 0) {
         temp_s0->unk0 = 0;
         if (temp_a1 != 0) {
             playSoundAtActorPosition(gCurrentActorPointer, 0x8B, 0xFF, 0x7F, 0x1E);
         }
     }
-    func_minecart_8002430C(3, &D_minecart_80028C40, temp_s0->unk2, 0x19);
+    func_minecart_8002430C(3, (s32)&D_minecart_80028C40, temp_s0->unk2, 0x19);
     if ((gPlayerPointer->unk12C != 0x12) && (gPlayerPointer->unk12C != 0xB)) {
         func_minecart_80024768();
     }
@@ -331,7 +331,7 @@ void func_minecart_80024914(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_minecart_80024B00)
 #pragma GLOBAL_ASM("asm/nonmatchings/minecart/code_0/func_minecart_80024B00.s")
 #else
-// C: imported/minecart/func_minecart_80024B00.c (tools/import_fn.py)
+// C: imported/minecart/func_minecart_80024B00.c
 #endif
 
 /*
@@ -377,14 +377,14 @@ void func_minecart_80024B00(void) {
     temp_f0 = gCurrentActorPointer->animation_state->scale[1] * 0.16666666675;
     sp4E = aaD->unk0;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_807248B0(gPlayerPointer, 0.12f);
+        actorSetUniformScale(gPlayerPointer, 0.12f);
         gCurrentActorPointer->y_acceleration = D_global_asm_807502F8;
         gCurrentActorPointer->terminal_velocity = D_global_asm_807502D0;
         aaD->unk24 = 0.1f;
         aaD->unk28 = 5.0f;
     }
     aaD->unk0 += (gCurrentActorPointer->y_velocity * temp_f0);
-    func_global_asm_80729E6C();
+    actorApplyGravity();
     if (aaD->unk0 < 0) {
         aaD->unk0 = 0;
         if (sp4E != 0) {
@@ -397,7 +397,7 @@ void func_minecart_80024B00(void) {
     }
     func_minecart_8002430C(1U, &D_minecart_80028C48, 0x7FFF, 0x23U);
     func_minecart_80024768();
-    if ((aaD->unk34 >= 7) && (func_global_asm_8061CB50()) && (gCurrentActorPointer->control_state != 5)) {
+    if ((aaD->unk34 >= 7) && (camIsCutsceneActive()) && (gCurrentActorPointer->control_state != 5)) {
         gCurrentActorPointer->unkB8 = 300.0f;
     }
     if (gCurrentActorPointer->control_state == 4) {
@@ -448,12 +448,12 @@ void func_minecart_80024E78(AAD_minecart_80027DA0* arg0, s32* arg1[], u8 arg2, u
     temp_s5 = *arg0->unk34;
     for (i = 0, var_s3 = FALSE; i < 4 && !var_s3; i++) {
         if (((arg0->unk42 == 1) && (i < 2)) || ((arg0->unk42 == 2) && (i >= 2))) {
-            temp_s1 = arg1[temp_s5 - arg2] + i;
+            temp_s1 = (TEMP3 *)(arg1[temp_s5 - arg2] + i);
             if ((temp_s5 >= arg2) && (arg3 >= temp_s5) && (arg0->unk10 == temp_s1->unk0)) {
                 free(arg0->unk30);
                 var_s3 = TRUE;
                 temp_v0_2 = malloc(3);
-                arg0->unk34 = arg0->unk30 = temp_v0_2;
+                arg0->unk34 = arg0->unk30 = (u8 *)temp_v0_2;
                 arg0->unk34[0] = temp_s1->unk3;
                 arg0->unk34[1] = temp_s1->unk1;
                 arg0->unk34[2] = 0xFF;
@@ -486,17 +486,17 @@ void func_minecart_80024FD0(void) {
     if ((gCurrentActorPointer->control_state != 5) && (gCurrentActorPointer->control_state != 6)) {
         f32 dy = (character_change_array->look_at_eye_y - gCurrentActorPointer->y_position) - 100.0f;
         f32 temp = (dy / 650.0 * (3.0/20.0)) + 0.15;
-        func_global_asm_807248B0(gCurrentActorPointer, temp);
-        func_global_asm_807248B0(gPlayerPointer, temp);
+        actorSetUniformScale(gCurrentActorPointer, temp);
+        actorSetUniformScale(gPlayerPointer, temp);
     }
     if (PaaD->unk1F0 & 8) {
         aaD->unk3E = 3;
     }
     if (gCurrentActorPointer->control_state < 5) {
-        func_minecart_8002430C(0x16, aaD->unk30, 0, 0x19);
+        func_minecart_8002430C(0x16, (s32)aaD->unk30, 0, 0x19);
     }
-    if (func_global_asm_8061CB50() == 0) {
-        func_global_asm_8061C2F0(PaaD->unk104, 322.0f, 900.0f, 268.0f, 325.0f, -9000.0f, 500.0f, 0);
+    if (camIsCutsceneActive() == 0) {
+        camSetFixedView(PaaD->unk104, 322.0f, 900.0f, 268.0f, 325.0f, -9000.0f, 500.0f, 0);
     }
     switch (gCurrentActorPointer->control_state) {
         case 1:
@@ -506,12 +506,12 @@ void func_minecart_80024FD0(void) {
                 func_minecart_800240DC(1, 0x14);
                 gCurrentActorPointer->control_state = 5;
             } else if ((gCurrentActorPointer->unk11C != NULL) && (gCurrentActorPointer->unk11C->control_state == 5)) {
-                func_global_asm_80726EE0(0);
+                spawnNodesSetRespawnHold(0);
                 func_minecart_80024000(1, 0xE);
                 gCurrentActorPointer->control_state = 5;
                 break;
             }
-            func_minecart_80024E78(aaD, &D_minecart_80028C20, 0x10, 0x13);
+            func_minecart_80024E78((AAD_minecart_80027DA0 *)aaD, (s32 **)&D_minecart_80028C20, 0x10, 0x13);
             getBonePosition(gCurrentActorPointer, 9, &aaD->unk4->x_position, &aaD->unk4->y_position, &aaD->unk4->z_position);
             break;
         case 4:
@@ -519,8 +519,8 @@ void func_minecart_80024FD0(void) {
             aaD->unk34--;
             break;
         case 5:
-            func_global_asm_807248B0(gCurrentActorPointer, 0.15f);
-            func_global_asm_807248B0(gPlayerPointer, 0.225f);
+            actorSetUniformScale(gCurrentActorPointer, 0.15f);
+            actorSetUniformScale(gPlayerPointer, 0.225f);
             gCurrentActorPointer->x_rotation = 0;
             gCurrentActorPointer->control_state++;
             break;
@@ -536,8 +536,8 @@ void func_minecart_80024FD0(void) {
                 }
                 var_v0 = var_v1;
             }
-            func_global_asm_806A2A10(0x78, 0x78, var_v0);
-            func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+            hudSpawnCountdownTimer(0x78, 0x78, var_v0);
+            hudCountdownTimerStart(gCurrentActorPointer->unk11C);
             PaaD->unk1F0 = PaaD->unk1F0 & ~8;
             gCurrentActorPointer->control_state = 3;
             break;
@@ -557,5 +557,5 @@ void func_minecart_8002538C(MinecartStruct0 *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_minecart_800253C0)
 #pragma GLOBAL_ASM("asm/nonmatchings/minecart/code_0/func_minecart_800253C0.s")
 #else
-// C: imported/minecart/func_minecart_800253C0.c (tools/import_fn.py)
+// C: imported/minecart/func_minecart_800253C0.c
 #endif

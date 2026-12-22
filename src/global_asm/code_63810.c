@@ -22,13 +22,13 @@ extern GlobalASMStruct51 D_global_asm_807F9070[];
 extern s32 D_global_asm_807FBB68;
 
 // needs ctx from this file for GlobalASMStruct51
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8065EB10)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63810/func_global_asm_8065EB10.s")
+#if !defined(NONMATCHING) || defined(NMOFF_lightQueueKeyframed)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63810/lightQueueKeyframed.s")
 #else
-// C: imported/global_asm/func_global_asm_8065EB10.c (tools/import_fn.py)
+// C: imported/global_asm/lightQueueKeyframed.c
 #endif
 
-void func_global_asm_8065EFF0(void) {
+void lightFlushQueued(void) {
     s32 i;
 
     if (!(current_map != MAP_FUNGI || gPlayerPointer->PaaD->unk1F0 & 0x100000)) {
@@ -37,10 +37,10 @@ void func_global_asm_8065EFF0(void) {
         if (!(global_properties_bitfield & 2)) {
             for (i = 0; i < D_global_asm_80748A84; i++) {
                 if (!(D_global_asm_807FBB68 & 4)) {
-                    func_global_asm_806595F0(2);
+                    lightSetFlags(2);
                 }
-                func_global_asm_80659600(D_global_asm_807F9070[i].unk12);
-                func_global_asm_80659610(D_global_asm_807F9070[i].unk14);
+                lightSetTargetId(D_global_asm_807F9070[i].unk12);
+                lightSetRadius(D_global_asm_807F9070[i].unk14);
                 createLight(
                     D_global_asm_807F9070[i].unk4,
                     D_global_asm_807F9070[i].unk8,
@@ -60,11 +60,11 @@ void func_global_asm_8065EFF0(void) {
     }
 }
 
-void func_global_asm_8065F134(s32 arg0, u8 arg1) {
+void actorSetTargetSlotByte(s32 arg0, u8 arg1) {
     u8 *sp1C;
     s32 temp_v0;
 
-    temp_v0 = func_global_asm_80659470(arg0);
+    temp_v0 = hashTableLookup(arg0);
     if (temp_v0 != -1) {
         switch (D_global_asm_807F6000[temp_v0].unk86) {
             case 2:

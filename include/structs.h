@@ -733,7 +733,7 @@ typedef struct another_additional_actor_data {
     s32 unkC;
     s16 unk10;
     u8 unk12;
-    u8 unk13; // Used in func_global_asm_806925AC
+    u8 unk13; // Used in projectileSpawnParticleEffectWithScale
 } AnotherAdditionalActorData;
 
 typedef struct {
@@ -1141,14 +1141,14 @@ typedef struct player_additional_actor_data {
     u16 unk242; // Used, map?
     u8 unk244;
     u8 unk245; // Used
-    s8 unk246; // Used func_global_asm_806CA26C
-    s8 unk247; // Used func_global_asm_806CA26C
+    s8 unk246; // Used playerClearStaleHitSource
+    s8 unk247; // Used playerClearStaleHitSource
     s8 unk248;
     s8 unk249;
     u8 unk24A;
     s8 unk24B; // Used
-    u16 unk24C; // Used // TODO: s16? func_global_asm_806CA1B4 uses this as u16
-    u16 unk24E; // Used // TODO: s16? func_global_asm_806CA1B4 uses this as u16
+    u16 unk24C; // Used // TODO: s16? playerHitSourceIsStale uses this as u16
+    u16 unk24E; // Used // TODO: s16? playerHitSourceIsStale uses this as u16
     s32 unk250;
     Struct80717D84* unk254;
     f32 unk258; // Used
@@ -1253,7 +1253,7 @@ typedef struct global_asm_struct_60 GlobalASMStruct60;
 
 struct global_asm_struct_60 {
     s32 *unk0; // Used
-    GlobalASMStruct60 *unk4; // Used? Might be wrong datatype, see func_global_asm_80688638
+    GlobalASMStruct60 *unk4; // Used? Might be wrong datatype, see animListFree
     u8 unk8; // Used
     u8 unk9;
     s16 unkA; // Used
@@ -1553,7 +1553,7 @@ struct actor {
     u8 unk145;
     union {
         u16 unk146; // used (0x147 hand state? 0x146 seems to be u16)
-        s16 unk146_s16; // used func_global_asm_8068A764
+        s16 unk146_s16; // used actorSetSegmentFlag
     };
     void *unk148; // Used
     void *unk14C; // Used
@@ -2078,7 +2078,7 @@ typedef struct prop {
     Prop_sub48 unk48;
     GlobalASMStruct83 *unk70;
     Prop_unk74 *unk74;
-    Prop_unk78 *unk78; // used in func_global_asm_80650AD8, weird format
+    Prop_unk78 *unk78; // used in modelAnimEntrySetTime, weird format
     Prop_ScriptData *unk7C; // labelled behavior_pointer in ScriptHawk
     s32 unk80;
     s16 object_type; // at 0x84
@@ -2556,8 +2556,9 @@ typedef struct JetpacStructSub0 {
     s32 score_value;
 } JetpacStructSub0;
 
+struct JetpacStruct;
 typedef struct JetpacStructSub1 {
-    void (*unk0)();
+    void (*unk0)(struct JetpacStruct *);
     void *unk4;
 } JetpacStructSub1;
 

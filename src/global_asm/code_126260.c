@@ -53,7 +53,7 @@ extern s8 D_global_asm_807FDB7E;
 extern u8 D_global_asm_807FDB7F;
 extern u8 D_global_asm_807FDB80;
 
-void func_global_asm_80721560(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5) {
+void commandSetParameters(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5) {
     D_global_asm_807FDB76 = arg0;
     D_global_asm_807FDB78 = arg1;
     D_global_asm_807FDB7A = arg2;
@@ -62,18 +62,18 @@ void func_global_asm_80721560(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8
     D_global_asm_807FDB80 = arg5;
 }
 
-void func_global_asm_807215AC(s8 arg0, s8 arg1, s8 arg2) {
+void commandSetColor(s8 arg0, s8 arg1, s8 arg2) {
     D_global_asm_807FDB60.unkB = arg0;
     D_global_asm_807FDB60.unkC = arg1;
     D_global_asm_807FDB60.unkD = arg2;
 }
 
-void func_global_asm_807215D0(s8 arg0, s8 arg1) {
+void commandSetFlags(s8 arg0, s8 arg1) {
     D_global_asm_807FDB7C = arg0;
     D_global_asm_807FDB7D = arg1;
 }
 
-void func_global_asm_807215EC(void) {
+void commandStateInit(void) {
     D_global_asm_807FDB60.unk8 = 0;
     D_global_asm_807FDB60.unkB = 0x6B;
     D_global_asm_807FDB60.unkC = 0x30;
@@ -82,11 +82,11 @@ void func_global_asm_807215EC(void) {
     D_global_asm_807FDB60.unk6 = D_global_asm_807FDB60.unk8;
     D_global_asm_807FDB60.unk4 = D_global_asm_807FDB60.unk8;
     D_global_asm_807FDB70 = malloc(sizeof(ActorRecolorStruct) * 0x20);
-    func_global_asm_80721560(0x320, 0x82, 0, 0xFF, 0xFF, 0xFF);
-    func_global_asm_807215D0(1, 1);
+    commandSetParameters(0x320, 0x82, 0, 0xFF, 0xFF, 0xFF);
+    commandSetFlags(1, 1);
 }
 
-void func_global_asm_8072167C(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void lightEasePlayerTarget(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     D_global_asm_80755680 += (arg3 - D_global_asm_80755680) * 0.1;
     D_global_asm_80755684 += (arg0 - D_global_asm_80755684) * 0.1;
     D_global_asm_80755688 += (arg1 - D_global_asm_80755688) * 0.1;
@@ -115,19 +115,19 @@ void addActorRecolor(Actor *actor, s16 x, s16 y, s16 z, u8 alpha, u8 red, u8 gre
     temp_v1->unkE = arg8;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80721814)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_126260/func_global_asm_80721814.s")
+#if !defined(NONMATCHING) || defined(NMOFF_commandApplyToLight)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_126260/commandApplyToLight.s")
 #else
-// C: imported/global_asm/func_global_asm_80721814.c (tools/import_fn.py)
+// C: imported/global_asm/commandApplyToLight.c
 #endif
 
-void func_global_asm_80722280(void) {
+void commandQueueReset(void) {
     D_global_asm_807FDB74 = 0;
     D_global_asm_807FDB75 = 0;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80722294)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_126260/func_global_asm_80722294.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorBuildLightDisplayList)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_126260/actorBuildLightDisplayList.s")
 #else
-// C: imported/global_asm/func_global_asm_80722294.c (tools/import_fn.py)
+// C: imported/global_asm/actorBuildLightDisplayList.c
 #endif

@@ -1,6 +1,8 @@
 #include "common.h"
 #ifdef TARGET_PC
 #include "port/port.h"
+void assetRefBstSortFlatItems(void *arr, s32 low, s32 high);
+void func_dk64_boot_800024E0(u8 **arg0, s32 *arg1, void *arg2);
 #endif
 
 extern void *D_global_asm_80748E14; // TODO: Datatype
@@ -37,11 +39,11 @@ extern u8 D_global_asm_807F967D;
 
 extern s32 *D_global_asm_807FB1A0[];
 
-void func_global_asm_80666280(u8 arg0) {
+void collisionSetQueryMode(u8 arg0) {
     D_global_asm_807F94B4 = arg0;
 }
 
-void func_global_asm_80666290(Actor *actor, void *arg1, void *arg2, void *arg3, void *arg4, u8 arg5) {
+void collisionQueryActorFloor(Actor *actor, void *arg1, void *arg2, void *arg3, void *arg4, u8 arg5) {
     f32 x, y, z;
 
     D_global_asm_807F94BC = 0;
@@ -53,10 +55,10 @@ void func_global_asm_80666290(Actor *actor, void *arg1, void *arg2, void *arg3, 
         y = actor->unk8C;
         z = actor->z_position;
     }
-    func_global_asm_80666428(actor, x, y, z, arg1, arg2, arg3, arg4, arg5);
+    collisionFindFloorAtPoint(actor, x, y, z, arg1, arg2, arg3, arg4, arg5);
 }
 
-u8 func_global_asm_8066635C(Actor *arg0, f32 x, f32 y, f32 z, f32 *arg4) {
+u8 collisionCheckActorFloor(Actor *arg0, f32 x, f32 y, f32 z, f32 *arg4) {
     u8 sp3F;
     u8 sp3E;
     s32 sp38;
@@ -69,59 +71,59 @@ u8 func_global_asm_8066635C(Actor *arg0, f32 x, f32 y, f32 z, f32 *arg4) {
         D_global_asm_807F94B3 = 0;
     }
     D_global_asm_807F94BC = 1;
-    tmp = func_global_asm_80666428(NULL, x, y, z, &sp3F, &sp38, &sp3E, &sp34, 0);
+    tmp = collisionFindFloorAtPoint(NULL, x, y, z, &sp3F, &sp38, &sp3E, &sp34, 0);
     *arg4 = D_global_asm_807F948C;
     return tmp;
 }
 
-void func_global_asm_806663F8(void) {
+void collisionClearFlags(void) {
     D_global_asm_807F94AE = 0;
     D_global_asm_807F94AF = 0;
     D_global_asm_807F94B0 = 0;
     D_global_asm_807F94B7 = 0;
 }
 
-u8 func_global_asm_8066641C(void) {
+u8 collisionGetFloorSource(void) {
     return D_global_asm_807F951D;
 }
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80666428)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_80666428.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionFindFloorAtPoint)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionFindFloorAtPoint.s")
 #else
-// C: imported/global_asm/func_global_asm_80666428.c (tools/import_fn.py)
+// C: imported/global_asm/collisionFindFloorAtPoint.c
 #endif
 
-u8 func_global_asm_80666A88(void) {
+u8 collisionGetHitStatus(void) {
     return D_global_asm_807F946E;
 }
 
-u8 func_global_asm_80666A94(void) {
+u8 collisionGetHazardFloorContact(void) {
     return D_global_asm_807F94AE;
 }
 
-u8 func_global_asm_80666AA0(void) {
+u8 collisionGetHazardFloorKind(void) {
     return D_global_asm_807F94AF;
 }
 
-u8 func_global_asm_80666AAC(void) {
+u8 collisionIsBelowHazardSurface(void) {
     return D_global_asm_807F94B0;
 }
 
-u8 func_global_asm_80666AB8(void) {
+u8 collisionGetVoidFloorContact(void) {
     return D_global_asm_807F94B7;
 }
 
-void func_global_asm_80666AC4(s16 *arg0, s16 *arg1) {
+void collisionGetFloorTilt(s16 *arg0, s16 *arg1) {
     *arg0 = D_global_asm_807F94A2;
     *arg1 = D_global_asm_807F94A4;
 }
 
-u8 func_global_asm_80666AE0(void) {
+u8 collisionGetFloorTriSurface(void) {
     return D_global_asm_807F94B1;
 }
 
-u8 func_global_asm_80666AEC(void) {
+u8 collisionIsFloorGrabbable(void) {
     return D_global_asm_807F94AA;
 }
 
@@ -134,7 +136,7 @@ extern u8 D_global_asm_807F949E[];
 extern s16 D_global_asm_807F94A6;
 extern s16 D_global_asm_807F94A8;
 
-void func_global_asm_80666AF8(s32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, u8 arg6) {
+void collisionStoreSurfaceNormalAngles(s32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, u8 arg6) {
     s16 var_v0;
     u8 *new_var;
     f32 temp_f0_2;
@@ -156,7 +158,7 @@ void func_global_asm_80666AF8(s32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u
     if (var_f14 < D_global_asm_80758EE8) {
         var_v0 = 0x400;
     } else {
-        var_v0 = (func_global_asm_80611BB4(ABS(arg1), var_f14) / D_global_asm_80758EF0) * 2048.0f;
+        var_v0 = (mathAtan2(ABS(arg1), var_f14) / D_global_asm_80758EF0) * 2048.0f;
     }
     if ((arg1 >= 0.0) && (arg3 >= 0.0)) {
         var_v0 -= 0x800;
@@ -173,7 +175,7 @@ void func_global_asm_80666AF8(s32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u
     if (temp_f0_2 < D_global_asm_80758EF8) {
         var_v0 = 0x400;
     } else {
-        var_v0 = (func_global_asm_80611BB4(ABS(arg2), temp_f0_2) / D_global_asm_80758F00) * 2048.0f;
+        var_v0 = (mathAtan2(ABS(arg2), temp_f0_2) / D_global_asm_80758F00) * 2048.0f;
     }
     if (*new_var != 0) {
         D_global_asm_807F9498[arg6] = var_v0;
@@ -190,7 +192,7 @@ extern f32 D_global_asm_80753008[];
 extern f32 D_global_asm_807F9460;
 extern s8 D_global_asm_807F9464;
 
-void func_global_asm_80666D88(f32 arg0, f32 arg1, u8 arg2, Actor *arg3, u8 arg4) {
+void collisionCheckSlopeAngle(f32 arg0, f32 arg1, u8 arg2, Actor *arg3, u8 arg4) {
     f32 *var_v0;
     f32 *var_v1;
     f32 var_f0;
@@ -204,15 +206,15 @@ void func_global_asm_80666D88(f32 arg0, f32 arg1, u8 arg2, Actor *arg3, u8 arg4)
             switch (character_change_array[cc_player_index].unk2C0) {
                 default:
                     // TODO: Any way to match this without having the statements on the same line?
-                    var_v0 = &D_global_asm_80752F98;var_v1 = &D_global_asm_80752F7C;
+                    var_v0 = (f32 *)&D_global_asm_80752F98;var_v1 = (f32 *)&D_global_asm_80752F7C;
                     break;
                 case 2:
-                    var_v0 = &D_global_asm_80753008;
-                    var_v1 = &D_global_asm_80752FEC;
+                    var_v0 = (f32 *)&D_global_asm_80753008;
+                    var_v1 = (f32 *)&D_global_asm_80752FEC;
                     break;
                 case 0:
-                    var_v0 = &D_global_asm_80752FD0;
-                    var_v1 = &D_global_asm_80752FB4;
+                    var_v0 = (f32 *)&D_global_asm_80752FD0;
+                    var_v1 = (f32 *)&D_global_asm_80752FB4;
                     break;
             }
             var_f0 = var_v0[D_global_asm_807FD584];
@@ -243,7 +245,7 @@ void func_global_asm_80666D88(f32 arg0, f32 arg1, u8 arg2, Actor *arg3, u8 arg4)
     }
 }
 
-s32 func_global_asm_80666F04(f32 arg0, f32 arg1, u8 arg2, u8 arg3) {
+s32 collisionGetFloorTriangleNormal(f32 arg0, f32 arg1, u8 arg2, u8 arg3) {
     f32 phi_f0;
     s32 phi_v1;
 
@@ -263,7 +265,7 @@ s32 func_global_asm_80666F04(f32 arg0, f32 arg1, u8 arg2, u8 arg3) {
     return phi_v1;
 }
 
-s32 func_global_asm_80666FC8(f32 arg0, f32 arg1, f32 arg2, u8 arg3) {
+s32 collisionPickCloserFloor(f32 arg0, f32 arg1, f32 arg2, u8 arg3) {
     f32 phi_f0;
     s32 phi_v0;
     s32 phi_v1;
@@ -313,26 +315,26 @@ s32 func_global_asm_80666FC8(f32 arg0, f32 arg1, f32 arg2, u8 arg3) {
 }
 
 // TODO: What does this return? Fake match?
-s32 func_global_asm_80667110(f32 arg0, f32 arg1, f32 *arg2) {
+s32 collisionCheckGroundAtPoint(f32 arg0, f32 arg1, f32 *arg2) {
     D_global_asm_807F9484 = 0;
     D_global_asm_807F9510 = 0;
-    func_global_asm_80667180(arg0, arg1, arg2, 0);
+    collisionTestSubmeshBoundary(arg0, arg1, arg2, 0);
     D_global_asm_807F94A4 = D_global_asm_807F9498[0];
     D_global_asm_807F94A2 = D_global_asm_807F9490[0];
 }
 
-u8 func_global_asm_8066715C(f32 *arg0) {
+u8 collisionGetWaterSurface(f32 *arg0) {
     *arg0 = D_global_asm_807F9488;
     return D_global_asm_807F9484;
 }
 
-u8 func_global_asm_80667174(void) {
+u8 collisionGetFloorLightLevel(void) {
     return D_global_asm_807F94B5;
 }
 
 extern s8 D_global_asm_807F94B6;
 
-u8 func_global_asm_80667180(f32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
+u8 collisionTestSubmeshBoundary(f32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
     u8 sp3F;
     f32 sp38;
     f32 sp34;
@@ -344,12 +346,12 @@ u8 func_global_asm_80667180(f32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
     sp38 = *arg2;
     // TODO: These typecasts fix a regalloc, is there a better method?
 #ifdef TARGET_PC
-    sp3F = func_global_asm_806679BC(arg0, arg1, &sp38, arg3); // 4th arg: a3 on MIPS
+    sp3F = collisionTestStaticMeshFloor(arg0, arg1, &sp38, arg3); // 4th arg: a3 on MIPS
 #else
-    sp3F = (s8)(u8)(s8)func_global_asm_806679BC(arg0, arg1, &sp38);
+    sp3F = (s8)(u8)(s8)collisionTestStaticMeshFloor(arg0, arg1, &sp38);
 #endif
     sp34 = *arg2;
-    temp_v1 = (func_global_asm_806672B8(arg0, arg1, &sp34, arg3) * 2) + sp3F;
+    temp_v1 = (collisionTestGridMeshHeight(arg0, arg1, &sp34, arg3) * 2) + sp3F;
     pad = 1;
     switch (temp_v1) {
         case 0:
@@ -363,7 +365,7 @@ u8 func_global_asm_80667180(f32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
             break;
         case 3:
             temp = *arg2 + 4.0;
-            if (func_global_asm_80666FC8(sp38, sp34, temp, 0)) {
+            if (collisionPickCloserFloor(sp38, sp34, temp, 0)) {
                 *arg2 = sp34;
                 D_global_asm_807F94B6 = pad;
             } else {
@@ -379,17 +381,17 @@ u8 func_global_asm_80667180(f32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
     return var_v1;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806672B8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_806672B8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionTestGridMeshHeight)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionTestGridMeshHeight.s")
 #else
-// C: imported/global_asm/func_global_asm_806672B8.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTestGridMeshHeight.c
 #endif
 
 // rodata
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066785C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_8066785C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionTriangleHeightAtXZ)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionTriangleHeightAtXZ.s")
 #else
-// C: imported/global_asm/func_global_asm_8066785C.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTriangleHeightAtXZ.c
 #endif
 
 /*
@@ -398,7 +400,7 @@ extern f64 D_global_asm_80758F20;
 extern f64 D_global_asm_80758F28;
 extern f64 D_global_asm_80758F30;
 
-f32 func_global_asm_8066785C(void *arg0, f32 arg1, f32 arg2) {
+f32 collisionTriangleHeightAtXZ(void *arg0, f32 arg1, f32 arg2) {
     f64 temp_f0;
     f64 temp_f12;
     f64 temp_f16;
@@ -434,15 +436,15 @@ f32 func_global_asm_8066785C(void *arg0, f32 arg1, f32 arg2) {
 }
 */
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806679BC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_806679BC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionTestStaticMeshFloor)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionTestStaticMeshFloor.s")
 #else
-// C: imported/global_asm/func_global_asm_806679BC.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTestStaticMeshFloor.c
 #endif
 
 extern f64 D_global_asm_80758F68;
 
-s32 func_global_asm_80668520(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3) {
+s32 collisionTestHardcodedFloorPlane(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3) {
     f32 var_f12;
     f64 temp_f0;
 
@@ -456,7 +458,7 @@ s32 func_global_asm_80668520(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3) {
     if (var_f12 < 40.0f) {
         D_global_asm_807F94AE = 1;
     }
-    if (func_global_asm_80666FC8(*arg0, 684.0f, arg1, 1) != 0) {
+    if (collisionPickCloserFloor(*arg0, 684.0f, arg1, 1) != 0) {
         *arg3 = 114.0f;
         return TRUE;
     }
@@ -496,15 +498,15 @@ typedef struct {
     u8 unk14;
 } Struct8066893C;
 
-s32 func_global_asm_8066893C(Struct8066893C*);
-void func_global_asm_806689F0(s32, Struct8066893C*, s32);
+s32 collisionCheckTriangleWindingS16(Struct8066893C*);
+void collisionStoreTriangleNormalAnglesS16(s32, Struct8066893C*, s32);
 
-void func_global_asm_806685E0(Struct806685E0_arg0 *arg0, f32 arg1) {
+void collisionRecordTriangleS(Struct806685E0_arg0 *arg0, f32 arg1) {
     Struct807F94C0 *var_v0;
 
     if (D_global_asm_807F9510 != 0xA) {
         D_global_asm_807F94C0[D_global_asm_807F9510].unk0 = arg1 / 6.0f;
-        if (func_global_asm_8066893C(arg0) != 0) {
+        if (collisionCheckTriangleWindingS16((Struct8066893C *)arg0) != 0) {
             var_v0 = &D_global_asm_807F94C0[D_global_asm_807F9510];
             var_v0->unk6 = 1;
         } else {
@@ -517,7 +519,7 @@ void func_global_asm_806685E0(Struct806685E0_arg0 *arg0, f32 arg1) {
         if (arg0->unk12 & 0x400) {
             var_v0->unk6 = var_v0->unk6 | 8;
         }
-        func_global_asm_806689F0(0, arg0, 0);
+        collisionStoreTriangleNormalAnglesS16(0, (Struct8066893C *)arg0, 0);
         D_global_asm_807F94C0[D_global_asm_807F9510].unk4 = D_global_asm_807F94A8;
         D_global_asm_807F9510++;
     }
@@ -535,7 +537,7 @@ extern Struct807F9514 *D_global_asm_807F9514;
 extern s32 D_global_asm_807F9518;
 extern u8 D_global_asm_807F951C;
 
-void func_global_asm_806686F4(s32 arg0) {
+void collisionCellEnsureLoaded(s32 arg0) {
     s32 sp34;
 
     if (D_global_asm_807F9514[arg0].unk0 == NULL) {
@@ -543,7 +545,7 @@ void func_global_asm_806686F4(s32 arg0) {
         if (sp34 != 0) {
             D_global_asm_807F9514[arg0].unk0 = malloc(sp34);
             D_global_asm_807F9514[arg0].unk4 = &D_global_asm_807F9514[arg0].unk0[sp34 / 24U];
-            func_global_asm_8060B140(D_global_asm_807F9514[arg0].unkC, D_global_asm_807F9514[arg0].unk0, &sp34, 0, 0, 0, 0);
+            dmaReadAssetDecompress(D_global_asm_807F9514[arg0].unkC, (u8 *)D_global_asm_807F9514[arg0].unk0, &sp34, 0, 0, 0, 0);
 #ifdef TARGET_PC
             portSwapCollisionTris(D_global_asm_807F9514[arg0].unk0, D_global_asm_807F9514[arg0].unk10); // streamed straight from ROM
 #endif
@@ -552,14 +554,14 @@ void func_global_asm_806686F4(s32 arg0) {
     D_global_asm_807F9514[arg0].unk8 = object_timer;
 }
 
-void func_global_asm_806687E0(void) {
+void collisionCellPurgeExpired(void) {
     s32 i;
 
     if (D_global_asm_807F951C == 0) {
         for (i = 0; i < D_global_asm_807F9518; i++) {
             if (D_global_asm_807F9514[i].unk0 != 0) {
                 if ((object_timer - D_global_asm_807F9514[i].unk8) >= 0x15U) {
-                    func_global_asm_806688B8(i);
+                    collisionCellClearActorRefs(i);
                     free(D_global_asm_807F9514[i].unk0);
                     D_global_asm_807F9514[i].unk0 = NULL;
                     D_global_asm_807F9514[i].unk4 = NULL;
@@ -569,7 +571,7 @@ void func_global_asm_806687E0(void) {
     }
 }
 
-void func_global_asm_806688B8(s32 arg0) {
+void collisionCellClearActorRefs(s32 arg0) {
     s32 i;
     FloorTriangle *f1 = D_global_asm_807F9514[arg0].unk0;
     FloorTriangle *f2 = D_global_asm_807F9514[arg0].unk4;
@@ -585,7 +587,7 @@ void func_global_asm_806688B8(s32 arg0) {
     }
 }
 
-s32 func_global_asm_8066893C(Struct8066893C *arg0) {
+s32 collisionCheckTriangleWindingS16(Struct8066893C *arg0) {
     f32 sp4[7];
 
     sp4[4] = arg0->unk4 - arg0->unk0;
@@ -600,7 +602,7 @@ s32 func_global_asm_8066893C(Struct8066893C *arg0) {
     }
 }
 
-void func_global_asm_806689F0(s32 arg0, Struct8066893C *arg1, s32 arg2) {
+void collisionStoreTriangleNormalAnglesS16(s32 arg0, Struct8066893C *arg1, s32 arg2) {
     f32 sp30[3][4];
     s32 new_var = (u8) arg2;
 
@@ -613,11 +615,11 @@ void func_global_asm_806689F0(s32 arg0, Struct8066893C *arg1, s32 arg2) {
     sp30[0][3] = (sp30[2][2] * sp30[2][0]) - (sp30[2][3] * sp30[1][3]);
     sp30[1][0] = (sp30[2][3] * sp30[1][2]) - (sp30[2][1] * sp30[2][0]);
     sp30[1][1] = (sp30[2][1] * sp30[1][3]) - (sp30[2][2] * sp30[1][2]);
-    func_global_asm_80666AF8(arg0, sp30[0][3], sp30[1][0], sp30[1][1], arg1->unk14, new_var, 0);
+    collisionStoreSurfaceNormalAngles(arg0, sp30[0][3], sp30[1][0], sp30[1][1], arg1->unk14, new_var, 0);
 }
 
 // TODO: Any more cleanup possible?
-s32 func_global_asm_80668B28(Struct8066893C *arg0, s32 arg1, s32 arg2) {
+s32 collisionCheckTriangleXZBoundsS16(Struct8066893C *arg0, s32 arg1, s32 arg2) {
     s32 temp_a3;
     s32 temp_v0;
     s32 temp_v1;
@@ -661,14 +663,14 @@ s32 func_global_asm_80668B28(Struct8066893C *arg0, s32 arg1, s32 arg2) {
 }
 
 // TODO: Progress made
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80668C30)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_80668C30.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionPointInTriangleXZS16)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionPointInTriangleXZS16.s")
 #else
-// C: imported/global_asm/func_global_asm_80668C30.c (tools/import_fn.py)
+// C: imported/global_asm/collisionPointInTriangleXZS16.c
 #endif
 
 /*
-u8 func_global_asm_80668C30(Struct8066893C *arg0, f32 arg1, f32 arg2) {
+u8 collisionPointInTriangleXZS16(Struct8066893C *arg0, f32 arg1, f32 arg2) {
     f64 temp_f22;
     f64 temp_f24;
     f64 var_f0;
@@ -739,10 +741,10 @@ u8 func_global_asm_80668C30(Struct8066893C *arg0, f32 arg1, f32 arg2) {
 }
 */
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80668E9C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_80668E9C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionTestDynamicActorFloor)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionTestDynamicActorFloor.s")
 #else
-// C: imported/global_asm/func_global_asm_80668E9C.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTestDynamicActorFloor.c
 #endif
 
 typedef struct {
@@ -758,23 +760,23 @@ typedef struct {
     u8 unk24;
 } Struct80669830;
 
-void func_global_asm_80669830(s32 arg0, Struct80669830 *arg1, u8 arg2);
+void collisionStoreTriangleNormalAnglesF32(s32 arg0, Struct80669830 *arg1, u8 arg2);
 
-void func_global_asm_80669588(s32 arg0, f32 arg1) {
+void collisionRecordTriangleF(s32 arg0, f32 arg1) {
     if (D_global_asm_807F9510 != 0xA) {
         D_global_asm_807F94C0[D_global_asm_807F9510].unk0 = arg1;
-        if (func_global_asm_80669930(arg0) != 0) {
+        if (collisionCheckTriangleWindingF32((f32 (*)[4])arg0) != 0) {
             D_global_asm_807F94C0[D_global_asm_807F9510].unk6 = 1;
         } else {
             D_global_asm_807F94C0[D_global_asm_807F9510].unk6 = 2;
         }
-        func_global_asm_80669830(0, arg0, 0);
+        collisionStoreTriangleNormalAnglesF32(0, (Struct80669830 *)arg0, 0);
         D_global_asm_807F94C0[D_global_asm_807F9510].unk4 = D_global_asm_807F94A8;
         D_global_asm_807F9510++;
     }
 }
 
-s32 func_global_asm_80669650(u8 arg0, u8 *arg1) {
+s32 collisionCheckSurfaceFilter(u8 arg0, u8 *arg1) {
     u8 i;
     for (i = 0; i < 2; i++) {
         if (arg1[i] != 0xFF && arg0 == arg1[i]) {
@@ -794,7 +796,7 @@ typedef struct {
     s8 unk10F;
 } Struct806699C4;
 
-void func_global_asm_806699C4(Struct806699C4 *arg0, s16 arg1, s8 arg2, u8 arg3, f32 arg4, f32 arg5, f32 arg6);
+void collisionAttachActorToObjectNode(Struct806699C4 *arg0, s16 arg1, s8 arg2, u8 arg3, f32 arg4, f32 arg5, f32 arg6);
 
 typedef struct {
     f32 unk0; // X Position
@@ -803,7 +805,7 @@ typedef struct {
     void *next;
 } Struct806696A0;
 
-void func_global_asm_806696A0(Actor *arg0, s16 arg1, Struct806696A0 *arg2) {
+void actorCheckNearbyNodeInteractions(Actor *arg0, s16 arg1, Struct806696A0 *arg2) {
     u8 var_s2;
 
     var_s2 = 0;
@@ -818,7 +820,7 @@ void func_global_asm_806696A0(Actor *arg0, s16 arg1, Struct806696A0 *arg2) {
         dy = (arg2->unk4 - arg0->y_position);
         if (d < 5.0) {
             if (dy > 0.0f && dy < 25.0) {
-                func_global_asm_806699C4(arg0, arg1, -1, 0, arg2->unk0, arg2->unk4, arg2->unk8);
+                collisionAttachActorToObjectNode((Struct806699C4 *)arg0, arg1, -1, 0, arg2->unk0, arg2->unk4, arg2->unk8);
                 arg0->locked_to_pad = 3;
                 arg0->unk12F = var_s2;
                 D_global_asm_807F946C = 1;
@@ -830,7 +832,7 @@ void func_global_asm_806696A0(Actor *arg0, s16 arg1, Struct806696A0 *arg2) {
     }
 }
 
-void func_global_asm_80669830(s32 arg0, Struct80669830 *arg1, u8 arg2) {
+void collisionStoreTriangleNormalAnglesF32(s32 arg0, Struct80669830 *arg1, u8 arg2) {
     f32 sp30[3][4];
 
     sp30[2][1] = arg1->unk8 - arg1->unk0;
@@ -842,10 +844,10 @@ void func_global_asm_80669830(s32 arg0, Struct80669830 *arg1, u8 arg2) {
     sp30[0][3] = (sp30[2][2] * sp30[2][0]) - (sp30[2][3] * sp30[1][3]);
     sp30[1][0] = (sp30[2][3] * sp30[1][2]) - (sp30[2][1] * sp30[2][0]);
     sp30[1][1] = (sp30[2][1] * sp30[1][3]) - (sp30[2][2] * sp30[1][2]);
-    func_global_asm_80666AF8(arg0, sp30[0][3], sp30[1][0], sp30[1][1], arg1->unk24, arg2, 1);
+    collisionStoreSurfaceNormalAngles(arg0, sp30[0][3], sp30[1][0], sp30[1][1], arg1->unk24, arg2, 1);
 }
 
-s32 func_global_asm_80669930(f32 arg0[4][4]) {
+s32 collisionCheckTriangleWindingF32(f32 arg0[4][4]) {
     f32 sp4[7];
 
     sp4[4] = arg0[0][2] - arg0[0][0];
@@ -860,10 +862,10 @@ s32 func_global_asm_80669930(f32 arg0[4][4]) {
     }
 }
 
-void func_global_asm_8062FF10(f32 (*)[4], void *);
+void matrix4Invert(f32 (*)[4], void *);
 extern f32 D_global_asm_80758FE0;
 
-void func_global_asm_806699C4(Struct806699C4 *arg0, s16 arg1, s8 arg2, u8 arg3, f32 x, f32 y, f32 z) {
+void collisionAttachActorToObjectNode(Struct806699C4 *arg0, s16 arg1, s8 arg2, u8 arg3, f32 x, f32 y, f32 z) {
     u8 pad[0x28];
     f32 spB0[4][4];
     f32 sp70[4][4];
@@ -872,12 +874,12 @@ void func_global_asm_806699C4(Struct806699C4 *arg0, s16 arg1, s8 arg2, u8 arg3, 
     arg0->unk10C = D_global_asm_807F6000[arg1].unk88;
     arg0->unk10E = arg3;
     arg0->unk10F = arg2;
-    func_global_asm_8066C610(arg1, arg2, &spB0);
-    func_global_asm_8062FF10(&sp30[0], &spB0);
+    modelSlotBuildTransformMatrix(arg1, arg2, (f32 (*)[4])&spB0);
+    matrix4Invert(&sp30[0], &spB0);
     guMtxXFMF(sp30, x, y, z, &arg0->unk100, &arg0->unk104, &arg0->unk108);
 }
 
-void func_global_asm_80669A6C(Actor *arg0) {
+void actorUpdateSubnodeRotationAndMtx(Actor *arg0) {
     s32 pad;
     s32 pad2;
     s32 pad3;
@@ -896,9 +898,9 @@ void func_global_asm_80669A6C(Actor *arg0) {
     s16 sp42;
     Prop_ScriptData *temp_v1;
 
-    sp42 = func_global_asm_80659470(arg0->unk10C);
+    sp42 = hashTableLookup(arg0->unk10C);
     if (sp42 != -1) {
-        func_global_asm_8066C610(sp42, arg0->unk10F, sp90);
+        modelSlotBuildTransformMatrix(sp42, arg0->unk10F, sp90);
         temp_v1 = D_global_asm_807F6000[sp42].unk7C;
         if (temp_v1 != NULL) {
             if (arg0->unkFC == 0) {
@@ -935,7 +937,7 @@ typedef struct {
     f32 unk20;
 } GlobalASMStruct80;
 
-int func_global_asm_80669BE8(GlobalASMStruct80 *arg0, f32 arg1, f32 arg2) {
+int collisionCheckBoundingBoxXZ(GlobalASMStruct80 *arg0, f32 arg1, f32 arg2) {
     if (arg1 < arg0->unk0) {
         return FALSE;
     }
@@ -951,7 +953,7 @@ int func_global_asm_80669BE8(GlobalASMStruct80 *arg0, f32 arg1, f32 arg2) {
     return TRUE;
 }
 
-int func_global_asm_80669C6C(GlobalASMStruct80 *arg0, f32 arg1) {
+int collisionCheckBoundingBoxY(GlobalASMStruct80 *arg0, f32 arg1) {
     if (arg1 < arg0->unk4) {
         return FALSE;
     }
@@ -961,7 +963,7 @@ int func_global_asm_80669C6C(GlobalASMStruct80 *arg0, f32 arg1) {
     return TRUE;
 }
 
-s32 func_global_asm_80669CB4(GlobalASMStruct80 *arg0, f32 arg1, f32 arg2) {
+s32 collisionCheckTriangleBoundingBoxXZ(GlobalASMStruct80 *arg0, f32 arg1, f32 arg2) {
     f32 temp_f0;
     f32 temp_f12;
     f32 temp_f2;
@@ -1005,10 +1007,10 @@ s32 func_global_asm_80669CB4(GlobalASMStruct80 *arg0, f32 arg1, f32 arg2) {
 }
 
 // Close, fiddly
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80669E04)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_80669E04.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionCheckTriangleContainsPointXZ)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionCheckTriangleContainsPointXZ.s")
 #else
-// C: imported/global_asm/func_global_asm_80669E04.c (tools/import_fn.py)
+// C: imported/global_asm/collisionCheckTriangleContainsPointXZ.c
 #endif
 
 typedef struct Struct80669E04 {
@@ -1024,7 +1026,7 @@ typedef struct Struct80669E04 {
 } Struct80669E04;
 
 /*
-u8 func_global_asm_80669E04(Struct80669E04 *arg0, f32 arg1, f32 arg2) {
+u8 collisionCheckTriangleContainsPointXZ(Struct80669E04 *arg0, f32 arg1, f32 arg2) {
     f64 temp_f22;
     f64 temp_f24;
     f32 sp58;
@@ -1085,23 +1087,23 @@ u8 func_global_asm_80669E04(Struct80669E04 *arg0, f32 arg1, f32 arg2) {
 }
 */
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066A08C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_8066A08C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionTestActorBoxFloor)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionTestActorBoxFloor.s")
 #else
-// C: imported/global_asm/func_global_asm_8066A08C.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTestActorBoxFloor.c
 #endif
 
-s32 func_global_asm_8066AC10(Struct8066AC10 *);
+s32 collisionCheckBoxTriangleWinding(Struct8066AC10 *);
 
-void func_global_asm_8066A584(Struct8066AC10 *arg0, f32 arg1) {
+void collisionRecordBoxTriangle(Struct8066AC10 *arg0, f32 arg1) {
     if (D_global_asm_807F9510 != 0xA) {
         D_global_asm_807F94C0[D_global_asm_807F9510].unk0 = arg1;
-        if (func_global_asm_8066AC10(arg0)) {
+        if (collisionCheckBoxTriangleWinding(arg0)) {
             D_global_asm_807F94C0[D_global_asm_807F9510].unk6 = 1;
         } else {
             D_global_asm_807F94C0[D_global_asm_807F9510].unk6 = 2;
         }
-        func_global_asm_8066ACA4(0, arg0, 0);
+        collisionStoreBoxTriangleNormalAngles(0, arg0, 0);
         D_global_asm_807F94C0[D_global_asm_807F9510].unk4 = D_global_asm_807F94A8;
         D_global_asm_807F9510++;
     }
@@ -1114,7 +1116,7 @@ extern f32 D_global_asm_807F947C;
 extern u32 D_global_asm_807F9480;
 extern s8 D_global_asm_807F94B2;
 
-void func_global_asm_8066A64C(s32 arg0, Actor *arg1, LedgeInfo98 *arg2, f32 arg3, f32 arg4, f32 arg5) {
+void collisionTransformPointToActorLocal(s32 arg0, Actor *arg1, LedgeInfo98 *arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 sp78[4][4];
     f32 sp38[4][4];
     Mtx *temp;
@@ -1144,11 +1146,11 @@ void func_global_asm_8066A64C(s32 arg0, Actor *arg1, LedgeInfo98 *arg2, f32 arg3
     } else {
         guMtxL2F(sp78, &temp[temp_v0 >> 6]);
     }
-    func_global_asm_8062FF10(sp38, sp78);
+    matrix4Invert(sp38, sp78);
     guMtxXFMF(sp38, arg3, arg4, arg5, &D_global_asm_807F9474, &D_global_asm_807F9478, &D_global_asm_807F947C);
 }
 
-void func_global_asm_8066A75C(Actor *arg0, u32 arg1, f32 *arg2, f32 arg3, f32 *arg4) {
+void collisionTransformPointByActorMtx(Actor *arg0, u32 arg1, f32 *arg2, f32 arg3, f32 *arg4) {
     Mtx *temp;
     f32 sp78;
     f32 sp74;
@@ -1175,7 +1177,7 @@ void func_global_asm_8066A75C(Actor *arg0, u32 arg1, f32 *arg2, f32 arg3, f32 *a
     guMtxXFMF(sp28, sp78, arg3, sp74, arg2, &sp70, arg4);
 }
 
-s32 func_global_asm_8066A834(Struct8066AC10 *arg0, f32 arg1, f32 arg2) {
+s32 collisionCheckBoxTriangleBoundsXZ(Struct8066AC10 *arg0, f32 arg1, f32 arg2) {
     f32 var_f12;
     f32 sp20;
     f32 sp1C;
@@ -1200,10 +1202,10 @@ s32 func_global_asm_8066A834(Struct8066AC10 *arg0, f32 arg1, f32 arg2) {
     return 1;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066A988)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_8066A988.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionCheckBoxTriangleContainsPointXZ)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/collisionCheckBoxTriangleContainsPointXZ.s")
 #else
-// C: imported/global_asm/func_global_asm_8066A988.c (tools/import_fn.py)
+// C: imported/global_asm/collisionCheckBoxTriangleContainsPointXZ.c
 #endif
 
 typedef struct {
@@ -1217,7 +1219,7 @@ typedef struct {
     f32 unk1C;
 } Struct8066AC10_stack;
 
-s32 func_global_asm_8066AC10(Struct8066AC10 *arg0) {
+s32 collisionCheckBoxTriangleWinding(Struct8066AC10 *arg0) {
     f32 sp4[8];
 
     sp4[5] = arg0->unk2C - arg0->unk24;
@@ -1231,7 +1233,7 @@ s32 func_global_asm_8066AC10(Struct8066AC10 *arg0) {
     return 0;
 }
 
-void func_global_asm_8066ACA4(s32 arg0, Struct8066AC10 *arg1, s32 arg2) {
+void collisionStoreBoxTriangleNormalAngles(s32 arg0, Struct8066AC10 *arg1, s32 arg2) {
     f32 sp3C[3][3];
     s32 new_var = (u8) arg2;
 
@@ -1244,7 +1246,7 @@ void func_global_asm_8066ACA4(s32 arg0, Struct8066AC10 *arg1, s32 arg2) {
     sp3C[0][0] = (sp3C[2][1] * sp3C[1][2]) - (sp3C[2][2] * sp3C[1][1]);
     sp3C[0][1] = (sp3C[2][2] * sp3C[1][0]) - (sp3C[2][0] * sp3C[1][2]);
     sp3C[0][2] = (sp3C[2][0] * sp3C[1][1]) - (sp3C[2][1] * sp3C[1][0]);
-    func_global_asm_80666AF8(arg0, sp3C[0][0], sp3C[0][1], sp3C[0][2], 1, new_var, 2);
+    collisionStoreSurfaceNormalAngles(arg0, sp3C[0][0], sp3C[0][1], sp3C[0][2], 1, new_var, 2);
 }
 
 extern s32 *D_global_asm_807F9520;
@@ -1254,13 +1256,13 @@ extern s32 D_global_asm_807F9680;
 extern u8 D_global_asm_807FB220;
 extern u8 D_global_asm_807FB221;
 
-void func_global_asm_8066ADA0(void) {
+void assetInitTables(void) {
     s32 i;
     s32 sp40;
 
     sp40 = 0x80;
     D_global_asm_807F9520 = malloc(0x80);
-    func_global_asm_8060B140(gOverlayTable[11].rom_code_start, D_global_asm_807F9520, &sp40, 0, 0, 0, 0);
+    dmaReadAssetDecompress(gOverlayTable[11].rom_code_start, (u8 *)D_global_asm_807F9520, &sp40, 0, 0, 0, 0);
     BE32_BUF(D_global_asm_807F9520, 0x80);
     for (i = 0; i < 0x20; i++) {
         D_global_asm_807F9528[i] = NULL;
@@ -1284,7 +1286,7 @@ void func_global_asm_8066ADA0(void) {
     D_global_asm_807FB221 = 0;
 }
 
-void func_global_asm_8066AEE4(void *arg0, s32 arg1) {
+void assetInflateAndFree(void *arg0, s32 arg1) {
     void *sp24;
     s32 sp20;
 
@@ -1293,7 +1295,7 @@ void func_global_asm_8066AEE4(void *arg0, s32 arg1) {
     if (!D_global_asm_80748E14) {
         D_global_asm_80748E14 = malloc(0x2400);
     }
-    func_dk64_boot_800024E0(&sp24, &sp20, D_global_asm_80748E14);
+    func_dk64_boot_800024E0((u8 **)&sp24, &sp20, D_global_asm_80748E14);
     free(arg0);
 }
 
@@ -1325,7 +1327,7 @@ extern s8 D_global_asm_80746834;
 extern void *D_global_asm_80748E14;
 extern s32 D_global_asm_807F9680;
 
-void func_global_asm_8066AF40(void) {
+void dmaDrainQueueAndFreeBuffer(void) {
     s32 i;
 
     for (i = 0; i < D_global_asm_807F9680; i++) {
@@ -1333,7 +1335,7 @@ void func_global_asm_8066AF40(void) {
         osRecvMesg(&D_global_asm_807656D0, NULL, 1);
         D_global_asm_80746834 = 0;
         if (D_global_asm_807FA8A0[i].unk8 != 0) {
-            func_global_asm_8066AEE4(D_global_asm_807FA8A0[i].unk0, D_global_asm_807FA8A0[i].unk4);
+            assetInflateAndFree(D_global_asm_807FA8A0[i].unk0, D_global_asm_807FA8A0[i].unk4);
         }
 #ifdef TARGET_PC
         portAssetDrained(i);
@@ -1346,12 +1348,12 @@ void func_global_asm_8066AF40(void) {
     D_global_asm_807F9680 = 0;
 }
 
-s32 func_global_asm_8066B020(s32 pointerTableIndex, s32 fileIndex) {
+s32 assetGetRomAddress(s32 pointerTableIndex, s32 fileIndex) {
     s32 sp1C;
     s32 sp18;
 
-    func_global_asm_8066B5F4(pointerTableIndex);
-    func_global_asm_8066B4D4(pointerTableIndex, fileIndex, &sp1C, &sp18);
+    assetEnsureTableLoaded(pointerTableIndex);
+    assetResolveRomRange(pointerTableIndex, fileIndex, &sp1C, &sp18);
     if (sp18 == 0) {
         return 0;
     }
@@ -1359,24 +1361,24 @@ s32 func_global_asm_8066B020(s32 pointerTableIndex, s32 fileIndex) {
 }
 
 // getUncompressedFileSize()?
-s32 func_global_asm_8066B06C(s32 pointerTableIndex, s32 fileIndex) {
+s32 assetGetCachedSizeOrResolve(s32 pointerTableIndex, s32 fileIndex) {
     s32 sp1C;
     s32 uncompressedSize;
 
     if (D_global_asm_80748E18[pointerTableIndex] != 0) {
         uncompressedSize = D_global_asm_807FB1A0[pointerTableIndex][fileIndex];
     } else {
-        func_global_asm_8066B5F4(pointerTableIndex);
-        func_global_asm_8066B4D4(pointerTableIndex, fileIndex, &sp1C, &uncompressedSize);
+        assetEnsureTableLoaded(pointerTableIndex);
+        assetResolveRomRange(pointerTableIndex, fileIndex, &sp1C, &uncompressedSize);
     }
     return uncompressedSize;
 }
 
-void func_global_asm_8066B0DC(void) {
+void assetSetLoadPersistent(void) {
     D_global_asm_807F967C = 1;
 }
 
-void func_global_asm_8066B0EC(s32 arg0) {
+void assetSetLoadPool(s32 arg0) {
     D_global_asm_807F9678 = arg0;
 }
 
@@ -1388,23 +1390,23 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
     s32 var_a1;
     void *sp40;
 
-    func_global_asm_8066B5F4(pointerTableIndex);
+    assetEnsureTableLoaded(pointerTableIndex);
     if (!arg3) {
         if (IS_RAM_PTR(fileIndex)) {
-            func_global_asm_8066B8C8(fileIndex, pointerTableIndex, 0);
+            assetRefBstInsertByHash(fileIndex, pointerTableIndex, 0);
             D_global_asm_807F967C = 0;
             D_global_asm_807F9678 = 0;
-            return fileIndex;
+            return (void *)fileIndex;
         }
-        var_v0 = func_global_asm_8066B5C8(pointerTableIndex, fileIndex);
+        var_v0 = (void *)(assetGetTableEntry(pointerTableIndex, fileIndex));
         if (var_v0 != NULL) {
-            func_global_asm_8066B8C8(var_v0, pointerTableIndex, fileIndex);
+            assetRefBstInsertByHash((u32)var_v0, pointerTableIndex, fileIndex);
             D_global_asm_807F967C = 0;
             D_global_asm_807F9678 = 0;
             return var_v0;
         }
     }
-    func_global_asm_8066B4D4(pointerTableIndex, fileIndex, &sp50, &sp4C);
+    assetResolveRomRange(pointerTableIndex, fileIndex, &sp50, &sp4C);
     if (sp4C == 0) {
         D_global_asm_807F967C = 0;
         D_global_asm_807F9678 = 0;
@@ -1415,18 +1417,43 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
     } else {
         var_a1 = sp4C;
     }
+#ifdef TARGET_PC
+    // texture files get PC_TEXTURE_TAIL zeros after them: a load at an image's bottom edge reads one row past
+    // it (the menu's option lights, text box tiles), and zeros there make those texels, and the Dreamcast's
+    // texture keys, the same every time (tools/pc_texwalk.c pads its copies the same way)
+    if (pointerTableIndex == 7 || pointerTableIndex == 14 || pointerTableIndex == 25) {
+        s32 i;
+        if (D_global_asm_807F9678 == 0) {
+            var_v0 = malloc(var_a1 + PC_TEXTURE_TAIL);
+        } else {
+            var_v0 = (void *)(heapAllocFromPool(D_global_asm_807F9678, var_a1 + PC_TEXTURE_TAIL));
+        }
+        for (i = 0; var_v0 != NULL && i < PC_TEXTURE_TAIL; i++) {
+            ((u8 *)var_v0)[var_a1 + i] = 0;
+        }
+    } else
+#endif
     if (D_global_asm_807F9678 == 0) {
         var_v0 = malloc(var_a1);
     } else {
-        var_v0 = func_global_asm_806111BC(D_global_asm_807F9678, var_a1);
+        var_v0 = (void *)(heapAllocFromPool(D_global_asm_807F9678, var_a1));
     }
+#ifdef TARGET_PC
+    // the asset pack has the file unpacked and (nearly always) swapped: no ROM read, no inflate, nothing to queue
+    if (pc_pack_file(pointerTableIndex, fileIndex, var_v0, var_a1, &temp) >= 0) {
+        if (!temp) {
+            portAssetSwap(pointerTableIndex, fileIndex, var_v0, var_a1);
+        }
+        portNatFileLoaded(pointerTableIndex, fileIndex, var_v0, var_a1); // converted display lists
+    } else
+#endif
     if (arg2 != 0) {
         if (D_global_asm_80748E18[pointerTableIndex] != 0) {
             sp40 = malloc(sp4C);
-            func_global_asm_8060B140(sp50, sp40, &sp4C, 0, 0, 0, 0);
-            func_global_asm_8066AEE4(sp40, var_v0);
+            dmaReadAssetDecompress(sp50, sp40, &sp4C, 0, 0, 0, 0);
+            assetInflateAndFree(sp40, (s32)var_v0);
         } else {
-            func_global_asm_8060B140(sp50, var_v0, &sp4C, 0, 0, 0, 0);
+            dmaReadAssetDecompress(sp50, var_v0, &sp4C, 0, 0, 0, 0);
         }
 #ifdef TARGET_PC
         portAssetSwap(pointerTableIndex, fileIndex, var_v0, var_a1);
@@ -1438,39 +1465,39 @@ void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, 
         D_global_asm_807FA8A0[D_global_asm_807F9680].unk8 = D_global_asm_80748E18[pointerTableIndex];
         if (D_global_asm_80748E18[pointerTableIndex] != 0) {
             D_global_asm_807FA8A0[D_global_asm_807F9680].unk0 = malloc(sp4C);
-            D_global_asm_807FA8A0[D_global_asm_807F9680].unk4 = var_v0;
+            D_global_asm_807FA8A0[D_global_asm_807F9680].unk4 = (s32)var_v0;
         } else {
-            D_global_asm_807FA8A0[D_global_asm_807F9680].unk4 = var_v0;
+            D_global_asm_807FA8A0[D_global_asm_807F9680].unk4 = (s32)var_v0;
             D_global_asm_807FA8A0[D_global_asm_807F9680].unk0 = var_v0;
         }
         osInvalDCache(D_global_asm_807FA8A0[D_global_asm_807F9680].unk0, sp4C);
-        osPiStartDma(&D_global_asm_807F9688[D_global_asm_807F9680].unk0, 0, 0, sp50, D_global_asm_807FA8A0[D_global_asm_807F9680].unk0, sp4C, &D_global_asm_807656D0);
+        osPiStartDma((OSIoMesg *)&D_global_asm_807F9688[D_global_asm_807F9680].unk0, 0, 0, sp50, D_global_asm_807FA8A0[D_global_asm_807F9680].unk0, sp4C, &D_global_asm_807656D0);
 #ifdef TARGET_PC
         portAssetQueued(D_global_asm_807F9680, pointerTableIndex, fileIndex, var_v0, var_a1);
 #endif
         D_global_asm_807F9680++;
     }
-    func_global_asm_8066B4AC(pointerTableIndex, fileIndex, var_v0);
-    func_global_asm_8066B8C8(var_v0, pointerTableIndex, fileIndex);
+    assetSetTableEntry(pointerTableIndex, fileIndex, (s32)var_v0);
+    assetRefBstInsertByHash((u32)var_v0, pointerTableIndex, fileIndex);
     D_global_asm_807F967C = 0;
     D_global_asm_807F9678 = 0;
     return var_v0;
 }
 
-void func_global_asm_8066B424(void) {
+void assetSetImmediateFree(void) {
     D_global_asm_807F967D = 1;
 }
 
 // It's usually a file from a pointer table in arg0
-void func_global_asm_8066B434(void *arg0, s32 arg1, s32 arg2) {
+void assetFreeBuffer(void *arg0, s32 arg1, s32 arg2) {
     s32 sp1C;
     s32 sp18;
 
-    if (func_global_asm_8066B9F4(arg0) == 0) {
-        func_global_asm_8066BC00(arg0, &sp1C, &sp18);
-        func_global_asm_8066B4AC(sp1C, sp18, 0);
+    if (assetRefBstLookupAndDecrementByHash(arg0) == 0) {
+        assetRefBstDeleteByHash((s32)arg0, (s32)&sp1C, (s32)&sp18);
+        assetSetTableEntry(sp1C, sp18, 0);
         if (D_global_asm_807F967D == 0) {
-            func_global_asm_8061134C(arg0);
+            heapFreeDeferred(arg0);
         } else {
             free(arg0);
         }
@@ -1478,14 +1505,14 @@ void func_global_asm_8066B434(void *arg0, s32 arg1, s32 arg2) {
     D_global_asm_807F967D = 0;
 }
 
-void func_global_asm_8066B4AC(s32 arg0, s32 arg1, s32 arg2) {
+void assetSetTableEntry(s32 arg0, s32 arg1, s32 arg2) {
     s32 *temp_v0 = D_global_asm_807F95A8[arg0];
     if (temp_v0) {
         *(temp_v0 + arg1) = arg2;
     }
 }
 
-s32 func_global_asm_8066B4D4(s32 pointerTableIndex, s32 fileIndex, s32 *romAddress, s32 *size) {
+s32 assetResolveRomRange(s32 pointerTableIndex, s32 fileIndex, s32 *romAddress, s32 *size) {
     s32 *entry;
     s32 offset;
     s32 index;
@@ -1500,14 +1527,14 @@ s32 func_global_asm_8066B4D4(s32 pointerTableIndex, s32 fileIndex, s32 *romAddre
     if (offset & 0x80000000) {
         headerSize = 8;
         offset &= 0x7FFFFFFF;
-        func_global_asm_8060B140(gOverlayTable[11].rom_code_start + offset, &header, &headerSize, 0, 0, 0, 0);
+        dmaReadAssetDecompress(gOverlayTable[11].rom_code_start + offset, (u8 *)&header, &headerSize, 0, 0, 0, 0);
 #ifdef TARGET_PC
         redirect = BE16(*(s16 *)&header); // first big-endian halfword
 #else
         redirect = header >> 48;
 #endif
         index = redirect;
-        func_global_asm_8066B4D4(pointerTableIndex, index, romAddress, size);
+        assetResolveRomRange(pointerTableIndex, index, romAddress, size);
     } else {
         next = entry[1] & 0x7FFFFFFF;
         *romAddress = gOverlayTable[11].rom_code_start + offset;
@@ -1516,7 +1543,7 @@ s32 func_global_asm_8066B4D4(s32 pointerTableIndex, s32 fileIndex, s32 *romAddre
     return index;
 }
 
-s32 func_global_asm_8066B5C8(s32 pointerTableIndex, s32 fileIndex) {
+s32 assetGetTableEntry(s32 pointerTableIndex, s32 fileIndex) {
     s32 phi_v1;
 
     phi_v1 = 0;
@@ -1526,7 +1553,7 @@ s32 func_global_asm_8066B5C8(s32 pointerTableIndex, s32 fileIndex) {
     return phi_v1;
 }
 
-void func_global_asm_8066B5F4(s32 pointerTableIndex) {
+void assetEnsureTableLoaded(s32 pointerTableIndex) {
     s32 tbl_off;
 #ifdef __GNUC__
     // DMA target: give it a cache line of its own.
@@ -1545,14 +1572,14 @@ void func_global_asm_8066B5F4(s32 pointerTableIndex) {
         return;
     }
     tbl_off = D_global_asm_807F9520[pointerTableIndex];
-    func_global_asm_8060B140(gOverlayTable[11].rom_code_start + tbl_off, (u8*)&file_addr, &size, 0, 0, 0, 0);
+    dmaReadAssetDecompress(gOverlayTable[11].rom_code_start + tbl_off, (u8*)&file_addr, &size, 0, 0, 0, 0);
 #ifdef TARGET_PC
     file_size = BE32(*(u32 *)&file_addr) - tbl_off;
 #else
     file_size = (s32)(file_addr >> 32) - tbl_off;
 #endif
     D_global_asm_807F9528[pointerTableIndex] = malloc(file_size);
-    func_global_asm_8060B140(gOverlayTable[11].rom_code_start + tbl_off, (u8*)D_global_asm_807F9528[pointerTableIndex], &file_size, 0, 0, 0, 0);
+    dmaReadAssetDecompress(gOverlayTable[11].rom_code_start + tbl_off, (u8*)D_global_asm_807F9528[pointerTableIndex], &file_size, 0, 0, 0, 0);
     BE32_BUF(D_global_asm_807F9528[pointerTableIndex], file_size);
     switch (pointerTableIndex) {
         case 4:
@@ -1605,29 +1632,29 @@ typedef struct {
     s8 unk13;
 } GlobalASMStruct65;
 
-GlobalASMStruct40 *func_global_asm_8066B924(GlobalASMStruct40 *arg0, u32 arg1, s32 pointerTableIndex, s32 arg3);
-void func_global_asm_8066B7F4(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 *arg3);
-void func_global_asm_8066BECC(GlobalASMStruct40 *arg0);
-GlobalASMStruct40 *func_global_asm_8066BF0C(GlobalASMStruct65 *arg0, s32 arg1, s32 arg2);
-void func_global_asm_8066BFF0(GlobalASMStruct40 *arg0, Struct8066BFF0 *arg1, s32 *arg2);
+GlobalASMStruct40 *assetRefBstInsert(GlobalASMStruct40 *arg0, u32 arg1, s32 pointerTableIndex, s32 arg3);
+void assetRefBstLookupOrAssert(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 *arg3);
+void assetRefBstFreeTree(GlobalASMStruct40 *arg0);
+GlobalASMStruct40 *assetRefBstBuildBalanced(GlobalASMStruct65 *arg0, s32 arg1, s32 arg2);
+void assetRefBstFlatten(GlobalASMStruct40 *arg0, Struct8066BFF0 *arg1, s32 *arg2);
 
 extern s32 D_global_asm_807F9628[];
 
-s32 func_global_asm_8066B75C(GlobalASMStruct40 *arg0) {
+s32 assetRefBstCountNodes(GlobalASMStruct40 *arg0) {
     s32 sp1C;
 
     if (arg0 == NULL) {
         return 0;
     }
-    sp1C = func_global_asm_8066B75C(arg0->unk14);
-    return func_global_asm_8066B75C(arg0->unk18) + sp1C + 1;
+    sp1C = assetRefBstCountNodes(arg0->unk14);
+    return assetRefBstCountNodes(arg0->unk18) + sp1C + 1;
 }
 
-void func_global_asm_8066B7AC(s32 arg0, s32 arg1, s32 arg2) {
-    func_global_asm_8066B7F4(D_global_asm_807F9628[func_global_asm_8066C2B4(arg0)], arg0, arg1, arg2);
+void assetRefBstLookupByHash(s32 arg0, s32 arg1, s32 arg2) {
+    assetRefBstLookupOrAssert((GlobalASMStruct40 *)D_global_asm_807F9628[assetRefBucketIndex(arg0)], arg0, (s32 *)arg1, (s32 *)arg2);
 }
 
-void func_global_asm_8066B7F4(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 *arg3) {
+void assetRefBstLookupOrAssert(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 *arg3) {
     u8 sp2F;
     u16 sp2C;
     s32 sp28;
@@ -1636,7 +1663,7 @@ void func_global_asm_8066B7F4(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 
         sp2F = 0;
         sp2C = 0;
         sp28 = 0;
-        func_global_asm_8066BA2C(arg1, &sp2F, &sp2C, &sp28);
+        assetFreeHistorySearch(arg1, &sp2F, &sp2C, &sp28);
         raiseException(7, sp2F, sp2C, object_timer - sp28);
     }
     if (arg1 == arg0->unk0) {
@@ -1645,18 +1672,18 @@ void func_global_asm_8066B7F4(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 
         return;
     }
     if (arg0->unk0 < arg1) {
-        func_global_asm_8066B7F4(arg0->unk18, arg1, arg2, arg3);
+        assetRefBstLookupOrAssert(arg0->unk18, arg1, arg2, arg3);
         return;
     }
-    func_global_asm_8066B7F4(arg0->unk14, arg1, arg2, arg3);
+    assetRefBstLookupOrAssert(arg0->unk14, arg1, arg2, arg3);
 }
 
-void func_global_asm_8066B8C8(u32 arg0, s32 pointerTableIndex, s32 arg2) {
-    u32 sp1C = func_global_asm_8066C2B4(arg0);
-    D_global_asm_807F9628[sp1C] = func_global_asm_8066B924(D_global_asm_807F9628[sp1C], arg0, pointerTableIndex, arg2);
+void assetRefBstInsertByHash(u32 arg0, s32 pointerTableIndex, s32 arg2) {
+    u32 sp1C = assetRefBucketIndex(arg0);
+    D_global_asm_807F9628[sp1C] = (s32)(assetRefBstInsert((GlobalASMStruct40 *)D_global_asm_807F9628[sp1C], arg0, pointerTableIndex, arg2));
 }
 
-GlobalASMStruct40 *func_global_asm_8066B924(GlobalASMStruct40 *arg0, u32 arg1, s32 pointerTableIndex, s32 arg3) {
+GlobalASMStruct40 *assetRefBstInsert(GlobalASMStruct40 *arg0, u32 arg1, s32 pointerTableIndex, s32 arg3) {
     if (arg0 == NULL) {
         arg0 = malloc(sizeof(GlobalASMStruct40));
         arg0->unkC = 1;
@@ -1673,9 +1700,9 @@ GlobalASMStruct40 *func_global_asm_8066B924(GlobalASMStruct40 *arg0, u32 arg1, s
                 arg0->unk10 = 1;
             }
         } else if (arg0->unk0 < arg1) {
-            arg0->unk18 = func_global_asm_8066B924(arg0->unk18, arg1, pointerTableIndex, arg3);
+            arg0->unk18 = assetRefBstInsert(arg0->unk18, arg1, pointerTableIndex, arg3);
         } else {
-            arg0->unk14 = func_global_asm_8066B924(arg0->unk14, arg1, pointerTableIndex, arg3);
+            arg0->unk14 = assetRefBstInsert(arg0->unk14, arg1, pointerTableIndex, arg3);
         }
     }
     return arg0;
@@ -1698,10 +1725,10 @@ typedef struct {
     s32 unk18;
 } Struct8066BB44;
 
-s32 func_global_asm_8066BB44(Struct8066BB44 *arg0, u32 arg1);
+s32 assetRefBstLookupAndDecrement(Struct8066BB44 *arg0, u32 arg1);
 
-s32 func_global_asm_8066B9F4(void *arg0) {
-    return func_global_asm_8066BB44(D_global_asm_807F9628[func_global_asm_8066C2B4(arg0)], arg0);
+s32 assetRefBstLookupAndDecrementByHash(void *arg0) {
+    return assetRefBstLookupAndDecrement((Struct8066BB44 *)D_global_asm_807F9628[assetRefBucketIndex((u32)arg0)], (u32)arg0);
 }
 
 typedef struct {
@@ -1713,7 +1740,7 @@ typedef struct {
 
 extern Struct807FB228 D_global_asm_807FB228[];
 
-void func_global_asm_8066BA2C(s32 arg0, u8 *arg1, u16 *arg2, s32 *arg3) {
+void assetFreeHistorySearch(s32 arg0, u8 *arg1, u16 *arg2, s32 *arg3) {
     s32 var_v0;
 
     var_v0 = D_global_asm_807FB221 - 1;
@@ -1734,7 +1761,7 @@ void func_global_asm_8066BA2C(s32 arg0, u8 *arg1, u16 *arg2, s32 *arg3) {
     }
 }
 
-void func_global_asm_8066BAB8(s32 arg0, u8 arg1, u16 arg2) {
+void assetFreeHistoryAppend(s32 arg0, u8 arg1, u16 arg2) {
     D_global_asm_807FB228[D_global_asm_807FB221].unk0 = object_timer;
     D_global_asm_807FB228[D_global_asm_807FB221].unk4 = arg0;
     D_global_asm_807FB228[D_global_asm_807FB221].unkA = arg1;
@@ -1751,10 +1778,10 @@ void func_global_asm_8066BAB8(s32 arg0, u8 arg1, u16 arg2) {
     }
 }
 
-GlobalASMStruct40 *func_global_asm_8066BD54(GlobalASMStruct40 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4, s8 *arg5);
-GlobalASMStruct40 *func_global_asm_8066BC5C(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 *arg3);
+GlobalASMStruct40 *assetRefBstExtractMin(GlobalASMStruct40 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4, s8 *arg5);
+GlobalASMStruct40 *assetRefBstDelete(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 *arg3);
 
-s32 func_global_asm_8066BB44(Struct8066BB44 *arg0, u32 arg1) {
+s32 assetRefBstLookupAndDecrement(Struct8066BB44 *arg0, u32 arg1) {
     s8 sp2F;
     s16 sp2C;
     s32 sp28;
@@ -1763,28 +1790,28 @@ s32 func_global_asm_8066BB44(Struct8066BB44 *arg0, u32 arg1) {
         sp2F = 0;
         sp2C = 0;
         sp28 = 0;
-        func_global_asm_8066BA2C(arg1, &sp2F, &sp2C, &sp28);
+        assetFreeHistorySearch(arg1, &sp2F, &sp2C, &sp28);
         return 0;
     }
     if (arg1 == arg0->unk0) {
         if (arg0->unk10 == 0) {
             arg0->unkC = arg0->unkC - 1;
         }
-        func_global_asm_8066BAB8(arg1, arg0->unk7, arg0->unkA);
+        assetFreeHistoryAppend(arg1, arg0->unk7, arg0->unkA);
         return arg0->unkC;
     }
     if (arg0->unk0 < arg1) {
-        return func_global_asm_8066BB44(arg0->unk18, arg1);
+        return assetRefBstLookupAndDecrement((Struct8066BB44 *)arg0->unk18, arg1);
     }
-    return func_global_asm_8066BB44(arg0->unk14, arg1);
+    return assetRefBstLookupAndDecrement((Struct8066BB44 *)arg0->unk14, arg1);
 }
 
-void func_global_asm_8066BC00(s32 arg0, s32 arg1, s32 arg2) {
-    s32 sp1C = func_global_asm_8066C2B4(arg0);
-    D_global_asm_807F9628[sp1C] = func_global_asm_8066BC5C(D_global_asm_807F9628[sp1C], arg0, arg1, arg2);
+void assetRefBstDeleteByHash(s32 arg0, s32 arg1, s32 arg2) {
+    s32 sp1C = assetRefBucketIndex(arg0);
+    D_global_asm_807F9628[sp1C] = (s32)(assetRefBstDelete((GlobalASMStruct40 *)D_global_asm_807F9628[sp1C], arg0, (s32 *)arg1, (s32 *)arg2));
 }
 
-GlobalASMStruct40 *func_global_asm_8066BC5C(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 *arg3) {
+GlobalASMStruct40 *assetRefBstDelete(GlobalASMStruct40 *arg0, u32 arg1, s32 *arg2, s32 *arg3) {
     GlobalASMStruct40 *phi_s0;
 
     if (arg0) {
@@ -1804,19 +1831,19 @@ GlobalASMStruct40 *func_global_asm_8066BC5C(GlobalASMStruct40 *arg0, u32 arg1, s
                     arg0 = arg0->unk14;
                     free(phi_s0);
                 } else {
-                    arg0->unk18 = func_global_asm_8066BD54(arg0->unk18, arg0, &arg0->unk4, &arg0->unk8, &arg0->unkC, &arg0->unk10);
+                    arg0->unk18 = assetRefBstExtractMin(arg0->unk18, (s32 *)arg0, &arg0->unk4, &arg0->unk8, &arg0->unkC, &arg0->unk10);
                 }
             }
         } else if (arg0->unk0 < arg1) {
-            arg0->unk18 = func_global_asm_8066BC5C(arg0->unk18, arg1, arg2, arg3);
+            arg0->unk18 = assetRefBstDelete(arg0->unk18, arg1, arg2, arg3);
         } else {
-            arg0->unk14 = func_global_asm_8066BC5C(arg0->unk14, arg1, arg2, arg3);
+            arg0->unk14 = assetRefBstDelete(arg0->unk14, arg1, arg2, arg3);
         }
     }
     return arg0;
 }
 
-GlobalASMStruct40 *func_global_asm_8066BD54(GlobalASMStruct40 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4, s8 *arg5) {
+GlobalASMStruct40 *assetRefBstExtractMin(GlobalASMStruct40 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4, s8 *arg5) {
     GlobalASMStruct40 *pad;
 
     if (!arg0->unk14) {
@@ -1829,47 +1856,47 @@ GlobalASMStruct40 *func_global_asm_8066BD54(GlobalASMStruct40 *arg0, s32 *arg1, 
         arg0 = arg0->unk18;
         free(pad);
     } else {
-        arg0->unk14 = func_global_asm_8066BD54(arg0->unk14, arg1, arg2, arg3, arg4, arg5);
+        arg0->unk14 = assetRefBstExtractMin(arg0->unk14, arg1, arg2, arg3, arg4, arg5);
     }
     return arg0;
 }
 
-void func_global_asm_8066BDE0(void) {
+void assetRefBstRebalanceAll(void) {
     int i;
     for (i = 0; i < 0x14; i++) {
-        func_global_asm_8066BE20(i);
+        assetRefBstRebalanceBucket(i);
     }
 }
 
-void func_global_asm_8066BE20(s32 arg0) {
+void assetRefBstRebalanceBucket(s32 arg0) {
     s32 temp_v0;
     s32 *sp30;
     s32 sp2C;
     s32 sp28;
 
     sp28 = 0;
-    temp_v0 = func_global_asm_8066B75C(D_global_asm_807F9628[arg0]);
+    temp_v0 = assetRefBstCountNodes((GlobalASMStruct40 *)D_global_asm_807F9628[arg0]);
     if (temp_v0 != 0) {
         sp30 = malloc(temp_v0 * sizeof(GlobalASMStruct65));
-        func_global_asm_8066BFF0(D_global_asm_807F9628[arg0], sp30, &sp28);
-        func_global_asm_8066C0DC(sp30, 0, temp_v0 - 1);
-        sp2C = func_global_asm_8066BF0C(sp30, 0, temp_v0 - 1);
-        func_global_asm_8066BECC(D_global_asm_807F9628[arg0]);
+        assetRefBstFlatten((GlobalASMStruct40 *)D_global_asm_807F9628[arg0], (Struct8066BFF0 *)sp30, &sp28);
+        assetRefBstSortFlatItems(sp30, 0, temp_v0 - 1);
+        sp2C = (s32)(assetRefBstBuildBalanced((GlobalASMStruct65 *)sp30, 0, temp_v0 - 1));
+        assetRefBstFreeTree((GlobalASMStruct40 *)D_global_asm_807F9628[arg0]);
         D_global_asm_807F9628[arg0] = sp2C;
         free(sp30);
     }
 }
 
 // Recursion :O
-void func_global_asm_8066BECC(GlobalASMStruct40 *arg0) {
+void assetRefBstFreeTree(GlobalASMStruct40 *arg0) {
     if (arg0) {
-        func_global_asm_8066BECC(arg0->unk14);
-        func_global_asm_8066BECC(arg0->unk18);
+        assetRefBstFreeTree(arg0->unk14);
+        assetRefBstFreeTree(arg0->unk18);
         free(arg0);
     }
 }
 
-GlobalASMStruct40 *func_global_asm_8066BF0C(GlobalASMStruct65 *arg0, s32 arg1, s32 arg2) {
+GlobalASMStruct40 *assetRefBstBuildBalanced(GlobalASMStruct65 *arg0, s32 arg1, s32 arg2) {
     GlobalASMStruct40 *temp_v0;
     s32 temp_t7;
 
@@ -1881,12 +1908,12 @@ GlobalASMStruct40 *func_global_asm_8066BF0C(GlobalASMStruct65 *arg0, s32 arg1, s
     temp_v0->unkC = arg0[temp_t7].unkC;
     temp_v0->unk10 = arg0[temp_t7].unk10;
     if (arg1 != temp_t7) {
-        temp_v0->unk14 = func_global_asm_8066BF0C(arg0, arg1, temp_t7 - 1);
+        temp_v0->unk14 = assetRefBstBuildBalanced(arg0, arg1, temp_t7 - 1);
     } else {
         temp_v0->unk14 = NULL;
     }
     if (arg2 != temp_t7) {
-        temp_v0->unk18 = func_global_asm_8066BF0C(arg0, temp_t7 + 1, arg2);
+        temp_v0->unk18 = assetRefBstBuildBalanced(arg0, temp_t7 + 1, arg2);
     } else {
         temp_v0->unk18 = NULL;
     }
@@ -1894,7 +1921,7 @@ GlobalASMStruct40 *func_global_asm_8066BF0C(GlobalASMStruct65 *arg0, s32 arg1, s
 }
 
 // close
-void func_global_asm_8066BFF0(GlobalASMStruct40 *arg0, Struct8066BFF0 *arg1, s32 *arg2) {
+void assetRefBstFlatten(GlobalASMStruct40 *arg0, Struct8066BFF0 *arg1, s32 *arg2) {
     if (arg0 == NULL) {
         return;
     }
@@ -1904,17 +1931,17 @@ void func_global_asm_8066BFF0(GlobalASMStruct40 *arg0, Struct8066BFF0 *arg1, s32
     arg1[*arg2].unkC = arg0->unkC;
     arg1[*arg2].unk10 = arg0->unk10;
     *arg2 += 1;
-    func_global_asm_8066BFF0(arg0->unk14, arg1, arg2);
-    func_global_asm_8066BFF0(arg0->unk18, arg1, arg2);
+    assetRefBstFlatten(arg0->unk14, arg1, arg2);
+    assetRefBstFlatten(arg0->unk18, arg1, arg2);
 }
 
 // Doable but kinda annoying
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066C0DC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/func_global_asm_8066C0DC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_assetRefBstSortFlatItems)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6AF80/assetRefBstSortFlatItems.s")
 #else
-// C: imported/global_asm/func_global_asm_8066C0DC.c (tools/import_fn.py)
+// C: imported/global_asm/assetRefBstSortFlatItems.c
 #endif
 
-u32 func_global_asm_8066C2B4(u32 arg0) {
+u32 assetRefBucketIndex(u32 arg0) {
     return (u32) (arg0 >> 0xC) % 0x14U;
 }

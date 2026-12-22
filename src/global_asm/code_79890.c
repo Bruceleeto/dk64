@@ -1,10 +1,11 @@
 #include "common.h"
+s32 matrix4Invert(f32 (*out)[4], f32 (*mtx)[4]);
 
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80674B90)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_79890/func_global_asm_80674B90.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorCollisionGetNodeHitPoint)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_79890/actorCollisionGetNodeHitPoint.s")
 #else
-// C: imported/global_asm/func_global_asm_80674B90.c (tools/import_fn.py)
+// C: imported/global_asm/actorCollisionGetNodeHitPoint.c
 #endif
 
 typedef struct Struct80675478_node {
@@ -53,11 +54,11 @@ extern Struct806752D4 *D_global_asm_807FB620;
 extern Struct806752D4 *D_global_asm_807FB624;
 extern s32 D_global_asm_807FB628;
 
-void func_global_asm_80671880(Actor *arg0, s32 arg1);
-s32 func_global_asm_80674ADC(s32, s32, s32, s32, s32, s32, s32, s32);
-void func_global_asm_80675180(LedgeInfo *arg0, f32 arg1, f32 arg2, f32 arg3, LedgeInfo8C *arg4, f32 *arg5, f32 *arg6, f32 *arg7);
+void actorUpdateCollisionSpheres(Actor *arg0, s32 arg1);
+s32 collisionSpheresOverlap(s32, s32, s32, s32, s32, s32, s32, s32);
+void collisionWorldToNodeLocal(LedgeInfo *arg0, f32 arg1, f32 arg2, f32 arg3, LedgeInfo8C *arg4, f32 *arg5, f32 *arg6, f32 *arg7);
 
-void func_global_asm_80674E14(Actor *arg0) {
+void actorCollisionCheckNodeSpheres(Actor *arg0) {
     s32 i;
     Actor *other;
     LedgeInfo *otherLedge;
@@ -88,12 +89,12 @@ void func_global_asm_80674E14(Actor *arg0) {
         alreadyPaired = FALSE;
         otherLedge = other->ledge_info_pointer;
         if (other->unk114 && (other->object_properties_bitfield & 0x40)) {
-            if (func_global_asm_80679010(other, arg0)) {
+            if (actorRiderListContains(other, arg0)) {
                 alreadyPaired = TRUE;
             }
         }
         if (arg0->object_properties_bitfield & 0x80) {
-            if (func_global_asm_80679010(arg0, other)) {
+            if (actorRiderListContains(arg0, other)) {
                 alreadyPaired = TRUE;
             }
         }
@@ -102,10 +103,10 @@ void func_global_asm_80674E14(Actor *arg0) {
             && (other->noclip_byte != 1)
             && (other->object_properties_bitfield & 0x10)
             && !alreadyPaired
-            && func_global_asm_80674ADC(myX, myY, myZ, myR, otherLedge->unk0, otherLedge->unk4, otherLedge->unk8, otherLedge->unkC)) {
-            func_global_asm_80671880(arg0, 0);
+            && collisionSpheresOverlap(myX, myY, myZ, myR, otherLedge->unk0, otherLedge->unk4, otherLedge->unk8, otherLedge->unkC)) {
+            actorUpdateCollisionSpheres(arg0, 0);
             myIdx = 1;
-            func_global_asm_80671880(other, 0);
+            actorUpdateCollisionSpheres(other, 0);
             myNode = myLedge->unk8C;
             while (myNode) {
                 if (myNode->unk26 && !(myNode->unk27 & 8)) {
@@ -113,13 +114,13 @@ void func_global_asm_80674E14(Actor *arg0) {
                     otherIdx = 1;
                     while (otherNode) {
                         if (otherNode->unk26 && !(otherNode->unk27 & 8)) {
-                            if (func_global_asm_80674ADC(myNode->unk10, myNode->unk14, myNode->unk18, myNode->unk1C, otherNode->unk10, otherNode->unk14, otherNode->unk18, otherNode->unk1C)) {
+                            if (collisionSpheresOverlap(myNode->unk10, myNode->unk14, myNode->unk18, myNode->unk1C, otherNode->unk10, otherNode->unk14, otherNode->unk18, otherNode->unk1C)) {
                                 myMask = ~myNode->unk24;
                                 otherMask = ~otherNode->unk24;
                                 if ((myMask & other->interactable) && (otherMask & arg0->interactable)) {
-                                    dist = func_global_asm_80675234(myX, myY, myZ, otherNode->unk10, otherNode->unk14, otherNode->unk18, otherNode->unk1C);
-                                    func_global_asm_80675180(otherLedge, arg0->x_position, arg0->y_position, arg0->z_position, otherNode, &localX, &localY, &localZ);
-                                    func_global_asm_806752D4(arg0->unk54, dist, localX, localY, localZ, myIdx, otherIdx);
+                                    dist = collisionPointToSphereDistance(myX, myY, myZ, otherNode->unk10, otherNode->unk14, otherNode->unk18, otherNode->unk1C);
+                                    collisionWorldToNodeLocal(otherLedge, arg0->x_position, arg0->y_position, arg0->z_position, otherNode, &localX, &localY, &localZ);
+                                    collisionHitRecordAppend(arg0->unk54, dist, localX, localY, localZ, myIdx, otherIdx);
                                 }
                             }
                         }
@@ -132,12 +133,12 @@ void func_global_asm_80674E14(Actor *arg0) {
             }
         }
         if (D_global_asm_807FB620) {
-            func_global_asm_80675380(arg0, other);
+            collisionHitRecordsFlush(arg0, other);
         }
     }
 }
 
-void func_global_asm_80675180(LedgeInfo *arg0, f32 arg1, f32 arg2, f32 arg3, LedgeInfo8C *arg4, f32 *arg5, f32 *arg6, f32 *arg7) {
+void collisionWorldToNodeLocal(LedgeInfo *arg0, f32 arg1, f32 arg2, f32 arg3, LedgeInfo8C *arg4, f32 *arg5, f32 *arg6, f32 *arg7) {
     f32 sp70[4][4];
     f32 sp30[4][4];
     Mtx* temp = arg0->unk74[D_global_asm_807444FC];
@@ -147,11 +148,11 @@ void func_global_asm_80675180(LedgeInfo *arg0, f32 arg1, f32 arg2, f32 arg3, Led
     } else {
         guMtxL2F(sp70, &temp[arg4->unk20 / sizeof(Mtx)]);
     }
-    func_global_asm_8062FF10(sp30, sp70);
+    matrix4Invert(sp30, sp70);
     guMtxXFMF(sp30, arg1, arg2, arg3, arg5, arg6, arg7);
 }
 
-f32 func_global_asm_80675234(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+f32 collisionPointToSphereDistance(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     f32 temp_f0;
     f32 temp_f14;
     f32 temp_f2;
@@ -167,7 +168,7 @@ f32 func_global_asm_80675234(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s
     return var_f12 / 8;
 }
 
-void func_global_asm_806752D4(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6) {
+void collisionHitRecordAppend(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6) {
     Struct806752D4 *temp_v0;
 
     temp_v0 = malloc(sizeof(Struct806752D4));
@@ -198,7 +199,7 @@ typedef struct {
     s32 unk18;
 } Struct80675380;
 
-void func_global_asm_80675380(Actor *arg0, Actor *arg1) {
+void collisionHitRecordsFlush(Actor *arg0, Actor *arg1) {
     Struct80675380 *var_s1;
     Struct806752D4 *var_s0;
     Struct806752D4 *temp_s3;
@@ -218,10 +219,10 @@ void func_global_asm_80675380(Actor *arg0, Actor *arg1) {
         free(var_s0);
         var_s0 = temp_s3;
     }
-    func_global_asm_80679200(arg1, arg0, 0x8000, 0, D_global_asm_807FB628, var_s1);
+    actorAppendCallback(arg1, arg0, 0x8000, 0, D_global_asm_807FB628, var_s1);
 }
 
-void func_global_asm_80675478(Struct80675478_arg0 *arg0, Struct80675478_arg1 *arg1, f32 *arg2, f32 *arg3) {
+void collisionNodeLocalToWorldXZ(Struct80675478_arg0 *arg0, Struct80675478_arg1 *arg1, f32 *arg2, f32 *arg3) {
     Struct80675180_arg0 *temp_t0;
     s32 var_v1;
     u32 temp_v1;
@@ -254,7 +255,7 @@ void func_global_asm_80675478(Struct80675478_arg0 *arg0, Struct80675478_arg1 *ar
 
 s32 func_global_asm_806742C0(s16, s16, s32, s32);
 
-void func_global_asm_806755A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void collisionComputeArcYawBounds(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 var_v1;
     s32 pad;
     f32 temp_f0;
@@ -271,22 +272,22 @@ void func_global_asm_806755A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, 
             if (temp_f0 != 0.0) {
                 if (var_t0 >= 0) {
                     if (var_v1 >= 0) {
-                        sp32 = func_global_asm_80611E60((var_t0 * 65535.9) / temp_f0) >> 4;
+                        sp32 = mathAsinFixed((var_t0 * 65535.9) / temp_f0) >> 4;
                     }
                 }
                 if (var_t0 >= 0) {
                     if (var_v1 < 0) {
-                        sp32 = (func_global_asm_80611E60(((arg1 - arg3) * 65535.9) / temp_f0) >> 4) + 0x400;
+                        sp32 = (mathAsinFixed(((arg1 - arg3) * 65535.9) / temp_f0) >> 4) + 0x400;
                     }
                 }
                 if (var_t0 < 0) {
                     if (var_v1 < 0) {
-                        sp32 = (func_global_asm_80611E60(((arg0 - arg2) * 65535.9) / temp_f0) >> 4) + 0x800;
+                        sp32 = (mathAsinFixed(((arg0 - arg2) * 65535.9) / temp_f0) >> 4) + 0x800;
                     }
                 }
                 if (var_t0 < 0) {
                     if (var_v1 >= 0) {
-                        sp32 = (func_global_asm_80611E60((var_v1 * 65535.9) / temp_f0) >> 4) + 0xC00;
+                        sp32 = (mathAsinFixed((var_v1 * 65535.9) / temp_f0) >> 4) + 0xC00;
                     }
                 }
                 func_global_asm_806742C0(sp32 + 0x400, sp32 - 0x400, arg4, arg5);

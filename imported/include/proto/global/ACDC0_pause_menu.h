@@ -36,7 +36,7 @@ void hudPauseMenuAddCounter(struct HudEntry *, s16, s16, s16, s16, s32, s32, s32
 Gfx *hudDrawItemLabel(Gfx *, struct HudEntry *, s32);
 #endif
 #ifndef PROTO_SKIP_hudDrawScaledText
-Gfx *hudDrawScaledText(Gfx *, s16, s16, f32, void *);
+Gfx *printText(Gfx *, s16, s16, f32, void *);
 #endif
 #ifndef PROTO_SKIP_hudPauseMenuSlidePage
 s32 hudPauseMenuSlidePage(struct HudEntry *, s32, s32);

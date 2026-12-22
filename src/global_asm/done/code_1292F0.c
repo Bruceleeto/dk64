@@ -1,9 +1,9 @@
 #include "common.h"
 
-void func_global_asm_80723CCC(s32, s32, f32, f32 *, f32 *, f32 *);
-void func_global_asm_80723F88(s16, f32, f32, f32, void *, void *);
+void pathSplineSample(s32, s32, f32, f32 *, f32 *, f32 *);
+void pathFindClosestPoint(s16, f32, f32, f32, void *, void *);
 
-void func_global_asm_807245F0(Actor *arg0, u8 arg1) {
+void pathFollowUpdateHeading(Actor *arg0, u8 arg1) {
     s32 temp_a0;
     s32 var_v1;
     s32 temp_a1; // 6C
@@ -20,7 +20,7 @@ void func_global_asm_807245F0(Actor *arg0, u8 arg1) {
     if (arg0->unk118 == NULL) {
         arg0->unk118 = malloc(0x14);
         var_s0 = arg0->unk118;
-        if ((arg0->unkB0 != -1) && (func_global_asm_80722FEC(arg0->unkB0))) {
+        if ((arg0->unkB0 != -1) && (pathExists(arg0->unkB0))) {
             var_s0->unk12 = arg0->unkB0;
         } else {
             var_s0->unk12 = -1;
@@ -39,25 +39,25 @@ void func_global_asm_807245F0(Actor *arg0, u8 arg1) {
             return;
         }
         if (var_v1) {
-            func_global_asm_80723F88(var_s0->unk12, arg0->x_position, arg0->y_position, arg0->z_position, &var_s0->unk4, &var_s0->unk8);
+            pathFindClosestPoint(var_s0->unk12, arg0->x_position, arg0->y_position, arg0->z_position, &var_s0->unk4, &var_s0->unk8);
         } else {
-            func_global_asm_80724154(var_s0->unk12, arg0->x_position, arg0->y_position, arg0->z_position, &var_s0->unk4, &var_s0->unk8);
+            pathRefineClosestPoint(var_s0->unk12, arg0->x_position, arg0->y_position, arg0->z_position, &var_s0->unk4, &var_s0->unk8);
         }
         temp_f0 = var_s0->unk8;
         temp_a1 = var_s0->unk4;
-        func_global_asm_80723CCC(var_s0->unk12, temp_a1, temp_f0, &sp64, &sp60, &sp5C);
+        pathSplineSample(var_s0->unk12, temp_a1, temp_f0, &sp64, &sp60, &sp5C);
         temp_f0 += 0.4;
         if (temp_f0 >= 1.0) {
             temp_a1++;
             temp_f0 -= 1.0;
         }
-        func_global_asm_80723CCC(var_s0->unk12, temp_a1, temp_f0, &sp58, &sp54, &sp50);
-        temp1 = (func_global_asm_80665AE4(sp64, sp5C, sp58, sp50) * 2048.0) / 3.1415927410125732;
+        pathSplineSample(var_s0->unk12, temp_a1, temp_f0, &sp58, &sp54, &sp50);
+        temp1 = (mathAngleBetweenPointsDeg(sp64, sp5C, sp58, sp50) * 2048.0) / 3.1415927410125732;
         temp1 = (0x1000 - temp1);
         temp1 += 0x800;
         var_s0->unkE = temp1 & 0xFFF;
         var_s0->unk10 = 0x23;
-        temp_a0 = func_global_asm_807245D8(var_s0->unk12) - 1;
+        temp_a0 = pathEntryCount(var_s0->unk12) - 1;
         if (var_s0->unk4 >= temp_a0) {
             if (temp_a0 == var_s0->unk4) {
                 sp47 = TRUE;
@@ -73,7 +73,7 @@ void func_global_asm_807245F0(Actor *arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_80724874(Actor *arg0) {
+void pathFollowFree(Actor *arg0) {
     if (arg0->unk118 != NULL) {
         free(arg0->unk118);
         arg0->unk118 = NULL;

@@ -24,7 +24,7 @@ void mathAngleStepTowardThreshold(s16 *, s16, s16, s16);
 void mathAngleStepForward(s16 *, s16, s16);
 #endif
 #ifndef PROTO_SKIP_playerInputUpdate
-s32 playerInputUpdate(s32);
+s32 handleInputsForControlState(s32);
 #endif
 #ifndef PROTO_SKIP_inputRemapButtons
 u16 inputRemapButtons(u16, u16 *);
@@ -353,8 +353,8 @@ void playerInputHandleBButtonDashAttack(void);
 #ifndef PROTO_SKIP_playerInputHandleCDownFairyCheck
 void playerInputHandleCDownFairyCheck(void);
 #endif
-#ifndef PROTO_SKIP_playerInputCanPerformFairySnap
-u8 playerInputCanPerformFairySnap(void);
+#ifndef PROTO_SKIP_func_global_asm_806E770C
+u8 func_global_asm_806E770C(void);
 #endif
 #ifndef PROTO_SKIP_playerInputHandleCDownCameraSnap
 void playerInputHandleCDownCameraSnap(void);

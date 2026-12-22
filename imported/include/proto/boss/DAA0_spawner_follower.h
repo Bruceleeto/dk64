@@ -3,9 +3,9 @@
 #define PROTO_BOSS_DAA0_SPAWNER_FOLLOWER_H
 #include "common.h"
 #ifndef PROTO_SKIP_bossSpawnerUpdate
-void bossSpawnerUpdate(void);
+void func_boss_80031AA0(void);
 #endif
 #ifndef PROTO_SKIP_bossFollowerActorUpdate
-void bossFollowerActorUpdate(void);
+void func_boss_80032B08(void);
 #endif
 #endif

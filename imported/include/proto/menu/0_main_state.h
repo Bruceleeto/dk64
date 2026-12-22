@@ -38,7 +38,7 @@ void menuDispatchAction(void);
 void menuUpdateProgressGrid(void);
 #endif
 #ifndef PROTO_SKIP_menuDrawProgressGrid
-Gfx *menuDrawProgressGrid(Gfx *, struct MenuRenderActor *);
+Gfx *func_menu_800252AC(Gfx *, struct MenuRenderActor *);
 #endif
 #ifndef PROTO_SKIP_menuProgressGridNoop
 void menuProgressGridNoop(void);

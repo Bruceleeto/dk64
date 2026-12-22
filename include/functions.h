@@ -1,6 +1,7 @@
 #ifndef __FUNCTIONS_H__
 #define __FUNCTIONS_H__
 
+#include "port_libc.h"
 #include <ultra64.h>
 #include "common.h"
 #include "enums.h"
@@ -10,7 +11,7 @@
 
 // Orphaned functions with signatures
 // TODO: Assign these to a .c file
-f32 func_global_asm_80612794(s16 arg0);
+f32 mathSinF(s16 arg0);
 u8 func_global_asm_806E770C(void);
 void func_global_asm_8073243C(void);
 void func_global_asm_80732924(void);
@@ -74,13 +75,19 @@ u32 _strcspn(const u8 *str, const u8 *src);
 // TODO: func_dk64_boot_80002CE8 has no documented signature
 u8 *_strpbrk(const u8 *dest, const u8 *breakset);
 u8 *_strtok(u8 *str, const u8 *delim);
+#ifndef TARGET_PC // the ports use their libc's (port_libc.h)
 void *memset(void *dest, s32 val, u32 len);
+#endif
 u8 *_strchr(const u8 *str, s32 c);
+#ifndef TARGET_PC
 u32 strlen(const u8 *str);
+#endif
 u8 *_strstr(const u8 *str, const u8 *substr);
 
 // dk64_boot/dk64_boot_3C00.c
+#ifndef TARGET_PC
 void *memcpy(void *dest, void *src, u32 n);
+#endif
 
 // dk64_boot/dk64_boot_3D20.c
 // TODO: func_dk64_boot_80003120 has no documented signature
@@ -145,1523 +152,1523 @@ f32 __ull_to_f(u64 l);
 // TODO: bcmp has no documented signature
 
 // global_asm/code_0.c
-void func_global_asm_805FB300(OSMesgQueue *queue, s32 haltReason);
-// TODO: func_global_asm_805FB5C4 has no documented signature
+void globalInit(OSMesgQueue *queue, s32 haltReason);
+// TODO: mainThreadHalt has no documented signature
 
 // global_asm/code_450.c
-void func_global_asm_805FB750(s32 arg0, s32 arg1, void* arg2);
-void func_global_asm_805FB7E4(void);
-// TODO: func_global_asm_805FB944 has no documented signature
-void func_global_asm_805FBC5C(void);
-void func_global_asm_805FBE04(void);
-// TODO: func_global_asm_805FBFF4 has no documented signature
-void func_global_asm_805FC2B0(void);
-// TODO: func_global_asm_805FC668 has no documented signature
-u32 func_global_asm_805FC98C(void);
-u8 func_global_asm_805FCA64(void); // getCutsceneBarState()
-// TODO: func_global_asm_805FCA94 has no documented signature
-Gfx *func_global_asm_805FCFD8(Gfx *dl);
-Gfx *func_global_asm_805FD030(Gfx *dl);
-// TODO: func_global_asm_805FD088 has no documented signature but has been matched
-Gfx *func_global_asm_805FE398(Gfx *dl);
-Gfx *func_global_asm_805FE4D4(Gfx *dl);
-void func_global_asm_805FE544(u8 arg0);
-Gfx *func_global_asm_805FE634(Gfx *dl, u8 arg1);
-void func_global_asm_805FE71C(Gfx *dl, u8 arg1, s32 *arg2, u8 arg3);
-void func_global_asm_805FE7B4(Gfx *dl, Gfx *arg1, s32 *arg2, u8 arg3);
-void func_global_asm_805FE7FC(void);
-void func_global_asm_805FEE84(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
-void func_global_asm_805FEEB8(s32 *arg0, s32 arg1);
+void seg11DmaRead(s32 arg0, s32 arg1, void* arg2);
+void viModeApplyHighRes(void);
+// TODO: viModeSetup has no documented signature
+void mainSystemInit(void);
+void mainResetEngineState(void);
+// TODO: mainThreadLoop has no documented signature
+void gfxSubmitFrame(void);
+// TODO: pauseStateUpdate has no documented signature
+u32 playTimeGetSeconds(void);
+u8 hudCanRender(void); // getCutsceneBarState()
+// TODO: playerViewsBuildMatrices has no documented signature
+Gfx *gfxSetViewportDisplayList(Gfx *dl);
+Gfx *gfxInit2DDisplayList(Gfx *dl);
+// TODO: gfxBuildFrameDisplayLists has no documented signature but has been matched
+Gfx *gfxClearZBuffer(Gfx *dl);
+Gfx *gfxSetFrameBufferColorImage(Gfx *dl);
+void gfxAllocateBuffers(u8 arg0);
+Gfx *gfxClearFramebuffer(Gfx *dl, u8 arg1);
+void gfxEndDisplayList(Gfx *dl, u8 arg1, s32 *arg2, u8 arg3);
+void gfxEndSubDisplayList(Gfx *dl, Gfx *arg1, s32 *arg2, u8 arg3);
+void mapLoadLevel(void);
+void viewportSetMargins(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+void alignInt(s32 *arg0, s32 arg1);
 
 // global_asm/code_3C10.c
-s32 func_global_asm_805FEF10(s32 *arg0);
-s32 func_global_asm_805FEF74(Maps map);
-u8 func_global_asm_805FF000(u8 map);
-s32 func_global_asm_805FF018(s32 actorBehaviour, s32 kongIndex);
+s32 playerGetActorTypeFlag(s32 *arg0);
+s32 mapIsLobby(Maps map);
+u8 mapGetWorldIndex(u8 map);
+s32 mapGetConfigValue(s32 actorBehaviour, s32 kongIndex);
 u8 getLevelIndex(u8 map, u8 arg1);
-u8 func_global_asm_805FF0C8(void);
-void func_global_asm_805FF118(void);
-void func_global_asm_805FF158(u8 arg0);
-void func_global_asm_805FF168(void);
-void func_global_asm_805FF188(s16 map, u8 exit);
-void func_global_asm_805FF1B0(s32 player_index);
-void func_global_asm_805FF2F4(void);
-void func_global_asm_805FF378(Maps nextMap, s32 nextExit);
-void func_global_asm_805FF4D8(Maps map, s32 exit);
-void func_global_asm_805FF544(void);
-void func_global_asm_805FF5A0(Maps map);
-void func_global_asm_805FF628(Maps map, s32 exit);
-void func_global_asm_805FF660(u8 arg0);
-void func_global_asm_805FF670(void);
-s32 func_global_asm_805FF800(Maps *arg0, s32 *arg1);
-void func_global_asm_805FF898(void);
-void func_global_asm_805FF8F8(void);
-s32 func_global_asm_805FF938(s16 arg0);
-// TODO: func_global_asm_805FF9AC has no documented signature
-s32 func_global_asm_805FFE50(s32 arg0, s16 arg1, s16 arg2);
-void func_global_asm_805FFEF8(Maps map);
-void func_global_asm_805FFFC8(void);
-void func_global_asm_80600044(s32 arg0);
-s32 func_global_asm_80600080(Maps map);
-// TODO: func_global_asm_80600174 has no documented signature
-s32 func_global_asm_80600340(s32 arg0, u8 arg1, s32 *arg2);
-void func_global_asm_806003EC(s16 arg0);
-s32 func_global_asm_8060042C(s16 arg0);
-u8 func_global_asm_80600454(s16 arg0, u8 *arg1);
-s32 func_global_asm_80600530(void);
-void func_global_asm_80600590(Maps map);
-// TODO: func_global_asm_80600674 has no documented signature
+u8 mapHasCollectedSufficientItems(void);
+void mapSlotArrayInit(void);
+void screenSetTransitionFadeType(u8 arg0);
+void screenApplyTransitionFadeType(void);
+void mapSetPendingTransition(s16 map, u8 exit);
+void mapExecuteDeathTransition(s32 player_index);
+void mapExecuteVoidTransition(void);
+void mapRequestTransition(Maps nextMap, s32 nextExit);
+void mapRequestTransitionFast(Maps map, s32 exit);
+void mapCheckAutoTransition(void);
+void mapLoadSavedSlotSpawn(Maps map);
+void mapTransitionExitCurrent(Maps map, s32 exit);
+void mapSetTransitionExtraCounter(u8 arg0);
+void mapSpawnPendingPickups(void);
+s32 mapFindPreviousSavedMap(Maps *arg0, s32 *arg1);
+void mapTransitionToPreviousOrExit(void);
+void mapTransitionToMenuOrPrevious(void);
+s32 mapFindSlotByMap(s16 arg0);
+// TODO: mapSaveSlotAndTransition has no documented signature
+s32 mapSlotSetModelRecord(s32 arg0, s16 arg1, s16 arg2);
+void mapSlotFree(Maps map);
+void mapSlotArrayResetAll(void);
+void mapTransitionToWorldHub(s32 arg0);
+s32 mapFindSlotIndex(Maps map);
+// TODO: mapFindSavedPositionSlot has no documented signature
+s32 mapFindClosestTargetNearSavedPos(s32 arg0, u8 arg1, s32 *arg2);
+void mapApplyLevelFlags(s16 arg0);
+s32 mapGetOverlayBufferSize(s16 arg0);
+u8 mapTitleCheckShow(s16 arg0, u8 *arg1);
+s32 frameTimingGetMapIndex(void);
+void frameTimingReset(Maps map);
+// TODO: frameTimingUpdate has no documented signature
 
 // global_asm/code_5650.c
-void func_global_asm_80600950(void);
-void* func_global_asm_8060095C(s32 arg0, s32 *arg1, s32 *arg2);
-void func_global_asm_8060098C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_global_asm_80600B10(void);
-void func_global_asm_80600BBC(void *arg0);
-void func_global_asm_80600C68(void);
+void timerQueueInit(void);
+void* timerQueueDecodePiCheck(s32 arg0, s32 *arg1, s32 *arg2);
+void timerQueueAdd(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void timerQueueUpdate(void);
+void timerQueueCancel(void *arg0);
+void timerQueuePurgeFlagged(void);
 
 // global_asm/done/code_5A50.c
-void func_global_asm_80600D50(void);
-void func_global_asm_806010A0(void);
-void func_global_asm_80601120(u8 arg0);
-void func_global_asm_8060116C(u8 arg0);
-void func_global_asm_806011A0(u8 arg0, s32 arg1);
+void audioInit(void);
+void audioLoadSeqRomOffsets(void);
+void seqPlayerPlay(u8 arg0);
+void seqPlayerGetState(u8 arg0);
+void seqPlayerSetEventQueue(u8 arg0, s32 arg1);
 void func_global_asm_806011D4(s32 arg0, s32 arg1, s32 arg2);
-void func_global_asm_806011E4(u8 arg0, s32 arg1, u8 arg2);
-void func_global_asm_80601224(u8 arg0, s32 arg1);
-void func_global_asm_80601258(u8 arg0, s32 arg1);
-void func_global_asm_8060128C(u8 arg0, s32 arg1, u8 arg2);
-void func_global_asm_806012D4(u8 arg0, u8 arg1, u8 arg2);
-void func_global_asm_8060131C(u8 arg0, s32 arg1, u8 arg2);
-void func_global_asm_806013A0(u8 arg0, u8 arg1, u8 arg2);
-void func_global_asm_806013E8(u8 arg0, s32 arg1, u8 arg2);
-void func_global_asm_80601484(u8 arg0, s32 arg1, s32 arg2);
-void func_global_asm_8060151C(u8 arg0, s32 arg1, s32 arg2);
-void func_global_asm_806015E0(u8 arg0, s32 arg1, s32 arg2);
-void func_global_asm_80601678(u8 arg0, u8 arg1, u8 arg2);
-void func_global_asm_806016D0(u8 arg0, u8 arg1, u8 arg2);
-void func_global_asm_80601728(u8 arg0, u8 arg1, u8 arg2);
-void func_global_asm_80601780(u8 arg0, s32 arg1);
-void func_global_asm_806017B4(u8 arg0);
-void func_global_asm_806017E8(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4);
-void func_global_asm_80601848(u8 arg0, f32 arg1, f32 arg2);
-void func_global_asm_8060188C(u8 arg0, s32 arg1);
-ALMicroTime func_global_asm_806018B4(u8 arg0);
-void func_global_asm_806018D4(u8 arg0, u8 arg1, s32 arg2);
-void func_global_asm_8060193C(u8 arg0, u8 arg1);
-void func_global_asm_806019B8(u8 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void seqPlayerSetChannelState(u8 arg0, s32 arg1, u8 arg2);
+void seqPlayerDisableChannel(u8 arg0, s32 arg1);
+void seqPlayerEnableChannel(u8 arg0, s32 arg1);
+void seqPlayerSetChannelControl(u8 arg0, s32 arg1, u8 arg2);
+void seqPlayerSetChannelPortamento(u8 arg0, u8 arg1, u8 arg2);
+void seqPlayerSetChannelControlMask(u8 arg0, s32 arg1, u8 arg2);
+void seqPlayerSetChannelStopControl(u8 arg0, u8 arg1, u8 arg2);
+void seqPlayerSetChannelStopControlMask(u8 arg0, s32 arg1, u8 arg2);
+void seqPlayerEnableChannelMask(u8 arg0, s32 arg1, s32 arg2);
+void seqPlayerSetChannelMask(u8 arg0, s32 arg1, s32 arg2);
+void seqPlayerSetChannelFX2MixMask(u8 arg0, s32 arg1, s32 arg2);
+void seqPlayerSetChannelLowpassGain(u8 arg0, u8 arg1, u8 arg2);
+void seqPlayerSetChannelLowpassKeyOffset(u8 arg0, u8 arg1, u8 arg2);
+void seqPlayerSetChannelRspFxLevel(u8 arg0, u8 arg1, u8 arg2);
+void seqPlayerSetTempo(u8 arg0, s32 arg1);
+void seqPlayerGetTempo(u8 arg0);
+void seqPlayerSetFXParam(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4);
+void seqPlayerSetChannelPanVolume(u8 arg0, f32 arg1, f32 arg2);
+void seqPlayerAddDeltaTime(u8 arg0, s32 arg1);
+ALMicroTime seqPlayerGetCurTime(u8 arg0);
+void seqPlayerFindMarkers(u8 arg0, u8 arg1, s32 arg2);
+void seqPlayerSetMarkerLocation(u8 arg0, u8 arg1);
+void seqPlayerSendMidi(u8 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 // global_asm/code_6710.c
-// TODO: func_global_asm_80601A10 has no documented signature
-void func_global_asm_80601CC0(void);
-void func_global_asm_80601CF0(s32 arg0);
-// TODO: func_global_asm_80601D24 has no documented signature
-// TODO: func_global_asm_80601EE4 has no documented signature
-// TODO: func_global_asm_80602104 has no documented signature
-// TODO: func_global_asm_80602144 has no documented signature
-void *func_global_asm_806022DC(s32 *arg0);
-// TODO: func_global_asm_80602314 has no documented signature
-u8 func_global_asm_80602430(s16 arg0);
-u8 func_global_asm_8060245C(s16 arg0);
-void func_global_asm_80602488(u8 arg0);
-void func_global_asm_80602498(void);
-void func_global_asm_806025AC(s32 arg0, s32 arg1, s32 arg2);
-// TODO: func_global_asm_806025D4 has no documented signature
+// TODO: audioThreadInit has no documented signature
+void audioThreadStart(void);
+void audioThreadStop(s32 arg0);
+// TODO: audioThreadMain has no documented signature
+// TODO: audioBuildTask has no documented signature
+// TODO: audioCheckAiLength has no documented signature
+// TODO: audioDmaCallback has no documented signature
+void *audioDmaNew(s32 *arg0);
+// TODO: audioDmaFrameUpdate has no documented signature
+u8 sfxGetBankIndex(s16 arg0);
+u8 sfxGetChannelIndex(s16 arg0);
+void sfxSetMode(u8 arg0);
+void sfxStartAreaAmbient(void);
+void sfxPlayCurrent(s32 arg0, s32 arg1, s32 arg2);
+// TODO: sfxUpdateChannels has no documented signature
 void playSong(MUSIC_E arg0, f32 arg1);
-void func_global_asm_80602B60(s32 arg0, u8 arg1);
-void func_global_asm_80602C0C(void);
-void func_global_asm_80602C6C(s32 arg0, f32 arg1);
-void func_global_asm_80602CE0(s32 arg0, s32 arg1, u8 arg2);
-f32 func_global_asm_80602D4C(s32 arg0);
-void func_global_asm_80602DC4(s32 arg0, f32 arg1);
-// TODO: func_global_asm_80602E6C has no documented signature
-f32 func_global_asm_80603340(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32 arg5);
-// TODO: func_global_asm_80603450 has no documented signature
-void func_global_asm_806049CC(s32 arg0);
-void func_global_asm_80604BE8(u8 arg0, f32 arg1, f32 arg2);
-void func_global_asm_80604C80(u8 arg0, u8 arg1);
-void func_global_asm_80604CBC(Actor* arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, f32 arg6, s8 arg7);
-// TODO: func_global_asm_80604D70 has no documented signature
-// TODO: func_global_asm_80605044 has no documented signature
-void func_global_asm_80605314(Actor *arg0, u8 arg1);
-void func_global_asm_80605380(s16 arg0);
-// TODO: func_global_asm_80605510 has no documented signature
-// TODO: func_global_asm_806057F8 has no documented signature
+void sfxStopChannel(s32 arg0, u8 arg1);
+void sfxStopAllChannels(void);
+void seqRouteChannelVolume(s32 arg0, f32 arg1);
+void sfxSetChannelParam(s32 arg0, s32 arg1, u8 arg2);
+f32 sfxGetChannelVolume(s32 arg0);
+void sfxSetChannelTempo(s32 arg0, f32 arg1);
+// TODO: sfxCalcDistanceVolumePan has no documented signature
+f32 sfxUpdateDistanceVolumeAndPan(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32 arg5);
+// TODO: sfxUpdateLevelAmbient has no documented signature
+void seqUpdateUnderwaterAudio(s32 arg0);
+void sfxSetVolumeAndPan(u8 arg0, f32 arg1, f32 arg2);
+void sfxSetChannelPriority(u8 arg0, u8 arg1);
+void sfxPlayActorSound(Actor* arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, f32 arg6, s8 arg7);
+// TODO: sfxSlotAllocateActor has no documented signature
+// TODO: sfxSlotAllocateSource has no documented signature
+void sfxStopSlotSound(Actor *arg0, u8 arg1);
+void sfxSlotFreeSource(s16 arg0);
+// TODO: audioResetAll has no documented signature
+// TODO: sfxUpdateSourceGroups has no documented signature
 void playSoundAtActorPosition(Actor *arg0, s16 arg1, u8 arg2, s16 arg3, u8 arg4);
 void playSoundAtProp(s16 arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, f32 arg6);
-void func_global_asm_8060866C(Actor *arg0, s16 arg1, u8 arg2, f32 arg3, u8 arg4, u8 arg5);
+void sfxPlayFromActorDirect(Actor *arg0, s16 arg1, u8 arg2, f32 arg3, u8 arg4, u8 arg5);
 s16 playSoundAtPosition(f32 x, f32 y, f32 z, s16 arg3, u8 arg4, s16 arg5, u8 arg6, u8 arg7, f32 arg8, u8 arg9);
-// TODO: func_global_asm_80608DA8 has no documented signature
+// TODO: sfxPlayWithRandomPan has no documented signature
 s16 playSound(s16 arg0, s32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5);
-// TODO: func_global_asm_8060956C has no documented signature
-// TODO: func_global_asm_80609B80 has no documented signature
-// TODO: func_global_asm_8060A1B0 has no documented signature
-// TODO: func_global_asm_8060A398 has no documented signature
-void func_global_asm_8060A4D0(s32 arg0, f32 arg1);
-// TODO: func_global_asm_8060A500 has no documented signature
-void func_global_asm_8060A60C(s32 arg0, f32 arg1);
-void func_global_asm_8060A634(s32 arg0, f32 arg1);
-void func_global_asm_8060A670(s32 arg0, u8 arg1);
-// TODO: func_global_asm_8060A6A0 has no documented signature
+// TODO: sfxPlayAtPosition has no documented signature
+// TODO: sfxPlayAtPositionForPlayer has no documented signature
+// TODO: seqLoadAndPlay has no documented signature
+// TODO: seqUpdateVolume has no documented signature
+void seqSetChannelVolumeScale(s32 arg0, f32 arg1);
+// TODO: seqUpdateVolumeFades has no documented signature
+void seqSetTargetVolume(s32 arg0, f32 arg1);
+void seqSetVolumeInstant(s32 arg0, f32 arg1);
+void seqPlayWithDefaultVolume(s32 arg0, u8 arg1);
+// TODO: seqLoadAndPlayWithReverb has no documented signature
 
 // global_asm/done/code_F4C0.c
-s16 func_global_asm_8060A7C0(s16 arg0, Actor *arg1, u8 arg2);
+s16 mapActionLookupEntry(s16 arg0, Actor *arg1, u8 arg2);
 
 // global_asm/code_F600.c
-u8 func_global_asm_8060A900(void);
-// TODO: func_global_asm_8060A9BC has no documented signature
-void func_global_asm_8060AA04(void);
-// TODO: func_global_asm_8060AA58 has no documented signature
-u8 func_global_asm_8060AB38(s32 arg0);
-void func_global_asm_8060AB48(OSContPad *arg0);
-u8 func_global_asm_8060AC28(void);
-// TODO: func_global_asm_8060AC34 has no documented signature
-// TODO: func_global_asm_8060AC7C has no documented signature
-void func_global_asm_8060B110(OSContPad *arg0);
+u8 controllerInit(void);
+// TODO: controllerStartRead has no documented signature
+void controllerWaitRead(void);
+// TODO: controllerSetActiveMask has no documented signature
+u8 controllerGetPort(s32 arg0);
+void controllerCompactPads(OSContPad *arg0);
+u8 controllerGetActiveMask(void);
+// TODO: controllerGetReadData has no documented signature
+// TODO: controllerUpdate has no documented signature
+void controllerLatchPad(OSContPad *arg0);
 
 // global_asm/code_FE40.c
-// TODO: func_global_asm_8060B140 has no documented signature
+// TODO: dmaReadAssetDecompress has no documented signature
 
 // global_asm/done/dktv.c
-void func_global_asm_8060B430(Actor *arg0, DKTVExtraData *arg1);
-s16 func_global_asm_8060B49C(Actor *arg0, s32 arg1);
-void func_global_asm_8060B4D4(OSContPad *arg0);
-void func_global_asm_8060B55C(u16 *arg0);
-void func_global_asm_8060B5C0(u8 *file);
-void func_global_asm_8060B6CC(void);
-void func_global_asm_8060B700(void);
-void func_global_asm_8060B750(s32 fileIndex);
-u8 func_global_asm_8060B7C4(void);
-void func_global_asm_8060B7D0(Maps *mapPointer, s32 *exitPointer);
+void demoApplyPositionRecord(Actor *arg0, DKTVExtraData *arg1);
+s16 demoPlaybackStart(Actor *arg0, s32 arg1);
+void demoPlaybackReadPad(OSContPad *arg0);
+void demoPlaybackReadCamYaw(u16 *arg0);
+void recordInitPositionBuffers(u8 *file);
+void demoPlaybackReset(void);
+void demoPlaybackFree(void);
+void demoPlaybackLoad(s32 fileIndex);
+u8 demoGetStartKong(void);
+void demoGetStartMap(Maps *mapPointer, s32 *exitPointer);
 
 // global_asm/saveFile.c
-void func_global_asm_8060B7F0(void);
-void func_global_asm_8060B84C(f32 arg0);
-void func_global_asm_8060B8F8(s32 arg0);
-s32 func_global_asm_8060B968(u8 *arg0, u16 arg1);
+void eepromInitModelCount(void);
+void sleepMilliseconds(f32 arg0);
+void eepromDispatchCommand(s32 arg0);
+s32 eepromCalculateCrc32(u8 *arg0, u16 arg1);
 u8 getEEPROMSaveSlot(s32 fileIndex);
-void func_global_asm_8060BA14(void);
-// TODO: func_global_asm_8060BB18 has no documented signature
-// TODO: func_global_asm_8060BBE0 has no documented signature
-void func_global_asm_8060BCA0(s32 arg0, u8 arg1, u8 arg2, u16 *arg3, u8 *arg4);
-void func_global_asm_8060BEA8(s32 arg0, u8 arg1, u16 *arg2, u8 *arg3);
-void func_global_asm_8060BF84(s32 arg0, u8 arg1, u16 *arg2, u8 *arg3);
-void func_global_asm_8060C2C4(s32 arg0, s32 arg1, u8 arg2, u16 *arg3, s8 *arg4);
-void func_global_asm_8060C340(u16 *arg0, u8 *arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5);
-u32 func_global_asm_8060C430(s32 arg0, u32 arg1, s32 arg2);
-void func_global_asm_8060C648(s32 arg0, u8 arg1, u8 arg2, u8 fileIndex, u32 arg4);
-s32 func_global_asm_8060C6B8(s32 arg0, u8 arg1, u8 arg2, u8 fileIndex);
-s32 func_global_asm_8060C724(u8 fileIndex);
-// TODO: func_global_asm_8060C758 has no documented signature
-void func_global_asm_8060C830(u8 fileIndex, s32 arg1);
-void func_global_asm_8060C8AC(u8 arg0);
-void func_global_asm_8060CB74(void);
-void func_global_asm_8060CB9C(void);
-// TODO: func_global_asm_8060CBBC has no documented signature
-void func_global_asm_8060D0A8(void);
-void func_global_asm_8060D14C(void);
-// TODO: func_global_asm_8060D2C8 has no documented signature
-void func_global_asm_8060D768(void);
-void func_global_asm_8060D788(void);
-void func_global_asm_8060D7A8(void);
-void func_global_asm_8060DC3C(u8 fileIndex, s32 arg1);
-void func_global_asm_8060DEA8(void);
-void func_global_asm_8060DEC8(void); // saveTheGame()
-void func_global_asm_8060E128(s32 arg0);
-void func_global_asm_8060E1A8(void);
+void eepromCopySlot(void);
+// TODO: eepromWriteBitfield has no documented signature
+// TODO: eepromReadBitfield has no documented signature
+void eepromGetKongFieldOffset(s32 arg0, u8 arg1, u8 arg2, u16 *arg3, u8 *arg4);
+void eepromGetSaveDataSectionOffset(s32 arg0, u8 arg1, u16 *arg2, u8 *arg3);
+void eepromGetGlobalFieldOffset(s32 arg0, u8 arg1, u16 *arg2, u8 *arg3);
+void eepromCalculateTotalModelCount(s32 arg0, s32 arg1, u8 arg2, u16 *arg3, s8 *arg4);
+void eepromGetSectorOffset(u16 *arg0, u8 *arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5);
+u32 eepromScaleFieldValue(s32 arg0, u32 arg1, s32 arg2);
+void eepromSetField(s32 arg0, u8 arg1, u8 arg2, u8 fileIndex, u32 arg4);
+s32 eepromGetField(s32 arg0, u8 arg1, u8 arg2, u8 fileIndex);
+s32 eepromGetNextSaveCount(u8 fileIndex);
+// TODO: eepromClearSlotData has no documented signature
+void eepromSetCurrentSlot(u8 fileIndex, s32 arg1);
+void eepromInitConfigs(u8 arg0);
+void eepromResetGlobalData(void);
+void eepromRequestValidateSlots(void);
+// TODO: eepromValidateSaveSlots has no documented signature
+void eepromResetAllSlots(void);
+void eepromReadAllSectors(void);
+// TODO: eepromSaveRecords has no documented signature
+void eepromSaveRecordsAll(void);
+void eepromSaveRecordsOffset(void);
+void eepromRefillHalfConsumables(void);
+void eepromLoadPlayerData(u8 fileIndex, s32 arg1);
+void eepromRequestSaveRecords(void);
+void eepromSavePlayerData(void); // saveTheGame()
+void eepromThreadMain(s32 arg0);
+void eepromInit(void);
 u8 *getFlagBlockAddress(u8 flagType); // TODO: Can we use the FlagTypes enum? Needs to be a u8 to match
-u8 func_global_asm_8060E3B0(u16 arg0, u8 arg1);
-void func_global_asm_8060E430(u16 arg0, u8 arg1, u8 arg2);
+u8 eepromReadChecksumBit(u16 arg0, u8 arg1);
+void eepromWriteChecksumBit(u16 arg0, u8 arg1, u8 arg2);
 
 // global_asm/code_131B0.c
-void func_global_asm_8060E4B0(Struct807F0470 *arg0);
-void func_global_asm_8060E4D0(u8 arg0);
-void func_global_asm_8060E574(u8 arg0);
-void func_global_asm_8060E664(u8 arg0);
-void func_global_asm_8060E6E8(s32 arg0);
-s32 func_global_asm_8060E79C(u8 arg0);
-void func_global_asm_8060E7EC(u8 arg0, u8 arg1, s32 arg2);
-void func_global_asm_8060E8CC(Struct807F0470 *arg0);
-void func_global_asm_8060E8EC(u8 arg0);
-void func_global_asm_8060E930(void);
-void func_global_asm_8060E958(void);
-int func_global_asm_8060E980(void);
-void func_global_asm_8060EA28(void);
-void func_global_asm_8060EC54(s32 arg0);
-// TODO: func_global_asm_8060EC80 has no documented signature
-void func_global_asm_8060ED6C(Struct131B0_2 *arg0, Struct131B0_1 *arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_global_asm_8060EDD0(Struct131B0_2 *arg0, Struct131B0_1 *arg1);
-s32 func_global_asm_8060EE58(s32 arg0);
-// TODO: func_global_asm_8060EE60 has no documented signature
-void func_global_asm_8060F1D0(Struct131B0_2 *arg0, Struct131B0_1 *arg1);
-// TODO: func_global_asm_8060F208 has no documented signature
-// TODO: func_global_asm_8060F254 has no documented signature
-// TODO: func_global_asm_8060F54C has no documented signature
-// TODO: func_global_asm_8060F730 has no documented signature
-// TODO: func_global_asm_8060F854 has no documented signature
-void func_global_asm_8060F928(Struct131B0_2 *arg0, Struct131B0_1 *arg1);
-// TODO: func_global_asm_8060F960 has no documented signature
-// TODO: func_global_asm_8060FA5C has no documented signature
-void func_global_asm_8060FAA4(OSMesgQueue *arg0, OSMesg arg1, s32 arg2);
-// TODO: func_global_asm_8060FAE4 has no documented signature
+void rumbleInfoClear(Struct807F0470 *arg0);
+void rumbleMotorStart(u8 arg0);
+void rumbleMotorInit(u8 arg0);
+void rumbleMotorStop(u8 arg0);
+void rumbleResetAll(s32 arg0);
+s32 rumbleGetPakState(u8 arg0);
+void rumbleRequest(u8 arg0, u8 arg1, s32 arg2);
+void rumbleInfoCancel(Struct807F0470 *arg0);
+void rumbleCancel(u8 arg0);
+void rumbleShutdown(void);
+void rumbleInit(void);
+int rumbleShouldPause(void);
+void rumbleUpdate(void);
+void rumbleSetPaused(s32 arg0);
+// TODO: schedCreate has no documented signature
+void schedAddClient(Struct131B0_2 *arg0, Struct131B0_1 *arg1, s32 arg2, s32 arg3, s32 arg4);
+void schedRemoveClient(Struct131B0_2 *arg0, Struct131B0_1 *arg1);
+s32 schedGetCmdQueue(s32 arg0);
+// TODO: schedMain has no documented signature
+void schedHandleNewTask(Struct131B0_2 *arg0, Struct131B0_1 *arg1);
+// TODO: schedStartAudioOrYield has no documented signature
+// TODO: schedHandleRetrace has no documented signature
+// TODO: schedHandleRSP has no documented signature
+// TODO: schedHandleRDP has no documented signature
+// TODO: schedTaskDone has no documented signature
+void schedAppendTask(Struct131B0_2 *arg0, Struct131B0_1 *arg1);
+// TODO: schedStartTask has no documented signature
+// TODO: schedYield has no documented signature
+void schedSendMesgTimed(OSMesgQueue *arg0, OSMesg arg1, s32 arg2);
+// TODO: schedDlDebugDump has no documented signature
 
 // global_asm/done/code_14CF0.c
-void func_global_asm_8060FFF0(void);
-void func_global_asm_80610044(void *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5); // TODO: arg0 Gfx*?
-void func_global_asm_80610268(u32 arg0);
+void schedInitGfxUcodes(void);
+void schedSubmitGfxTask(void *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5); // TODO: arg0 Gfx*?
+void schedWaitGfxTask(u32 arg0);
 // TODO: func_global_asm_80610310 has no documented signature but has been matched
 // TODO: func_global_asm_8061032C has no documented signature but has been matched
 
 // global_asm/heap.c
-// TODO: func_global_asm_80610350 has no documented signature
-// TODO: func_global_asm_806109EC has no documented signature
-// TODO: func_global_asm_80610A88 has no documented signature
-void func_global_asm_80610B84(s32 arg0, s32 arg1, u32 arg2);
-// TODO: func_global_asm_80610BD8 has no documented signature
-// TODO: func_global_asm_80610C74 has no documented signature
-// TODO: func_global_asm_80610DCC has no documented signature
-// TODO: func_global_asm_80610E84 has no documented signature
+// TODO: loadOverlay has no documented signature
+// TODO: heapSortSurvivors has no documented signature
+// TODO: heapMoveWords has no documented signature
+void heapRebaseHandles(s32 arg0, s32 arg1, u32 arg2);
+// TODO: heapInitGeneralPool has no documented signature
+// TODO: heapInitBlockPool has no documented signature
+// TODO: heapSortPools has no documented signature
+// TODO: heapReleasePool has no documented signature
 void *malloc(u32 size);
-u8 func_global_asm_80611154(void);
-void func_global_asm_80611160(void);
-s32 func_global_asm_8061116C(void);
-s32 func_global_asm_8061118C(void);
-s32 func_global_asm_806111BC(s32 arg0, s32 arg1);
-// TODO: func_global_asm_806111F8 has no documented signature
+u8 heapGetFlags(void);
+void heapClearReclaimFlag(void);
+s32 heapReclaimMatrixCache(void);
+s32 heapFreeBytes(void);
+s32 heapAllocFromPool(s32 arg0, s32 arg1);
+// TODO: heapBestFitAlloc has no documented signature
 void free(void *ptr);
-void func_global_asm_8061134C(void *arg0);
-void func_global_asm_8061138C(void *arg0);
-// TODO: func_global_asm_80611408 has no documented signature
-// TODO: func_global_asm_80611534 has no documented signature
-void func_global_asm_80611594(HeapHeader *arg0);
-void func_global_asm_8061159C(HeapHeader *arg0);
-// TODO: func_global_asm_806115A8 has no documented signature
-// TODO: func_global_asm_80611614 has no documented signature
-s32 func_global_asm_80611688(HeapHeader *arg0);
-void func_global_asm_80611690(void *arg0);
-void func_global_asm_806116E0(HeapHeader *arg0, s32 arg1);
-void func_global_asm_80611724(s32 arg0, s32 arg1);
-// TODO: func_global_asm_80611730 has no documented signature
-void func_global_asm_80611844(void);
+void heapFreeDeferred(void *arg0);
+void heapQueueDeferredFree(void *arg0);
+// TODO: heapFreeToPool has no documented signature
+// TODO: heapCoalesce has no documented signature
+void heapUnlockBlock(HeapHeader *arg0);
+void heapLockBlock(HeapHeader *arg0);
+// TODO: heapRegisterSurvivor has no documented signature
+// TODO: heapUnregisterSurvivor has no documented signature
+s32 heapBlockSize(HeapHeader *arg0);
+void heapClearBlock(void *arg0);
+void heapFillBlock(HeapHeader *arg0, s32 arg1);
+void heapTickDeferredFreesHook(s32 arg0, s32 arg1);
+// TODO: heapTickDeferredFrees has no documented signature
+void heapCodeEnd(void);
 
-// global_asm/done/code_16550.c
-f32 func_global_asm_80611850(f32 arg0);
-f32 func_global_asm_806118FC(f32 arg0);
+// global_asm/math/inverse_trig.c
+f32 acosApprox(f32 arg0);
+f32 asinApprox(f32 arg0);
 
-// global_asm/done/rand.c
-u32 func_global_asm_806119A0(void);
-void func_global_asm_806119F0(s32 arg0);
-f32 func_global_asm_806119FC(void);
+// global_asm/math/random.c
+u32 randomLcgNext(void);
+void setRandomSeed(s32 arg0);
+f32 randomFloat(void);
 s32 rand(void);
-void func_global_asm_80611A70(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3);
-f32 func_global_asm_80611BB4(f32 arg0, f32 arg1);
+void mathNudgeCoords(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3);
+f32 mathAtan2(f32 arg0, f32 arg1);
 
-// global_asm/done/code_169F0.c
-f32 func_global_asm_80611CF0(f32 arg0);
-s32 func_global_asm_80611D08(f32 arg0);
+// global_asm/math/float_convert.c
+f32 truncateFloat(f32 arg0);
+s32 floatToS32(f32 arg0);
 
-// global_asm/done/code_16A20.c
-s32 func_global_asm_80611D20(s32);
-u16 func_global_asm_80611DA0(s16 arg0);
-s16 func_global_asm_80611DF4(s16 arg0);
-s32 func_global_asm_80611E60(s32);
+// global_asm/math/fixed_point_trig.c
+s32 mathFixedPointInterp(s32);
+u16 acosFixed16(s16 arg0);
+s16 asinFixed16(s16 arg0);
+s32 mathAsinFixed(s32);
 // TODO: func_global_asm_80611E88 has no documented signature but has been matched
 // TODO: D_global_asm_80611F0C has no documented signature
 // TODO: D_global_asm_80612710 has no documented signature
-f32 func_global_asm_80612790(s16 arg0);
+f32 mathCosF(s16 arg0);
 // TODO: func_global_asm_80612800 has no documented signature but has been matched
 
 // global_asm/code_17540.c
-tuple_f *func_global_asm_80612840(tuple_f *output, tuple_f a0, tuple_f a1);
-tuple_f *func_global_asm_806128A8(tuple_f *output, tuple_f arg1, tuple_f arg4);
-tuple_f *func_global_asm_80612910(tuple_f *output, tuple_f input, f32 scale);
-tuple_f *func_global_asm_80612970(tuple_f *output, tuple_f arg1);
-f32 func_global_asm_80612A14(tuple_f a0, tuple_f a1);
-// TODO: func_global_asm_80612A54 has no documented signature
-void func_global_asm_80612AD8(f32 *arg0, f32 arg1, f32 arg2, f32 arg3);
+tuple_f *vec3fSub(tuple_f *output, tuple_f a0, tuple_f a1);
+tuple_f *vec3fAdd(tuple_f *output, tuple_f arg1, tuple_f arg4);
+tuple_f *vec3fScale(tuple_f *output, tuple_f input, f32 scale);
+tuple_f *vec3fNormalize(tuple_f *output, tuple_f arg1);
+f32 vec3fDot(tuple_f a0, tuple_f a1);
+// TODO: vec3fCross has no documented signature
+void vec3fSet(f32 *arg0, f32 arg1, f32 arg2, f32 arg3);
 
-// global_asm/done/code_17800.c
-f32 func_global_asm_80612B00(f32 arg0, s16 arg1);
-f32 func_global_asm_80612B48(s16 arg0);
-void func_global_asm_80612BC0(f32 (*arg0)[4], f32 arg1);
-void func_global_asm_80612C30(f32 (*arg0)[4], f32 arg1);
-void func_global_asm_80612CA0(f32 (*arg0)[4], f32 arg1);
-f32 func_global_asm_80612D10(f32 arg0);
-f32 func_global_asm_80612D1C(f32 arg0);
+// global_asm/math/matrix_rotation.c
+f32 powfInt(f32 arg0, s16 arg1);
+f32 floorLog10(s16 arg0);
+void matrixMakeRotationX(f32 (*arg0)[4], f32 arg1);
+void matrixMakeRotationY(f32 (*arg0)[4], f32 arg1);
+void matrixMakeRotationZ(f32 (*arg0)[4], f32 arg1);
+f32 cosApprox(f32 arg0);
+f32 sinApprox(f32 arg0);
 
-// global_asm/done/code_17B40.c
-f32 func_global_asm_80612E40(f32 arg0);
+// global_asm/math/float_ceil.c
+f32 floatCeil(f32 arg0);
 
 // global_asm/code_17B90.c
-// TODO: func_global_asm_80612E90 has no documented signature
-// TODO: func_global_asm_806130A4 has no documented signature
-void func_global_asm_80613194(Actor *actor, s16 arg1);
-void func_global_asm_806131D4(Actor *actor, s16 arg1);
-void func_global_asm_80613214(Actor *actor);
-// TODO: func_global_asm_8061324C has no documented signature
-// TODO: func_global_asm_80613358 has no documented signature
-// TODO: func_global_asm_806133C8 has no documented signature
-// TODO: func_global_asm_80613448 has no documented signature but has been matched
+// TODO: controllerAnimStateLoadAsset has no documented signature
+// TODO: gfxSwapGeometryModeCullBits has no documented signature
+void controllerAnimLoadStateAsset(Actor *actor, s16 arg1);
+void controllerAnimLoadStateAsset1(Actor *actor, s16 arg1);
+void controllerAnimFreeStateAsset(Actor *actor);
+// TODO: controllerBuildSubcommandList has no documented signature
+// TODO: controllerSetCommand has no documented signature
+// TODO: controllerCommandRelocateAssets has no documented signature
+// TODO: controllerLookupModelAssetId has no documented signature but has been matched
 #ifdef TARGET_PC
-u16 func_global_asm_80613448(Actor *arg0); // callers used an implicit int, reading junk above the u16
+u16 controllerLookupModelAssetId(Actor *arg0); // callers used an implicit int, reading junk above the u16
 #endif
-// TODO: func_global_asm_806134B4 has no documented signature
-void func_global_asm_806136B4(Actor *arg0);
-void func_global_asm_80613794(Actor *arg0, u8 arg1);
-// TODO: func_global_asm_80613944 has no documented signature
-void func_global_asm_80613A50(Actor *arg0, s8 arg1);
-void func_global_asm_80613AF8(Actor *arg0, s16 arg1, f32 arg2, f32 arg3);
-// TODO: func_global_asm_80613BA0 has no documented signature
-void func_global_asm_80613C48(Actor *arg0, s16 arg1, f32 arg2, f32 arg3);
-// TODO: func_global_asm_80613CA8 has no documented signature
-// TODO: func_global_asm_80613FB0 has no documented signature
-void func_global_asm_80614014(Actor *arg0, u16 arg1, f32 arg2, u8 arg3);
-// TODO: func_global_asm_80614130 has no documented signature
-// TODO: func_global_asm_8061421C has no documented signature
-void func_global_asm_80614644(Actor *, AnimationStateUnk0 *, f32);
-f32 func_global_asm_80614A54(Actor *arg0);
-void func_global_asm_80614A64(Actor *arg0);
-Gfx *func_global_asm_80614B34(Gfx *dl, Actor *arg1);
-// TODO: func_global_asm_80614C38 has no documented signature
-void func_global_asm_80614D00(Actor *arg0, f32 arg1, f32 arg2);
-void func_global_asm_80614D48(Actor *arg0, f32 arg1, f32 arg2);
-void func_global_asm_80614D90(Actor *arg0);
+// TODO: controllerAnimInit has no documented signature
+void controllerAnimFree(Actor *arg0);
+void controllerAnimFreeModel(Actor *arg0, u8 arg1);
+// TODO: controllerAnimCacheFree has no documented signature
+void controllerAnimScaleInterpolate(Actor *arg0, s8 arg1);
+void controllerAnimSetStateRemap(Actor *arg0, s16 arg1, f32 arg2, f32 arg3);
+// TODO: controllerAnimSetStateRemapDirect has no documented signature
+void controllerAnimSetStateIfChanged(Actor *arg0, s16 arg1, f32 arg2, f32 arg3);
+// TODO: controllerAnimSetState has no documented signature
+// TODO: controllerAnimSetFromTable has no documented signature
+void controllerAnimSetDirect(Actor *arg0, u16 arg1, f32 arg2, u8 arg3);
+// TODO: controllerAnimCacheGetOrLoad has no documented signature
+// TODO: controllerStepMotionWindows has no documented signature
+void controllerApplyMotionWindow(Actor *, AnimationStateUnk0 *, f32);
+f32 actorGetAnimProgress(Actor *arg0);
+void actorCheckWorldBounds(Actor *arg0);
+Gfx *renderActorDisplayList(Gfx *dl, Actor *arg1);
+// TODO: renderEmitSegmentNodes has no documented signature
+void scriptSetActorRampTarget(Actor *arg0, f32 arg1, f32 arg2);
+void scriptSetRampValue(Actor *arg0, f32 arg1, f32 arg2);
+void actorScriptExecute(Actor *arg0);
 void playAnimation(Actor *arg0, s32 arg2);
 void playActorAnimation(Actor *arg0, s32 arg1);
 void getAnimationArg8(u8 *arg0);
 void getAnimationArg16(s16 *arg0);
 void getAnimationArg24(s32 *arg0);
 void getAnimationArg32(s32 *arg0);
-s32 func_global_asm_8061503C(Actor *arg0);
-s32 func_global_asm_8061505C(Actor *arg0);
-s32 func_global_asm_8061507C(Actor *arg0);
-s32 func_global_asm_806150C8(Actor *arg0);
-s32 func_global_asm_806150F8(Actor *arg0);
-s32 func_global_asm_80615134(Actor *arg0);
-s32 func_global_asm_806151BC(Actor *arg0);
-s32 func_global_asm_8061522C(Actor *arg0);
-s32 func_global_asm_806152FC(Actor *arg0);
-s32 func_global_asm_80615328(Actor *arg0);
-s32 func_global_asm_8061537C(Actor *arg0);
-s32 func_global_asm_8061540C(Actor *arg0);
-s32 func_global_asm_8061551C(Actor *arg0);
-s32 func_global_asm_80615558(Actor *arg0);
-s32 func_global_asm_806155F4(Actor *arg0);
-s32 func_global_asm_8061562C(Actor *arg0);
-s32 func_global_asm_80615664(Actor *arg0);
-s32 func_global_asm_806156A0(Actor *arg0);
-s32 func_global_asm_806156DC(Actor *arg0);
-s32 func_global_asm_80615774(Actor *arg0);
-s32 func_global_asm_8061580C(Actor *arg0);
-s32 func_global_asm_806158E8(Actor *arg0);
-s32 func_global_asm_8061594C(Actor *arg0);
-s32 func_global_asm_8061599C(Actor *arg0);
-s32 func_global_asm_806159EC(Actor *arg0);
-s32 func_global_asm_80615A3C(Actor *arg0);
-s32 func_global_asm_80615A94(Actor *arg0);
-s32 func_global_asm_80615ADC(Actor *arg0);
-s32 func_global_asm_80615B34(Actor *arg0);
-s32 func_global_asm_80615B84(Actor *arg0);
-s32 func_global_asm_80615BDC(Actor *arg0);
-s32 func_global_asm_80615C34(Actor *arg0);
-s32 func_global_asm_80615CE4(Actor *arg0);
-s32 func_global_asm_80615DA4(Actor *arg0);
-s32 func_global_asm_80615E74(Actor *arg0);
-s32 func_global_asm_80615FA0(Actor *arg0);
-s32 func_global_asm_8061600C(Actor *arg0);
-s32 func_global_asm_8061607C(Actor *arg0);
-s32 func_global_asm_8061612C(Actor *arg0);
-s32 func_global_asm_806161D0(Actor *arg0);
-s32 func_global_asm_80616254(Actor *arg0);
-s32 func_global_asm_806162C4(Actor *arg0);
-s32 func_global_asm_80616318(Actor *arg0);
-s32 func_global_asm_80616374(Actor *arg0);
-s32 func_global_asm_806163D0(Actor *arg0);
-s32 func_global_asm_806163E8(Actor *arg0);
-s32 func_global_asm_80616470(Actor *arg0);
-s32 func_global_asm_806164C4(Actor *arg0);
-s32 func_global_asm_80616518(Actor *arg0);
-s32 func_global_asm_80616594(Actor *arg0);
-s32 func_global_asm_806165F0(Actor *arg0);
-s32 func_global_asm_80616644(Actor *arg0);
-s32 func_global_asm_806166A8(Actor *arg0);
-s32 func_global_asm_8061670C(Actor *arg0);
-s32 func_global_asm_80616770(Actor *arg0);
-s32 func_global_asm_806167D4(Actor *arg0);
-s32 func_global_asm_806167EC(Actor *arg0);
-s32 func_global_asm_80616850(Actor *arg0);
-s32 func_global_asm_806168E4(Actor *arg0);
-s32 func_global_asm_80616964(Actor *arg0);
-s32 func_global_asm_806169C0(Actor *arg0);
-s32 func_global_asm_80616A1C(Actor *arg0);
-// TODO: func_global_asm_80616A9C has no documented signature
-s32 func_global_asm_80616BA4(Actor *arg0);
-s32 func_global_asm_80616BF0(Actor *arg0);
-s32 func_global_asm_80616C1C(Actor *arg0);
-s32 func_global_asm_80616C64(Actor *arg0);
-s32 func_global_asm_80616C8C(Actor *arg0);
-s32 func_global_asm_80616CB8(Actor *arg0);
-s32 func_global_asm_80616D5C(Actor *arg0);
-s32 func_global_asm_80616D84(Actor *arg0);
-s32 func_global_asm_80616DA8(Actor *arg0);
-s32 func_global_asm_80616DB4(Actor *arg0);
-// TODO: func_global_asm_80616E08 has no documented signature
-s32 func_global_asm_80617140(Actor *arg0);
-// TODO: func_global_asm_80617238 has no documented signature
-s32 func_global_asm_80617400(Actor *arg0);
-s32 func_global_asm_806174B4(Actor *arg0);
-// TODO: func_global_asm_806175C4 has no documented signature
-// TODO: func_global_asm_80617770 has no documented signature
-s32 func_global_asm_8061796C(Actor *arg0);
-s32 func_global_asm_806179C0(Actor *arg0);
-s32 func_global_asm_80617A60(Actor *arg0);
-s32 func_global_asm_80617AF0(Actor *arg0);
-s32 func_global_asm_80617B38(Actor *arg0);
-s32 func_global_asm_80617BD8(Actor *arg0);
-s32 func_global_asm_80617C6C(Actor *arg0);
-s32 func_global_asm_80617CC0(Actor *arg0);
-s32 func_global_asm_80617D14(Actor *arg0);
-void func_global_asm_80617D20(Actor *arg0); // TODO: s32 return?
-void func_global_asm_80617D70(Actor *arg0); // TODO: s32 return?
-void func_global_asm_80617D94(s32 arg0);
-s32 func_global_asm_80617DFC(Actor*, s16);
-s32 func_global_asm_80617FFC(Actor *arg0);
-s32 func_global_asm_80618048(Actor *arg0);
-void func_global_asm_806180FC(Actor *arg0);
-// TODO: func_global_asm_80618104 has no documented signature
-void func_global_asm_80618430(Actor *arg0);
-void func_global_asm_8061849C(Actor *arg0);
-void func_global_asm_806184BC(Actor *arg0);
-void func_global_asm_8061859C(Actor *arg0);
-// TODO: func_global_asm_80618608 has no documented signature
-void func_global_asm_80618728(Actor *arg0);
-void func_global_asm_806187BC(s32 arg0);
-void func_global_asm_806187E8(Actor *arg0);
-void func_global_asm_80618820(Actor *arg0);
-void func_global_asm_8061885C(Actor *arg0);
-void func_global_asm_80618880(Actor *arg0);
-void func_global_asm_806188B8(Actor *arg0);
-void func_global_asm_806188F4(Actor *arg0);
-void func_global_asm_8061892C(Actor *arg0);
-void func_global_asm_80618968(Actor *arg0);
-void func_global_asm_80618998(Actor *arg0);
-void func_global_asm_80618B6C(Actor *arg0);
-void func_global_asm_80618C00(Actor *actor, u8 boneIndex);
-void func_global_asm_80618C8C(Actor *arg0);
-void func_global_asm_80618CD8(Actor *arg0);
-void func_global_asm_80618D20(Actor *arg0);
-// TODO: func_global_asm_80618D68 has no documented signature
-void func_global_asm_80618E4C(Actor *arg0);
-void func_global_asm_80618EE8(Actor *arg0);
-void func_global_asm_80618F74(Actor *arg0);
-void func_global_asm_80619018(Actor *arg0);
-void func_global_asm_806190C0(Actor *arg0);
-void func_global_asm_806192A4(Actor *arg0);
-void func_global_asm_80619500(Actor *arg0); // TODO: s32 return?
-// TODO: func_global_asm_80619520 has no documented signature but has been matched
-void func_global_asm_80619540(Actor *arg0);
-void func_global_asm_80619580(Actor *arg0);
-void func_global_asm_806195B4(Actor *arg0);
+s32 scriptOpNop(Actor *arg0);
+s32 scriptOpYield(Actor *arg0);
+s32 scriptOpSetRegister(Actor *arg0);
+s32 scriptOpDecrementRegister(Actor *arg0);
+s32 scriptOpWaitRegisterCountdown(Actor *arg0);
+s32 scriptOpCheckSelectorActive(Actor *arg0);
+s32 scriptOpSetCountdownFromByte(Actor *arg0);
+s32 scriptOpSetRandomByteInRange(Actor *arg0);
+s32 scriptOpEnableFlag4(Actor *arg0);
+s32 scriptOpOrFlags(Actor *arg0);
+s32 scriptOpSetRampTarget(Actor *arg0);
+s32 scriptOpApproachRampTarget(Actor *arg0);
+s32 scriptOpEnableValueState10(Actor *arg0);
+s32 scriptOpStepRampValue(Actor *arg0);
+s32 scriptOpWaitRegisterNonZero(Actor *arg0);
+s32 scriptOpWaitRegisterZero(Actor *arg0);
+s32 scriptOpWaitValueZero(Actor *arg0);
+s32 scriptOpWaitValueEqual(Actor *arg0);
+s32 scriptOpSetActionVelocity(Actor *arg0);
+s32 scriptOpAccelerateAction(Actor *arg0);
+s32 scriptOpApproachActionTarget(Actor *arg0);
+s32 scriptOpAnimResetFrameRange(Actor *arg0);
+s32 scriptOpAnimSetRemapDefault(Actor *arg0);
+s32 scriptOpAnimSetRemapDirectDefault(Actor *arg0);
+s32 scriptOpAnimSetStateDefault(Actor *arg0);
+s32 scriptOpAnimSetRemapBlend(Actor *arg0);
+s32 scriptOpAnimScaleInterpolate(Actor *arg0);
+s32 scriptOpAnimSetDirect(Actor *arg0);
+s32 scriptOpAnimSetStateRemap(Actor *arg0);
+s32 scriptOpAnimSetStateRemapBlend(Actor *arg0);
+s32 scriptOpAnimSetFromTable(Actor *arg0);
+s32 scriptOpReadRampInterpolation(Actor *arg0);
+s32 scriptOpApplyMotionWindowStep(Actor *arg0);
+s32 scriptOpUpdateMotionDelta(Actor *arg0);
+s32 scriptOpRemapMotionFrame(Actor *arg0);
+s32 scriptOpSetMotionAngleFlags(Actor *arg0);
+s32 scriptOpClearMotionAngleFlags(Actor *arg0);
+s32 scriptOpScaleMotionVelocity(Actor *arg0);
+s32 scriptOpAccelerateMotionVelocity(Actor *arg0);
+s32 scriptOpCapMotionVelocityMax(Actor *arg0);
+s32 scriptOpCapMotionVelocityMin(Actor *arg0);
+s32 scriptOpSetActorRampTarget(Actor *arg0);
+s32 scriptOpCallScriptByIndex(Actor *arg0);
+s32 scriptOpGotoScript(Actor *arg0);
+s32 scriptOpEnableFlag8000(Actor *arg0);
+s32 scriptOpResetRampVelocity(Actor *arg0);
+s32 scriptOpCompareStateToU16(Actor *arg0);
+s32 scriptOpCompareSubStateToU16(Actor *arg0);
+s32 scriptOpCompareAnimIdToU16(Actor *arg0);
+s32 scriptOpCompareGlobalCountdown(Actor *arg0);
+s32 scriptOpJump(Actor *arg0);
+s32 scriptOpJumpIfRegisterNonZero(Actor *arg0);
+s32 scriptOpJumpIfRegisterZero(Actor *arg0);
+s32 scriptOpJumpIfRegisterPositive(Actor *arg0);
+s32 scriptOpJumpIfRegisterNegative(Actor *arg0);
+s32 scriptOpRestart(Actor *arg0);
+s32 scriptOpJumpTable(Actor *arg0);
+s32 scriptOpCallSaveReturn(Actor *arg0);
+s32 scriptOpCall(Actor *arg0);
+s32 scriptOpReturn(Actor *arg0);
+s32 scriptOpRunCommand(Actor *arg0);
+s32 scriptOpSetCommandHandler(Actor *arg0);
+// TODO: scriptOpPlaySoundOnFreeSlot has no documented signature
+s32 scriptOpSetActorState(Actor *arg0);
+s32 scriptOpIncrementActorState(Actor *arg0);
+s32 scriptOpSetActorSubState(Actor *arg0);
+s32 scriptOpIncrementActorSubState(Actor *arg0);
+s32 scriptOpIncrementChildActorSubState(Actor *arg0);
+s32 scriptOpSetRegisterRandom(Actor *arg0);
+s32 scriptOpEnableFlag84(Actor *arg0);
+s32 scriptOpDisableFlag84(Actor *arg0);
+s32 scriptOpHalt(Actor *arg0);
+s32 scriptOpOrComponentFlags(Actor *arg0);
+// TODO: scriptOpPlaySoundAndShake has no documented signature
+s32 scriptOpPlayMapActionSound(Actor *arg0);
+// TODO: scriptOpPlayPositionalSoundPlayerStateVolume has no documented signature
+s32 scriptOpPlayPositionalSound(Actor *arg0);
+s32 scriptOpPlayPositionalSoundAtNode(Actor *arg0);
+// TODO: scriptOpPlayDistanceVolumeSound has no documented signature
+// TODO: sfxPlayScriptActorSoundForPlayer has no documented signature
+s32 scriptOpPlayActorSoundForPlayer(Actor *arg0);
+s32 scriptOpRestartSlotSound(Actor *arg0);
+s32 scriptOpSetSoundVolumeAndPan(Actor *arg0);
+s32 scriptOpStopSlotSound(Actor *arg0);
+s32 scriptOpPlaySlotSound(Actor *arg0);
+s32 scriptOpAllocateSoundChannel(Actor *arg0);
+s32 scriptOpStopSoundChannel(Actor *arg0);
+s32 scriptOpSetActorTextState(Actor *arg0);
+s32 scriptOpNoopReturn1(Actor *arg0);
+void scriptOpBranchOnFrame(Actor *arg0); // TODO: s32 return?
+void scriptOpBranchOnResult(Actor *arg0); // TODO: s32 return?
+void scriptSkipBranchCases(s32 arg0);
+s32 scriptOpBranchOnCondition(Actor*, s16);
+s32 scriptOpSetTimer(Actor *arg0);
+s32 scriptOpWaitTimer(Actor *arg0);
+void scriptCmdNop(Actor *arg0);
+// TODO: projectileTrySpawnFromSlot has no documented signature
+void scriptCmdSpawnDownwardDriftEffect(Actor *arg0);
+void scriptCmdEnablePlayerFlag40000(Actor *arg0);
+void scriptCmdSpawnUpwardDriftEffect(Actor *arg0);
+void scriptCmdSpawnSineDriftEffect(Actor *arg0);
+// TODO: scriptCmdSpawnAttachedActor has no documented signature
+void scriptCmdSpawnBoneEffects(Actor *arg0);
+void scriptCmdSetActorShadowScale(s32 arg0);
+void scriptCmdSetActorFlag146(Actor *arg0);
+void scriptCmdClearActorFlag146(Actor *arg0);
+void scriptCmdPlayActorSound(Actor *arg0);
+void scriptCmdCheckGlobalToggle(Actor *arg0);
+void scriptCmdCheckFalling(Actor *arg0);
+void scriptCmdResetActorScale(Actor *arg0);
+void scriptCmdSetActorSpeedY(Actor *arg0);
+void scriptCmdSetActorAccelY(Actor *arg0);
+void scriptCmdActorCamShake(Actor *arg0);
+void scriptCmdSetActorAlpha(Actor *arg0);
+void actorSpawnFloorEffectAtNode(Actor *actor, u8 boneIndex);
+void scriptCmdSpawnActorParticleBurst(Actor *arg0);
+void scriptCmdSetActorNodeFlag(Actor *arg0);
+void scriptCmdClearActorNodeFlag(Actor *arg0);
+// TODO: scriptCmdSpawnOrbitEffects has no documented signature
+void scriptCmdToggleActorVisibility(Actor *arg0);
+void scriptCmdSpawnCharacterCompanion(Actor *arg0);
+void scriptCmdSpawnSmokeRing(Actor *arg0);
+void scriptCmdSpawnSplashPuff(Actor *arg0);
+void scriptCmdSpawnFallingEffect(Actor *arg0);
+void scriptCmdSpawnEffectChildAndNode(Actor *arg0);
+void scriptCmdDespawnActor(Actor *arg0); // TODO: s32 return?
+// TODO: actorGetRacerParticipant has no documented signature but has been matched
+void scriptCmdSetActorResultByte35(Actor *arg0);
+void scriptCmdIncrementActorResultByte35(Actor *arg0);
+void scriptCmdCheckSlopePitch(Actor *arg0);
 
 // global_asm/code_201B0.c
-u8 func_global_asm_8061B4B0(void);
-// TODO: func_global_asm_8061B4E4 has no documented signature
-void func_global_asm_8061B5C4(s16 playerIndex);
-void func_global_asm_8061B610(Actor *arg0);
-void func_global_asm_8061B650(Actor *arg0);
-// TODO: func_global_asm_8061B660 has no documented signature but has been matched
-// TODO: func_global_asm_8061B7E0 has no documented signature but has been matched
-// TODO: func_global_asm_8061B840 has no documented signature but has been matched
-// TODO: func_global_asm_8061B84C has no documented signature
-// TODO: func_global_asm_8061B9B0 has no documented signature
-// TODO: func_global_asm_8061C0FC has no documented signature but has been matched
-void func_global_asm_8061C2C4(Actor *arg0, s32 arg1);
-void func_global_asm_8061C2D8(Actor *camera, s32 arg1);
-void func_global_asm_8061C2F0(Actor *camera, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, u8 arg7);
-void func_global_asm_8061C39C(Actor *camera);
-void func_global_asm_8061C458(Actor *camera, s32 arg1);
-void func_global_asm_8061C464(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA);
-void func_global_asm_8061C518(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA);
-void func_global_asm_8061C600(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA);
-void func_global_asm_8061C6A8(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 arg10);
-// TODO: func_global_asm_8061C804 has no documented signature
-void func_global_asm_8061CAD8(void);
-void func_global_asm_8061CB08(void);
-u8 func_global_asm_8061CB38(void);
-u8 func_global_asm_8061CB50(void);
-u8 func_global_asm_8061CB80(void);
-u8 func_global_asm_8061CB98(u8 arg0);
-void func_global_asm_8061CBCC(void);
-u8 func_global_asm_8061CC00(void);
-void func_global_asm_8061CC30(void);
+u8 camCueTimerIsRunning(void);
+// TODO: camCueTimerTick has no documented signature
+void camResetPlayerViewports(s16 playerIndex);
+void camSnapToTargetHeight(Actor *arg0);
+void camSetHoldMode(Actor *arg0);
+// TODO: camApplySway has no documented signature but has been matched
+// TODO: camSampleFloorHeight has no documented signature but has been matched
+// TODO: camSetSettleMode has no documented signature but has been matched
+// TODO: camSortFloorHits has no documented signature
+// TODO: camFloorSnap has no documented signature
+// TODO: camUpdatePlayerYaw has no documented signature but has been matched
+void camSetFlags(Actor *arg0, s32 arg1);
+void camClearFlags(Actor *camera, s32 arg1);
+void camSetFixedView(Actor *camera, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, u8 arg7);
+void camApplyFixedView(Actor *camera);
+void camSetTargetFocusActor(Actor *camera, s32 arg1);
+void camSetTarget(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA);
+void camSetTargetCutsceneUnscaled(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA);
+void camSetTargetCutscene(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 argA);
+void camSetTargetScaled(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, f32 arg10);
+// TODO: camPathGetLength has no documented signature
+void camPausePath(void);
+void camResumePath(void);
+u8 camIsPathPaused(void);
+u8 camIsCutsceneActive(void);
+u8 camIsPathFlag4Active(void);
+u8 camIsPlayingPath(u8 arg0);
+void camRestartPath(void);
+u8 camIsFollowingActive(void);
+void camRequestPathLength(void);
 s32 playCutscene(Actor *arg0, s16 arg1, u8 arg2);
-void func_global_asm_8061CF24(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3);
-void func_global_asm_8061CF80(s16 arg0);
-void func_global_asm_8061CF90(Actor *arg0, s16 arg1);
-void func_global_asm_8061CFCC(Actor *arg0);
-void func_global_asm_8061D058(void);
-// TODO: func_global_asm_8061D060 has no documented signature
-// TODO: func_global_asm_8061D1FC has no documented signature
-void func_global_asm_8061D4E4(Actor *arg0);
-// TODO: func_global_asm_8061D6A8 has no documented signature
-void func_global_asm_8061D898(void);
-void func_global_asm_8061D934(u8 arg0);
-void func_global_asm_8061D968(u8 arg0, u8 arg1);
-void func_global_asm_8061D9EC(s32 arg0, s32 arg1, s32 arg2);
-void func_global_asm_8061DA14(s32 arg0, s32 arg1, s32 arg2);
-void func_global_asm_8061DA84(s32 arg0, s32 arg1, s32 arg2);
-void func_global_asm_8061DAAC(s16 arg0, s16 arg1, u16 arg2);
-void func_global_asm_8061DB64(Actor *arg0);
-// TODO: func_global_asm_8061DBD4 has no documented signature
-void func_global_asm_8061EA78(void);
-s32 func_global_asm_8061EB04(Actor *playerPointer, u8 playerIndex);
-// TODO: func_global_asm_8061EDA0 has no documented signature but has been matched
-void func_global_asm_8061EF4C(Actor*, u8, u16, f32, f32, f32, f32, f32);
-void func_global_asm_8061F0B0(Actor *arg0, u8 arg1, u16 arg2);
-// TODO: func_global_asm_8061F164 has no documented signature but has been matched
-void func_global_asm_8061F18C(Actor *arg0, f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_8061F2B8(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 *arg9, f32 *argA, f32 *argB);
-// TODO: func_global_asm_8061F4B0 has no documented signature
-// TODO: func_global_asm_8061F510 has no documented signature
-// TODO: func_global_asm_8061F53C has no documented signature
-// TODO: func_global_asm_80620628 has no documented signature
-// TODO: func_global_asm_80620B38 has no documented signature
-// TODO: func_global_asm_80620F00 has no documented signature
-// TODO: func_global_asm_80621174 has no documented signature
-// TODO: func_global_asm_8062133C has no documented signature
-// TODO: func_global_asm_80621E9C has no documented signature
-// TODO: func_global_asm_8062210C has no documented signature but has been matched
-u8 func_global_asm_8062217C(Actor*, s16);
-// TODO: func_global_asm_80622334 has no documented signature
-void func_global_asm_806224CC(Actor *arg0, Actor *arg1);
-void func_global_asm_806225C0(Actor *arg0);
-// TODO: func_global_asm_806225D4 has no documented signature
-// TODO: func_global_asm_806227F0 has no documented signature but has been matched
-void func_global_asm_806228BC(Actor *actor, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, f32 *arg6);
-f32 func_global_asm_80622ABC(f32 arg0, f32 arg1, f32 arg2);
-// TODO: func_global_asm_80622B24 has no documented signature
-// TODO: func_global_asm_80624978 has no documented signature
-// TODO: func_global_asm_80624CA4 has no documented signature
-f32 func_global_asm_806252CC(f32 arg0, f32 arg1, f32 arg2);
-// TODO: func_global_asm_80625320 has no documented signature
-// TODO: func_global_asm_806256D0 has no documented signature
-void func_global_asm_80625994(Actor *arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4);
-// TODO: func_global_asm_806259FC has no documented signature
-s16 func_global_asm_80625A80(s32 lockRegionIndex);
-void func_global_asm_80625B3C(s16 *arg0, s16 *arg1, s16 *arg2);
-// TODO: func_global_asm_80625C30 has no documented signature
-void func_global_asm_80626110(Actor *arg0, s16 arg1, s16 arg2);
-void func_global_asm_806261CC(Actor *arg0);
-// TODO: func_global_asm_806261EC has no documented signature but has been matched
-// TODO: func_global_asm_80626264 has no documented signature
-// TODO: func_global_asm_80626478 has no documented signature
-// TODO: func_global_asm_8062649C has no documented signature
-// TODO: func_global_asm_806264DC has no documented signature
-// TODO: func_global_asm_80626BC8 has no documented signature
-// TODO: func_global_asm_80626CAC has no documented signature
-s32 func_global_asm_80626F8C(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, s32 arg5, f32 arg6, s32 arg7);
-// TODO: func_global_asm_80627388 has no documented signature
-// TODO: func_global_asm_80627490 has no documented signature
-void func_global_asm_8062754C(f32 arg0);
-f32 func_global_asm_806276AC(void);
-s16 func_global_asm_8062773C(Actor *arg0);
-void func_global_asm_80627878(Actor *arg0);
-void func_global_asm_80627888(Actor *arg0);
-void func_global_asm_80627948(Actor *arg0, u8 arg1, u8 arg2, u8 arg3);
+void camGetPathStartPose(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3);
+void camSetPathLookAhead(s16 arg0);
+void camSetPathLookActor(Actor *arg0, s16 arg1);
+void camClearActorRefs(Actor *arg0);
+void camNoop201B0(void);
+// TODO: camUpdateFollowHeight has no documented signature
+// TODO: camUpdateFollowTargetDistance has no documented signature
+void camEndPath(Actor *arg0);
+// TODO: camCalculateTargetDistanceAndAngles has no documented signature
+void camLoadPathPoint(void);
+void camSetPath(u8 arg0);
+void camLoopPathStep(u8 arg0, u8 arg1);
+void screenFadeOutCompleteCallback(s32 arg0, s32 arg1, s32 arg2);
+void screenFadeInStartCallback(s32 arg0, s32 arg1, s32 arg2);
+void camResumePathCallback(s32 arg0, s32 arg1, s32 arg2);
+void camSetRollBlend(s16 arg0, s16 arg1, u16 arg2);
+void camSnapBehindTarget(Actor *arg0);
+// TODO: camUpdate has no documented signature
+void camResetAllPlayers(void);
+s32 camResetPlayer(Actor *playerPointer, u8 playerIndex);
+// TODO: camApplyShake has no documented signature but has been matched
+void camStartShakeFromPoint(Actor*, u8, u16, f32, f32, f32, f32, f32);
+void camStartShake(Actor *arg0, u8 arg1, u16 arg2);
+// TODO: camStartBlendRamp has no documented signature but has been matched
+void camStartBlendRampToEye(Actor *arg0, f32 arg1, f32 arg2, f32 arg3);
+void camClosestPointOnSegment(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 *arg9, f32 *argA, f32 *argB);
+// TODO: camApplyZoneWeightLinks has no documented signature
+// TODO: camSetZoneWeight has no documented signature
+// TODO: camEvaluateZones has no documented signature
+// TODO: camFindClearYaw has no documented signature
+// TODO: camResolveWallCollision has no documented signature
+// TODO: camHandleOcclusion has no documented signature
+// TODO: camShouldAutoRotate has no documented signature
+// TODO: camComputeFollowPos has no documented signature
+// TODO: camComputeFocusPos has no documented signature
+// TODO: camComputeFocusPosOffset has no documented signature but has been matched
+u8 camSetZoomLevel(Actor*, s16);
+// TODO: camSetZoomForDistance has no documented signature
+void camReturnToFollow(Actor *arg0, Actor *arg1);
+void camSetFollowMode(Actor *arg0);
+// TODO: camComputeTargetEyePos has no documented signature
+// TODO: camComputeTargetFocusPos has no documented signature but has been matched
+void camComputeFirstPersonEyeFocus(Actor *actor, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, f32 *arg6);
+f32 camAngleLerpRad(f32 arg0, f32 arg1, f32 arg2);
+// TODO: camComputeEyeFocus has no documented signature
+// TODO: camTurnYawToward has no documented signature
+// TODO: camUpdateFollowBlend has no documented signature
+f32 camApproachFloat(f32 arg0, f32 arg1, f32 arg2);
+// TODO: camUpdateFollow has no documented signature
+// TODO: camUpdateEyePos has no documented signature
+void camUpdateFocusPos(Actor *arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4);
+// TODO: camIsCellNeighbour has no documented signature
+s16 camGetZoneCell(s32 lockRegionIndex);
+void camGetZoneBounds(s16 *arg0, s16 *arg1, s16 *arg2);
+// TODO: camInitZones has no documented signature
+void camSetSecondTarget(Actor *arg0, s16 arg1, s16 arg2);
+void camClearSecondTarget(Actor *arg0);
+// TODO: camLoadPathTable has no documented signature but has been matched
+// TODO: camInit has no documented signature
+// TODO: camCopyVec3s has no documented signature
+// TODO: camCopyPathPayload has no documented signature
+// TODO: camLoadPathData has no documented signature
+// TODO: camDistance3D has no documented signature
+// TODO: camClampEyeAngle has no documented signature
+s32 camProjectToScreen(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4, s32 arg5, f32 arg6, s32 arg7);
+// TODO: camTransformPoint has no documented signature
+// TODO: camPolarFromPoints has no documented signature
+void camSetSharedViewEye(f32 arg0);
+f32 camSetSharedViewFocus(void);
+s16 camExitFirstPerson(Actor *arg0);
+void camSaveYaw(Actor *arg0);
+void camRestoreYaw(Actor *arg0);
+void camStartPathNearWall(Actor *arg0, u8 arg1, u8 arg2, u8 arg3);
 
 // global_asm/code_2C700.c
-// TODO: func_global_asm_80627A00 has no documented signature
-void func_global_asm_80627B58(f32 arg0);
+// TODO: splineEvalCubic has no documented signature
+void splineSetBasisTension(f32 arg0);
 
 // global_asm/code_2C910.c
-void func_global_asm_80627C10(u8 arg0);
-// TODO: func_global_asm_80627C5C has no documented signature
-Actor *func_global_asm_80627EA8(s16 spawn_trigger);
-// TODO: func_global_asm_80627F04 has no documented signature
-s32 func_global_asm_80629148(void);
-void func_global_asm_80629174(void);
+void actorSetTintFromPalette(u8 arg0);
+// TODO: textSpawnSubtitle has no documented signature
+Actor *actorFromSpawnNodeOrDefault(s16 spawn_trigger);
+// TODO: camPathCommandDispatch has no documented signature
+s32 currentActorTestClearFlag(void);
+void currentActorClearFlag(void);
 
 // global_asm/code_2DE90.c
-void func_global_asm_80629190(void);
-u8 func_global_asm_8062919C(void);
-u8 func_global_asm_806291A8(void);
-void func_global_asm_806291B4(u8 arg0);
-Gfx *func_global_asm_80629300(Gfx *dl);
-void func_global_asm_8062A130(s32 arg0, s32 arg1, void *arg2);
-void func_global_asm_8062A228(s32 arg0, s32 arg1, void *arg2);
-void func_global_asm_8062A24C(s32 arg0, s32 arg1, void *arg2);
-void func_global_asm_8062A274(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4);
-void func_global_asm_8062A348(void);
-// TODO: func_global_asm_8062A3F0 has no documented signature
-void func_global_asm_8062A774(void);
-void func_global_asm_8062A7D0(void);
-void func_global_asm_8062A808(s32 arg0, s32 arg1);
-Gfx *func_global_asm_8062A844(Gfx *dl);
+void screenWipeReset(void);
+u8 screenWipeGetState(void);
+u8 screenWipeGetCooldown(void);
+void screenWipeStart(u8 arg0);
+Gfx *screenWipeDraw(Gfx *dl);
+void screenWipeAlphaRadialSweep(s32 arg0, s32 arg1, void *arg2);
+void screenWipeAlphaFromCorner(s32 arg0, s32 arg1, void *arg2);
+void screenWipeAlphaFromCentre(s32 arg0, s32 arg1, void *arg2);
+void screenWipeAlphaByDistance(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4);
+void blurBuildDivTable(void);
+// TODO: screenBlurApply has no documented signature
+void screenBufferAllocate(void);
+void screenBufferFree(void);
+void screenRectSetSize(s32 arg0, s32 arg1);
+Gfx *gfxPassThrough(Gfx *dl);
 
 // global_asm/code_2F550.c
-f32 func_global_asm_8062A850(void);
-void func_global_asm_8062A944(f32 arg0, f32 arg1, f32 arg2);
-void func_global_asm_8062AC68(void *arg0);
-void func_global_asm_8062AD28(f32 arg0, f32 arg1, f32 arg2, GlobalASMStruct64 *arg3, f32 *arg4);
-void func_global_asm_8062B194(GlobalASMStruct64 *arg0);
-// TODO: func_global_asm_8062B220 has no documented signature
-// TODO: func_global_asm_8062B3C4 has no documented signature
-void func_global_asm_8062B478(s32 arg0);
-void func_global_asm_8062B630(s16 arg0, u8 arg1);
-// TODO: func_global_asm_8062B660 has no documented signature
-f32 func_global_asm_8062B840(s8 arg0);
-void func_global_asm_8062B86C(s32 arg0, f32 arg1, f32 arg2);
-void func_global_asm_8062B8A4(s32 arg0, f32 arg1, f32 arg2);
-void func_global_asm_8062B8E4(f32 *arg0);
-void func_global_asm_8062BA0C(f32 *arg0);
-// TODO: func_global_asm_8062BA74 has no documented signature but has been matched
-void func_global_asm_8062BAE4(void);
-// TODO: func_global_asm_8062BB2C has no documented signature
-u8 func_global_asm_8062BCC8(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4);
-// TODO: func_global_asm_8062BDB0 has no documented signature
-// TODO: func_global_asm_8062BF24 has no documented signature
-void func_global_asm_8062C1C0(s32 arg0);
-void func_global_asm_8062C22C(void);
-// TODO: func_global_asm_8062C29C has no documented signature
-// TODO: func_global_asm_8062C99C has no documented signature but has been matched
-Gfx *func_global_asm_8062CA0C(Gfx *dl, f32 arg1, f32 arg2, f32 arg3);
-// TODO: func_global_asm_8062CA70 has no documented signature
-// TODO: func_global_asm_8062CEA8 has no documented signature
-void func_global_asm_8062D094(PropModel *arg0, u8 arg1);
-// TODO: func_global_asm_8062D0CC has no documented signature but has been matched
-void func_global_asm_8062D1A8(void);
-// TODO: func_global_asm_8062D1E0 has no documented signature
-void func_global_asm_8062D26C(Actor *arg0);
-u8 func_global_asm_8062D2AC(void *arg0, void *arg1, u8 arg2);
-// TODO: func_global_asm_8062D2F0 has no documented signature but has been matched
-void func_global_asm_8062D3E4(void *arg0);
-// TODO: func_global_asm_8062D414 has no documented signature but has been matched
-// TODO: func_global_asm_8062D620 has no documented signature
-// TODO: func_global_asm_8062DAF4 has no documented signature but has been matched
-void func_global_asm_8062DB70(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-// TODO: func_global_asm_8062DBDC has no documented signature
-// TODO: func_global_asm_8062E040 has no documented signature
-// TODO: func_global_asm_8062E1F8 has no documented signature
-// TODO: func_global_asm_8062E3B4 has no documented signature
-s32 func_global_asm_8062E548(s16 *arg0, u8 arg1, f64 arg3, u8 arg4);
-void func_global_asm_8062E608(void *arg0, s32 *arg1, s32 arg2);
-// TODO: func_global_asm_8062E67C has no documented signature but has been matched
-// TODO: func_global_asm_8062E898 has no documented signature
-// TODO: func_global_asm_8062EBB8 has no documented signature
-Gfx *func_global_asm_8062EDA8(Gfx *dl, u8 arg1);
-void func_global_asm_8062EE48(u8 arg0);
-void func_global_asm_8062EFA0(void);
-void func_global_asm_8062F050(MapGeometryHeader *arg0);
-void func_global_asm_8062F318(void);
-void func_global_asm_8062F328(s32 arg0);
-s32 func_global_asm_8062F388(s32 *arg0);
-// TODO: func_global_asm_8062F3A0 has no documented signature
-// TODO: func_global_asm_8062F420 has no documented signature
-// TODO: func_global_asm_8062F538 has no documented signature
-// TODO: func_global_asm_8062F640 has no documented signature
-// TODO: func_global_asm_8062F998 has no documented signature
-// TODO: func_global_asm_8062FBC8 has no documented signature
-// TODO: func_global_asm_8062FF10 has no documented signature
+f32 cameraStepAspectScale(void);
+void frustumCalculateCornerRays(f32 arg0, f32 arg1, f32 arg2);
+void frustumCornersTransformByInverse(void *arg0);
+void frustumOrientPolyNormals(f32 arg0, f32 arg1, f32 arg2, GlobalASMStruct64 *arg3, f32 *arg4);
+void polyFlipWinding(GlobalASMStruct64 *arg0);
+// TODO: planePolyCalcEquation has no documented signature
+// TODO: mapNodeTreeInitSurfaceEffects has no documented signature
+void mapOffsetSlotsInit(s32 arg0);
+void mapOffsetSlotSetEnabled(s16 arg0, u8 arg1);
+// TODO: mapOffsetSlotsUpdate has no documented signature
+f32 mapOffsetSlotGetValue(s8 arg0);
+void mapOffsetSlotSetTarget(s32 arg0, f32 arg1, f32 arg2);
+void mapOffsetSlotAddTarget(s32 arg0, f32 arg1, f32 arg2);
+void mapOffsetSlotsGetTargets(f32 *arg0);
+void mapOffsetSlotsSetValues(f32 *arg0);
+// TODO: mapTreeCloneShape has no documented signature but has been matched
+void mapUpdateModelNodes(void);
+// TODO: mapTreeUpdateModelNodes has no documented signature
+u8 mapTestModelFloor(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4);
+// TODO: mapTreeTestModelFloor has no documented signature
+// TODO: playerViewsRender has no documented signature
+void mapFrameBegin(s32 arg0);
+void mapFrameEnd(void);
+// TODO: mapRenderPlayerView has no documented signature
+// TODO: viewportSetFromRect has no documented signature but has been matched
+Gfx *renderScreenSpaceEffects(Gfx *dl, f32 arg1, f32 arg2, f32 arg3);
+// TODO: mapTreeRender has no documented signature
+// TODO: mapViewDrawPass has no documented signature
+void mapSetDistanceOverride(PropModel *arg0, u8 arg1);
+// TODO: mapTreeSetDistanceOverride has no documented signature but has been matched
+void mapResolveNodeAssets(void);
+// TODO: mapTreeResolveNodeAssets has no documented signature
+void renderEntryPurgeObject(Actor *arg0);
+u8 mapPurgeNodeList(void *arg0, void *arg1, u8 arg2);
+// TODO: mapTreePurgeNodeList has no documented signature but has been matched
+void mapDistributeEntries(void *arg0);
+// TODO: mapTreeDistributeEntries has no documented signature but has been matched
+// TODO: mapTreeFrameUpdate has no documented signature
+// TODO: mapNodeBoxInFrustum has no documented signature but has been matched
+void planeFromTwoPoints(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+// TODO: mapBspBoxInFrustum has no documented signature
+// TODO: boxMinCornerDistance has no documented signature
+// TODO: clipPolyToBox has no documented signature
+// TODO: clipPolyAgainstAxis has no documented signature
+s32 clipVertexTestAxis(s16 *arg0, u8 arg1, f64 arg3, u8 arg4);
+void clipVertexAppend(void *arg0, s32 *arg1, s32 arg2);
+// TODO: clipEdgeIntersectAxis has no documented signature but has been matched
+// TODO: mapBspPlaneSideTest has no documented signature
+// TODO: mapBspPlaneDistanceCheck has no documented signature
+Gfx *mapChunkEmitSegmentCommands(Gfx *dl, u8 arg1);
+void mapChunkAnimateTextures(u8 arg0);
+void mapChunkFreeHiddenBuffers(void);
+void mapHeaderLoad(MapGeometryHeader *arg0);
+void renderEnableOnePrimitiveMode(void);
+void mapRelocateOffsetTable(s32 arg0);
+s32 mapGetSoundEmitters(s32 *arg0);
+// TODO: displayListResolveTextureImages has no documented signature
+// TODO: mapTreeRelocate has no documented signature
+// TODO: matrix3SwapRows has no documented signature
+// TODO: matrix3InvertEliminateRest has no documented signature
+// TODO: matrix3Invert has no documented signature
+// TODO: matrix4NormalizeProjective has no documented signature
+// TODO: matrix4Invert has no documented signature
 
 // global_asm/code_35000.c
-void func_global_asm_80630300(void);
-s32 func_global_asm_80630324(u8 arg0, Struct80652374_arg0_unk0 *arg1);
-void func_global_asm_8063039C(void);
-Chunk14 *func_global_asm_806303C4(Chunk14 *arg0, u8 arg1, PropModel *arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6, s16 arg7, u8 arg8, s16 arg9, u8 argA);
-Chunk14 *func_global_asm_80630588(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 *arg3);
-void func_global_asm_806306D0(Chunk14 *current);
-Chunk14 *func_global_asm_8063070C(Chunk14 *arg0);
-void func_global_asm_806307AC(Chunk14 *current);
-void func_global_asm_806307CC(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 arg3, s8 *arg4);
-// TODO: func_global_asm_80630890 has no documented signature
-Gfx *func_global_asm_80630B70(Gfx*, Struct80630B70 *, f32, f32, f32, s32, s16, u8);
-// TODO: func_global_asm_80630DCC has no documented signature
-void func_global_asm_8063162C(Actor *arg0, f32 arg1[4][4]);
-void func_global_asm_806317D4(Actor *arg0, f32 arg1[4][4], f32 arg2, f32 arg3, f32 arg4);
+void renderEntryListsReset(void);
+s32 renderEntryIsTranslucent(u8 arg0, Struct80652374_arg0_unk0 *arg1);
+void renderEntryListFreeTranslucent(void);
+Chunk14 *renderEntryAddOrUpdate(Chunk14 *arg0, u8 arg1, PropModel *arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6, s16 arg7, u8 arg8, s16 arg9, u8 argA);
+Chunk14 *renderEntryRemove(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 *arg3);
+void renderEntryListFree(Chunk14 *current);
+Chunk14 *renderEntryListPurgeUntouched(Chunk14 *arg0);
+void renderEntryListClearTouched(Chunk14 *current);
+void renderEntrySetDistanceOverride(Chunk14 *arg0, PropModel *arg1, u8 arg2, u8 arg3, s8 *arg4);
+// TODO: renderEntryListSortByDistance has no documented signature
+Gfx *renderEntryListBuildDisplayList(Gfx*, Struct80630B70 *, f32, f32, f32, s32, s16, u8);
+// TODO: renderActorEntryBuildDisplayList has no documented signature
+void actorBuildModelMatrix(Actor *arg0, f32 arg1[4][4]);
+void actorBuildModelMatrixFromAngles(Actor *arg0, f32 arg1[4][4], f32 arg2, f32 arg3, f32 arg4);
 void renderActor(Actor *arg0, u8 arg1);
 
 // global_asm/code_36880.c
-void func_global_asm_80631B80(void);
-void func_global_asm_80631B8C(s16 arg0);
-s32 func_global_asm_80631BCC(s16 arg0);
-s16 func_global_asm_80631C20(u8 arg0);
-void func_global_asm_80631C3C(void);
-s32 func_global_asm_80631D8C(u8 map);
-s32 func_global_asm_80631EB8(u16 arg1);
-// TODO: func_global_asm_80631F58 has no documented signature
-s16 func_global_asm_80631FAC(Maps arg0, u8 arg1);
-// TODO: func_global_asm_80632084 has no documented signature
-void func_global_asm_806323C0(Chunk14 *arg0);
-s32 func_global_asm_8063253C(s32 arg0, s32 arg1);
-s32 func_global_asm_8063254C(s32 objectType, s32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 *arg5, s16 *arg6);
-s16 func_global_asm_80632630(s32 arg0, f32 x, f32 y, f32 z, f32 arg4, u8 arg5);
-// TODO: func_global_asm_80632860 has no documented signature
-void func_global_asm_80632E10(s16 arg0, u8 *arg1);
-void func_global_asm_80632E74(s16 arg0, s16 arg1, u8 *arg2);
-// TODO: func_global_asm_80632F20 has no documented signature but has been matched
-u8 func_global_asm_80632F74(f32 arg0, f32 arg1, f32 arg2);
-void func_global_asm_80632FCC(s16 arg0, u8 arg1);
-// TODO: func_global_asm_806330C4 has no documented signature
-// TODO: func_global_asm_806333F8 has no documented signature
-void func_global_asm_80633570(GlobalASMStruct83 *arg0);
-void func_global_asm_806335B0(s32 arg0, u8 arg1, s32 boneIndex, f32* x, f32* y, f32* z);
-// TODO: func_global_asm_8063367C has no documented signature
-// TODO: func_global_asm_8063373C has no documented signature
-void func_global_asm_806338B4(Prop_unk74 *arg0);
-void func_global_asm_806338F4(s32 arg0);
-void func_global_asm_8063393C(s32 arg0, u8 arg1, u8 arg2, u8 arg3);
-// TODO: func_global_asm_80633A1C has no documented signature
-void func_global_asm_80633D30(f32 *arg0, f32 *arg1);
-// TODO: func_global_asm_80633DC0 has no documented signature but has been matched
-// TODO: func_global_asm_80634768 has no documented signature but has been matched
-void func_global_asm_806348B4(Prop_unk48 *arg0);
-void func_global_asm_80634908(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8);
-void func_global_asm_8063495C(Prop_unk24 *arg0, Prop *arg1);
-// TODO: func_global_asm_806349FC has no documented signature
-void func_global_asm_80634CC8(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_80634D14(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80634D64(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5, u8 arg6);
-void func_global_asm_80634E10(PropModel50_B8 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 *arg4, s16 *arg5, u8 arg6);
-void func_global_asm_80634EA4(s32 arg0, s16 arg1, u8 arg2);
-void func_global_asm_80634EDC(s32 arg0, s16 arg1, u8 *arg2);
-void func_global_asm_80634F14(s32 arg0, s16 arg1, u8 arg2, u8 *arg3, u8 arg4);
-void func_global_asm_80634FA0(PropModel50_B8 *arg0, s16 arg1, u8 arg2, u8 *arg3, u8 arg4);
-void func_global_asm_80635018(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80635098(PropModel50_B8 *arg0, s16 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_80635114 has no documented signature
-s32 func_global_asm_80635214(Gfx *dl);
-// TODO: func_global_asm_8063524C has no documented signature
-// TODO: func_global_asm_80635468 has no documented signature
-// TODO: func_global_asm_80635548 has no documented signature but has been matched
-void func_global_asm_80635588(void);
-void func_global_asm_806355DC(s32 arg0, u8 arg1);
-void func_global_asm_806357F8(s32 arg0, f32 *x, f32 *y, f32 *z, f32 *xRot, f32 *yRot, f32 *zRot, f32 *scale, f32 *arg8, u8 arg9);
-// TODO: func_global_asm_806358E8 has no documented signature
-s32 func_global_asm_80635EF0(f32 x1, f32 y1, f32 z1, s16 x2, s16 y2, s16 z2, u16 arg6);
-void func_global_asm_80636014(s32 arg0, u8 arg1, u8 arg2);
-void func_global_asm_80636074(Prop *arg0);
-void func_global_asm_80636164(PropModel *arg0, u8 arg1);
-void func_global_asm_80636210(PropModel *arg0, u8 arg1);
-void func_global_asm_806362C4(s32 arg0, u8 arg1);
-// TODO: func_global_asm_80636380 has no documented signature but has been matched
-void func_global_asm_8063643C(void);
-void func_global_asm_80636448(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4);
-void func_global_asm_806364C4(void);
-void func_global_asm_806365D0(Prop *arg0, Prop_unk24 *arg1, PropModel *arg2);
-// TODO: func_global_asm_80636784 has no documented signature
-void func_global_asm_806368F0(Prop *arg0, s32 propType);
-f32 func_global_asm_80636A44(s32 arg0);
-u8 func_global_asm_80636A8C(s32 arg0);
-void func_global_asm_80636AE8(Prop *arg0);
-// TODO: func_global_asm_80636B50 has no documented signature
-// TODO: func_global_asm_80636C00 has no documented signature
-// TODO: func_global_asm_80636D38 has no documented signature
-// TODO: func_global_asm_80636EFC has no documented signature
-// TODO: func_global_asm_80636FFC has no documented signature
-// TODO: func_global_asm_80637B6C has no documented signature
-// TODO: func_global_asm_806392BC has no documented signature
-void func_global_asm_806398E4(s32 propIndex, u8 arg1, u8 arg2);
-// TODO: func_global_asm_80639968 has no documented signature
-// TODO: func_global_asm_80639C04 has no documented signature
-// TODO: func_global_asm_80639CD0 has no documented signature but has been matched
-s32 func_global_asm_80639F1C(PropModel50_B8 *arg0, s32 *arg1, s32 *arg2);
-// TODO: func_global_asm_80639FC0 has no documented signature
-s32 func_global_asm_8063A38C(Chunk14 *arg0, Chunk14 *arg1, f32 arg2, f32 arg3, f32 arg4);
-// TODO: func_global_asm_8063A848 has no documented signature
-void func_global_asm_8063A8C4(s16 arg0, u8 arg1, f32 arg2);
-// TODO: func_global_asm_8063A968 has no documented signature
-void func_global_asm_8063B4A4(void);
-// TODO: func_global_asm_8063B4C0 has no documented signature
-// TODO: func_global_asm_8063B758 has no documented signature
-// TODO: func_global_asm_8063B8D8 has no documented signature
-// TODO: func_global_asm_8063BBB0 has no documented signature
-// TODO: func_global_asm_8063BEC0 has no documented signature but has been matched
-// TODO: func_global_asm_8063BF34 has no documented signature
-void func_global_asm_8063C1EC(s32 arg0, u8 arg1);
-void func_global_asm_8063C248(s32 arg0, u8 arg1);
-s32 func_global_asm_8063C2A8(s16 arg0);
-s16 func_global_asm_8063C328(s16 arg0);
-void func_global_asm_8063C390(void);
-void func_global_asm_8063C3C0(s16 arg0);
-Gfx *func_global_asm_8063C418(Gfx *dl, s16 arg1);
-void func_global_asm_8063C450(void);
-void func_global_asm_8063C4A8(void);
-Gfx *func_global_asm_8063C4C4(Gfx *dl);
-void func_global_asm_8063C6D8(void);
-void func_global_asm_8063C784(void);
-// TODO: func_global_asm_8063C7C4 has no documented signature
-void func_global_asm_8063CA7C(void);
-void func_global_asm_8063CADC(void);
-// TODO: func_global_asm_8063CB40 has no documented signature
-void func_global_asm_8063CE64(void);
-void func_global_asm_8063CF0C(void);
-Gfx *func_global_asm_8063CF3C(Gfx *dl);
-void func_global_asm_8063D1D8(void);
-void func_global_asm_8063D288(void);
-Gfx *func_global_asm_8063D2E4(Gfx *dl);
-void func_global_asm_8063D468(void);
-void func_global_asm_8063D494(void);
-Gfx *func_global_asm_8063D4A4(Gfx *dl);
-void func_global_asm_8063D5AC(void);
-void func_global_asm_8063D608(void);
-Gfx *func_global_asm_8063D638(Gfx *dl);
-void func_global_asm_8063D854(void);
+void modelSkipListClear(void);
+void modelSkipListAdd(s16 arg0);
+s32 modelSkipListContains(s16 arg0);
+s16 modelTypeCountGet(u8 arg0);
+void modelTypeCountsInit(void);
+s32 modelTypeCountBeforeMap(u8 map);
+s32 modelTypeIsCounted(u16 arg1);
+// TODO: modelAssetGetSubtables has no documented signature
+s16 modelSlotsAllocate(Maps arg0, u8 arg1);
+// TODO: modelSlotsLoadMap has no documented signature
+void modelNodeListSyncFlags(Chunk14 *arg0);
+s32 modelTypeAllowedOnMap(s32 arg0, s32 arg1);
+s32 modelSlotFindByType(s32 objectType, s32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 *arg5, s16 *arg6);
+s16 modelSlotAppend(s32 arg0, f32 x, f32 y, f32 z, f32 arg4, u8 arg5);
+// TODO: modelSlotInit has no documented signature
+void modelFlagsApplyMapPairs(s16 arg0, u8 *arg1);
+void modelFlagsApplyState(s16 arg0, s16 arg1, u8 *arg2);
+// TODO: modelApplyMapOverrideValue has no documented signature but has been matched
+u8 groundSurfaceTypeAt(f32 arg0, f32 arg1, f32 arg2);
+void modelSlotUpdateGroundCoords(s16 arg0, u8 arg1);
+// TODO: modelSlotBuildProxPaths has no documented signature
+// TODO: modelSlotBuildVertPosList has no documented signature
+void modelPosNodeListFree(GlobalASMStruct83 *arg0);
+void modelSlotGetNodePos(s32 arg0, u8 arg1, s32 boneIndex, f32* x, f32* y, f32* z);
+// TODO: modelSlotGetNodeMatrix has no documented signature
+// TODO: modelSlotBuildNodePosList has no documented signature
+void modelLinkedNodeListFree(Prop_unk74 *arg0);
+void modelSlotClearTail(s32 arg0);
+void modelSlotUpdateTailKey(s32 arg0, u8 arg1, u8 arg2, u8 arg3);
+// TODO: modelSlotBuildTriangleBuffer has no documented signature
+void bboxExpandFromTriangle(f32 *arg0, f32 *arg1);
+// TODO: boundsTransformToAabb has no documented signature but has been matched
+// TODO: modelTriangleTransform has no documented signature but has been matched
+void modelSlotTriBufferRelease(Prop_unk48 *arg0);
+void modelSlotBuildTriangleBufferThunk(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8);
+void modelSlotLinkTexAnimTextures(Prop_unk24 *arg0, Prop *arg1);
+// TODO: modelSlotInitTexAnimNodes has no documented signature
+void modelSlotSetNodeScrollSpeed(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
+void modelSlotGetNodeScrollSpeed(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+void modelSlotAccessNodeScrollSpeed(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5, u8 arg6);
+void modelNodeAccessScrollSpeed(PropModel50_B8 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 *arg4, s16 *arg5, u8 arg6);
+void modelSlotSetNodeAnimMode(s32 arg0, s16 arg1, u8 arg2);
+void modelSlotGetNodeAnimMode(s32 arg0, s16 arg1, u8 *arg2);
+void modelSlotAccessNodeAnimMode(s32 arg0, s16 arg1, u8 arg2, u8 *arg3, u8 arg4);
+void modelNodeAccessAnimMode(PropModel50_B8 *arg0, s16 arg1, u8 arg2, u8 *arg3, u8 arg4);
+void modelSlotSetNodeFrame(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+void modelNodeSetFrame(PropModel50_B8 *arg0, s16 arg1, s32 arg2, s32 arg3);
+// TODO: dlFindTextureCommands has no documented signature
+s32 dlLengthToEndDL(Gfx *dl);
+// TODO: modelQuadBuildOutput has no documented signature
+// TODO: modelSlotLoadAssetTextures has no documented signature
+// TODO: modelSlotClearAssetTextures has no documented signature but has been matched
+void modelSlotsFreeAll(void);
+void modelSlotFreeByIndex(s32 arg0, u8 arg1);
+void modelSlotGetTransformVectors(s32 arg0, f32 *x, f32 *y, f32 *z, f32 *xRot, f32 *yRot, f32 *zRot, f32 *scale, f32 *arg8, u8 arg9);
+// TODO: modelSlotTransformBoundsAndNodes has no documented signature
+s32 activeActorBoxOverlapTest(f32 x1, f32 y1, f32 z1, s16 x2, s16 y2, s16 z2, u16 arg6);
+void modelSlotSetDistanceOverride(s32 arg0, u8 arg1, u8 arg2);
+void modelSlotFreeTexAnimNodes(Prop *arg0);
+void modelSlotFreeTexAnimBuffers(PropModel *arg0, u8 arg1);
+void modelSlotFreeAssetTextures(PropModel *arg0, u8 arg1);
+void modelSlotFreeNestedBuffer(s32 arg0, u8 arg1);
+// TODO: modelSlotFreeAssetEntry has no documented signature but has been matched
+void displayListFreeQueueReset(void);
+void displayListFreeQueueAdd(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4);
+void displayListFreeQueueProcess(void);
+void modelSegmentFreeUnusedTextures(Prop *arg0, Prop_unk24 *arg1, PropModel *arg2);
+// TODO: dlFreeUnusedTextures has no documented signature
+void modelSlotInitFromAsset(Prop *arg0, s32 propType);
+f32 modelTypeGetDefaultScale(s32 arg0);
+u8 modelTypeNeedsPrivateAsset(s32 arg0);
+void modelSlotReplaceSegment6Commands(Prop *arg0);
+// TODO: dlFreeSegmentCommandTextures has no documented signature
+// TODO: modelSlotsStepSegmentCommands has no documented signature
+// TODO: modelSlotResolveAssetTextures has no documented signature
+// TODO: dlResolveNodeTextures has no documented signature
+// TODO: renderModelAnimatedSlot has no documented signature
+// TODO: renderModelQuadGfx has no documented signature
+// TODO: modelKongVisibilityCheck has no documented signature
+void modelSlotSetTranslucent(s32 propIndex, u8 arg1, u8 arg2);
+// TODO: texAnimUpdateNodes has no documented signature
+// TODO: texAnimFindNodeFrame has no documented signature
+// TODO: texAnimNodeUpdateBuffers has no documented signature but has been matched
+s32 texAnimNodeAdvance(PropModel50_B8 *arg0, s32 *arg1, s32 *arg2);
+// TODO: modelCalcFacingAngles has no documented signature
+s32 spriteListBuildDisplayChain(Chunk14 *arg0, Chunk14 *arg1, f32 arg2, f32 arg3, f32 arg4);
+// TODO: spriteListInsertByTexture has no documented signature
+void modelSlotSetScaleXZ(s16 arg0, u8 arg1, f32 arg2);
+// TODO: spriteListRender has no documented signature
+void modelPendingCountsReset(void);
+// TODO: modelPendingQueueInsert has no documented signature
+// TODO: modelPendingEntriesProcess has no documented signature
+// TODO: modelSlotSerializeAll has no documented signature
+// TODO: modelSlotsPackRecords has no documented signature
+// TODO: modelRecordFindAndSet has no documented signature but has been matched
+// TODO: modelSlotsApplyRecords has no documented signature
+void modelSlotOrFlags(s32 arg0, u8 arg1);
+void modelSlotClearFlags(s32 arg0, u8 arg1);
+s32 modelSlotIsAlphaVisible(s16 arg0);
+s16 modelSlotGetType(s16 arg0);
+void mapSurfaceEffectsReset(void);
+void mapSurfaceEffectInit(s16 arg0);
+Gfx *mapSurfaceEffectDraw(Gfx *dl, s16 arg1);
+void mapSurfaceEffectsUpdate(void);
+void envTextureInitWater(void);
+Gfx *envTextureDrawWater(Gfx *dl);
+void envTextureUpdateWaterScroll(void);
+void envTextureInitAsset565(void);
+// TODO: envTextureDrawMipChain has no documented signature
+void envTextureUpdateScroll78(void);
+void envTextureInitAsset3B7(void);
+// TODO: envTextureDrawDualScroll has no documented signature
+void envTextureUpdateScroll80(void);
+void envTextureInitAsset3B9(void);
+Gfx *envTextureDrawLayered(Gfx *dl);
+void envTextureUpdateScroll8C(void);
+void envTextureInitAsset3BB(void);
+Gfx *envTextureDrawFlipbook(Gfx *dl);
+void envTextureUpdateScroll98(void);
+void envTextureInitAsset3BC(void);
+Gfx *envTextureDrawScrollOnly(Gfx *dl);
+void envTextureUpdateScrollA0(void);
+void envTextureInitAsset3BD(void);
+Gfx *envTextureDrawSingleScroll(Gfx *dl);
+void envTextureUpdateScrollAC(void);
 
 // global_asm/code_42630.c
-void func_global_asm_8063D930(void);
-s16 func_global_asm_8063D990(s16 arg0);
-s16 func_global_asm_8063D9D0(s16 arg0, u8 arg1);
-void func_global_asm_8063DA40(s16 arg0, s16 arg1);
-void func_global_asm_8063DA78(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_8063DB0C(void);
-void func_global_asm_8063DB3C(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_8063DBD8(s16 arg0);
-// TODO: func_global_asm_8063DC58 has no documented signature
-// TODO: func_global_asm_8063DE68 has no documented signature but has been matched
-void func_global_asm_8063DED0(Prop_ScriptData *arg0);
-void func_global_asm_8063DFEC(s32 arg0, void *arg1);
-void func_global_asm_8063E078(Prop_ScriptData *arg0);
-// TODO: func_global_asm_8063E0D4 has no documented signature
-void func_global_asm_8063E5B4(Prop_ScriptData *arg0);
-void func_global_asm_8063E6B4(Prop_ScriptData *arg0);
-void func_global_asm_8063E72C(Prop_ScriptData *arg0);
-// TODO: func_global_asm_8063EA14 has no documented signature
-// TODO: func_global_asm_8063FA48 has no documented signature
-void func_global_asm_80641724(s16 arg0);
-void func_global_asm_806417BC(s16 arg0, s16 arg1);
-void func_global_asm_80641874(s16 arg0, s16 arg1);
-s32 func_global_asm_806418E8(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_8064199C(Struct8064199C_arg0 *arg0, s8 arg1, s16 arg2);
-s32 func_global_asm_806419F8(void);
-void func_global_asm_80641A78(void);
-void func_global_asm_80641B00(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_80641BCC(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_80641C98(s16 arg0, s16 arg1, s16 arg2);
-// TODO: func_global_asm_80641DA0 has no documented signature but has been matched
-void func_global_asm_80641F68(void);
-u8 func_global_asm_80641F70(s16 arg0);
-u8 func_global_asm_8064216C(s16 cap, f32 x, f32 y, f32 z);
-s32 func_global_asm_80642204(s16 arg0);
-s32 func_global_asm_806422D8(s16 arg0);
-s32 func_global_asm_806423A8(s16 distance, s16 startSpawnTrigger, s16 endSpawnTrigger);
-void func_global_asm_80642480(s16 arg0, s32 arg1);
-s32 func_global_asm_80642500(f32 *arg0, s16 arg1, s16 arg2);
-s32 func_global_asm_806425FC(s16 arg0, s16 arg1);
-// TODO: func_global_asm_80642748 has no documented signature but has been matched
-// TODO: func_global_asm_80642844 has no documented signature but has been matched
-void func_global_asm_80642940(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csModelIdTableReset(void);
+s16 csModelSlotGetTableIndex(s16 arg0);
+s16 csModelIdTableAlloc(s16 arg0, u8 arg1);
+void csModelStateSetFirstByte(s16 arg0, s16 arg1);
+void csModelStateSetByte(s16 arg0, s16 arg1, s16 arg2);
+void csTimerQueueClear(void);
+void csTimerQueueAdd(s16 arg0, s16 arg1, s16 arg2);
+void csTimerQueueFire(s16 arg0);
+// TODO: csScriptLoad has no documented signature
+// TODO: csStateFree has no documented signature but has been matched
+void csStateInit(Prop_ScriptData *arg0);
+void csModelStateSetVars(s32 arg0, void *arg1);
+void csStateTickTimers(Prop_ScriptData *arg0);
+// TODO: csStateUpdate has no documented signature
+void csStateEndUpdate(Prop_ScriptData *arg0);
+void csStepAlpha(Prop_ScriptData *arg0);
+void csStateIntegrateMotion(Prop_ScriptData *arg0);
+// TODO: csCondEval has no documented signature
+// TODO: csCmdExec has no documented signature
+void csSetDamageCooldownForModel(s16 arg0);
+void csSendMsgByActorType(s16 arg0, s16 arg1);
+void csSendActorMessagePayload(s16 arg0, s16 arg1);
+s32 csModelStateTrySetByte(s16 arg0, s16 arg1, s16 arg2);
+void csSetObjectTrackParam(Struct8064199C_arg0 *arg0, s8 arg1, s16 arg2);
+s32 csIsPlayerInCutsceneState(void);
+void csFreeTrackedModels(void);
+void csStateShareScript(s16 arg0, s16 arg1, s16 arg2);
+void csSetActorAlphaByType(s16 arg0, s16 arg1, s16 arg2);
+void csSetActorScaleFadeByType(s16 arg0, s16 arg1, s16 arg2);
+// TODO: csStartCamPath has no documented signature but has been matched
+void csCamPathActorUpdate(void);
+u8 csPosOnScreenOfNearPlayer(s16 arg0);
+u8 csPosWithinRadius(s16 cap, f32 x, f32 y, f32 z);
+s32 csPlayerNearPos(s16 arg0);
+s32 csPlayerSavedPosNearPos(s16 arg0);
+s32 csSpawnNodeNearPos(s16 distance, s16 startSpawnTrigger, s16 endSpawnTrigger);
+void csSnapToGround(s16 arg0, s32 arg1);
+s32 csCompareVar(f32 *arg0, s16 arg1, s16 arg2);
+s32 csEvaluateParamCondition(s16 arg0, s16 arg1);
+// TODO: csSetRot has no documented signature but has been matched
+// TODO: csSetPos has no documented signature but has been matched
+void csCmdSpawnSparkAndLight(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 // global_asm/propScripts.c
-void func_global_asm_80642BF0(Prop_ScriptData *arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80642C78(Prop_ScriptData *arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80642E34(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_global_asm_80642FC4(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80643274(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_80643354(s32 arg0, u32 arg1, u32 arg2);
-void func_global_asm_80643440(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_806436A4(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s16 arg3);
-void func_global_asm_806436E0(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064384C(Prop_ScriptData *arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_806438B8(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 boneIndex);
-void func_global_asm_80643B24(Prop_ScriptData *arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80643C0C(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s32 arg3);
-void func_global_asm_80643F38(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064409C(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_8064431C(Prop_ScriptData *arg0, s16 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_806443E4 has no documented signature
-void func_global_asm_806449C0(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_global_asm_80644A18(s32 arg0, s32 arg1, s32 arg2, f32 arg3);
-void func_global_asm_80644CC0(void **arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80644D50(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80644E2C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80644EC8(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
-void func_global_asm_806450C0(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
-void func_global_asm_80645238(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80645614(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
-// TODO: func_global_asm_80645700 has no documented signature but has been matched
-void func_global_asm_806458C8(s32 arg0, s32 arg1, s16 arg2, s32 arg3);
-void func_global_asm_80645A64(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_global_asm_80645B9C(gASMStruct3 *arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80645C04(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80645D14(s32 **arg0, s32 arg1, s16 arg2, s32 arg3);
-void func_global_asm_80645F40(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_80646058 has no documented signature
-// TODO: func_global_asm_80646770 has no documented signature
-// TODO: func_global_asm_80646978 has no documented signature
-void func_global_asm_80646DC4(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_80647108(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80647170(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_global_asm_80647218(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80647508(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80647610(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s16 arg3);
-void func_global_asm_8064774C(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80647834(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80647A14(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80647B74(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_80647CF4(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_global_asm_80647D7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_80648000 has no documented signature
-// TODO: func_global_asm_8064826C has no documented signature but has been matched
-void func_global_asm_806485A0(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
-// TODO: func_global_asm_806487C4 has no documented signature
-int func_global_asm_80648C50(void);
-// TODO: func_global_asm_80648C84 has no documented signature
-void func_global_asm_8064911C(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_806491F4 has no documented signature
-void func_global_asm_806493C4(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
-void func_global_asm_8064954C(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_806496B0 has no documented signature
-// TODO: func_global_asm_80649BF0 has no documented signature
-void func_global_asm_80649D74(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80649E00(GlobalASMStruct49 *arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_80649E34(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_80649F64(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_80649FC0 has no documented signature
-void func_global_asm_8064A180(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064A194(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_8064A258 has no documented signature
-void func_global_asm_8064A804(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_8064AAC4(s32 arg0, s16 arg1, s8 arg2, s32 arg3);
-s32 func_global_asm_8064AB1C(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_global_asm_8064AC28(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_8064B118(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_8064B150 has no documented signature but has been matched
-// TODO: func_global_asm_8064B190 has no documented signature but has been matched
-// TODO: func_global_asm_8064B204 has no documented signature but has been matched
-// TODO: func_global_asm_8064B260 has no documented signature but has been matched
-// TODO: func_global_asm_8064B2AC has no documented signature but has been matched
-// TODO: func_global_asm_8064B370 has no documented signature but has been matched
-void func_global_asm_8064B3F8(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_8064B4AC(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
-void func_global_asm_8064B514(u8 arg0, u8 arg1, s8 arg2, s16 arg3);
-void func_global_asm_8064B574(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064B5A4(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
-void func_global_asm_8064B798(s32 arg0, s32 arg1, s8 arg2, s32 arg3);
-void func_global_asm_8064B7C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064B7D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064B7E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064B828(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064B868(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064B900(s32 arg0, s32 arg1, s16 arg2, s32 arg3);
-void func_global_asm_8064B9E0(s32 arg0, s32 arg1, s16 arg2, s32 arg3);
-// TODO: func_global_asm_8064BAF4 has no documented signature but has been matched
-void func_global_asm_8064BB4C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 func_global_asm_8064BB78(s32 arg0, s32 arg1, s32 levelIndex, s32 arg3);
-u8 func_global_asm_8064BBD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 func_global_asm_8064BCB0(s32 arg0, s32 arg1);
-s32 func_global_asm_8064BD2C(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
-u8 func_global_asm_8064BE58(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 func_global_asm_8064BE80(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
-s32 func_global_asm_8064BF58(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064BFD0(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s16 arg3);
-void func_global_asm_8064C134(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s32 arg3);
-void func_global_asm_8064C250(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_8064C3E8 has no documented signature but has been matched
-// TODO: func_global_asm_8064C544 has no documented signature but has been matched
-// TODO: func_global_asm_8064C644 has no documented signature but has been matched
-void func_global_asm_8064C708(s32 **arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064C814(void **arg0, s16 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_8064C9F8 has no documented signature but has been matched
-void func_global_asm_8064CB3C(s32 **arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064CC80(s32 **arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064CD3C(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_8064D0C4(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
-// TODO: func_global_asm_8064D1E8 has no documented signature
-// TODO: func_global_asm_8064D418 has no documented signature
-void func_global_asm_8064D880(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
-// TODO: func_global_asm_8064D978 has no documented signature but has been matched
-void func_global_asm_8064DB98(s32 **arg0, s16 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064DE04(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s32 arg3);
-// TODO: func_global_asm_8064DF5C has no documented signature
-void func_global_asm_8064E174(Prop_ScriptData *arg0, s16 arg1, s16 arg2, u8 *array, s32 size, s16 arg5, s16 arg6);
-void func_global_asm_8064E428(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_global_asm_8064E48C(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_global_asm_8064E4F8(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_global_asm_8064E55C(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
-// TODO: func_global_asm_8064E5C0 has no documented signature but has been matched
-void func_global_asm_8064E65C(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_8064EA48(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_8064EAB4 has no documented signature but has been matched
-s32 func_global_asm_8064EB3C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-u8 func_global_asm_8064EB9C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-u8 func_global_asm_8064EC04(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-u8 func_global_asm_8064EC60(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
-s32 func_global_asm_8064ED68(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_8064EE08 has no documented signature but has been matched
-void func_global_asm_8064F028(s32 arg0, s32 arg1, s16 arg2, s32 arg3);
-u8 func_global_asm_8064F1C4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-// TODO: func_global_asm_8064F210 has no documented signature
-s32 func_global_asm_8064F2F0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8064F308(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-u8 func_global_asm_8064F358(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-u8 func_global_asm_8064F404(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdSpawnFixedNodeEffects(Prop_ScriptData *arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdSpawnSparksAtNodes(Prop_ScriptData *arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdFlickerLight(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
+void csCmdBouncePos(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdPeriodicNodeEffect(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
+void csPeriodicPointEffect(s32 arg0, u32 arg1, u32 arg2);
+void csCmdBobbingLights(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdPeriodicPointEffect(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s16 arg3);
+void csCmdPointCycleEffect(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdTagBarrelSpawnSmokeAndPuffs(Prop_ScriptData *arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdSpawnBurstAtNodeOrPos(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 boneIndex);
+void csCmdPeriodicEffectPair(Prop_ScriptData *arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdLightPulse(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s32 arg3);
+void csCmdSpawnEffectsAtPos(Prop_ScriptData *arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdPeriodicSfxAlloc(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
+void csCmdNodeSpotLight(Prop_ScriptData *arg0, s16 arg1, s32 arg2, s32 arg3);
+// TODO: csCmdStormLightningRain has no documented signature
+void csCmdSpawnEffectAtNode(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
+void csSplineLightStep(s32 arg0, s32 arg1, s32 arg2, f32 arg3);
+void csCmdSplineLights(void **arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdNodeSpotLightFov(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdSpawnRandomEffectAtPos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdRandomPointEffects(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
+void csCmdGroundPointEffect(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
+void csCmdSpawnMultiRingParticles(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdChanceNodeEffect(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
+// TODO: csCmdInterpolateFloatPair has no documented signature but has been matched
+void csCmdPeriodicIntervalEffects(s32 arg0, s32 arg1, s16 arg2, s32 arg3);
+void csCmdSpawnEffectsAtNodeRange(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+void csCmdPeriodicSfx(gASMStruct3 *arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdNodeTargetLights(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdExtraObjectAttach(s32 **arg0, s32 arg1, s16 arg2, s32 arg3);
+void csCmdPeriodicProximityEffects(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+// TODO: csCmdPointHitEffectSpawn has no documented signature
+// TODO: csCmdPlayerProximityPointCheck has no documented signature
+// TODO: csCmdSpawnDirectionalEffects has no documented signature
+void csCmdSpawnScaledSphereEffects(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
+void csCmdSpawnModelNodeEffects(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdGetModelNodeAndProject(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+void csCmdSpawnRandomJitterEffects(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdSpawnEffectAtRandomNode(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdPointListEffect(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s16 arg3);
+void csCmdSpawnFallingSparkles(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdSpawnTumbleBounceRing(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdSpawnOrbitingPuffs(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdBlinkNodeFrames(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
+void csCmdSpawnPointParticles(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+void csCmdSpawnDustPuffs(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+// TODO: csCmdCameraLookAtMatrixUpdate has no documented signature
+// TODO: csCmdSpawnOrbitingSparks has no documented signature but has been matched
+void csCmdSpawnSphereEffects(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
+// TODO: csCmdSpawnPuffBurst has no documented signature
+int csIsCamChunk4OrC(void);
+// TODO: csCmdSfxFadeLoop has no documented signature
+void csCmdSpawnFallingWhiteSparks(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+// TODO: csCmdHubWorldItemsAdjust has no documented signature
+void csCmdSpawnRandomNodeParticles(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
+void csCmdShowRemainingDigits(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+// TODO: csCmdCameraVectorTargetUpdate has no documented signature
+// TODO: csCmdStepSequenceProgress has no documented signature
+void csCmdLookupSlotKey(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdSetParam49(GlobalASMStruct49 *arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdModelStepAnimation(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
+void csCmdSetModelSlotByte5F(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+// TODO: csCmdCountdownTimer has no documented signature
+void csCmdNop(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdFindSlotIdMatch(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+// TODO: csCmdStepCameraFrac has no documented signature
+void csCmdResolveNodePair(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
+void csCmdEnemyGridCellSet(s32 arg0, s16 arg1, s8 arg2, s32 arg3);
+s32 csCondSyncActorAnim(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+void csCmdStepMultiModelAnimations(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
+void csCmdFreeModelSlotIndex(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+// TODO: csCmdVarAdd has no documented signature but has been matched
+// TODO: csCmdCopyTargetPosSub10 has no documented signature but has been matched
+// TODO: csCmdVarIncrement has no documented signature but has been matched
+// TODO: csCmdStoreAttachLocalPos has no documented signature but has been matched
+// TODO: csCmdTransformSave has no documented signature but has been matched
+// TODO: csCmdTransformRestore has no documented signature but has been matched
+void csCmdVarSlotDelta(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
+void csCmdPosFromNode(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
+void csCmdSlotQueueSelectPlayer(u8 arg0, u8 arg1, s8 arg2, s16 arg3);
+void csCmdSetSpawnRespawnHold(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdStepLightColor(s32 arg0, s32 arg1, s16 arg2, s16 arg3);
+void csCmdSetCartDamage(s32 arg0, s32 arg1, s8 arg2, s32 arg3);
+void csCmdNoop(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdAllocSlotPointer(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdEnableEffectNodes5And6(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdResetEffectNodes5And6(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdEffectNodeStepAlpha(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdSpawnActorNodeByCase(s32 arg0, s32 arg1, s16 arg2, s32 arg3);
+void csCmdSetPositionPreset(s32 arg0, s32 arg1, s16 arg2, s32 arg3);
+// TODO: csCondVarLess has no documented signature but has been matched
+void csCondCollectedSufficientItems(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 csCondWorldHubFlagSet(s32 arg0, s32 arg1, s32 levelIndex, s32 arg3);
+u8 csCondActorFacingPos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 csFindPlayerSlotByModel(s32 arg0, s32 arg1);
+s32 csCondFindPlayerSlotByModel(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
+u8 csCondIsMpGameMode5(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 csCondDepositItem(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+s32 csCondPlayerNearFixedPoint(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdDecayTargetPosCoord(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s16 arg3);
+void csCmdRotXAdjust(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s32 arg3);
+void csCmdSpawnFourNodeEntries(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+// TODO: csCmdCamShakeOnAnim has no documented signature but has been matched
+// TODO: csCmdPlayAnimSlotB has no documented signature but has been matched
+// TODO: csCmdPlayAnimSlot1 has no documented signature but has been matched
+void csCmdAllocAnimTracking(s32 **arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdCameraShakeOnModelAnim(void **arg0, s16 arg1, s32 arg2, s32 arg3);
+// TODO: csCmdSpawnSparksOnModelAnim has no documented signature but has been matched
+void csCmdSpawnPuffsOnModelAnim(s32 **arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdSfxOnAnimChange(s32 **arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdSpawnParticleTrail(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
+void csCmdSetCeilAndFloorAtPos(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
+// TODO: csCmdSineMotionUpdate has no documented signature
+// TODO: csCmdBeatSyncAnimation has no documented signature
+void csCmdAnimProgressFromCounter(s32 arg0, s16 arg1, s16 arg2, s32 arg3);
+// TODO: csCmdAnimProgressFromHubItems has no documented signature but has been matched
+void csCmdAnimStepInterpolate(s32 **arg0, s16 arg1, s32 arg2, s32 arg3);
+void csCmdFindNearestActorToCamera(Prop_ScriptData *arg0, s32 arg1, s16 arg2, s32 arg3);
+// TODO: csCmdPatternBufferMatch has no documented signature
+void csSeqMatch(Prop_ScriptData *arg0, s16 arg1, s16 arg2, u8 *array, s32 size, s16 arg5, s16 arg6);
+void csCmdSeqMatchPattern4(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
+void csCmdSeqMatchPattern5(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
+void csCmdSeqMatchPattern3(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
+void csCmdSeqMatchPattern4B(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s32 arg3);
+// TODO: csCmdRandomizeCutsceneTimer has no documented signature but has been matched
+void csCmdSpawnBurstColoredLights(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
+void csCmdSlotQueuePurchaseFlag(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+// TODO: csCmdSumFlagsE6ThroughEA has no documented signature but has been matched
+s32 csCondFlags82Or83(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u8 csCondCheckSlotMapIndex(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u8 csCondCheckFrameTimingMap(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u8 csCondCheckKongItems(Prop_ScriptData *arg0, s16 arg1, s16 arg2, s16 arg3);
+s32 csCondCheckAllKongs(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+// TODO: csEffectBobAndPulseUpdate has no documented signature but has been matched
+void csCmdSpawnActorAtPoint(s32 arg0, s32 arg1, s16 arg2, s32 arg3);
+u8 csCondAudioFlag(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+// TODO: csCondActorInFront has no documented signature
+s32 csCondTrue(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void csCmdSetFlag1C1Or1C2(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u8 csCondKongHasHubItems(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u8 csCondCountFlags261Ge4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 // global_asm/code_54150.c
-// TODO: func_global_asm_8064F450 has no documented signature
-// TODO: func_global_asm_8064F6C0 has no documented signature
-void func_global_asm_8064F6F8(void *arg0, s16 arg1);
-void func_global_asm_8064F804(Prop_unk78 *arg0);
-u8 func_global_asm_8064F84C(s16 arg0);
-void func_global_asm_8064F954(s32 arg0);
-// TODO: func_global_asm_8064F97C has no documented signature
-void func_global_asm_8064FA7C(void *arg0, void *arg1);
-// TODO: func_global_asm_8064FB64 has no documented signature
-// TODO: func_global_asm_806500E0 has no documented signature
-void func_global_asm_8065051C(void);
-void func_global_asm_8065054C(Prop_unk78 *arg0, void *arg1, void *arg2);
-void func_global_asm_806505F0(Prop_unk78 *arg0);
-void func_global_asm_80650684(Prop_unk78 *arg0);
-void func_global_asm_806506E8(Prop_unk78 *arg0);
-void func_global_asm_80650794(s16 arg0, s16 arg1, u8 arg2, f32 arg3);
-void func_global_asm_806508B4(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_8065092C(s16 arg0, s16 arg1);
-void func_global_asm_80650998(s16 arg0, s16 arg1);
-void func_global_asm_80650A04(s16 arg0, s16 arg1, s16 arg2);
-s16 func_global_asm_80650A70(s16 arg0, s16 arg1);
-void func_global_asm_80650AD8(s16 arg0, s16 arg1, s16 arg2, f32 arg3);
-void func_global_asm_80650B50(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_80650BBC(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_80650C28(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_80650C98(s16 arg0, s16 arg1, s16 arg2);
-u8 func_global_asm_80650D04(s16 arg0, s16 arg1);
-void func_global_asm_80650D8C(s16 arg0, s16 arg1, s16 *arg2, f32 *arg3, u8 *arg4);
+// TODO: modelSlotAllocAnimBuffers has no documented signature
+// TODO: modelSlotDataSize has no documented signature
+void modelSlotCopyData(void *arg0, s16 arg1);
+void modelSlotFree(Prop_unk78 *arg0);
+u8 modelSlotStepAnimations(s16 arg0);
+void modelAnimEntryStep(s32 arg0);
+// TODO: modelAnimEntryBuildNodeMatrices has no documented signature
+void modelAnimEntryQueueMatrixCopies(void *arg0, void *arg1);
+// TODO: modelAnimEntryBuildKeyMatrix has no documented signature
+// TODO: modelAnimEntryAdvance has no documented signature
+void mtxCopyQueueReset(void);
+void mtxCopyQueuePush(Prop_unk78 *arg0, void *arg1, void *arg2);
+void mtxCopyQueueCancelDest(Prop_unk78 *arg0);
+void mtxCopyQueueCancelGroup(Prop_unk78 *arg0);
+void mtxCopyQueueFlush(Prop_unk78 *arg0);
+void modelAnimEntrySetUnk13(s16 arg0, s16 arg1, u8 arg2, f32 arg3);
+void modelAnimEntryStart(s16 arg0, s16 arg1, s16 arg2);
+void modelAnimEntryStop(s16 arg0, s16 arg1);
+void modelAnimEntryClearTime(s16 arg0, s16 arg1);
+void modelAnimEntrySetUnkC(s16 arg0, s16 arg1, s16 arg2);
+s16 modelAnimEntryGetUnkC(s16 arg0, s16 arg1);
+void modelAnimEntrySetTime(s16 arg0, s16 arg1, s16 arg2, f32 arg3);
+void modelAnimEntrySetUnkF(s16 arg0, s16 arg1, s16 arg2);
+void modelAnimEntrySetUnk10(s16 arg0, s16 arg1, s16 arg2);
+void modelAnimEntryResetFrame(s16 arg0, s16 arg1, s16 arg2);
+void modelAnimEntrySetUnk12(s16 arg0, s16 arg1, s16 arg2);
+u8 modelAnimEntryIsActive(s16 arg0, s16 arg1);
+void modelAnimEntryGetState(s16 arg0, s16 arg1, s16 *arg2, f32 *arg3, u8 *arg4);
 
 // global_asm/code_55B20.c
-// TODO: func_global_asm_80650E20 has no documented signature
-// TODO: func_global_asm_80650ECC has no documented signature
-// TODO: func_global_asm_80651708 has no documented signature
-// TODO: func_global_asm_80651904 has no documented signature
-u8 func_global_asm_80651B64(s16 arg0);
-void func_global_asm_80651BC0(s16 arg0, u8 arg1);
-void func_global_asm_80651BE0(s16 arg0, u8 arg1, u8 arg2);
-// TODO: func_global_asm_80651C2C has no documented signature
-void func_global_asm_8065214C(void);
-void func_global_asm_806521F8(void);
-s32 func_global_asm_806522CC(s16 arg0, s16 arg1, s16 arg2);
-// TODO: func_global_asm_80652374 has no documented signature but has been matched
-void func_global_asm_806524A0(PropModel *arg0, u8 arg1);
-u8 func_global_asm_80652594(PropModel *arg0, s16 *arg1, u8 arg2);
-void func_global_asm_806526E0(u8 arg0);
-void func_global_asm_80652790(u8 arg0);
-void func_global_asm_80652858(f32 arg0, f32 arg1, f32 arg2, u8 arg3);
-void func_global_asm_8065297C(void);
-void func_global_asm_80652A08(f32 arg0, f32 arg1, f32 arg2, u8 arg3);
-void func_global_asm_80652B04(void);
-u8 func_global_asm_80652BC8(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4);
-s32 func_global_asm_80652DB4(f32 arg0, f32 arg1, f32 arg2);
-u8 func_global_asm_80652E58(s16 arg0);
-u8 func_global_asm_80652EBC(s16 arg0);
-u8 func_global_asm_80652F24(s16 arg0, s16 arg1);
-s16 func_global_asm_80652F9C(f32 arg0, f32 arg1, f32 arg2, s16 arg3);
-void func_global_asm_80652FDC(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4, s16 *arg5);
-s16 func_global_asm_806531B8(f32 arg0, f32 arg1, f32 arg2, s16 arg3);
-s32 func_global_asm_806533C4(f32 arg0, f32 arg1, f32 arg2);
-s32 func_global_asm_806534E0(f32 arg0, f32 arg1, f32 arg2, s16 chunkIndex, s8 *arg4, f32 *arg5);
-s32 func_global_asm_80653684(Chunk78_7C *arg0, f32 arg1, f32 arg2);
-u8 func_global_asm_80653804(Chunk78_7C *arg0, f32 arg1, f32 arg2);
-void func_global_asm_80653A70(s16 chunkIndex);
-void func_global_asm_80653B70(u8 arg0);
-void func_global_asm_80653B80(f32 arg0, f32 arg1, f32 arg2);
-// TODO: func_global_asm_80653DF0 has no documented signature
-void func_global_asm_80653EA8(Gfx *dl, Gfx *arg1);
-void func_global_asm_80653F68(s16 index);
-// TODO: func_global_asm_80653FA4 has no documented signature
-void func_global_asm_80654380(f32 arg0, f32 arg1, f32 arg2);
-void func_global_asm_80654418(f32 arg0, f32 arg1, f32 arg2);
-// TODO: func_global_asm_806545D4 has no documented signature
-void func_global_asm_806547A8(f32 arg0, f32 arg1, f32 arg2);
-void func_global_asm_80654A2C(f32 arg0, f32 arg1, f32 arg2);
-void func_global_asm_80654BC0(s32 arg0, u8 arg1);
-// TODO: func_global_asm_80654CCC has no documented signature
-// TODO: func_global_asm_80654E84 has no documented signature but has been matched
-// TODO: func_global_asm_80654FEC has no documented signature
-void func_global_asm_80655258(f32 arg0, f32 arg1, f32 arg2, s32 arg3);
-void func_global_asm_80655410(f32 arg0, f32 arg1, f32 arg2);
-void func_global_asm_80655AD0(void);
-void func_global_asm_80655BF0(void);
-s32 func_global_asm_80655CF8(s16 arg0, s32 arg1);
-// TODO: func_global_asm_80655DD0 has no documented signature
-// TODO: func_global_asm_80656B98 has no documented signature
-void func_global_asm_80656E58(s16 arg0, s16 arg1, u8 arg2, u8 arg3);
-// TODO: func_global_asm_80656F14 has no documented signature
-// TODO: func_global_asm_806574B8 has no documented signature
-void func_global_asm_80657508(s32 arg0);
-void func_global_asm_8065756C(s16 arg0);
-u8 func_global_asm_806575D0(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
-// TODO: func_global_asm_8065776C has no documented signature
-// TODO: func_global_asm_80657974 has no documented signature
-void func_global_asm_80657CB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 *arg4, f32 *arg5, f32 *arg6);
-void func_global_asm_80657E24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 *arg8, s32 *arg9, s32 *argA, s32 *argB);
-s32 func_global_asm_80657F14(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 *arg8, s32 *arg9, s32 *argA, s32 *argB);
-u8 func_global_asm_80658000(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4);
-// TODO: func_global_asm_80658134 has no documented signature
-// TODO: func_global_asm_806582F8 has no documented signature
-void func_global_asm_8065850C(f32 arg0[4][4], f32 arg1[4][4], s32 arg2, f32 arg3[4][4]);
-void func_global_asm_80658624(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4);
-void func_global_asm_806588E0(s32 fileIndex);
-// TODO: func_global_asm_80658930 has no documented signature
-s16 func_global_asm_80658B08(s8 arg0, u8 *arg1, s16 arg2);
-void func_global_asm_80658BD0(void);
-void func_global_asm_80658C10(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_80658CCC(void);
-u8 func_global_asm_80658DAC(s32 arg0);
-void func_global_asm_80658E58(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
-s32 func_global_asm_80658E8C(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4);
+// TODO: mapChunkAllocLists has no documented signature
+// TODO: mapChunksInitFromMapData has no documented signature
+// TODO: mapFaceBuildTriangleFan has no documented signature
+// TODO: mapChunkBuildCellTable has no documented signature
+u8 mapChunkIsInUse(s16 arg0);
+void mapChunkSetEnabled(s16 arg0, u8 arg1);
+void mapPortalSlotSetEnabled(s16 arg0, u8 arg1, u8 arg2);
+// TODO: mapGridTriangleBuildPlane has no documented signature
+void mapChunkResetFlags(void);
+void mapChunkClearBounds(void);
+s32 mapChunkContainsPoint(s16 arg0, s16 arg1, s16 arg2);
+// TODO: mapChunkUpdateEntryNode has no documented signature but has been matched
+void mapChunkMarkRenderEntry(PropModel *arg0, u8 arg1);
+u8 mapChunkPurgeNodeList(PropModel *arg0, s16 *arg1, u8 arg2);
+void mapChunkClearNodeFlags(u8 arg0);
+void mapChunkFreeNodeLists(u8 arg0);
+void mapChunkRebuildNodeLists(f32 arg0, f32 arg1, f32 arg2, u8 arg3);
+void mapChunkResolveNodeAssets(void);
+void mapChunkBuildSpriteChains(f32 arg0, f32 arg1, f32 arg2, u8 arg3);
+void mapChunkUpdateModelNodes(void);
+u8 mapChunkCheckActorCollision(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4);
+s32 mapPointIsInRenderedChunk(f32 arg0, f32 arg1, f32 arg2);
+u8 mapChunkIsVisible(s16 arg0);
+u8 mapChunkIsActive(s16 arg0);
+u8 mapChunkIsVisibleForPlayer(s16 arg0, s16 arg1);
+s16 mapChunkFindAtPoint(f32 arg0, f32 arg1, f32 arg2, s16 arg3);
+void mapCellFindAtPoint(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4, s16 *arg5);
+s16 mapChunkFindByPosition(f32 arg0, f32 arg1, f32 arg2, s16 arg3);
+s32 mapFloorHeightIsBetter(f32 arg0, f32 arg1, f32 arg2);
+s32 mapChunkFindNodeAtPoint(f32 arg0, f32 arg1, f32 arg2, s16 chunkIndex, s8 *arg4, f32 *arg5);
+s32 mapNodeBoxContainsPoint(Chunk78_7C *arg0, f32 arg1, f32 arg2);
+u8 mapNodeTriangleContainsPoint(Chunk78_7C *arg0, f32 arg1, f32 arg2);
+void mapChunkActivate(s16 chunkIndex);
+void mapChunkSetIndexOverride(u8 arg0);
+void mapChunkFrameUpdate(f32 arg0, f32 arg1, f32 arg2);
+// TODO: mapChunkLoadAssetRefs has no documented signature
+void mapChunkReleaseAssets(Gfx *dl, Gfx *arg1);
+void mapChunkRequestStreaming(s16 index);
+// TODO: mapChunkUpdateAssetStreaming has no documented signature
+void mapChunkRenderNodes(f32 arg0, f32 arg1, f32 arg2);
+void mapChunkBuildClipFrusta(f32 arg0, f32 arg1, f32 arg2);
+// TODO: mapScreenRectBuildFrustum has no documented signature
+void mapTriggerCollectZonesAtPoint(f32 arg0, f32 arg1, f32 arg2);
+void mapTriggerApplyZones(f32 arg0, f32 arg1, f32 arg2);
+void mapCellSetFlag(s32 arg0, u8 arg1);
+// TODO: mapTriangleHeightAtPoint has no documented signature
+// TODO: mapTriangleBoundsContainPoint has no documented signature but has been matched
+// TODO: mapTriangleContainsPoint has no documented signature
+void mapCellUpdateVisibility(f32 arg0, f32 arg1, f32 arg2, s32 arg3);
+void mapChunksApplyLights(f32 arg0, f32 arg1, f32 arg2);
+void mapChunkFreeIdleBuffers(void);
+void mapChunkReleaseAndAdvance(void);
+s32 mapPortalChunkStackContains(s16 arg0, s32 arg1);
+// TODO: mapChunksRender has no documented signature
+// TODO: mapChunkEmitLayerDisplayLists has no documented signature
+void mapChunkEffectSetFlag(s16 arg0, s16 arg1, u8 arg2, u8 arg3);
+// TODO: mapChunkTraversePortals has no documented signature
+// TODO: mapPortalIsUnblocked has no documented signature
+void mapVisiblePortalAdd(s32 arg0);
+void mapVisibleChunkAdd(s16 arg0);
+u8 mapGridPointEmit(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
+// TODO: mapGridQuadContainsPoint has no documented signature
+// TODO: mapGridPointBuildVectors has no documented signature
+void mapGridPlaneProjectPoint(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 *arg4, f32 *arg5, f32 *arg6);
+void mapRectIntersect(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 *arg8, s32 *arg9, s32 *argA, s32 *argB);
+s32 mapRectOverlapTest(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 *arg8, s32 *arg9, s32 *argA, s32 *argB);
+u8 mapGridPointPlaneDistanceWithin(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4);
+// TODO: mapGridQuadClipToFrustum has no documented signature
+// TODO: mapPolyClipToFrustumPlane has no documented signature
+void mapFrustumPlaneIntersectEdge(f32 arg0[4][4], f32 arg1[4][4], s32 arg2, f32 arg3[4][4]);
+void mapPolyProjectToScreenRect(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4);
+void mapLoadNodeAsset(s32 fileIndex);
+// TODO: mapNodeAssetParse has no documented signature
+s16 mapPortalCollectTargets(s8 arg0, u8 *arg1, s16 arg2);
+void mapSearchTableReset(void);
+void mapSearchTableAddProbe(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
+void mapSearchTableUpdateVisibility(void);
+u8 mapSearchTableGetValue(s32 arg0);
+void mapSetClipBounds(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
+s32 mapPointOutsideClipBounds(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4);
 
 // global_asm/done/code_5DE10.c
-void func_global_asm_80659110(u8 arg0);
-u8 func_global_asm_80659190(void);
-Gfx *func_global_asm_8065919C(Gfx *dl);
-Gfx *func_global_asm_806592B4(Gfx *dl);
+void fogSetParams(u8 arg0);
+u8 fogGetEnabled(void);
+Gfx *fogApply(Gfx *dl);
+Gfx *fogRender(Gfx *dl);
 
 // global_asm/done/code_5E020.c
-void func_global_asm_80659320(void);
-void func_global_asm_80659350(void);
-void func_global_asm_806593C8(s32 arg0, s32 arg1);
-s32 func_global_asm_80659470(s32 arg0);
-void func_global_asm_806594C8(s32 arg0);
-s32 func_global_asm_80659544(s32 arg0);
-void func_global_asm_80659574(void);
-void func_global_asm_806595B0(void);
+void hashTableInit(void);
+void hashTableClear(void);
+void hashTableInsert(s32 arg0, s32 arg1);
+s32 hashTableLookup(s32 arg0);
+void hashTableRemove(s32 arg0);
+s32 hashTableHashKey(s32 arg0);
+void hashTableTraverse(void);
+void hashTableTraverseDuplicate(void);
 
 // global_asm/code_5E2F0.c
-void func_global_asm_806595F0(u8 arg0);
-void func_global_asm_80659600(s16 arg0);
-void func_global_asm_80659610(s16 arg0);
-void func_global_asm_80659620(f32 *arg0, f32 *arg1, f32 *arg2, s16 arg3);
-void func_global_asm_80659670(f32 arg0, f32 arg1, f32 arg2, s16 arg3);
-void func_global_asm_8065996C(s16 arg0);
-void func_global_asm_80659DB0(f32 arg0, f32 arg1, f32 arg2, s16 arg3);
-// TODO: func_global_asm_80659F7C has no documented signature
-void func_global_asm_8065A570(void);
-void func_global_asm_8065A648(void);
-void func_global_asm_8065A654(void);
-void func_global_asm_8065A660(f32 arg0, f32 arg1);
-void func_global_asm_8065A6F8(u16 arg0);
+void lightSetFlags(u8 arg0);
+void lightSetTargetId(s16 arg0);
+void lightSetRadius(s16 arg0);
+void lightGetColor(f32 *arg0, f32 *arg1, f32 *arg2, s16 arg3);
+void lightSetColor(f32 arg0, f32 arg1, f32 arg2, s16 arg3);
+void lightCopyTargetColors(s16 arg0);
+void lightSetTargetColor(f32 arg0, f32 arg1, f32 arg2, s16 arg3);
+// TODO: lightLerpColors has no documented signature
+void lightInitGlobals(void);
+void lightClearCount(void);
+void lightClearActiveCount(void);
+void lightSetFovAngles(f32 arg0, f32 arg1);
+void lightSetDistanceThreshold(u16 arg0);
 void createLight(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2, f32 radius, u8 arg7, u8 red, u8 green, u8 blue);
-// TODO: func_global_asm_8065A884 has no documented signature
-s16 func_global_asm_8065BAA0(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s32 arg9, s8 *argA);
-void func_global_asm_8065BE74(s16 arg0);
-// TODO: func_global_asm_8065BF18 has no documented signature
-// TODO: func_global_asm_8065C240 has no documented signature but has been matched
-void func_global_asm_8065C334(f32 arg0, f32 arg1, f32 arg2, s16 arg3, u8 *arg4, u8 *arg5, u8 *arg6, s16 arg7);
+// TODO: lightApplyToActors has no documented signature
+s16 lightCollectVolumesInBounds(f32 arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8, s32 arg9, s8 *argA);
+void lightAddDedupEntry(s16 arg0);
+// TODO: lightCheckVolumeBounds has no documented signature
+// TODO: lightCheckPlayerDistance has no documented signature but has been matched
+void lightSampleColorAtPosition(f32 arg0, f32 arg1, f32 arg2, s16 arg3, u8 *arg4, u8 *arg5, u8 *arg6, s16 arg7);
 
 // global_asm/code_61690.c
-// TODO: func_global_asm_8065C990 has no documented signature
+// TODO: lightApplyToVertices has no documented signature
 
 // global_asm/code_61AA0.c
-void func_global_asm_8065CDA0(u8 arg0);
-void func_global_asm_8065CDB0(Gfx *dl, Gfx *endDL);
-void func_global_asm_8065CE4C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, s16 *arg5);
-f32 func_global_asm_8065CFB8(s16 arg0, f32 arg1);
-Gfx *func_global_asm_8065D008(Gfx *dl, s16 arg1, u8 arg2);
-f32 func_global_asm_8065D0FC(f32 arg0);
-void func_global_asm_8065D170(void);
-void func_global_asm_8065D1AC(void);
-void func_global_asm_8065D244(u16 arg0);
-void func_global_asm_8065D254(Actor *actor, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, u8 arg6, s16 arg7, u8 arg8, s16 arg9, f32 arg10);
-// TODO: func_global_asm_8065D964 has no documented signature but has been matched
-// TODO: func_global_asm_8065D994 has no documented signature
-void func_global_asm_8065E040(s32 arg0);
-s32 func_global_asm_8065E0CC(void);
-void func_global_asm_8065E124(void);
-// TODO: func_global_asm_8065E138 has no documented signature
-// TODO: func_global_asm_8065E634 has no documented signature
-u8 func_global_asm_8065E81C(u8 arg0, s16 arg1);
-s32 func_global_asm_8065EA44(void);
-s32 func_global_asm_8065EA98(s32 arg0, s16 arg1, u8 arg2);
-void func_global_asm_8065EACC(void);
-void func_global_asm_8065EAF4(void);
+void renderSetSegment6Override(u8 arg0);
+void renderReplaceSegment6Commands(Gfx *dl, Gfx *endDL);
+void renderCalcPlayerDistanceAlpha(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, s16 *arg5);
+f32 renderAdjustActorDistance(s16 arg0, f32 arg1);
+Gfx *renderSetSegment6AndFog(Gfx *dl, s16 arg1, u8 arg2);
+f32 renderScaleDistanceByFov(f32 arg0);
+void billboardCacheInit(void);
+void billboardCacheEvictStale(void);
+void billboardSetFlags(u16 arg0);
+void billboardSubmit(Actor *actor, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, u8 arg6, s16 arg7, u8 arg8, s16 arg9, f32 arg10);
+// TODO: billboardSetVertex has no documented signature but has been matched
+// TODO: billboardRenderQueued has no documented signature
+void matrixCacheInit(s32 arg0);
+s32 mapIsBonusOrSpecial(void);
+void matrixCacheResetStats(void);
+// TODO: matrixCacheLookup has no documented signature
+// TODO: matrixCacheInsert has no documented signature
+u8 matrixCacheEvict(u8 arg0, s16 arg1);
+s32 matrixCacheDecayLimit(void);
+s32 matrixCacheHash(s32 arg0, s16 arg1, u8 arg2);
+void matrixCacheSetDefaultLimit(void);
+void matrixCacheRestoreLimit(void);
 
 // global_asm/code_63810.c
-// TODO: func_global_asm_8065EB10 has no documented signature
-void func_global_asm_8065EFF0(void);
-void func_global_asm_8065F134(s32 arg0, u8 arg1);
+// TODO: lightQueueKeyframed has no documented signature
+void lightFlushQueued(void);
+void actorSetTargetSlotByte(s32 arg0, u8 arg1);
 
 // global_asm/code_63EC0.c
-// TODO: func_global_asm_8065F1C0 has no documented signature
-void func_global_asm_8065F49C(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_8065F4F4(GlobalASMStruct58 *arg0);
-u8 func_global_asm_8065F5F0(GlobalASMStruct58 *arg0);
-void func_global_asm_8065F614(void);
-void func_global_asm_8065F678(f32 arg0, f32 arg1, f32 arg2, u8 arg3);
-void func_global_asm_8065F964(GlobalASMStruct58 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, f32 arg5[4][4], s32 arg6);
-// TODO: func_global_asm_8065FB04 has no documented signature but has been matched
-// TODO: func_global_asm_8065FB64 has no documented signature
-// TODO: func_global_asm_8065FD88 has no documented signature
-// TODO: func_global_asm_8065FEB8 has no documented signature but has been matched
-// TODO: func_global_asm_80660070 has no documented signature
-// TODO: func_global_asm_80660520 has no documented signature
-// TODO: func_global_asm_80660830 has no documented signature
-// TODO: func_global_asm_806608FC has no documented signature
-// TODO: func_global_asm_80660D38 has no documented signature
-s32 func_global_asm_8066104C(s32 arg0);
-// TODO: func_global_asm_80661054 has no documented signature
-void func_global_asm_80661264(s32 arg0, u8 arg1);
-void func_global_asm_806612B4(s32 arg0, u8 arg1);
-u8 func_global_asm_80661300(s32 arg0);
-void func_global_asm_8066134C(s32 arg0, u8 arg1);
-void func_global_asm_80661398(s32 arg0, f32 arg1, f32 arg2);
-void func_global_asm_806613E8(s32 arg0, f32 arg1, f32 arg2);
-void func_global_asm_80661440(f32 *arg0);
-void func_global_asm_80661484(f32 *arg0);
-f32 func_global_asm_806614D0(s32 arg0);
-void func_global_asm_80661520(f32 x, f32 y, f32 z, f32 arg3, f32 arg4, f32 arg5);
-void func_global_asm_806615BC(void);
-void func_global_asm_8066164C(void);
-void func_global_asm_80661658(u8 arg0);
-// TODO: func_global_asm_806616A0 has no documented signature
-// TODO: func_global_asm_806618A0 has no documented signature
-// TODO: func_global_asm_80661AB4 has no documented signature but has been matched
-void func_global_asm_80661B84(u8 arg0);
-// TODO: func_global_asm_80661BF0 has no documented signature but has been matched
-// TODO: func_global_asm_80661E34 has no documented signature but has been matched
-void func_global_asm_80661EC4(u8 arg0);
-Gfx *func_global_asm_80661F0C(Gfx *dl, s32 arg1, u8 arg2);
-void func_global_asm_80662108(s32 arg0);
-void func_global_asm_80662110(u8 arg0);
-void func_global_asm_80662158(Gfx *dl, s32 arg1, u8 arg2);
-void func_global_asm_80662180(s32 arg0);
-void func_global_asm_80662188(u8 arg0);
-Gfx *func_global_asm_806621D0(Gfx *dl, s32 arg1, u8 arg2);
-void func_global_asm_806623CC(s32 arg0);
-void func_global_asm_806623D4(u8 arg0);
-// TODO: func_global_asm_8066241C has no documented signature but has been matched
-void func_global_asm_806625D0(u8 arg0);
-// TODO: func_global_asm_80662618 has no documented signature but has been matched
-void func_global_asm_806627CC(u8 arg0);
-// TODO: func_global_asm_80662838 has no documented signature
-// TODO: func_global_asm_80662AB4 has no documented signature but has been matched
+// TODO: effectWaterInitNodes has no documented signature
+void effectNodeSetTargetPosition(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
+void effectNodeApproachTargetPos(GlobalASMStruct58 *arg0);
+u8 effectGetTableFlag(GlobalASMStruct58 *arg0);
+void effectUpdateNodes(void);
+void effectWaterUpdateMeshes(f32 arg0, f32 arg1, f32 arg2, u8 arg3);
+void effectNodeComputeBounds(GlobalASMStruct58 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, f32 arg5[4][4], s32 arg6);
+// TODO: effectCheckTargetActive has no documented signature but has been matched
+// TODO: effectWaterApplyLights has no documented signature
+// TODO: effectWaterRenderSurfaces has no documented signature
+// TODO: effectWaterSetScissor has no documented signature but has been matched
+// TODO: effectWaterBuildMeshGdl has no documented signature
+// TODO: effectWaterSetMeshHeightsAlpha has no documented signature
+// TODO: effectWaterSetMeshColors has no documented signature
+// TODO: effectWaterGetHeightAt has no documented signature
+// TODO: effectWaterSetMeshPositionsUV has no documented signature
+s32 mathBitwiseNot(s32 arg0);
+// TODO: effectUpdateAndDispatch has no documented signature
+void effectNodeSetSubVal(s32 arg0, u8 arg1);
+void effectNodeSetUnk4A(s32 arg0, u8 arg1);
+u8 effectNodeGetUnk4B(s32 arg0);
+void effectNodeSetUnk4B(s32 arg0, u8 arg1);
+void effectNodeSetTargetAndStep(s32 arg0, f32 arg1, f32 arg2);
+void effectNodeAddTargetAndStep(s32 arg0, f32 arg1, f32 arg2);
+void effectNodeCopyValues(f32 *arg0);
+void effectNodeSetValues(f32 *arg0);
+f32 effectNodeGetValue(s32 arg0);
+void waterRippleStart(f32 x, f32 y, f32 z, f32 arg3, f32 arg4, f32 arg5);
+void waterRippleStep(void);
+void waterRippleStop(void);
+void effectInitTextureTableRGBA32(u8 arg0);
+// TODO: effectBuildGdlTexture32x32RGBA has no documented signature
+// TODO: effectBuildGdlTexture32x32RGBAWithPrim has no documented signature
+// TODO: effectNodeStepUVAndPos has no documented signature but has been matched
+void effectInitTextureTableCI4(u8 arg0);
+// TODO: effectBuildGdlTexture64x64CI4 has no documented signature but has been matched
+// TODO: effectNodeUpdateAlphaOffset has no documented signature but has been matched
+void effectInitTextureTable0(u8 arg0);
+Gfx *effectBuildMipmapGdl(Gfx *dl, s32 arg1, u8 arg2);
+void effectNoopCallback1(s32 arg0);
+void effectInitTextureTable1(u8 arg0);
+void effectBuildMipmapGdlWrapper(Gfx *dl, s32 arg1, u8 arg2);
+void effectNoopCallback2(s32 arg0);
+void effectInitTextureTable2(u8 arg0);
+Gfx *effectBuildMipmapGdlDup(Gfx *dl, s32 arg1, u8 arg2);
+void effectNoopCallback3(s32 arg0);
+void effectInitTextureTable3(u8 arg0);
+// TODO: effectBuildSingleTextureGdl has no documented signature but has been matched
+void effectInitTextureTable4(u8 arg0);
+// TODO: effectBuildSingleTextureGdlDup has no documented signature but has been matched
+void effectInitTextureTableDual(u8 arg0);
+// TODO: effectBuildMultiBlockTextureGdl has no documented signature
+// TODO: effectNodeUpdateDualAlphaOffset has no documented signature but has been matched
 
 // global_asm/code_67890.c
-// TODO: func_global_asm_80662B90 has no documented signature
-s32 func_global_asm_80663040(s32 arg0);
-void func_global_asm_8066308C(f32 arg0, f32 arg1, f32 arg2);
-Gfx *func_global_asm_806634A4(Gfx *dl);
-Gfx *func_global_asm_80663594(Gfx *dl, s32 arg1);
+// TODO: actorTargetTableLoad has no documented signature
+s32 actorTargetTableHasPortalSlot(s32 arg0);
+void actorCalculateTargetDistancesAndAngles(f32 arg0, f32 arg1, f32 arg2);
+Gfx *renderDepthSortedTargets(Gfx *dl);
+Gfx *renderTargetQuad(Gfx *dl, s32 arg1);
 
 // global_asm/code_684C0.c
-void func_global_asm_806637C0(MapGeometryHeader *arg0);
-void func_global_asm_80663844(Actor *arg0);
-s32 func_global_asm_806639CC(Actor *arg0, GlobalASMStruct83 *arg1);
-// TODO: func_global_asm_80663A0C has no documented signature but has been matched
-void func_global_asm_80663A80(void);
-void func_global_asm_80663BE8(Actor *arg0);
+void triggerZoneInit(MapGeometryHeader *arg0);
+void triggerZoneCheckEntry(Actor *arg0);
+s32 triggerZoneContainsActor(Actor *arg0, GlobalASMStruct83 *arg1);
+// TODO: triggerZoneSpawnTrigger has no documented signature but has been matched
+void triggerZoneUpdate(void);
+void triggerZoneRemoveSpawned(Actor *arg0);
 
 // global_asm/done/code_68960.c
-void func_global_asm_80663C60(f32 *arg0, s16 arg1);
+void mapUpdateFogDistance(f32 *arg0, s16 arg1);
 
 // global_asm/code_68AA0.c
-void func_global_asm_80663DA0(void);
-u8 func_global_asm_80663FCC(s16 propIndex);
-void func_global_asm_80664044(u8 arg0, u8 arg1, u8 arg2, f32 arg3);
+void actorInitTargetEntries(void);
+u8 mapObjectIsTargetType(s16 propIndex);
+void actorTargetEntriesUpdateSfx(u8 arg0, u8 arg1, u8 arg2, f32 arg3);
 
 // global_asm/done/code_68EA0.c
-void func_global_asm_806641A0(void);
-void func_global_asm_806643C4(s32 arg0, s32 arg1, f32 arg2);
-void func_global_asm_806644B0(s16 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-void func_global_asm_806645B8(s16 arg0);
-s32 func_global_asm_8066461C(s16 arg0);
-void func_global_asm_8066466C(void);
-void func_global_asm_80664834(s16 arg0);
-void func_global_asm_80664A38(s16 arg0);
+void modelEmittersInit(void);
+void modelEmitterApplyOffset(s32 arg0, s32 arg1, f32 arg2);
+void modelEmitterSetPosition(s16 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+void modelEmitterDisable(s16 arg0);
+s32 modelTypeIsEmitter(s16 arg0);
+void modelEmittersUpdate(void);
+void modelEmitterSpawnJitterParticle(s16 arg0);
+void modelEmitterSpawnScaledParticle(s16 arg0);
 
 // global_asm/done/code_699B0.c
-void func_global_asm_80664CB0(s16 arg0);
-void func_global_asm_80664D20(void);
+void particleFindPathIndices(s16 arg0);
+void particleSpawnPathTrail(void);
 
 // global_asm/code_69E60.c
-void func_global_asm_80665160(Actor *arg0, s16 arg1, s16 arg2);
-void func_global_asm_806651FC(Actor *arg0);
-void func_global_asm_806653C0(Actor *arg0, f32 arg1, f32 arg2);
-void func_global_asm_80665548(void);
-u8 func_global_asm_80665558(void);
-void func_global_asm_80665564(Actor *arg0, f32 arg1);
-u8 func_global_asm_80665AAC(Actor *arg0);
-void func_global_asm_80665ACC(Actor *arg0);
-f32 func_global_asm_80665AE4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s16 func_global_asm_80665C18(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
-s16 func_global_asm_80665DE0(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-f32 func_global_asm_80665E48(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-f32 func_global_asm_80665E94(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6);
-LedgeInfo *func_global_asm_80665F24(Actor *arg0);
-void func_global_asm_80665FB4(Actor *arg0);
-void func_global_asm_80666090(MapGeometryHeader *arg0);
+void actorStepPhysics(Actor *arg0, s16 arg1, s16 arg2);
+void actorApplyVelocity(Actor *arg0);
+void actorApplyVelocityCustom(Actor *arg0, f32 arg1, f32 arg2);
+void actorSkipFloorSnap(void);
+u8 actorGetFloorSnapped(void);
+void actorUpdateFloorContactAndTilt(Actor *arg0, f32 arg1);
+u8 actorFloorIsReflective(Actor *arg0);
+void actorEnableShadowTiltAndPushOut(Actor *arg0);
+f32 mathAngleBetweenPointsDeg(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s16 mathAngleDiscrete(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+s16 mathAngleBetweenPoints2D(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
+f32 mathAngleBetweenPointsRad(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
+f32 mathCalculatePitchAngle(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s16 arg6);
+LedgeInfo *actorSub140CreateFromModel(Actor *arg0);
+void actorUpdatePositionAndSub140(Actor *arg0);
+void collisionBuildCellTable(MapGeometryHeader *arg0);
 
 // global_asm/code_6AF80.c
-void func_global_asm_80666280(u8 arg0);
-void func_global_asm_80666290(Actor *arg0, void *arg1, void *arg2, void *arg3, void *arg4, u8 arg5);
-u8 func_global_asm_8066635C(Actor *arg0, f32 x, f32 y, f32 z, f32 *arg4);
-void func_global_asm_806663F8(void);
-u8 func_global_asm_8066641C(void);
-u8 func_global_asm_80666428(Actor *arg0, f32 x, f32 y, f32 z, void *arg4, void *arg5, void *arg6, void *arg7, u8 arg8);
-u8 func_global_asm_80666A88(void);
-u8 func_global_asm_80666A94(void);
-u8 func_global_asm_80666AA0(void);
-u8 func_global_asm_80666AAC(void);
-u8 func_global_asm_80666AB8(void);
-void func_global_asm_80666AC4(s16 *arg0, s16 *arg1);
-u8 func_global_asm_80666AE0(void);
-u8 func_global_asm_80666AEC(void);
-void func_global_asm_80666AF8(s32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, u8 arg6);
-void func_global_asm_80666D88(f32 arg0, f32 arg1, u8 arg2, Actor *arg3, u8 arg4);
-s32 func_global_asm_80666F04(f32 arg0, f32 arg1, u8 arg2, u8 arg3);
-s32 func_global_asm_80666FC8(f32 arg0, f32 arg1, f32 arg2, u8 arg3);
-s32 func_global_asm_80667110(f32 arg0, f32 arg1, f32 *arg2);
-u8 func_global_asm_8066715C(f32 *arg0);
-u8 func_global_asm_80667174(void);
-u8 func_global_asm_80667180(f32 arg0, f32 arg1, f32 *arg2, s32 arg3);
-s32 func_global_asm_806672B8(f32 arg0, f32 arg1, f32 *arg2, s32 arg3);
-f32 func_global_asm_8066785C(void *arg0, f32 arg1, f32 arg2);
+void collisionSetQueryMode(u8 arg0);
+void collisionQueryActorFloor(Actor *arg0, void *arg1, void *arg2, void *arg3, void *arg4, u8 arg5);
+u8 collisionCheckActorFloor(Actor *arg0, f32 x, f32 y, f32 z, f32 *arg4);
+void collisionClearFlags(void);
+u8 collisionGetFloorSource(void);
+u8 collisionFindFloorAtPoint(Actor *arg0, f32 x, f32 y, f32 z, void *arg4, void *arg5, void *arg6, void *arg7, u8 arg8);
+u8 collisionGetHitStatus(void);
+u8 collisionGetHazardFloorContact(void);
+u8 collisionGetHazardFloorKind(void);
+u8 collisionIsBelowHazardSurface(void);
+u8 collisionGetVoidFloorContact(void);
+void collisionGetFloorTilt(s16 *arg0, s16 *arg1);
+u8 collisionGetFloorTriSurface(void);
+u8 collisionIsFloorGrabbable(void);
+void collisionStoreSurfaceNormalAngles(s32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, u8 arg6);
+void collisionCheckSlopeAngle(f32 arg0, f32 arg1, u8 arg2, Actor *arg3, u8 arg4);
+s32 collisionGetFloorTriangleNormal(f32 arg0, f32 arg1, u8 arg2, u8 arg3);
+s32 collisionPickCloserFloor(f32 arg0, f32 arg1, f32 arg2, u8 arg3);
+s32 collisionCheckGroundAtPoint(f32 arg0, f32 arg1, f32 *arg2);
+u8 collisionGetWaterSurface(f32 *arg0);
+u8 collisionGetFloorLightLevel(void);
+u8 collisionTestSubmeshBoundary(f32 arg0, f32 arg1, f32 *arg2, s32 arg3);
+s32 collisionTestGridMeshHeight(f32 arg0, f32 arg1, f32 *arg2, s32 arg3);
+f32 collisionTriangleHeightAtXZ(void *arg0, f32 arg1, f32 arg2);
 #ifdef TARGET_PC
-u8 func_global_asm_806679BC(f32 arg0, f32 arg1, f32 *arg2, s32 actor);
+u8 collisionTestStaticMeshFloor(f32 arg0, f32 arg1, f32 *arg2, s32 actor);
 #else
-u8 func_global_asm_806679BC(f32 arg0, f32 arg1, f32 *arg2); // 4th arg (actor) left in a3 by the caller
+u8 collisionTestStaticMeshFloor(f32 arg0, f32 arg1, f32 *arg2); // 4th arg (actor) left in a3 by the caller
 #endif
-s32 func_global_asm_80668520(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3);
-// TODO: func_global_asm_806685E0 has no documented signature but has been matched
-void func_global_asm_806686F4(s32 arg0);
-void func_global_asm_806687E0(void);
-void func_global_asm_806688B8(s32 arg0);
-// TODO: func_global_asm_8066893C has no documented signature but has been matched
-// TODO: func_global_asm_806689F0 has no documented signature
-// TODO: func_global_asm_80668B28 has no documented signature but has been matched
-// TODO: func_global_asm_80668C30 has no documented signature
-u8 func_global_asm_80668E9C(void *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 *arg5);
-void func_global_asm_80669588(s32 arg0, f32 arg1);
-s32 func_global_asm_80669650(u8 arg0, u8 *arg1);
-// TODO: func_global_asm_806696A0 has no documented signature but has been matched
-// TODO: func_global_asm_80669830 has no documented signature
-s32 func_global_asm_80669930(f32[4][4]);
-// TODO: func_global_asm_806699C4 has no documented signature but has been matched
-void func_global_asm_80669A6C(Actor *arg0);
-// TODO: func_global_asm_80669BE8 has no documented signature but has been matched
-// TODO: func_global_asm_80669C6C has no documented signature but has been matched
-// TODO: func_global_asm_80669CB4 has no documented signature but has been matched
-// TODO: func_global_asm_80669E04 has no documented signature
-// TODO: func_global_asm_8066A08C has no documented signature
-void func_global_asm_8066A584(Struct8066AC10 *arg0, f32 arg1);
-// TODO: func_global_asm_8066A64C has no documented signature
-// TODO: func_global_asm_8066A75C has no documented signature
-// TODO: func_global_asm_8066A834 has no documented signature
-// TODO: func_global_asm_8066A988 has no documented signature
-// TODO: func_global_asm_8066AC10 has no documented signature
-void func_global_asm_8066ACA4(s32 arg0, Struct8066AC10 *arg1, s32 arg2);
-void func_global_asm_8066ADA0(void);
-void func_global_asm_8066AEE4(void *arg0, s32 arg1);
-void func_global_asm_8066AF40(void);
-s32 func_global_asm_8066B020(s32 pointerTableIndex, s32 fileIndex);
-s32 func_global_asm_8066B06C(s32 pointerTableIndex, s32 fileIndex);
-void func_global_asm_8066B0DC(void);
-void func_global_asm_8066B0EC(s32 arg0);
+s32 collisionTestHardcodedFloorPlane(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3);
+// TODO: collisionRecordTriangleS has no documented signature but has been matched
+void collisionCellEnsureLoaded(s32 arg0);
+void collisionCellPurgeExpired(void);
+void collisionCellClearActorRefs(s32 arg0);
+// TODO: collisionCheckTriangleWindingS16 has no documented signature but has been matched
+// TODO: collisionStoreTriangleNormalAnglesS16 has no documented signature
+// TODO: collisionCheckTriangleXZBoundsS16 has no documented signature but has been matched
+// TODO: collisionPointInTriangleXZS16 has no documented signature
+u8 collisionTestDynamicActorFloor(void *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 *arg5);
+void collisionRecordTriangleF(s32 arg0, f32 arg1);
+s32 collisionCheckSurfaceFilter(u8 arg0, u8 *arg1);
+// TODO: actorCheckNearbyNodeInteractions has no documented signature but has been matched
+// TODO: collisionStoreTriangleNormalAnglesF32 has no documented signature
+s32 collisionCheckTriangleWindingF32(f32[4][4]);
+// TODO: collisionAttachActorToObjectNode has no documented signature but has been matched
+void actorUpdateSubnodeRotationAndMtx(Actor *arg0);
+// TODO: collisionCheckBoundingBoxXZ has no documented signature but has been matched
+// TODO: collisionCheckBoundingBoxY has no documented signature but has been matched
+// TODO: collisionCheckTriangleBoundingBoxXZ has no documented signature but has been matched
+// TODO: collisionCheckTriangleContainsPointXZ has no documented signature
+// TODO: collisionTestActorBoxFloor has no documented signature
+void collisionRecordBoxTriangle(Struct8066AC10 *arg0, f32 arg1);
+// TODO: collisionTransformPointToActorLocal has no documented signature
+// TODO: collisionTransformPointByActorMtx has no documented signature
+// TODO: collisionCheckBoxTriangleBoundsXZ has no documented signature
+// TODO: collisionCheckBoxTriangleContainsPointXZ has no documented signature
+// TODO: collisionCheckBoxTriangleWinding has no documented signature
+void collisionStoreBoxTriangleNormalAngles(s32 arg0, Struct8066AC10 *arg1, s32 arg2);
+void assetInitTables(void);
+void assetInflateAndFree(void *arg0, s32 arg1);
+void dmaDrainQueueAndFreeBuffer(void);
+s32 assetGetRomAddress(s32 pointerTableIndex, s32 fileIndex);
+s32 assetGetCachedSizeOrResolve(s32 pointerTableIndex, s32 fileIndex);
+void assetSetLoadPersistent(void);
+void assetSetLoadPool(s32 arg0);
 void *getPointerTableFile(enum pointertable_e pointerTableIndex, s32 fileIndex, u8 arg2, u8 arg3);
-void func_global_asm_8066B424(void);
-void func_global_asm_8066B434(void *arg0, s32 arg1, s32 arg2);
-void func_global_asm_8066B4AC(s32 arg0, s32 arg1, s32 arg2);
-s32 func_global_asm_8066B4D4(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3);
-s32 func_global_asm_8066B5C8(s32 pointerTableIndex, s32 fileIndex);
-void func_global_asm_8066B5F4(s32 pointerTableIndex);
-// TODO: func_global_asm_8066B75C has no documented signature but has been matched
-void func_global_asm_8066B7AC(s32 arg0, s32 arg1, s32 arg2);
-// TODO: func_global_asm_8066B7F4 has no documented signature but has been matched
-void func_global_asm_8066B8C8(u32 arg0, s32 pointerTableIndex, s32 arg2);
-// TODO: func_global_asm_8066B924 has no documented signature but has been matched
-s32 func_global_asm_8066B9F4(void *arg0);
-void func_global_asm_8066BA2C(s32 arg0, u8 *arg1, u16 *arg2, s32 *arg3);
-void func_global_asm_8066BAB8(s32 arg0, u8 arg1, u16 arg2);
-// TODO: func_global_asm_8066BB44 has no documented signature but has been matched
-void func_global_asm_8066BC00(s32 arg0, s32 arg1, s32 arg2);
-// TODO: func_global_asm_8066BC5C has no documented signature but has been matched
-// TODO: func_global_asm_8066BD54 has no documented signature but has been matched
-void func_global_asm_8066BDE0(void);
-void func_global_asm_8066BE20(s32 arg0);
-// TODO: func_global_asm_8066BECC has no documented signature but has been matched
-// TODO: func_global_asm_8066BF0C has no documented signature but has been matched
-// TODO: func_global_asm_8066BFF0 has no documented signature
-// TODO: func_global_asm_8066C0DC has no documented signature
-u32 func_global_asm_8066C2B4(u32 arg0);
+void assetSetImmediateFree(void);
+void assetFreeBuffer(void *arg0, s32 arg1, s32 arg2);
+void assetSetTableEntry(s32 arg0, s32 arg1, s32 arg2);
+s32 assetResolveRomRange(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3);
+s32 assetGetTableEntry(s32 pointerTableIndex, s32 fileIndex);
+void assetEnsureTableLoaded(s32 pointerTableIndex);
+// TODO: assetRefBstCountNodes has no documented signature but has been matched
+void assetRefBstLookupByHash(s32 arg0, s32 arg1, s32 arg2);
+// TODO: assetRefBstLookupOrAssert has no documented signature but has been matched
+void assetRefBstInsertByHash(u32 arg0, s32 pointerTableIndex, s32 arg2);
+// TODO: assetRefBstInsert has no documented signature but has been matched
+s32 assetRefBstLookupAndDecrementByHash(void *arg0);
+void assetFreeHistorySearch(s32 arg0, u8 *arg1, u16 *arg2, s32 *arg3);
+void assetFreeHistoryAppend(s32 arg0, u8 arg1, u16 arg2);
+// TODO: assetRefBstLookupAndDecrement has no documented signature but has been matched
+void assetRefBstDeleteByHash(s32 arg0, s32 arg1, s32 arg2);
+// TODO: assetRefBstDelete has no documented signature but has been matched
+// TODO: assetRefBstExtractMin has no documented signature but has been matched
+void assetRefBstRebalanceAll(void);
+void assetRefBstRebalanceBucket(s32 arg0);
+// TODO: assetRefBstFreeTree has no documented signature but has been matched
+// TODO: assetRefBstBuildBalanced has no documented signature but has been matched
+// TODO: assetRefBstFlatten has no documented signature
+// TODO: assetRefBstSortFlatItems has no documented signature
+u32 assetRefBucketIndex(u32 arg0);
 
 // global_asm/code_70FD0.c
-// TODO: func_global_asm_8066C2D0 has no documented signature but has been matched
-void func_global_asm_8066C610(s16 arg0, s8 arg1, f32 (*arg2)[4]);
-// TODO: func_global_asm_8066C7F4 has no documented signature but has been matched
-void func_global_asm_8066C8B0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8);
-void func_global_asm_8066C904(Prop_unk28 *arg0);
-// TODO: func_global_asm_8066C958 has no documented signature
-// TODO: func_global_asm_8066CB88 has no documented signature
-// TODO: func_global_asm_8066CCD8 has no documented signature
-void func_global_asm_8066CDD0(void);
-void func_global_asm_8066CDF8(void);
-// TODO: func_global_asm_8066CEE4 has no documented signature but has been matched
-// TODO: func_global_asm_8066D250 has no documented signature but has been matched
-// TODO: func_global_asm_8066D2F4 has no documented signature
-// TODO: func_global_asm_8066D4DC has no documented signature
-// TODO: func_global_asm_8066DB40 has no documented signature
-// TODO: func_global_asm_8066DD34 has no documented signature
-void func_global_asm_8066E21C(LedgeInfo *ledgeInfo);
-// TODO: func_global_asm_8066E2C0 has no documented signature
-void func_global_asm_8066E5CC(Actor *arg0, s32 arg1, u16 arg2);
-void func_global_asm_8066E5F8(Actor *arg0, s32 arg1, u8 arg2);
-void func_global_asm_8066E62C(Actor *arg0, s32 arg1, u8 arg2);
-void func_global_asm_8066E664(Actor *arg0, s32 arg1, u8 arg2);
-void func_global_asm_8066E6C8(Actor *arg0, s32 arg1, u8 arg2);
-void func_global_asm_8066E72C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6, void *arg7, s32 arg8);
-void func_global_asm_8066E854(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4);
-void func_global_asm_8066E8E4(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5);
-void func_global_asm_8066E990(Actor *arg0);
-f32 func_global_asm_8066E9EC(Actor *arg0, s32 arg1, f32 arg2);
-void func_global_asm_8066EA64(Actor *arg0, s32 arg1);
-void func_global_asm_8066EA90(Actor *arg0, s32 arg1);
-void func_global_asm_8066EABC(Actor *arg0);
-LedgeInfo8C *func_global_asm_8066EAEC(Actor *arg0, s32 arg1);
-void func_global_asm_8066EB40(Actor *arg0, f32 arg1);
-void func_global_asm_8066EB50(Actor *actor, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
-void func_global_asm_8066EBF4(Actor *arg0);
-void func_global_asm_8066EC6C(LedgeInfo *arg0);
-// TODO: func_global_asm_8066EE50 has no documented signature but has been matched
-void func_global_asm_8066F06C(LedgeInfo *arg0);
-u8 func_global_asm_8066F1F8(Actor *arg0, s16 arg1);
-u8 func_global_asm_8066F250(Actor *arg0, s16 *arg1, s16 *arg2, s8 *arg3);
-u8 func_global_asm_8066F274(Actor *arg0, s16 *arg1, s16 *arg2, s8 *arg3);
-void func_global_asm_8066F400(Actor *arg0);
-// TODO: func_global_asm_8066F4AC has no documented signature
-// TODO: func_global_asm_8066F84C has no documented signature
-// TODO: func_global_asm_8066FC0C has no documented signature
-s32 func_global_asm_8066FD6C(Actor *arg0);
-// TODO: func_global_asm_8066FE08 has no documented signature
-// TODO: func_global_asm_80670548 has no documented signature
-// TODO: func_global_asm_80670C5C has no documented signature
-void func_global_asm_80670F04(LedgeInfo *arg0);
-u8 func_global_asm_80670FA4(Actor *arg0, s16 *arg1, s16 *arg2);
-// TODO: func_global_asm_806710E0 has no documented signature
-void func_global_asm_80671260(Actor *arg0);
-// TODO: func_global_asm_806713E4 has no documented signature
-// TODO: func_global_asm_80671528 has no documented signature
-s32 func_global_asm_806717FC(Actor *arg0);
-// TODO: func_global_asm_80671880 has no documented signature
-// TODO: func_global_asm_80671A6C has no documented signature
+// TODO: collisionBuildSlotBoxes has no documented signature but has been matched
+void modelSlotBuildTransformMatrix(s16 arg0, s8 arg1, f32 (*arg2)[4]);
+// TODO: modelBuildBoneChainMatrix has no documented signature but has been matched
+void collisionTransformNode(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8);
+void dynamicBufferFree(Prop_unk28 *arg0);
+// TODO: collisionInitStaticCache has no documented signature
+// TODO: collisionLoadStaticCell has no documented signature
+// TODO: modelSlotExpireNextBuffers has no documented signature
+void collisionBufferCacheUpdate(void);
+void collisionPurgeExpiredBuffers(void);
+// TODO: collisionTransformTriangle has no documented signature but has been matched
+// TODO: collisionIsTriangleDegenerate has no documented signature but has been matched
+// TODO: collisionTriangleSlopeClass has no documented signature
+// TODO: collisionTriangleNormalYaw has no documented signature
+// TODO: collisionBuildStaticTri has no documented signature
+// TODO: collisionBuildPlane has no documented signature
+void actorSub140Free(LedgeInfo *ledgeInfo);
+// TODO: actorSub140CreateFromData has no documented signature
+void actorSetNodeValue(Actor *arg0, s32 arg1, u16 arg2);
+void actorOrNodeFlags(Actor *arg0, s32 arg1, u8 arg2);
+void actorClearNodeFlags(Actor *arg0, s32 arg1, u8 arg2);
+void actorSetBoxEnableById(Actor *arg0, s32 arg1, u8 arg2);
+void actorSetTriangleEnableById(Actor *arg0, s32 arg1, u8 arg2);
+LedgeInfo *actorSub140Alloc(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6, void *arg7, s32 arg8);
+void actorAppendModelSubNode(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4);
+void actorAppendModelNode(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5);
+void actorFreeModelNodeList(Actor *arg0);
+f32 actorGetOrSetNodeScale(Actor *arg0, s32 arg1, f32 arg2);
+void actorSetNodeFlag(Actor *arg0, s32 arg1);
+void actorClearNodeFlag(Actor *arg0, s32 arg1);
+void actorClearAllNodeFlags(Actor *arg0);
+LedgeInfo8C *actorGetModelNodeByIndex(Actor *arg0, s32 arg1);
+void actorSetCollisionRadius(Actor *arg0, f32 arg1);
+void actorSub140SetVectors(Actor *actor, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+void actorUpdateModelMatrices(Actor *arg0);
+void actorSub140BuildBoxes(LedgeInfo *arg0);
+// TODO: collisionBuildBoxFromMatrix has no documented signature but has been matched
+void actorSub140TransformTriangles(LedgeInfo *arg0);
+u8 actorSetTargetAngleAndCheck(Actor *arg0, s16 arg1);
+u8 actorClearTargetAngle(Actor *arg0, s16 *arg1, s16 *arg2, s8 *arg3);
+u8 actorCheckTargetAngle(Actor *arg0, s16 *arg1, s16 *arg2, s8 *arg3);
+void actorQueueCollisionCallbacks(Actor *arg0);
+// TODO: actorCollideModelSlots has no documented signature
+// TODO: actorBuildCollisionHit has no documented signature
+// TODO: actorReflectCollisionAngle has no documented signature
+s32 actorGetCollisionThreshold(Actor *arg0);
+// TODO: modelSlotUpdateFacingTrigger has no documented signature
+// TODO: actorResolveModelSlotCollision has no documented signature
+// TODO: actorCalcPlaneContactPoint has no documented signature
+void actorSetTargetAngleBounds(LedgeInfo *arg0);
+u8 actorCheckTargetAngleBounds(Actor *arg0, s16 *arg1, s16 *arg2);
+// TODO: actorUpdateFacingAndOffset has no documented signature
+void actorUpdateCollisionExtents(Actor *arg0);
+// TODO: actorUpdateSubActorOffsets has no documented signature
+// TODO: actorComputeBoxNormal has no documented signature
+s32 actorGetPlayerThreshold(Actor *arg0);
+// TODO: actorUpdateCollisionSpheres has no documented signature
+// TODO: actorUpdateNodePositions has no documented signature
 u8 getBonePosition(Actor *actor, s32 boneIndex, f32 *x, f32 *y, f32 *z);
-void func_global_asm_80671D10(Actor *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4);
-// TODO: func_global_asm_80671D64 has no documented signature
-u8 func_global_asm_80671E00(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 *arg4, s16 *arg5, u8 arg6, u16 arg7);
-// TODO: func_global_asm_80671F54 has no documented signature
-s16 func_global_asm_80672134(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
-// TODO: func_global_asm_80672328 has no documented signature
-s32 func_global_asm_806725A0(Actor *arg0, s16 arg1);
-s32 func_global_asm_806725E4(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
-s32 func_global_asm_80672630(Actor *arg0, s16 arg1, s16 arg2);
-s32 func_global_asm_80672680(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16* arg4);
-s32 func_global_asm_806726DC(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 *arg4, s16 arg5);
-s32 func_global_asm_806728F0(s16 arg0, s16 arg1, s16 arg2);
-s16 func_global_asm_80672A70(s16 arg0, s16 arg1);
-void func_global_asm_80672AFC(Actor *actor);
-void func_global_asm_80672B1C(Actor *actor);
-u8 func_global_asm_80672BD4(Actor *arg0);
-void func_global_asm_80672C30(Actor *arg0);
-void func_global_asm_80672C70(s32 arg0);
-s32 func_global_asm_80672CBC(s8 arg0);
-void func_global_asm_80672E64(void);
-void func_global_asm_80672E6C(void);
+void actorGetSubNodePos(Actor *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4);
+// TODO: actorStepSubNodeList has no documented signature
+u8 collisionTestSphere(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 *arg4, s16 *arg5, u8 arg6, u16 arg7);
+// TODO: collisionTestSphereSlots has no documented signature
+s16 mathAngleArcProximityScale(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
+// TODO: actorCheckPointInAngleArc has no documented signature
+s32 actorAngleInArc(Actor *arg0, s16 arg1);
+s32 mathAngleInArcWithMargin(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
+s32 actorAngleInArcWithMargin(Actor *arg0, s16 arg1, s16 arg2);
+s32 mathAngleClampToArc(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16* arg4);
+s32 mathAngleClampToArcWithMargin(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 *arg4, s16 arg5);
+s32 mathAngleNearestArcPoint(s16 arg0, s16 arg1, s16 arg2);
+s16 mathAngleArcMidpoint(s16 arg0, s16 arg1);
+void actorTouchSub140Timestamp(Actor *actor);
+void actorUpdateMovementFlags(Actor *actor);
+u8 actorHasActiveMovementFlags(Actor *arg0);
+void actorClearMovementFlags(Actor *arg0);
+void actorSetCameraBoundaryMode(s32 arg0);
+s32 actorCheckCameraBoundaryCondition(s8 arg0);
+void actorBoundaryStub(void);
+void actorRng(void);
 
 // global_asm/code_77B90.c
 // TODO: func_global_asm_80672E90 has no documented signature
@@ -1669,7 +1676,7 @@ void func_global_asm_80672E6C(void);
 // TODO: func_global_asm_80672F94 has no documented signature
 // TODO: func_global_asm_806730A4 has no documented signature
 // TODO: func_global_asm_80673240 has no documented signature
-// TODO: func_global_asm_806732A8 has no documented signature
+// TODO: collisionBuildHitBox has no documented signature
 // TODO: func_global_asm_80673324 has no documented signature
 // TODO: func_global_asm_806734E4 has no documented signature
 // TODO: func_global_asm_80673708 has no documented signature
@@ -1692,150 +1699,150 @@ void func_global_asm_80672E6C(void);
 // TODO: func_global_asm_8067470C has no documented signature
 // TODO: func_global_asm_80674884 has no documented signature
 // TODO: func_global_asm_80674A5C has no documented signature
-// TODO: func_global_asm_80674ADC has no documented signature
+// TODO: collisionSpheresOverlap has no documented signature
 
 // global_asm/code_79890.c
-// TODO: func_global_asm_80674B90 has no documented signature
-void func_global_asm_80674E14(Actor *arg0);
-// TODO: func_global_asm_80675180 has no documented signature
-f32 func_global_asm_80675234(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-void func_global_asm_806752D4(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6);
-void func_global_asm_80675380(Actor *arg0, Actor *arg1);
-// TODO: func_global_asm_80675478 has no documented signature
-void func_global_asm_806755A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+// TODO: actorCollisionGetNodeHitPoint has no documented signature
+void actorCollisionCheckNodeSpheres(Actor *arg0);
+// TODO: collisionWorldToNodeLocal has no documented signature
+f32 collisionPointToSphereDistance(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void collisionHitRecordAppend(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6);
+void collisionHitRecordsFlush(Actor *arg0, Actor *arg1);
+// TODO: collisionNodeLocalToWorldXZ has no documented signature
+void collisionComputeArcYawBounds(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 
 // global_asm/done/code_7A510.c
-// TODO: func_global_asm_80675810 has no documented signature but has been matched
-void func_global_asm_80675AFC(Actor *arg0, Actor *arg1);
-s32 func_global_asm_80675C70(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_80675D70(Actor *arg0);
-void func_global_asm_80675DD0(Actor *arg0, Actor *arg1);
-// TODO: func_global_asm_80675E3C has no documented signature but has been matched
-void func_global_asm_80675EE0(Actor *arg0);
-void func_global_asm_8067605C(Actor *arg0, u8 arg1);
-void func_global_asm_8067618C(Actor *arg0, u8 *arg1);
-void func_global_asm_806761D0(Actor *arg0);
-void func_global_asm_806761EC(Actor *arg0);
-u8 func_global_asm_80676208(Actor *arg0);
-s32 func_global_asm_80676220(s16 arg0);
+// TODO: actorCollisionProcessHit has no documented signature but has been matched
+void actorCollisionRunInteractionTable(Actor *arg0, Actor *arg1);
+s32 actorCollisionPatternMatches(s16 arg0, s16 arg1, s16 arg2);
+void actorCollisionRecordDefaultHit(Actor *arg0);
+void actorApplyDamage(Actor *arg0, Actor *arg1);
+// TODO: actorCollisionFindTableEntry has no documented signature but has been matched
+void actorCollisionCheckBoundingBoxes(Actor *arg0);
+void actorCollisionUpdateNodeFlags(Actor *arg0, u8 arg1);
+void actorCollisionOverrideNodeFlagSet(Actor *arg0, u8 *arg1);
+void actorInitHealth(Actor *arg0);
+void actorInitDamage(Actor *arg0);
+u8 actorGetInvulnBlocksDamage(Actor *arg0);
+s32 actorTypeStopsPlayerOnContact(s16 arg0);
 
 // global_asm/done/code_7AF60.c
-void func_global_asm_80676260(Actor *arg0, Actor *arg1, s32 arg2);
-u8 func_global_asm_80676280(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
-u8 func_global_asm_806762C0(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
-u8 func_global_asm_80676308(Actor *arg0, Actor *arg1, s32 arg2);
-u8 func_global_asm_80676338(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
-u8 func_global_asm_8067641C(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
-u8 func_global_asm_806764D8(Actor *arg0, Actor *arg1, Actor *arg2);
-u8 func_global_asm_80676540(Actor *arg0, Actor *arg1, Actor *arg2);
-u8 func_global_asm_80676590(Actor *arg0, Actor *arg1, s32 arg2);
-u8 func_global_asm_806765E8(Actor *arg0, Actor *arg1, s32 arg2);
-u8 func_global_asm_80676690(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
-u8 func_global_asm_806766E0(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
-u8 func_global_asm_80676730(s32 arg0, s32 arg1, Struct80676CB0 *arg2);
-u8 func_global_asm_8067675C(s32 arg0, s32 arg1, Struct80676CB0 *arg2);
-u8 func_global_asm_80676788(s32 arg0, s32 arg1, Struct80676CB0 *arg2);
-u8 func_global_asm_806767B4(s32 arg0, s32 arg1, Struct80676CB0 *arg2);
-u8 func_global_asm_806767E0(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
-s32 func_global_asm_8067680C(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
-int func_global_asm_806769A8(s32 arg0, Actor *arg1, s32 arg2);
-int func_global_asm_80676A0C(s32 arg0, Actor *arg1, s32 arg2);
-u8 func_global_asm_80676A70(s32 arg0, Actor *arg1, s32 arg2);
-u8 func_global_asm_80676AB8(Actor *arg0, Actor *arg1, Actor *arg2);
-u8 func_global_asm_80676B38(Actor *arg0, Actor *arg1, Actor *arg2);
-u8 func_global_asm_80676B70(Actor *arg0, Actor *arg1, Actor *arg2);
-u8 func_global_asm_80676BCC(s32 arg0, Actor *arg1, s32 arg2);
-u8 func_global_asm_80676C10(s32 arg0, Actor *arg1, s32 arg2);
-u8 func_global_asm_80676C64(s32 arg0, Actor *arg1, Struct80676CB0 *arg2);
-u8 func_global_asm_80676CB0(Struct80676CB0 *arg0, u8 arg1);
+void actorCheckPlayerSmallerThanAttacker(Actor *arg0, Actor *arg1, s32 arg2);
+u8 actorTargetIsVulnerable(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
+u8 actorListHasId2TargetVulnerable(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
+u8 actorIsDamageFatal(Actor *arg0, Actor *arg1, s32 arg2);
+u8 actorsFacingEachOther(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
+u8 actorIsFacingTarget(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
+u8 actorIsTargetAbovePitchThreshold(Actor *arg0, Actor *arg1, Actor *arg2);
+u8 actorIsTargetFallingFromAbove(Actor *arg0, Actor *arg1, Actor *arg2);
+u8 actorIsBelowTargetStationary(Actor *arg0, Actor *arg1, s32 arg2);
+u8 actorIsTargetBelowNode(Actor *arg0, Actor *arg1, s32 arg2);
+u8 actorListHasId1FacingTarget(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
+u8 actorListHasId2FacingTarget(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
+u8 actorHitTargetNode1(s32 arg0, s32 arg1, Struct80676CB0 *arg2);
+u8 actorHitTargetNode3(s32 arg0, s32 arg1, Struct80676CB0 *arg2);
+u8 actorHitTargetNode5(s32 arg0, s32 arg1, Struct80676CB0 *arg2);
+u8 actorHitTargetNode4(s32 arg0, s32 arg1, Struct80676CB0 *arg2);
+u8 actorHitTargetNode2(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
+s32 actorCheckPlayerProximityVertical(Actor *arg0, Actor *arg1, Struct80676CB0 *arg2);
+int actorTargetIsGiantKong(s32 arg0, Actor *arg1, s32 arg2);
+int actorTargetIsMiniKong(s32 arg0, Actor *arg1, s32 arg2);
+u8 actorGiantKongInReach(s32 arg0, Actor *arg1, s32 arg2);
+u8 playerIsGiantAgainstEnemy(Actor *arg0, Actor *arg1, Actor *arg2);
+u8 playerIsGiantGroundedAgainstEnemy(Actor *arg0, Actor *arg1, Actor *arg2);
+u8 playerIsGiantLandingOnEnemy(Actor *arg0, Actor *arg1, Actor *arg2);
+u8 actorTargetIsLargeMode(s32 arg0, Actor *arg1, s32 arg2);
+u8 actorCheckTargetOnSurfaceOrSmaller(s32 arg0, Actor *arg1, s32 arg2);
+u8 actorHitTargetNode1GroundPound(s32 arg0, Actor *arg1, Struct80676CB0 *arg2);
+u8 actorListContainsId(Struct80676CB0 *arg0, u8 arg1);
 
 // global_asm/done/code_7BA00.c
-void func_global_asm_80676D00(Actor *arg0, Actor *arg1, s32 arg2, s32 arg3);
+void actorTriggerPlayerKnockbackSound(Actor *arg0, Actor *arg1, s32 arg2, s32 arg3);
 
 // global_asm/code_7BBD0.c
-u8 func_global_asm_80676ED0(Actor *arg0, s16 *arg1, s16 *arg2);
-// TODO: func_global_asm_80677148 has no documented signature
-// TODO: func_global_asm_8067760C has no documented signature
-// TODO: func_global_asm_806776A0 has no documented signature
-s32 func_global_asm_80677CAC(s16 arg0, s16 arg1);
-s32 func_global_asm_80677D58(Actor *arg0);
+u8 actorCheckCollisionsAgainstActiveActors(Actor *arg0, s16 *arg1, s16 *arg2);
+// TODO: actorCollisionReflectAndPush has no documented signature
+// TODO: actorGetMatrix has no documented signature
+// TODO: actorCollisionResolveSurfaceHit has no documented signature
+s32 actorIsTargetWithinAngle(s16 arg0, s16 arg1);
+s32 actorCheckFacingTarget(Actor *arg0);
 
 // global_asm/code_7CA80.c
-void func_global_asm_80677D80(void);
+void actorInit(void);
 void func_global_asm_80677EC8(s32 arg0);
-// TODO: func_global_asm_80677ED0 has no documented signature but has been matched
+// TODO: actorSpawnFromInfo has no documented signature but has been matched
 s32 spawnActor(Actors actorIndex, s32 modelIndex);
-s32 func_global_asm_80678014(s32 arg0);
-s32 func_global_asm_80678050(u16);
+s32 actorSpawnSkipTypeInit(s32 arg0);
+s32 actorAllocate(u16);
 s32 deleteActor(Actor*);
-s32 func_global_asm_806782E8(Actor *arg0);
-void func_global_asm_806783BC(void);
-void func_global_asm_80678428(Actor *arg0);
-void func_global_asm_80678458(Actor *arg0);
-void func_global_asm_80678530(Actor *arg0);
-void func_global_asm_806785D4(Actor *arg0);
-void func_global_asm_806787CC(void);
-void func_global_asm_806787EC(void);
-void func_global_asm_806787F4(void);
-void func_global_asm_806787FC(void);
-void func_global_asm_80678804(void);
-void func_global_asm_8067880C(void);
-void func_global_asm_80678814(void);
-void func_global_asm_8067881C(void);
-// TODO: func_global_asm_80678824 has no documented signature
-// TODO: func_global_asm_8067889C has no documented signature
-// TODO: func_global_asm_806789E4 has no documented signature
-void func_global_asm_80678B04(void);
-void func_global_asm_80678BBC(Actor *arg0);
-void func_global_asm_80678CC8(Actor *arg0);
-void func_global_asm_80678DD8(Actor *arg0);
-void func_global_asm_80678E14(Actor *arg0);
-void func_global_asm_80678E6C(Actor *arg0);
-void func_global_asm_80678F64(Actor *arg0);
-void func_global_asm_80678F9C(Actor *arg0, s32 arg1);
-s32 func_global_asm_80679010(Actor *arg0, Actor *arg1);
-void func_global_asm_80679064(void *arg0);
-void func_global_asm_806790F4(u8 arg0);
-void func_global_asm_80679178(Actor *arg0);
-void func_global_asm_806791DC(Actor *arg0, s32 arg1);
-void func_global_asm_806791EC(Actor *arg0, s32 arg1);
-void func_global_asm_80679200(Actor *arg0, Actor *arg1, s32 arg2, u8 arg3, s32 arg4, void *arg5);
-void func_global_asm_80679290(Actor *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4, s32 arg5, s32 arg6);
-// TODO: func_global_asm_80679334 has no documented signature
-ActorCollision *func_global_asm_80679490(Actor *arg0, s32 arg1, u8 arg2, s32 arg3, void *arg4);
-// TODO: func_global_asm_806794EC has no documented signature
-void func_global_asm_80679DC4(Actor *arg0, Actor *arg1, u8 arg2);
-// TODO: func_global_asm_8067A09C has no documented signature but has been matched
-void func_global_asm_8067A170(Actor *arg0, u8 arg1);
-void func_global_asm_8067A1DC(Actor *arg0);
-void func_global_asm_8067A69C(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5);
-void func_global_asm_8067A70C(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 arg6);
-void func_global_asm_8067A784(Actor *arg0, Actor *arg1, s16 arg2, f32 arg3, s16 arg4);
-void func_global_asm_8067A7EC(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, u8 arg6);
-void func_global_asm_8067A864(Actor *arg0, Actor *arg1, s16 arg2, s16 arg3, void *arg4, void *arg5, s32 arg6, s32 arg7, s32 arg8);
-void func_global_asm_8067A908(Actor *arg0, Actor *arg1, void *arg2, void *arg3, s32 arg4, s32 arg5, s32 arg6);
-void func_global_asm_8067A99C(Actor *arg0, Actor *arg1, s32 arg2);
-void func_global_asm_8067A9F0(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4);
-void func_global_asm_8067AA58(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3);
-void func_global_asm_8067AAB8(Actor *arg0, Actor *arg1, s16 arg2, f32 arg3, s16 arg4);
-void func_global_asm_8067AB20(Actor *arg0, Actor *arg1, s32 arg2, u8 arg3, void *arg4, u8 arg5);
-void func_global_asm_8067ABC0(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, f32 arg5, f32 arg6, f32 arg7);
-void func_global_asm_8067AC38(void);
-void func_global_asm_8067ACB4(Actor *arg0);
-u16 func_global_asm_8067ACC0(u16 index);
-s32 func_global_asm_8067ACDC(Actor *arg0, u16 arg1, s32 (*arg2)(Actor *));
-Actor *func_global_asm_8067ADB4(u16);
-s32 func_global_asm_8067AE0C(Actor *arg0);
-void func_global_asm_8067AE58(void);
-void func_global_asm_8067AE90(Actor *arg0);
-void func_global_asm_8067AEFC(Actor *arg0);
-s32 func_global_asm_8067AF44(Actor *arg0);
-s16 func_global_asm_8067AF74(Actor *arg0);
-void func_global_asm_8067B01C(void);
-void func_global_asm_8067B100(Actor *player);
-u8 func_global_asm_8067B1E0(Actor *arg0);
+s32 actorQueueOrDespawn(Actor *arg0);
+void actorFlushDespawnQueue(void);
+void actorRegisterActive(Actor *arg0);
+void actorDeregisterActive(Actor *arg0);
+void actorDespawnByOwner(Actor *arg0);
+void actorFreeImmediate(Actor *arg0);
+void actorUpdateSpawnsWrapper(void);
+void actorStub7CA80_00(void);
+void actorStub7CA80_01(void);
+void actorStub7CA80_02(void);
+void actorStub7CA80_03(void);
+void actorStub7CA80_04(void);
+void actorStub7CA80_05(void);
+void actorStub7CA80_06(void);
+// TODO: actorGlobalCallbacksReset has no documented signature
+// TODO: actorUpdateActiveList has no documented signature
+// TODO: actorUpdateWhilePaused has no documented signature
+void actorUpdateLightingAndFog(void);
+void actorPreTick(Actor *arg0);
+void actorPostTick(Actor *arg0);
+void actorCheckBoundsAndMotion(Actor *arg0);
+void actorUpdatePeakHeight(Actor *arg0);
+void actorUpdateArcBounds(Actor *arg0);
+void actorRiderListFree(Actor *arg0);
+void actorRiderListAdd(Actor *arg0, s32 arg1);
+s32 actorRiderListContains(Actor *arg0, Actor *arg1);
+void actorRegisterGlobalCallback(void *arg0);
+void actorGlobalCallbacksDispatchAndFree(u8 arg0);
+void actorFreeCallbackList(Actor *arg0);
+void actorCallbackMaskEnable(Actor *arg0, s32 arg1);
+void actorCallbackMaskDisable(Actor *arg0, s32 arg1);
+void actorAppendCallback(Actor *arg0, Actor *arg1, s32 arg2, u8 arg3, s32 arg4, void *arg5);
+void actorQueueDelayedCallback(Actor *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4, s32 arg5, s32 arg6);
+// TODO: actorDelayedCallbacksTick has no documented signature
+ActorCollision *actorAllocCallbackNode(Actor *arg0, s32 arg1, u8 arg2, s32 arg3, void *arg4);
+// TODO: actorDispatchCallbacks has no documented signature
+void playerHandleDamageReaction(Actor *arg0, Actor *arg1, u8 arg2);
+// TODO: actorCallbackListSort has no documented signature but has been matched
+void actorCollisionEventsCancel(Actor *arg0, u8 arg1);
+void actorDispatchCollisionResults(Actor *arg0);
+void actorAppendMoveTarget2D(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5);
+void actorAppendMoveTarget3D(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 arg6);
+void actorAppendLaunch(Actor *arg0, Actor *arg1, s16 arg2, f32 arg3, s16 arg4);
+void actorAppendRiderPoint(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, u8 arg6);
+void actorAppendSurfaceHit(Actor *arg0, Actor *arg1, s16 arg2, s16 arg3, void *arg4, void *arg5, s32 arg6, s32 arg7, s32 arg8);
+void actorAppendCollisionHit(Actor *arg0, Actor *arg1, void *arg2, void *arg3, s32 arg4, s32 arg5, s32 arg6);
+void actorAppendCallbackS32(Actor *arg0, Actor *arg1, s32 arg2);
+void actorAppendCallbackVec3f(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4);
+void actorAppendCallbackVec2f(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3);
+void actorAppendPlayerLaunch(Actor *arg0, Actor *arg1, s16 arg2, f32 arg3, s16 arg4);
+void actorAppendCallbackMemcpy8(Actor *arg0, Actor *arg1, s32 arg2, u8 arg3, void *arg4, u8 arg5);
+void actorAppendEvent(Actor *arg0, Actor *arg1, u8 arg2, s16 arg3, s16 arg4, f32 arg5, f32 arg6, f32 arg7);
+void actorGlobalStateClearEvents(void);
+void actorUpdatePrevContactFlags(Actor *arg0);
+u16 actorLookupClass(u16 index);
+s32 actorCountOwnedByClass(Actor *arg0, u16 arg1, s32 (*arg2)(Actor *));
+Actor *actorFindByType(u16);
+s32 actorIsActive(Actor *arg0);
+void actorTableClear(void);
+void actorTableInsert(Actor *arg0);
+void actorTableRemove(Actor *arg0);
+s32 actorTableContains(Actor *arg0);
+s16 actorTableBinarySearch(Actor *arg0);
+void actorTableSort(void);
+void playerSetActiveGlobals(Actor *player);
+u8 playerFindIndexByActor(Actor *arg0);
 void moveAndScaleActorToAnother(Actor *destination, Actor *source, f32 scale);
-void func_global_asm_8067B280(void);
+void actorTypeAEUpdate(void);
 void func_global_asm_8067B288(void);
 void func_global_asm_8067B290(void);
 void func_global_asm_8067B298(void);
@@ -1843,1994 +1850,2006 @@ void func_global_asm_8067B2A0(void);
 void func_global_asm_8067B2A8(void);
 void func_global_asm_8067B2B0(s32 arg0);
 void func_global_asm_8067B2B8(s32 arg0);
-s32 func_global_asm_8067B2C0(s32 arg0);
-s32 func_global_asm_8067B2DC(ActorSpawner *arg0);
-s32 func_global_asm_8067B3F4(s32 arg0);
-s32 func_global_asm_8067B42C(s32 arg0);
+s32 actorInitFloorAttachment(s32 arg0);
+s32 actorInitAnimAndCollision(ActorSpawner *arg0);
+s32 actorInitCollisionFromModel(s32 arg0);
+s32 actorInitStaticMeshFlag(s32 arg0);
 
 // global_asm/code_80150.c
-// TODO: func_global_asm_8067B450 has no documented signature
-// TODO: func_global_asm_8067B4C8 has no documented signature
-void func_global_asm_8067BA3C(void);
-// TODO: func_global_asm_8067BA7C has no documented signature
-void func_global_asm_8067BC68(void);
-void func_global_asm_8067BC88(void);
-void func_global_asm_8067BCA8(void);
-void func_global_asm_8067BCC8(void);
-void func_global_asm_8067BCE8(void);
-void func_global_asm_8067BD08(void);
-void func_global_asm_8067BD28(void);
-void func_global_asm_8067BDB8(void);
-void func_global_asm_8067BDF8(void);
-// TODO: func_global_asm_8067BE30 has no documented signature
-void func_global_asm_8067BF4C(void);
-u8 func_global_asm_8067BF84(s16 arg0, u8 *arg1, u8 *arg2, u8 *arg3);
-void func_global_asm_8067C2B8(void);
-void func_global_asm_8067C67C(void);
-void func_global_asm_8067C69C(void);
-void func_global_asm_8067C6BC(void);
-void func_global_asm_8067C6DC(void);
-void func_global_asm_8067C6FC(void);
-// TODO: func_global_asm_8067C71C has no documented signature
-void func_global_asm_8067DCC0(void);
-void func_global_asm_8067DF44(f32 x, f32 y, f32 z, f32 arg3, u8 arg4, u8 arg5);
-void func_global_asm_8067E278(u8 arg0, u8 arg1);
-void func_global_asm_8067E2E4(Actor *arg0, u8 arg1, f32 arg2);
-void func_global_asm_8067E348(void);
-void func_global_asm_8067E3D0(void);
-void func_global_asm_8067E43C(void);
-void func_global_asm_8067E4D4(void);
-void func_global_asm_8067E510(void);
-void func_global_asm_8067E69C(void);
-void func_global_asm_8067E6C4(void);
-void func_global_asm_8067E6E4(void);
-void func_global_asm_8067E704(void);
-void func_global_asm_8067E724(void);
-void func_global_asm_8067E764(void);
-// TODO: func_global_asm_8067E784 has no documented signature
-void func_global_asm_8067FAC8(void);
-// TODO: func_global_asm_8067FB6C has no documented signature
-void func_global_asm_80680774(void);
-void func_global_asm_8068086C(void);
-u8 func_global_asm_80680908(void);
-// TODO: func_global_asm_806809F0 has no documented signature
-void func_global_asm_80681B14(void);
-void func_global_asm_80681BD8(void);
-void func_global_asm_80681E18(void);
-// TODO: func_global_asm_806822FC has no documented signature
-// TODO: func_global_asm_80682AB4 has no documented signature
-// TODO: func_global_asm_80682DF4 has no documented signature
-// TODO: func_global_asm_80682E38 has no documented signature but has been matched
-void func_global_asm_8068304C(void);
-void func_global_asm_80683158(void);
-int func_global_asm_806832F4(Actors arg0, s32 arg1);
-// TODO: func_global_asm_806833DC has no documented signature
-// TODO: func_global_asm_806836D0 has no documented signature
-// TODO: func_global_asm_80683A80 has no documented signature
-Gfx *func_global_asm_80683AD8(Gfx *dl, Actor *arg1);
-void func_global_asm_8068408C(Actor *arg0);
-void func_global_asm_8068412C(void);
-void func_global_asm_806844EC(void);
-void func_global_asm_8068450C(void);
-void func_global_asm_8068452C(void);
+// TODO: tagBarrelIsSpecial has no documented signature
+// TODO: launchBarrelUpdate has no documented signature
+void tagBarrelPeerUpdate(void);
+// TODO: tagBarrelAnimSetSpeed has no documented signature
+void tagBarrelSpawnType13A(void);
+void tagBarrelSpawnType13B(void);
+void tagBarrelSpawnType13C(void);
+void tagBarrelSpawnType13D(void);
+void tagBarrelSpawnType13E(void);
+void tagBarrelSpawnType13F(void);
+void tagBarrelCheckPlayerState(void);
+void tagBarrelSpawnType95(void);
+void tagBarrelCheckProximity(void);
+// TODO: tagBarrelInitDrawDistanceAndState has no documented signature
+void tagBarrelCheckProximity1A(void);
+u8 tagBarrelCheckProximityAndFall(s16 arg0, u8 *arg1, u8 *arg2, u8 *arg3);
+void tagBarrelRotateUpdate(void);
+void actorTransformCameraUpdateA(void);
+void actorTransformCameraUpdateB(void);
+void actorTransformCameraUpdateC(void);
+void textMarkerUpdateMatrixWrapper(void);
+void actorTransformCameraUpdateD(void);
+// TODO: throwableBarrelUpdate has no documented signature
+void tagBarrelDespawnEffects(void);
+void tagBarrelSpawnSmokeAndPuffs(f32 x, f32 y, f32 z, f32 arg3, u8 arg4, u8 arg5);
+void tagBarrelSpawnActorSmokePuffs(u8 arg0, u8 arg1);
+void tagBarrelSpawnNodeSmokePuffs(Actor *arg0, u8 arg1, f32 arg2);
+void tagBarrelResetMovement(void);
+void tagBarrelTriggerRecoil(void);
+void tagBarrelCheckRecoil(void);
+void tagBarrelUpdateRecoilState0(void);
+void transformBarrelInitScale(void);
+void tagBarrelUpdateAndCheckRecoil(void);
+void transformBarrelWrapperUpdateA(void);
+void transformBarrelWrapperUpdateB(void);
+void transformBarrelWrapperUpdateC(void);
+void transformBarrelUpdateNear(void);
+void transformBarrelWrapperUpdateD(void);
+// TODO: transformBarrelUpdate has no documented signature
+void tagBarrelDespawnOnKongDeselect(void);
+// TODO: movingLaunchBarrelUpdate has no documented signature
+void tagBarrelUpdateInteractable(void);
+void tagBarrelCheckPlayerCollision(void);
+u8 tagBarrelGetKongType(void);
+// TODO: tagBarrelActorUpdate has no documented signature
+void tagBarrelCheckDespawn(void);
+void tagBarrelUpdateStateCheck(void);
+void rocketbarrelUpdate(void);
+// TODO: cannonUpdate has no documented signature
+// TODO: tagBarrelOrbitKongs has no documented signature
+// TODO: actorScriptStartByKongIndex has no documented signature
+// TODO: tagBarrelSpawnKongs has no documented signature but has been matched
+void tagBarrelUpdateSelectedKong(void);
+void tagBarrelInteractiveUpdate(void);
+int tagBarrelCheckKongFlag(Actors arg0, s32 arg1);
+// TODO: tagBarrelStartSelection has no documented signature
+// TODO: tagBarrelUpdateSelection has no documented signature
+// TODO: tagBarrelGetKongName has no documented signature
+Gfx *tagBarrelRenderSelectionHud(Gfx *dl, Actor *arg1);
+void tagBarrelInitUnlockedKongs(Actor *arg0);
+void tagBarrelUpdate(void);
+void tagBarrelWrapperUpdateA(void);
+void tagBarrelWrapperUpdateB(void);
+void tagBarrelWrapperUpdateC(void);
 
 // global_asm/code_89250.c
-void func_global_asm_80684550(Actor* actor, u8 boneIndex, f32 scale);
-void func_global_asm_806845B8(u8 arg0, u8 arg1);
-void func_global_asm_806846B4(f32 xPosition, f32 yPosition, f32 zPosition, f32 xzScale, f32 yScale, Actor *arg5, u8 arg6);
-void func_global_asm_80684850(u8 arg0);
-void func_global_asm_80684900(u8 arg0);
-void func_global_asm_80684A00(s16 arg0, s8 arg1);
-void func_global_asm_80684BB0(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_80684D98(u8 arg0);
-void func_global_asm_80685020(u8 arg0, u8 arg1);
-void func_global_asm_806850D0(void);
-void func_global_asm_80685210(f32 arg0, s16 arg1, s16 arg2);
-void func_global_asm_806852C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_80685390(void);
-void func_global_asm_80685520(f32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4);
-void func_global_asm_80685708(Actor *arg0, u8 arg1);
-void func_global_asm_8068581C(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6);
-void func_global_asm_8068588C(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6);
-void func_global_asm_806858E8(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6);
-void func_global_asm_80685984(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_80685B44(void *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8);
-void func_global_asm_80685D84(Actor *arg0);
-void func_global_asm_80685E78(Actor *arg0);
-void func_global_asm_80685F60(Actor *actor);
-void func_global_asm_8068613C(Actor *arg0);
-void func_global_asm_80686340(void);
-void func_global_asm_80686390(Actor *actor, f32 arg1, f32 x, f32 y, f32 z);
-void func_global_asm_8068696C(Actor *arg0);
-void func_global_asm_80686A5C(Actor *arg0, f32 arg1, f32 arg2, s32 arg3);
-void func_global_asm_80686CF8(Actor *actor);
-void func_global_asm_80686E40(f32 x, f32 y, f32 z, s32 arg3);
-void func_global_asm_80686F90(u8 arg0, s16 arg1, s16 arg2);
-void func_global_asm_80687080(void);
-void func_global_asm_806871DC(u8 arg0);
-void func_global_asm_80687400(void);
-void func_global_asm_80687474(Actor *arg0, f32 arg1);
-void func_global_asm_806874EC(void);
-void func_global_asm_806877C8(u8 arg0);
-void func_global_asm_8068780C(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
-void func_global_asm_80687C48(void);
-void func_global_asm_80687CC8(void);
+void effectSpawnActorBone(Actor* actor, u8 boneIndex, f32 scale);
+void effectSpawnRandomBoneDebris(u8 arg0, u8 arg1);
+void actorSpawnEffectChild(f32 xPosition, f32 yPosition, f32 zPosition, f32 xzScale, f32 yScale, Actor *arg5, u8 arg6);
+void effectSpawnSmoke(u8 arg0);
+void effectSpawnBurst(u8 arg0);
+void effectSpawnBoneDebris(s16 arg0, s8 arg1);
+void effectSpawnBoneDebrisScaled(s16 arg0, s16 arg1, s16 arg2);
+void effectSpawnAuraBurst(u8 arg0);
+void effectSpawnSparks(u8 arg0, u8 arg1);
+void effectSpawnRing(void);
+void effectSpawnSpeedDustAtBone(f32 arg0, s16 arg1, s16 arg2);
+void effectSpawnOctagonRing(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
+void actorScaleGrowthUpdate(void);
+void effectSpawnMultiTierRing(f32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4);
+void effectSpawnMultiTierRingWithActor(Actor *arg0, u8 arg1);
+void effectSpawnBoneWhite(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6);
+void effectSpawnBoneDefault(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6);
+void effectSpawnBone(Actor *actor, s16 boneIndex, f32 scale, f32 x, f32 y, f32 z, s32 arg6);
+void effectSpawnScatter(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
+void effectSpawnScatterRandom(void *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s16 arg5, s16 arg6, s16 arg7, s16 arg8);
+void actorUpdateEffects(Actor *arg0);
+void effectSpawnActorScale(Actor *arg0);
+void effectActorCheckGroundScaleSpawn(Actor *actor);
+void effectSpawnBurstParticles(Actor *arg0);
+void particleInitDefaultState(void);
+void effectSpawnDebrisParticles(Actor *actor, f32 arg1, f32 x, f32 y, f32 z);
+void effectSpawnActorOrbitParticles(Actor *arg0);
+void effectSpawnRingBursts(Actor *arg0, f32 arg1, f32 arg2, s32 arg3);
+void effectSpawnBurstParticleCluster(Actor *actor);
+void effectSpawnParticleRingAtPosition(f32 x, f32 y, f32 z, s32 arg3);
+void effectSpawnChildAtNode(u8 arg0, s16 arg1, s16 arg2);
+void effectActorGrowthTick(void);
+void effectSpawnActorBoneEffects(u8 arg0);
+void effectScreenCenterFlash(void);
+void actorSpawnAttachment(Actor *arg0, f32 arg1);
+void effectSpawnKongRing(void);
+void effectSpawnBoneSparkAttached(u8 arg0);
+void effectSpawnJointBeam(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
+void effectShowBananaMedalIcon(void);
+void effectShowCrownIcon(void);
 
 // global_asm/code_8CA50.c
-// TODO: func_global_asm_80687D50 has no documented signature
-Gfx *func_global_asm_80687EE0(Gfx *dl, Actor *arg1);
-void func_global_asm_80687F7C(Actor *actor);
-void func_global_asm_80687FC8(GlobalASMStruct60 *arg0);
-s32 func_global_asm_806882DC(Actor *actor, s32 arg1, s16 arg2);
-void func_global_asm_80688320(Actor *actor, s32 arg1, s16 arg2, void *arg3);
-void func_global_asm_80688370(Actor *actor, s32 arg1, f32 arg2);
-void func_global_asm_8068839C(Actor *actor, s32 arg1, u8 arg2);
-void func_global_asm_806883C8(Actor *actor, s32 arg1, u8 arg2);
-void func_global_asm_806883F4(Actor *actor, s32 arg1, s16 arg2, f32 arg3);
-void func_global_asm_8068842C(Actor *actor, s32 arg1, s16 arg2);
-void func_global_asm_80688460(Actor *actor, s32 arg1, u8 arg2);
-void func_global_asm_8068848C(Actor *actor, s32 arg1, s16 arg2);
-void func_global_asm_806884B8(Actor *actor, s32 arg1, s16 arg2);
-void func_global_asm_806884E4(Actor *actor, s32 arg1);
-void func_global_asm_80688514(Actor *actor, s32 arg1);
-s32 func_global_asm_80688540(Actor *actor, s32 arg1);
-GlobalASMStruct60 *func_global_asm_80688584(Actor *arg0, s32 arg1);
-void func_global_asm_80688638(GlobalASMStruct60 **arg0);
+// TODO: animListInit has no documented signature
+Gfx *animSetSegments(Gfx *dl, Actor *arg1);
+void animListUpdate(Actor *actor);
+void animNodeAdvanceTime(GlobalASMStruct60 *arg0);
+s32 animGetNodeItem(Actor *actor, s32 arg1, s16 arg2);
+void animSetNodeItem(Actor *actor, s32 arg1, s16 arg2, void *arg3);
+void animSetSpeed(Actor *actor, s32 arg1, f32 arg2);
+void animSetDirection(Actor *actor, s32 arg1, u8 arg2);
+void animSetLoopMode(Actor *actor, s32 arg1, u8 arg2);
+void animSetFrameAndSubframe(Actor *actor, s32 arg1, s16 arg2, f32 arg3);
+void animSetLoopLimit(Actor *actor, s32 arg1, s16 arg2);
+void animSetFinished(Actor *actor, s32 arg1, u8 arg2);
+void animSetStartFrame(Actor *actor, s32 arg1, s16 arg2);
+void animSetEndFrame(Actor *actor, s32 arg1, s16 arg2);
+void animResetEndFrame(Actor *actor, s32 arg1);
+void animClearStartFrame(Actor *actor, s32 arg1);
+s32 animIsPlaying(Actor *actor, s32 arg1);
+GlobalASMStruct60 *animGetNodeByIndex(Actor *arg0, s32 arg1);
+void animListFree(GlobalASMStruct60 **arg0);
 
 // global_asm/code_8D3E0.c
-// TODO: func_global_asm_806886E0 has no documented signature
-void func_global_asm_80688940(void);
-void func_global_asm_80688A6C(void);
-s16 func_global_asm_80688C30(u16 arg0);
-u16 func_global_asm_80688C84(u16 arg0);
-void func_global_asm_80688CC4(Actor *arg0, s16 arg1, f32 arg2);
-void func_global_asm_80688CF4(Actor *arg0, s16 arg1, s32 arg2);
-// TODO: func_global_asm_80688D20 has no documented signature
-s32 func_global_asm_80688E08(void);
-s16 func_global_asm_80688E68(Actor *arg0);
-Actor *func_global_asm_80688EA4(s16 id);
-void func_global_asm_80688EE4(s16 id, f32 x, f32 y, f32 z);
-void func_global_asm_80688F74(Actor *arg0, f32 x, f32 y, f32 z);
-// TODO: func_global_asm_80688FC0 has no documented signature
-void func_global_asm_80689064(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5);
-void func_global_asm_80689114(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5, Actor *arg6);
-void func_global_asm_806891D8(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5, Actor *arg6, Struct807500B4 *arg7);
-ActorSpawner *func_global_asm_80689250(s16 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, f32 arg5, Struct807500B4 *arg6, u8 arg7, Actor *arg8, s16 arg9);
-void func_global_asm_80689418(void);
-void func_global_asm_806896D0(ActorSpawner *arg0);
-void func_global_asm_806896F0(ActorSpawner *arg0);
-void func_global_asm_80689710(ActorSpawner *arg0, u8 arg1);
-void func_global_asm_806897F0(Actor *arg0);
-void func_global_asm_806898A8(void);
-s32 func_global_asm_806898F8(void);
-void func_global_asm_80689958(s32 *arg0);
-void func_global_asm_80689A80(s16 arg0, void *arg1);
-u8 func_global_asm_80689B10(s16 arg0, u8 arg1, u8 arg2);
-s32 func_global_asm_80689BAC(s16 arg0);
-// TODO: func_global_asm_80689C20 has no documented signature
-f32 func_global_asm_80689DD4(f32 x, f32 y, f32 z);
-s32 func_global_asm_80689E98(s32 arg0);
+// TODO: actorMapModelsSetup has no documented signature
+void actorListInitOffsets(void);
+void actorListBuildLookupTable(void);
+s16 actorListLookupEntry(u16 arg0);
+u16 actorListGetTypeIdCount(u16 arg0);
+void actorSetCustomFloat(Actor *arg0, s16 arg1, f32 arg2);
+void actorSetCustomInt(Actor *arg0, s16 arg1, s32 arg2);
+// TODO: actorListSetCustomFloat has no documented signature
+s32 actorListAllocId(void);
+s16 actorListFindIdByActor(Actor *arg0);
+Actor *actorListFindActorById(s16 id);
+void actorListSetPosById(s16 id, f32 x, f32 y, f32 z);
+void actorListSetPosByActor(Actor *arg0, f32 x, f32 y, f32 z);
+// TODO: actorListSpawnFromRecords has no documented signature
+void actorListSpawnNodePersistent(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5);
+void actorListSpawnNodeEntryDefault(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5, Actor *arg6);
+void actorListSpawnNodeEntry(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, f32 arg5, Actor *arg6, Struct807500B4 *arg7);
+ActorSpawner *actorListSpawnNodeInternal(s16 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4, f32 arg5, Struct807500B4 *arg6, u8 arg7, Actor *arg8, s16 arg9);
+void actorListUpdateSpawns(void);
+void actorListRemoveAndDespawn(ActorSpawner *arg0);
+void actorListRemoveNode(ActorSpawner *arg0);
+void actorListRemoveNodeInternal(ActorSpawner *arg0, u8 arg1);
+void actorListRemoveByActor(Actor *arg0);
+void actorListFreeAll(void);
+s32 actorListGetSerializedSize(void);
+void actorListSerialize(s32 *arg0);
+void actorListDispatchEvent(s16 arg0, void *arg1);
+u8 actorListGetOrSetState(s16 arg0, u8 arg1, u8 arg2);
+s32 actorListIsIdActive(s16 arg0);
+// TODO: actorListFindClosestTargetIndex has no documented signature
+f32 playerGetMinSquaredDist3D(f32 x, f32 y, f32 z);
+s32 actorListSpawnAlways(s32 arg0);
 #ifdef TARGET_PC
-u8 func_global_asm_80689EA4(ActorSpawner *spawner);
+u8 actorListSpawnIfNearOrChunkVisible(ActorSpawner *spawner);
 #else
-void func_global_asm_80689EA4(ActorSpawner *spawner);
+void actorListSpawnIfNearOrChunkVisible(ActorSpawner *spawner);
 #endif
-u8 func_global_asm_80689EE4(ActorSpawner *spawner);
-s32 func_global_asm_80689F2C(void);
-u8 func_global_asm_80689F80(ActorSpawner *spawner);
-u8 func_global_asm_80689FEC(ActorSpawner *spawner);
-u8 func_global_asm_8068A074(ActorSpawner *spawner);
-s32 func_global_asm_8068A10C(s32 arg0);
-u8 func_global_asm_8068A118(ActorSpawner *arg0);
-u8 func_global_asm_8068A164(ActorSpawner *spawner);
-void func_global_asm_8068A1B8(void);
-void func_global_asm_8068A1CC(s16 arg0);
-void func_global_asm_8068A20C(s16 arg0);
-s32 func_global_asm_8068A24C(ActorSpawner *spawner);
+u8 actorListDespawnIfFarOrChunkHidden(ActorSpawner *spawner);
+s32 mapUsesChunkCulling(void);
+u8 actorListSpawnIfNear(ActorSpawner *spawner);
+u8 actorListDespawnIfFar(ActorSpawner *spawner);
+u8 actorListDespawnIfFarAndIdle(ActorSpawner *spawner);
+s32 actorListDespawnNever(s32 arg0);
+u8 actorListIsPlayerInRadius(ActorSpawner *arg0);
+u8 actorListIsPlayerOutsideRadius(ActorSpawner *spawner);
+void actorListClearForcedIds(void);
+void actorListForceSpawnId(s16 arg0);
+void actorListForceDespawnId(s16 arg0);
+s32 actorListSpawnIfForced(ActorSpawner *spawner);
 s32 func_global_asm_8068A2AC(ActorSpawner *spawner);
-void func_global_asm_8068A2FC(Actor *actor);
+void actorHideAndDisable(Actor *actor);
 
 // global_asm/code_8F050.c
-void func_global_asm_8068A350(Actor *arg0, s32 arg1, s32 arg2);
-// TODO: func_global_asm_8068A3A0 has no documented signature
-void func_global_asm_8068A404(Actor *arg0, s32 arg1, s32 arg2);
-void func_global_asm_8068A4C8(Actor *arg0, s32 arg1, s32 arg2);
-// TODO: func_global_asm_8068A508 has no documented signature
-void func_global_asm_8068A764(Actor *arg0, u8 arg1);
-void func_global_asm_8068A784(Actor *arg0, u8 arg1);
+void animStopAtFrame(Actor *arg0, s32 arg1, s32 arg2);
+// TODO: actorConfigLookup has no documented signature
+void actorConfigApplyAnimFrame(Actor *arg0, s32 arg1, s32 arg2);
+void actorConfigApplyAnimFrameByType(Actor *arg0, s32 arg1, s32 arg2);
+// TODO: actorProximityUpdate has no documented signature
+void actorSetSegmentFlag(Actor *arg0, u8 arg1);
+void actorClearSegmentFlag(Actor *arg0, u8 arg1);
 
 // global_asm/code_8F4B0.c
-void func_global_asm_8068A7B0(void); // spawnPersistentActors()
-void func_global_asm_8068A810(void);
-void func_global_asm_8068A830(void);
-// TODO: func_global_asm_8068A858 has no documented signature
-s32 func_global_asm_8068ABE0(s16 arg0);
-// TODO: func_global_asm_8068AD7C has no documented signature
-void func_global_asm_8068B80C(void);
-void func_global_asm_8068B81C(void);
-void func_global_asm_8068B830(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_8068B8A4(f32 arg0);
-void func_global_asm_8068B8FC(void);
-void func_global_asm_8068B930(void);
-void func_global_asm_8068B9B4(void);
-void func_global_asm_8068BA2C(void);
-// TODO: func_global_asm_8068BBF8 has no documented signature
-void func_global_asm_8068C080(void);
-void func_global_asm_8068C0B4(void);
-void *func_global_asm_8068C12C(u16 textureIndex);
-// TODO: func_global_asm_8068C20C has no documented signature
-void func_global_asm_8068C2EC(void);
-void func_global_asm_8068C2F8(Actor *arg0);
+void actorSpawnInitialSet(void); // spawnPersistentActors()
+void actorVolumeTriggersUpdate(void);
+void actorSpawnNodesUpdate(void);
+// TODO: lightUpdateFromActorLighting has no documented signature
+s32 cutsceneTriggerCheck(s16 arg0);
+// TODO: actorCutsceneDispatchEvents has no documented signature
+void weatherTriggerLightningFlash(void);
+void cutsceneLightReset(void);
+void weatherSetMode(s16 arg0, s16 arg1, s16 arg2);
+void weatherSetLightLevel(f32 arg0);
+void weatherStop(void);
+void volumeHookModelStateUpdate(void);
+void volumeHookActorEventUpdate(void);
+void volumeHookCameraLightUpdate(void);
+// TODO: playerCameraUpdateFromTarget has no documented signature
+void texCacheReset(void);
+void texCacheUpdate(void);
+void *texCacheFindOrLoad(u16 textureIndex);
+// TODO: renderCallbacksExecute has no documented signature
+void renderCallbacksReset(void);
+void renderCallbacksDisableForActor(Actor *arg0);
 void addActorToTextOverlayRenderArray(void *arg0, Actor *arg1, u8 arg2);
 
 // global_asm/code_910A0.c
-Gfx *func_global_asm_8068C3A0(Gfx *dl, s32 arg1, s16 x, s16 y, s16 arg4);
+Gfx *renderRotatedQuad(Gfx *dl, s32 arg1, s16 x, s16 y, s16 arg4);
 Gfx *displayImage(Gfx *dl, u16 textureIndex, s32 arg3, s32 codec, s32 width, s32 height, s16 x, s16 y, f32 xScale, f32 yScale, s32 arg11, f32 arg12);
-Gfx *func_global_asm_8068D264(Gfx *dl, f32 *arg1);
-void func_global_asm_8068D8C8(Gfx *dl, s32 arg1);
-// TODO: func_global_asm_8068D9DC has no documented signature
-Gfx *func_global_asm_8068DAF4(Gfx *dl, u8 *arg1);
-// TODO: func_global_asm_8068DBA4 has no documented signature
-Gfx *func_global_asm_8068DC54(Gfx *, s16, s16, s16 *, s16, u8 *);
-Gfx *func_global_asm_8068E474(Gfx *dl, Actor *arg1);
-Gfx *func_global_asm_8068E7B4(Gfx *dl, f32 arg1, f32 arg2, s32 seconds);
+Gfx *renderScrollingBackdropQuad(Gfx *dl, f32 *arg1);
+void renderBonusTargetMarker(Gfx *dl, s32 arg1);
+// TODO: renderHitCounterHUD has no documented signature
+Gfx *renderRemainingShotsHUD(Gfx *dl, u8 *arg1);
+// TODO: renderCountdownTimerHUD has no documented signature
+Gfx *hudDrawRollingCounter(Gfx *, s16, s16, s16 *, s16, u8 *);
+Gfx *actorDrawAnimatedEffect(Gfx *dl, Actor *arg1);
+Gfx *renderTimerMinutesSecondsHUD(Gfx *dl, f32 arg1, f32 arg2, s32 seconds);
 
 // global_asm/code_936B0.c
-void func_global_asm_8068E9B0(Actor **arg0);
-void func_global_asm_8068EA38(Actor **arg0);
-// TODO: func_global_asm_8068EB3C has no documented signature but has been matched
-void func_global_asm_8068ECF4(s32 arg0, u8 arg1);
-// TODO: func_global_asm_8068EF54 has no documented signature
-// TODO: func_global_asm_8068F72C has no documented signature
-// TODO: func_global_asm_8068FF40 has no documented signature but has been matched
-void func_global_asm_80690058(Actor *arg0, s32 arg1);
-void func_global_asm_80690094(Actor *arg0, Actor *arg1);
-// TODO: func_global_asm_80690190 has no documented signature but has been matched
-void func_global_asm_806903BC(Actor *actor, RaceAdditionalActorData *arg1);
-void func_global_asm_80690470(Actor *arg0);
-void func_global_asm_80690500(void);
-void func_global_asm_806907B8(void);
-void func_global_asm_806907E0(void);
-void func_global_asm_806907F0(f32 x, f32 y, f32 z);
-void func_global_asm_80690814(Actor *arg0, s32 arg1);
-void func_global_asm_8069084C(s16 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4, f32 arg5, Actor *arg6);
-void func_global_asm_80690930(s16 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, Actor *arg8);
-void func_global_asm_80690A28(s16 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, Actor *arg7);
-void func_global_asm_80690AB0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, Actor *arg9);
-void func_global_asm_80690BE8(s16 arg0, s16 arg1, f32 arg2, Actor *arg3, s32 arg4, f32 arg5, Actor *arg6);
-// TODO: func_global_asm_80690C60 has no documented signature
-// TODO: func_global_asm_80690F30 has no documented signature
-void func_global_asm_806915B0(void);
-void func_global_asm_80691830(s16 arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9);
-void func_global_asm_80691930(u8 arg0, u8 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5);
-// TODO: func_global_asm_806919E0 has no documented signature
-void func_global_asm_806921DC(u8 arg0);
-void func_global_asm_80692500(void);
-void func_global_asm_80692520(void);
-void func_global_asm_80692540(void);
-void func_global_asm_80692564(void);
-void func_global_asm_80692588(void);
-void func_global_asm_806925AC(void);
-void func_global_asm_80692640(void);
-void func_global_asm_80692940(void);
-void func_global_asm_80692E50(void);
-void func_global_asm_8069329C(void);
-// TODO: func_global_asm_8069346C has no documented signature
-void func_global_asm_80693EC0(void);
-void func_global_asm_806944BC(void);
-// TODO: func_global_asm_80694948 has no documented signature
-void func_global_asm_80694D20(void);
-s32 func_global_asm_806951B0(Actor *arg0);
-// TODO: func_global_asm_806951E8 has no documented signature
-void func_global_asm_80695724(f32 arg0, u8 arg1);
-void func_global_asm_80695B50(void);
-void func_global_asm_80695BAC(void);
-void func_global_asm_806960A4(void);
-void func_global_asm_80696574(void);
-void func_global_asm_80696A6C(void);
-void func_global_asm_806970CC(void);
-void func_global_asm_80697184(void);
+void actorSnapToBone(Actor **arg0);
+void actorSyncTransformFromParent(Actor **arg0);
+// TODO: mathPickCloserTargetPoint3D has no documented signature but has been matched
+void actorSpawnNodeEffectFacingCamera(s32 arg0, u8 arg1);
+// TODO: mountedBarrelUpdate has no documented signature
+// TODO: vehicleUpdateMotion has no documented signature
+// TODO: actorInterpolateAngles has no documented signature but has been matched
+void actorAllocSubBuffer(Actor *arg0, s32 arg1);
+void actorInitAnimations(Actor *arg0, Actor *arg1);
+// TODO: vehicleUpdateEngineSound has no documented signature but has been matched
+void actorInitFromSpawnPoint(Actor *actor, RaceAdditionalActorData *arg1);
+void actorSpawnChildActor(Actor *arg0);
+void actorUpdatePlayerInteraction(void);
+void actorClearSubState(void);
+void projectileSetSpawnFlag(void);
+void projectileSetTargetCoords(f32 x, f32 y, f32 z);
+void projectileGetTargetCoords(Actor *arg0, s32 arg1);
+void projectileSpawnNodeEntry(s16 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4, f32 arg5, Actor *arg6);
+void projectileCalculateTrajectoryAndSpawn(s16 arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, Actor *arg8);
+void projectileAimAndSpawn(s16 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, Actor *arg7);
+void projectileClampAngleAndSpawn(s16 arg0, s16 arg1, s16 arg2, s16 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, Actor *arg9);
+void projectileAimFromActorAndSpawn(s16 arg0, s16 arg1, f32 arg2, Actor *arg3, s32 arg4, f32 arg5, Actor *arg6);
+// TODO: projectileSteerTowardTarget has no documented signature
+// TODO: projectileFindHomingTarget has no documented signature
+void actorSpawnSparkleBurst(void);
+void projectileSpawnWithShockwave(s16 arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9);
+void projectileSpawnSpriteRing(u8 arg0, u8 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5);
+// TODO: projectileBounceParticleUpdate has no documented signature
+void projectileSparkleUpdate(u8 arg0);
+void projectileSparkleUpdateGold(void);
+void projectileSparkleUpdateSilver(void);
+void projectileSpawnParticleEffect(void);
+void projectileSpawnParticleEffect2(void);
+void projectileSpawnParticleEffect3(void);
+void projectileSpawnParticleEffectWithScale(void);
+void projectileDespawnOrExplode(void);
+void projectileHomingUpdate(void);
+void projectileMultiplayerUpdate(void);
+void projectileSpawnExplosion(void);
+// TODO: projectileBounceExplodeScaledUpdate has no documented signature
+void projectileBounceExplodeGreenUpdate(void);
+void projectileBeamUpdate(void);
+// TODO: projectileImpactExplosionUpdate has no documented signature
+void projectileRotatingUpdate(void);
+s32 actorIsActiveType2B(Actor *arg0);
+// TODO: projectileMatrixRotationUpdate has no documented signature
+void projectileRotatingLightUpdate(f32 arg0, u8 arg1);
+void actorApplyTransformAndRender(void);
+void projectileParticleSpawnerTick(void);
+void projectileHomingParticleUpdate(void);
+void projectileFallBounceUpdate(void);
+void projectileChaseTargetUpdate(void);
+void projectileChaseReflectUpdate(void);
+void actorAppendActiveCallback8(void);
 
 // global_asm/code_9BF30.c
-// TODO: func_global_asm_80697230 has no documented signature
-void func_global_asm_806978FC(void);
-// TODO: func_global_asm_80697988 has no documented signature
-void func_global_asm_80697CEC(void);
+// TODO: projectileRenderSpriteRing has no documented signature
+void loadModelAssetTable(void);
+// TODO: projectileSpriteRingUpdate has no documented signature
+void projectileActorUpdate(void);
 
 // global_asm/code_9CE20.c
-void func_global_asm_80698120(u8 arg0);
-void func_global_asm_80698FEC(void);
-void func_global_asm_8069900C(void);
-void func_global_asm_8069902C(void);
-void func_global_asm_8069904C(void);
+void actorBoneChainSwingUpdate(u8 arg0);
+void projectileBehaviourEntryA(void);
+void projectileBehaviourEntryB(void);
+void projectileBehaviourEntryC(void);
+void projectileBehaviourEntryD(void);
 
 // global_asm/code_9DD70.c
-void func_global_asm_80699070(s16 *arg0, s16 *arg1, f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2);
-// TODO: func_global_asm_80699128 has no documented signature but has been matched
-void func_global_asm_80699284(void);
-void func_global_asm_806998C8(void);
+void mathAngleBetweenPoints3D(s16 *arg0, s16 *arg1, f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2);
+// TODO: renderSetupSegmentsAndFog has no documented signature but has been matched
+void actorPhotoUpdate(void);
+void actorPhotoUpdateEntry(void);
 void func_global_asm_806998E8(void);
-void func_global_asm_806998F0(void);
-void func_global_asm_80699914(void);
-// TODO: func_global_asm_80699958 has no documented signature
-// TODO: func_global_asm_8069A614 has no documented signature
-// TODO: func_global_asm_8069A750 has no documented signature
-// TODO: func_global_asm_8069A7C8 has no documented signature
-// TODO: func_global_asm_8069AB74 has no documented signature
-void func_global_asm_8069AFF0(void);
-// TODO: func_global_asm_8069B010 has no documented signature
-void func_global_asm_8069B3FC(void);
-s32 func_global_asm_8069B85C(void);
-// TODO: func_global_asm_8069B908 has no documented signature
-void func_global_asm_8069CD9C(void);
-void func_global_asm_8069CF54(void);
-void func_global_asm_8069D018(void);
-void func_global_asm_8069D058(void);
-void func_global_asm_8069D078(void);
-void func_global_asm_8069D098(void);
-void func_global_asm_8069D0B8(void);
-void func_global_asm_8069D0D8(void);
-void func_global_asm_8069D0F8(u8 arg0, s16 arg1, s16 arg2, char *arg3, u16 arg4, u16 arg5, u8 arg6, u8 arg7);
-void func_global_asm_8069D2AC(u8 arg0, s16 arg1, s16 arg2, char *arg3, u16 arg4, u16 arg5, u8 arg6, u8 arg7);
-Gfx *func_global_asm_8069D358(Gfx *dl, Actor *arg1, s16 xOffset, f32 scale);
-Gfx *func_global_asm_8069D424(Gfx *dl, Actor *arg1);
-Gfx *func_global_asm_8069D930(Gfx *dl, Actor *arg1);
-void func_global_asm_8069DA54(void);
-// TODO: func_global_asm_8069DC10 has no documented signature
-void *func_global_asm_8069DC80(u8 arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4);
-void func_global_asm_8069DD40(void);
-void func_global_asm_8069DF58(void);
-void func_global_asm_8069E018(void);
-void func_global_asm_8069E040(void);
-void func_global_asm_8069E088(void);
+void actorBridgeUpdate(void);
+void actorLongBridgeUpdate(void);
+// TODO: actorSagWaveUpdate has no documented signature
+// TODO: actorAddNodeForceSlot has no documented signature
+// TODO: actorBridgeCheckCollapse has no documented signature
+// TODO: actorSagSingleUpdate has no documented signature
+// TODO: actorSpotLightUpdate has no documented signature
+void actorSpotLightUpdateEntry(void);
+// TODO: actorNumberedTargetUpdate has no documented signature
+void actorPlayerWarpEffectUpdate(void);
+s32 actorHasCallbackTargetThisFrame(void);
+// TODO: carryObjectUpdate has no documented signature
+void carryObjectUpdateScaled(void);
+void actorSpawnEffectAndTick(void);
+void carryObjectUpdateWithDrawDistance(void);
+void actorUrnType1Update(void);
+void actorUrnType2Update(void);
+void actorUrnType3Update(void);
+void actorUrnType4Update(void);
+void actorChunkyCannonballUpdate(void);
+void textSpawnMarker(u8 arg0, s16 arg1, s16 arg2, char *arg3, u16 arg4, u16 arg5, u8 arg6, u8 arg7);
+void textSpawnMarkerChecked(u8 arg0, s16 arg1, s16 arg2, char *arg3, u16 arg4, u16 arg5, u8 arg6, u8 arg7);
+Gfx *renderAppendScaledMatrix(Gfx *dl, Actor *arg1, s16 xOffset, f32 scale);
+Gfx *textMarkerRenderString(Gfx *dl, Actor *arg1);
+Gfx *textMarkerRender(Gfx *dl, Actor *arg1);
+void textMarkerUpdate(void);
+// TODO: textCopyGlyphBlock has no documented signature
+void *textBuildDigitNode(u8 arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4);
+void textUpdateThreeDigitCounter(void);
+void textUpdateTwoDigitCounter(void);
+void actorUpdateModelMatrixOnly(void);
+void actorPlaySoundAndFinish(void);
+void actorHintTextUpdate(void);
 
 // global_asm/code_A2F10.c
-// TODO: func_global_asm_8069E210 has no documented signature
-void func_global_asm_8069E490(u16 arg0, s16 arg1);
-void func_global_asm_8069E4E0(s16 arg0);
-void func_global_asm_8069E5B8(void);
-int func_global_asm_8069E660(Actor *arg0, f32 arg1, f32 arg2);
-s32 func_global_asm_8069E724(Actors actorBehaviourIndex);
-void func_global_asm_8069E774(void);
-s32 func_global_asm_8069EF50(s16 arg0, s16 arg1, s16 arg2, s16 arg3, f32 arg4);
-void func_global_asm_8069F020(void);
-void func_global_asm_8069F904(Gfx *dl, Actor *arg1);
-Gfx *func_global_asm_8069FA40(Gfx *dl, Actor *arg1);
-// TODO: func_global_asm_8069FDA0 has no documented signature
-void func_global_asm_806A018C(void);
-void func_global_asm_806A02F0(void);
-void func_global_asm_806A0310(void);
-void func_global_asm_806A0330(void);
-void func_global_asm_806A05D4(void);
-void func_global_asm_806A05FC(void);
-void func_global_asm_806A081C(Actor *arg0);
-void func_global_asm_806A0864(void);
-void func_global_asm_806A0B74(void);
-void func_global_asm_806A0F78(Actor *arg0, u8 arg1, u8 arg2);
-void func_global_asm_806A1008(u8 arg0, u8 arg1);
-// TODO: func_global_asm_806A10BC has no documented signature
-// TODO: func_global_asm_806A112C has no documented signature
+// TODO: actorTriggerRampWithSfx has no documented signature
+void actorSpawnNodeEntryAtActor(u16 arg0, s16 arg1);
+void actorPlaceAttachedChildren(s16 arg0);
+void actorAttachChildCallbacks(void);
+int actorIsTargetInRange(Actor *arg0, f32 arg1, f32 arg2);
+s32 actorTypeToNodeIndex(Actors actorBehaviourIndex);
+void actorLightPulseUpdate(void);
+s32 actorIsTargetInCylinder(s16 arg0, s16 arg1, s16 arg2, s16 arg3, f32 arg4);
+void actorShockwaveUpdate(void);
+#ifdef TARGET_PC
+Gfx *renderScaledSprite(Gfx *dl, Actor *arg1);
+#else
+void renderScaledSprite(Gfx *dl, Actor *arg1);
+#endif
+Gfx *actorBannerTextRender(Gfx *dl, Actor *arg1);
+// TODO: actorUpdateBannerFade has no documented signature
+void actorUpdateSpinAndVelocity(void);
+void actorUpdateSpinAndVelocityWrapperA(void);
+void actorUpdateSpinAndVelocityWrapperB(void);
+void actorFallAndBurstUpdate(void);
+void actorUpdateModelMatrixCurrent(void);
+void actorShadowFollowUpdate(void);
+void actorSpawnAttachedTo(Actor *arg0);
+void actorMirrorParentModelY(void);
+void actorMirrorParentModelAxis(void);
+void animSetChannelFrames(Actor *arg0, u8 arg1, u8 arg2);
+void actorSetGroupState(u8 arg0, u8 arg1);
+// TODO: actorSetNodeValuesForFrame has no documented signature
+// TODO: actorGroupBoneFrameUpdate has no documented signature
 
 // global_asm/done/code_A6280.c
-void func_global_asm_806A1580(void);
-void func_global_asm_806A18A8(void);
-void func_global_asm_806A1ABC(void);
-void func_global_asm_806A1AC4(void);
-void func_global_asm_806A1F28(void);
-void func_global_asm_806A1F64(void);
+void actorSeekTargetUpdate(void);
+void actorFollowParentPulseUpdate(void);
+void actorNoopA6280(void);
+void actorSparkCutsceneUpdate(void);
+void actorFinishInRange(void);
+void actorPlaySoundVariantAndFinish(void);
 void func_global_asm_806A1FD0(void);
-void func_global_asm_806A1FD8(void);
-void func_global_asm_806A2328(void);
-void func_global_asm_806A285C(void);
+void actorSinkAndDespawn(void);
+void actorOrbitPlayerMidpointUpdate(void);
+void actorPlaceModelAtCamera(void);
 
 // global_asm/code_A7710.c
-// TODO: func_global_asm_806A2A10 has no documented signature
-void func_global_asm_806A2B08(Actor *arg0);
-void func_global_asm_806A2B20(Actor *arg0);
-// TODO: func_global_asm_806A2B38 has no documented signature
-void func_global_asm_806A2B80(Actor *arg0);
-Gfx *func_global_asm_806A2B90(Gfx *dl, Actor *arg1);
-void func_global_asm_806A2E30(void);
-void func_global_asm_806A36F4(void);
+// TODO: hudSpawnCountdownTimer has no documented signature
+void hudCountdownTimerStart(Actor *arg0);
+void hudCountdownTimerHold(Actor *arg0);
+// TODO: hudCountdownTimerSaveElapsed has no documented signature
+void hudCountdownTimerResume(Actor *arg0);
+Gfx *renderActorSpriteCallback(Gfx *dl, Actor *arg1);
+void hudCountdownTimerUpdate(void);
+void hudCountdownTimerHostUpdate(void);
 
 // global_asm/code_A8400.c
-void func_global_asm_806A3700(s32 arg0, s32 arg1);
-// TODO: func_global_asm_806A370C has no documented signature
-void func_global_asm_806A3B78(s32 *arg0, AAD_global_asm_806A4DDC *arg1, Struct806A57C0_2 *arg2, u8 arg3, u8 *arg4);
-Gfx *func_global_asm_806A3C6C(Gfx *dl, s32 arg1, u8 arg2, s32 arg3);
-// TODO: func_global_asm_806A3DA0 has no documented signature but has been matched
-// TODO: func_global_asm_806A3E9C has no documented signature
-Gfx *func_global_asm_806A4284(Gfx *dl, Actor *arg1);
-// TODO: func_global_asm_806A495C has no documented signature
-// TODO: func_global_asm_806A4B84 has no documented signature
-// TODO: func_global_asm_806A4DDC has no documented signature
-void func_global_asm_806A5174(Actor *arg0, void *arg1, f32 arg2);
-void func_global_asm_806A57C0(AAD_global_asm_806A4DDC *arg0);
-void func_global_asm_806A5868(void);
-void func_global_asm_806A5C60(Actor *arg0);
+void textBoxRowStartHook(s32 arg0, s32 arg1);
+// TODO: textBoxRenderNode has no documented signature
+void renderAppendNodeChain(s32 *arg0, AAD_global_asm_806A4DDC *arg1, Struct806A57C0_2 *arg2, u8 arg3, u8 *arg4);
+Gfx *renderTextureSprite(Gfx *dl, s32 arg1, u8 arg2, s32 arg3);
+// TODO: mathAddWaveOffset has no documented signature but has been matched
+// TODO: textBoxRenderTail has no documented signature
+Gfx *textBoxRender(Gfx *dl, Actor *arg1);
+// TODO: textBoxRowUpdateIcon has no documented signature
+// TODO: textBoxRowUpdateGlyphs has no documented signature
+// TODO: textBoxUpdateRows has no documented signature
+void textBoxUpdatePosition(Actor *arg0, void *arg1, f32 arg2);
+void renderCalcChainCenterOffset(AAD_global_asm_806A4DDC *arg0);
+void textBoxUpdate(void);
+void sfxSpawnTableNodes(Actor *arg0);
 
 // global_asm/done/code_AAAF0.c
-void func_global_asm_806A5DF0(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, u8 arg5, s16 arg6, s32 arg7);
-// TODO: func_global_asm_806A5EAC has no documented signature but has been matched
-void func_global_asm_806A5F44(void);
-void func_global_asm_806A5FA4(void);
-void func_global_asm_806A6004(void *arg0, Actors arg1);
-void func_global_asm_806A6094(void);
-void func_global_asm_806A60BC(void);
-void func_global_asm_806A60E4(void);
-void func_global_asm_806A610C(void);
-void func_global_asm_806A6134(void);
-void func_global_asm_806A615C(void);
-void func_global_asm_806A61D0(void);
-void func_global_asm_806A6230(void);
-void func_global_asm_806A62B4(void);
-void func_global_asm_806A62D4(void);
-void func_global_asm_806A6348(void);
-void func_global_asm_806A63A8(void);
-void func_global_asm_806A6408(void);
-void func_global_asm_806A6468(void);
-void func_global_asm_806A6574(void);
-void func_global_asm_806A664C(f32 arg0);
-void func_global_asm_806A6DB4(u8 arg0);
-void func_global_asm_806A734C(void);
-void func_global_asm_806A736C(void);
-void func_global_asm_806A7518(void);
-void func_global_asm_806A7600(void *arg0);
-void func_global_asm_806A7B04(void);
-void func_global_asm_806A7B28(void);
-void func_global_asm_806A7B4C(void);
-void func_global_asm_806A7B70(void);
-void func_global_asm_806A7B94(void);
-void func_global_asm_806A7BB8(void);
-void func_global_asm_806A7BDC(void);
-void func_global_asm_806A7EF0(void);
-void func_global_asm_806A8070(void);
+void actorSpawnNodeEntryScaled(s16 arg0, f32 x, f32 y, f32 z, s16 arg4, u8 arg5, s16 arg6, s32 arg7);
+// TODO: effectSpawnAttachedSprite has no documented signature but has been matched
+void actorHealthDropUpdate(void);
+void actorAbilityEnergyDropUpdate(void);
+void effectSpawnAttachedSpriteColored(void *arg0, Actors arg1);
+void effectSpawnAttachedSpriteColoredType3(void);
+void effectSpawnAttachedSpriteColoredType6(void);
+void effectSpawnAttachedSpriteColoredType4(void);
+void effectSpawnAttachedSpriteColoredType2(void);
+void effectSpawnAttachedSpriteColoredType5(void);
+void actorAmmoCrateDropUpdate(void);
+void actorThrowAmmoDropUpdate(void);
+void actorMinigameCoinDropUpdate(void);
+void effectSpawnA6230Wrapper(void);
+void actorRandomEffectDropUpdate(void);
+void actorOpponentKnockbackDropUpdate(void);
+void actorSpeedBoostDropUpdate(void);
+void actorLargeDropUpdate(void);
+void actorKongDropUpdate(void);
+void actorKongDropPersistentUpdate(void);
+void actorDropBounceExpireUpdate(f32 arg0);
+void actorBounceFadeInSpinUpdate(u8 arg0);
+void actorBounceFadeInSpinUpdateType1(void);
+void actorUpdateSfxAndGround(void);
+void actorSpawnRingBurstAndUpdate(void);
+void actorPathCollectibleUpdate(void *arg0);
+void actorPathCollectibleUpdateFBC(void);
+void actorPathCollectibleUpdateF98(void);
+void actorPathCollectibleUpdate1028(void);
+void actorPathCollectibleUpdate1004A(void);
+void actorPathCollectibleUpdateFE0(void);
+void actorPathCollectibleUpdate1004B(void);
+void effectActorSparkleTick(void);
+void effectActorShrinkTick(void);
+void actorStaticModelUpdate(void);
 
 // global_asm/code_ACDC0.c
-s32 func_global_asm_806A80C0(s8 arg0);
-// TODO: func_global_asm_806A8158 has no documented signature
-// TODO: func_global_asm_806A9124 has no documented signature
-Gfx *func_global_asm_806A921C(Gfx *dl);
-// TODO: func_global_asm_806A92B4 has no documented signature
-Gfx *func_global_asm_806AA09C(s16 x, s16 y, s16 arg2, s16 arg3, Gfx *dl, s8 arg5, f32 scale);
-// TODO: func_global_asm_806AA304 has no documented signature
-// TODO: func_global_asm_806AB4EC has no documented signature
-// TODO: func_global_asm_806AB808 has no documented signature
-// TODO: func_global_asm_806ABA6C has no documented signature
+s32 hudFindLevelSlot(s8 arg0);
+// TODO: hudPauseMenuUpdate has no documented signature
+// TODO: hudFreeBuffers has no documented signature
+Gfx *hudSetupTextState(Gfx *dl);
+// TODO: hudPauseMenuRender has no documented signature
+Gfx *hudDrawCountPair(s16 x, s16 y, s16 arg2, s16 arg3, Gfx *dl, s8 arg5, f32 scale);
+// TODO: hudPauseMenuBuildPage has no documented signature
+// TODO: hudPauseMenuSpawnIcon has no documented signature
+// TODO: hudPauseMenuAddCounter has no documented signature
+// TODO: hudDrawItemLabel has no documented signature
 Gfx *printText(Gfx *dl, s16 x, s16 y, f32 scale, char *string);
-// TODO: func_global_asm_806ABC94 has no documented signature
-void func_global_asm_806ABE3C(void);
-Gfx *func_global_asm_806AC048(Gfx *dl, Actor *arg1);
-// TODO: func_global_asm_806AC07C has no documented signature
-Gfx *func_global_asm_806ACA88(Gfx *dl, Actor *arg1);
-void func_global_asm_806ACC00(u8 arg0);
-void func_global_asm_806ACC64(void);
-void func_global_asm_806ACCE8(void);
-Gfx *func_global_asm_806ACF10(Gfx* dl, Actor *arg1);
-// TODO: func_global_asm_806ACFFC has no documented signature
+// TODO: hudPauseMenuSlidePage has no documented signature
+void hudPauseMenuRefreshTotals(void);
+Gfx *hudDrawDimOverlay(Gfx *dl, Actor *arg1);
+// TODO: hudPauseMenuIconUpdate has no documented signature
+Gfx *hudDrawTextScreen(Gfx *dl, Actor *arg1);
+void hudSpawnTextScreen(u8 arg0);
+void hudFreeTextAndDespawn(void);
+void hudTextScreenUpdate(void);
+Gfx *hudDrawTwoOptionMenu(Gfx* dl, Actor *arg1);
+// TODO: hudTwoOptionMenuUpdate has no documented signature
 
 // global_asm/done/code_B1F60.c
-void func_global_asm_806AD260(s16 arg0, u8 arg1, s32 arg2);
-void func_global_asm_806AD54C(void);
-void func_global_asm_806AD7AC(void);
-void func_global_asm_806AD84C(void);
-void func_global_asm_806AD9AC(void);
-void func_global_asm_806AD9F4(void);
-void func_global_asm_806ADDD8(void);
+void actorPatrolFollowerUpdate(s16 arg0, u8 arg1, s32 arg2);
+void behaviourTrackingPatrolEnemyEvadeUpdate(void);
+void behaviourTrackingPatrolEnemyUpdate(void);
+void actorFollowLinkedNodeFadeUpdate(void);
+void actorSpawnLinkedFollower(void);
+void behaviourDropInEnemyUpdate(void);
+void behaviourProximityChaseEnemyUpdate(void);
 
 // global_asm/code_B2CE0.c
-void func_global_asm_806ADFE0(void);
-void func_global_asm_806AE2B0(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_806AE394(f32 arg0, f32 arg1);
-// TODO: func_global_asm_806AE588 has no documented signature
-void func_global_asm_806AEE08(void);
-// TODO: func_global_asm_806AEE84 has no documented signature
-void func_global_asm_806AF688(void);
-void func_global_asm_806AFA60(u8 arg0);
-// TODO: func_global_asm_806AFB58 has no documented signature
-void func_global_asm_806B02EC(void);
-void func_global_asm_806B0354(void);
-s32 func_global_asm_806B0770(void);
-// TODO: func_global_asm_806B0848 has no documented signature
+void behaviourTumbleDebrisUpdate(void);
+void actorSpawnChildAtNode(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
+void behaviourSearchlightScan(f32 arg0, f32 arg1);
+// TODO: behaviourMeleePatrolEnemyUpdate has no documented signature
+void behaviourTryStartShot(void);
+// TODO: behaviourProjectileEnemyUpdate has no documented signature
+void behaviourSearchlightGuardUpdate(void);
+void effectSpawnActorParticleBurst(u8 arg0);
+// TODO: behaviourArmoredEnemyUpdate has no documented signature
+void behaviourSimplePatrolEnemyUpdate(void);
+void behaviourAmbushEnemyUpdate(void);
+s32 behaviourDetectNearbyExplosive(void);
+// TODO: behaviourExplosiveAwareEnemyUpdate has no documented signature
 
 // global_asm/code_B5EC0.c
-void func_global_asm_806B11C0(u8 arg0);
-void func_global_asm_806B1290(void);
-void func_global_asm_806B1348(void);
-void func_global_asm_806B13B4(u8 arg0);
-void func_global_asm_806B1D78(u8 arg0);
-void func_global_asm_806B1DD4(u8 arg0);
-void func_global_asm_806B1EA8(void);
-void func_global_asm_806B1EC8(void);
-void func_global_asm_806B1EE8(void);
-void func_global_asm_806B1F08(void);
-void func_global_asm_806B1F28(void);
+void actorSpawnGroundEffectAtNode(u8 arg0);
+void kongItemEnemyTryGroundSlam(void);
+void kongItemEnemyTryAttack(void);
+void kongItemEnemyStateUpdate(u8 arg0);
+void actorSetAnimStartFrame(u8 arg0);
+void kongItemEnemyUpdate(u8 arg0);
+void b5ec0SetMode4(void);
+void b5ec0SetMode2(void);
+void b5ec0SetMode3(void);
+void b5ec0SetMode0(void);
+void b5ec0SetMode1(void);
 
 // global_asm/done/code_B6C50.c
-void func_global_asm_806B1F50(void);
-void func_global_asm_806B24B8(void);
+void timedSmokeTargetHostUpdate(void);
+void smokeTargetChaserUpdate(void);
 
 // global_asm/code_B7490.c
-void func_global_asm_806B2790(void);
-void func_global_asm_806B2D5C(void);
-// TODO: func_global_asm_806B2D64 has no documented signature
-void func_global_asm_806B3420(void);
-void func_global_asm_806B3680(void);
-void func_global_asm_806B3C30(u8 arg0);
-void func_global_asm_806B3C94(void);
-void func_global_asm_806B3D18(void);
-void func_global_asm_806B3DA4(void);
-void func_global_asm_806B3E08(void);
-void func_global_asm_806B3E7C(void);
-void func_global_asm_806B3F3C(void);
-// TODO: func_global_asm_806B3F90 has no documented signature but has been matched
-void func_global_asm_806B4194(void);
-void func_global_asm_806B42A8(int (*arg0)(), u16 arg1, u16 arg2, s16 arg3);
-void func_global_asm_806B486C(void);
-void func_global_asm_806B48B8(void);
-void func_global_asm_806B4904(void);
-void func_global_asm_806B4958(void);
-void func_global_asm_806B49B0(u8 arg0, s16 arg1, s16 arg2);
-void func_global_asm_806B4DCC(void);
-void func_global_asm_806B50F4(void);
-void func_global_asm_806B513C(void);
-void func_global_asm_806B52DC(void);
-void func_global_asm_806B54BC(void);
+void behaviourSwimLungeUpdate(void);
+void actorEmptyStub(void);
+// TODO: behaviourSwimShooterUpdate has no documented signature
+void behaviourTimedScriptCycleUpdate(void);
+void actorSwellBurstUpdate(void);
+void projectileSpawnFromActorNode(u8 arg0);
+void projectileAimAtTargetFromActor(void);
+void projectileSpawnScriptedInRange(void);
+void projectileSpawnWithTimer(void);
+void projectileAimAndSpawnWithTimer(void);
+void behaviourCheckZoneReachAndSpawn(void);
+void behaviourRandomZoneWander(void);
+// TODO: actorFlyTowardPosition has no documented signature but has been matched
+void actorSpawnPeriodicBoneEffect(void);
+void behaviourFlyPatrolWithCallback(int (*arg0)(), u16 arg1, u16 arg2, s16 arg3);
+void behaviourFlyPatrolState(void);
+void behaviourFlyPatrolState2(void);
+void behaviourFlyPatrolState3(void);
+void behaviourFlyPatrolState4(void);
+void actorAirPatrolStep(u8 arg0, s16 arg1, s16 arg2);
+void behaviourEnemyBatUpdate(void);
+void behaviourEnemyFlyStep(void);
+void behaviourEnemyFlyIdle(void);
+void behaviourEnemyFlySwoop(void);
+void behaviourEnemyFlyReturn(void);
 
 // global_asm/code_BA790.c
-// TODO: func_global_asm_806B5A90 has no documented signature
-void func_global_asm_806B63E0(void);
-void func_global_asm_806B640C(void);
+// TODO: chaserEnemyStep has no documented signature
+void chaserEnemyUpdate(void);
+void explodingChaserUpdate(void);
 
 // global_asm/done/code_BB300.c
-void func_global_asm_806B6600(u8 arg0);
-void func_global_asm_806B6958(void);
-void func_global_asm_806B6C88(s16 arg0, s16 arg1);
-void func_global_asm_806B6DB0(s32 arg0);
-void func_global_asm_806B75F4(void);
-void func_global_asm_806B761C(void);
-void func_global_asm_806B7660(void);
+void actorUpdatePulseIntensity(u8 arg0);
+void behaviourPulseEnemyDeathChaserUpdate(void);
+void behaviourPulseEnemySpawnDeathChaser(s16 arg0, s16 arg1);
+void behaviourPulseEnemyUpdate(s32 arg0);
+void behaviourPulseEnemyVulnerableUpdate(void);
+void behaviourPulseEnemyExplosiveOnlyUpdate(void);
+void behaviourPulseEnemyProjectileOnlyUpdate(void);
 
 // global_asm/code_BC3B0.c
-void func_global_asm_806B76B0(Gfx *dl, Actor *arg1);
-Gfx *func_global_asm_806B7830(Gfx *dl, Actor *arg1);
-void func_global_asm_806B7BB8(s32 arg0);
-// TODO: func_global_asm_806B7C74 has no documented signature but has been matched
-// TODO: func_global_asm_806B7EA0 has no documented signature
-void func_global_asm_806B83E4(void);
-void func_global_asm_806B86AC(void);
-void func_global_asm_806B8878(void);
-void func_global_asm_806B8898(void);
-void func_global_asm_806B88B8(void);
+#ifdef TARGET_PC
+Gfx *actorCursorDrawSprite(Gfx *dl, Actor *arg1);
+#else
+void actorCursorDrawSprite(Gfx *dl, Actor *arg1);
+#endif
+Gfx *actorCursorDrawBurst(Gfx *dl, Actor *arg1);
+void actorCursorFireProjectile(s32 arg0);
+// TODO: actorCursorSteer has no documented signature but has been matched
+// TODO: actorUpdateLockOnCursor has no documented signature
+void actorUpdatePeriodicParticleEmitter(void);
+void actorUpdateAimedProjectileEmitter(void);
+void actorUpdateCannonballBurstEmitter(void);
+void actorUpdateFlameBurstEmitter(void);
+void actorUpdateBurstProjectileEmitter(void);
 
 // global_asm/done/code_BD820.c
-void func_global_asm_806B8B20(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_806B8BDC(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_806B8C78(void);
-void func_global_asm_806B904C(void);
+void effectSpawnRandomParticleAtPoint(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
+void effectSpawnSinkingSpark(s16 arg0, s16 arg1, s16 arg2);
+void bananaDeliveryDoorUnlockSequence(void);
+void bananaDeliveryDoorLockUpdate(void);
 
 // global_asm/code_BDEE0.c
-// TODO: func_global_asm_806B91E0 has no documented signature
-void func_global_asm_806B9CB0(void);
-void func_global_asm_806B9CE0(u8 arg0, s8 arg1);
-s32 func_global_asm_806B9EB4(u8 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4);
-void func_global_asm_806BA130(void);
-s32 func_global_asm_806BA240(u8 arg0, s16 arg1);
-void func_global_asm_806BA76C(f32 arg0);
-void func_global_asm_806BA8C8(void);
-// TODO: func_global_asm_806BA93C has no documented signature
-void func_global_asm_806BB32C(void);
-void func_global_asm_806BB400(void);
-s32 func_global_asm_806BB604(u8 arg0, s16 arg1, s16 arg2, s32 arg3);
-void func_global_asm_806BB81C(void);
-// TODO: func_global_asm_806BB874 has no documented signature
-void func_global_asm_806BC080(void);
-void func_global_asm_806BC0E4(void);
-void func_global_asm_806BC148(void);
-void func_global_asm_806BC1AC(void);
+// TODO: behaviourArmadilloPatrol has no documented signature
+void behaviourArmadilloUpdateMatrix(void);
+void actorSpawnRandomParticleNearActor(u8 arg0, s8 arg1);
+s32 actorBuildNodeAlignedMatrix(u8 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4);
+void behaviourArmadilloInitRollState(void);
+s32 behaviourAttachToZoneOccupant(u8 arg0, s16 arg1);
+void behaviourArmadilloMoveTowardTarget(f32 arg0);
+void behaviourArmadilloStepPatrol(void);
+// TODO: behaviourRockingWalk has no documented signature
+void behaviourFairyUpdate(void);
+void behaviourFairyInitPlayerScale(void);
+s32 actorSpawnJitteredChild(u8 arg0, s16 arg1, s16 arg2, s32 arg3);
+void behaviourFairyPlaySound(void);
+// TODO: behaviourFairyWanderUpdate has no documented signature
+void behaviourFairyIdle1(void);
+void behaviourFairyIdle2(void);
+void behaviourFairyIdle3(void);
+void behaviourFairyIdle4(void);
 
 // global_asm/IceTomato.c
-// TODO: func_global_asm_806BC1E0 has no documented signature
-Gfx *func_global_asm_806BCF98(Gfx *dl, s32 arg1);
-void func_global_asm_806BD094(s16 arg0, s8 arg1);
-void func_global_asm_806BD0CC(void);
+// TODO: enemyGridStateStep has no documented signature
+Gfx *enemyGridDrawYesNoPrompt(Gfx *dl, s32 arg1);
+void enemyGridCellSet(s16 arg0, s8 arg1);
+void enemyGridReset(void);
 
 // global_asm/code_C1E70.c
-void func_global_asm_806BD170(void);
-// TODO: func_global_asm_806BD3E4 has no documented signature
-// TODO: func_global_asm_806BD7B0 has no documented signature
+void actorNodeRingSpawnRings(void);
+// TODO: actorNodeRingUpdate has no documented signature
+// TODO: actorRingUpdate has no documented signature
 s32 areAllKeysTurnedIn(void);
 
 // global_asm/code_C2A90.c
-u8 func_global_asm_806BDD90(void);
-void func_global_asm_806BDEC8(void);
-void func_global_asm_806BE09C(void);
-void func_global_asm_806BE674(u8 arg0);
-Gfx *func_global_asm_806BE6F0(Gfx *dl, Actor *arg1);
-void func_global_asm_806BE8BC(void);
-// TODO: func_global_asm_806BF218 has no documented signature
-void func_global_asm_806BF920(void);
-void func_global_asm_806BFA8C(u16 arg0);
-void func_global_asm_806BFBB4(void);
-void func_global_asm_806BFBF4(void);
-void func_global_asm_806C10A0(u8 arg0, u16 arg1, s16 arg2);
-void func_global_asm_806C1300(void);
-void func_global_asm_806C13AC(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-void func_global_asm_806C151C(u16 arg0, u8 arg1, s16 tempFlagIndex);
-void func_global_asm_806C15E8(void);
-void func_global_asm_806C1640(void);
-void func_global_asm_806C1734(void);
-void func_global_asm_806C19F4(void);
-void func_global_asm_806C1B50(void);
-void func_global_asm_806C1CCC(void);
-void func_global_asm_806C1E44(void);
-void func_global_asm_806C226C(void);
-void func_global_asm_806C27DC(void);
-void func_global_asm_806C28B8(void);
-void func_global_asm_806C2A64(u8 arg0, u8 arg1, u8 arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6, f32 arg7);
-// TODO: func_global_asm_806C2B2C has no documented signature
-void func_global_asm_806C2D7C(void);
-// TODO: func_global_asm_806C2DF4 has no documented signature
-void func_global_asm_806C3A8C(void);
+u8 bananaDeliveryNpcBeginFrame(void);
+void bananaDeliveryPartnerUpdate(void);
+void bananaDeliveryNpcUpdate(void);
+void targetCourseSetTargetsSpawned(u8 arg0);
+Gfx *targetCourseDrawCountdown(Gfx *dl, Actor *arg1);
+void actorTargetCourseHostUpdate(void);
+// TODO: appleWormUpdate has no documented signature
+void actorKongChainUpdate(void);
+void actorScriptedAnimSideEffects(u16 arg0);
+void actorStepMotionAndBounds(void);
+void actorScriptedCommandUpdate(void);
+void actorNpcKongTalkThenWarpOut(u8 arg0, u16 arg1, s16 arg2);
+void actorNpcKongWarpEffectUpdate(void);
+void actorSetAnimForMoveTier(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+void actorShowTextOnceWhenNear(u16 arg0, u8 arg1, s16 tempFlagIndex);
+void actorNpcKongInit(void);
+void actorNpcDonkeyUpdate(void);
+void actorNpcDiddyUpdate(void);
+void actorNpcLankyUpdate(void);
+void actorNpcTinyUpdate(void);
+void actorNpcChunkyUpdate(void);
+void actorNpcSleepWakePatrolUpdate(void);
+void actorNpcSealUpdate(void);
+void actorPlaySoundSpawnBoneEffects(void);
+void actorSpawnOctagonRingsByTimer(void);
+void effectSpawnColoredParticleAtPoint(u8 arg0, u8 arg1, u8 arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6, f32 arg7);
+// TODO: actorSpawnParticlesAlongNodeLoop has no documented signature
+void actorSpawnParticlesAlongNodeRanges(void);
+// TODO: actorScriptedUpdate has no documented signature
+void actorNpcFlagCountQuestUpdate(void);
 
 // global_asm/code_C8C10.c
-void func_global_asm_806C3F10(u8 arg0, u8 arg1, u8 arg2);
-void func_global_asm_806C43A8(void);
-// TODO: func_global_asm_806C4414 has no documented signature
-void func_global_asm_806C4904(void);
-void func_global_asm_806C4948(void);
-void func_global_asm_806C498C(void);
-void func_global_asm_806C49D0(void);
-u8 func_global_asm_806C4AC4(u16 arg0, u16 arg1);
-void func_global_asm_806C4E8C(void);
-void func_global_asm_806C4EB4(void);
-void func_global_asm_806C4EE0(u8 arg0, u8 arg1);
-// TODO: func_global_asm_806C4F5C has no documented signature
-void func_global_asm_806C55D8(void);
-void func_global_asm_806C55E0(void);
-void func_global_asm_806C5C20(void);
-void func_global_asm_806C5FEC(void);
-void func_global_asm_806C61C8(void);
+void actorCarryMiniPlayerUpdate(u8 arg0, u8 arg1, u8 arg2);
+void actorRestoreMapMusic(void);
+// TODO: actorCountGoalRewardUpdate has no documented signature
+void minecartCoinGoalUpdateJungleJapes(void);
+void minecartCoinGoalUpdateFungiForest(void);
+void minecartCoinGoalUpdateCreepyCastle(void);
+void actorPerMapCarrierUpdate(void);
+u8 actorSpawnNumberedTargetsUpdate(u16 arg0, u16 arg1);
+void targetGameHideCounter(void);
+void targetGameEndRound(void);
+void actorStartRewardCutscene(u8 arg0, u8 arg1);
+// TODO: actorTargetGameHostUpdate has no documented signature
+void actorBehaviourNoop(void);
+void actorGatedTargetGameHostUpdate(void);
+void actorPhotoSubjectUpdate(void);
+void cutsceneRestoreUpdate(void);
+void actorPresentBeforePlayerUpdate(void);
 
 // global_asm/done/code_CB230.c
-void func_global_asm_806C6530(void);
-void func_global_asm_806C6884(s16 arg0, s16 arg1, u16 arg2);
-void func_global_asm_806C6B50(void);
-void func_global_asm_806C6BA0(void);
-void func_global_asm_806C6BC8(void);
+void actorUpdateNearestSpotlight(void);
+void spotlightFollowerStep(s16 arg0, s16 arg1, u16 arg2);
+void spotlightFollowerSubmergedUpdate(void);
+void spotlightFollowerUpdate(void);
+void timedWarpTargetUpdate(void);
 
 // global_asm/code_CBEA0.c
-void func_global_asm_806C71A0(void);
-void func_global_asm_806C71A8(void);
-void func_global_asm_806C71B0(void);
-void func_global_asm_806C71B8(void);
-void func_global_asm_806C71C0(void);
-void func_global_asm_806C71C8(void);
-void func_global_asm_806C71D0(void);
-void func_global_asm_806C71D8(void);
-void func_global_asm_806C71E0(void);
-void func_global_asm_806C71E8(void);
-void func_global_asm_806C71F0(void);
-void func_global_asm_806C71F8(void);
-void func_global_asm_806C7200(void);
-void func_global_asm_806C7208(void);
-void func_global_asm_806C7210(void);
-void func_global_asm_806C7218(void);
-void func_global_asm_806C7220(void);
-void func_global_asm_806C7228(void);
-void func_global_asm_806C7230(void);
-void func_global_asm_806C7238(void);
-void func_global_asm_806C7240(void);
-void func_global_asm_806C7248(void);
-void func_global_asm_806C7250(void);
-void func_global_asm_806C7258(void);
-void func_global_asm_806C7260(void);
-void func_global_asm_806C7268(void);
-// TODO: func_global_asm_806C7270 has no documented signature
-// TODO: func_global_asm_806C75A4 has no documented signature
+void actorStubCBEA0_00(void);
+void actorStubCBEA0_01(void);
+void actorStubCBEA0_02(void);
+void actorStubCBEA0_03(void);
+void actorStubCBEA0_04(void);
+void actorStubCBEA0_05(void);
+void actorStubCBEA0_06(void);
+void actorStubCBEA0_07(void);
+void actorStubCBEA0_08(void);
+void actorStubCBEA0_09(void);
+void actorStubCBEA0_10(void);
+void actorStubCBEA0_11(void);
+void actorStubCBEA0_12(void);
+void actorStubCBEA0_13(void);
+void actorStubCBEA0_14(void);
+void actorStubCBEA0_15(void);
+void actorStubCBEA0_16(void);
+void actorStubCBEA0_17(void);
+void actorStubCBEA0_18(void);
+void actorStubCBEA0_19(void);
+void actorStubCBEA0_20(void);
+void actorStubCBEA0_21(void);
+void actorStubCBEA0_22(void);
+void actorStubCBEA0_23(void);
+void actorStubCBEA0_24(void);
+void actorStubCBEA0_25(void);
+// TODO: bannerTextUpdate has no documented signature
+// TODO: renderBannerText has no documented signature
 
 // global_asm/code_CC800.c
-void func_global_asm_806C7B00(void);
-s32 func_global_asm_806C7B34(void);
-void func_global_asm_806C7B50(Actors actorIndex, u8 arg1, Actor *player);
-void func_global_asm_806C7BAC(Actor *arg0, Actor *arg1);
-void func_global_asm_806C7C10(void);
-Struct80750948 *func_global_asm_806C7C94(u8 arg0);
-// TODO: func_global_asm_806C7D40 has no documented signature
-void func_global_asm_806C80E4(void);
-void func_global_asm_806C81DC(s16 arg0, s16 arg1);
-// TODO: func_global_asm_806C8220 has no documented signature
-void func_global_asm_806C850C(s32 arg0, u8 arg1);
-void func_global_asm_806C8984(void);
-void func_global_asm_806C8D20(Actor *arg0);
-u8 func_global_asm_806C8D2C(s16 arg0);
-s32 func_global_asm_806C8DE0(s32 playerIndex);
-// TODO: func_global_asm_806C8E58 has no documented signature
-void func_global_asm_806C8EE8(void);
-// TODO: func_global_asm_806C8F8C has no documented signature but has been matched
-void func_global_asm_806C90C4(s32 exitIndex);
-void func_global_asm_806C92C4(s32 arg0);
-void func_global_asm_806C9304(Actor *arg0, PlayerAdditionalActorData *arg1);
-void func_global_asm_806C93E4(Actor *arg0, PlayerAdditionalActorData *arg1);
-void func_global_asm_806C9434(s32 arg0);
+void collectibleCountsClear(void);
+s32 playerGetModelAssetId(void);
+void playerSpawnMinecart(Actors actorIndex, u8 arg1, Actor *player);
+void playerMountBarrel(Actor *arg0, Actor *arg1);
+void playerSetupViewports(void);
+Struct80750948 *cameraFindViewportEntry(u8 arg0);
+// TODO: playerAllocSlots has no documented signature
+void playerRestoreHeldActor(void);
+void cameraSetViewportYRange(s16 arg0, s16 arg1);
+// TODO: kongChainInit has no documented signature
+void playerSetupCharacterForSlot(s32 arg0, u8 arg1);
+void playerSpawnMapHelpers(void);
+void actorSetInteractionTimer(Actor *arg0);
+u8 playerLookupKongByActorType(s16 arg0);
+s32 playerGetResolvedKongId(s32 playerIndex);
+// TODO: playerSetKongByActorType has no documented signature
+void playerCycleKongDebug(void);
+// TODO: playerApplyCharacterModel has no documented signature but has been matched
+void playerWarpToSpawnPoint(s32 exitIndex);
+void playerRespawnResetPhysics(s32 arg0);
+void playerRevertAnimalTransformation(Actor *arg0, PlayerAdditionalActorData *arg1);
+void playerRestoreKongState(Actor *arg0, PlayerAdditionalActorData *arg1);
+void playerSyncInventoryOnSpawn(s32 arg0);
 void loadExits(Maps map);
-void func_global_asm_806C9658(Maps);
+void playerCheckSpawnerFlagFixup(Maps);
 ExitData *getExitData(s32 exitIndex);
-s8 func_global_asm_806C9830(s8 arg0, Actor *arg1);
-s32 func_global_asm_806C9974(u8 playerIndex, s8 arg1);
-void func_global_asm_806C9AE0(void);
-void func_global_asm_806C9C1C(s32 arg0);
-void func_global_asm_806C9C80(s32 playerIndex, s32 arg1, s32 arg2);
-void func_global_asm_806C9D20(u8 playerIndex);
-s32 func_global_asm_806C9D7C(void);
+s8 playerResolveHitDamage(s8 arg0, Actor *arg1);
+s32 playerAddHealthDelta(u8 playerIndex, s8 arg1);
+void playerResetSpawnGlobals(void);
+void playerRefillConsumables(s32 arg0);
+void playerDebugMaxKongAbilities(s32 playerIndex, s32 arg1, s32 arg2);
+void playerCopyCameraToEye(u8 playerIndex);
+s32 playerKongHasWorldGoldenBanana(void);
 
 // global_asm/code_CEAE0.c
-void func_global_asm_806C9DE0(void);
-void func_global_asm_806C9E10(void);
-void func_global_asm_806C9E40(void);
-void func_global_asm_806C9E70(void);
-void func_global_asm_806C9EA0(void);
-void func_global_asm_806C9ED0(void);
-void func_global_asm_806C9F00(void);
-void func_global_asm_806C9F44(void);
-void func_global_asm_806C9F74(Actor *arg0);
-Actor *func_global_asm_806C9FD8(Actor *actor);
-void func_global_asm_806CA048(Actor *actor, PlayerAdditionalActorData *arg1);
-void func_global_asm_806CA0E8(Actor *arg0, Actor *arg1, s32 arg2);
-s32 func_global_asm_806CA1B4(s32 arg0);
-void func_global_asm_806CA26C(void);
-void func_global_asm_806CA2AC(void);
-void func_global_asm_806CA2E4(void);
-void func_global_asm_806CA540(void);
-// TODO: func_global_asm_806CA5F8 has no documented signature
-void func_global_asm_806CB53C(void);
-void func_global_asm_806CBE44(void);
-void func_global_asm_806CBE90(void);
-s16 func_global_asm_806CC10C(s16 arg0, s16 arg1);
-s16 func_global_asm_806CC14C(s16 arg0, s16 arg1);
-s16 func_global_asm_806CC190(s16 arg0, s16 arg1, f32 arg2);
-s16 func_global_asm_806CC284(s16 arg0, s16 arg1, f32 arg2);
-// TODO: func_global_asm_806CC364 has no documented signature
-void func_global_asm_806CC5DC(void);
-void func_global_asm_806CC638(f32 arg0);
-void func_global_asm_806CC8A8(void);
-void func_global_asm_806CC8B8(void);
-void func_global_asm_806CC8F0(void);
-void func_global_asm_806CC920(void);
-void func_global_asm_806CC948(void);
-void func_global_asm_806CC970(void);
+void playerUpdateSoundEffect0(void);
+void playerUpdateSoundEffect2(void);
+void playerUpdateSoundEffect3(void);
+void playerUpdateSoundEffect4(void);
+void playerUpdateSoundEffect6(void);
+void playerUpdateSoundEffect1(void);
+void playerUpdateSoundEffect7(void);
+void playerUpdateSoundEffect5(void);
+void playerCheckAndResetCarriedActor(Actor *arg0);
+Actor *actorResolveKillCreditOwner(Actor *actor);
+void playerSetRecentAttacker(Actor *actor, PlayerAdditionalActorData *arg1);
+void playerRecordHitSource(Actor *arg0, Actor *arg1, s32 arg2);
+s32 playerHitSourceIsStale(s32 arg0);
+void playerClearStaleHitSource(void);
+void playerClearCarriedItemState(void);
+void playerCheckAndClearCarriedItem(void);
+void playerUpdateSlopeSlidePhysics(void);
+// TODO: playerUpdateCommon has no documented signature
+void playerUpdateScaleAndPhysics(void);
+void playerCheckQueueDropCallback(void);
+void playerCheckLandingSfx(void);
+s16 mathAngleSignedDistance(s16 arg0, s16 arg1);
+s16 mathAngleDistance(s16 arg0, s16 arg1);
+s16 mathAngleEaseToward(s16 arg0, s16 arg1, f32 arg2);
+s16 mathAngleLerp(s16 arg0, s16 arg1, f32 arg2);
+// TODO: playerClampToWaterSurface has no documented signature
+void playerDecelerateAndApplyMotion(void);
+void playerApplyDecelVelocityVector(f32 arg0);
+void playerSetUnk586Flag(void);
+void playerApplyFullPhysics(void);
+void playerApplyMotionWithHorizontalVelocity(void);
+void playerApplyHorizontalMotion(void);
+void playerApplyGravityAndMotion(void);
+void playerApplyMotion(void);
 void applyActorYAcceleration(void);
-void func_global_asm_806CCB94(void);
-s32 func_global_asm_806CCC10(void);
-// TODO: func_global_asm_806CCC54 has no documented signature
-// TODO: func_global_asm_806CD424 has no documented signature
-f32 func_global_asm_806CD898(f32 currentSpeed, f32 desiredSpeed, f32 boostAmount);
-void func_global_asm_806CD8EC(void);
-s16 func_global_asm_806CD988(Actor *arg0);
-s16 func_global_asm_806CD9A0(Actor *arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4);
-s32 func_global_asm_806CDD24(Actor *arg0, f32 arg1, f32 arg2, s32 arg3);
-u32 func_global_asm_806CE174(Actor *arg0, f32 arg1, f32 arg2, s32 arg3);
-s16 func_global_asm_806CE4E4(Actor *arg0, f32 arg1, f32 arg2, s32 arg3);
-s32 func_global_asm_806CE7A0(Actor *arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4);
-s16 func_global_asm_806CE928(Actor *arg0, f32 arg1, f32 arg2, s32 arg3);
-s32 func_global_asm_806CEB44(f32 arg0, f32 arg1);
-// TODO: func_global_asm_806CEC04 has no documented signature
-void func_global_asm_806CEE64(f32 arg0);
-void func_global_asm_806CEED8(void);
-// TODO: func_global_asm_806CEFBC has no documented signature
-void func_global_asm_806CF0D0(void);
-// TODO: func_global_asm_806CF138 has no documented signature
-void func_global_asm_806CF2EC(s32 *arg0, s32 *arg1);
-void func_global_asm_806CF398(Actor *arg0);
-void func_global_asm_806CF42C(Actor *arg0);
-void func_global_asm_806CF4B8(Actor *arg0);
-void func_global_asm_806CF580(void);
-void func_global_asm_806CF878(void);
-void func_global_asm_806CF918(void);
-// TODO: func_global_asm_806CF9CC has no documented signature
-u8 func_global_asm_806CFC90(Actor *arg0, f32 *arg1, u8 arg2, f32 arg3);
-void func_global_asm_806CFD68(void);
-void func_global_asm_806CFDA8(void);
-void func_global_asm_806CFDEC(void);
-void func_global_asm_806CFE30(void);
+void playerApproachOrApplyMotion(void);
+s32 playerIsDamageOrKnockbackState(void);
+// TODO: playerUpdateHorizontalVelocity has no documented signature
+// TODO: playerApproachVelocity has no documented signature
+f32 mathApproachF32(f32 currentSpeed, f32 desiredSpeed, f32 boostAmount);
+void playerApplyDeceleration(void);
+s16 actorGetStateFlags(Actor *arg0);
+s16 playerSelectMoveTier(Actor *arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4);
+s32 playerSelectWalkRunState(Actor *arg0, f32 arg1, f32 arg2, s32 arg3);
+u32 playerSelectCarryState(Actor *arg0, f32 arg1, f32 arg2, s32 arg3);
+s16 playerSelectSurfaceState(Actor *arg0, f32 arg1, f32 arg2, s32 arg3);
+s32 playerSelectSurfaceMoveTier(Actor *arg0, f32 arg1, f32 arg2, s16 arg3, s16 arg4);
+s16 playerSelectCarryMoveState(Actor *arg0, f32 arg1, f32 arg2, s32 arg3);
+s32 playerSelectCarryMoveTier(f32 arg0, f32 arg1);
+// TODO: playerStartPickupApproach has no documented signature
+void playerRegisterHeldActorFollow(f32 arg0);
+void playerComputePickupHoldPitch(void);
+// TODO: playerHeldActorFollowStep has no documented signature
+void playerRegisterHeldActorAlign(void);
+// TODO: playerHeldActorAlignStep has no documented signature
+void playerGetHoldNodeIndices(s32 *arg0, s32 *arg1);
+void playerThrowHeldActor(Actor *arg0);
+void playerDropHeldActor(Actor *arg0);
+void actorReleaseFromPlayerHold(Actor *arg0);
+void playerUpdateIdleVariantsAndBubbles(void);
+void playerSpawnJumpTrailEffects(void);
+void playerSpawnSpiralDriftEffects(void);
+// TODO: playerCheckLedgeGrab has no documented signature
+u8 playerProbeLedgeAhead(Actor *arg0, f32 *arg1, u8 arg2, f32 arg3);
+void playerSetBaseGravityIfFalling(void);
+void playerSetTerminalVelocity700(void);
+void playerSetTerminalVelocity658(void);
+void playerSetTerminalVelocity754(void);
 void setYAccelerationFrom80753578(void);
-void func_global_asm_806CFEA4(void);
-void func_global_asm_806CFECC(void);
-void func_global_asm_806CFEF4(void);
-void func_global_asm_806CFF1C(Actor *arg0);
-void func_global_asm_806CFF9C(Actor *arg0);
-void func_global_asm_806D0150(Actor *arg0);
-void func_global_asm_806D01AC(void);
-void func_global_asm_806D024C(void);
-void func_global_asm_806D0378(void);
-void func_global_asm_806D03BC(void);
-void func_global_asm_806D0408(void);
-void func_global_asm_806D0430(f32 arg0);
-// TODO: func_global_asm_806D0468 has no documented signature
-void func_global_asm_806D06A0(void);
-s32 func_global_asm_806D0964(s32 arg0, u8 playerIndex);
-void func_global_asm_806D09E8(Actor *arg0);
-void func_global_asm_806D0A54(Actor *arg0, s32 arg1, s32 arg2);
-void func_global_asm_806D0A84(void);
-u8 func_global_asm_806D0DE4(Actor *arg0, Actor *arg1);
-void func_global_asm_806D0EBC(Actor *arg0);
-s16 func_global_asm_806D1080(f32 arg0, f32 arg1);
-s32 func_global_asm_806D10D0(Actor *arg0);
-void func_global_asm_806D1110(void);
-void func_global_asm_806D11FC(void);
-void func_global_asm_806D1238(void);
-void func_global_asm_806D1270(void);
-void func_global_asm_806D1278(void);
-void func_global_asm_806D12CC(void);
-void func_global_asm_806D1420(void);
-void func_global_asm_806D1568(void);
-void func_global_asm_806D19A8(void);
-void func_global_asm_806D1B60(void);
-void func_global_asm_806D1D3C(void);
-void func_global_asm_806D1D84(void);
-void func_global_asm_806D1DEC(void);
-void func_global_asm_806D1E90(void);
-void func_global_asm_806D1F28(void);
-void func_global_asm_806D205C(void);
-void func_global_asm_806D21E4(void);
-void func_global_asm_806D2238(void);
-void func_global_asm_806D22A0(void);
-void func_global_asm_806D22C0(void);
-void func_global_asm_806D2330(void *arg0);
-void func_global_asm_806D2378(void);
-void func_global_asm_806D239C(void);
-void func_global_asm_806D24A8(void);
-void func_global_asm_806D24E4(void);
-void func_global_asm_806D25CC(void);
-void func_global_asm_806D266C(void);
-void func_global_asm_806D26D8(void);
-void func_global_asm_806D2744(s32 arg0);
-void func_global_asm_806D2784(void);
-void func_global_asm_806D27A4(void);
-void func_global_asm_806D281C(void);
-void func_global_asm_806D28E4(void);
-void func_global_asm_806D2904(void);
-void func_global_asm_806D2954(s16 arg0);
-void func_global_asm_806D2A14(s16 arg0);
-void func_global_asm_806D2AA0(s16 arg0);
-void func_global_asm_806D2B90(void);
-void func_global_asm_806D2BB0(void);
+void playerSetTerminalVelocity594(void);
+void playerSetTerminalVelocity5B0(void);
+void playerSetTerminalVelocity6E4(void);
+void playerEnterFall(Actor *arg0);
+void playerResumeLocomotion(Actor *arg0);
+void playerEnterBarrelTransition(Actor *arg0);
+void playerSetCarryMoveParams(void);
+void playerSetNormalMoveParams(void);
+void playerSetTerminalVelocity578(void);
+void playerInitMoveParams(void);
+void playerInitNormalMoveParams(void);
+void playerSetLargeModeScale(f32 arg0);
+// TODO: playerSetSizeMode has no documented signature
+void playerScaleTransitionStep(void);
+s32 playerSlotMatchesSizeMask(s32 arg0, u8 playerIndex);
+void playerOverrideUnderwaterSlopeType(Actor *arg0);
+void playerSetRenderFlag4(Actor *arg0, s32 arg1, s32 arg2);
+void actorChildEffectUpdate(void);
+u8 playerIsSmallerThanAttacker(Actor *arg0, Actor *arg1);
+void playerClampWaterSurfaceHeight(Actor *arg0);
+s16 mathAngleFromVector2D(f32 arg0, f32 arg1);
+s32 playerCanCollideWithActor(Actor *arg0);
+void playerStateCarried(void);
+void playerClampYAboveFloor(void);
+void playerInputUpdate66(void);
+void playerInputUpdateNoop(void);
+void playerInputUpdate1AndCheckLocomotion(void);
+void playerStateSwimAnimalSurface(void);
+void playerStateSwimAnimalLeap(void);
+void playerStateSwimAnimalUnderwater(void);
+void playerStateSwimAnimalSurfaceCharge(void);
+void playerStateSwimAnimalUnderwaterCharge(void);
+void playerInputUpdate65(void);
+void playerStateDamageFall(void);
+void playerStateDeathTransition(void);
+void playerStateExitTransition(void);
+void playerStateGameOver(void);
+void playerStateSquishDeath(void);
+void playerInputUpdate0(void);
+void playerInputUpdate1InitScript0(void);
+void playerInputUpdate1(void);
+void playerInputUpdate62(void);
+void actorRegisterCurrentActorGlobalCallback(void *arg0);
+void actorRegisterSnapToBoneCallback(void);
+void playerInputUpdateByMap(void);
+void playerInputUpdate5D(void);
+void playerInputUpdate5E(void);
+void playerInputUpdateByMapDirect(void);
+void playerInputUpdateNode3(void);
+void playerInputUpdateNode2(void);
+void playerSyncParentAndInputUpdate(s32 arg0);
+void playerInputUpdate61(void);
+void playerInputUpdate63(void);
+void playerStateRidingActor(void);
+void playerInputUpdate64(void);
+void playerInputUpdateWaitC9(void);
+void playerRegisterWeaponHudRenderCallback(s16 arg0);
+void playerRegisterInstrumentHudRenderCallback(s16 arg0);
+void playerRegisterCameraHudRenderCallback(s16 arg0);
+void playerStateFairyPhoto(void);
+void playerStateFairyPhotoSwim(void);
 
 // global_asm/code_D78D0.c
-void func_global_asm_806D2BD0(void);
-void func_global_asm_806D2C54(void);
-void func_global_asm_806D2CAC(void);
-void func_global_asm_806D2D38(void);
-void func_global_asm_806D2DC4(void);
-void func_global_asm_806D2E9C(void);
-void func_global_asm_806D3224(void);
-void func_global_asm_806D32C0(void);
-void func_global_asm_806D332C(void);
-void func_global_asm_806D34B4(void);
-void func_global_asm_806D3530(void);
-void func_global_asm_806D3608(void);
-void func_global_asm_806D36CC(void);
-void func_global_asm_806D374C(void);
-void func_global_asm_806D37CC(void);
-void func_global_asm_806D38AC(s32 arg0);
-void func_global_asm_806D3A38(void);
-void func_global_asm_806D3AC8(void);
-void func_global_asm_806D3AE8(void);
-void func_global_asm_806D3B08(void);
-void func_global_asm_806D3B28(void);
-void func_global_asm_806D3B48(void);
-void func_global_asm_806D3BC8(void);
-void func_global_asm_806D3CD4(void);
-void func_global_asm_806D3D5C(void);
-void func_global_asm_806D3DE4(void);
-void func_global_asm_806D3FA0(void);
-void func_global_asm_806D4010(void);
-void func_global_asm_806D423C(void);
-void func_global_asm_806D428C(void);
-void func_global_asm_806D45A4(void);
-void func_global_asm_806D4758(void);
-void func_global_asm_806D491C(void);
-void func_global_asm_806D4A70(void);
-void func_global_asm_806D4C7C(void);
-void func_global_asm_806D4DE4(void);
-void func_global_asm_806D5008(void);
-void func_global_asm_806D5218(void);
-void func_global_asm_806D5300(void);
-void func_global_asm_806D57F0(void);
-void func_global_asm_806D5834(void);
-void func_global_asm_806D59E4(void);
-void func_global_asm_806D5B44(void);
-void func_global_asm_806D5CCC(void);
-void func_global_asm_806D61B8(void);
-void func_global_asm_806D6558(void);
-s32 func_global_asm_806D69A4(void);
-void func_global_asm_806D6B00(void);
-void func_global_asm_806D6F0C(void);
-void func_global_asm_806D6F64(void);
-void func_global_asm_806D7098(void);
-void func_global_asm_806D7170(void);
-void func_global_asm_806D7238(void);
-void func_global_asm_806D72D4(void);
-void func_global_asm_806D7510(void);
-void func_global_asm_806D7704(void);
-void func_global_asm_806D7878(void);
-void func_global_asm_806D79E4(void);
-void func_global_asm_806D7A28(void);
-void func_global_asm_806D7DF8(void);
-void func_global_asm_806D7E88(void);
-void func_global_asm_806D7F48(void);
-void func_global_asm_806D7FE8(void);
-void func_global_asm_806D8070(void);
-void func_global_asm_806D80A8(void);
-void func_global_asm_806D8308(void);
-int func_global_asm_806D850C(void);
-void func_global_asm_806D87FC(void);
-void func_global_asm_806D8A64(void);
-void func_global_asm_806D8B08(void);
-void func_global_asm_806D8FCC(void);
-void func_global_asm_806D9134(void);
-void func_global_asm_806D9184(void);
-void func_global_asm_806D91A4(void);
-void func_global_asm_806D9320(void);
-void func_global_asm_806D97A4(void);
-void func_global_asm_806D9820(void);
-void func_global_asm_806D9924(Actor *actor);
-void func_global_asm_806D9940(void);
-void func_global_asm_806D9AD4(void);
-void func_global_asm_806D9D58(void);
-void func_global_asm_806D9FD0(void);
-void func_global_asm_806DA320(void);
-void func_global_asm_806DA3E4(void);
-void func_global_asm_806DA4D8(void);
-void func_global_asm_806DA7EC(void);
-void func_global_asm_806DA89C(void);
-void func_global_asm_806DA94C(void);
-void func_global_asm_806DAA14(void);
-void func_global_asm_806DAADC(void);
-void func_global_asm_806DABE4(void);
-void func_global_asm_806DADA0(void);
-void func_global_asm_806DAF5C(void);
-void func_global_asm_806DB08C(void);
-void func_global_asm_806DB0C4(void);
-void func_global_asm_806DB3AC(void);
-void func_global_asm_806DB670(void);
-void func_global_asm_806DBB04(void);
-void func_global_asm_806DC170(void);
-void func_global_asm_806DC3A4(f32 arg0);
-void func_global_asm_806DC410(void);
-// TODO: func_global_asm_806DCA7C has no documented signature
-void func_global_asm_806DCF60(void);
-void func_global_asm_806DD24C(void);
-void func_global_asm_806DD874(void);
-void func_global_asm_806DDAB0(void);
-void func_global_asm_806DE264(void);
-void func_global_asm_806DE930(void);
-void func_global_asm_806DE9F4(void);
-void func_global_asm_806DEAA4(void);
-void func_global_asm_806DECD4(void);
-void func_global_asm_806DED44(void);
-void func_global_asm_806DF050(void);
-void func_global_asm_806DF1A0(void);
-void func_global_asm_806DF280(void);
+void playerStateFirstPerson(void);
+void playerStateFairyCamera(void);
+void playerStateFirstPersonSwim(void);
+void playerStateFairyCameraSwim(void);
+void playerStateIdle(void);
+void playerStateThrustFlight(void);
+void playerStateGunIdle(void);
+void playerStateGunCrouch(void);
+void playerStateMove(void);
+void playerStateGunMove(void);
+void playerUpdateFallTimer(void);
+void playerUpdateFallAndStepSounds(void);
+void playerStateFall(void);
+void playerStateGunFall(void);
+void playerStateLongFall(void);
+void playerApplyImpactRumble(s32 arg0);
+void playerStateSlideCameraInit(void);
+void playerStateSlide(void);
+void playerStateSlideSteep(void);
+void playerStateSlideMedium(void);
+void playerStateSlideGentle(void);
+void playerStateFellOut(void);
+void playerStateSlideFall(void);
+void playerStateSlideBrake(void);
+void playerStateSlideReverse(void);
+void playerStateSkidTurn(void);
+void playerUpdateTargetYawFromStick(void);
+void playerStateBoostedJump(void);
+void playerInputUpdate5(void);
+void playerStateJump(void);
+void playerStateSprintJump(void);
+void playerStateAirAttack(void);
+void playerStateGunJump(void);
+void playerStateBackflip(void);
+void playerStateFlapGlide(void);
+void playerStateHover(void);
+void playerStateGroundPound(void);
+void playerStateTurnDecel(void);
+void playerStateSlopeSlide(void);
+void playerInputUpdate1WithZeroUnk4(void);
+void playerStateAttack(void);
+void playerStateWalkDecel(void);
+void playerStateBrake(void);
+void playerStateRunAttack(void);
+void playerStateSteepSlide(void);
+void playerStateDecelMotion(void);
+s32 playerCheckSlopeLaunchArc(void);
+void playerStateSlopeSlideArc(void);
+void playerInputUpdate8(void);
+void playerStateSwimTurn(void);
+void playerStateSwimTread(void);
+void playerStateSwimIdle(void);
+void playerStateSwimDrown(void);
+void playerStateSwimPaddle(void);
+void playerStateHurtSwim(void);
+void playerStateSurfaceSwimSprint(void);
+void playerStateSwimSink(void);
+void playerStateSwimDrift(void);
+void playerStateDeath(void);
+void playerStateUnderwaterPaddle(void);
+void playerStateSprintIdle(void);
+void playerStateSprintMove(void);
+void playerStateScriptTransition(void);
+void playerStateCrouchExit(void);
+void playerStateCrouchHighJump(void);
+void playerStateCrouchLeap(void);
+int playerSwimSurfaceCheck(void);
+void playerStateSurfaceSwim(void);
+void playerStateSwimExit(void);
+void playerStateSurfaceTreadWater(void);
+void playerStateWaterJump(void);
+void playerStateLaunchWait(void);
+void playerStateLaunchWaitSwim(void);
+void playerStateLaunched(void);
+void playerStateDamageFallTumble(void);
+void playerApproachAirVelocity(void);
+void playerUpdateAirTumble(void);
+void playerClearPitchRollFlags(Actor *actor);
+void playerStateCutsceneIdle(void);
+void playerStateTransformSparkles(void);
+void playerStatePonytailFloat(void);
+void playerStatePonytailTwirl(void);
+void playerStateHoldMoveRamp(void);
+void playerStateThrowCarried(void);
+void playerStateHoldPickup(void);
+void playerStateCrouch(void);
+void playerStateCrawl(void);
+void playerStateHoldWalk(void);
+void playerStateHoldRun(void);
+void playerStateHoldIdle(void);
+void playerStateHoldPutDown(void);
+void playerStateHoldThrow(void);
+void playerStateHoldJump(void);
+void playerInputUpdate12(void);
+void playerStateWalkToDestPoint(void);
+void playerStateWarpFade(void);
+void playerStateWarpPad(void);
+void playerStateKnockbackTumble(void);
+void playerStateWarpShrink(void);
+void playerStepForwardSpeedTowardTarget(f32 arg0);
+void playerStateSwingHang(void);
+// TODO: playerStateSwingLeap has no documented signature
+void playerFindClosestTargetActor(void);
+void playerStateMapPathHang(void);
+void playerStateMapPathJumpOff(void);
+void playerStateLedgeHang(void);
+void playerStateLedgeClimb(void);
+void playerStateCutsceneTransition(void);
+void playerStateCutscenePause(void);
+void playerStateBarrelBlast(void);
+void playerStateResumeFromCutscene(void);
+void playerStateDialogueWait(void);
+void playerStateDialogueHold(void);
+void playerStateShrinkToPoint(void);
+void playerStateGrowFromPoint(void);
 
 // global_asm/code_E4090.c
-void func_global_asm_806DF390(Actor* arg0, PlayerAdditionalActorData *arg1, u8 arg2);
-void func_global_asm_806DF3D0(Actor* arg0, PlayerAdditionalActorData *arg1, u8 arg2);
-void func_global_asm_806DF44C(Actor* arg0, PlayerAdditionalActorData *arg1, u8 arg2);
-void func_global_asm_806DF494(s16 *arg0, s16 arg1, s16 arg2);
-void func_global_asm_806DF5A0(s16 *arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_806DF670(s16 *arg0, s16 arg1, s16 arg2);
+void playerHolsterGun(Actor* arg0, PlayerAdditionalActorData *arg1, u8 arg2);
+void playerDrawGun(Actor* arg0, PlayerAdditionalActorData *arg1, u8 arg2);
+void playerToggleGun(Actor* arg0, PlayerAdditionalActorData *arg1, u8 arg2);
+void mathAngleStepToward(s16 *arg0, s16 arg1, s16 arg2);
+void mathAngleStepTowardThreshold(s16 *arg0, s16 arg1, s16 arg2, s16 arg3);
+void mathAngleStepForward(s16 *arg0, s16 arg1, s16 arg2);
 // TODO: handleInputsForControlState has no documented signature
-u16 func_global_asm_806DFF34(u16 arg0, u16 *arg1);
-f32 func_global_asm_806DFFA0(f32 arg0, s16 arg1, s16 arg2);
-void func_global_asm_806DFFDC(s16 arg0);
-void func_global_asm_806E0050(void);
-void func_global_asm_806E007C(void);
-void func_global_asm_806E0178(void);
-void func_global_asm_806E0294(void);
-f32 func_global_asm_806E03C8(f32 arg0, f32 arg1);
-f32 func_global_asm_806E0454(f32 arg0, f32 arg1);
-void func_global_asm_806E04E0(void);
-void func_global_asm_806E0654(void);
-void func_global_asm_806E0694(void);
-void func_global_asm_806E06E8(void);
-void func_global_asm_806E077C(void);
-void func_global_asm_806E07F8(void);
-void func_global_asm_806E0BEC(void);
-// TODO: func_global_asm_806E0D40 has no documented signature
-// TODO: func_global_asm_806E0FAC has no documented signature
-void func_global_asm_806E1334(void);
-void func_global_asm_806E14DC(void);
-void func_global_asm_806E1630(void);
-void func_global_asm_806E1728(void);
-void func_global_asm_806E17F4(void);
-void func_global_asm_806E1864(void);
-void func_global_asm_806E186C(void);
-void func_global_asm_806E1A50(void);
-void func_global_asm_806E1BA4(void);
-void func_global_asm_806E1D38(void);
-void func_global_asm_806E1E54(void);
-void func_global_asm_806E1F8C(void);
-void func_global_asm_806E208C(void);
-void func_global_asm_806E2140(void);
-// TODO: func_global_asm_806E225C has no documented signature
-// TODO: func_global_asm_806E2B20 has no documented signature
-void func_global_asm_806E2C74(Actor *arg0);
+u16 inputRemapButtons(u16 arg0, u16 *arg1);
+f32 mathScaleByAngleDeltaCos(f32 arg0, s16 arg1, s16 arg2);
+void playerProjectMoveSpeedOntoAngle(s16 arg0);
+void playerClearMoveTarget(void);
+void playerUpdateMoveTargetFromStick(void);
+void playerInputUpdateStickFacingYaw(void);
+void playerInputUpdateStickFacingYawSlow(void);
+f32 inputLerpByStickAbsX(f32 arg0, f32 arg1);
+f32 inputLerpByStickAbsY(f32 arg0, f32 arg1);
+void playerInputUpdateStickMoveTarget(void);
+void playerStepYawTowardTarget(void);
+void playerStepYawTowardAngle(void);
+void playerInputUpdateFacingYawNormal(void);
+void playerInputUpdateFacingYawOffset(void);
+void playerInputUpdateMoveTargetClamped(void);
+void playerInputUpdateMoveTargetWithDeadzone(void);
+// TODO: playerTurnByStickX has no documented signature
+// TODO: playerInputUpdateMoveTargetWithDeadzone2 has no documented signature
+void playerPathMoveByStickYAndTurn(void);
+void playerPathMoveByStickY(void);
+void playerClampYawToArc(void);
+void playerSetMoveSpeedFromStickX(void);
+void playerStepYawAndProjectSpeed(void);
+void playerInputNoop(void);
+void playerInputHandleAButtonSlopeJump(void);
+void playerInputHandleAButtonState0(void);
+void playerInputHandleAButtonJump(void);
+void playerInputHandleAButtonState17(void);
+void playerInputHandleAButtonGravity(void);
+void playerInputHandleAButtonState41(void);
+void playerInputCheckBButtonChargeCallback(void);
+void playerInputHandleAButtonState61(void);
+// TODO: playerFireWeapon has no documented signature
+// TODO: actorTestNodeSegmentCollision has no documented signature
+void playerInputToggleActiveState(Actor *arg0);
 u8 playerCanThrowOrange(void);
-void func_global_asm_806E2DE8(void);
-void func_global_asm_806E2E6C(void);
-void func_global_asm_806E2EA8(void);
-void func_global_asm_806E2ECC(void);
-void func_global_asm_806E2F3C(void);
-void func_global_asm_806E2FE8(void);
-void func_global_asm_806E3040(void);
-void func_global_asm_806E31FC(void);
-void func_global_asm_806E330C(void);
-void func_global_asm_806E341C(void);
-void func_global_asm_806E34D8(void);
-void func_global_asm_806E352C(void);
-void func_global_asm_806E35D8(void);
-void func_global_asm_806E36B4(void);
-void func_global_asm_806E380C(void);
-void func_global_asm_806E382C(void);
-void func_global_asm_806E384C(void);
-void func_global_asm_806E3B00(void);
-void func_global_asm_806E3C14(void);
-void func_global_asm_806E3C38(void);
-void func_global_asm_806E3CEC(void);
-void func_global_asm_806E3D14(f32 arg0);
-void func_global_asm_806E3E40(void);
-void func_global_asm_806E41B4(void);
-void func_global_asm_806E41EC(void);
-s32 func_global_asm_806E4580(void);
-void func_global_asm_806E4634(void);
-void func_global_asm_806E4740(void);
-void func_global_asm_806E4AD8(void);
-void func_global_asm_806E4C6C(void);
-void func_global_asm_806E4D14(void);
-void func_global_asm_806E4D84(void);
-void func_global_asm_806E4E88(void);
-void func_global_asm_806E5044(void);
-void func_global_asm_806E521C(void);
-s32 func_global_asm_806E527C(void);
-void func_global_asm_806E52D0(void);
-s32 func_global_asm_806E5488(Actor *arg0);
-u8 func_global_asm_806E560C(Actor *arg0);
-s32 func_global_asm_806E56EC(void);
-void func_global_asm_806E5C2C(Maps map, s32 arg1, s32 arg2);
-int func_global_asm_806E5C74(void);
-void func_global_asm_806E5D60(void);
-void func_global_asm_806E5E58(void);
-void func_global_asm_806E5E60(void);
-void func_global_asm_806E5E68(void);
-void func_global_asm_806E5EA8(void);
-void func_global_asm_806E5ED4(void);
-void func_global_asm_806E5FA0(void);
-void func_global_asm_806E607C(void);
-void func_global_asm_806E61D0(void);
-void func_global_asm_806E6234(void);
-void func_global_asm_806E6318(void);
-void func_global_asm_806E6368(void);
-void func_global_asm_806E63B8(void);
-void func_global_asm_806E64D0(void);
-void func_global_asm_806E65BC(void);
-void func_global_asm_806E67D8(void);
-void func_global_asm_806E6A38(void);
-void func_global_asm_806E6B98(void);
-void func_global_asm_806E6DE8(void);
-void func_global_asm_806E6E7C(void);
+void playerInputHandlerCheckZAndTriggerState2C(void);
+void playerFireWeaponIfOwned(void);
+void playerFireWeaponFirstPerson(void);
+void playerInputHandlerCheckBAndFireWeapon(void);
+void playerInputHandleZButtonCrouch(void);
+void playerInputCheckZButtonResume(void);
+void playerInputHandleAButtonKong(void);
+void playerInputHandleAButtonSub17(void);
+void playerInputHandleAButtonSub61(void);
+void playerInputHandleAButtonSub58(void);
+void playerFlipHeading180(void);
+void playerInputInitCannonLaunch(void);
+void playerInputHandleAButtonSub5A(void);
+void playerInputUpdateCannonAim(void);
+void playerInputClearVelocity(void);
+void playerInputSetBaseGravity(void);
+void playerInputStepCannonPitch(void);
+void playerInputHandleCannonBButton(void);
+void playerInputHandlerResumeDecel(void);
+void playerInputStopSoundOnZRelease(void);
+void playerInputResetCannonPitch(void);
+void playerStepPitchAngleToward(f32 arg0);
+void playerInputHandleStickAction(void);
+void playerInputHandlerStartScript15(void);
+void playerInputHandleBButtonGun(void);
+s32 playerInputCheckBButtonTarget(void);
+void playerInputHandleBButtonPunch(void);
+void playerInputHandleBButtonSpecial(void);
+void playerInputHandleZButtonInteract(void);
+void playerInputHandleZButtonState4B(void);
+void playerInputThrowHeldActor(void);
+void playerInputHandleAButtonFire(void);
+void playerInputHandleZButtonFire(void);
+void playerInputHandleZButtonShoot(void);
+void playerInputUpdateStickSwimming(void);
+s32 actorAnyActiveHasFlag2000000(void);
+void playerInputCheckInstrumentPlayback(void);
+s32 playerInputCheckTargetMoved(Actor *arg0);
+u8 playerIsOnOwnInstrumentPad(Actor *arg0);
+s32 playerInputCheckMultiplayerPlayerTarget(void);
+void playerInputStartTransitionToMap(Maps map, s32 arg1, s32 arg2);
+int playerInputCanSlam(void);
+void playerInputCheckGroundPound(void);
+void playerInputHandlerNoop1(void);
+void playerInputHandlerNoop2(void);
+void playerInputQueueCrouchCallback(void);
+void playerInputQueueCrouchCallbackDirect(void);
+void playerInputQueueGunState5F(void);
+void playerInputQueueGunAimState60(void);
+void playerInputHandleRButtonCameraLock(void);
+void playerInputHandleRButtonReleaseCameraLock(void);
+void playerInputRequestPause(void);
+void playerInputRecordAPress(void);
+void playerInputRecordBPress(void);
+void playerInputCalculateStickForwardSpeed(void);
+void playerInputCalculateStickTurnRate(void);
+void playerInputStepTurnFacingAngle(void);
+void playerInputUpdateStickTurnYaw(void);
+void playerInputUpdateStickTurnYawFast(void);
+void playerInputCalculateTurnStep(void);
+void playerInputHandleAButtonJumpQueue(void);
+void playerInputInitDashParams(void);
 
 // global_asm/code_EBBE0.c
-void func_global_asm_806E6EE0(void);
-void func_global_asm_806E6F74(void);
-void func_global_asm_806E6FF0(void);
-void func_global_asm_806E7050(void);
-void func_global_asm_806E7088(void);
-void func_global_asm_806E709C(void);
-void func_global_asm_806E7230(void);
-void func_global_asm_806E7338(void);
-void func_global_asm_806E7484(void);
-void func_global_asm_806E7568(void);
-void func_global_asm_806E7658(void);
+void playerInputCheckAButtonScriptTrigger(void);
+void playerInputHandleBButtonDiveAttack(void);
+void playerInputHandleBButtonRollingAttack(void);
+void playerInputHandleBButtonSlideAttack(void);
+void playerInputSetSubstate6(void);
+void playerInputHandleBButtonComboPunch(void);
+void playerInputHandleBButtonAttack(void);
+void playerInputHandleAButtonSuperJump(void);
+void playerInputHandleAButtonSuperJump2(void);
+void playerInputHandleBButtonDashAttack(void);
+void playerInputHandleCDownFairyCheck(void);
 u8 playerCanDive(void);
-void func_global_asm_806E7780(void);
-void func_global_asm_806E78B8(void);
-void func_global_asm_806E78E0(void);
-void func_global_asm_806E78F8(void);
-void func_global_asm_806E7900(void);
-void func_global_asm_806E7B48(void);
-void func_global_asm_806E7C70(void);
-void func_global_asm_806E7DF4(void);
-void func_global_asm_806E8244(void);
-void func_global_asm_806E84A4(void);
-void func_global_asm_806E84C0(void);
-void func_global_asm_806E84F8(void);
-// TODO: func_global_asm_806E854C has no documented signature but has been matched
-void func_global_asm_806E8724(Actor *arg0, RaceAdditionalActorData *arg1);
-void func_global_asm_806E884C(void);
-void func_global_asm_806E8880(void);
-void func_global_asm_806E88AC(void);
-void func_global_asm_806E88D8(void);
-void func_global_asm_806E8A8C(void);
-void func_global_asm_806E8AF0(void);
-void func_global_asm_806E8B28(void);
-void func_global_asm_806E8BA4(void);
-void func_global_asm_806E8BFC(void);
-void func_global_asm_806E8C2C(void);
-void func_global_asm_806E8D54(void);
-void func_global_asm_806E8DB4(void);
-void func_global_asm_806E8E00(void);
-void func_global_asm_806E8E78(void);
-void func_global_asm_806E8F04(void);
-void func_global_asm_806E8F68(void);
-void func_global_asm_806E9070(void);
-void func_global_asm_806E918C(void);
-void func_global_asm_806E9388(void);
-void func_global_asm_806E93F8(void);
-void func_global_asm_806E9468(void);
-u8 func_global_asm_806E9580(void);
-void func_global_asm_806E9804(s16 arg0);
-void func_global_asm_806E9874(void);
-void func_global_asm_806E98F8(void);
-void func_global_asm_806E9964(PlayerAdditionalActorData *PaaD);
-void func_global_asm_806E9A5C(void);
-void func_global_asm_806E9ACC(void);
-void func_global_asm_806E9B3C(void);
-void func_global_asm_806E9BA8(s32 arg0);
-void func_global_asm_806E9CDC(void);
-void func_global_asm_806E9CFC(void);
-s32 func_global_asm_806E9D1C(s16 arg0, u8 arg1, u8 arg2);
-void func_global_asm_806E9DE0(void);
-void func_global_asm_806E9ECC(void);
-void func_global_asm_806E9F8C(void);
-void func_global_asm_806EA04C(void);
-void func_global_asm_806EA0A4(void);
-void func_global_asm_806EA200(void);
-void func_global_asm_806EA26C(void);
-f32 func_global_asm_806EA2D8(void);
-void func_global_asm_806EA334(void);
-void func_global_asm_806EA460(void);
-void func_global_asm_806EA568(void);
-void func_global_asm_806EA5CC(void);
-void func_global_asm_806EA600(void);
-void func_global_asm_806EA628(void);
-void func_global_asm_806EA7E8(void);
-void func_global_asm_806EA844(void);
-void func_global_asm_806EA8A0(void);
-void func_global_asm_806EA8FC(void);
-void func_global_asm_806EA958(void);
-void func_global_asm_806EA9B4(void);
-void func_global_asm_806EAA44(void);
-void func_global_asm_806EAAA0(void);
-void func_global_asm_806EAB44(Actor *arg0, u8 arg1);
-void func_global_asm_806EAC8C(void);
-void func_global_asm_806EACBC(void);
-void func_global_asm_806EACEC(void);
-void func_global_asm_806EAE04(void);
-void func_global_asm_806EAE60(void);
-void func_global_asm_806EAF6C(void);
-void func_global_asm_806EAFEC(void);
-void func_global_asm_806EAFF4(void);
-void func_global_asm_806EB058(void);
+void playerInputHandleCDownCameraSnap(void);
+void playerInputSetCharacterDecelRate(void);
+void playerInputResetDecelRate(void);
+void playerInputSurfaceSwimBButtonNoop(void);
+void playerInputHandleLadderClimb(void);
+void playerInputUpdateLadderState(void);
+void playerInputStepLadderClimb(void);
+void playerInputCheckLadderTopOrBottom(void);
+void playerInputRegisterAnimatedEffect(void);
+void playerInputSetClimbTimer20(void);
+void playerInputSetClimbTimer100(void);
+void playerInputSetClimbTimer50(void);
+// TODO: playerInputUpdateSteerAnim has no documented signature but has been matched
+void playerInputReadLaneSteer(Actor *arg0, RaceAdditionalActorData *arg1);
+void playerInputUpdateHeldActorVineClimb(void);
+void playerInputSetHeldActorVineSpeed(void);
+void playerInputClearHeldActorVineSpeed(void);
+void playerInputPlayHeldActorClimbSfx(void);
+void playerInputScaleHeldActorVineClimb(void);
+void playerInputHandleZButtonReleaseVehicleThrottle(void);
+void playerInputHandleAButtonVehicleJump(void);
+void playerInputHandleRButtonVehicleSharpTurn(void);
+void playerInputHandleRButtonReleaseVehicleSharpTurn(void);
+void playerInputStepLane(void);
+void playerInputHandleZButtonLaneRaceThrottle(void);
+void playerInputHandleZButtonReleaseLaneRaceThrottle(void);
+void playerInputHandleAButtonLaneRaceFire(void);
+void playerInputHandleZButtonRideCrouch(void);
+void playerInputHandleZButtonReleaseRideCrouch(void);
+void playerInputHandleAButtonJumpOff(void);
+void playerInputHandleAButtonLadderJump(void);
+void playerInputHandleRButtonFixedLook(void);
+void playerInputHandleBButtonSurfaceCharge(void);
+void playerInputHandleBButtonUnderwaterCharge(void);
+void playerInputDiveFromSurface(void);
+u8 playerInputPostUpdate(void);
+void playerInputTryEnterFairyCamera(s16 arg0);
+void playerInputTryEnterFairyCameraOnLand(void);
+void playerInputHandleCDownFairyCamera(void);
+void playerLeaveFairyCamera(PlayerAdditionalActorData *PaaD);
+void playerInputHandleCUpLeaveFairyCamera(void);
+void playerInputHandleCDownLeaveFairyCamera(void);
+void playerInputHandleZButtonLeaveFairyCamera(void);
+void playerInputTakeFairyPhoto(s32 arg0);
+void playerInputHandleBButtonFairyPhoto(void);
+void playerInputHandleBButtonFairyPhotoInWater(void);
+s32 playerTryEnterViewMode(s16 arg0, u8 arg1, u8 arg2);
+void playerInputHandleCUpCameraZoomIn(void);
+void playerInputHandleCLeftEnterFirstPerson(void);
+void playerInputHandleCUpMode7(void);
+void playerInputHandleCUpEnterFirstPersonInWater(void);
+void playerInputCycleCameraZoom(void);
+void playerInputCamRotateLeft(void);
+void playerInputCamRotateRight(void);
+f32 aimStickSpeedScale(void);
+void cameraZoomIn(void);
+void cameraZoomOut(void);
+void cameraZoomStopSound(void);
+void playerInputPostUpdateFirstPerson(void);
+void playerInputUpdateStickFirstPersonAim(void);
+void aimUpdateFromStick(void);
+void playerInputHandleAButtonAimRight(void);
+void playerInputHandleBButtonAimLeft(void);
+void playerInputHandleAButtonAimUp(void);
+void playerInputHandleBButtonAimDown(void);
+void playerInputHandleCUpLeaveFirstPerson(void);
+void playerInputHandleCDownLeaveFirstPerson(void);
+void playerInputHandleCUpLeaveFirstPersonInWater(void);
+void playerInputHandleCDownLeaveFirstPersonInWater(void);
+void playerLeaveViewMode(Actor *arg0, u8 arg1);
+void playerInputHandleAButtonShopConfirm(void);
+void playerInputHandleBButtonShopDecline(void);
+void playerInputHandleAButtonGroundJump(void);
+void playerInputHandleBButtonPulse(void);
+void playerInputWiggleOffStatusEffect(void);
+void playerInputHandleAButtonReelGame(void);
+void playerInputHandlerNoop3(void);
+void playerInputHandleCUpRotate120(void);
+void playerInputHandleCDownRotateMinus120(void);
 
 // global_asm/code_EFDC0.c
 u8 setAction(s16 actionIndex, Actor *actor, u8 playerIndex);
-void func_global_asm_806EB178(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_806EB194(void);
-void func_global_asm_806EB2B8(void);
-void func_global_asm_806EB364(void);
-// TODO: func_global_asm_806EB400 has no documented signature
-void func_global_asm_806EB4B4(void);
-void func_global_asm_806EB4F8(void);
-void func_global_asm_806EB544(void);
-void func_global_asm_806EB5C8(void);
-void func_global_asm_806EB6D8(void);
-void func_global_asm_806EB744(void);
-void func_global_asm_806EB8CC(void);
-void func_global_asm_806EB964(void);
-void func_global_asm_806EBA04(void);
-void func_global_asm_806EBA74(void);
-void func_global_asm_806EBAF4(void);
-void func_global_asm_806EBB44(void);
-void func_global_asm_806EBBD0(void);
-void func_global_asm_806EBC60(void);
-void func_global_asm_806EBCF0(void);
-void func_global_asm_806EBDAC(void);
-void func_global_asm_806EBDC4(void);
-void func_global_asm_806EBE8C(void);
-void func_global_asm_806EBED0(void);
-void func_global_asm_806EBF34(void);
-void func_global_asm_806EBF74(void);
-void func_global_asm_806EBFD0(void);
-void func_global_asm_806EC014(void);
-void func_global_asm_806EC044(void);
-void func_global_asm_806EC1A8(void);
-void func_global_asm_806EC2CC(void);
-void func_global_asm_806EC3BC(void);
-void func_global_asm_806EC4AC(void);
-void func_global_asm_806EC708(void);
-void func_global_asm_806EC800(void);
-void func_global_asm_806EC8C4(void);
-void func_global_asm_806EC994(void);
-void func_global_asm_806ECA74(void);
-void func_global_asm_806ECAC4(void);
-void func_global_asm_806ECBD4(void);
-void func_global_asm_806ECC48(void);
-void func_global_asm_806ECCDC(void);
-void func_global_asm_806ECDD4(void);
-void func_global_asm_806ECE2C(void);
-void func_global_asm_806ECF1C(void);
-void func_global_asm_806ECF9C(void);
-void func_global_asm_806ED050(void);
-void func_global_asm_806ED0FC(void);
-void func_global_asm_806ED244(void);
-void func_global_asm_806ED420(void);
-void func_global_asm_806ED508(u16 actorBehaviourIndex);
-void func_global_asm_806ED5C0(Actor *arg0);
-// TODO: func_global_asm_806ED6B0 has no documented signature
-void func_global_asm_806EDFF8(void);
-void func_global_asm_806EE02C(void);
-void func_global_asm_806EE06C(void);
-void func_global_asm_806EE10C(void);
-void func_global_asm_806EE1C4(void);
-void func_global_asm_806EE26C(void);
-void func_global_asm_806EE2B8(void);
-void func_global_asm_806EE454(void);
-void func_global_asm_806EE5A4(void);
-void func_global_asm_806EE634(void);
-void func_global_asm_806EE660(void);
-void func_global_asm_806EE6B0(void);
-void func_global_asm_806EE700(void);
-void func_global_asm_806EE74C(void);
-void func_global_asm_806EE7B8(void);
-void func_global_asm_806EE7F4(void);
-void func_global_asm_806EE878(void);
-void func_global_asm_806EE924(void);
-void func_global_asm_806EE994(void);
-void func_global_asm_806EEA5C(void);
-void func_global_asm_806EEAF8(s16 arg0);
-void func_global_asm_806EF830(void);
-void func_global_asm_806EF944(void);
-void func_global_asm_806EFA08(void);
-void func_global_asm_806EFA1C(void);
-void func_global_asm_806EFA3C(void);
-void func_global_asm_806EFB4C(void);
-void func_global_asm_806EFC38(void);
-void func_global_asm_806EFD50(void);
-void func_global_asm_806EFDFC(void);
-void func_global_asm_806EFF34(void);
-void func_global_asm_806F006C(void);
-void func_global_asm_806F0074(void);
-void func_global_asm_806F007C(void);
-void func_global_asm_806F00BC(void);
-void func_global_asm_806F014C(void);
-void func_global_asm_806F0184(void);
-void func_global_asm_806F01D8(void);
-void func_global_asm_806F0238(void);
-void func_global_asm_806F027C(void);
-void func_global_asm_806F0344(void);
-// TODO: func_global_asm_806F03C4 has no documented signature
-void func_global_asm_806F0624(void);
-void func_global_asm_806F06A4(void);
-void func_global_asm_806F0700(void);
-void func_global_asm_806F07CC(void);
-void func_global_asm_806F0878(void);
-void func_global_asm_806F0930(void);
+void playerStateSetCallbackParameters(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void playerStateDispatchQueuedCallback(void);
+void playerStateInitApproachVelocity(void);
+void playerStateEnterCrouchExit(void);
+// TODO: playerCanTakeHit has no documented signature
+void playerStateInitState23(void);
+void playerStateInitState5F(void);
+void playerStateInitState60(void);
+void playerStateInitLaunchParams(void);
+void playerStateInitTumble(void);
+void playerEnterViewModeCommon(void);
+void playerStateEnterFirstPerson(void);
+void playerStateEnterFairyCamera(void);
+void playerStateEnterFirstPersonSwim(void);
+void playerStateEnterFairyCameraSwim(void);
+void playerStateEnterState4F(void);
+void playerStateEnterStunState1(void);
+void playerStateEnterKnockbackState6(void);
+void playerStateEnterElectrocute(void);
+void playerStateEnterSquish(void);
+void playerStateSetFlag8(void);
+void playerStateInitKongAction69(void);
+void playerStateBoostRiddenRacer(void);
+void playerStateAdjustUpwardVelocity200(void);
+void playerStateAdjustUpwardVelocity300(void);
+void playerStateInitAnimalTransformation(void);
+void playerStateInitKongAction78(void);
+void playerStateDropAndResume(void);
+void playerStateEnterFlattened(void);
+void playerStateEnterSlideSlope(void);
+void playerStateEnterFrozen(void);
+void playerStateEnterState3C(void);
+void playerStateEnterWaterFromAir(void);
+void playerStateEnterWaterJump(void);
+void playerStateEnterSwimExit(void);
+void playerStateEnterHoldPickup(void);
+void playerStateEnterGroundImpact(void);
+void playerStateEnterAction24(void);
+void playerStateEnterLedgeHang(void);
+void playerStateEnterSwingHang(void);
+void playerStateEnterMapPathHang(void);
+void playerStateEnterState17(void);
+void playerStateTakeHitAndDamage(void);
+void playerStateEnterState10(void);
+void playerStateEnterState11(void);
+void playerStateEnterState12(void);
+void playerStateEnterState29(void);
+void playerStateEnterLaunchWait(void);
+void playerStateDamageTargetCheck(void);
+void playerStateDamageCheck4(void);
+void playerStatePlayFirstAnimalCutscene(u16 actorBehaviourIndex);
+void playerStatePlayFirstUseCutscene(Actor *arg0);
+// TODO: playerStateSetLaunchVelocity has no documented signature
+void playerRevertToSavedKong(void);
+void playerStateThrowHeldActorAndResume(void);
+void playerStateThrowHeldActorWithScript(void);
+void playerStateEnterDamageTake(void);
+void playerStateEnterLongFall(void);
+void playerStateEnterFellOut(void);
+void playerStateDamageSelector(void);
+void playerTakeFallDamage(void);
+void playerStateStopSfxAndClearCarried(void);
+void playerStateEnterFallAndSetGravity(void);
+void playerStateEnterWarpPad(void);
+void playerStateEnterFadeWarp(void);
+void playerStateEnterWarpShrink(void);
+void playerStateDamageCheck(void);
+void playerTakeQueuedDamage(void);
+void playerStateCutsceneDamageCheck(void);
+void playerStateDamageCheck5(void);
+void playerStateTakeDamageAndDrop(void);
+void playerStateDamageCheck2(void);
+void playerStateDamageCheck3(void);
+void playerTakeDamage(s16 arg0);
+void playerStateEnterDamageReaction(void);
+void playerStateEnterDamageReaction2(void);
+void playerStateSetCartDamage(void);
+void playerStateEnterBarrelBlast(void);
+void playerStateSpawnParticles(void);
+void playerStateStopChannelAndClearCarried(void);
+void playerStateDropHeldActor(void);
+void playerStateDropHeldActorAndScript(void);
+void playerStateDropHeldActorSetKong(void);
+void playerStateDropHeldActorSetKong2(void);
+void playerStateNoop1(void);
+void playerStateNoop2(void);
+void playerStateEnterMpEliminated(void);
+void playerStateClearCarriedSetFlags(void);
+void playerStateLockMovementAndResume(void);
+void playerStateEnterCutscenePause(void);
+void playerStateClearCarriedAndCallF00BC(void);
+void playerStateEnterClimbTree(void);
+void playerStateEnterKnockbackState(void);
+void playerStateEnterPulseForm(void);
+// TODO: playerStateSetFlagsByActorType has no documented signature
+void playerStateEnterFairyReward(void);
+void playerStateEnterShrinkToSavedPoint(void);
+void playerStateEnterGrowFromSavedPoint(void);
+void playerStateEnterBoostedJump(void);
+void playerStateEnterSlideBrake(void);
+void playerStateEnterSlideReverse(void);
 
 // global_asm/code_F56F0.c
-void func_global_asm_806F09F0(Actor *arg0, u16 arg1);
-void func_global_asm_806F0B34(Actor *arg0);
-void func_global_asm_806F0C18(Actor *arg0);
-void func_global_asm_806F0D68(Actor *arg0);
-void func_global_asm_806F1048(Actor *arg0);
-void func_global_asm_806F10E8(Actor *arg0);
-void func_global_asm_806F1250(Actor *arg0);
-void func_global_asm_806F12FC(Actor *arg0);
-void func_global_asm_806F1350(s32 arg0);
-void func_global_asm_806F1378(s32 arg0);
-void func_global_asm_806F1380(Actor *arg0);
-void func_global_asm_806F13C8(Actor *arg0);
-void func_global_asm_806F142C(Actor *arg0);
-void func_global_asm_806F149C(Actor *arg0);
-void func_global_asm_806F14BC(Actor *arg0);
-s32 func_global_asm_806F1668(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-// TODO: func_global_asm_806F1768 has no documented signature but has been matched
-// TODO: func_global_asm_806F1858 has no documented signature but has been matched
-// TODO: func_global_asm_806F18F4 has no documented signature but has been matched
-// TODO: func_global_asm_806F1990 has no documented signature but has been matched
-// TODO: func_global_asm_806F1A18 has no documented signature but has been matched
-// TODO: func_global_asm_806F1AE0 has no documented signature but has been matched
-// TODO: func_global_asm_806F1B58 has no documented signature but has been matched
-f32 func_global_asm_806F1B90(f32 *arg0, f32 arg1);
-void func_global_asm_806F1C04(Actor *arg0, AnimationStateUnk1C *arg1, s32 *arg2);
-// TODO: func_global_asm_806F1EB0 has no documented signature
-// TODO: func_global_asm_806F22A8 has no documented signature
-// TODO: func_global_asm_806F2754 has no documented signature
-// TODO: func_global_asm_806F2A40 has no documented signature but has been matched
-// TODO: func_global_asm_806F2C48 has no documented signature
-// TODO: func_global_asm_806F2EDC has no documented signature but has been matched
-// TODO: func_global_asm_806F2FC0 has no documented signature but has been matched
-// TODO: func_global_asm_806F3190 has no documented signature
-void func_global_asm_806F3760(s16 map);
-// TODO: func_global_asm_806F37BC has no documented signature but has been matched
-void func_global_asm_806F386C(u8 arg0, Actor *arg1, Actor *arg2, s16 arg3, u8 arg4);
-// TODO: func_global_asm_806F3950 has no documented signature but has been matched
-void func_global_asm_806F397C(Actor *arg0, Actor *arg1, s16 arg2, s16 arg3);
-void func_global_asm_806F39E8(Actor *arg0, ExitData *arg1, u8 arg2);
-void func_global_asm_806F3BEC(Actor *arg0, s16 arg1, s16 arg2, u8 arg3);
-void func_global_asm_806F3DB0(void);
-void func_global_asm_806F3DC8(u16 *arg0, s16 *arg1, u8 *arg2, u16 arg3);
-// TODO: func_global_asm_806F3E0C has no documented signature
-// TODO: func_global_asm_806F4528 has no documented signature but has been matched
-f32 func_global_asm_806F46B0(s16 arg0);
+void playerKongStopAudioChannels(Actor *arg0, u16 arg1);
+void playerKongPlayHolsterSfx(Actor *arg0);
+void playerKongHolsterGun(Actor *arg0);
+void playerKongDrawGun(Actor *arg0);
+void playerKongClearFlagsByActorType(Actor *arg0);
+void playerKongSpawnTransformationSmoke(Actor *arg0);
+void playerTransformAnimalStartSfx(Actor *arg0);
+void playerTransformAnimalEndSfx(Actor *arg0);
+void playerFireWeaponPrimary(s32 arg0);
+void playerScriptCmdNop(s32 arg0);
+void scriptCmdCompareSpeedXZ(Actor *arg0);
+void scriptCmdCompareMoveTier(Actor *arg0);
+void playerResumeLocomotionDecel(Actor *arg0);
+void playerD0150Wrapper(Actor *arg0);
+void playerKongCalculateHealthScale(Actor *arg0);
+s32 mathCalculateRatioClamped(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
+// TODO: playerWeaponCalculateTrajectory7 has no documented signature but has been matched
+// TODO: playerWeaponCalculateTrajectory4 has no documented signature but has been matched
+// TODO: playerWeaponCalculateTrajectory22 has no documented signature but has been matched
+// TODO: playerWeaponCalculateTrajectory23 has no documented signature but has been matched
+// TODO: playerWeaponCalculateTrajectory24 has no documented signature but has been matched
+// TODO: playerWeaponCalculateTrajectory25 has no documented signature but has been matched
+// TODO: playerWeaponCalculateTrajectory26 has no documented signature but has been matched
+f32 mathAngleRadDeltaTurns(f32 *arg0, f32 arg1);
+void playerWeaponAimTarget(Actor *arg0, AnimationStateUnk1C *arg1, s32 *arg2);
+// TODO: playerWeaponSpawnProjectile has no documented signature
+// TODO: kongChainUpdateDiddy has no documented signature
+// TODO: playerWeaponCrosshairUpdate has no documented signature
+// TODO: playerWeaponCrosshairRender has no documented signature but has been matched
+// TODO: playerWeaponUpdateHomingTarget has no documented signature
+// TODO: playerWeaponFireGun has no documented signature but has been matched
+// TODO: playerWeaponReload has no documented signature but has been matched
+// TODO: playerWeaponSpawnMuzzleFlash has no documented signature
+void playerWaypointPathsLoad(s16 map);
+// TODO: actorSetPositionAndFacingAngle has no documented signature but has been matched
+void playerWaypointPathStart(u8 arg0, Actor *arg1, Actor *arg2, s16 arg3, u8 arg4);
+// TODO: deferredEntryFree has no documented signature but has been matched
+void playerWaypointPathStartPacked(Actor *arg0, Actor *arg1, s16 arg2, s16 arg3);
+void playerWaypointPathStartLineFromPoint(Actor *arg0, ExitData *arg1, u8 arg2);
+void playerWaypointPathStartLineFromActor(Actor *arg0, s16 arg1, s16 arg2, u8 arg3);
+void playerWaypointSnapInput(void);
+void timerDecrementOrSetFlag(u16 *arg0, s16 *arg1, u8 *arg2, u16 arg3);
+// TODO: playerStateWaypointAimUpdate has no documented signature
+// TODO: playerWaypointPathsParse has no documented signature but has been matched
+f32 mapGetVoidHeightForCharacter(s16 arg0);
 
 // global_asm/code_F9450.c
-void func_global_asm_806F4750(void);
-void func_global_asm_806F4778(void);
-void func_global_asm_806F4D70(u8 playerIndex, f32 x, f32 y, f32 z, f32 arg4);
-// TODO: func_global_asm_806F4DC0 has no documented signature
-s32 func_global_asm_806F4E74(s16 arg0);
-s32 func_global_asm_806F4EBC(f32 arg0, f32 arg1);
-// TODO: func_global_asm_806F4F50 has no documented signature
-void func_global_asm_806F50C8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5);
-// TODO: func_global_asm_806F5270 has no documented signature
-void func_global_asm_806F5378(void);
-// TODO: func_global_asm_806F53EC has no documented signature but has been matched
-s32 func_global_asm_806F544C(s32 arg0, s32 actorBehaviourIndex, u8 arg2);
-void func_global_asm_806F5498(void);
-// TODO: func_global_asm_806F54E0 has no documented signature
-void func_global_asm_806F58A0(u8 arg0, s16 arg1, Actor *arg2);
-void func_global_asm_806F5A48(u8 arg0, s16 arg1, Actor *arg2, u16 arg3);
-s32 func_global_asm_806F5C30(s32 arg0);
-s32 func_global_asm_806F5CE4(s32 arg0);
-void func_global_asm_806F5D80(s32 *arg0, s32 *arg1);
-void func_global_asm_806F5DF8(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5);
-s32 func_global_asm_806F5EB4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_global_asm_806F5F2C(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4);
-void func_global_asm_806F5FA0(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_806F5FE8(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
-void func_global_asm_806F603C(void);
-// TODO: func_global_asm_806F6204 has no documented signature
-// TODO: func_global_asm_806F6554 has no documented signature but has been matched
-s32 func_global_asm_806F6644(s16 arg0, u8 arg1, u16 arg2);
-void func_global_asm_806F69A8(u8 playerIndex);
-u8 func_global_asm_806F6E58(s16 arg0);
-s32 func_global_asm_806F6EDC(void);
-void func_global_asm_806F6F28(void);
-s32 func_global_asm_806F70A8(s16 arg0);
-// TODO: func_global_asm_806F70FC has no documented signature
-f32 func_global_asm_806F7378(s32 arg0);
-// TODO: func_global_asm_806F73A0 has no documented signature
-// TODO: func_global_asm_806F79E0 has no documented signature
+void gridRebuildNodeLists(void);
+void gridBuildNodeLists(void);
+void gridSetNodeBounds(u8 playerIndex, f32 x, f32 y, f32 z, f32 arg4);
+// TODO: gridAppendPositionNode has no documented signature
+s32 gridTypeEntryIndex(s16 arg0);
+s32 gridCoordsToIndex(f32 arg0, f32 arg1);
+// TODO: gridMoveNode has no documented signature
+void gridAddModelNode(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5);
+// TODO: gridFreeAllNodeLists has no documented signature
+void gridFreeAllActiveNodes(void);
+// TODO: gridActiveNodeCreate has no documented signature but has been matched
+s32 gridResolveQueueSlot(s32 arg0, s32 actorBehaviourIndex, u8 arg2);
+void cutsceneStartFlag16CPath(void);
+// TODO: gridCollectItem has no documented signature
+void gridSpawnBunchItems(u8 arg0, s16 arg1, Actor *arg2);
+void gridSpawnAmmoCrateItems(u8 arg0, s16 arg1, Actor *arg2, u16 arg3);
+s32 actorTypeIsRespawnPickup(s32 arg0);
+s32 modelTypeIsRespawnPickup(s32 arg0);
+void respawnPickRandomPickup(s32 *arg0, s32 *arg1);
+void delayedSpawnQueueAdd(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5);
+s32 delayedSpawnQueueContains(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void delayedSpawnQueueAddActor(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4);
+void delayedSpawnQueueAddRandomEffectPickup(s16 arg0, s16 arg1, s16 arg2);
+void delayedSpawnQueueAddModel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
+void delayedSpawnQueueTick(void);
+// TODO: gridCollectNodesInBounds has no documented signature
+// TODO: gridDispatchRect has no documented signature but has been matched
+s32 gridCheckNodeCondition(s16 arg0, u8 arg1, u16 arg2);
+void gridUpdatePlayerNodes(u8 playerIndex);
+u8 kongUsesAbilityEnergy(s16 arg0);
+s32 anyKongUsesAbilityEnergy(void);
+void gridTickPlayers(void);
+s32 listContainsS16(s16 arg0);
+// TODO: effectSpawnRandomSpread has no documented signature
+f32 pickupModelYOffset(s32 arg0);
+// TODO: gridCollectActorsInRange has no documented signature
+// TODO: playerStateHandleSoundEffects has no documented signature
 
 // global_asm/hud.c
-PlayerHUD* func_global_asm_806F7FD0(u8 playerIndex);
-void func_global_asm_806F8004(f32 xRotation, f32 yRotation, f32 *xOut, f32 *yOut, f32 *zOut);
-void func_global_asm_806F8170(s32 HUDItemIndex, f32 *xOut, f32 *yOut, f32 *zOut);
-// TODO: func_global_asm_806F8278 has no documented signature
-void func_global_asm_806F833C(s32 arg0);
-void func_global_asm_806F8A8C(u8 arg0, u8 playerIndex, s32 arg2);
-u16 func_global_asm_806F8AD4(u8 arg0, u8 playerIndex);
-void func_global_asm_806F8BC4(s32 HUDItemIndex, u8 arg1, s32 arg2);
-void func_global_asm_806F8CB0(s32 HUDItemIndex);
-void func_global_asm_806F8CFC(s32 HUDItemIndex, s32 arg1);
-void func_global_asm_806F8D58(s32 HUDItemIndex, s32 arg1);
-void func_global_asm_806F8DC4(u8 *arg0, s32 arg1, s32 arg2);
-s32 func_global_asm_806F8EB4(void);
-u16 func_global_asm_806F8EDC(s32 HUDItemIndex, s32 playerIndex); // getMaxItemCapacity(HUDItemIndex, playerIndex)
+PlayerHUD* slotQueueGetAddress(u8 playerIndex);
+void slotQueueAnglesToViewPoint(f32 xRotation, f32 yRotation, f32 *xOut, f32 *yOut, f32 *zOut);
+void slotQueueGetPosition(s32 HUDItemIndex, f32 *xOut, f32 *yOut, f32 *zOut);
+// TODO: slotQueueUpdateGoldenBananaTotal has no documented signature
+void slotQueueInit(s32 arg0);
+void slotQueueSetShownValue(u8 arg0, u8 playerIndex, s32 arg2);
+u16 slotQueueGetValue(u8 arg0, u8 playerIndex);
+void slotQueueUpdate(s32 HUDItemIndex, u8 arg1, s32 arg2);
+void slotQueueStaggerNodeDelays(s32 HUDItemIndex);
+void slotQueueClearFlags(s32 HUDItemIndex, s32 arg1);
+void slotQueueCancel(s32 HUDItemIndex, s32 arg1);
+void slotQueueSetIconAlpha(u8 *arg0, s32 arg1, s32 arg2);
+s32 countBananaFairies(void);
+u16 slotQueueGetMaxValue(s32 HUDItemIndex, s32 playerIndex); // getMaxItemCapacity(HUDItemIndex, playerIndex)
 void changeCollectableCount(s32 HUDItemIndex, u8 playerIndex, s16 amount);
-void func_global_asm_806F93EC(u16 *arg0, Maps map);
-void func_global_asm_806F942C(u16 *arg0, Maps map);
-u8 func_global_asm_806F9470(u16 arg0, Maps map);
-// TODO: func_global_asm_806F94AC has no documented signature but has been matched
-void func_global_asm_806F9518(s32 HUDItemIndex);
-void func_global_asm_806F95C8(void);
-// TODO: func_global_asm_806F9608 has no documented signature but has been matched
-// TODO: func_global_asm_806F966C has no documented signature but has been matched
-// TODO: func_global_asm_806F96CC has no documented signature but has been matched
-// TODO: func_global_asm_806F9744 has no documented signature but has been matched
-// TODO: func_global_asm_806F9848 has no documented signature
-// TODO: func_global_asm_806F9AF0 has no documented signature but has been matched
-// TODO: func_global_asm_806F9B64 has no documented signature
-// TODO: func_global_asm_806F9CD0 has no documented signature
-// TODO: func_global_asm_806F9D8C has no documented signature
-// TODO: func_global_asm_806FA1A4 has no documented signature
-// TODO: func_global_asm_806FA504 has no documented signature but has been matched
-Gfx *func_global_asm_806FA5A4(s32 HUDItemIndex, Gfx *dl);
-s32 func_global_asm_806FA7A4(s32 arg0);
-Gfx *func_global_asm_806FA7BC(s32 HUDItemIndex, Gfx *dl);
-Gfx *func_global_asm_806FA9C0(s32 HUDItemIndex, Gfx *dl);
-Gfx *func_global_asm_806FAB20(Gfx *dl);
-void func_global_asm_806FAC64(u8 arg0);
-void *func_global_asm_806FACE8(u32 arg0);
-// TODO: func_global_asm_806FAFE4 has no documented signature
-void func_global_asm_806FB218(void);
-void func_global_asm_806FB290(void);
-// TODO: func_global_asm_806FB2B8 has no documented signature
-void func_global_asm_806FB370(u8 HUDItemIndex, u8 playerIndex, u8 arg2);
-u8 func_global_asm_806FB3D0(u8 HUDItemIndex, u8 playerIndex);
-s32 func_global_asm_806FB418(void);
+void bitfieldSetMappedFlag(u16 *arg0, Maps map);
+void bitfieldClearMappedFlag(u16 *arg0, Maps map);
+u8 bitfieldHasMappedFlag(u16 arg0, Maps map);
+// TODO: slotQueueNormalizeSpriteScale has no documented signature but has been matched
+void slotQueueReleaseSlot(s32 HUDItemIndex);
+void slotQueueReleaseAll(void);
+// TODO: slotQueueAllocSpriteNode has no documented signature but has been matched
+// TODO: slotQueueAllocLabelNode has no documented signature but has been matched
+// TODO: effectSetDirection has no documented signature but has been matched
+// TODO: effectSpawnSprite has no documented signature but has been matched
+// TODO: slotQueueSpawnNodes has no documented signature
+// TODO: effectSpriteUpdatePosition has no documented signature but has been matched
+// TODO: slotQueueInitEffectSprites has no documented signature
+// TODO: slotQueueSpawnSingleNode has no documented signature
+// TODO: slotQueueDrawLabel has no documented signature
+// TODO: slotQueueDrawPlayerLabels has no documented signature
+// TODO: slotQueueNodeUpdate has no documented signature but has been matched
+Gfx *slotQueueStateFadeIn(s32 HUDItemIndex, Gfx *dl);
+s32 slotQueueGetCountStep(s32 arg0);
+Gfx *slotQueueStateMoveToTarget(s32 HUDItemIndex, Gfx *dl);
+Gfx *slotQueueStateFadeOut(s32 HUDItemIndex, Gfx *dl);
+Gfx *slotQueueBuildDisplayList(Gfx *dl);
+void slotQueueSelectPlayerResource(u8 arg0);
+void *slotQueueGetSpriteAsset(u32 arg0);
+// TODO: slotQueuePushActiveMask has no documented signature
+void slotQueueClearAllFlags(void);
+void slotQueueReset(void);
+// TODO: slotQueuePopActiveMask has no documented signature
+void slotQueueSetDisplayMode(u8 HUDItemIndex, u8 playerIndex, u8 arg2);
+u8 slotQueueGetDisplayMode(u8 HUDItemIndex, u8 playerIndex);
+s32 inventoryGetGoldenBananaTotal(void);
 
 // global_asm/code_100180.c
 void func_global_asm_806FB480(void);
-void func_global_asm_806FB488(void);
-// TODO: func_global_asm_806FB490 has no documented signature
-// TODO: func_global_asm_806FB714 has no documented signature
-void func_global_asm_806FB8B0(s32 arg0);
-// TODO: func_global_asm_806FB914 has no documented signature
-void func_global_asm_806FBB58(void);
-void *func_global_asm_806FBB9C(s16 textureIndex);
-void func_global_asm_806FBC34(void);
+void textBlitNoop100180(void);
+// TODO: textBlitGlyph has no documented signature
+// TODO: textBlitString has no documented signature
+void textBlitDash(s32 arg0);
+// TODO: textMapCharToGlyph has no documented signature
+void textFontInitTables(void);
+void *textFontLoadSheet(s16 textureIndex);
+void textFontAgeSheets(void);
 s32 getCenterOfString(s16 renderStyle, u8 *string);
-s16 func_global_asm_806FBEAC(u8 *arg0);
-Gfx *func_global_asm_806FBEF0(Gfx *dl, u8 arg1, s16 arg2);
+s16 textCountNonSpace(u8 *arg0);
+Gfx *textLoadFontSheetGfx(Gfx *dl, u8 arg1, s16 arg2);
 Gfx *printStyledText(Gfx *dl, s16 style, s16 x, s16 y, u8 *string, u32 extraBitfield);
-// TODO: func_global_asm_806FCC88 has no documented signature
-// TODO: func_global_asm_806FD094 has no documented signature
-// TODO: func_global_asm_806FD490 has no documented signature
-// TODO: func_global_asm_806FD7A8 has no documented signature
-u8 func_global_asm_806FD894(s16 arg0);
+// TODO: textObjectDrawFlat has no documented signature
+// TODO: textObjectDrawRotated has no documented signature
+// TODO: textDrawString has no documented signature
+// TODO: textGetCharAdvance has no documented signature
+u8 textGetFontHeight(s16 arg0);
 
 // global_asm/code_1025E0.c
-Gfx *func_global_asm_806FD8E0(Gfx *dl, s16 style, char *string, s16 y, u8 extraBitfield);
-Gfx *func_global_asm_806FD950(Gfx *dl, s16 style, char *string, s16 y);
-void func_global_asm_806FD9A0(void);
-Struct80754AD0 *func_global_asm_806FD9B4(s16 arg0);
-// TODO: func_global_asm_806FD9FC has no documented signature
-f32 func_global_asm_806FDA8C(s16 arg0);
-void func_global_asm_806FDAB8(s16 arg0, f32 arg1);
-void func_global_asm_806FDAEC(s16 arg0);
-s16 func_global_asm_806FDB8C(s16 arg0, u8 *arg1, u8 arg2, f32 arg3, f32 arg4, f32 arg5);
-void func_global_asm_806FDF1C(s16 arg0, char *arg1);
-void func_global_asm_806FDF54(f32 *arg0, f32 *arg1);
-Gfx *func_global_asm_806FE078(Gfx *dl, s16 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
+Gfx *textDrawStringCentered(Gfx *dl, s16 style, char *string, s16 y, u8 extraBitfield);
+Gfx *textDrawStringLeftAligned(Gfx *dl, s16 style, char *string, s16 y);
+void gfxResourceListReset(void);
+Struct80754AD0 *gfxResourceFindById(s16 arg0);
+// TODO: gfxResourceCopyEntry has no documented signature
+f32 gfxResourceGetTimer(s16 arg0);
+void gfxResourceSetTimer(s16 arg0, f32 arg1);
+void gfxResourceFree(s16 arg0);
+s16 gfxResourceCreate(s16 arg0, u8 *arg1, u8 arg2, f32 arg3, f32 arg4, f32 arg5);
+void gfxResourceSetString(s16 arg0, char *arg1);
+void mathRadianEaseToward(f32 *arg0, f32 *arg1);
+Gfx *textDrawAnimated(Gfx *dl, s16 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 
 // global_asm/code_103AB0.c
-Gfx *func_global_asm_806FEDB0(Gfx *dl, u8 arg1);
-Gfx *func_global_asm_806FEF7C(Gfx *dl, Actor *arg1);
-Gfx *func_global_asm_806FF01C(Gfx *dl, Actor *arg1);
-Gfx *func_global_asm_806FF144(Gfx *dl);
-Gfx *func_global_asm_806FF32C(Gfx *dl, Actor *arg1);
-// TODO: func_global_asm_806FF358 has no documented signature
-Gfx *func_global_asm_806FF628(Gfx *dl, Actor *arg1);
-// TODO: func_global_asm_806FF75C has no documented signature
-Gfx *func_global_asm_806FFB2C(Gfx *dl, Actor *arg1);
-// TODO: func_global_asm_806FFC04 has no documented signature
-s16 *func_global_asm_806FFEAC(s16 *arg0, s16 *arg1);
-void *func_global_asm_806FFF5C(void);
-// TODO: func_global_asm_806FFF88 has no documented signature
-// TODO: func_global_asm_80700088 has no documented signature
-void func_global_asm_807002AC(u16 *arg0, s16 **arg1, f32 arg2);
-void func_global_asm_8070033C(f32, f32, f32, f32, f32, f32, f32, u32, u32, u32);
-Gfx *func_global_asm_8070068C(Gfx *dl);
-Gfx *func_global_asm_807007B8(Gfx *dl);
-s16 func_global_asm_807009F4(s16 arg0);
-u16 func_global_asm_80700AE4(s16, s16);
-// TODO: func_global_asm_80700BF4 has no documented signature
-// TODO: func_global_asm_80701098 has no documented signature
-void func_global_asm_80701C90(void);
-// TODO: func_global_asm_80701CA0 has no documented signature
-void func_global_asm_807023E8(Gfx **dl, void *texture, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 argA, f32 argB, f32 argC);
-void func_global_asm_80702464(Gfx **dl, void *texture, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 argA, f32 argB, f32 argC, u8 argD, u8 argE);
-// TODO: func_global_asm_807024E0 has no documented signature
-Gfx *func_global_asm_80703374(Gfx *dl, u8 r, u8 g, u8 b, u8 a);
-// TODO: func_global_asm_807035C4 has no documented signature
-void func_global_asm_80703850(u8 arg0);
-// TODO: func_global_asm_80703AB0 has no documented signature
-// TODO: func_global_asm_80703CF8 has no documented signature
-void func_global_asm_807040D0(u16 arg0);
-void func_global_asm_807040E0(u8 arg0, u8 arg1, u8 arg2);
-void func_global_asm_80704108(u8 arg0, u8 arg1, u8 arg2);
-// TODO: func_global_asm_80704130 has no documented signature but has been matched
-// TODO: func_global_asm_80704298 has no documented signature
-// TODO: func_global_asm_80704444 has no documented signature
-// TODO: func_global_asm_80704484 has no documented signature
-Gfx *func_global_asm_80704960(Gfx *);
-void func_global_asm_80704AFC(f32 arg0, f32 arg1, f32 arg2);
-// TODO: func_global_asm_80704B20 has no documented signature
-// TODO: func_global_asm_80705B14 has no documented signature but has been matched
-void func_global_asm_80705B30(void);
-void func_global_asm_80705C00(s16 arg0, s16 arg1, u8 arg2);
-// TODO: func_global_asm_80705F5C has no documented signature
-// TODO: func_global_asm_807063B8 has no documented signature
-// TODO: func_global_asm_807065F8 has no documented signature
-// TODO: func_global_asm_807069A4 has no documented signature
-// TODO: func_global_asm_80706F90 has no documented signature
-Gfx *func_global_asm_8070770C(Gfx *dl);
-// TODO: func_global_asm_80707980 has no documented signature
-// TODO: func_global_asm_8070835C has no documented signature
-void func_global_asm_80708574(f32 arg0);
+Gfx *playerViewGfxSetup(Gfx *dl, u8 arg1);
+Gfx *playerViewDrawCenterMask(Gfx *dl, Actor *arg1);
+Gfx *playerViewDrawCrosshair(Gfx *dl, Actor *arg1);
+Gfx *playerViewDrawCornerMasks(Gfx *dl);
+Gfx *playerViewCornerMasksCallback(Gfx *dl, Actor *arg1);
+// TODO: playerViewDrawCameraViewfinder has no documented signature
+Gfx *playerViewDrawPhotoResult(Gfx *dl, Actor *arg1);
+// TODO: playerViewDrawScopeCrosshair has no documented signature
+Gfx *playerViewDrawCameraShutter(Gfx *dl, Actor *arg1);
+// TODO: color5551ToSepia has no documented signature
+s16 *sepiaCopyFramebufferTile(s16 *arg0, s16 *arg1);
+void *playerViewLoadPresetPhoto(void);
+// TODO: playerViewCaptureSepiaPhoto has no documented signature
+// TODO: color5551LerpToWhite has no documented signature
+void color5551CopyLerpToWhite(u16 *arg0, s16 **arg1, f32 arg2);
+void lensFlareAddSource(f32, f32, f32, f32, f32, f32, f32, u32, u32, u32);
+Gfx *playerViewSetPrimaryViewport(Gfx *dl);
+Gfx *lensFlareBuildDisplayList(Gfx *dl);
+s16 zbufferDepthToDistance(s16 arg0);
+u16 zbufferReadDepth(s16, s16);
+// TODO: playerViewUpdateDepthProbes has no documented signature
+// TODO: lensFlareDrawSource has no documented signature
+void underwaterTintReset(void);
+// TODO: underwaterTintBuildDisplayList has no documented signature
+void gfxDrawTexturedTileGridDefault(Gfx **dl, void *texture, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 argA, f32 argB, f32 argC);
+void gfxDrawTexturedTileGridSimple(Gfx **dl, void *texture, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 argA, f32 argB, f32 argC, u8 argD, u8 argE);
+// TODO: gfxDrawTexturedTileGrid has no documented signature
+Gfx *gfxFillScreenColor(Gfx *dl, u8 r, u8 g, u8 b, u8 a);
+// TODO: gfxBuildScanlineNoise has no documented signature
+void viewportShrinkToCenter(u8 arg0);
+// TODO: screenFadeDrawGradient has no documented signature
+// TODO: screenFadeDrawSpinTexture has no documented signature
+void vtxGradientSetPosition(u16 arg0);
+void vtxGradientSetColorA(u8 arg0, u8 arg1, u8 arg2);
+void vtxGradientSetColorB(u8 arg0, u8 arg1, u8 arg2);
+// TODO: vtxSetColor has no documented signature but has been matched
+// TODO: vtxSetQuadGradientColors has no documented signature
+// TODO: vtxSetPosTex has no documented signature
+// TODO: screenFadeUpdate has no documented signature
+Gfx *gfxDrawSplitScreenDividers(Gfx *);
+void lightSetOverrideColor(f32 arg0, f32 arg1, f32 arg2);
+// TODO: gfxDrawBackgroundQuad has no documented signature
+// TODO: gfxDrawSkybox has no documented signature but has been matched
+void gfxBackgroundReset(void);
+void lensFlareAddFromAngle(s16 arg0, s16 arg1, u8 arg2);
+// TODO: gfxDrawSkySprite has no documented signature
+// TODO: gfxWrapRectSpan has no documented signature
+// TODO: gfxGetBackgroundTint has no documented signature
+// TODO: gfxDrawRotatedTiledBackground has no documented signature
+// TODO: gfxBuildScrollingBackground has no documented signature
+Gfx *gfxClearScreenSetViewportScissor(Gfx *dl);
+// TODO: gfxDrawMapBackground has no documented signature
+// TODO: gfxDrawPlayerViewBackground has no documented signature
+void gfxSetBackgroundBlend(f32 arg0);
 
 // global_asm/code_10D2D0.c
-// TODO: func_global_asm_807085D0 has no documented signature
-// TODO: func_global_asm_80708BB8 has no documented signature but has been matched
-void func_global_asm_80708C24(s32 playerIndex, CharacterChange *arg1, PlayerProgress *arg2, s32 arg3);
-Gfx *func_global_asm_80708DA4(Gfx *dl, s16 arg1, CharacterChange* arg2);
-Gfx *func_global_asm_80709344(Gfx *dl);
-s32 func_global_asm_8070943C(void);
-void func_global_asm_80709464(u8 playerIndex);
+// TODO: healthHudDraw has no documented signature
+// TODO: healthHudReset has no documented signature but has been matched
+void healthApplyPendingDelta(s32 playerIndex, CharacterChange *arg1, PlayerProgress *arg2, s32 arg3);
+Gfx *healthHudUpdateDraw(Gfx *dl, s16 arg1, CharacterChange* arg2);
+Gfx *healthHudDrawAll(Gfx *dl);
+s32 healthGetPerMelon(void);
+void healthRefill(u8 playerIndex);
 
 // global_asm/code_10E1D0.c
-void func_global_asm_807094D0(u8 arg0);
-// TODO: func_global_asm_807095E4 has no documented signature
-// TODO: func_global_asm_80709890 has no documented signature
-// TODO: func_global_asm_80709ACC has no documented signature but has been matched
-// TODO: func_global_asm_80709BC4 has no documented signature
-// TODO: func_global_asm_8070A220 has no documented signature
-// TODO: func_global_asm_8070A848 has no documented signature
-// TODO: func_global_asm_8070A934 has no documented signature
-void func_global_asm_8070AC74(Mtx *arg0, Gfx **dlp);
-void func_global_asm_8070AF24(void);
-// TODO: func_global_asm_8070B05C has no documented signature
+void transitionStart(u8 arg0);
+// TODO: fbBuildTileTable has no documented signature
+// TODO: meshBlobParse has no documented signature
+// TODO: meshComputeVertexRanges has no documented signature but has been matched
+// TODO: meshDrawTextured has no documented signature
+// TODO: meshApplyAnimation has no documented signature
+// TODO: fbCopySetAlpha has no documented signature
+// TODO: transitionRunFrame has no documented signature
+void transitionBeginDisplayList(Mtx *arg0, Gfx **dlp);
+void transitionInit(void);
+// TODO: transitionMaskFramebuffer has no documented signature
 void setIntroStoryPlaying(u8 arg0);
 u8 isIntroStoryPlaying(void);
-// TODO: func_global_asm_8070B324 has no documented signature
-// TODO: func_global_asm_8070B7EC has no documented signature
+// TODO: transitionSetAudioVolume has no documented signature
+// TODO: transitionRender has no documented signature
 
-// global_asm/code_110F00.c
+// global_asm/math/matrix.c
 s32 func_global_asm_8070C200(f32 x);
-void func_global_asm_8070C210(float (*mf)[4], f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
-void func_global_asm_8070C27C(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
-// TODO: func_global_asm_8070C2D8 has no documented signature
-void func_global_asm_8070C590(f32 (*arg0)[4], f32 (*arg1)[4], f32 (*arg2)[4]);
-// TODO: func_global_asm_8070C808 has no documented signature
-void func_global_asm_8070C89C(float (*mf)[4], f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_8070C8F4(float (*mf)[4], f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_8070C990(float (*mf)[4], f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_8070C9E8(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_8070CA2C(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_8070CA70(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_8070CAB4(float (*mf)[4], f32 arg1);
-void func_global_asm_8070CB2C(float (*mf)[4], f32 arg1);
-void func_global_asm_8070CBA4(float (*mf)[4], f32 arg1);
-void func_global_asm_8070CC1C(Mtx *arg0, f32 arg1);
-void func_global_asm_8070CC54(Mtx *arg0, f32 arg1);
-void func_global_asm_8070CC8C(Mtx *arg0, f32 arg1);
-void func_global_asm_8070CCC4(float (*mf)[4]);
-void func_global_asm_8070CD14(Mtx *arg0);
-void func_global_asm_8070CD44(float (*mf)[4], f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_8070CD8C(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_8070CDD0(f32 (*arg0)[4], f32 (*arg1)[4], f32 arg2, f32 arg3, f32 arg4);
-void func_global_asm_8070D020(Mtx *arg0, Mtx *arg1, f32 arg2, f32 arg3, f32 arg4);
-void func_global_asm_8070D07C(f32 (*mf)[4], f32 (*mf2)[4], f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
-void func_global_asm_8070D300(Mtx *arg0, Mtx *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
+void mtxScaleTranslateF(float (*mf)[4], f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
+void mtxScaleTranslateL(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
+// TODO: mtxMulAffineAliasSafeF has no documented signature
+void mtxMulAffineF(f32 (*arg0)[4], f32 (*arg1)[4], f32 (*arg2)[4]);
+// TODO: mtxTransformPointF has no documented signature
+void mtxRotateXRatioF(float (*mf)[4], f32 arg1, f32 arg2, f32 arg3);
+void mtxRotateYRatioF(float (*mf)[4], f32 arg1, f32 arg2, f32 arg3);
+void mtxRotateZRatioF(float (*mf)[4], f32 arg1, f32 arg2, f32 arg3);
+void mtxRotateXRatioL(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3);
+void mtxRotateYRatioL(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3);
+void mtxRotateZRatioL(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3);
+void mtxRotateXDegF(float (*mf)[4], f32 arg1);
+void mtxRotateYDegF(float (*mf)[4], f32 arg1);
+void mtxRotateZDegF(float (*mf)[4], f32 arg1);
+void mtxRotateXDegL(Mtx *arg0, f32 arg1);
+void mtxRotateYDegL(Mtx *arg0, f32 arg1);
+void mtxRotateZDegL(Mtx *arg0, f32 arg1);
+void mtxIdentityF(float (*mf)[4]);
+void mtxIdentityL(Mtx *arg0);
+void mtxTranslateF(float (*mf)[4], f32 arg1, f32 arg2, f32 arg3);
+void mtxTranslateL(Mtx *arg0, f32 arg1, f32 arg2, f32 arg3);
+void mtxLookDirF(f32 (*arg0)[4], f32 (*arg1)[4], f32 arg2, f32 arg3, f32 arg4);
+void mtxLookDirL(Mtx *arg0, Mtx *arg1, f32 arg2, f32 arg3, f32 arg4);
+void mtxLookDirPosF(f32 (*mf)[4], f32 (*mf2)[4], f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
+void mtxLookDirPosL(Mtx *arg0, Mtx *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 
 // global_asm/code_112080.c
-// TODO: func_global_asm_8070D380 has no documented signature but has been matched
-// TODO: func_global_asm_8070D3CC has no documented signature but has been matched
-// TODO: func_global_asm_8070D464 has no documented signature but has been matched
-// TODO: func_global_asm_8070D568 has no documented signature but has been matched
-// TODO: func_global_asm_8070D654 has no documented signature but has been matched
-// TODO: func_global_asm_8070D6D8 has no documented signature but has been matched
-// TODO: func_global_asm_8070D754 has no documented signature but has been matched
-// TODO: func_global_asm_8070D82C has no documented signature
+// TODO: streamReadBytes has no documented signature but has been matched
+// TODO: resParseRecord has no documented signature but has been matched
+// TODO: resParseVariant has no documented signature but has been matched
+// TODO: resParseItem has no documented signature but has been matched
+// TODO: resParseItemList has no documented signature but has been matched
+// TODO: resParseList has no documented signature but has been matched
+// TODO: resQueueGetOrCreate has no documented signature but has been matched
+// TODO: resQueueAddEntry has no documented signature
 void loadText(Actor *arg0, u16 fileIndex, u8 textIndex);
-// TODO: func_global_asm_8070D928 has no documented signature but has been matched
-void func_global_asm_8070D970(u16 arg0);
-void func_global_asm_8070D9AC(Struct806A57C0_2 *arg0);
-void func_global_asm_8070DA28(AAD_global_asm_806A4DDC *arg0);
-void func_global_asm_8070DA74(Actor *arg0);
-// TODO: func_global_asm_8070DB7C has no documented signature but has been matched
-// TODO: func_global_asm_8070DB9C has no documented signature
-// TODO: func_global_asm_8070DC40 has no documented signature but has been matched
-// TODO: func_global_asm_8070DCA4 has no documented signature but has been matched
-// TODO: func_global_asm_8070DD18 has no documented signature but has been matched
-// TODO: func_global_asm_8070DD44 has no documented signature
-s32 func_global_asm_8070DDDC(u16 arg0, s32 arg1);
-// TODO: func_global_asm_8070DED4 has no documented signature
-// TODO: func_global_asm_8070E2AC has no documented signature but has been matched
-void func_global_asm_8070E34C(AAD_global_asm_8070E548 *arg0, Struct8070E548_unk4 *arg1, Struct8070DDDC *arg2);
-void func_global_asm_8070E548(Actor *arg0, u16 arg1, u8 arg2);
+// TODO: resNodeFindById has no documented signature but has been matched
+void resNodeDecRef(u16 arg0);
+void resNodeFree(Struct806A57C0_2 *arg0);
+void resNodeListFree(AAD_global_asm_806A4DDC *arg0);
+void resQueueRemove(Actor *arg0);
+// TODO: resFreeRecordData has no documented signature but has been matched
+// TODO: resFreeRecord has no documented signature
+// TODO: resFreeRecordList has no documented signature but has been matched
+// TODO: resFreeRecordListArray has no documented signature but has been matched
+// TODO: resNodeDestroy has no documented signature but has been matched
+// TODO: resListTick has no documented signature
+s32 resNodeGetOrLoad(u16 arg0, s32 arg1);
+// TODO: textLayoutAppendRows has no documented signature
+// TODO: textLayoutAppendCommandList has no documented signature but has been matched
+void resGridBuildGroups(AAD_global_asm_8070E548 *arg0, Struct8070E548_unk4 *arg1, Struct8070DDDC *arg2);
+void resApplyKind(Actor *arg0, u16 arg1, u8 arg2);
 u8 *getTextString(s32 fileIndex, s32 stringIndex, s32 arg2);
-void func_global_asm_8070E808(Actor *arg0, Actor *arg1);
-void func_global_asm_8070E8C8(void);
-void func_global_asm_8070E8DC(u8 arg0);
+void resQueueProcessNext(Actor *arg0, Actor *arg1);
+void resListReset(void);
+void resQueueSetValue(u8 arg0);
 
 // global_asm/code_1135F0.c
-// TODO: func_global_asm_8070E8F0 has no documented signature
-void func_global_asm_8070F2C8(s16 arg0, s16 arg1, u8 arg2, u8 arg3);
-void func_global_asm_8070F2FC(Gfx **arg0, s16 arg1, s16 arg2);
+// TODO: dlAppendTextureLoad has no documented signature
+void dlSetTextureScaleAndFlip(s16 arg0, s16 arg1, u8 arg2, u8 arg3);
+void dlAppendTextureRectangle(Gfx **arg0, s16 arg1, s16 arg2);
 
 // global_asm/code_114270.c
-void func_global_asm_8070F570(void);
-void func_global_asm_8070F5CC(u8 arg0, s16 arg1, f32 arg2, s16 arg3, s16 arg4, u8 arg5);
-// TODO: func_global_asm_8070FA58 has no documented signature but has been matched
-// TODO: func_global_asm_8070FC40 has no documented signature but has been matched
-// TODO: func_global_asm_8070FCCC has no documented signature
-// TODO: func_global_asm_8071006C has no documented signature but has been matched
-// TODO: func_global_asm_80710174 has no documented signature but has been matched
-// TODO: func_global_asm_807102AC has no documented signature
-// TODO: func_global_asm_807103E0 has no documented signature
-// TODO: func_global_asm_807105D4 has no documented signature
-Gfx *func_global_asm_80710CA0(Gfx *dl, Actor *arg1);
-void func_global_asm_80711410(f32 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4);
-void func_global_asm_80711950(f32, s16, s16);
-// TODO: func_global_asm_80711BD0 has no documented signature
-void func_global_asm_80711F90(f32 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4);
-s32 func_global_asm_807122B4(void);
-void func_global_asm_80712490(Maps newMap, s32 newExit, u8 newGameMode);
-void func_global_asm_807124B8(Maps newMap, s32 cutsceneIndex, u8 newGameMode);
-void func_global_asm_80712524(Maps newMap, s32 cutsceneIndex);
-s32 func_global_asm_80712548(void);
-void func_global_asm_80712574(void);
-void func_global_asm_8071261C(void);
-u8 func_global_asm_80712628(void);
-void func_global_asm_80712634(Maps newMap, s32 arg1);
+void effectSpritePoolReset(void);
+void effectSpritePoolSpawn(u8 arg0, s16 arg1, f32 arg2, s16 arg3, s16 arg4, u8 arg5);
+// TODO: effectSpriteParticleTrackCamera has no documented signature but has been matched
+// TODO: effectSpriteParticleWrapX has no documented signature but has been matched
+// TODO: effectSpriteParticleUpdateRain has no documented signature
+// TODO: effectSpriteParticleUpdateBanana has no documented signature but has been matched
+// TODO: effectSpriteParticleUpdateSnow has no documented signature but has been matched
+// TODO: effectSpriteParticleUpdateFluff has no documented signature
+// TODO: effectSpriteParticleUpdateFlutter has no documented signature
+// TODO: effectSpritePoolLoadTexture has no documented signature
+Gfx *effectSpriteRenderPool(Gfx *dl, Actor *arg1);
+void weatherSpawnRain(f32 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4);
+void weatherSpawnSnow(f32, s16, s16);
+// TODO: weatherSpawnDriftParticles has no documented signature
+void weatherSpawnBananas(f32 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4);
+s32 effectSpritePoolFadeOut(void);
+void menuTransitionWithState(Maps newMap, s32 newExit, u8 newGameMode);
+void menuTransitionRequest(Maps newMap, s32 cutsceneIndex, u8 newGameMode);
+void menuTransitionToMap(Maps newMap, s32 cutsceneIndex);
+s32 menuCalculateBonusDuration(void);
+void menuTimerInit(void);
+void menuClearTimerFlag(void);
+u8 menuGetTimerFlag(void);
+void menuTransitionRequestTypeB(Maps newMap, s32 arg1);
 int gameIsInDKTheatreMode(void);
-void func_global_asm_8071268C(void);
-void func_global_asm_807126B0(Maps newMap, s32 newExit, s32 characterIndex, s8 moves, s8 simianSlam, s8 instrument, s8 melons);
-void func_global_asm_80712774(Maps newMap);
-s32 func_global_asm_80712798(void);
-void func_global_asm_807127B4(void);
-void func_global_asm_807127F4(s32 isDKTheatre);
-void func_global_asm_80712830(Actor *arg0, s32 exit);
-void func_global_asm_80712944(OSContPad *arg0);
-void func_global_asm_80712A40(void);
+void menuSetTransitionTypeBFlag(void);
+void menuSetupPlayerInventory(Maps newMap, s32 newExit, s32 characterIndex, s8 moves, s8 simianSlam, s8 instrument, s8 melons);
+void menuTransitionWithStateD(Maps newMap);
+s32 menuIsTransitionActive(void);
+void menuResetAndTransitionToCredits(void);
+void menuTransitionToCreditsOrMap28(s32 isDKTheatre);
+void playerRefillHealth(Actor *arg0, s32 exit);
+void controllerFilterInput(OSContPad *arg0);
+void menuSeedRandom(void);
 
 // global_asm/code_117880.c
-void func_global_asm_80712B80(void);
-void func_global_asm_80712BD4(void);
-void func_global_asm_80712EDC(void);
-void func_global_asm_80712F10(Maps *arg0, s32 *arg1);
-void func_global_asm_80712FC8(void);
-void func_global_asm_80713088(void);
-void func_global_asm_807130D4(void);
-void func_global_asm_80713168(void);
-void func_global_asm_807131BC(void);
-void func_global_asm_8071321C(void);
-void func_global_asm_80713270(void);
-Gfx *func_global_asm_807132DC(Gfx *dl);
-Gfx *func_global_asm_8071338C(Gfx *dl);
-Gfx *func_global_asm_80713438(Gfx *dl, u8 arg1);
-Gfx *func_global_asm_807135B4(Gfx *dl);
-s32 func_global_asm_8071375C(s32 arg0);
-Gfx *func_global_asm_80713764(Gfx *dl, u8 arg1, f32 arg2);
-Gfx *func_global_asm_807138A4(Gfx *dl);
-Gfx *func_global_asm_807138CC(Gfx *dl);
-Gfx *func_global_asm_80713AA8(Gfx *dl);
-Gfx *func_global_asm_80713B40(Gfx *dl);
-void func_global_asm_80713C8C(void);
-Gfx *func_global_asm_80713DFC(Gfx *dl);
-s32 func_global_asm_80713EA8(s32 arg0);
-// TODO: func_global_asm_80713EB0 has no documented signature
-// TODO: func_global_asm_80714060 has no documented signature
+void menuSetupDemoPlayback(void);
+void menuCheckMapTransitionOnLoad(void);
+void menuReturnToTitle(void);
+void menuCheckCutsceneTransition(Maps *arg0, s32 *arg1);
+void menuUpdateTitleOrTransition(void);
+void menuHandleTitleScreenTransition(void);
+void menuHandleCutsceneScreenTransition(void);
+void menuHandleIntroScreenTransition(void);
+void menuStartDemo(void);
+void menuHandleBonusStageTransition(void);
+void menuHandleDemoModeTransition(void);
+Gfx *menuOverlayGfxInit(Gfx *dl);
+Gfx *menuDrawDemoHeaderText(Gfx *dl);
+Gfx *menuDrawDemoCaption(Gfx *dl, u8 arg1);
+Gfx *menuDrawBlinkingPromptText(Gfx *dl);
+s32 mathIdentityS32(s32 arg0);
+Gfx *menuDrawDemoSprite(Gfx *dl, u8 arg1, f32 arg2);
+Gfx *menuDrawPromptOverlay(Gfx *dl);
+Gfx *menuDrawDemoOverlay(Gfx *dl);
+Gfx *menuGameOverGfxInit(Gfx *dl);
+Gfx *menuDrawGameOverText(Gfx *dl);
+void menuTimerUpdateCountdown(void);
+Gfx *hudDrawCountdownTimer(Gfx *dl);
+s32 mathIdentityS32B(s32 arg0);
+// TODO: menuTransitionToMapIfUnlocked has no documented signature
+// TODO: screenStateTickAndDraw has no documented signature
 int gameIsInDKTVMode(void);
 int gameIsInAdventureMode(void);
-int func_global_asm_80714360(void);
+int menuIsTransitionType8(void);
 int gameIsInQuitGameMode(void);
 int gameIsInSnidesBonusGameMode(void);
 int gameIsInMysteryMenuMinigameMode(void);
 int gameIsInMainMenuMode(void);
-int func_global_asm_80714464(void);
-void func_global_asm_807144B8(s8 arg0);
-void func_global_asm_8071458C(void);
-void func_global_asm_807145F8(void);
-int func_global_asm_80714608(s32 arg0);
-void func_global_asm_80714638(void);
-void func_global_asm_80714660(void);
+int menuIsTransitionTypeAOrE(void);
+void menuStartGameFromSave(s8 arg0);
+void mpStartMatch(void);
+void menuSetDemoActive(void);
+int mpIsMatchType(s32 arg0);
+void menuReturnToTitleWithMode3(void);
+void menuNoop714660(void);
 
 // global_asm/code_119370.c
-void func_global_asm_80714670(void);
-s32 func_global_asm_807146A4(s32 arg0);
-void func_global_asm_807146E0(u8 *arg0, u8 *arg1, u8 *arg2);
-void func_global_asm_807146F4(s16 *arg0, s16 *arg1, s16 *arg2);
-void func_global_asm_80714708(u8 *arg0, s16 *arg1, s16 *arg2);
-// TODO: func_global_asm_80714778 has no documented signature
-void func_global_asm_80714944(s32 arg0);
-void func_global_asm_80714950(s32 arg0);
-void func_global_asm_8071495C(void);
-void func_global_asm_8071496C(s16 arg0);
-void func_global_asm_8071497C(u16 arg0);
-void func_global_asm_8071498C(void *arg0);
-void func_global_asm_80714998(u8 arg0);
-void func_global_asm_807149A8(s16 arg0);
-void func_global_asm_807149B8(u8 arg0);
+void effectResetLists(void);
+s32 effectGridFindByTargetId(s32 arg0);
+void effectGridGetByteDimensions(u8 *arg0, u8 *arg1, u8 *arg2);
+void effectGridGetCellDimensions(s16 *arg0, s16 *arg1, s16 *arg2);
+void effectGridGetScaledDimensions(u8 *arg0, s16 *arg1, s16 *arg2);
+// TODO: effectGridRegister has no documented signature
+void effectSetStartFrame(s32 arg0);
+void effectSetSpeed(s32 arg0);
+void effectSetScreenSpace(void);
+void effectSetStartDelay(s16 arg0);
+void effectSetScreenRotation(u16 arg0);
+void effectSetCallback(void *arg0);
+void effectSetFrameDelay(u8 arg0);
+void effectSetMaxDistance(s16 arg0);
+void effectSetDepth(u8 arg0);
 void changeActorColor(u8 red, u8 green, u8 blue, u8 alpha);
-void func_global_asm_807149FC(s32 arg0);
-void func_global_asm_80714A08(f32 arg0, f32 arg1);
-void func_global_asm_80714A28(u16 arg0);
-void func_global_asm_80714A38(u8 arg0);
-void func_global_asm_80714A58(s16 arg0);
-void func_global_asm_80714A68(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_global_asm_80714A9C(void);
-Struct80717D84 *func_global_asm_80714B84(void *arg0, f32 arg1, s32 arg2, s32 arg3, u8 arg4);
-Struct80717D84 *func_global_asm_80714C08(void *sprite, f32 scale, Actor *actor, s32 boneIndex, u8 arg4);
+void effectSetDuration(s32 arg0);
+void effectSetScale(f32 arg0, f32 arg1);
+void effectSetFlags(u16 arg0);
+void effectFlagsOr(u8 arg0);
+void effectSetChunkFilter(s16 arg0);
+void effectSetBounds(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
+void effectResetState(void);
+Struct80717D84 *effectCreateAtModelNode(void *arg0, f32 arg1, s32 arg2, s32 arg3, u8 arg4);
+Struct80717D84 *effectCreateAtActorBone(void *sprite, f32 scale, Actor *actor, s32 boneIndex, u8 arg4);
 Struct80717D84 *drawSpriteAtPosition(void *sprite, f32 scale, f32 x, f32 y, f32 z);
-Struct80717D84 *func_global_asm_80714D08(void *sprite, f32 scale, f32 x, f32 y, f32 z, Actor *actor, s32 arg6, s32 boneIndex, u8 arg8);
-// TODO: func_global_asm_8071509C has no documented signature
-// TODO: func_global_asm_80715270 has no documented signature
-void func_global_asm_8071586C(Actor *arg0);
-void func_global_asm_807158C0(void);
-void func_global_asm_80715908(Struct80717D84 *arg0);
-// TODO: func_global_asm_80715A3C has no documented signature
-// TODO: func_global_asm_80715B30 has no documented signature
-f32 func_global_asm_80715E38(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
-// TODO: func_global_asm_80715E94 has no documented signature
-void func_global_asm_80716F10(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_80716FB4(Struct80717D84 *arg0, s32 arg1);
+Struct80717D84 *effectCreate(void *sprite, f32 scale, f32 x, f32 y, f32 z, Actor *actor, s32 arg6, s32 boneIndex, u8 arg8);
+// TODO: effectBuildGridVertices has no documented signature
+// TODO: effectUpdateAll has no documented signature
+void effectFreeByOwner(Actor *arg0);
+void effectFreeAll(void);
+void effectFreeAndUnlink(Struct80717D84 *arg0);
+// TODO: effectLoadFrameAssets has no documented signature
+// TODO: effectComputeTransformMatrix has no documented signature
+f32 distance3D(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
+// TODO: effectGridBuildDisplayList has no documented signature
+void effectZRotationMatrixUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectZSpinMatrixUpdate(Struct80717D84 *arg0, s32 arg1);
 
 // global_asm/code_11BE00.c
-// TODO: func_global_asm_80717100 has no documented signature
-void func_global_asm_8071720C(Struct80717D84 *arg0, s32 arg1);
-// TODO: func_global_asm_80717404 has no documented signature
-void func_global_asm_80717760(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_80717814(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_80717930(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_80717B64(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_80717CE8(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_80717D4C(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_80717D84(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_80717DB4(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_80717F1C(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_80718080(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_807180F4(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_80718124(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-void func_global_asm_80718188(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071827C(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_80718380(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_807184F4(Struct80717D84 *arg0, s32 arg1);
-// TODO: func_global_asm_807186C8 has no documented signature
-void func_global_asm_807189BC(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_80718BF4(Struct80717D84 *arg0, s8 *arg1);
-// TODO: func_global_asm_8071910C has no documented signature
-// TODO: func_global_asm_807195D4 has no documented signature
-// TODO: func_global_asm_807197B4 has no documented signature
-void func_global_asm_80719A0C(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_80719B88(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_80719C00(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_80719EF4(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071A038(Struct80717D84 *arg0, s32 arg1);
-// TODO: func_global_asm_8071A1E4 has no documented signature
-void func_global_asm_8071A440(Struct80717D84 *arg0, s32 arg1);
-// TODO: func_global_asm_8071A674 has no documented signature
-void func_global_asm_8071A8B0(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071AADC(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071ABDC(Struct80717D84 *, s8 *); // TODO: Datatype
-void func_global_asm_8071AF30(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071B1AC(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071B24C(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071B2EC(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071B44C(Struct80717D84 *arg0, s32 arg1);
-// TODO: func_global_asm_8071B520 has no documented signature
-void func_global_asm_8071B758(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071B89C(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071B8EC(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071BB14(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071BC80(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071BE04(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071C004(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071C24C(Struct80717D84 *arg0, u8 *arg1);
-// TODO: func_global_asm_8071C48C has no documented signature
-void func_global_asm_8071C620(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071C818(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071C914(Struct80717D84 *arg0, s32 arg1);
-// TODO: func_global_asm_8071C9E8 has no documented signature
-// TODO: func_global_asm_8071CDE0 has no documented signature
-void func_global_asm_8071D0F0(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071D260(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071D28C(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071D5BC(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071D784(Struct80717D84 *arg0, s8 *arg1);
-// TODO: func_global_asm_8071D94C has no documented signature
-void func_global_asm_8071DB74(Struct80717D84 *arg0, u8 *arg1);
-void func_global_asm_8071DC90(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071E028(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071E110(Struct80717D84 *arg0, u8 arg1, u16 arg2, f32 arg3, f32 arg4, s32 arg5);
-void func_global_asm_8071E1C8(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071E3EC(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071E864(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071EA24(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071EB70(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071EDEC(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071EEA4(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071EEE0(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071EFDC(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071F034(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071F078(Struct80717D84 *arg0, s32 arg1);
-// TODO: func_global_asm_8071F1D0 has no documented signature
-void func_global_asm_8071F2F8(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071F3C0(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071F444(Struct80717D84 *arg0, s8 *arg1);
-void func_global_asm_8071F660(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071F758(Struct80717D84 *arg0, s32 arg1);
-void func_global_asm_8071F8E4(Struct80717D84 *arg0, u8 *arg1);
+// TODO: effectOrbitXZUpdate has no documented signature
+void effectPuffRiseUpdate(Struct80717D84 *arg0, s32 arg1);
+// TODO: effectConfettiPhysicsUpdate has no documented signature
+void effectTimerCountdownAlphaUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectRandomDriftVelocityUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectOrbitRiseUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectPlayerDistanceFadeUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectFadeInSinkUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectSinkBySpeedUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectLinearFadeAlphaUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectDriftXZUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectShrinkOffsetUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectShrinkAndVelocityUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectSinkZSpinUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectSpawnImpactPuff(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
+void effectFallUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectFadeOutMatrixUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectRandomYRotDecalUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectGroundDecalSpinUpdate(Struct80717D84 *arg0, s32 arg1);
+// TODO: effectInterpolationUpdate has no documented signature
+void effectProjectileDriftUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectWobbleRiseUpdate(Struct80717D84 *arg0, s8 *arg1);
+// TODO: effectTumbleBounceUpdate has no documented signature
+// TODO: effectSpiralDriftMatrixUpdate has no documented signature
+// TODO: effectWobbleScaleUpdate has no documented signature
+void effectDecelerateDriftUpdate(Struct80717D84 *arg0, s8 *arg1);
+void timedEffectCountdownTick(Struct80717D84 *arg0, s8 *arg1);
+void effectSpiralRiseUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectSpriteMotionUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectSpriteMatrixUpdate(Struct80717D84 *arg0, s32 arg1);
+// TODO: effectParticleArcUpdate has no documented signature
+void effectTimedLightIntensityFade(Struct80717D84 *arg0, s32 arg1);
+// TODO: timedLightOrbitUpdate has no documented signature
+void effectLightPulseOscillate(Struct80717D84 *arg0, s32 arg1);
+void effectLightFlickerDecay(Struct80717D84 *arg0, s32 arg1);
+void effectRadialSprayUpdate(Struct80717D84 *, s8 *); // TODO: Datatype
+void effectFollowParentUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectDownwardDriftUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectUpwardDriftUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectSineHorizontalDriftUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectSineDriftUpdate(Struct80717D84 *arg0, s32 arg1);
+// TODO: effectGroundBounceUpdate has no documented signature
+void effectFadeRatioStepUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectPuffExpandFadeUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectSparkSpawnUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectSpinBillboardingUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectRandomPitchDriftUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectWaveMotionUpdate(Struct80717D84 *arg0, s32 arg1);
+void timedLightPulse(Struct80717D84 *arg0, s8 *arg1);
+void effectFallingSparkUpdate(Struct80717D84 *arg0, u8 *arg1);
+// TODO: effectLightPulseTealUpdate has no documented signature
+void effectRandomDirectionDriftUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectShrinkFadeMatrixUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectGrowExpandMatrixUpdate(Struct80717D84 *arg0, s32 arg1);
+// TODO: effectWispWanderUpdate has no documented signature
+// TODO: effectWispHomeUpdate has no documented signature
+void effectConvergeOnNodeUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectLifetimeCountdownUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectOrbitSourceUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectShockwaveRingUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectBallisticUpdate(Struct80717D84 *arg0, s8 *arg1);
+// TODO: effectFallStateInit has no documented signature
+void effectFloorFallUpdate(Struct80717D84 *arg0, u8 *arg1);
+void effectActorOrbitFollowUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectBeamRotateUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectArcMotionInit(Struct80717D84 *arg0, u8 arg1, u16 arg2, f32 arg3, f32 arg4, s32 arg5);
+void effectArcAroundActorUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectLightGrowShrinkUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectDecelDriftFadeUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectBurstParticleUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectProximityFadeUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectEaseToTargetNodeUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectScaleYFromSpeedUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectScaleSpinUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectGrowFadeUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectFollowPlayerUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectScatterFallUpdate(Struct80717D84 *arg0, s32 arg1);
+// TODO: effectCircleRiseFadeUpdate has no documented signature
+void effectRiseWithGravityUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectScaleWithOwnerUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectSwayRiseUpdate(Struct80717D84 *arg0, s8 *arg1);
+void effectSinePulseSpinUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectPulseSpinUpdate(Struct80717D84 *arg0, s32 arg1);
+void effectLerpPathUpdate(Struct80717D84 *arg0, u8 *arg1);
 
 // global_asm/code_126260.c
-void func_global_asm_80721560(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5);
-void func_global_asm_807215AC(s8 arg0, s8 arg1, s8 arg2);
-void func_global_asm_807215D0(s8 arg0, s8 arg1);
-void func_global_asm_807215EC(void);
-void func_global_asm_8072167C(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
+void commandSetParameters(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5);
+void commandSetColor(s8 arg0, s8 arg1, s8 arg2);
+void commandSetFlags(s8 arg0, s8 arg1);
+void commandStateInit(void);
+void lightEasePlayerTarget(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
 void addActorRecolor(Actor *actor, s16 x, s16 y, s16 z, u8 alpha, u8 red, u8 green, u8 blue, u8);
-// TODO: func_global_asm_80721814 has no documented signature
-void func_global_asm_80722280(void);
-// TODO: func_global_asm_80722294 has no documented signature
+// TODO: commandApplyToLight has no documented signature
+void commandQueueReset(void);
+// TODO: actorBuildLightDisplayList has no documented signature
 
 // global_asm/code_127B00.c
-void func_global_asm_80722E00(Maps map);
-// TODO: func_global_asm_80722E48 has no documented signature but has been matched
-s32 func_global_asm_80722FEC(u8 arg0);
-s32 func_global_asm_80723020(Actor *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, u8 arg6);
-void func_global_asm_80723284(s32 arg0, u8 arg1);
-void func_global_asm_807232B8(s32 arg0, u8 arg1);
-void func_global_asm_807232EC(s32 arg0, u8 arg1);
-void func_global_asm_80723320(s32 arg0, s32 arg1);
-void func_global_asm_8072334C(s32 arg0, u8 arg1);
-void func_global_asm_80723380(s32 arg0, u8 arg1);
-void func_global_asm_807233B4(Actor *arg0);
-void func_global_asm_80723428(s32 arg0);
-void func_global_asm_80723484(s32 arg0, Actor *arg1);
-void func_global_asm_807238D4(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3);
-u8 func_global_asm_80723C98(s32 arg0);
-// TODO: func_global_asm_80723CCC has no documented signature
-// TODO: func_global_asm_80723F88 has no documented signature
-void func_global_asm_80724154(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 *arg4, f32 *arg5);
-// TODO: func_global_asm_80724308 has no documented signature
-s16 func_global_asm_807245D8(s32 arg0);
+void pathFreeAsset(Maps map);
+// TODO: pathTableLoad has no documented signature but has been matched
+s32 pathExists(u8 arg0);
+s32 pathPlaybackStart(Actor *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, u8 arg6);
+void pathPlaybackSetSpeed(s32 arg0, u8 arg1);
+void pathPlaybackSetLooping(s32 arg0, u8 arg1);
+void pathPlaybackSetLoopMode(s32 arg0, u8 arg1);
+void pathPlaybackSetLoopLimit(s32 arg0, s32 arg1);
+void pathPlaybackSetActive(s32 arg0, u8 arg1);
+void pathPlaybackSetDirection(s32 arg0, u8 arg1);
+void pathPlaybackStopForActor(Actor *arg0);
+void pathPlaybackFree(s32 arg0);
+void pathPlaybackAdvance(s32 arg0, Actor *arg1);
+void pathPlaybackGetPosition(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3);
+u8 pathPlaybackIsActive(s32 arg0);
+// TODO: pathSplineSample has no documented signature
+// TODO: pathFindClosestPoint has no documented signature
+void pathRefineClosestPoint(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 *arg4, f32 *arg5);
+// TODO: pathSplineDistance has no documented signature
+s16 pathEntryCount(s32 arg0);
 
 // global_asm/done/code_1292F0.c
-void func_global_asm_807245F0(Actor *arg0, u8 arg1);
-void func_global_asm_80724874(Actor *arg0);
+void pathFollowUpdateHeading(Actor *arg0, u8 arg1);
+void pathFollowFree(Actor *arg0);
 
 // global_asm/code_1295B0.c
-void func_global_asm_807248B0(Actor *arg0, f32 arg1);
-void func_global_asm_80724994(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s32 func_global_asm_80724A20(void);
-void func_global_asm_80724A9C(u8 arg0, u8 arg1, u8 arg2);
-void func_global_asm_80724B5C(u8 arg0, u8 arg1, f32 *x, f32 *y, f32 *z);
-void func_global_asm_80724C2C(s16 arg0);
-void func_global_asm_80724C78(void* arg0);
-void func_global_asm_80724CA4(s16 arg0, s16 arg1);
-void func_global_asm_80724D28(s16 arg0, s16 arg1);
-void func_global_asm_80724DB0(s16 arg0, s16 arg1);
-void func_global_asm_80724E48(u8 arg0);
-// TODO: func_global_asm_807255A8 has no documented signature
-u8 func_global_asm_80725B38(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5);
-// TODO: func_global_asm_80725BA4 has no documented signature but has been matched
-u8 func_global_asm_80725DC0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6);
-// TODO: func_global_asm_80725ED4 has no documented signature
-s32 func_global_asm_80726164(Actor *actor, s16 x, s16 y, s16 z, FenceStruct *arg4);
-// TODO: func_global_asm_807264B0 has no documented signature
-void func_global_asm_807266E8(Actor *arg0, CharacterSpawner *arg1);
-// TODO: func_global_asm_80726744 has no documented signature
-u8 func_global_asm_80726D7C(u8 arg0);
-u8 func_global_asm_80726DC0(u8 arg0);
-u8 func_global_asm_80726DEC(u8 arg0, u8 arg1);
-void func_global_asm_80726E60(u16 arg0, u8 arg1);
-void func_global_asm_80726EE0(u8 arg0);
-void func_global_asm_8072707C(s16 arg0, u8 arg1, u16 arg2);
+void actorSetUniformScale(Actor *arg0, f32 arg1);
+void spawnNodesSendVolumeTrigger(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+s32 volumeTriggerApplyActorState(void);
+void zoneEntrySetDisabled(u8 arg0, u8 arg1, u8 arg2);
+void zoneEntryGetPosition(u8 arg0, u8 arg1, f32 *x, f32 *y, f32 *z);
+void actorKnockbackFromAttacker(s16 arg0);
+void spawnNodesInitForMap(void* arg0);
+void actorAllocBoneRotations(s16 arg0, s16 arg1);
+void actorAllocBoneOffsets(s16 arg0, s16 arg1);
+void actorAllocBoneScales(s16 arg0, s16 arg1);
+void actorTrackBoneTowardTarget(u8 arg0);
+// TODO: lineSegmentIntersect2D has no documented signature
+u8 rectContainsPoint2D(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5);
+// TODO: polygonContainsPoint2D has no documented signature but has been matched
+u8 segmentIntersectsCircle2D(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6);
+// TODO: zoneFindBestReachablePoint has no documented signature
+s32 zoneCanReachPoint(Actor *actor, s16 x, s16 y, s16 z, FenceStruct *arg4);
+// TODO: zoneCheckActorInside has no documented signature
+void actorSetPositionFromPoint(Actor *arg0, CharacterSpawner *arg1);
+// TODO: spawnNodeInitActorFromEntry has no documented signature
+u8 spawnNodeHasActor(u8 arg0);
+u8 spawnNodeIsInCooldown(u8 arg0);
+u8 spawnNodeHasState(u8 arg0, u8 arg1);
+void spawnNodesSetActorStateByFlag(u16 arg0, u8 arg1);
+void spawnNodesSetRespawnHold(u8 arg0);
+void spawnNodeActivateAndSetState(s16 arg0, u8 arg1, u16 arg2);
 Actor *getSpawnerTiedActor(s16 spawn_trigger, u16 arg1);
-u8 func_global_asm_80727194(Actor *arg0);
-Actor *func_global_asm_807271F4(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6);
-void func_global_asm_807273A8(s16 arg0, u8 arg1);
-void func_global_asm_8072752C(s16 arg0, s16 x1, s16 y1, s16 z1, s16 x2, s16 y2, s16 z2, s16 arg7, s16 arg8);
-void func_global_asm_80727678(void);
-void func_global_asm_807278C0(EnemySpawner *arg0);
-void func_global_asm_80727958(void);
-u8 func_global_asm_80727F20(EnemySpawner *arg0, s32 arg1);
-u8 func_global_asm_80728004(EnemySpawner *arg0, s32 arg1);
-u8 func_global_asm_807280C8(EnemySpawner *arg0, s32 arg1);
-// TODO: func_global_asm_8072818C has no documented signature
-// TODO: func_global_asm_8072827C has no documented signature but has been matched
-// TODO: func_global_asm_80728300 has no documented signature
-u8 func_global_asm_8072881C(u8 arg0, u32 *arg1);
-void func_global_asm_80728950(u8 arg0);
-void func_global_asm_807289B0(u8 arg0, u8 arg1);
-// TODO: func_global_asm_807289E8 has no documented signature
-void func_global_asm_80729AA4(u8 arg0);
+u8 spawnNodeIdForActor(Actor *arg0);
+Actor *spawnNodeSpawnById(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6);
+void spawnNodeSpawnAtTablePoint(s16 arg0, u8 arg1);
+void spawnNodeSpawnFacingPoint(s16 arg0, s16 x1, s16 y1, s16 z1, s16 x2, s16 y2, s16 z2, s16 arg7, s16 arg8);
+void spawnNodesProcessVolumeTriggers(void);
+void spawnNodeSelectEntry(EnemySpawner *arg0);
+void spawnNodesUpdate(void);
+u8 spawnNodeInRangeAndVisible(EnemySpawner *arg0, s32 arg1);
+u8 spawnNodeActorInRangeAndVisible(EnemySpawner *arg0, s32 arg1);
+u8 spawnNodeActorOutOfRangeOrHidden(EnemySpawner *arg0, s32 arg1);
+// TODO: spawnNodeActorOutOfRangeScaled has no documented signature
+// TODO: spawnNodeAssignZone has no documented signature but has been matched
+// TODO: spawnNodeListInitFromMap has no documented signature
+u8 currentActorAnimTryIdleVariant(u8 arg0, u32 *arg1);
+void currentActorAnimFinish(u8 arg0);
+void currentActorAnimSetFrame(u8 arg0, u8 arg1);
+// TODO: zoneEntrySpawnEffect has no documented signature
+void spawnNodeSignalActor(u8 arg0);
 
 // global_asm/code_12E800.c
 void initializeCharacterSpawnerActor(void);
-void func_global_asm_80729E6C(void);
-// TODO: func_global_asm_80729EB0 has no documented signature
-// TODO: func_global_asm_8072A450 has no documented signature
-void func_global_asm_8072A714(void);
-void func_global_asm_8072A7DC(void);
-// TODO: func_global_asm_8072A86C has no documented signature
-void func_global_asm_8072A920(s16 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, f32 arg6, f32 arg7, u16 arg8);
-// TODO: func_global_asm_8072AA80 has no documented signature
-u8 func_global_asm_8072AB74(u8 arg0, f32 x, f32 z, u16 arg3, f32 arg4);
-void func_global_asm_8072B324(Actor *arg0, s32 arg1);
-void func_global_asm_8072B330(u16 arg0);
-void func_global_asm_8072B438(u16 arg0);
-void func_global_asm_8072B59C(u8 arg0, s16 arg1, s32 arg2);
-void func_global_asm_8072B608(void);
-void func_global_asm_8072B79C(s16 arg0, s16 arg1, s16 arg2);
-void func_global_asm_8072B7CC(s32 arg0);
-u8 func_global_asm_8072C670(u8 arg0, s8 *arg1);
-void func_global_asm_8072C870(u8 arg0, u8 arg1, s32 arg2);
-// TODO: func_global_asm_8072C918 has no documented signature
-void func_global_asm_8072CFE8(s16 *arg0, s16 *arg1, s16 *arg2);
-void func_global_asm_8072D08C(void);
-u8 func_global_asm_8072D13C(u8 arg0, s32 arg1);
-void func_global_asm_8072D714(Actor *arg0, s32 arg1);
-void func_global_asm_8072D99C(void);
-void func_global_asm_8072D9D4(void);
-void func_global_asm_8072DA60(void);
-void func_global_asm_8072DAA4(void);
-void func_global_asm_8072DB68(s32 arg0);
-void func_global_asm_8072DC7C(u8 arg0);
-// TODO: func_global_asm_8072DCF4 has no documented signature
-s32 func_global_asm_8072DE10(u16 arg0);
-void func_global_asm_8072DE44(s32 arg0);
-void func_global_asm_8072DEA8(s32 arg0, u8 arg1, Actor *arg2);
-void func_global_asm_8072E02C(void);
-// TODO: func_global_asm_8072E0A8 has no documented signature
+void actorApplyGravity(void);
+// TODO: actorTurnTowardTarget has no documented signature
+// TODO: behaviourUpdateShadowAlpha has no documented signature
+void behaviourCheckGroundImpactEffects(void);
+void actorUpdateStationaryTimer(void);
+// TODO: actorSetPitchVelocity has no documented signature
+void actorPitchEaseTowardPoint(s16 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, f32 arg6, f32 arg7, u16 arg8);
+// TODO: behaviourPickRandomTargetY has no documented signature
+u8 actorMoveWithinZone(u8 arg0, f32 x, f32 z, u16 arg3, f32 arg4);
+void actorSetTargetSpeed(Actor *arg0, s32 arg1);
+void actorUpdateAnimSpeedFromSpeed(u16 arg0);
+void actorApproachTargetSpeed(u16 arg0);
+void actorSetBehaviourState(u8 arg0, s16 arg1, s32 arg2);
+void actorAddPulsingLight(void);
+void behaviourSetAnimIds(s16 arg0, s16 arg1, s16 arg2);
+void behaviourUpdateContactAndState(s32 arg0);
+u8 behaviourCheckTargetCollisionMode(u8 arg0, s8 *arg1);
+void behaviourSetChaseState(u8 arg0, u8 arg1, s32 arg2);
+// TODO: enemyAggroStateUpdate has no documented signature
+void patrolGetNextWaypointPos(s16 *arg0, s16 *arg1, s16 *arg2);
 #ifdef TARGET_PC
-u8 func_global_asm_8072E0A8(s32 arg0, s16 arg1); // callers used an implicit int, reading junk above the u8
+s16 patrolGetTargetAngle(void);
+#else
+void patrolGetTargetAngle(void);
 #endif
-void func_global_asm_8072E1A4(u8 arg0, Actor *arg1);
-u8 func_global_asm_8072E22C(u16 arg0);
-void func_global_asm_8072E2B0(Actor *arg0, f32 *arg1, f32 *arg2, f32 *arg3);
-void func_global_asm_8072E320(f32 arg0);
-u8 func_global_asm_8072E54C(void);
+u8 patrolPathStep(u8 arg0, s32 arg1);
+void behaviourCalculateDamageForce(Actor *arg0, s32 arg1);
+void behaviourSetFloorAndState40(void);
+void behaviourSpawnPuffParticle(void);
+void sfxPlayAtFBD6CPosition(void);
+void behaviourSpawnDropParticle(void);
+void behaviourAddSlotQueueValueB(s32 arg0);
+void behaviourFadeOutWithinZone(u8 arg0);
+// TODO: actorIsTargetWithinAngleDeg has no documented signature
+s32 behaviourIsTargetWithinAngle(u16 arg0);
+void actorSetDefaultState(s32 arg0);
+void behaviourSpawnExplosionAndSound(s32 arg0, u8 arg1, Actor *arg2);
+void actorRollEaseZero(void);
+// TODO: behaviourIsTargetWithinRadiusAndAngle has no documented signature
+#ifdef TARGET_PC
+u8 behaviourIsTargetWithinRadiusAndAngle(s32 arg0, s16 arg1); // callers used an implicit int, reading junk above the u8
+#endif
+void actorTurnTowardActorYaw(u8 arg0, Actor *arg1);
+u8 actorIsTargetWithinDistance(u16 arg0);
+void actorGetNodePosOrPosition(Actor *arg0, f32 *arg1, f32 *arg2, f32 *arg3);
+void actorAlignToMotion(f32 arg0);
+u8 behaviourCheckRandomAnimTrigger(void);
 
 // global_asm/done/triggers.c
-u8 func_global_asm_8072E5B0(void);
-// TODO: func_global_asm_8072E5FC has no documented signature but has been matched
-void func_global_asm_8072E740(Maps map);
-s32 func_global_asm_8072E7DC(s16 arg0, Actor **arg1);
-void func_global_asm_8072E868(void);
-// TODO: func_global_asm_8072EA90 has no documented signature but has been matched
-void func_global_asm_8072EC94(s32 arg0, u8 arg1);
-void func_global_asm_8072ECFC(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
+u8 playerIsAirborne(void);
+// TODO: volumeTriggerTableLoad has no documented signature but has been matched
+void volumeTriggerTableInit(Maps map);
+s32 actorFindActiveByType(s16 arg0, Actor **arg1);
+void volumeTriggerUpdateAll(void);
+// TODO: volumeTriggerUpdate has no documented signature but has been matched
+void volumeTriggerSetEnabled(s32 arg0, u8 arg1);
+void volumeTriggerSetPosition(s32 arg0, s16 arg1, s16 arg2, s16 arg3);
 
 // global_asm/code_133A90.c
-void func_global_asm_8072ED90(void);
-void func_global_asm_8072ED9C(Actor *arg0, u8 arg1, u8 arg2);
-void func_global_asm_8072EE0C(Actor *arg0, u8 arg1, u8 arg2);
-void func_global_asm_8072EE7C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 argA, u8 argB, f32 argC, f32 argD, u8 argE);
-void func_global_asm_8072EF7C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, u8 arg8, s16 arg9, s16 argA, s16 argB, s16 argC);
-void func_global_asm_8072F09C(Actor *arg0);
-void func_global_asm_8072F120(void);
-// TODO: func_global_asm_8072F230 has no documented signature
-u8 func_global_asm_8072F4A8(Actor *arg0, u8 arg1, f32 *arg2, f32 *arg3, f32 *arg4);
-// TODO: func_global_asm_8072F59C has no documented signature
-s32 func_global_asm_8072F8D4(Struct807FDCC0 *arg0, s32 arg1, s16 arg2);
-f32 func_global_asm_8072FA14(Actor *arg0, PlayerAdditionalActorData *arg1, Struct807FDCC0 *arg2, u8 arg3);
-// TODO: func_global_asm_8072FCC4 has no documented signature
-void func_global_asm_8072FDD4(Struct807FDCC0 *arg0, f32 arg1, s8 *arg2, f32 *arg3);
-// TODO: func_global_asm_8072FE60 has no documented signature
-// TODO: func_global_asm_807300BC has no documented signature
-// TODO: func_global_asm_80730408 has no documented signature
-void func_global_asm_80730AEC(u8 arg0, f32 arg1, Struct807FDCC0 *arg2, f32 *arg3, f32 *arg4, f32 *arg5);
-void func_global_asm_80730D60(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, void **arg4, void **arg5);
-// TODO: func_global_asm_80730E18 has no documented signature
+void proxPathListClear(void);
+void proxPathSetEnabled(Actor *arg0, u8 arg1, u8 arg2);
+void proxPathSetEndBehavior(Actor *arg0, u8 arg1, u8 arg2);
+void proxPathAdd(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 argA, u8 argB, f32 argC, f32 argD, u8 argE);
+void proxPathSetSegment(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6, f32 arg7, u8 arg8, s16 arg9, s16 argA, s16 argB, s16 argC);
+void proxPathRemoveOwner(Actor *arg0);
+void proxPathUpdateAllPlayers(void);
+// TODO: proxPathAttachNearestToPlayer has no documented signature
+u8 proxPathGetActorPosition(Actor *arg0, u8 arg1, f32 *arg2, f32 *arg3, f32 *arg4);
+// TODO: proxPathFindNearestSegment has no documented signature
+s32 proxPathSegmentAngleCheck(Struct807FDCC0 *arg0, s32 arg1, s16 arg2);
+f32 proxPathAttachToSegment(Actor *arg0, PlayerAdditionalActorData *arg1, Struct807FDCC0 *arg2, u8 arg3);
+// TODO: proxPathGetDistanceAt has no documented signature
+void proxPathFindDistanceSegment(Struct807FDCC0 *arg0, f32 arg1, s8 *arg2, f32 *arg3);
+// TODO: proxPathAdvance has no documented signature
+// TODO: proxPathFollowerStep has no documented signature
+// TODO: proxPathActorFollowSpline has no documented signature
+void proxPathInterpolatePosition(u8 arg0, f32 arg1, Struct807FDCC0 *arg2, f32 *arg3, f32 *arg4, f32 *arg5);
+void proxPathGetSegmentMatrices(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, void **arg4, void **arg5);
+// TODO: mtxLerpL has no documented signature
 
 // global_asm/code_135D30.c
-void func_global_asm_80731030(void); // clearTemporaryFlags()
+void flagsClearAllBank2(void); // clearTemporaryFlags()
 void clearPermanentFlags(void);
 void clearGlobalFlags(void);
 u8 isFlagSet(s16 flagIndex, u8 flagType);
-void func_global_asm_807311C4(s16 arg0);
+void flagUpdateRangeCompletion(s16 arg0);
 void setFlag(s16 flagIndex, u8 newValue, u8 flagType);
-void func_global_asm_807313BC(void);
-void func_global_asm_80731410(s16 arg0, s16 arg1, s16 arg2, u8 arg3);
-void func_global_asm_807314F4(s16 arg0, s16 arg1);
-u8 func_global_asm_807315D4(s16 arg0, s16 arg1);
-u8 func_global_asm_80731654(s16 arg0, s16 arg1);
-s16 func_global_asm_80731784(s16 map, s16 spawnerID, s32 *arg2);
-s32 func_global_asm_807317FC(s16 arg0, s16 arg1);
-s32 func_global_asm_807318AC(s16 arg0, s16 arg1);
-s16 func_global_asm_8073195C(s16 arg0);
-u8 func_global_asm_8073198C(s16 arg0);
-s32 func_global_asm_807319D8(s32 arg0, s32 arg1, s32 arg2);
-s32 func_global_asm_80731A04(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void flagTempsPruneUnloadedMaps(void);
+void flagTempRegister(s16 arg0, s16 arg1, s16 arg2, u8 arg3);
+void flagSetForMapObject(s16 arg0, s16 arg1);
+u8 flagGetForMapObject(s16 arg0, s16 arg1);
+u8 flagValueForMapObject(s16 arg0, s16 arg1);
+s16 spawnFlagLookup(s16 map, s16 spawnerID, s32 *arg2);
+s32 spawnFlagConditionMet(s16 arg0, s16 arg1);
+s32 flagTryTriggerOnce(s16 arg0, s16 arg1);
+s16 flagLookupIdByIndex(s16 arg0);
+u8 flagLookupValueById(s16 arg0);
+s32 flagGridIndex(s32 arg0, s32 arg1, s32 arg2);
+s32 flagGridSumRows(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 countSetFlags(s32 startIndex, s32 length, u8 flagType);
 
 // global_asm/code_136820.c
-void func_global_asm_80731B20(s32 arg0, s32 arg1, s32 arg2);
-void func_global_asm_80731B60(s32 arg0);
-void func_global_asm_80731B88(u8 arg0);
-void func_global_asm_80731D20(char*, ...);
-// TODO: func_global_asm_80731E68 has no documented signature
-// TODO: func_global_asm_8073202C has no documented signature
-// TODO: func_global_asm_80732064 has no documented signature
-s32 func_global_asm_8073209C(s32 instruction, s32 *shift, s32 *addr, s32 **addr_0);
-void func_global_asm_80732158(OSThread *arg0);
-// TODO: func_global_asm_80732280 has no documented signature
+void faultFontInit(s32 arg0, s32 arg1, s32 arg2);
+void faultFontSetColorMode(s32 arg0);
+void faultDrawGlyph(u8 arg0);
+void faultPrintf(char*, ...);
+// TODO: faultDrawRegs has no documented signature
+// TODO: unwindDecodeLoadRa has no documented signature
+// TODO: unwindDecodeAddiuSp has no documented signature
+s32 unwindDecodeJrRa(s32 instruction, s32 *shift, s32 *addr, s32 **addr_0);
+void faultUnwindStack(OSThread *arg0);
+// TODO: faultThreadMain has no documented signature
 void raiseException(u8 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_global_asm_8073239C(void);
+void faultThreadInit(void);
 
 // global_asm/audio/heap.c
 // TODO: alHeapInit has no documented signature but has been matched
@@ -3845,54 +3864,54 @@ void func_global_asm_8073239C(void);
 // TODO: _bnkfPatchWaveTable has no documented signature but has been matched
 
 // global_asm/audio/code_137630.c
-// TODO: func_global_asm_80732930 has no documented signature
-// TODO: func_global_asm_807329AC has no documented signature but has been matched
-// TODO: func_global_asm_80732B3C has no documented signature but has been matched
-// TODO: func_global_asm_80732D80 has no documented signature but has been matched
-f32 func_global_asm_80732DAC(f32 arg0);
-// TODO: func_global_asm_80732DEC has no documented signature but has been matched
+// TODO: oscVibratoDepthPow has no documented signature
+// TODO: oscInit has no documented signature but has been matched
+// TODO: oscUpdate has no documented signature but has been matched
+// TODO: oscStop has no documented signature but has been matched
+f32 oscSinAngle(f32 arg0);
+// TODO: oscSetupConfig has no documented signature but has been matched
 
 // global_asm/audio/csplayer.c
-// TODO: func_global_asm_80732F10 has no documented signature but has been matched
-// TODO: func_global_asm_80733180 has no documented signature
-// TODO: func_global_asm_80733A88 has no documented signature but has been matched
-// TODO: func_global_asm_80733B88 has no documented signature
-// TODO: func_global_asm_80733C34 has no documented signature
-// TODO: func_global_asm_80733D8C has no documented signature
-// TODO: func_global_asm_80735624 has no documented signature but has been matched
-// TODO: func_global_asm_80735864 has no documented signature but has been matched
-// TODO: func_global_asm_80735958 has no documented signature but has been matched
-// TODO: func_global_asm_807359A0 has no documented signature but has been matched
-// TODO: func_global_asm_80735A34 has no documented signature but has been matched
+// TODO: n_alCSPlayerNew has no documented signature but has been matched
+// TODO: __n_CSPVoiceHandler has no documented signature
+// TODO: __n_CSPHandleNextSeqEvent has no documented signature but has been matched
+// TODO: __n_CSPUpdateChanVol has no documented signature
+// TODO: __n_CSPUpdateChanFxPan has no documented signature
+// TODO: __n_CSPHandleMIDIMsg has no documented signature
+// TODO: __n_CSPHandleMetaMsg has no documented signature but has been matched
+// TODO: __n_CSPRepostEvent has no documented signature but has been matched
+// TODO: __n_setUsptFromTempo has no documented signature but has been matched
+// TODO: __n_CSPPostNextSeqEvent has no documented signature but has been matched
+// TODO: n_alCSPSetMaxVoices has no documented signature but has been matched
 
 // global_asm/audio/cspsetbank.c
 void func_global_asm_80735A50(ALSeqPlayer *arg0, ALBank *arg1);
 
 // global_asm/audio/code_13A7A0.c
 // TODO: func_global_asm_80735AA0 has no documented signature
-// TODO: func_global_asm_80735CF4 has no documented signature but has been matched
-// TODO: func_global_asm_80735DBC has no documented signature
-// TODO: func_global_asm_80736FB8 has no documented signature but has been matched
-// TODO: func_global_asm_80737028 has no documented signature but has been matched
-// TODO: func_global_asm_807370A4 has no documented signature but has been matched
-// TODO: func_global_asm_80737198 has no documented signature but has been matched
-// TODO: func_global_asm_8073726C has no documented signature
-// TODO: func_global_asm_8073749C has no documented signature but has been matched
+// TODO: __n_sndpVoiceHandler has no documented signature but has been matched
+// TODO: __n_handleEvent has no documented signature
+// TODO: __n_sndpDestroyState has no documented signature but has been matched
+// TODO: __n_sndpPostPitch has no documented signature but has been matched
+// TODO: __n_removeEvents has no documented signature but has been matched
+// TODO: n_alSndpCountStates has no documented signature but has been matched
+// TODO: __n_allocState has no documented signature
+// TODO: __n_freeState has no documented signature but has been matched
 // TODO: func_global_asm_807375E0 has no documented signature but has been matched
 // TODO: func_global_asm_80737608 has no documented signature but has been matched
 struct sndstate *func_global_asm_80737638(ALBank *arg0, s16 soundnum, u16 vol, ALPan pan, f32 pitch, u8 fxmix, struct sndstate **handleptr);
 // TODO: func_global_asm_80737924 has no documented signature but has been matched
-void func_global_asm_80737990(u8 arg0);
-void func_global_asm_80737A4C(void);
-void func_global_asm_80737A74(void);
-void func_global_asm_80737A9C(void);
-void func_global_asm_80737AC4(s32 arg0, s16 arg1, s32 arg2);
-u16 func_global_asm_80737B2C(u8 arg0);
-void func_global_asm_80737B58(u8 arg0, u16 arg1);
+void __n_sndpStopByFlags(u8 arg0);
+void n_alSndpStopAll(void);
+void n_alSndpStopChained(void);
+void n_alSndpStopSustained(void);
+void n_alSndpPostEvent(s32 arg0, s16 arg1, s32 arg2);
+u16 n_alSndpGetGroupVol(u8 arg0);
+void n_alSndpSetGroupVol(u8 arg0, u16 arg1);
 
 // global_asm/audio/code_13C920.c
-void func_global_asm_80737C20(s32 arg0);
-void func_global_asm_80737CF4(s32 arg0, s32 arg1);
+void configureCSPOutputMode(s32 arg0);
+void updateCSPOutputChannelMode(s32 arg0, s32 arg1);
 
 // global_asm/audio/seqpgetstate.c
 s32 func_global_asm_80737E30(ALSeqPlayer *seqp);
@@ -3901,20 +3920,20 @@ s32 func_global_asm_80737E30(ALSeqPlayer *seqp);
 void func_global_asm_80737E50(ALCSPlayer *seqp);
 
 // global_asm/audio/code_13CB90.c
-// TODO: func_global_asm_80737E90 has no documented signature but has been matched
-// TODO: func_global_asm_80737EA4 has no documented signature but has been matched
-// TODO: func_global_asm_80737F0C has no documented signature but has been matched
-// TODO: func_global_asm_80737F40 has no documented signature but has been matched
-// TODO: func_global_asm_80737FD8 has no documented signature
-// TODO: func_global_asm_8073801C has no documented signature
-// TODO: func_global_asm_80738080 has no documented signature
-// TODO: func_global_asm_807380CC has no documented signature
-// TODO: func_global_asm_80738118 has no documented signature
+// TODO: alCSPSetEventQueue has no documented signature but has been matched
+// TODO: setCSPInstrumentFlags has no documented signature but has been matched
+// TODO: setCSPChannelStateValue has no documented signature but has been matched
+// TODO: resetCSPChannelStates has no documented signature but has been matched
+// TODO: alCSPChannelResetControl has no documented signature
+// TODO: enableCSPChannel has no documented signature
+// TODO: alCSPChannelSetControl has no documented signature
+// TODO: setCSPChannelPortamento has no documented signature
+// TODO: setCSPChannelStopControl has no documented signature
 
 // global_asm/audio/code_13CE70.c
-void func_global_asm_80738170(ALSeqPlayer *seqp, u8 arg1, u8 arg2);
-void func_global_asm_807381D8(ALSeqPlayer *seqp, f32 arg1, f32 arg2);
-void func_global_asm_80738230(ALSeqPlayer *seqp, u8 arg1, u8 arg2);
+void alCSPSetChlFX1Mix(ALSeqPlayer *seqp, u8 arg1, u8 arg2);
+void alCSPSetChlPanVolume(ALSeqPlayer *seqp, f32 arg1, f32 arg2);
+void alCSPSetChlFX2Mix(ALSeqPlayer *seqp, u8 arg1, u8 arg2);
 
 // global_asm/audio/code_13CFA0.c
 void func_global_asm_807382A0(ALSeqPlayer *seqp, s32 arg1, u8 arg2, u8 arg3, u8 arg4);
@@ -3926,13 +3945,13 @@ void func_global_asm_807382A0(ALSeqPlayer *seqp, s32 arg1, u8 arg2, u8 arg3, u8 
 s32 func_global_asm_807383B0(ALSeqPlayer *arg0);
 
 // global_asm/audio/code_13D100.c
-void func_global_asm_80738400(ALSeqPlayer *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4);
+void alCSPSetFXParam(ALSeqPlayer *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4);
 
 // global_asm/audio/cseq.c
 void alCSeqSetLoc(ALCSeq *seq, ALCSeqMarker *m);
 void alCSeqGetLoc(ALCSeq *seq, ALCSeqMarker *marker);
 void n_alCSeqNewMarker(ALCSeq *seq, ALCSeqMarker *m, u32 ticks);
-// TODO: func_global_asm_80738E58 has no documented signature
+// TODO: __n_alCSeqNextDelta has no documented signature
 u8 __getTrackByte(ALCSeq *seq, s32 track);
 s32 __readVarLen(ALCSeq *seq, s32 track);
 
@@ -3972,7 +3991,7 @@ void alSepqSetVol(ALSeqPlayer *seqp, s16 vol);
 // TODO: __n_lookupVoice has no documented signature
 // TODO: __n_lookupSoundQuick has no documented signature
 // TODO: __n_vsVol has no documented signature but has been matched
-// TODO: func_global_asm_8073A7B8 has no documented signature
+// TODO: n_alCSPClampVoiceFXMix has no documented signature
 // TODO: __n_vsDelta has no documented signature but has been matched
 // TODO: __n_vsPan has no documented signature but has been matched
 // TODO: __n_initFromBank has no documented signature but has been matched
@@ -3992,7 +4011,7 @@ void func_global_asm_8073B560(ALPlayer *arg0);
 
 // global_asm/audio/code_1402D0.c
 void func_global_asm_8073B5D0(ALPlayer *arg0);
-void func_global_asm_8073B640(ALPlayer *arg0);
+void n_alSynAddCSPPlayer(ALPlayer *arg0);
 
 // global_asm/audio/n_synstopvoice.c
 // TODO: n_alSynStopVoice has no documented signature but has been matched
@@ -4005,39 +4024,39 @@ void func_global_asm_8073B640(ALPlayer *arg0);
 
 // global_asm/audio/n_synsetpitch.c
 // TODO: func_global_asm_8073B900 has no documented signature but has been matched
-// TODO: func_global_asm_8073B9B0 has no documented signature but has been matched
-// TODO: func_global_asm_8073BA60 has no documented signature but has been matched
-void func_global_asm_8073BB10(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4);
+// TODO: n_alSynSetLowpassCutoff has no documented signature but has been matched
+// TODO: n_alSynSetLowpassGain has no documented signature but has been matched
+void computeBiquadCoefficients(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4);
 void _init_lpfilter(Struct8073BC74 *arg0);
-// TODO: func_global_asm_8073BDC4 has no documented signature
-void func_global_asm_8073BE54(Struct8073BC74 *arg0, f32 arg1);
+// TODO: n_alSemitonesToPitchRatio has no documented signature
+void rebuildLowPassCoefficients(Struct8073BC74 *arg0, f32 arg1);
 // TODO: n_alFxNew has no documented signature but has been matched
 // TODO: alN_PVoiceNew has no documented signature but has been matched
 
 // global_asm/audio/code_141520.c
 // TODO: func_global_asm_8073C820 has no documented signature but has been matched
-// TODO: func_global_asm_8073C8D0 has no documented signature but has been matched
-// TODO: func_global_asm_8073C948 has no documented signature but has been matched
+// TODO: n_alSynGetFXDelay has no documented signature but has been matched
+// TODO: n_alSynGetFXFeedback has no documented signature but has been matched
 void func_global_asm_8073C9C0(s32 arg0, s16 arg1, s32 arg2);
-// TODO: func_global_asm_8073CA04 has no documented signature but has been matched
+// TODO: n_alSynSetFXFilterParam has no documented signature but has been matched
 
 // global_asm/audio/synallocvoice.c
 // TODO: func_global_asm_8073CAC0 has no documented signature
-// TODO: func_global_asm_8073CC94 has no documented signature but has been matched
+// TODO: __n_allocPVoice has no documented signature but has been matched
 
 // global_asm/audio/synstartvoiceparam.c
 // TODO: func_global_asm_8073CDD0 has no documented signature but has been matched
 
 // global_asm/audio/code_141C00.c
 // TODO: func_global_asm_8073CF00 has no documented signature but has been matched
-// TODO: func_global_asm_8073CFB0 has no documented signature but has been matched
-// TODO: func_global_asm_8073D060 has no documented signature but has been matched
+// TODO: n_alSynAllocVoicePriorityB has no documented signature but has been matched
+// TODO: __n_alCSeqGetNextDelta has no documented signature but has been matched
 
 // global_asm/audio/n_syndelete.c
 void n_alSynDelete(void);
 
 // global_asm/audio/code_141E60.c
-// TODO: func_global_asm_8073D160 has no documented signature but has been matched
+// TODO: n_alSynNewFx has no documented signature but has been matched
 
 // global_asm/audio/code_141EF0.c
 // TODO: n_alFxPull has no documented signature
@@ -4047,7 +4066,7 @@ void n_alSynDelete(void);
 // TODO: _n_saveBuffer has no documented signature but has been matched
 // TODO: func_global_asm_8073E63C has no documented signature but has been matched
 // TODO: _doModFunc has no documented signature but has been matched
-// TODO: func_global_asm_8073E800 has no documented signature but has been matched
+// TODO: n_alSynOutputPull has no documented signature but has been matched
 
 // global_asm/audio/synsetpriority.c
 // TODO: func_global_asm_8073E8A0 has no documented signature but has been matched
@@ -4067,7 +4086,7 @@ s16 _getRate(f32 arg0, f32 arg1, s32 arg2, u16 *arg3);
 
 // global_asm/audio/code_144E00.c
 // TODO: func_global_asm_80740100 has no documented signature
-// TODO: func_global_asm_807407A8 has no documented signature
+// TODO: _decodeChunk has no documented signature
 // TODO: func_global_asm_80740A90 has no documented signature but has been matched
 
 // global_asm/audio/code_145950.c
@@ -4365,14 +4384,22 @@ void func_race_800292D0(Actor *arg0);
 void sealRaceSetup(void);
 void func_race_800294A8(void);
 f32 func_race_8002978C(void);
+#ifdef TARGET_PC
+void func_race_80029F88(Actor *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4);
+#else
 void func_race_80029F88(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+#endif
 // TODO: func_race_8002A080 has no documented signature but has been matched
 // TODO: func_race_8002A0AC has no documented signature
 
 // race/code_6650.c
 void initializeCastleCarRace(Actor *arg0);
 // TODO: func_race_8002A7F8 has no documented signature but has been matched
+#ifdef TARGET_PC
+Gfx *func_race_8002AE6C(Gfx *dl, Actor *arg1);
+#else
 void func_race_8002AE6C(Gfx *dl, Actor *arg1);
+#endif
 void func_race_8002AE9C(void);
 // TODO: func_race_8002B180 has no documented signature
 // TODO: func_race_8002B518 has no documented signature but has been matched
@@ -4828,6 +4855,6 @@ void func_jetpac_8002AE00(Gfx **arg0);
 void func_jetpac_8002AE94(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 void func_jetpac_8002AEC8(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 void func_jetpac_8002AEFC(Gfx **arg0, char *string, s32 x, s32 y, s32 arg4);
-void func_global_asm_8060B140(u32 arg0, u8 *arg1, s32 *arg2, u8 arg3, u8 arg4, u8 arg5, u8 *arg6);
+void dmaReadAssetDecompress(u32 arg0, u8 *arg1, s32 *arg2, u8 arg3, u8 arg4, u8 arg5, u8 *arg6);
 
 #endif

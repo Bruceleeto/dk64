@@ -1,14 +1,14 @@
 #include "common.h"
 
 // Not 100% on these signatures
-void func_global_asm_8072C918(s16, s16, s16);
+void enemyAggroStateUpdate(s16, s16, s16);
 
-void func_global_asm_806AD260(s16 arg0, u8 arg1, s32 arg2) {
+void actorPatrolFollowerUpdate(s16 arg0, u8 arg1, s32 arg2) {
     if (arg0 != 0) {
         if (D_global_asm_807FBB70.unk200 == 9 || D_global_asm_807FBB70.unk15 != 0) {
             if (gCurrentActorPointer->control_state != 0x37) {
                 gCurrentActorPointer->y_velocity = 200.0f;
-                func_global_asm_8072D714(D_global_asm_807FBB70.unk1FC, arg0);
+                behaviourCalculateDamageForce(D_global_asm_807FBB70.unk1FC, arg0);
             }
         }
     }
@@ -17,22 +17,22 @@ void func_global_asm_806AD260(s16 arg0, u8 arg1, s32 arg2) {
         case 0x10:
         case 0x15:
         case 0x23:
-            func_global_asm_8072AB74(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, (gCurrentActorPointer->unk6A & 1) ? (u16)arg2 : (u16)arg2 | 2, 0);
+            actorMoveWithinZone(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, (gCurrentActorPointer->unk6A & 1) ? (u16)arg2 : (u16)arg2 | 2, 0);
             break;
         case 0x2:
         case 0x3:
         case 0x7:
         case 0x35:
-            func_global_asm_8072AB74(gCurrentActorPointer->control_state, D_global_asm_807FDC90->unkA, D_global_asm_807FDC90->unkE, arg2, 0);
+            actorMoveWithinZone(gCurrentActorPointer->control_state, D_global_asm_807FDC90->unkA, D_global_asm_807FDC90->unkE, arg2, 0);
             break;
         case 0x37:
             // TODO: Is there a better way to express case 2 in this switch?
             switch (gCurrentActorPointer->control_state_progress) {
                 case 0:
-                    func_global_asm_8072AB74(0x37, 0, 0, ((u16)arg2 | 0x4200), 0);
+                    actorMoveWithinZone(0x37, 0, 0, ((u16)arg2 | 0x4200), 0);
                     break;
                 case 1:
-                    func_global_asm_806A5C60(gCurrentActorPointer);
+                    sfxSpawnTableNodes(gCurrentActorPointer);
                     if (arg1 != 0) {
                         gCurrentActorPointer->control_state_progress = 2;
                         break;
@@ -40,11 +40,11 @@ void func_global_asm_806AD260(s16 arg0, u8 arg1, s32 arg2) {
                         gCurrentActorPointer->y_velocity = 100.0f;
                         gCurrentActorPointer->control_state_progress++;
                 case 2:
-                        func_global_asm_8072AB74(0x37, 0, 0, ((u16)arg2 | 0x4200), 0);
+                        actorMoveWithinZone(0x37, 0, 0, ((u16)arg2 | 0x4200), 0);
                     }
                     break;
                 case 3:
-                    func_global_asm_8072DC7C(0xA);
+                    behaviourFadeOutWithinZone(0xA);
                     break;
                 case 4:
                     gCurrentActorPointer->control_state = 0x40;
@@ -52,7 +52,7 @@ void func_global_asm_806AD260(s16 arg0, u8 arg1, s32 arg2) {
             }
             break;
         default:
-            func_global_asm_8072B7CC((s16)D_global_asm_807FDC98->unk28);
+            behaviourUpdateContactAndState((s16)D_global_asm_807FDC98->unk28);
             break;
     }
     switch (gCurrentActorPointer->control_state) {
@@ -61,29 +61,29 @@ void func_global_asm_806AD260(s16 arg0, u8 arg1, s32 arg2) {
             break;
         case 0x2:
         case 0x3:
-            func_global_asm_8072D13C(gCurrentActorPointer->control_state, 1);
+            patrolPathStep(gCurrentActorPointer->control_state, 1);
             // fallthrough
         default:
-            func_global_asm_8072C918(19600, (s16)D_global_asm_807FDC98->unk28, (s16)D_global_asm_807FDC98->unk2A);
+            enemyAggroStateUpdate(19600, (s16)D_global_asm_807FDC98->unk28, (s16)D_global_asm_807FDC98->unk2A);
             break;
     }
 }
 
-void func_global_asm_806AD54C(void) {
+void behaviourTrackingPatrolEnemyEvadeUpdate(void) {
     f32 dx, dz;
     Actor *klaptrap;
     s32 angleSign;
 
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_80724CA4(2, 1);
-        func_global_asm_8072B79C(0x1F8, 0x1F8, 0x1F9);
+        actorAllocBoneRotations(2, 1);
+        behaviourSetAnimIds(0x1F8, 0x1F8, 0x1F9);
         if (current_map == MAP_BEAVER_BOTHER_EASY || current_map == MAP_BEAVER_BOTHER_NORMAL || current_map == MAP_BEAVER_BOTHER_HARD) {
             gCurrentActorPointer->unk132 = 2;
         }
     }
     if ((gCurrentActorPointer->unk132 == 2) && (gCurrentActorPointer->control_state != 0x36)) {
-        klaptrap = func_global_asm_8067ADB4(0x11A);
+        klaptrap = actorFindByType(0x11A);
         if (klaptrap) {
             if (klaptrap->control_state != 0) {
                 if (!(D_global_asm_807FDC90->unk1A & 0x8000)) {
@@ -105,23 +105,23 @@ void func_global_asm_806AD54C(void) {
             }
         }
     }
-    func_global_asm_806AD260(0x1FA, 0, 0);
-    func_global_asm_80724E48(gCurrentActorPointer->control_state == 0x23 ? 0 : 2);
+    actorPatrolFollowerUpdate(0x1FA, 0, 0);
+    actorTrackBoneTowardTarget(gCurrentActorPointer->control_state == 0x23 ? 0 : 2);
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806AD7AC(void) {
+void behaviourTrackingPatrolEnemyUpdate(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_80724CA4(2, 1);
-        func_global_asm_8072B79C(0x1F8, 0x1F8, 0x1F9);
+        actorAllocBoneRotations(2, 1);
+        behaviourSetAnimIds(0x1F8, 0x1F8, 0x1F9);
     }
-    func_global_asm_806AD260(0x1FA, 0, 0);
-    func_global_asm_80724E48(gCurrentActorPointer->control_state == 0x23 ? 0 : 2);
+    actorPatrolFollowerUpdate(0x1FA, 0, 0);
+    actorTrackBoneTowardTarget(gCurrentActorPointer->control_state == 0x23 ? 0 : 2);
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806AD84C(void) {
+void actorFollowLinkedNodeFadeUpdate(void) {
     f32 temp_f0;
 
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
@@ -153,44 +153,44 @@ void func_global_asm_806AD84C(void) {
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806AD9AC(void) {
+void actorSpawnLinkedFollower(void) {
     spawnActor(ACTOR_SILK, 0xC0);
     gLastSpawnedActor->unk11C = gCurrentActorPointer;
     gLastSpawnedActor->draw_distance = 2000;
 }
 
-void func_global_asm_806AD9F4(void) {
+void behaviourDropInEnemyUpdate(void) {
     s32 tmp_t0;
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         D_global_asm_807FDC98->properties_bitfield |= 0x200;
-        func_global_asm_8072B79C(0x2F4, 0x2F4, 0x2F4);
+        behaviourSetAnimIds(0x2F4, 0x2F4, 0x2F4);
         if (gCurrentActorPointer->y_position != gCurrentActorPointer->floor) {
             gCurrentActorPointer->control_state = 0x1E;
             playActorAnimation(gCurrentActorPointer, 0x2F8);
-            func_global_asm_806AD9AC();
+            actorSpawnLinkedFollower();
         }
     }
     if (((D_global_asm_807FBB70.unk200 == 9) || D_global_asm_807FBB70.unk15) && (gCurrentActorPointer->control_state != 0x37)) {
-        func_global_asm_8072D714(D_global_asm_807FBB70.unk1FC, 0x2F7);
-        func_global_asm_8072B324(gCurrentActorPointer, 0);
+        behaviourCalculateDamageForce(D_global_asm_807FBB70.unk1FC, 0x2F7);
+        actorSetTargetSpeed(gCurrentActorPointer, 0);
         gCurrentActorPointer->unkB8 = -200.0f;
     } else if (D_global_asm_807FBB70.unk200 == 4) {
         gCurrentActorPointer->unk132 = 2;
-        func_global_asm_8072DEA8(0x2F6, 0x27, D_global_asm_807FBB70.unk1FC);
+        behaviourSpawnExplosionAndSound(0x2F6, 0x27, D_global_asm_807FBB70.unk1FC);
         gCurrentActorPointer->unkB8 *= 2;
         D_global_asm_807FDC90->unk2C = 0x1F4;
     }
     switch (gCurrentActorPointer->control_state) {
         case 30:
-            func_global_asm_8072AB74(0, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x4202, 0.0f);
+            actorMoveWithinZone(0, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x4202, 0.0f);
             if (gCurrentActorPointer->control_state_progress != 0) {
-                func_global_asm_8072DE44(0x2F4);
+                actorSetDefaultState(0x2F4);
             }
             break;
         case 39:
             tmp_t0 = 1;
-            func_global_asm_8072AB74(0, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x4300, 0.0f);
+            actorMoveWithinZone(0, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x4300, 0.0f);
             gCurrentActorPointer->y_rotation += D_global_asm_807FDC90->unk2C;
             if (D_global_asm_807FDC90->unk2C >= 0x15) {
                 D_global_asm_807FDC90->unk2C -= 0x14;
@@ -200,23 +200,23 @@ void func_global_asm_806AD9F4(void) {
             }
             if ((gCurrentActorPointer->control_state_progress) && (D_global_asm_807FDC90->unk2C == 0)) {
                 gCurrentActorPointer->unk132 = tmp_t0;
-                func_global_asm_8072DE44(0x2F4);
+                actorSetDefaultState(0x2F4);
             }
             break;
         case 40:
             switch (gCurrentActorPointer->control_state_progress) {
                 case 0:
-                    func_global_asm_8072B324(gCurrentActorPointer, 0);
+                    actorSetTargetSpeed(gCurrentActorPointer, 0);
                     playActorAnimation(gCurrentActorPointer, 0x2F5);
                     gCurrentActorPointer->control_state_progress++;
                 case 1:
-                    func_global_asm_8072AB74(0, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x4200, 0.0f);
+                    actorMoveWithinZone(0, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0x4200, 0.0f);
                     if (gCurrentActorPointer->unkB8 < 1.0f) {
                         gCurrentActorPointer->control_state_progress++;
                     }
                     break;
                 case 3:
-                    func_global_asm_8072DE44(0x2F4);
+                    actorSetDefaultState(0x2F4);
                     break;
             }
             break;
@@ -228,14 +228,14 @@ void func_global_asm_806AD9F4(void) {
                 }
             }
         default:
-            func_global_asm_806AD260(0, 1, 0);
+            actorPatrolFollowerUpdate(0, 1, 0);
             break;
     }
-    func_global_asm_8072881C(0, &D_global_asm_807FDC90->unk28);
+    currentActorAnimTryIdleVariant(0, &D_global_asm_807FDC90->unk28);
     renderActor(gCurrentActorPointer, 0);
 }
 
-void func_global_asm_806ADDD8(void) {
+void behaviourProximityChaseEnemyUpdate(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         D_global_asm_807FDC98->properties_bitfield |= 0x40;
@@ -244,7 +244,7 @@ void func_global_asm_806ADDD8(void) {
     switch (gCurrentActorPointer->control_state) {
         case 0:
         case 1:
-            if (func_global_asm_8072E22C(300)) {
+            if (actorIsTargetWithinDistance(300)) {
                 playActorAnimation(gCurrentActorPointer, 0x31AU);
                 gCurrentActorPointer->control_state = 0x23;
                 gCurrentActorPointer->control_state_progress = 0;
@@ -254,7 +254,7 @@ void func_global_asm_806ADDD8(void) {
             if (gCurrentActorPointer->animation_state->unk64 != 0x319) {
                 gCurrentActorPointer->control_state = 0x23;
                 gCurrentActorPointer->control_state_progress = 0;
-            } else if (func_global_asm_8072E22C(100)) {
+            } else if (actorIsTargetWithinDistance(100)) {
                 playActorAnimation(gCurrentActorPointer, 0x31B);
                 gCurrentActorPointer->control_state = 0x1E;
                 gCurrentActorPointer->control_state_progress = 0;
@@ -268,16 +268,16 @@ void func_global_asm_806ADDD8(void) {
             break;
         case 35:
             if ((gCurrentActorPointer->animation_state->unk64 == 0x31AU) && (gCurrentActorPointer->animation_state->unk0->unk4 > 4.0f)) {
-                func_global_asm_8072AB74(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0, 0.0f);
+                actorMoveWithinZone(gCurrentActorPointer->control_state, D_global_asm_807FDC94->x_position, D_global_asm_807FDC94->z_position, 0, 0.0f);
             }
-            if (!func_global_asm_8072E22C(300)) {
+            if (!actorIsTargetWithinDistance(300)) {
                 playActorAnimation(gCurrentActorPointer, 0x31C);
                 gCurrentActorPointer->control_state = 0;
                 gCurrentActorPointer->control_state_progress = 0;
             }
             break;
         default:
-            func_global_asm_8072B7CC(0x31AU);
+            behaviourUpdateContactAndState(0x31AU);
             break;
     }
     renderActor(gCurrentActorPointer, 0);

@@ -1,4 +1,5 @@
 #include <ultra64.h>
+u32 __osProbeTLB(void *);
 
 
 u32 osVirtualToPhysical(void *addr)

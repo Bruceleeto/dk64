@@ -14,16 +14,16 @@ void func_80677EC8(s32);
 s32 actorSpawnFromInfo(struct ActorSpawnInfo *);
 #endif
 #ifndef PROTO_SKIP_actorSpawn
-s32 actorSpawn(s32, s32);
+s32 spawnActor(s32, s32);
 #endif
 #ifndef PROTO_SKIP_actorSpawnSkipTypeInit
 s32 actorSpawnSkipTypeInit(s32);
 #endif
 #ifndef PROTO_SKIP_actorAllocate
-s32 actorAllocate();
+s32 actorAllocate(u16 type);
 #endif
 #ifndef PROTO_SKIP_actorDespawn
-s32 actorDespawn(Actor *);
+s32 deleteActor(Actor *);
 #endif
 #ifndef PROTO_SKIP_actorQueueOrDespawn
 s32 actorQueueOrDespawn(Actor *);
@@ -107,7 +107,7 @@ s32 actorRiderListContains(Actor *, Actor *);
 void actorRegisterGlobalCallback(ActorCallbackNode *);
 #endif
 #ifndef PROTO_SKIP_actorGlobalCallbacksDispatchAndFree
-void actorGlobalCallbacksDispatchAndFree();
+void actorGlobalCallbacksDispatchAndFree(u8 arg0);
 #endif
 #ifndef PROTO_SKIP_actorFreeCallbackList
 void actorFreeCallbackList(Actor *);
@@ -191,7 +191,7 @@ void actorUpdatePrevContactFlags(Actor *);
 u16 actorLookupClass(u16);
 #endif
 #ifndef PROTO_SKIP_actorCountOwnedByClass
-s32 actorCountOwnedByClass();
+s32 actorCountOwnedByClass(Actor *arg0, u16 arg1, s32 (*arg2) (Actor *));
 #endif
 #ifndef PROTO_SKIP_actorFindByType
 Actor *actorFindByType(u16);
@@ -224,7 +224,7 @@ void playerSetActiveGlobals(Actor *);
 u8 playerFindIndexByActor(Actor *);
 #endif
 #ifndef PROTO_SKIP_actorCopyPoseAndScale
-void actorCopyPoseAndScale(Actor *, Actor *, f32);
+void moveAndScaleActorToAnother(Actor *, Actor *, f32);
 #endif
 #ifndef PROTO_SKIP_actorTypeAEUpdate
 void actorTypeAEUpdate(void);

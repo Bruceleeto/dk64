@@ -1,4 +1,5 @@
 #include "common.h"
+void slotQueueUpdateGoldenBananaTotal(u8 playerIndex);
 
 typedef struct menu_struct_0 {
     u8  unk0;
@@ -68,7 +69,7 @@ static u8 D_menu_800330C0[16] = {
 };
 Mtx *D_menu_800330D0 = NULL;
 Vtx *D_menu_800330D4 = NULL;
-static s16 D_menu_800330D8 = NULL;
+static s16 D_menu_800330D8 = (s16)NULL;
 static Vtx D_menu_800330E0[20] = {
     {{{120,  132,  -10}, 0, {0x0000, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
     {{{1160, 132,  -10}, 0, {0x2800, 0x0000}, {0xFF, 0xFF, 0xFF, 0xFF }}},
@@ -120,7 +121,7 @@ void func_menu_80024000(MenuStruct80024000 *arg0) {
 
     temp_v1 = Struct80032F54[getLevelIndex(current_map, 0)][arg0->unk1 - 3];
     if (temp_v1 == 0) {
-        func_global_asm_8063DA40(D_menu_800330A4[arg0->unk1A - 1], 9);
+        csModelStateSetFirstByte(D_menu_800330A4[arg0->unk1A - 1], 9);
         arg0->unk0 = 4;
         arg0->unk1 = 0;
         return;
@@ -137,10 +138,10 @@ void func_menu_800240BC(MenuStruct0 *arg0) {
     arg0->unkC = -6.55f;
     arg0->unk14 = 6.6f;
     arg0->unk6 = 0;
-    func_global_asm_80714998(0);
-    func_global_asm_807149B8(1);
-    func_global_asm_807149FC(-1);
-    func_global_asm_80714998(0);
+    effectSetFrameDelay(0);
+    effectSetDepth(1);
+    effectSetDuration(-1);
+    effectSetFrameDelay(0);
     arg0->unk8 = drawSpriteAtPosition(&D_global_asm_80720268, 0.3f, 181.0f, 3.0f, 82.0f);
 }
 
@@ -154,14 +155,14 @@ void func_menu_80024154(MenuStruct0 *arg0) {
     arg0->unk6++;
     if (arg0->unk6 >= 0x16) {
         arg0->unk6 = 0;
-        func_global_asm_80715908(arg0->unk8);
+        effectFreeAndUnlink(arg0->unk8);
         arg0->unk8 = NULL;
     }
 }
 
 void func_menu_800241E8(void) {
-    func_global_asm_806CFF9C(gPlayerPointer);
-    func_global_asm_805FF898();
+    playerResumeLocomotion(gPlayerPointer);
+    mapTransitionToPreviousOrExit();
     playCutscene(NULL, 7, 1);
 }
 
@@ -171,9 +172,9 @@ void func_menu_80024224(MenuStruct0 *arg0, s32 arg1) {
 
     switch (arg0->unk1) {
         case 0:
-            if (func_global_asm_80629148()) {
+            if (currentActorTestClearFlag()) {
                 if (arg1 != 0) {
-                    func_global_asm_80629174();
+                    currentActorClearFlag();
                     loadText(gCurrentActorPointer, 0xB, 0);
                     temp = arg0->unk1A;
                     if (temp == 1) {
@@ -199,13 +200,13 @@ void func_menu_80024224(MenuStruct0 *arg0, s32 arg1) {
             break;
         case 1:
             if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-                func_global_asm_8061CB08();
+                camResumePath();
                 arg0->unk1++;
             }
             break;
         case 2:
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
                 if (arg0->unk1A != 0) {
                     playCutscene(NULL, 5, 1);
                     arg0->unk1++;
@@ -223,17 +224,17 @@ void func_menu_80024224(MenuStruct0 *arg0, s32 arg1) {
         case 8:
             if (arg0->unk6 != 0) {
                 if (arg0->unk6 == 1) {
-                    if (func_global_asm_80629148()) {
-                        func_global_asm_80629174();
+                    if (currentActorTestClearFlag()) {
+                        currentActorClearFlag();
                         arg0->unk6 = 2;
                     }
                 } else {
                     func_menu_80024154(arg0);
                 }
             }
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
-                func_menu_80024000(arg0);
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
+                func_menu_80024000((MenuStruct80024000 *)arg0);
             }
             break;
     }
@@ -242,7 +243,7 @@ void func_menu_80024224(MenuStruct0 *arg0, s32 arg1) {
 void func_menu_80024418(MenuStruct0 *arg0, s32 textIndex) {
     switch (arg0->unk1) {
         case 0:
-            if (func_global_asm_80629148()) {
+            if (currentActorTestClearFlag()) {
                 loadText(gCurrentActorPointer, 0xB, textIndex);
                 arg0->unk1++;
             }
@@ -250,13 +251,13 @@ void func_menu_80024418(MenuStruct0 *arg0, s32 textIndex) {
         case 1:
             // TODO: Use proper bitfield syntax
             if ((s32)gCurrentActorPointer->object_properties_bitfield << 6 >= 0) {
-                func_global_asm_8061CB08();
+                camResumePath();
                 arg0->unk1++;
             }
             break;
         case 2:
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
                 arg0->unk0 = 4;
                 arg0->unk1 = 0;
             }
@@ -332,11 +333,11 @@ void func_menu_80024788(SnideAaD180 *arg0) {
             break;
 
         case 0x0:
-            if (func_global_asm_806F70A8(4) != 0) {
+            if (listContainsS16(4) != 0) {
                 sp3C = &D_global_asm_807FC950->character_progress[*current_character_index];
                 for (i = 0; i < 8; i++) {
-                    if (isFlagSet(func_global_asm_807319D8(PERMFLAG_ITEM_BLUEPRINT_JAPES_DK, i, *current_character_index), FLAG_TYPE_PERMANENT) != FALSE) {
-                        temp_v0 = func_global_asm_807319D8(PERMFLAG_ITEM_GB_JAPES_BLUEPRINT_DK, i, *current_character_index);
+                    if (isFlagSet(flagGridIndex(PERMFLAG_ITEM_BLUEPRINT_JAPES_DK, i, *current_character_index), FLAG_TYPE_PERMANENT) != FALSE) {
+                        temp_v0 = flagGridIndex(PERMFLAG_ITEM_GB_JAPES_BLUEPRINT_DK, i, *current_character_index);
                         if (isFlagSet(temp_v0, FLAG_TYPE_PERMANENT) == FALSE) {
                             setFlag(temp_v0, TRUE, FLAG_TYPE_PERMANENT);
                             sp3C->golden_bananas[i] += 1;
@@ -345,13 +346,13 @@ void func_menu_80024788(SnideAaD180 *arg0) {
                     }
                 }
 
-                func_global_asm_806F8278(0);
+                slotQueueUpdateGoldenBananaTotal(0);
             }
             if (sp40) {
                 // Save the game
-                func_global_asm_8060DEC8();
+                eepromSavePlayerData();
             }
-            if (func_global_asm_8061CB50() == 0) {
+            if (camIsCutsceneActive() == 0) {
                 arg0->screen++;
                 setAction(0x55, NULL, 0);
             }
@@ -403,7 +404,7 @@ void func_menu_80024788(SnideAaD180 *arg0) {
             }
             if (D_global_asm_807FD610[cc_player_index].unk2C & A_BUTTON) {
                 sp40 = TRUE;
-                func_global_asm_80712774(D_menu_800330C0[arg0->screen]);
+                menuTransitionWithStateD(D_menu_800330C0[arg0->screen]);
                 D_menu_80032F50 = sp40;
                 arg0->screen = 0x37;
             }
@@ -417,17 +418,17 @@ void func_menu_80024788(SnideAaD180 *arg0) {
 void func_menu_80024BFC(MenuStruct0 *arg0) {
     switch (arg0->unk1) {
         case 0:
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
                 arg0->unk1++;
-                D_global_asm_80750AC8 = func_global_asm_80712548();
+                D_global_asm_80750AC8 = menuCalculateBonusDuration();
                 loadText(gCurrentActorPointer, 0xB, 8);
             }
             break;
         case 1:
             // TODO: Use proper bitfield syntax
             if (((s32)gCurrentActorPointer->object_properties_bitfield << 6) >= 0) {
-                func_global_asm_8061CB08();
+                camResumePath();
                 arg0->unk1++;
             }
             break;
@@ -458,14 +459,14 @@ void func_menu_80024CB0(void) {
         sp28 = -1;
         // Count blueprints turned
         a180->unk2 = countSetFlags(PERMFLAG_ITEM_GB_JAPES_BLUEPRINT_DK, 40, FLAG_TYPE_PERMANENT);
-        a180->unk1A = func_global_asm_80731A04(PERMFLAG_ITEM_BLUEPRINT_JAPES_DK, 0, 7, *current_character_index);
-        a180->unk1A = a180->unk1A - func_global_asm_80731A04(PERMFLAG_ITEM_GB_JAPES_BLUEPRINT_DK, 0, 7, *current_character_index);
+        a180->unk1A = flagGridSumRows(PERMFLAG_ITEM_BLUEPRINT_JAPES_DK, 0, 7, *current_character_index);
+        a180->unk1A = a180->unk1A - flagGridSumRows(PERMFLAG_ITEM_GB_JAPES_BLUEPRINT_DK, 0, 7, *current_character_index);
         if (D_global_asm_8076AEF2 != 0x1C) {
             if (!isFlagSet(PERMFLAG_CUTSCENE_SNIDE_FTCS, FLAG_TYPE_PERMANENT)) {
                 a180->unk0 = 0;
                 a180->unk1 = 0;
                 sp20 = 0;
-                func_global_asm_806F397C(gPlayerPointer, 0, 0, 0);
+                playerWaypointPathStartPacked(gPlayerPointer, 0, 0, 0);
                 setFlag(PERMFLAG_CUTSCENE_SNIDE_FTCS, TRUE, FLAG_TYPE_PERMANENT);
             } else {
                 if (a180->unk2 == 0x28) {
@@ -484,17 +485,17 @@ void func_menu_80024CB0(void) {
             a180->unk0 = 5;
             a180->unk1 = 0;
         }
-        func_global_asm_80629174();
-        func_menu_800240BC(a180);
+        currentActorClearFlag();
+        func_menu_800240BC((MenuStruct0 *)a180);
         var_v1 = D_menu_80032F50;
         D_menu_80032F50 = 0;
     }
     switch (a180->unk0) {
         case 0:
-            func_menu_80024224(a180, 1);
+            func_menu_80024224((MenuStruct0 *)a180, 1);
             break;
         case 3:
-            func_menu_80024224(a180, 0);
+            func_menu_80024224((MenuStruct0 *)a180, 0);
             break;
         case 1:
             sp28 = 4;
@@ -506,17 +507,17 @@ void func_menu_80024CB0(void) {
             if (var_v1 != 0) {
                 sp28 = 0xB;
             }
-            func_menu_80024418(a180, sp28);
+            func_menu_80024418((MenuStruct0 *)a180, sp28);
             break;
         case 4:
-            func_menu_80024788(a180);
+            func_menu_80024788((SnideAaD180 *)a180);
             break;
         case 5:
-            func_menu_80024BFC(a180);
+            func_menu_80024BFC((MenuStruct0 *)a180);
             break;
     }
     initializeCharacterSpawnerActor();
-    func_global_asm_806BFBF4();
+    actorScriptedCommandUpdate();
     renderActor(gCurrentActorPointer, 0);
 }
 
@@ -613,7 +614,7 @@ void func_menu_80024EF0(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_menu_800252AC)
 #pragma GLOBAL_ASM("asm/nonmatchings/menu/code_0/func_menu_800252AC.s")
 #else
-// C: imported/menu/func_menu_800252AC.c (tools/import_fn.py)
+// C: imported/menu/func_menu_800252AC.c
 #endif
 
 typedef struct snide_menu_aad_174 {
@@ -653,7 +654,7 @@ Gfx *func_menu_800252AC(Gfx *dl, Actor *arg1) {
     guMtxF2L((f32 (*)[4]) &sp12C[0], &D_menu_800330D0[D_global_asm_807444FC]);
     gSPMatrix(dl++, &D_menu_800330D0[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gDPSetTextureFilter(dl++, G_TF_POINT);
-    sp188 = func_global_asm_8068C12C(0xA3U);
+    sp188 = texCacheFindOrLoad(0xA3U);
     var_s5 = (s8*)D_menu_80033F10;
     sp12B = 1;
     var_v1 = 0;
@@ -664,7 +665,7 @@ Gfx *func_menu_800252AC(Gfx *dl, Actor *arg1) {
         var_s1 = 0;
         for (var_s4 = 0; var_s4 < 8; var_s4++, var_s5 += 0x80) {
             gDPPipeSync(dl++);
-            if (isFlagSet(func_global_asm_807319D8(PERMFLAG_ITEM_GB_JAPES_BLUEPRINT_DK, var_s4, var_fp), 0U) != 0) {
+            if (isFlagSet(flagGridIndex(PERMFLAG_ITEM_GB_JAPES_BLUEPRINT_DK, var_s4, var_fp), 0U) != 0) {
                 gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
             } else {
                 sp12B = 0;
@@ -690,7 +691,7 @@ Gfx *func_menu_800252AC(Gfx *dl, Actor *arg1) {
     gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
     gDPSetTextureFilter(dl++, G_TF_BILERP);
-    gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, func_global_asm_8068C12C(0xA2U));
+    gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, texCacheFindOrLoad(0xA2U));
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_WRAP, 5, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_WRAP, 5, G_TX_NOLOD);
     gDPLoadSync(dl++);
     gDPLoadBlock(dl++, G_TX_LOADTILE, 0, 0, 1023, 256);
@@ -704,7 +705,7 @@ Gfx *func_menu_800252AC(Gfx *dl, Actor *arg1) {
     gSP2Triangles(dl++, 12, 13, 14, 0, 12, 14, 15, 0);
     gDPPipeSync(dl++);
     if ((sp12B != 0) && ((u32) (object_timer & 0x1F) < 0x14U)) {
-        temp_v0_2 = func_global_asm_8068C12C(0x44U);
+        temp_v0_2 = texCacheFindOrLoad(0x44U);
         gDPSetPrimColor(dl++, 0, 0, 0x00, 0xFF, 0x00, 0xFF)
         gDPSetRenderMode(dl++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
         gDPSetTextureImage(dl++, G_IM_FMT_IA, G_IM_SIZ_16b, 1, temp_v0_2);

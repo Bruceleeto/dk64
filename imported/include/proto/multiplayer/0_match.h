@@ -27,10 +27,10 @@ void mpCheckScoreLimit(void);
 void mpCheckLastPlayerStanding(void);
 #endif
 #ifndef PROTO_SKIP_mpDrawGlyph
-Gfx *mpDrawGlyph(Gfx *, s16 *, s16, void *, s32);
+Gfx *func_multiplayer_800245B0(Gfx *, s16 *, s16, void *, s32);
 #endif
 #ifndef PROTO_SKIP_mpDrawScoreGlyphs
-Gfx *mpDrawScoreGlyphs(Gfx *, struct MpControllerState *, f32);
+Gfx *func_multiplayer_800246EC(Gfx *, struct MpControllerState *, f32);
 #endif
 #ifndef PROTO_SKIP_mpDrawPlayerScores
 Gfx *mpDrawPlayerScores(Gfx *, Actor *);

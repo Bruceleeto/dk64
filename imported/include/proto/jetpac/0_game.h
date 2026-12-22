@@ -41,7 +41,7 @@ void jetpacStateTakeoff(Gfx **);
 void jetpacStateGameOver(Gfx **);
 #endif
 #ifndef PROTO_SKIP_jetpacPlaySound
-void jetpacPlaySound(s32);
+void func_jetpac_80024E70(s32);
 #endif
 #ifndef PROTO_SKIP_jetpacSetSoundPitch
 void jetpacSetSoundPitch(s32, f32);

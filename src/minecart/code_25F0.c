@@ -193,7 +193,7 @@ void func_minecart_800265F0(void) {
         gLastSpawnedActor->unk168 = -1;
         gLastSpawnedActor->animation_state->scale[0] *= -1.0f;
         gLastSpawnedActor->unkEC = 0x2BC;
-        func_global_asm_806131D4(gLastSpawnedActor, func_global_asm_80613448(gLastSpawnedActor));
+        controllerAnimLoadStateAsset1(gLastSpawnedActor, controllerLookupModelAssetId(gLastSpawnedActor));
         spawnActor(ACTOR_UNKNOWN_284, 0x4C);
         moveAndScaleActorToAnother(gLastSpawnedActor, gCurrentActorPointer, gCurrentActorPointer->animation_state->scale[1] * 1.5);
         gLastSpawnedActor->unk11C = gCurrentActorPointer;
@@ -205,7 +205,7 @@ void func_minecart_800265F0(void) {
         gCurrentActorPointer->object_properties_bitfield &= ~0x00008000;
         gCurrentActorPointer->shadow_opacity = 0x96;
     }
-    if (func_global_asm_80724A20()) {
+    if (volumeTriggerApplyActorState()) {
         if (extra_player_info_pointer->vehicle_actor_pointer->control_state == 5) {
             if (gCurrentActorPointer->control_state == 6) {
                 gCurrentActorPointer->control_state = 5;
@@ -239,28 +239,28 @@ void func_minecart_800265F0(void) {
                 gCurrentActorPointer->control_state = 1;
             }
         case 1:
-            gCurrentActorPointer->y_rotation = func_global_asm_806CC190(gCurrentActorPointer->y_rotation, (gPlayerPointer->y_rotation + 0x800) & 0xFFF, 8.0f);
-            gCurrentActorPointer->x_position = ((((func_global_asm_80612794(gPlayerPointer->y_rotation) * sp47) + gPlayerPointer->x_position) - gCurrentActorPointer->x_position) * 0.3) + gCurrentActorPointer->x_position;
-            gCurrentActorPointer->z_position = ((((func_global_asm_80612790(gPlayerPointer->y_rotation) * sp47) + gPlayerPointer->z_position) - gCurrentActorPointer->z_position) * 0.3) + gCurrentActorPointer->z_position;
-            gCurrentActorPointer->x_position += 4.0f * func_global_asm_80612794(object_timer * 0x35);
-            gCurrentActorPointer->z_position += 4.0f * func_global_asm_80612790(object_timer * 0x3E);
-            gCurrentActorPointer->y_position = (func_global_asm_80612794(object_timer * 0x32) * 10.0f) + (extra_player_info_pointer->vehicle_actor_pointer->floor + 30.0f);
+            gCurrentActorPointer->y_rotation = mathAngleEaseToward(gCurrentActorPointer->y_rotation, (gPlayerPointer->y_rotation + 0x800) & 0xFFF, 8.0f);
+            gCurrentActorPointer->x_position = ((((mathSinF(gPlayerPointer->y_rotation) * sp47) + gPlayerPointer->x_position) - gCurrentActorPointer->x_position) * 0.3) + gCurrentActorPointer->x_position;
+            gCurrentActorPointer->z_position = ((((mathCosF(gPlayerPointer->y_rotation) * sp47) + gPlayerPointer->z_position) - gCurrentActorPointer->z_position) * 0.3) + gCurrentActorPointer->z_position;
+            gCurrentActorPointer->x_position += 4.0f * mathSinF(object_timer * 0x35);
+            gCurrentActorPointer->z_position += 4.0f * mathCosF(object_timer * 0x3E);
+            gCurrentActorPointer->y_position = (mathSinF(object_timer * 0x32) * 10.0f) + (extra_player_info_pointer->vehicle_actor_pointer->floor + 30.0f);
             break;
     }
     renderActor(gCurrentActorPointer, 0);
 }
 
 void func_minecart_80026B6C(MinecartStruct0 *arg0, f32 arg1) {
-    arg0->unkA = func_global_asm_80612794(gPlayerPointer->y_rotation) * (extra_player_info_pointer->vehicle_actor_pointer->unkB8 * arg1) + gPlayerPointer->x_position;
+    arg0->unkA = mathSinF(gPlayerPointer->y_rotation) * (extra_player_info_pointer->vehicle_actor_pointer->unkB8 * arg1) + gPlayerPointer->x_position;
     arg0->unkC = extra_player_info_pointer->vehicle_actor_pointer->floor;
-    arg0->unkE = func_global_asm_80612790(gPlayerPointer->y_rotation) * (extra_player_info_pointer->vehicle_actor_pointer->unkB8 * arg1) + gPlayerPointer->z_position;
+    arg0->unkE = mathCosF(gPlayerPointer->y_rotation) * (extra_player_info_pointer->vehicle_actor_pointer->unkB8 * arg1) + gPlayerPointer->z_position;
 }
 
 void func_minecart_80026C54(void) {
-    func_global_asm_80714950(RandClamp(100) + 300);
-    func_global_asm_8071498C(func_global_asm_80717D4C);
-    func_global_asm_807149B8(1);
-    func_global_asm_80714A28(4);
+    effectSetSpeed(RandClamp(100) + 300);
+    effectSetCallback(effectSinkBySpeedUpdate);
+    effectSetDepth(1);
+    effectSetFlags(4);
     drawSpriteAtPosition(
         D_global_asm_8074E880[RandClamp(1000) % 3],
         0.5f,
@@ -292,7 +292,7 @@ void func_minecart_80026DA8(void) {
     sp68 = a11C->additional_actor_data;
     sp66 = gCurrentActorPointer->unk168 * gCurrentActorPointer->unkEC;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_80613C48(gCurrentActorPointer, 0x59C, 0.0f, 0.0f);
+        controllerAnimSetStateIfChanged(gCurrentActorPointer, 0x59C, 0.0f, 0.0f);
         gCurrentActorPointer->object_properties_bitfield |= 0x800000;
         gCurrentActorPointer->unk16A = 0xFF;
         gCurrentActorPointer->unk16B = 0xFF;
@@ -301,8 +301,8 @@ void func_minecart_80026DA8(void) {
         gCurrentActorPointer->shadow_opacity = 0x96;
     }
     gCurrentActorPointer->y_rotation = a11C->y_rotation;
-    gCurrentActorPointer->x_position = ((func_global_asm_80612794(a11C->y_rotation + sp66) * 47.0f + a11C->x_position) - gCurrentActorPointer->x_position) * 0.3 + gCurrentActorPointer->x_position;
-    gCurrentActorPointer->z_position =  ((func_global_asm_80612790(a11C->y_rotation + sp66) * 47.0f + a11C->z_position) - gCurrentActorPointer->z_position) * 0.3 + gCurrentActorPointer->z_position;
+    gCurrentActorPointer->x_position = ((mathSinF(a11C->y_rotation + sp66) * 47.0f + a11C->x_position) - gCurrentActorPointer->x_position) * 0.3 + gCurrentActorPointer->x_position;
+    gCurrentActorPointer->z_position =  ((mathCosF(a11C->y_rotation + sp66) * 47.0f + a11C->z_position) - gCurrentActorPointer->z_position) * 0.3 + gCurrentActorPointer->z_position;
     gCurrentActorPointer->y_position =  gCurrentActorPointer->y_position + (a11C->y_position - 10.0f - gCurrentActorPointer->y_position) * 0.3;
     switch (a11C->control_state) {
         case 0x2:
@@ -321,7 +321,7 @@ void func_minecart_80026DA8(void) {
                         break;
                     case 1:     
                         var_f2 = (gCurrentActorPointer->animation_state->unk0->unk4 / 17.0 > 1.0) ? 1.0 : gCurrentActorPointer->animation_state->unk0->unk4 / 17.0;
-                        temp_f16 = func_global_asm_80612790(var_f2 * 2048.0f + 2048.0f) * 0.5 + 0.5;
+                        temp_f16 = mathCosF(var_f2 * 2048.0f + 2048.0f) * 0.5 + 0.5;
                         gCurrentActorPointer->x_position = ((sp68->unkA - gCurrentActorPointer->x_position) * temp_f16) + gCurrentActorPointer->x_position;
                         gCurrentActorPointer->y_position = 10.0f + gCurrentActorPointer->y_position + ((extra_player_info_pointer->vehicle_actor_pointer->floor - (10.0f + gCurrentActorPointer->y_position)) * temp_f16);
                         gCurrentActorPointer->z_position = ((sp68->unkE - gCurrentActorPointer->z_position) * temp_f16) + gCurrentActorPointer->z_position;
@@ -351,13 +351,13 @@ void func_minecart_80026DA8(void) {
                     case 1:
                         func_minecart_80026B6C(sp68, 0.3f);
                         if (sp68->unk2C--) {
-                            sp58 = func_global_asm_80612790(sp68->unk2C / 70.0 * 2048.0 + 2048.0) * 0.5 + 0.5;
-                            sp54 = func_global_asm_80612794((2048.0f * sp58));
-                            sp50 = func_global_asm_80612794(sp58 * 1536.0f + 1024.0f) * (gCurrentActorPointer->unk168 * -0x6E);
-                            sp4C = (func_global_asm_80612790(sp58 * 4096.0f) * 0.5 + 0.5) * 50.0 + -30.0;
-                            gCurrentActorPointer->x_position = ((((func_global_asm_80612794((gPlayerPointer->y_rotation - 0x400)) * sp50) + sp68->unkA) - gCurrentActorPointer->x_position) * sp54) + gCurrentActorPointer->x_position;
+                            sp58 = mathCosF(sp68->unk2C / 70.0 * 2048.0 + 2048.0) * 0.5 + 0.5;
+                            sp54 = mathSinF((2048.0f * sp58));
+                            sp50 = mathSinF(sp58 * 1536.0f + 1024.0f) * (gCurrentActorPointer->unk168 * -0x6E);
+                            sp4C = (mathCosF(sp58 * 4096.0f) * 0.5 + 0.5) * 50.0 + -30.0;
+                            gCurrentActorPointer->x_position = ((((mathSinF((gPlayerPointer->y_rotation - 0x400)) * sp50) + sp68->unkA) - gCurrentActorPointer->x_position) * sp54) + gCurrentActorPointer->x_position;
                             gCurrentActorPointer->y_position = gCurrentActorPointer->y_position + (((extra_player_info_pointer->vehicle_actor_pointer->floor + sp4C) - gCurrentActorPointer->y_position) * sp54);
-                            gCurrentActorPointer->z_position = ((((func_global_asm_80612790((s16) (gPlayerPointer->y_rotation - 0x400)) * sp50) + sp68->unkE) - gCurrentActorPointer->z_position) * sp54) + gCurrentActorPointer->z_position;
+                            gCurrentActorPointer->z_position = ((((mathCosF((s16) (gPlayerPointer->y_rotation - 0x400)) * sp50) + sp68->unkE) - gCurrentActorPointer->z_position) * sp54) + gCurrentActorPointer->z_position;
                             if (sp68->unk2C < 0x10) {
                                 gCurrentActorPointer->unk132 = 0;
                             }
@@ -367,9 +367,9 @@ void func_minecart_80026DA8(void) {
                         break;
                 }
                 if (gCurrentActorPointer->unk168 == 1) {
-                    gCurrentActorPointer->x_rotation = func_global_asm_806CC190(gCurrentActorPointer->x_rotation, 0xC00, 7.0f);
+                    gCurrentActorPointer->x_rotation = mathAngleEaseToward(gCurrentActorPointer->x_rotation, 0xC00, 7.0f);
                 } else {
-                    gCurrentActorPointer->x_rotation = func_global_asm_806CC190(gCurrentActorPointer->x_rotation, 0x400, 7.0f);
+                    gCurrentActorPointer->x_rotation = mathAngleEaseToward(gCurrentActorPointer->x_rotation, 0x400, 7.0f);
                 }
             }
             break;
@@ -379,9 +379,9 @@ void func_minecart_80026DA8(void) {
                 a11C->control_state_progress = 1;
             }
             if (gCurrentActorPointer->unk168 == 1) {
-                gCurrentActorPointer->x_rotation = func_global_asm_806CC190(gCurrentActorPointer->x_rotation, 0xC00, 16.0f);
+                gCurrentActorPointer->x_rotation = mathAngleEaseToward(gCurrentActorPointer->x_rotation, 0xC00, 16.0f);
             } else {
-                gCurrentActorPointer->x_rotation = func_global_asm_806CC190(gCurrentActorPointer->x_rotation, 0x400, 16.0f);
+                gCurrentActorPointer->x_rotation = mathAngleEaseToward(gCurrentActorPointer->x_rotation, 0x400, 16.0f);
             }
             if (sp68->unk2C != 0) {
                 sp68->unk2C--;
@@ -393,7 +393,7 @@ void func_minecart_80026DA8(void) {
                 gCurrentActorPointer->unk15F = 0xB4;
                 gCurrentActorPointer->control_state_progress++;
             }
-            gCurrentActorPointer->unkEC = func_global_asm_806CC190(gCurrentActorPointer->unkEC, 0x64, 10.0f);
+            gCurrentActorPointer->unkEC = mathAngleEaseToward(gCurrentActorPointer->unkEC, 0x64, 10.0f);
             break;
         case 0x3B:
             deleteActor(gCurrentActorPointer);
@@ -404,13 +404,13 @@ void func_minecart_80026DA8(void) {
     if (a11C->control_state == 6) {
         if (gCurrentActorPointer->unk15F != 0) {
             gCurrentActorPointer->unk15F = gCurrentActorPointer->unk15F - 0xC;
-            func_global_asm_8061C464(extra_player_info_pointer->unk104, extra_player_info_pointer->vehicle_actor_pointer, 4, ((gCurrentActorPointer->unk15F << 0xC) / 360), 0x64, 0, 5, 0x23, 0x14, 0, 0.2f);
+            camSetTarget(extra_player_info_pointer->unk104, extra_player_info_pointer->vehicle_actor_pointer, 4, ((gCurrentActorPointer->unk15F << 0xC) / 360), 0x64, 0, 5, 0x23, 0x14, 0, 0.2f);
         }
     }
     if (a11C->control_state != 6) {
         if (gCurrentActorPointer->x_rotation != 0) {
-            gCurrentActorPointer->x_rotation = func_global_asm_806CC190(gCurrentActorPointer->x_rotation, 0, 8.0f);
-            gCurrentActorPointer->unkEC = func_global_asm_806CC190(gCurrentActorPointer->unkEC, 0x2BC, 10.0f);
+            gCurrentActorPointer->x_rotation = mathAngleEaseToward(gCurrentActorPointer->x_rotation, 0, 8.0f);
+            gCurrentActorPointer->unkEC = mathAngleEaseToward(gCurrentActorPointer->unkEC, 0x2BC, 10.0f);
         }
     }
     renderActor(gCurrentActorPointer, 0);
@@ -428,10 +428,10 @@ void func_minecart_80027778(void) {
     sp5E = D_global_asm_807F5FD4->unk0[gCurrentActorPointer->unk15F][gCurrentActorPointer->unk168].unk0;
     sp5C = D_global_asm_807F5FD4->unk0[gCurrentActorPointer->unk15F][gCurrentActorPointer->unk168].unk8;
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_80613C48(gCurrentActorPointer, 0x5FF, 0.0f, 0.0f);
-        func_global_asm_80688370(gCurrentActorPointer, 0, 1.0f);
-        func_global_asm_806883C8(gCurrentActorPointer, 0, 0);
-        func_global_asm_8068842C(gCurrentActorPointer, 0, -1);
+        controllerAnimSetStateIfChanged(gCurrentActorPointer, 0x5FF, 0.0f, 0.0f);
+        animSetSpeed(gCurrentActorPointer, 0, 1.0f);
+        animSetLoopMode(gCurrentActorPointer, 0, 0);
+        animSetLoopLimit(gCurrentActorPointer, 0, -1);
         gCurrentActorPointer->noclip_byte = 0x24;
         if (gCurrentActorPointer->unk11C->unk15F == 1) {
             gCurrentActorPointer->unk15F = *aaD->unk34 & 0xFF3F;
@@ -466,16 +466,16 @@ void func_minecart_80027778(void) {
         gCurrentActorPointer->unkEC = 0;
     }
     if (((u32)object_timer % 3U) == 0) {
-        func_global_asm_807149B8(1);
+        effectSetDepth(1);
         drawSpriteAtPosition(&D_global_asm_80720120, 1.0f, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position + 10.0f, gCurrentActorPointer->z_position);
     }
     dx = sp5E;
     dy = sp5C;
-    gCurrentActorPointer->y_rotation = func_global_asm_806CC190(gCurrentActorPointer->y_rotation, func_global_asm_80665DE0(dx, dy, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position), 6.0f);
+    gCurrentActorPointer->y_rotation = mathAngleEaseToward(gCurrentActorPointer->y_rotation, mathAngleBetweenPoints2D(dx, dy, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position), 6.0f);
     gCurrentActorPointer->unkEE = gCurrentActorPointer->y_rotation;
-    func_global_asm_80729E6C();
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, (2.0 * func_global_asm_80612794(object_timer * 0x64)) + 10.0);
+    actorApplyGravity();
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, (2.0 * mathSinF(object_timer * 0x64)) + 10.0);
     //dy and dx loads are flipped
     dy = sp5E - gCurrentActorPointer->x_position;
     dx = sp5C - gCurrentActorPointer->z_position;
@@ -489,10 +489,10 @@ void func_minecart_80027778(void) {
         if ((gCurrentActorPointer->unk11C == NULL) || (gCurrentActorPointer->unk11C->unk15F == 0)) {
             if (extra_player_info_pointer->unk1F0 & 0x10000000) {
                 extra_player_info_pointer->unk1F0 &= ~0x10000000;
-                func_global_asm_8061C6A8(extra_player_info_pointer->unk104, extra_player_info_pointer->vehicle_actor_pointer, 4, 0x800, 0x28, 0, 5, 0x19, 0x14, 0, 0.15f);
+                camSetTargetScaled(extra_player_info_pointer->unk104, extra_player_info_pointer->vehicle_actor_pointer, 4, 0x800, 0x28, 0, 5, 0x19, 0x14, 0, 0.15f);
             }
         }
-        func_global_asm_8067E278(0, 1);
+        tagBarrelSpawnActorSmokePuffs(0, 1);
         deleteActor(gCurrentActorPointer);
     }
     
@@ -520,7 +520,7 @@ void func_minecart_80027778(void) {
 
 void func_minecart_80027CF4(void) {
     if (gCurrentActorPointer->control_state_progress == 0) {
-        if (func_global_asm_8072DE10(10000) != 0 || (((D_global_asm_807FDC94->x_position - gCurrentActorPointer->x_position) * (D_global_asm_807FDC94->x_position - gCurrentActorPointer->x_position))
+        if (behaviourIsTargetWithinAngle(10000) != 0 || (((D_global_asm_807FDC94->x_position - gCurrentActorPointer->x_position) * (D_global_asm_807FDC94->x_position - gCurrentActorPointer->x_position))
                 + ((D_global_asm_807FDC94->y_position - gCurrentActorPointer->y_position) * (D_global_asm_807FDC94->y_position - gCurrentActorPointer->y_position))
                 + ((D_global_asm_807FDC94->z_position - gCurrentActorPointer->z_position) * (D_global_asm_807FDC94->z_position - gCurrentActorPointer->z_position))) < 2500.0f) {
             playActorAnimation(gCurrentActorPointer, 0x280);
@@ -577,7 +577,7 @@ void func_minecart_80027EE8(AAD_minecart_80027DA0 *arg0) {
         arg0->unk3A++;
         if (arg0->unk3A >= 9) {
             playSoundAtActorPosition(gCurrentActorPointer, 0x1F, 0xFF, 127.0f - (dx - arg0->unk3C), 0);
-            arg0->unk3A = ( (func_global_asm_806119A0() / 4294967295.0) * 3.0);
+            arg0->unk3A = ( (randomLcgNext() / 4294967295.0) * 3.0);
         }
     }
     arg0->unk3C = dx;
@@ -592,14 +592,14 @@ void func_minecart_800280BC(void) {
     sp54 = gCurrentActorPointer->unk178;
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_80724CA4(2, 1);
+        actorAllocBoneRotations(2, 1);
         D_global_asm_807FDC90->unk35 = 6;
     }
     if (D_global_asm_807FBB70.unk15 != 0) {
         playSoundAtActorPosition(gCurrentActorPointer, 0xF6, 0xFF, 0x7F, 0x1E);
-        func_global_asm_8061F0B0(D_global_asm_807F5D10, 0xA, 0x14);
+        camStartShake(D_global_asm_807F5D10, 0xA, 0x14);
         gCurrentActorPointer->control_state = 0x40;
-        func_global_asm_8067E278(0, 1);
+        tagBarrelSpawnActorSmokePuffs(0, 1);
     }
     switch (gCurrentActorPointer->control_state) {
         case 0:
@@ -608,27 +608,27 @@ void func_minecart_800280BC(void) {
                 temp_v0_2 = malloc(2);
                 temp_v0_2[0] = temp_v1->unk2;
                 temp_v0_2[1] = 0xFF;
-                sp54->unk34 = temp_v0_2;
+                sp54->unk34 = (s32)temp_v0_2;
                 sp54->unk10 = temp_v1->unk4;
                 D_global_asm_807FDC90->unk26 = 0x46;
                 gCurrentActorPointer->unkB8 = 0.0f;
                 gCurrentActorPointer->control_state++;
             } else {
-                func_global_asm_80724E48(1);
+                actorTrackBoneTowardTarget(1);
                 func_minecart_80027CF4();
                 renderActor(gCurrentActorPointer, 0);
                 break;
             }
         case 1:
-            func_global_asm_80724E48(1);
+            actorTrackBoneTowardTarget(1);
             func_minecart_80027CF4();
             func_minecart_80027E04();
-            func_global_asm_8068ECF4(6, 0xFF);
-            func_global_asm_8072B438(0x200);
-            func_minecart_800253C0(sp54, 0x7FFF, 0x23);
+            actorSpawnNodeEffectFacingCamera(6, 0xFF);
+            actorApproachTargetSpeed(0x200);
+            func_minecart_800253C0((AAD_minecart_80027DA0 *)sp54, 0x7FFF, 0x23);
             getBonePosition(gCurrentActorPointer, 5, &x, &y, &z);
             addActorRecolor(gCurrentActorPointer, x, y, z, 0xFF, 0xFF, 0xFF, 0xFF, 0);
-            func_minecart_80027EE8(sp54);
+            func_minecart_80027EE8((AAD_minecart_80027DA0 *)sp54);
             break;
         case 2:
             gCurrentActorPointer->control_state = 0x40;
@@ -652,17 +652,17 @@ void func_minecart_8002835C(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         if ((current_map == MAP_MINECART_MAYHEM_EASY) || (current_map == MAP_MINECART_MAYHEM_NORMAL) || (current_map == MAP_MINECART_MAYHEM_HARD)) {
-            func_global_asm_8066E9EC(gCurrentActorPointer, 1, 50.0f);
+            actorGetOrSetNodeScale(gCurrentActorPointer, 1, 50.0f);
         }
-        func_global_asm_807149B8(1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_80714C08(&D_global_asm_8072030C, 0.14f, gCurrentActorPointer, 0xB, 2);
+        effectSetDepth(1);
+        effectSetDuration(-1);
+        effectCreateAtActorBone(&D_global_asm_8072030C, 0.14f, gCurrentActorPointer, 0xB, 2);
         gCurrentActorPointer->control_state = 0;
     }
     if ((D_global_asm_807FBB70.unk200 == 9) || (D_global_asm_807FBB70.unk15 != 0)) {
-        func_global_asm_8067E278(0, 1);
+        tagBarrelSpawnActorSmokePuffs(0, 1);
         gCurrentActorPointer->control_state = 0x40;
-        func_global_asm_8061F0B0(D_global_asm_807F5D10, 0xA, 0x14);
+        camStartShake(D_global_asm_807F5D10, 0xA, 0x14);
     }
     switch (gCurrentActorPointer->control_state) {
         case 0:
@@ -689,7 +689,7 @@ void func_minecart_8002835C(void) {
                     getBonePosition(gCurrentActorPointer, 1, &x1, &y1, &z1);
                     getBonePosition(gCurrentActorPointer, 2, &x2, &y2, &z2);
                 }
-                func_global_asm_8072B438(0x200);
+                actorApproachTargetSpeed(0x200);
                 func_minecart_800253C0(sp74, 0x7FFF, 0x23);
                 if ((gCurrentActorPointer->control_state == 2) && ((current_map == MAP_MINECART_MAYHEM_EASY) || (current_map == MAP_MINECART_MAYHEM_NORMAL) || (current_map == MAP_MINECART_MAYHEM_HARD))) {
                     gCurrentActorPointer->control_state = 1;
@@ -723,17 +723,17 @@ void func_minecart_800286EC(void) {
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->noclip_byte = 0x3C;
         D_global_asm_807FDC90->unk35 = 2;
-        func_global_asm_807149B8(1);
-        func_global_asm_807149FC(-1);
-        func_global_asm_80714C08(&D_global_asm_8072030C, 0.14f, gCurrentActorPointer, 0xB, 2);
+        effectSetDepth(1);
+        effectSetDuration(-1);
+        effectCreateAtActorBone(&D_global_asm_8072030C, 0.14f, gCurrentActorPointer, 0xB, 2);
     }
     if (D_global_asm_807FBD70 == 4) {
         playSoundAtActorPosition(gCurrentActorPointer, 0xF6, 0xFF, 0x7F, 0x1E);
-        func_global_asm_8061F0B0(D_global_asm_807F5D10, 0xA, 0x14);
+        camStartShake(D_global_asm_807F5D10, 0xA, 0x14);
         gCurrentActorPointer->unkB8 = -ABS(gCurrentActorPointer->unkB8 * 1.2);
         setAction(0x34, gCurrentActorPointer, 0);
     }
-    func_global_asm_80724A20();
+    volumeTriggerApplyActorState();
     switch (gCurrentActorPointer->control_state) {
         case 0:
             if (D_global_asm_807FBDC4) {
@@ -757,14 +757,14 @@ void func_minecart_800286EC(void) {
             }
         case 1:
             if (D_global_asm_807FBDC4) {}
-            if ((func_global_asm_806CC14C(func_global_asm_80665DE0(gPlayerPointer->x_position, gPlayerPointer->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position), gCurrentActorPointer->y_rotation) >= 0x201) && (dx = gCurrentActorPointer->x_position - gPlayerPointer->x_position, dz = gCurrentActorPointer->z_position - gPlayerPointer->z_position, ((SQ(dx) + SQ(dz)) < SQ(150.0f)))) {
+            if ((mathAngleDistance(mathAngleBetweenPoints2D(gPlayerPointer->x_position, gPlayerPointer->z_position, gCurrentActorPointer->x_position, gCurrentActorPointer->z_position), gCurrentActorPointer->y_rotation) >= 0x201) && (dx = gCurrentActorPointer->x_position - gPlayerPointer->x_position, dz = gCurrentActorPointer->z_position - gPlayerPointer->z_position, ((SQ(dx) + SQ(dz)) < SQ(150.0f)))) {
                 D_global_asm_807FDC90->unk26 = 0;
             } else {
                 D_global_asm_807FDC90->unk26 = MIN(MAX(aaD->unk88->unkB8 * 1.4, 45.0), 90.0);
             }
-            func_global_asm_8072B438(0x200);
-            func_global_asm_8068ECF4(6, 0xFF);
-            func_minecart_800253C0(a178, 0x7FFF, 0x23);
+            actorApproachTargetSpeed(0x200);
+            actorSpawnNodeEffectFacingCamera(6, 0xFF);
+            func_minecart_800253C0((AAD_minecart_80027DA0 *)a178, 0x7FFF, 0x23);
             getBonePosition(gCurrentActorPointer, 5, &x, &y, &z);
             addActorRecolor(gCurrentActorPointer, x, y, z, 0xFF, 0xFF, 0xFF, 0xFF, 0);
             if ((gPlayerPointer->control_state == 0x70) || (a178->unk10 == 0x90)) {
@@ -772,7 +772,7 @@ void func_minecart_800286EC(void) {
             }
             return;
         case 2:
-            func_global_asm_8067E278(0, 1);
+            tagBarrelSpawnActorSmokePuffs(0, 1);
             gCurrentActorPointer->control_state = 0x40;
             renderActor(gCurrentActorPointer, 0);
             return;

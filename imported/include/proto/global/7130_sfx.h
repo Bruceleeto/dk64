@@ -10,7 +10,7 @@ u8 sfxGetBankIndex(s16);
 u8 sfxGetChannelIndex(s16);
 #endif
 #ifndef PROTO_SKIP_sfxSetMode
-void sfxSetMode();
+void sfxSetMode(u8 arg0);
 #endif
 #ifndef PROTO_SKIP_sfxStartAreaAmbient
 void sfxStartAreaAmbient(void);
@@ -22,10 +22,10 @@ void sfxPlayCurrent(u8, u8, u8);
 void sfxUpdateChannels(void);
 #endif
 #ifndef PROTO_SKIP_sfxAllocateChannel
-void sfxAllocateChannel(s32, f32);
+void playSong(s32, f32);
 #endif
 #ifndef PROTO_SKIP_sfxStopChannel
-void sfxStopChannel();
+void sfxStopChannel(s32 arg0, u8 arg1);
 #endif
 #ifndef PROTO_SKIP_sfxStopAllChannels
 void sfxStopAllChannels(void);
@@ -34,10 +34,10 @@ void sfxStopAllChannels(void);
 void seqRouteChannelVolume(s32, f32);
 #endif
 #ifndef PROTO_SKIP_sfxSetChannelParam
-void sfxSetChannelParam();
+void sfxSetChannelParam(s32 arg0, s32 arg1, u8 arg2);
 #endif
 #ifndef PROTO_SKIP_sfxGetChannelVolume
-f32 sfxGetChannelVolume();
+f32 sfxGetChannelVolume(s32 arg0);
 #endif
 #ifndef PROTO_SKIP_sfxSetChannelTempo
 void sfxSetChannelTempo(s32, f32);
@@ -82,22 +82,22 @@ void audioResetAll(void);
 void sfxUpdateSourceGroups(void);
 #endif
 #ifndef PROTO_SKIP_sfxPlayFromActorWithAltitudeCheck
-s16 sfxPlayFromActorWithAltitudeCheck(Actor *, s16, u8, s16, u8);
+s16 playSoundAtActorPosition(Actor *, s16, u8, s16, u8);
 #endif
 #ifndef PROTO_SKIP_sfxPlayFromTargetSlot
-void sfxPlayFromTargetSlot(s16, s16, u8, u8, u8, u8, f32);
+void playSoundAtProp(s16, s16, u8, u8, u8, u8, f32);
 #endif
 #ifndef PROTO_SKIP_sfxPlayFromActorDirect
 void sfxPlayFromActorDirect(Actor *, s16, u8, f32, u8, u8);
 #endif
 #ifndef PROTO_SKIP_sfxPlayAtPositionPooled
-s16 sfxPlayAtPositionPooled(f32, f32, f32, s16, u8, s16, u8, u8, f32, u8);
+s16 playSoundAtPosition(f32, f32, f32, s16, u8, s16, u8, u8, f32, u8);
 #endif
 #ifndef PROTO_SKIP_sfxPlayWithRandomPan
 void sfxPlayWithRandomPan(s16, u8, u8, u8, u8);
 #endif
 #ifndef PROTO_SKIP_sfxPlayOnFreeSlot
-s16 sfxPlayOnFreeSlot(s16, s32, f32, f32, u8, u8);
+s16 playSound(s16, s32, f32, f32, u8, u8);
 #endif
 #ifndef PROTO_SKIP_sfxPlayAtPosition
 void sfxPlayAtPosition(f32, f32, f32, s16, u8, f32, u8, u8);

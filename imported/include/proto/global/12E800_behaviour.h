@@ -4,7 +4,7 @@
 #include "common.h"
 #include "actor.h"
 #ifndef PROTO_SKIP_behaviourFrameBegin
-void behaviourFrameBegin(void);
+void initializeCharacterSpawnerActor(void);
 #endif
 #ifndef PROTO_SKIP_actorApplyGravity
 void actorApplyGravity(void);

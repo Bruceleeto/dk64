@@ -1,12 +1,12 @@
 #include "common.h"
 
 u16 func_global_asm_80673708(s32, s32, s32, s32, s32, s32, s16 *, s16 *);
-s32 func_global_asm_80674ADC(s32, s32, s32, s32, s32, s32, s32, s32);
+s32 collisionSpheresOverlap(s32, s32, s32, s32, s32, s32, s32, s32);
 #ifdef TARGET_PC
 // real return type: x86 sets only the low bytes, so the wider type read junk
-u8 func_global_asm_80677148(Actor *, Actor *);
+u8 actorCollisionReflectAndPush(Actor *, Actor *);
 #else
-u16 func_global_asm_80677148(Actor *, Actor *);
+u16 actorCollisionReflectAndPush(Actor *, Actor *);
 #endif
 
 extern s8 D_global_asm_807FB5FD;
@@ -15,7 +15,7 @@ extern s8 D_807FB600;
 extern u8 D_global_asm_807FB5FF;
 extern u8 D_global_asm_807FB600;
 
-u8 func_global_asm_80676ED0(Actor *arg0, s16 *arg1, s16 *arg2) {
+u8 actorCheckCollisionsAgainstActiveActors(Actor *arg0, s16 *arg1, s16 *arg2) {
     LedgeInfo *sp7C;
     LedgeInfo *temp_s2;
     s32 sp74;
@@ -43,7 +43,7 @@ u8 func_global_asm_80676ED0(Actor *arg0, s16 *arg1, s16 *arg2) {
     for (i = 0; i < D_global_asm_807FBB34; i++) {
         temp_s7 = D_global_asm_807FB930[i].unk0;
         temp_s2 = temp_s7->ledge_info_pointer;
-        if (!(temp_s7->object_properties_bitfield & 0x2000) && (sp7C != temp_s2) && (temp_s7->noclip_byte != 1) && (temp_s7->object_properties_bitfield & 0x10) && (func_global_asm_80674ADC(sp74, sp70, sp6C, sp68, temp_s2->unk0, temp_s2->unk4, temp_s2->unk8, temp_s2->unkC) != 0)) {
+        if (!(temp_s7->object_properties_bitfield & 0x2000) && (sp7C != temp_s2) && (temp_s7->noclip_byte != 1) && (temp_s7->object_properties_bitfield & 0x10) && (collisionSpheresOverlap(sp74, sp70, sp6C, sp68, temp_s2->unk0, temp_s2->unk4, temp_s2->unk8, temp_s2->unkC) != 0)) {
             var_s0 = sp7C->unk8C;
             D_global_asm_807FB5FF = 0;
             if (temp_s7->unk64 & 0x20) {
@@ -62,7 +62,7 @@ u8 func_global_asm_80676ED0(Actor *arg0, s16 *arg1, s16 *arg2) {
                 arg0->unkFC |= var_s3;
             }
             if (D_global_asm_807FB5FF != 0) {
-                temp = func_global_asm_80677148(arg0, temp_s7);
+                temp = actorCollisionReflectAndPush(arg0, temp_s7);
                 sp5A |= temp;
             }
         }
@@ -71,10 +71,10 @@ u8 func_global_asm_80676ED0(Actor *arg0, s16 *arg1, s16 *arg2) {
 }
 
 // Actor* arg0
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80677148)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7BBD0/func_global_asm_80677148.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorCollisionReflectAndPush)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7BBD0/actorCollisionReflectAndPush.s")
 #else
-// C: imported/global_asm/func_global_asm_80677148.c (tools/import_fn.py)
+// C: imported/global_asm/actorCollisionReflectAndPush.c
 #endif
 
 typedef struct {
@@ -111,7 +111,7 @@ extern f32 D_global_asm_807FB5CC;
 extern s32 D_global_asm_807FB5D0; // TODO: Proper datatype
 
 /*
-s32 func_global_asm_80677148(Actor *arg0, Actor *arg1) {
+s32 actorCollisionReflectAndPush(Actor *arg0, Actor *arg1) {
     u8 sp15F;
     ? sp11C;
     f32 spCC;
@@ -153,15 +153,15 @@ s32 func_global_asm_80677148(Actor *arg0, Actor *arg1) {
     if ((arg0->unk68 & 2) && (arg1->unk68 & 4)) {
         sp15F = 1;
     }
-    if (func_global_asm_80677D58(arg0) == 0) {
+    if (actorCheckFacingTarget(arg0) == 0) {
         sp15F = 0;
     }
     if (arg1->unk68 & 8) {
         sp15F = 2;
     }
     temp_s6->unk58 = (D_global_asm_807FB5D8 - temp_s0->unkA4) / 88;
-    func_global_asm_8067760C(temp_s0, &sp11C, D_global_asm_807FB5D8->unk4E);
-    func_global_asm_8062FF10(&spDC[0], &sp11C);
+    actorGetMatrix(temp_s0, &sp11C, D_global_asm_807FB5D8->unk4E);
+    matrix4Invert(&spDC[0], &sp11C);
     if (arg1->unk64 & 0x10) {
         var_f2 = arg0->x_position;
         var_f12 = arg0->y_position;
@@ -219,26 +219,26 @@ s32 func_global_asm_80677148(Actor *arg0, Actor *arg1) {
         if (var_s1 == 0) {
             if (sp15F == 2) {
                 if (arg0->interactable & 1) {
-                    func_global_asm_8066FC0C(arg0, D_global_asm_807FB5D8, temp_s6);
+                    actorReflectCollisionAngle(arg0, D_global_asm_807FB5D8, temp_s6);
                 }
                 goto block_26;
             }
         } else {
-            func_global_asm_8067A864(arg0, arg1, arg0->y_rotation, arg0->unkB8, &spC4, &sp7C, D_global_asm_807FB5D8->unk4E, D_global_asm_807FB5D0, func_global_asm_8066FD6C(arg0));
-            if ((func_global_asm_80677CAC(D_global_asm_807FD610->unk28, 0x190) != 0) && (D_global_asm_807FD610->unk4 > 30.0)) {
+            actorAppendSurfaceHit(arg0, arg1, arg0->y_rotation, arg0->unkB8, &spC4, &sp7C, D_global_asm_807FB5D8->unk4E, D_global_asm_807FB5D0, actorGetCollisionThreshold(arg0));
+            if ((actorIsTargetWithinAngle(D_global_asm_807FD610->unk28, 0x190) != 0) && (D_global_asm_807FD610->unk4 > 30.0)) {
                 arg0->y_rotation = temp_s6->unk66;
             }
         }
     } else {
 block_26:
         var_s1 = sp15F == 1;
-        func_global_asm_8067A908(arg0, arg1, &spC4, &sp7C, D_global_asm_807FB5D8->unk4E, D_global_asm_807FB5D0, func_global_asm_8066FD6C(arg0));
+        actorAppendCollisionHit(arg0, arg1, &spC4, &sp7C, D_global_asm_807FB5D8->unk4E, D_global_asm_807FB5D0, actorGetCollisionThreshold(arg0));
     }
     return var_s1 & 0xFF;
 }
 */
 
-void func_global_asm_8067760C(LedgeInfo *arg0, f32 (*arg1)[4], s8 arg2) {
+void actorGetMatrix(LedgeInfo *arg0, f32 (*arg1)[4], s8 arg2) {
     u8 var_v0;
     Mtx *temp;
 
@@ -256,13 +256,13 @@ void func_global_asm_8067760C(LedgeInfo *arg0, f32 (*arg1)[4], s8 arg2) {
 }
 
 // Bleh matrix nonsense
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806776A0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7BBD0/func_global_asm_806776A0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorCollisionResolveSurfaceHit)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_7BBD0/actorCollisionResolveSurfaceHit.s")
 #else
-// C: imported/global_asm/func_global_asm_806776A0.c (tools/import_fn.py)
+// C: imported/global_asm/actorCollisionResolveSurfaceHit.c
 #endif
 
-s32 func_global_asm_80677CAC(s16 arg0, s16 arg1) {
+s32 actorIsTargetWithinAngle(s16 arg0, s16 arg1) {
     s16 phi_v0;
     s16 phi_v1;
 
@@ -286,6 +286,6 @@ s32 func_global_asm_80677CAC(s16 arg0, s16 arg1) {
     return FALSE;
 }
 
-s32 func_global_asm_80677D58(Actor *arg0) {
-    return func_global_asm_80677CAC(arg0->y_rotation, 0x190);
+s32 actorCheckFacingTarget(Actor *arg0) {
+    return actorIsTargetWithinAngle(arg0->y_rotation, 0x190);
 }

@@ -5,7 +5,7 @@
 #include "actor.h"
 struct ControllerSubNode;
 #ifndef PROTO_SKIP_controllerAnimStateLoadAsset
-AnimInitData *controllerAnimStateLoadAsset();
+AnimInitData *controllerAnimStateLoadAsset(Actor *arg0, s32 arg1, u8 arg2);
 #endif
 #ifndef PROTO_SKIP_gfxSwapGeometryModeCullBits
 void gfxSwapGeometryModeCullBits(Gfx *, void *);

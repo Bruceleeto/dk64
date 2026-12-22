@@ -122,7 +122,7 @@ glabel func_global_asm_80672F94
     /* 2077D08 80673008 FFBC00E0 */  sd         $gp, 0xE0($sp)
     /* 2077D0C 8067300C FFBD00E8 */  sd         $sp, 0xE8($sp)
     /* 2077D10 80673010 FFBE00F0 */  sd         $fp, 0xF0($sp)
-    /* 2077D14 80673014 0C19B2E2 */  jal        func_global_asm_8066CB88
+    /* 2077D14 80673014 0C19B2E2 */  jal        collisionLoadStaticCell
     /* 2077D18 80673018 27BDFF80 */   addiu     $sp, $sp, -0x80
     /* 2077D1C 8067301C 23BD0080 */  addi       $sp, $sp, 0x80 /* handwritten instruction */
     /* 2077D20 80673020 DFBF0000 */  ld         $ra, 0x0($sp)
@@ -303,7 +303,7 @@ glabel func_global_asm_80673240
 .size func_global_asm_80673240, . - func_global_asm_80673240
 
 /* Handwritten function */
-glabel func_global_asm_806732A8
+glabel collisionBuildHitBox
     /* 2077FA8 806732A8 27BDFFA8 */  addiu      $sp, $sp, -0x58
     /* 2077FAC 806732AC FFBF0000 */  sd         $ra, 0x0($sp)
     /* 2077FB0 806732B0 FFB00008 */  sd         $s0, 0x8($sp)
@@ -335,7 +335,7 @@ glabel func_global_asm_806732A8
     /* 2078018 80673318 DFBE0050 */  ld         $fp, 0x50($sp)
     /* 207801C 8067331C 03E00008 */  jr         $ra
     /* 2078020 80673320 27BD0058 */   addiu     $sp, $sp, 0x58
-.size func_global_asm_806732A8, . - func_global_asm_806732A8
+.size collisionBuildHitBox, . - collisionBuildHitBox
 
 /* Handwritten function */
 glabel func_global_asm_80673324
@@ -1017,7 +1017,7 @@ glabel func_global_asm_80673C34
     /* 20789AC 80673CAC FFBD00E8 */  sd         $sp, 0xE8($sp)
     /* 20789B0 80673CB0 FFBE00F0 */  sd         $fp, 0xF0($sp)
     /* 20789B4 80673CB4 27BDFF80 */  addiu      $sp, $sp, -0x80
-    /* 20789B8 80673CB8 0C19C438 */  jal        func_global_asm_806710E0
+    /* 20789B8 80673CB8 0C19C438 */  jal        actorUpdateFacingAndOffset
     /* 20789BC 80673CBC 02002025 */   or        $a0, $s0, $zero
     /* 20789C0 80673CC0 23BD0080 */  addi       $sp, $sp, 0x80 /* handwritten instruction */
     /* 20789C4 80673CC4 DFBF0000 */  ld         $ra, 0x0($sp)
@@ -1260,7 +1260,7 @@ glabel func_global_asm_80673FDC
     /* 2078D1C 8067401C FFB90078 */  sd         $t9, 0x78($sp)
     /* 2078D20 80674020 FFBE0080 */  sd         $fp, 0x80($sp)
     /* 2078D24 80674024 27BDFF80 */  addiu      $sp, $sp, -0x80
-    /* 2078D28 80674028 0C19CB2F */  jal        func_global_asm_80672CBC
+    /* 2078D28 80674028 0C19CB2F */  jal        actorCheckCameraBoundaryCondition
     /* 2078D2C 8067402C 00402025 */   or        $a0, $v0, $zero
     /* 2078D30 80674030 23BD0080 */  addi       $sp, $sp, 0x80 /* handwritten instruction */
     /* 2078D34 80674034 DFBF0000 */  ld         $ra, 0x0($sp)
@@ -2019,7 +2019,7 @@ glabel func_global_asm_80674A5C
 .size func_global_asm_80674A5C, . - func_global_asm_80674A5C
 
 /* Handwritten function */
-glabel func_global_asm_80674ADC
+glabel collisionSpheresOverlap
     /* 20797DC 80674ADC 8FA80010 */  lw         $t0, 0x10($sp)
     /* 20797E0 80674AE0 8FAB001C */  lw         $t3, 0x1C($sp)
     /* 20797E4 80674AE4 24020000 */  addiu      $v0, $zero, 0x0
@@ -2068,4 +2068,4 @@ glabel func_global_asm_80674ADC
     /* 2079884 80674B84 03E00008 */  jr         $ra
     /* 2079888 80674B88 00000000 */   nop
     /* 207988C 80674B8C 00000000 */  nop
-.size func_global_asm_80674ADC, . - func_global_asm_80674ADC
+.size collisionSpheresOverlap, . - collisionSpheresOverlap

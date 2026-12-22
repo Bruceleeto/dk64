@@ -8,14 +8,14 @@ extern u8 D_global_asm_807FD9D4;  //fx
 extern u8 D_global_asm_807FD9D5;  //fy
 
 // Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8070E8F0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1135F0/func_global_asm_8070E8F0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_dlAppendTextureLoad)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1135F0/dlAppendTextureLoad.s")
 #else
-// C: imported/global_asm/func_global_asm_8070E8F0.c (tools/import_fn.py)
+// C: imported/global_asm/dlAppendTextureLoad.c
 #endif
 
 /*
-void func_global_asm_8070E8F0(Gfx **arg0, uSprite *arg1) {
+void dlAppendTextureLoad(Gfx **arg0, uSprite *arg1) {
     Gfx *dl;
     s16 w, h;
     s16 off_s;
@@ -83,7 +83,7 @@ void func_global_asm_8070E8F0(Gfx **arg0, uSprite *arg1) {
 */
 
 // TODO: This signature is sus
-void func_global_asm_8070F2C8(s16 arg0, s16 arg1, u8 arg2, u8 arg3) {
+void dlSetTextureScaleAndFlip(s16 arg0, s16 arg1, u8 arg2, u8 arg3) {
     D_global_asm_807FD9D0 = arg0;
     D_global_asm_807FD9D2 = arg1;
     D_global_asm_807FD9D4 = arg2;
@@ -91,14 +91,14 @@ void func_global_asm_8070F2C8(s16 arg0, s16 arg1, u8 arg2, u8 arg3) {
 }
 
 // Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8070F2FC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1135F0/func_global_asm_8070F2FC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_dlAppendTextureRectangle)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_1135F0/dlAppendTextureRectangle.s")
 #else
-// C: imported/global_asm/func_global_asm_8070F2FC.c (tools/import_fn.py)
+// C: imported/global_asm/dlAppendTextureRectangle.c
 #endif
 
 /*
-void func_global_asm_8070F2FC(Gfx **arg0, s16 arg1, s16 arg2) {
+void dlAppendTextureRectangle(Gfx **arg0, s16 arg1, s16 arg2) {
     Gfx *dl;
     s16 temp_t5;
     s16 temp_t6;

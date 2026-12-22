@@ -2,16 +2,16 @@
 
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806BC1E0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/IceTomato/func_global_asm_806BC1E0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_enemyGridStateStep)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/IceTomato/enemyGridStateStep.s")
 #else
-// C: imported/global_asm/func_global_asm_806BC1E0.c (tools/import_fn.py)
+// C: imported/global_asm/enemyGridStateStep.c
 #endif
 
 // Caves Ice Tomato Board State
 extern s8 D_global_asm_807FC8C0[];
 
-void func_global_asm_806A2A10(s32, s32, s32);
+void hudSpawnCountdownTimer(s32, s32, s32);
 extern OSContPad D_global_asm_807ECD60;
 extern s8 D_global_asm_80750650;
 extern s8 D_global_asm_807FC8D0;
@@ -38,7 +38,7 @@ typedef struct IceTomatoAAD178 {
     u8 unk39;
 } IceTomatoAAD178;
 
-void func_global_asm_806BC1E0(void) {
+void enemyGridStateStep(void) {
     f32 sp70;
     AnimationStateUnk0 *sp64;
     s8 sp44[16];
@@ -74,14 +74,14 @@ void func_global_asm_806BC1E0(void) {
     initializeCharacterSpawnerActor();
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         aad178->unk4 = 0.0f;
-        func_global_asm_806BD0CC();
+        enemyGridReset();
         gCurrentActorPointer->shadow_opacity = 0x80;
         gCurrentActorPointer->object_properties_bitfield &= ~0x8000;
         aad178->unk24 = gCurrentActorPointer->x_position;
         aad178->unk28 = gCurrentActorPointer->y_position;
         aad178->unk2C = gCurrentActorPointer->z_position;
         aad178->unk30 = gCurrentActorPointer->animation_state->scale[1];
-        func_global_asm_80629174();
+        currentActorClearFlag();
     }
     switch (aad178->unk38) {
     case 0:
@@ -96,7 +96,7 @@ void func_global_asm_806BC1E0(void) {
         }
         break;
     case 1:
-        if (func_global_asm_80629148()) {
+        if (currentActorTestClearFlag()) {
             aad178->unk38 = 2U;
         }
         break;
@@ -105,20 +105,20 @@ void func_global_asm_806BC1E0(void) {
         default:
             break;
         case 0:
-            addActorToTextOverlayRenderArray(func_global_asm_806BCF98, gCurrentActorPointer, 5U);
+            addActorToTextOverlayRenderArray(enemyGridDrawYesNoPrompt, gCurrentActorPointer, 5U);
             if ((D_global_asm_807ECD58.button & 0x8000) && !(D_global_asm_807ECD60.button & 0x8000)) {
-                func_global_asm_8061CB08();
+                camResumePath();
                 aad178->unk39 = 1U;
                 gPlayerPointer->control_state = 0xC;
                 gPlayerPointer->control_state_progress = 0;
-                func_global_asm_806CFF9C(gPlayerPointer);
+                playerResumeLocomotion(gPlayerPointer);
             }
             if ((D_global_asm_807ECD58.button & 0x4000) && !(D_global_asm_807ECD60.button & 0x4000)) {
-                func_global_asm_8061CB08();
+                camResumePath();
                 aad178->unk39 = 2U;
                 gPlayerPointer->control_state = 0xC;
                 gPlayerPointer->control_state_progress = 0;
-                func_global_asm_806CFF9C(gPlayerPointer);
+                playerResumeLocomotion(gPlayerPointer);
             }
             break;
         case 1:
@@ -126,7 +126,7 @@ void func_global_asm_806BC1E0(void) {
             aad178->unk39 = 3U;
             break;
         case 3:
-            if (func_global_asm_80629148()) {
+            if (currentActorTestClearFlag()) {
                 D_global_asm_80750650 = 1;
                 aad178->unk38 = 3U;
                 aad178->unk4 = 0.025f;
@@ -141,14 +141,14 @@ void func_global_asm_806BC1E0(void) {
                 aad178->unk1C = 359.0f;
                 aad178->unk20 = -500.0f;
                 playActorAnimation(gCurrentActorPointer, 0x31C);
-                func_global_asm_806A2A10(0xDC, 0x2A, 0x3C);
+                hudSpawnCountdownTimer(0xDC, 0x2A, 0x3C);
                 setFlag(TEMPFLAG_ICE_TOMATO_BOARD_ACTIVE, TRUE, FLAG_TYPE_TEMPORARY);
                 playSong(0x78, 1.0f);
-                func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+                hudCountdownTimerStart(gCurrentActorPointer->unk11C);
             }
             break;
         case 2:
-            if (!func_global_asm_8061CB50()) {
+            if (!camIsCutsceneActive()) {
                 dx = gCurrentActorPointer->x_position - gPlayerPointer->x_position;
                 dz = gCurrentActorPointer->z_position - gPlayerPointer->z_position;
                 if ((SQ(dx) + SQ(dz)) > SQ(160.0)) {
@@ -218,7 +218,7 @@ void func_global_asm_806BC1E0(void) {
                     }
                 }
                 if (var_a2 > 0) {
-                    temp_v0_6 = sp44[(s32)(func_global_asm_806119FC() * (var_a2 - 1))];
+                    temp_v0_6 = sp44[(s32)(randomFloat() * (var_a2 - 1))];
                     var_a1_2 = (temp_v0_6 & 3) - aad178->unk36;
                     var_a0 = (temp_v0_6 >> 2) - aad178->unk37;
                     var_a1_2 = MAX(-1, var_a1_2);
@@ -243,7 +243,7 @@ void func_global_asm_806BC1E0(void) {
         break;
     case 6:
         if ((aad178->unk34 == 0) && (aad178->unk4 == 0.0f)) {
-            func_global_asm_80602B60(0x78, 1U);
+            sfxStopChannel(0x78, 1U);
             playSong(0x56, 1.0f);
             playActorAnimation(gCurrentActorPointer, 0x31C);
             deleteActor(gCurrentActorPointer->unk11C);
@@ -252,13 +252,13 @@ void func_global_asm_806BC1E0(void) {
         }
         break;
     case 8:
-        if (func_global_asm_80629148() != 0) {
-            func_global_asm_806BD0CC();
+        if (currentActorTestClearFlag() != 0) {
+            enemyGridReset();
             if (isFlagSet(PERMFLAG_ITEM_GB_CAVES_ICE_TOMATO, FLAG_TYPE_PERMANENT) == 0) {
-                func_global_asm_8063DA40(0x10, 0xA);
+                csModelStateSetFirstByte(0x10, 0xA);
             }
             aad178->unk38 = 0xAU;
-            func_global_asm_80602B60(0x56, 1U);
+            sfxStopChannel(0x56, 1U);
             playSong(0x67, 1.0f);
         }
         break;
@@ -270,15 +270,15 @@ void func_global_asm_806BC1E0(void) {
             playActorAnimation(gCurrentActorPointer, 0x31C);
             playCutscene(gCurrentActorPointer, 3, 1U);
             aad178->unk38 = 9U;
-            func_global_asm_80602B60(0x78, 1U);
+            sfxStopChannel(0x78, 1U);
             playSong(0x57, 1.0f);
         }
         break;
     case 9:
-        if (func_global_asm_80629148() != 0) {
-            func_global_asm_80602B60(0x57, 1U);
+        if (currentActorTestClearFlag() != 0) {
+            sfxStopChannel(0x57, 1U);
             playSong(0x67, 1.0f);
-            func_global_asm_806BD0CC();
+            enemyGridReset();
             aad178->unk39 = 0U;
             aad178->unk38 = 2U;
         }
@@ -299,7 +299,7 @@ void func_global_asm_806BC1E0(void) {
         aad178->unk0 = (f32) (temp_f12 + temp_f2_4);
         if (D_global_asm_80750650 == 0) {
             if ((temp_f12 < 0.63f) && (aad178->unk0 >= 0.63f)) {
-                func_global_asm_8063DA78((s16) (aad178->unk36 + (aad178->unk37 * 4)), 1, 1);
+                csModelStateSetByte((s16) (aad178->unk36 + (aad178->unk37 * 4)), 1, 1);
                 playSoundAtActorPosition(gCurrentActorPointer, 0x361, 0xFFU, 0x7F, 0xAU);
             }
         } else {
@@ -338,9 +338,9 @@ void func_global_asm_806BC1E0(void) {
         }
         if ((D_global_asm_80750650 == 0) && (sp64 != NULL) && (aad178->unk0 != 0.0f)) {
             if (sp64->unk10 != 0x5C3) {
-                func_global_asm_80613C48(gCurrentActorPointer, 0x5C3, 0.0f, 0.0f);
+                controllerAnimSetStateIfChanged(gCurrentActorPointer, 0x5C3, 0.0f, 0.0f);
             }
-            func_global_asm_80614644(gCurrentActorPointer, sp64, aad178->unk0 * 40.0f);
+            controllerApplyMotionWindow(gCurrentActorPointer, sp64, aad178->unk0 * 40.0f);
         }
     }
     temp_v0_7 = gCurrentActorPointer->animation_state;
@@ -349,7 +349,7 @@ void func_global_asm_806BC1E0(void) {
 }
 */
 
-Gfx *func_global_asm_806BCF98(Gfx *dl, s32 arg1) {
+Gfx *enemyGridDrawYesNoPrompt(Gfx *dl, s32 arg1) {
     gSPDisplayList(dl++, &D_1000118);
     gDPSetRenderMode(dl++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -361,14 +361,14 @@ Gfx *func_global_asm_806BCF98(Gfx *dl, s32 arg1) {
 }
 
 // Set Caves Ice Tomato Board Square
-void func_global_asm_806BD094(s16 arg0, s8 arg1) {
+void enemyGridCellSet(s16 arg0, s8 arg1) {
     if (arg0 >= 0 && arg0 < 0x10) {
         D_global_asm_807FC8C0[arg0] = arg1;
     }
 }
 
 // Reset Caves Ice Tomato Board
-void func_global_asm_806BD0CC(void) {
+void enemyGridReset(void) {
     s32 i;
 
     // Caves: Ice Tomato Board Active
@@ -376,7 +376,7 @@ void func_global_asm_806BD0CC(void) {
 
     for (i = 0; i < 16; i++) {
         D_global_asm_807FC8C0[i] = -1;
-        func_global_asm_8063DA40(i, 0);
+        csModelStateSetFirstByte(i, 0);
     }
 
     D_global_asm_807FC8C0[5] = 0;

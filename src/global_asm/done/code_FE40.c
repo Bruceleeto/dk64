@@ -1,11 +1,13 @@
 #include "common.h"
+void func_dk64_boot_800024E0(u8 **arg0, s32 *arg1, void *arg2);
+void func_dk64_boot_80002790(void *inBuf, void *outBuf, void *window, s32 windowBits);
 
 extern void *D_global_asm_807ECE18;
 extern s8 D_global_asm_80746834;
 extern OSIoMesg D_global_asm_807ECE00;
 extern OSMesgQueue D_global_asm_807655F0;
 
-void func_global_asm_8060B140(u32 arg0, u8 *arg1, s32 *arg2, u8 arg3, u8 arg4, u8 arg5, u8 *arg6) {
+void dmaReadAssetDecompress(u32 arg0, u8 *arg1, s32 *arg2, u8 arg3, u8 arg4, u8 arg5, u8 *arg6) {
     s32 i;
     u32 var_a0;
     u8 *sp5C;
@@ -59,10 +61,10 @@ void func_global_asm_8060B140(u32 arg0, u8 *arg1, s32 *arg2, u8 arg3, u8 arg4, u
     switch (arg5) {
         case 1:
             if (arg3) {
-                func_dk64_boot_800024E0(&sp5C, &arg1, D_global_asm_807ECE18);
+                func_dk64_boot_800024E0(&sp5C, (s32 *)&arg1, D_global_asm_807ECE18);
             }
             if (arg4) {
-                func_dk64_boot_800024E0(&sp5C, &arg1, D_global_asm_807ECE18);
+                func_dk64_boot_800024E0(&sp5C, (s32 *)&arg1, D_global_asm_807ECE18);
             }
             break;
         case 2:

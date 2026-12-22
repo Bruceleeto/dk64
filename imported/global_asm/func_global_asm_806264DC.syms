@@ -1,8 +1,0 @@
-# host src/global_asm/code_201B0.c
-# their camLoadPathData src/global/201B0_camera.c
-camCopyPathPayload func_global_asm_8062649C
-camCopyVec3s func_global_asm_80626478
-heapAlloc malloc
-heapClearBlock func_global_asm_80611690
-mapChunkFindByPosition func_global_asm_806531B8
-camLoadPathData func_global_asm_806264DC

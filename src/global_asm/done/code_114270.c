@@ -81,11 +81,11 @@ u16 D_global_asm_80755258[6] = {
     0x1739, 0x173A,
 };
 
-extern u8 func_global_asm_8070FCCC(Struct807122B4_unk4 *arg0);
-extern u8 func_global_asm_8071006C(Struct807122B4_unk4 *arg0);
-extern u8 func_global_asm_80710174(Struct807122B4_unk4 *arg0);
-extern u8 func_global_asm_807102AC(Struct807122B4_unk4 *arg0);
-extern u8 func_global_asm_807103E0(Struct807122B4_unk4 *arg0);
+extern u8 effectSpriteParticleUpdateRain(Struct807122B4_unk4 *arg0);
+extern u8 effectSpriteParticleUpdateBanana(Struct807122B4_unk4 *arg0);
+extern u8 effectSpriteParticleUpdateSnow(Struct807122B4_unk4 *arg0);
+extern u8 effectSpriteParticleUpdateFluff(Struct807122B4_unk4 *arg0);
+extern u8 effectSpriteParticleUpdateFlutter(Struct807122B4_unk4 *arg0);
 
 typedef struct {
     u8 unk0;
@@ -100,12 +100,12 @@ typedef struct {
     u8 (*unk10)(Struct807122B4_unk4 *);
 } Struct80755264;
 Struct80755264 D_global_asm_80755264[] = {
-    { 1,  1, 0, &D_global_asm_8075523C, 3, 1, 0x10, 0x20, &D_global_asm_807550E8, func_global_asm_8070FCCC },
-    { 1,  1, 0, &D_global_asm_80755240, 3, 1, 0x40, 0x40, &D_global_asm_80755128, func_global_asm_80710174 },
-    { 8,  0, 0, &D_global_asm_80755244, 0, 2, 0x2C, 0x2C, &D_global_asm_80755168, func_global_asm_8071006C },
-    { 1,  1, 0, &D_global_asm_80755254, 3, 1, 0x40, 0x40, &D_global_asm_80755128, func_global_asm_807102AC },
-    { 10, 1, 0, &D_global_asm_80755228, 0, 2, 0x20, 0x20, &D_global_asm_807551A8, func_global_asm_807103E0 },
-    { 6,  1, 0, &D_global_asm_80755258, 0, 3, 0x20, 0x10, &D_global_asm_807551E8, func_global_asm_807103E0 },
+    { 1,  1, 0, D_global_asm_8075523C, 3, 1, 0x10, 0x20, D_global_asm_807550E8, effectSpriteParticleUpdateRain },
+    { 1,  1, 0, D_global_asm_80755240, 3, 1, 0x40, 0x40, D_global_asm_80755128, effectSpriteParticleUpdateSnow },
+    { 8,  0, 0, D_global_asm_80755244, 0, 2, 0x2C, 0x2C, D_global_asm_80755168, effectSpriteParticleUpdateBanana },
+    { 1,  1, 0, D_global_asm_80755254, 3, 1, 0x40, 0x40, D_global_asm_80755128, effectSpriteParticleUpdateFluff },
+    { 10, 1, 0, D_global_asm_80755228, 0, 2, 0x20, 0x20, D_global_asm_807551A8, effectSpriteParticleUpdateFlutter },
+    { 6,  1, 0, D_global_asm_80755258, 0, 3, 0x20, 0x10, D_global_asm_807551E8, effectSpriteParticleUpdateFlutter },
 };
 
 extern s8 D_global_asm_80750754;
@@ -137,9 +137,9 @@ extern s32 (*D_global_asm_807FDA24)(Struct807122B4_unk4*);
 extern u8 D_global_asm_807FDA28;
 extern u8 D_global_asm_807FDA30[];
 
-void func_global_asm_8060AC34(OSContPad *);
+void controllerGetReadData(OSContPad *);
 
-void func_global_asm_8070F570(void) {
+void effectSpritePoolReset(void) {
     s16 i;
 
     D_global_asm_807550E0->unk0 = 0;
@@ -152,7 +152,7 @@ void func_global_asm_8070F570(void) {
 }
 
 
-void func_global_asm_8070F5CC(u8 arg0, s16 arg1, f32 arg2, s16 arg3, s16 arg4, u8 arg5) {
+void effectSpritePoolSpawn(u8 arg0, s16 arg1, f32 arg2, s16 arg3, s16 arg4, u8 arg5) {
     s16 i;
     u8 temp_a0;
     Struct807122B4_unk4* temp_s0;
@@ -160,17 +160,17 @@ void func_global_asm_8070F5CC(u8 arg0, s16 arg1, f32 arg2, s16 arg3, s16 arg4, u
     if (D_global_asm_807550E0->unk0 >= 0x80) return;
     if ((D_global_asm_807550E0->unk0 == 0) && (D_global_asm_807FDA28 == 0)) {
         D_global_asm_807550E0->unk4 = malloc(0x5C00);
-        func_global_asm_80611690(D_global_asm_807550E0->unk4);
+        heapClearBlock(D_global_asm_807550E0->unk4);
         D_global_asm_807FDA1C = arg0;
         for (i = 0; i < D_global_asm_80755264[arg0].unk0; i++) {
-            D_global_asm_807FD9F0[i] = getPointerTableFile(
+            D_global_asm_807FD9F0[i] = (s32)(getPointerTableFile(
                 D_global_asm_80755264[arg0].unk1 ? TABLE_25_TEXTURES_GEOMETRY : TABLE_07_TEXTURES_UNCOMPRESSED,
-                D_global_asm_80755264[arg0].unk4[i], 1U, 1U);
+                D_global_asm_80755264[arg0].unk4[i], 1U, 1U));
         }
         D_global_asm_807FDA18 = D_global_asm_80755264[arg0].unkA;
         D_global_asm_807FDA19 = D_global_asm_80755264[arg0].unkB;
         D_global_asm_807FDA20 = D_global_asm_80755264[arg0].unkC;
-        D_global_asm_807FDA24 = D_global_asm_80755264[arg0].unk10;
+        D_global_asm_807FDA24 = (s32 (*)(Struct807122B4_unk4 *))D_global_asm_80755264[arg0].unk10;
         D_global_asm_807FDA28 = 1;
     }
     temp_a0 = D_global_asm_807FDA30[D_global_asm_807FDA1A];
@@ -210,7 +210,7 @@ void func_global_asm_8070F5CC(u8 arg0, s16 arg1, f32 arg2, s16 arg3, s16 arg4, u
     D_global_asm_807550E0->unk0++;
 }
 
-void func_global_asm_8070FA58(Struct807122B4_unk4 *arg0) {
+void effectSpriteParticleTrackCamera(Struct807122B4_unk4 *arg0) {
     f32 sp30;
     f32 temp_f2_2;
     f32 temp_f0;
@@ -233,16 +233,16 @@ void func_global_asm_8070FA58(Struct807122B4_unk4 *arg0) {
     }
     arg0->unk4 += ((var_f12 * 180.0f) - (0.3 * D_global_asm_807FDA1E));
     sp30 = temp_f2_2;
-    arg0->unk4 += (4.0f * temp_f2_2 * func_global_asm_80612D1C(var_f12));
-    sp26 = func_global_asm_80665DE0(character_change_array->look_at_eye_x, character_change_array->look_at_eye_z, character_change_array->unk21C, character_change_array->unk224);
+    arg0->unk4 += (4.0f * temp_f2_2 * sinApprox(var_f12));
+    sp26 = mathAngleBetweenPoints2D(character_change_array->look_at_eye_x, character_change_array->look_at_eye_z, character_change_array->unk21C, character_change_array->unk224);
     temp_f0 = character_change_array->look_at_eye_z - character_change_array->unk224;
     temp_f2 = character_change_array->look_at_eye_x - character_change_array->unk21C;
     sp20 = sqrtf((temp_f0 * temp_f0) + (temp_f2 * temp_f2));
-    arg0->unk4 -= (2.0 * sp20 * func_global_asm_80612794(func_global_asm_806CC10C(character_change_array->unk2C8, sp26)));
+    arg0->unk4 -= (2.0 * sp20 * mathSinF(mathAngleSignedDistance(character_change_array->unk2C8, sp26)));
     arg0->unk14 = character_change_array->unk2C4;
 }
 
-void func_global_asm_8070FC40(Struct807122B4_unk4 *arg0) {
+void effectSpriteParticleWrapX(Struct807122B4_unk4 *arg0) {
     f32 temp2 = arg0->unk4; // TODO: Hmm...
     f32 temp = 315.0f;
 
@@ -255,7 +255,7 @@ void func_global_asm_8070FC40(Struct807122B4_unk4 *arg0) {
     arg0->unk4 = (s32)arg0->unk4 % 320;
 }
 
-u8 func_global_asm_8070FCCC(Struct807122B4_unk4 *arg0) {
+u8 effectSpriteParticleUpdateRain(Struct807122B4_unk4 *arg0) {
     f32 temp_f0_2;
     f32 temp_f0;
     f32 sp34;
@@ -268,8 +268,8 @@ u8 func_global_asm_8070FCCC(Struct807122B4_unk4 *arg0) {
     } else {
         sp34 = ABS(character_change_array->look_at_eye[1] - gPlayerPointer->unkA8) < ABS(character_change_array->look_at_eye[1] - gPlayerPointer->unkAC) ? gPlayerPointer->unkA8 : gPlayerPointer->unkAC;
     }
-    func_global_asm_8070FA58(arg0);
-    func_global_asm_8070FC40(arg0);
+    effectSpriteParticleTrackCamera(arg0);
+    effectSpriteParticleWrapX(arg0);
     arg0->unk8 = arg0->unk4;
     if (arg0->unkB0++ >= 0x10) {
         if (arg0->unkB1 >= 80) {
@@ -285,14 +285,14 @@ u8 func_global_asm_8070FCCC(Struct807122B4_unk4 *arg0) {
             sp2C = ((RandClamp(60) - 30) * 0.017453292f) + character_change_array->unk2C4;
             sp28 = RandClamp(130);
             if ((D_global_asm_807FBB68 & 8) == 0) {
-                func_global_asm_807149B8(1U);
-                func_global_asm_8071498C(func_global_asm_80718380);
-                func_global_asm_80714A58(arg0->unk0);
-                func_global_asm_80714A28(4U);
+                effectSetDepth(1U);
+                effectSetCallback(effectRandomYRotDecalUpdate);
+                effectSetChunkFilter(arg0->unk0);
+                effectSetFlags(4U);
                 drawSpriteAtPosition(&D_global_asm_8071FEF4, 0.3f,
-                    character_change_array->look_at_eye[0] - (func_global_asm_80612D1C(sp2C) * sp28),
+                    character_change_array->look_at_eye[0] - (sinApprox(sp2C) * sp28),
                     sp34 + 1.0,
-                    character_change_array->look_at_eye[2] - (func_global_asm_80612D10(sp2C) * sp28)
+                    character_change_array->look_at_eye[2] - (cosApprox(sp2C) * sp28)
                 );
             }
             return TRUE;
@@ -302,10 +302,10 @@ u8 func_global_asm_8070FCCC(Struct807122B4_unk4 *arg0) {
     return (D_global_asm_807FD9EC < arg0->unkC);
 }
 
-u8 func_global_asm_8071006C(Struct807122B4_unk4 *arg0) {
+u8 effectSpriteParticleUpdateBanana(Struct807122B4_unk4 *arg0) {
     f32 temp;
-    func_global_asm_8070FA58(arg0);
-    func_global_asm_8070FC40(arg0);
+    effectSpriteParticleTrackCamera(arg0);
+    effectSpriteParticleWrapX(arg0);
     arg0->unk8 = arg0->unk4;
     if (arg0->unkB0++ >= 0xF) {
         if (arg0->unkB1 >= 0x50) {
@@ -317,11 +317,11 @@ u8 func_global_asm_8071006C(Struct807122B4_unk4 *arg0) {
     return (arg0->unkC > 240.0f || arg0->unkB1 < 0x50);
 }
 
-u8 func_global_asm_80710174(Struct807122B4_unk4 *arg0) {
+u8 effectSpriteParticleUpdateSnow(Struct807122B4_unk4 *arg0) {
     f32 temp;
-    func_global_asm_8070FA58(arg0);
-    arg0->unk4 += func_global_asm_80612794(arg0->unk20) * arg0->unk28;
-    func_global_asm_8070FC40(arg0);
+    effectSpriteParticleTrackCamera(arg0);
+    arg0->unk4 += mathSinF(arg0->unk20) * arg0->unk28;
+    effectSpriteParticleWrapX(arg0);
     arg0->unk8 = arg0->unk4;
     arg0->unk20 += 0x14;
     temp = 1.0 / (arg0->unk10 * 4.0) * 8.0;
@@ -334,13 +334,13 @@ u8 func_global_asm_80710174(Struct807122B4_unk4 *arg0) {
     return (arg0->unkC > 240.0f || arg0->unkB1 < 0xA);
 }
 
-u8 func_global_asm_807102AC(Struct807122B4_unk4 *arg0) {
+u8 effectSpriteParticleUpdateFluff(Struct807122B4_unk4 *arg0) {
     s32 var_v1;
     f32 temp;
 
-    func_global_asm_8070FA58(arg0);
-    arg0->unk4 += (func_global_asm_80612794(arg0->unk20) * arg0->unk28);
-    func_global_asm_8070FC40(arg0);
+    effectSpriteParticleTrackCamera(arg0);
+    arg0->unk4 += (mathSinF(arg0->unk20) * arg0->unk28);
+    effectSpriteParticleWrapX(arg0);
     arg0->unk8 = arg0->unk4;
     temp = ((1.0 / (arg0->unk10 * 3.0)) * 8.0);
     arg0->unkC = arg0->unkC + ((10.0f - (((temp) - 10.0f)) + 10.0f) * 0.07);
@@ -360,16 +360,16 @@ u8 func_global_asm_807102AC(Struct807122B4_unk4 *arg0) {
     return var_v1;
 }
 
-u8 func_global_asm_807103E0(Struct807122B4_unk4 *arg0) {
+u8 effectSpriteParticleUpdateFlutter(Struct807122B4_unk4 *arg0) {
     s32 negB3;
 
-    func_global_asm_8070FA58(arg0); // TODO: Consolidate structs?
-    arg0->unk4 += func_global_asm_80612794(arg0->unk22 * 0.5) * ((f32) (arg0->unk28 * 0.05));
-    func_global_asm_8070FC40(arg0); // TODO: Consolidate structs?
+    effectSpriteParticleTrackCamera(arg0); // TODO: Consolidate structs?
+    arg0->unk4 += mathSinF(arg0->unk22 * 0.5) * ((f32) (arg0->unk28 * 0.05));
+    effectSpriteParticleWrapX(arg0); // TODO: Consolidate structs?
     arg0->unk8 = arg0->unk4;
-    arg0->unkC += (1.0 + func_global_asm_80612794(arg0->unk22)) * ((f32) (1.0 + (arg0->unk20 * 0.08)));
+    arg0->unkC += (1.0 + mathSinF(arg0->unk22)) * ((f32) (1.0 + (arg0->unk20 * 0.08)));
     arg0->unk22 += 0x64;
-    arg0->unk24 = (((func_global_asm_80612794(arg0->unk22 * 0.5) * 0.5) + 0.5) * ((arg0->unkB3 * 4) - ((-arg0->unkB3) * 4))) + ((-arg0->unkB3) * 4);
+    arg0->unk24 = (((mathSinF(arg0->unk22 * 0.5) * 0.5) + 0.5) * ((arg0->unkB3 * 4) - ((-arg0->unkB3) * 4))) + ((-arg0->unkB3) * 4);
     if (((ABS(arg0->unk10)) * 140.0f) < arg0->unkC) {
         if (arg0->unkB1 >= 0xA) {
             arg0->unkB1 -= 0xA;
@@ -378,7 +378,7 @@ u8 func_global_asm_807103E0(Struct807122B4_unk4 *arg0) {
     return (D_global_asm_807FD9EC < arg0->unkC) || (arg0->unkB1 < 0xA);
 }
 
-Gfx* func_global_asm_807105D4(Gfx* dl, u8 arg1) {
+Gfx* effectSpritePoolLoadTexture(Gfx* dl, u8 arg1) {
     switch (D_global_asm_80755264[D_global_asm_807FDA1C].unk9) {
     case 1:
         gDPLoadTextureBlock(dl++, D_global_asm_807FD9F0[arg1],
@@ -417,7 +417,7 @@ Gfx* func_global_asm_807105D4(Gfx* dl, u8 arg1) {
 extern Struct807122B4_unk4* D_global_asm_807FDAB0;
 extern s16 D_global_asm_807FDAB4;
 
-Gfx* func_global_asm_80710CA0(Gfx* dl, Actor* arg1) {
+Gfx* effectSpriteRenderPool(Gfx* dl, Actor* arg1) {
     u16 temp_s0;
     u16 var_s6;
     CameraPaad* temp_a2;
@@ -464,33 +464,33 @@ Gfx* func_global_asm_80710CA0(Gfx* dl, Actor* arg1) {
     gDPSetRenderMode(dl++, G_RM_CLD_SURF, G_RM_CLD_SURF2);
     
     if (D_global_asm_80755264[D_global_asm_807FDA1C].unk0 == 1) {
-        dl = func_global_asm_807105D4(dl, 0);
+        dl = effectSpritePoolLoadTexture(dl, 0);
     }
     while ((--var_s5 >= 0) && (var_s6 != temp_s0)) {
         temp_s0_2 = &D_global_asm_807550E0->unk4[var_s5];
         D_global_asm_807FDAB0 = temp_s0_2;
         D_global_asm_807FDAB4 = D_global_asm_807FDA1E;
-        if ((temp_s0_2->unkB0 != 0) && (((temp_s0_2->unk0 == -1)) || (func_global_asm_806522CC(temp_s0_2->unk8, temp_s0_2->unkC, temp_s0_2->unk0))) && (!spBF) && (!spBE)) {
+        if ((temp_s0_2->unkB0 != 0) && (((temp_s0_2->unk0 == -1)) || (mapChunkContainsPoint(temp_s0_2->unk8, temp_s0_2->unkC, temp_s0_2->unk0))) && (!spBF) && (!spBE)) {
             gDPSetPrimColor(dl++, 0, 0, D_global_asm_807FDA1B, D_global_asm_807FDA1B, D_global_asm_807FDA1B, temp_s0_2->unkB1);
             if (D_global_asm_807FDA1C == 4) {
                 switch (temp_s0_2->unk20) {
                     case 8:
                     case 10:
                     case 12:
-                        dl = func_global_asm_807105D4(dl, ((temp_s0_2->unkB2++ >> 2) % 8) + 2);
+                        dl = effectSpritePoolLoadTexture(dl, ((temp_s0_2->unkB2++ >> 2) % 8) + 2);
                         break;
                     case 15:
                     case 18:
                     case 22:
-                        dl = func_global_asm_807105D4(dl, 0);
+                        dl = effectSpritePoolLoadTexture(dl, 0);
                         break;
                     default:
-                        dl = func_global_asm_807105D4(dl, 1);
+                        dl = effectSpritePoolLoadTexture(dl, 1);
                         break;
                 }
             } else {
                 if (D_global_asm_80755264[D_global_asm_807FDA1C].unk0 > 1) {
-                    dl = func_global_asm_807105D4(dl, temp_s0_2->unkB2++ % D_global_asm_80755264[D_global_asm_807FDA1C].unk0);
+                    dl = effectSpritePoolLoadTexture(dl, temp_s0_2->unkB2++ % D_global_asm_80755264[D_global_asm_807FDA1C].unk0);
                 }
             }
 
@@ -498,13 +498,13 @@ Gfx* func_global_asm_80710CA0(Gfx* dl, Actor* arg1) {
             switch (D_global_asm_807FDA1C) {
                 case 3:
                     temp_s0_2->unk22 += temp_s0_2->unk28;
-                    func_global_asm_80612CA0(spC8, temp_s0_2->unk22);
+                    matrixMakeRotationZ(spC8, temp_s0_2->unk22);
                     break;
                 case 4:
-                    func_global_asm_80612CA0(spC8, temp_s0_2->unk24);
+                    matrixMakeRotationZ(spC8, temp_s0_2->unk24);
                     break;
                 default:
-                    func_global_asm_80612CA0(spC8, D_global_asm_807FDA1E);
+                    matrixMakeRotationZ(spC8, D_global_asm_807FDA1E);
                     break;
             }
             guMtxCatF(sp108, spC8, sp108);
@@ -539,14 +539,14 @@ extern f64 D_global_asm_8075E560;
 extern f64 D_global_asm_8075E568;
 extern f32 *D_global_asm_8076A0B4;
 
-void func_global_asm_80711410(f32 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4) {
+void weatherSpawnRain(f32 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4) {
     f32 temp_f22;
     f64 temp_f12;
     s32 i;
     s32 var_s5;
 
     if (global_properties_bitfield & 0x10) {
-        D_global_asm_807FDA1E = func_global_asm_80612D10(character_change_array->unk2C4) * arg1;
+        D_global_asm_807FDA1E = cosApprox(character_change_array->unk2C4) * arg1;
         temp_f12 = ((f64) arg0 * ((f32) 255.0)) / 3.9;
         D_global_asm_8077058C = MIN(255.0, temp_f12) * arg2;
         if ((f64) arg0 < 1.0) {
@@ -558,18 +558,18 @@ void func_global_asm_80711410(f32 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4) 
         D_global_asm_807FDA1B = (*D_global_asm_8076A0B4 * 100.0f) + 100.0f;
         for (i = 0; i < var_s5; i++) {
             temp_f22 = RandClamp(32767) % 320;
-            func_global_asm_8070F5CC(0, arg3,
+            effectSpritePoolSpawn(0, arg3,
                                      ((((f32) ((RandClamp(32767) % 125) / 800.0)) + 0.1) * 2.5) * arg4,
                                      temp_f22, -0xA, 90.0f * arg4);
         }
 
         if (D_global_asm_807550E0->unk0 != 0) {
-            addActorToTextOverlayRenderArray(func_global_asm_80710CA0, 0, 1);
+            addActorToTextOverlayRenderArray(effectSpriteRenderPool, 0, 1);
         }
     }
 }
 
-void func_global_asm_80711950(f32 arg0, s16 arg1, s16 arg2) {
+void weatherSpawnSnow(f32 arg0, s16 arg1, s16 arg2) {
     f64 var_f18;
     f32 new_var;
     s32 var_s0;
@@ -578,10 +578,10 @@ void func_global_asm_80711950(f32 arg0, s16 arg1, s16 arg2) {
     s32 r;
 
     if (global_properties_bitfield & 0x10) {
-        D_global_asm_807FDA1E = func_global_asm_80612D10(character_change_array->unk2C4) * ((f32) arg1);
+        D_global_asm_807FDA1E = cosApprox(character_change_array->unk2C4) * ((f32) arg1);
         if (arg0 < 1.0) {
             arg0 = arg0 * 100.0f;
-            r = (func_global_asm_806119A0() / 10000U) % 100U;
+            r = (randomLcgNext() / 10000U) % 100U;
             if (r < arg0) {
                 var_s4 = 1;
             } else {
@@ -593,35 +593,35 @@ void func_global_asm_80711950(f32 arg0, s16 arg1, s16 arg2) {
         D_global_asm_807FDA1B = 0xFF;
         var_s0 = 0;
         for (var_s0 = 0; var_s0 < var_s4; var_s0++) {
-            var_f18 = (func_global_asm_806119A0() / 10000U) % 125U;
+            var_f18 = (randomLcgNext() / 10000U) % 125U;
             new_var = (f32) (var_f18 / 1000.0);
-            func_global_asm_8070F5CC(1, arg2, new_var + 0.075, (func_global_asm_806119A0() / 10000U) % 320U, -0xA, 0xC8U);
+            effectSpritePoolSpawn(1, arg2, new_var + 0.075, (randomLcgNext() / 10000U) % 320U, -0xA, 0xC8U);
         }
 
         if (D_global_asm_807550E0->unk0 != 0) {
-            addActorToTextOverlayRenderArray(func_global_asm_80710CA0, NULL, 1U);
+            addActorToTextOverlayRenderArray(effectSpriteRenderPool, NULL, 1U);
         }
     }
 }
 
-void func_global_asm_80711BD0(f32 arg0, s16 arg1, s16 arg2, u8 arg3) {
+void weatherSpawnDriftParticles(f32 arg0, s16 arg1, s16 arg2, u8 arg3) {
     f32 var_f20;
     s32 var_s0;
     s32 var_s1;
 
     if ((global_properties_bitfield & 0x10) == 0) return;
     if ((arg3 == 3) && (RandChance(0.015))) {
-        func_global_asm_807149FC(-1);
-        func_global_asm_8071498C(func_global_asm_8071F444);
-        func_global_asm_8071495C();
+        effectSetDuration(-1);
+        effectSetCallback(effectSwayRiseUpdate);
+        effectSetScreenSpace();
         drawSpriteAtPosition(&D_global_asm_807212E0,
             (RandClamp(100) * 0.01) + 0.4,
             RandClamp(320), 0.0f, -5.0f);
     }
-    D_global_asm_807FDA1E = func_global_asm_80612D10(character_change_array->unk2C4) * arg1;
+    D_global_asm_807FDA1E = cosApprox(character_change_array->unk2C4) * arg1;
     if (arg0 < 1.0) {
         arg0 *= 100.0f;
-        if ((s32)((u32) (func_global_asm_806119A0() / 10000U) % 100U) < arg0) {
+        if ((s32)((u32) (randomLcgNext() / 10000U) % 100U) < arg0) {
             var_s1 = 1;
         } else {
             var_s1 = 0;
@@ -639,19 +639,19 @@ void func_global_asm_80711BD0(f32 arg0, s16 arg1, s16 arg2, u8 arg3) {
         if ((D_global_asm_807FDA1C == 4) && (RandClamp(100) >= 0x33)) {
             var_f20 *= -1.0f;
         }
-        func_global_asm_8070F5CC(arg3, arg2, var_f20, ((u32) (func_global_asm_806119A0() / 10000U) % 320U), -0xA, 0xC8U);
+        effectSpritePoolSpawn(arg3, arg2, var_f20, ((u32) (randomLcgNext() / 10000U) % 320U), -0xA, 0xC8U);
     }
     if (D_global_asm_807550E0->unk0 != 0) {
-        addActorToTextOverlayRenderArray(func_global_asm_80710CA0, NULL, 1U);
+        addActorToTextOverlayRenderArray(effectSpriteRenderPool, NULL, 1U);
     }
 }
 
-void func_global_asm_80711F90(f32 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4) {
+void weatherSpawnBananas(f32 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4) {
     f32 temp_f22;
     s32 i;
     s32 var_s4;
 
-    D_global_asm_807FDA1E = func_global_asm_80612D10(character_change_array->unk2C4) * arg1;
+    D_global_asm_807FDA1E = cosApprox(character_change_array->unk2C4) * arg1;
     if (arg0 < 1.0) {
         arg0 = arg0 * 100.0f;
         if ((RandClamp(32767) % 100) < arg0) {
@@ -665,26 +665,26 @@ void func_global_asm_80711F90(f32 arg0, s16 arg1, f32 arg2, s16 arg3, f32 arg4) 
     D_global_asm_807FDA1B = 0xFF;
     for (i = 0; i < var_s4; i++) {
         temp_f22 = RandClamp(0x7FFF) % 320;
-        func_global_asm_8070F5CC(2, arg3, ((((f32) (((RandClamp(0x7FFF)) % 125) / 800.0)) + 0.1) * 2.5) * arg4, temp_f22, -0xA, 0xFF);
+        effectSpritePoolSpawn(2, arg3, ((((f32) (((RandClamp(0x7FFF)) % 125) / 800.0)) + 0.1) * 2.5) * arg4, temp_f22, -0xA, 0xFF);
     }
     if (D_global_asm_807550E0->unk0 != 0) {
-        addActorToTextOverlayRenderArray(func_global_asm_80710CA0, NULL, 1);
+        addActorToTextOverlayRenderArray(effectSpriteRenderPool, NULL, 1);
     }
 }
 
-s32 func_global_asm_807122B4(void) {
+s32 effectSpritePoolFadeOut(void) {
     s16 i;
 
     if (D_global_asm_807550E0->unk0 != 0) {
         D_global_asm_8077058C = D_global_asm_8077058C * 0.9;
-        addActorToTextOverlayRenderArray(func_global_asm_80710CA0, NULL, 1);
+        addActorToTextOverlayRenderArray(effectSpriteRenderPool, NULL, 1);
         return FALSE;
     }
     if (D_global_asm_807FDA1C != 6) {
         D_global_asm_8077058C = 0;
-        func_global_asm_8061134C(D_global_asm_807550E0->unk4);
+        heapFreeDeferred(D_global_asm_807550E0->unk4);
         for (i = 0; i < D_global_asm_80755264[D_global_asm_807FDA1C].unk0; i++) {
-            func_global_asm_8066B434(D_global_asm_807FD9F0[i], 0x34A, 0x64);
+            assetFreeBuffer((void *)D_global_asm_807FD9F0[i], 0x34A, 0x64);
         }
         D_global_asm_807FDA1C = 6;
         D_global_asm_807FDA28 = 0;
@@ -693,27 +693,27 @@ s32 func_global_asm_807122B4(void) {
     // BUG: Missing return?
 }
 
-void func_global_asm_80712490(Maps newMap, s32 newExit, u8 newGameMode) {
-    func_global_asm_805FF378(newMap, newExit);
+void menuTransitionWithState(Maps newMap, s32 newExit, u8 newGameMode) {
+    mapRequestTransition(newMap, newExit);
     game_mode = newGameMode;
 }
 
-void func_global_asm_807124B8(Maps newMap, s32 cutsceneIndex, u8 newGameMode) {
-    if (!func_global_asm_80712798()) {
-        func_global_asm_805FF158(0);
-        func_global_asm_80712490(newMap, D_global_asm_8075536C, newGameMode);
+void menuTransitionRequest(Maps newMap, s32 cutsceneIndex, u8 newGameMode) {
+    if (!menuIsTransitionActive()) {
+        screenSetTransitionFadeType(0);
+        menuTransitionWithState(newMap, D_global_asm_8075536C, newGameMode);
         D_global_asm_80755338 = 1;
         D_global_asm_8075533C = cutsceneIndex;
         D_global_asm_8075536C = 0;
     }
 }
 
-void func_global_asm_80712524(Maps newMap, s32 cutsceneIndex) {
-    func_global_asm_807124B8(newMap, cutsceneIndex, game_mode);
+void menuTransitionToMap(Maps newMap, s32 cutsceneIndex) {
+    menuTransitionRequest(newMap, cutsceneIndex, game_mode);
 }
 
 // getHelmTimerStartTime()
-s32 func_global_asm_80712548(void) {
+s32 menuCalculateBonusDuration(void) {
     // Count blueprints turned + 10
     return countSetFlags(PERMFLAG_ITEM_GB_JAPES_BLUEPRINT_DK, 40, FLAG_TYPE_PERMANENT) + 10;
 }
@@ -721,7 +721,7 @@ s32 func_global_asm_80712548(void) {
 extern Struct80755340 D_global_asm_80755340;
 extern u16 D_global_asm_80755358[];
 
-void func_global_asm_80712574(void) {
+void menuTimerInit(void) {
     u32 i;
     s32 found;
 
@@ -729,7 +729,7 @@ void func_global_asm_80712574(void) {
     D_global_asm_80755340.unk10 = 1;
     D_global_asm_80755340.unk11 = 0;
     D_global_asm_80755340.unk0 = osGetTime();
-    D_global_asm_80755340.unkC = func_global_asm_80712548() * 0x3C;
+    D_global_asm_80755340.unkC = menuCalculateBonusDuration() * 0x3C;
     for (i = 0; i < 10 && !found; i++) {
         if (D_global_asm_80755358[i] < D_global_asm_80755340.unkC) {
             D_global_asm_80755340.unk11 = i;
@@ -738,16 +738,16 @@ void func_global_asm_80712574(void) {
     }
 }
 
-void func_global_asm_8071261C(void) {
+void menuClearTimerFlag(void) {
     D_global_asm_80755340.unk10 = 0;
 }
 
-u8 func_global_asm_80712628(void) {
+u8 menuGetTimerFlag(void) {
     return D_global_asm_80755340.unk10;
 }
 
-void func_global_asm_80712634(Maps newMap, s32 arg1) {
-    func_global_asm_807124B8(newMap, arg1, GAME_MODE_DK_THEATRE);
+void menuTransitionRequestTypeB(Maps newMap, s32 arg1) {
+    menuTransitionRequest(newMap, arg1, GAME_MODE_DK_THEATRE);
     D_global_asm_80755330 = 0;
 }
 
@@ -756,13 +756,13 @@ int gameIsInDKTheatreMode(void) {
     return game_mode_copy == GAME_MODE_DK_THEATRE || game_mode == GAME_MODE_DK_THEATRE;
 }
 
-void func_global_asm_8071268C(void) {
+void menuSetTransitionTypeBFlag(void) {
     if (game_mode_copy == GAME_MODE_DK_THEATRE) {
         D_global_asm_80755330 = 1;
     }
 }
 
-void func_global_asm_807126B0(Maps newMap, s32 newExit, s32 characterIndex, s8 moves, s8 simianSlam, s8 instrument, s8 melons) {
+void menuSetupPlayerInventory(Maps newMap, s32 newExit, s32 characterIndex, s8 moves, s8 simianSlam, s8 instrument, s8 melons) {
     s32 kongIndex;
 
     current_character_index[0] = characterIndex;
@@ -775,25 +775,25 @@ void func_global_asm_807126B0(Maps newMap, s32 newExit, s32 characterIndex, s8 m
         D_global_asm_807FC950[0].character_progress[kongIndex].instrument = instrument;
     }
 
-    func_global_asm_80712490(newMap, newExit, GAME_MODE_MYSTERY_MENU_MINIGAME);
+    menuTransitionWithState(newMap, newExit, GAME_MODE_MYSTERY_MENU_MINIGAME);
 }
 
-void func_global_asm_80712774(Maps newMap) {
-    func_global_asm_80712490(newMap, 0, GAME_MODE_SNIDES_BONUS_GAME);
+void menuTransitionWithStateD(Maps newMap) {
+    menuTransitionWithState(newMap, 0, GAME_MODE_SNIDES_BONUS_GAME);
 }
 
-s32 func_global_asm_80712798(void) {
+s32 menuIsTransitionActive(void) {
     return game_mode_copy != game_mode;
 }
 
-void func_global_asm_807127B4(void) {
-    func_global_asm_805FFFC8();
+void menuResetAndTransitionToCredits(void) {
+    mapSlotArrayResetAll();
     // Dummy flag to give the game over cutscene in the mystery menu
     setFlag(PERMFLAG_PROGRESS_HAS_QUIT_GAME, TRUE, FLAG_TYPE_PERMANENT);
-    func_global_asm_807124B8(MAP_HELM_LEVEL_INTROS_GAME_OVER, 0x17, GAME_MODE_QUIT_GAME); // initMapFade()
+    menuTransitionRequest(MAP_HELM_LEVEL_INTROS_GAME_OVER, 0x17, GAME_MODE_QUIT_GAME); // initMapFade()
 }
 
-void func_global_asm_807127F4(s32 isDKTheatre) {
+void menuTransitionToCreditsOrMap28(s32 isDKTheatre) {
     u8 newGameMode;
 
     if (!isDKTheatre) {
@@ -801,18 +801,18 @@ void func_global_asm_807127F4(s32 isDKTheatre) {
     } else {
         newGameMode = GAME_MODE_END_SEQUENCE_DK_THEATRE;
     }
-    func_global_asm_807124B8(MAP_DK_ISLES_DK_THEATRE, 0xB, newGameMode); // initMapFade()
+    menuTransitionRequest(MAP_DK_ISLES_DK_THEATRE, 0xB, newGameMode); // initMapFade()
     D_global_asm_80750754 = -2;
 }
 
-void func_global_asm_80712830(Actor *arg0, s32 exit) {
+void playerRefillHealth(Actor *arg0, s32 exit) {
     Actor *temp_a2; // TODO: This is just padding too... hmm
     Maps map;
     s32 stackpad;
     Maps sp20;
     s32 sp1C;
 
-    func_global_asm_80709464(exit);
+    healthRefill(exit);
     if (D_global_asm_807FBB64 & 1) {
         arg0->control_state_progress++;
         if (D_global_asm_807FBB68 & 2) {
@@ -829,34 +829,34 @@ void func_global_asm_80712830(Actor *arg0, s32 exit) {
                 exit = 2;
             }
         }
-        func_global_asm_805FF378(map, exit);
+        mapRequestTransition(map, exit);
         return;
     }
     if (D_global_asm_807FBB64 & 0x400) {
         arg0->control_state_progress++;
 #ifdef TARGET_PC
         // No barrel to return to (warp menu): don't load a garbage map number.
-        if (!func_global_asm_805FF800(&sp20, &sp1C)) {
+        if (!mapFindPreviousSavedMap(&sp20, &sp1C)) {
             sp20 = MAP_DK_ISLES_OVERWORLD;
             sp1C = 0;
         }
 #else
-        func_global_asm_805FF800(&sp20, &sp1C);
+        mapFindPreviousSavedMap(&sp20, &sp1C);
 #endif
-        func_global_asm_805FF378(sp20, sp1C);
+        mapRequestTransition(sp20, sp1C);
         return;
     }
     if (cc_number_of_players >= 2) {
         func_multiplayer_80026D40(arg0, exit);
     } else {
-        func_global_asm_805FF1B0(exit);
+        mapExecuteDeathTransition(exit);
     }
 }
 
-void func_global_asm_80712944(OSContPad *arg0) {
+void controllerFilterInput(OSContPad *arg0) {
     s32 i;
 
-    func_global_asm_8060AC34(arg0); // wrapper for subdragHookFunction()
+    controllerGetReadData(arg0); // wrapper for subdragHookFunction()
     for (i = 0; i < 4; i++) {
         arg0[i].stick_x &= D_global_asm_8075530C;
         arg0[i].stick_y &= D_global_asm_80755310;
@@ -870,15 +870,15 @@ extern s8 D_global_asm_80746B60;
 extern s32 D_global_asm_80755320;
 extern s8 D_global_asm_80755324;
 
-void func_global_asm_80712A40(void) {
+void menuSeedRandom(void) {
     OSTime delta;
 
-    func_global_asm_8060B6CC();
+    demoPlaybackReset();
     if ((game_mode == 3) || (game_mode == 4)) {
-        func_global_asm_806119F0(0x8E32B6F7U);
+        setRandomSeed(0x8E32B6F7U);
         D_global_asm_80746B60 = 1;
     } else {
-        func_global_asm_806119F0(osGetTime());
+        setRandomSeed(osGetTime());
         D_global_asm_80746B60 = 0;
     }
     D_global_asm_8075530C = 0;

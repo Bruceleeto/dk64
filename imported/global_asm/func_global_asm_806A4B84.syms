@@ -1,5 +1,0 @@
-# host src/global_asm/code_A8400.c
-# their textBoxRowUpdateGlyphs src/global/A8400_text_box.c
-textBoxRowStartHook func_global_asm_806A3700
-textBoxRowUpdateIcon func_global_asm_806A495C
-textBoxRowUpdateGlyphs func_global_asm_806A4B84

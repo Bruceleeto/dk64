@@ -1,4 +1,6 @@
 #include "common.h"
+void fbCopySetAlpha(void *arg0, void *arg1);
+void screenBlurApply(void);
 
 extern s32 D_global_asm_80744470[];
 extern s16 D_global_asm_80744490;
@@ -31,27 +33,27 @@ extern f32 D_global_asm_807F5D94;
 extern Mtx D_global_asm_807F5D98;
 extern void *D_global_asm_807F5DD8;
 
-void func_global_asm_807024E0(Gfx **, void *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, s32, s32, s32, void (*)(s32, s32, void *));
-void func_global_asm_80704130(void*, u8, u8, u8, u8, u8);
+void gfxDrawTexturedTileGrid(Gfx **, void *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, s32, s32, s32, void (*)(s32, s32, void *));
+void vtxSetColor(void*, u8, u8, u8, u8, u8);
 
-void func_global_asm_80629190(void) {
+void screenWipeReset(void) {
     D_global_asm_807F5D84 = 0;
 }
 
-u8 func_global_asm_8062919C(void) {
+u8 screenWipeGetState(void) {
     return D_global_asm_807F5D84;
 }
 
-u8 func_global_asm_806291A8(void) {
+u8 screenWipeGetCooldown(void) {
     return D_global_asm_80747B20;
 }
 
-void func_global_asm_806291B4(u8 arg0) {
+void screenWipeStart(u8 arg0) {
     if ((D_global_asm_807F5D84 == 0) || (arg0 == 7)) {
         if (D_global_asm_807F5D84 == 0) {
             D_global_asm_807F5D80 = malloc(D_global_asm_80744490 * D_global_asm_80744494 * 2);
         }
-        func_global_asm_8070A848(D_global_asm_807F5D80, D_global_asm_80744470[D_global_asm_807444FC]);
+        fbCopySetAlpha(D_global_asm_807F5D80, (void *)D_global_asm_80744470[D_global_asm_807444FC]);
         D_global_asm_807F5D84 = 1;
         D_global_asm_80747B20 = 5;
         switch (arg0) {
@@ -76,14 +78,14 @@ void func_global_asm_806291B4(u8 arg0) {
                 D_global_asm_807F5D94 = 0.0f;
                 break;
             case 7:
-                func_global_asm_8062A348();
+                blurBuildDivTable();
                 break;
         }
         D_global_asm_807F5D85 = arg0;
     }
 }
 
-Gfx *func_global_asm_80629300(Gfx *dl) {
+Gfx *screenWipeDraw(Gfx *dl) {
     s32 sp54;
 
     sp54 = D_global_asm_80744478 * 0.5f;
@@ -97,12 +99,12 @@ Gfx *func_global_asm_80629300(Gfx *dl) {
     if (D_global_asm_807F5D84 < 0) {
         D_global_asm_807F5D84++;
         if (D_global_asm_807F5D84 == 0) {
-            func_global_asm_8061134C(D_global_asm_807F5D80);
+            heapFreeDeferred(D_global_asm_807F5D80);
         }
     } else {
         if (D_global_asm_807F5D84 > 0) {
             gSPDisplayList(dl++, &D_1000118);
-            dl = func_global_asm_805FD030(dl);
+            dl = gfxInit2DDisplayList(dl);
             gSPMatrix(dl++, &D_2000140, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
             gSPMatrix(dl++, &D_global_asm_807F5D98, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
             gDPPipeSync(dl++);
@@ -112,10 +114,10 @@ Gfx *func_global_asm_80629300(Gfx *dl) {
             gDPSetRenderMode(dl++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
             switch (D_global_asm_807F5D85) {
                 case 7:
-                    func_global_asm_8062A3F0();
+                    screenBlurApply();
                     gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
                     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
-                    func_global_asm_807023E8(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, 0.0f, 0.0f, 319.0f, 239.0f, 0.0f, 0.0f);
+                    gfxDrawTexturedTileGridDefault(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, 0.0f, 0.0f, 319.0f, 239.0f, 0.0f, 0.0f);
                     if (global_properties_bitfield & 0x40) {
                         D_global_asm_807F5D84 = -2;
                     }
@@ -123,7 +125,7 @@ Gfx *func_global_asm_80629300(Gfx *dl) {
                 case 1:
                     gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
                     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, D_global_asm_807F5D86);
-                    func_global_asm_807023E8(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, 0.0f, 0.0f, 319.0f, 239.0f, 0.0f, 0.0f);
+                    gfxDrawTexturedTileGridDefault(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, 0.0f, 0.0f, 319.0f, 239.0f, 0.0f, 0.0f);
                     D_global_asm_807F5D86 -= sp54 * 5;
                     if (D_global_asm_807F5D86 < 0) {
                         D_global_asm_807F5D84 = -2;
@@ -132,11 +134,11 @@ Gfx *func_global_asm_80629300(Gfx *dl) {
                 case 2:
                     gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
                     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
-                    func_global_asm_807023E8(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, D_global_asm_807F5D86, 0.0f, 319.0f, 239.0f, D_global_asm_807F5D86, 0.0f);
+                    gfxDrawTexturedTileGridDefault(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, D_global_asm_807F5D86, 0.0f, 319.0f, 239.0f, D_global_asm_807F5D86, 0.0f);
                     gDPPipeSync(dl++);
                     gDPSetCombineMode(dl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
                     if (D_global_asm_807F5D86 >= 0x11) {
-                        func_global_asm_807024E0(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x10, 0x50, (D_global_asm_807F5D86 - 0x10), 0.0f, D_global_asm_807F5D86, 239.0f, (D_global_asm_807F5D86 - 0x10), 0.0f, 1, 0x10, 1, NULL);
+                        gfxDrawTexturedTileGrid(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x10, 0x50, (D_global_asm_807F5D86 - 0x10), 0.0f, D_global_asm_807F5D86, 239.0f, (D_global_asm_807F5D86 - 0x10), 0.0f, 1, 0x10, 1, NULL);
                     }
                     D_global_asm_807F5D86 += (sp54 * 0xA);
                     if (D_global_asm_807F5D86 >= 0x137) {
@@ -146,10 +148,10 @@ Gfx *func_global_asm_80629300(Gfx *dl) {
                 case 0:
                     gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
                     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
-                    func_global_asm_807023E8(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0xA, 0x50, 0.0f, 0.0f, D_global_asm_807F5D86, 239.0f, 0.0f, 0.0f);
+                    gfxDrawTexturedTileGridDefault(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0xA, 0x50, 0.0f, 0.0f, D_global_asm_807F5D86, 239.0f, 0.0f, 0.0f);
                     gDPSetCombineMode(dl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
                     if (D_global_asm_807F5D86 < 0x131) {
-                        func_global_asm_807024E0(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x10, 0x20, D_global_asm_807F5D86, 0.0f, D_global_asm_807F5D86 + 0x10, 239.0f, D_global_asm_807F5D86, 0.0f, 1, 0x10, 2, NULL);
+                        gfxDrawTexturedTileGrid(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x10, 0x20, D_global_asm_807F5D86, 0.0f, D_global_asm_807F5D86 + 0x10, 239.0f, D_global_asm_807F5D86, 0.0f, 1, 0x10, 2, NULL);
                     }
                     D_global_asm_807F5D86 -= (sp54 * 0xA);
                     if (D_global_asm_807F5D86 < 0xB) {
@@ -159,14 +161,14 @@ Gfx *func_global_asm_80629300(Gfx *dl) {
                 case 3:
                     gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
                     gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
-                    func_global_asm_807023E8(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, D_global_asm_807F5D86, 0.0f, 319.0f, 239.0f, D_global_asm_807F5D86, 0.0f);
-                    func_global_asm_807023E8(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0xA, 0x50, 0.0f, 0.0f, D_global_asm_807F5D88, 239.0f, 0.0f, 0.0f);
+                    gfxDrawTexturedTileGridDefault(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, D_global_asm_807F5D86, 0.0f, 319.0f, 239.0f, D_global_asm_807F5D86, 0.0f);
+                    gfxDrawTexturedTileGridDefault(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0xA, 0x50, 0.0f, 0.0f, D_global_asm_807F5D88, 239.0f, 0.0f, 0.0f);
                     gDPSetCombineMode(dl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
                     if (D_global_asm_807F5D86 >= 0x11) {
-                        func_global_asm_807024E0(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x10, 0x50, (D_global_asm_807F5D86 - 0x10), 0.0f, D_global_asm_807F5D86, 239.0f, (D_global_asm_807F5D86 - 0x10), 0.0f, 1, 0x10, 1, NULL);
+                        gfxDrawTexturedTileGrid(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x10, 0x50, (D_global_asm_807F5D86 - 0x10), 0.0f, D_global_asm_807F5D86, 239.0f, (D_global_asm_807F5D86 - 0x10), 0.0f, 1, 0x10, 1, NULL);
                     }
                     if (D_global_asm_807F5D88 < 0x131) {
-                        func_global_asm_807024E0(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x10, 0x20, D_global_asm_807F5D88, 0.0f, D_global_asm_807F5D88 + 0x10, 239.0f, D_global_asm_807F5D88, 0.0f, 1, 0x10, 2, NULL);
+                        gfxDrawTexturedTileGrid(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x10, 0x20, D_global_asm_807F5D88, 0.0f, D_global_asm_807F5D88 + 0x10, 239.0f, D_global_asm_807F5D88, 0.0f, 1, 0x10, 2, NULL);
                     }
                     D_global_asm_807F5D86 += (sp54 * 0xA);
                     D_global_asm_807F5D88 -= (sp54 * 0xA);
@@ -178,7 +180,7 @@ Gfx *func_global_asm_80629300(Gfx *dl) {
                     gDPSetCombineMode(dl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
                     D_global_asm_807F5D8C = D_global_asm_807F5D8C + (5.0 * sp54);
                     D_global_asm_807F5D90 = D_global_asm_807F5D8C + 40.0f;
-                    func_global_asm_807024E0(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, 0.0f, 0.0f, 320.0f, 239.0f, 0.0f, 0.0f, 1, 0x10, 1, func_global_asm_8062A24C);
+                    gfxDrawTexturedTileGrid(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, 0.0f, 0.0f, 320.0f, 239.0f, 0.0f, 0.0f, 1, 0x10, 1, screenWipeAlphaFromCentre);
                     if (D_global_asm_807F5D8C > 170.0f) {
                         D_global_asm_807F5D84 = -2;
                     }
@@ -187,7 +189,7 @@ Gfx *func_global_asm_80629300(Gfx *dl) {
                     gDPSetCombineMode(dl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
                     D_global_asm_807F5D8C = D_global_asm_807F5D8C + (12.0 * sp54);
                     D_global_asm_807F5D90 = D_global_asm_807F5D8C + 40.0f;
-                    func_global_asm_807024E0(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, 0.0f, 0.0f, 320.0f, 239.0f, 0.0f, 0.0f, 1, 0x10, 1, func_global_asm_8062A228);
+                    gfxDrawTexturedTileGrid(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, 0.0f, 0.0f, 320.0f, 239.0f, 0.0f, 0.0f, 1, 0x10, 1, screenWipeAlphaFromCorner);
                     if (D_global_asm_807F5D8C > 350.0f) {
                         D_global_asm_807F5D84 = -2;
                     }
@@ -195,7 +197,7 @@ Gfx *func_global_asm_80629300(Gfx *dl) {
                 case 6:
                     gDPSetCombineMode(dl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
                     D_global_asm_807F5D94 = D_global_asm_807F5D94 + (15.0 * sp54);
-                    func_global_asm_807024E0(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, 0.0f, 0.0f, 320.0f, 239.0f, 0.0f, 0.0f, 1, 0x10, 1, func_global_asm_8062A130);
+                    gfxDrawTexturedTileGrid(&dl, D_global_asm_807F5D80, 0, 0x140, 0xF0, 0x20, 0x20, 0.0f, 0.0f, 320.0f, 239.0f, 0.0f, 0.0f, 1, 0x10, 1, screenWipeAlphaRadialSweep);
                     if (D_global_asm_807F5D94 > 350.0f) {
                         D_global_asm_807F5D84 = -2;
                     }
@@ -209,13 +211,13 @@ Gfx *func_global_asm_80629300(Gfx *dl) {
     return dl;
 }
 
-void func_global_asm_8062A130(s32 arg0, s32 arg1, void* arg2) {
+void screenWipeAlphaRadialSweep(s32 arg0, s32 arg1, void* arg2) {
     f32 temp_f0;
     s32 phi_v0;
 
-    temp_f0 = func_global_asm_80665AE4(0xA0, 0x78, arg0, arg1);
+    temp_f0 = mathAngleBetweenPointsDeg(0xA0, 0x78, arg0, arg1);
     if (D_global_asm_807F5D94 < 20.0) {
-        func_global_asm_80704130(arg2, 0xFF, 0xFF, 0xFF, 0xFF, 0);
+        vtxSetColor(arg2, 0xFF, 0xFF, 0xFF, 0xFF, 0);
         return;
     }
     phi_v0 = 0;
@@ -228,18 +230,18 @@ void func_global_asm_8062A130(s32 arg0, s32 arg1, void* arg2) {
     } else {
         phi_v0 = 0;
     }
-    func_global_asm_80704130(arg2, 0xFF, 0xFF, 0xFF, phi_v0, 0);
+    vtxSetColor(arg2, 0xFF, 0xFF, 0xFF, phi_v0, 0);
 }
 
-void func_global_asm_8062A228(s32 arg0, s32 arg1, void *arg2) {
-    func_global_asm_8062A274(arg0, arg1, arg2, 0, 0);
+void screenWipeAlphaFromCorner(s32 arg0, s32 arg1, void *arg2) {
+    screenWipeAlphaByDistance(arg0, arg1, arg2, 0, 0);
 }
 
-void func_global_asm_8062A24C(s32 arg0, s32 arg1, void *arg2) {
-    func_global_asm_8062A274(arg0, arg1, arg2, 0xA0, 0x78);
+void screenWipeAlphaFromCentre(s32 arg0, s32 arg1, void *arg2) {
+    screenWipeAlphaByDistance(arg0, arg1, arg2, 0xA0, 0x78);
 }
 
-void func_global_asm_8062A274(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
+void screenWipeAlphaByDistance(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
     f32 temp_f0;
     s32 temp_v0;
     s32 temp_v1;
@@ -255,10 +257,10 @@ void func_global_asm_8062A274(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4
     } else {
         phi_v0 = ((temp_f0 - D_global_asm_807F5D8C) / (D_global_asm_807F5D90 - D_global_asm_807F5D8C)) * 255.0f;
     }
-    func_global_asm_80704130(arg2, 0xFF, 0xFF, 0xFF, phi_v0, 0);
+    vtxSetColor(arg2, 0xFF, 0xFF, 0xFF, phi_v0, 0);
 }
 
-void func_global_asm_8062A348(void) {
+void blurBuildDivTable(void) {
     s32 phi_v1;
 
     D_global_asm_80747B2C = malloc((D_global_asm_80747B28 << 5) + 1);
@@ -272,13 +274,13 @@ void func_global_asm_8062A348(void) {
 }
 
 // https://decomp.me/scratch/LCH91
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8062A3F0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2DE90/func_global_asm_8062A3F0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_screenBlurApply)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_2DE90/screenBlurApply.s")
 #else
-// C: imported/global_asm/func_global_asm_8062A3F0.c (tools/import_fn.py)
+// C: imported/global_asm/screenBlurApply.c
 #endif
 
-void func_global_asm_8062A774(void) {
+void screenBufferAllocate(void) {
     if (!D_global_asm_80747B40) {
         D_global_asm_807F5DD8 = malloc(0x25800);
         memset(D_global_asm_807F5DD8, 0, 0x25800);
@@ -286,20 +288,20 @@ void func_global_asm_8062A774(void) {
     }
 }
 
-void func_global_asm_8062A7D0(void) {
+void screenBufferFree(void) {
     if (D_global_asm_80747B40) {
-        func_global_asm_8061134C(D_global_asm_807F5DD8);
+        heapFreeDeferred(D_global_asm_807F5DD8);
         D_global_asm_80747B40 = 0;
     }
 }
 
-void func_global_asm_8062A808(s32 arg0, s32 arg1) {
+void screenRectSetSize(s32 arg0, s32 arg1) {
     D_global_asm_80747B4C = 2.0f;
     D_global_asm_80747B50 = 2.0f;
     D_global_asm_80747B44 = arg0;
     D_global_asm_80747B48 = arg1;
 }
 
-Gfx *func_global_asm_8062A844(Gfx *dl) {
+Gfx *gfxPassThrough(Gfx *dl) {
     return dl;
 }

@@ -1,4 +1,6 @@
 #include "common.h"
+void effectWaterSetMeshHeightsAlpha(Vtx *vtx, void *water);
+void effectWaterSetMeshPositionsUV(Vtx *vtx, void *water);
 
 extern u8 D_global_asm_807F93C4;
 extern f32 D_global_asm_807F93C8[2]; // x, y (TODO: probably z too)
@@ -27,7 +29,7 @@ typedef struct UnkMapGeom {
     GlobalASMStruct58_unk0 unk4;
 } UnkMapGeom;
 
-void func_global_asm_8065F1C0(MapGeometryHeader* arg0) {
+void effectWaterInitNodes(MapGeometryHeader* arg0) {
     GlobalASMStruct58** var_fp;
     GlobalASMStruct58* temp_v0_2;
     GlobalASMStruct58_unk0* var_v1;
@@ -75,12 +77,12 @@ void func_global_asm_8065F1C0(MapGeometryHeader* arg0) {
             temp_s3 = ((var_v1[i].unk4A - var_v1[i].unk46) / var_v1[i].unk44) + 1;
             temp_s4 = ((var_v1[i].unk4C - var_v1[i].unk48) / var_v1[i].unk44) + 1;
             temp_v0_2->unk48 = (temp_s3 + 1) * (temp_s4 + 1);
-            temp_v0_2->unk1C[0] = malloc(temp_v0_2->unk48 * 0x10);
-            func_global_asm_80660D38(temp_v0_2->unk1C[0], temp_v0_2);
-            func_global_asm_80660520(temp_v0_2->unk1C[0], temp_v0_2);
-            temp_v0_2->unk1C[1] = malloc(temp_v0_2->unk48 * 0x10);
-            func_global_asm_80660D38(temp_v0_2->unk1C[1], temp_v0_2);
-            func_global_asm_80660520(temp_v0_2->unk1C[1], temp_v0_2);
+            temp_v0_2->unk1C[0] = (s32)(malloc(temp_v0_2->unk48 * 0x10));
+            effectWaterSetMeshPositionsUV((Vtx *)temp_v0_2->unk1C[0], temp_v0_2);
+            effectWaterSetMeshHeightsAlpha((Vtx *)temp_v0_2->unk1C[0], temp_v0_2);
+            temp_v0_2->unk1C[1] = (s32)(malloc(temp_v0_2->unk48 * 0x10));
+            effectWaterSetMeshPositionsUV((Vtx *)temp_v0_2->unk1C[1], temp_v0_2);
+            effectWaterSetMeshHeightsAlpha((Vtx *)temp_v0_2->unk1C[1], temp_v0_2);
             temp_s1 = ((temp_s3 * temp_s4) + ((((temp_s3 / 16) + 1) * temp_s4) * 2)) + 0xC8;
             temp_v0_2->unk24[0] = malloc(temp_s1 * sizeof(Gfx));
             temp_v0_2->unk24[1] = malloc(temp_s1 * sizeof(Gfx));
@@ -94,7 +96,7 @@ void func_global_asm_8065F1C0(MapGeometryHeader* arg0) {
     }
 }
 
-void func_global_asm_8065F49C(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+void effectNodeSetTargetPosition(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     GlobalASMStruct58 *phi_v0 = D_global_asm_807F93C0;
 
     while (phi_v0 && arg0) {
@@ -108,7 +110,7 @@ void func_global_asm_8065F49C(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 
-void func_global_asm_8065F4F4(GlobalASMStruct58 *arg0) {
+void effectNodeApproachTargetPos(GlobalASMStruct58 *arg0) {
     if (arg0->unk0->unkC < arg0->unk10) {
         arg0->unk0->unkC += arg0->unk18;
         if (arg0->unk10 < arg0->unk0->unkC) {
@@ -133,33 +135,33 @@ void func_global_asm_8065F4F4(GlobalASMStruct58 *arg0) {
     }
 }
 
-u8 func_global_asm_8065F5F0(GlobalASMStruct58 *arg0) {
+u8 effectGetTableFlag(GlobalASMStruct58 *arg0) {
     return D_global_asm_80748A90[arg0->unk0->unk66].unk14[1];
 }
 
-void func_global_asm_8065F614(void) {
+void effectUpdateNodes(void) {
     GlobalASMStruct58 *phi_s0 = D_global_asm_807F93C0;
 
     while (phi_s0) {
         phi_s0->unk4C = 0;
-        func_global_asm_8065F4F4(phi_s0);
+        effectNodeApproachTargetPos(phi_s0);
         phi_s0 = phi_s0->next;
     }
     if (!(global_properties_bitfield & 2)) {
-        func_global_asm_806615BC();
+        waterRippleStep();
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8065F678)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_8065F678.s")
+#if !defined(NONMATCHING) || defined(NMOFF_effectWaterUpdateMeshes)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectWaterUpdateMeshes.s")
 #else
-// C: imported/global_asm/func_global_asm_8065F678.c (tools/import_fn.py)
+// C: imported/global_asm/effectWaterUpdateMeshes.c
 #endif
 
 
-void func_global_asm_806545D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5, f32 arg6, u8 arg7, f32 (*arg8)[4], s32 arg9, f32 *argA);
+void mapScreenRectBuildFrustum(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5, f32 arg6, u8 arg7, f32 (*arg8)[4], s32 arg9, f32 *argA);
 
-void func_global_asm_8065F964(GlobalASMStruct58 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, f32 arg5[4][4], s32 arg6) {
+void effectNodeComputeBounds(GlobalASMStruct58 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, f32 arg5[4][4], s32 arg6) {
     s32 i;
     s32 var_s2;
     s32 var_s3;
@@ -181,14 +183,14 @@ void func_global_asm_8065F964(GlobalASMStruct58 *arg0, f32 arg1, f32 arg2, f32 a
     for (i = 0; i < temp->unk67; i++) {
         idx = temp->unk50[i];
         if (chunk_array_pointer[idx].loaded == TRUE) {
-            func_global_asm_80657E24(var_s2, var_s3, var_s4, var_s5, chunk_array_pointer[idx].deload1, chunk_array_pointer[idx].deload2, chunk_array_pointer[idx].deload3, chunk_array_pointer[idx].deload4, &spB4, &spB0, &spAC, &spA8);
+            mapRectIntersect(var_s2, var_s3, var_s4, var_s5, chunk_array_pointer[idx].deload1, chunk_array_pointer[idx].deload2, chunk_array_pointer[idx].deload3, chunk_array_pointer[idx].deload4, &spB4, &spB0, &spAC, &spA8);
             var_s2 = spB4;
             var_s3 = spB0;
             var_s4 = spAC;
             var_s5 = spA8;
         }
     }
-    func_global_asm_806545D4(var_s2, var_s3, var_s4, var_s5, arg1, arg2, arg3, arg4, arg5, arg6, (f32 *)sp70);
+    mapScreenRectBuildFrustum(var_s2, var_s3, var_s4, var_s5, arg1, arg2, arg3, arg4, arg5, arg6, (f32 *)sp70);
     arg0->unk40 = var_s2;
     arg0->unk42 = var_s3;
     arg0->unk44 = var_s4;
@@ -208,7 +210,7 @@ typedef struct {
     u8 unk67; // Used
 } GlobalASMStruct81;
 
-s32 func_global_asm_8065FB04(GlobalASMStruct81 *arg0) {
+s32 effectCheckTargetActive(GlobalASMStruct81 *arg0) {
     s32 i;
 
     for (i = 0; i < arg0->unk67; i++) {
@@ -219,7 +221,7 @@ s32 func_global_asm_8065FB04(GlobalASMStruct81 *arg0) {
     return FALSE;
 }
 
-void func_global_asm_8065C990(s32 arg0, s32 arg1, s32 arg2, void *arg3, s32 arg26, s32 arg27);
+void lightApplyToVertices(s32 arg0, s32 arg1, s32 arg2, void *arg3, s32 arg26, s32 arg27);
 extern f32 *D_global_asm_8076A0B4;
 extern s32 D_global_asm_807F78C0;
 extern f32 D_807F7EEC[];
@@ -237,7 +239,7 @@ extern f32 D_global_asm_807F7EEC;
 extern f32 D_global_asm_807F7EF0;
 extern f32 D_global_asm_807F7EF4;
 
-void func_global_asm_8065FB64(f32 arg0, f32 arg1, f32 arg2) {
+void effectWaterApplyLights(f32 arg0, f32 arg1, f32 arg2) {
     GlobalASMStruct58 *current;
     f32 temp_f0;
     u8 sp8F;
@@ -252,15 +254,15 @@ void func_global_asm_8065FB64(f32 arg0, f32 arg1, f32 arg2) {
             if (current->unk0->unk68 != 0) {
                 temp_f0 = current->unk0->unk4E + current->unk4;
                 temp_f2 = current->unk0->unk10 + current->unk0->unkC;
-                temp_v0_3 = func_global_asm_8065BAA0(arg0, arg1, arg2, current->unk0->unk46, temp_f0 - temp_f2,
+                temp_v0_3 = lightCollectVolumesInBounds(arg0, arg1, arg2, current->unk0->unk46, temp_f0 - temp_f2,
                                                      current->unk0->unk48, current->unk0->unk4A, temp_f0 + temp_f2,
                                                      current->unk0->unk4C, temp_s1, &sp8F);
                 D_global_asm_807F7EEC = D_global_asm_8076A0B4[temp_s1];
                 D_global_asm_807F7EF0 = D_global_asm_8076A0B8[temp_s1];
                 D_global_asm_807F7EF4 = D_global_asm_8076A0BC[temp_s1];
                 if (global_properties_bitfield & 0x10) {
-                    temp_a0 = current->unk1C[D_global_asm_807444FC];
-                    func_global_asm_8065C990(temp_a0, &temp_a0[current->unk48], 1, &D_global_asm_807F78C0, temp_v0_3, chunk_array_pointer[temp_s1].unk3 == 1);
+                    temp_a0 = (Struct8065FB64 *)current->unk1C[D_global_asm_807444FC];
+                    lightApplyToVertices((s32)temp_a0, (s32)&temp_a0[current->unk48], 1, &D_global_asm_807F78C0, temp_v0_3, chunk_array_pointer[temp_s1].unk3 == 1);
                 }
                 current->unk4C |= 2;
             }
@@ -268,20 +270,20 @@ void func_global_asm_8065FB64(f32 arg0, f32 arg1, f32 arg2) {
     }
 }
 
-Gfx *func_global_asm_8065FEB8(Gfx *, GlobalASMStruct58*); /* extern */
-void func_global_asm_80660070(Gfx *, s32, GlobalASMStruct58*); /* extern */
+Gfx *effectWaterSetScissor(Gfx *, GlobalASMStruct58*); /* extern */
+void effectWaterBuildMeshGdl(Gfx *, s32, GlobalASMStruct58*); /* extern */
 
-Gfx* func_global_asm_8065FD88(Gfx* dl, u8 arg1, u8 arg2) {
+Gfx* effectWaterRenderSurfaces(Gfx* dl, u8 arg1, u8 arg2) {
     GlobalASMStruct58* var_s0;
     void* temp_v0;
 
     var_s0 = D_global_asm_807F93C0;
     while (var_s0) {
         if ((var_s0->unk4C & 1) && (arg2 == D_global_asm_80748A90[var_s0->unk0->unk66].unk14[2])) {
-            dl = func_global_asm_8065FEB8(dl, var_s0);
+            dl = effectWaterSetScissor(dl, var_s0);
             gSPDisplayList(dl++, osVirtualToPhysical(var_s0->unk24[D_global_asm_807444FC]));
             if (!(var_s0->unk4C & 4)) {
-                func_global_asm_80660070(var_s0->unk24[D_global_asm_807444FC], var_s0->unk1C[D_global_asm_807444FC], var_s0);
+                effectWaterBuildMeshGdl(var_s0->unk24[D_global_asm_807444FC], var_s0->unk1C[D_global_asm_807444FC], var_s0);
                 var_s0->unk4C |= 4;
             }
         }
@@ -313,12 +315,12 @@ typedef struct {
     s16 unk46; // Used
 } Struct8065FEB8_arg1;
 
-Gfx *func_global_asm_8065FEB8(Gfx *dl, GlobalASMStruct58 *arg1) {
+Gfx *effectWaterSetScissor(Gfx *dl, GlobalASMStruct58 *arg1) {
     s16 chunkIndex;
     Struct8065FEB8_arg1_unk0 *temp_v1;
 
     gDPPipeSync(dl++);
-    temp_v1 = arg1->unk0;
+    temp_v1 = (Struct8065FEB8_arg1_unk0 *)arg1->unk0;
     if (temp_v1->unk67 == 1) {
         chunkIndex = temp_v1->unk50;
         gDPSetScissor(
@@ -343,16 +345,16 @@ Gfx *func_global_asm_8065FEB8(Gfx *dl, GlobalASMStruct58 *arg1) {
 }
 
 // Displaylist stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80660070)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_80660070.s")
+#if !defined(NONMATCHING) || defined(NMOFF_effectWaterBuildMeshGdl)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectWaterBuildMeshGdl.s")
 #else
-// C: imported/global_asm/func_global_asm_80660070.c (tools/import_fn.py)
+// C: imported/global_asm/effectWaterBuildMeshGdl.c
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80660520)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_80660520.s")
+#if !defined(NONMATCHING) || defined(NMOFF_effectWaterSetMeshHeightsAlpha)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectWaterSetMeshHeightsAlpha.s")
 #else
-// C: imported/global_asm/func_global_asm_80660520.c (tools/import_fn.py)
+// C: imported/global_asm/effectWaterSetMeshHeightsAlpha.c
 #endif
 
 typedef struct {
@@ -365,7 +367,7 @@ typedef struct {
     s8 unkF;
 } Struct80660830_arg0;
 
-void func_global_asm_80660830(Struct80660830_arg0 *arg0, GlobalASMStruct58 *arg1) {
+void effectWaterSetMeshColors(Struct80660830_arg0 *arg0, GlobalASMStruct58 *arg1) {
     u32 count;
     u32 temp1;
     u32 temp2;
@@ -397,29 +399,29 @@ void func_global_asm_80660830(Struct80660830_arg0 *arg0, GlobalASMStruct58 *arg1
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806608FC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_806608FC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_effectWaterGetHeightAt)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectWaterGetHeightAt.s")
 #else
-// C: imported/global_asm/func_global_asm_806608FC.c (tools/import_fn.py)
+// C: imported/global_asm/effectWaterGetHeightAt.c
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80660D38)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_80660D38.s")
+#if !defined(NONMATCHING) || defined(NMOFF_effectWaterSetMeshPositionsUV)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectWaterSetMeshPositionsUV.s")
 #else
-// C: imported/global_asm/func_global_asm_80660D38.c (tools/import_fn.py)
+// C: imported/global_asm/effectWaterSetMeshPositionsUV.c
 #endif
 
-s32 func_global_asm_8066104C(s32 arg0) {
+s32 mathBitwiseNot(s32 arg0) {
     return ~arg0;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80661054)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_80661054.s")
+#if !defined(NONMATCHING) || defined(NMOFF_effectUpdateAndDispatch)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectUpdateAndDispatch.s")
 #else
-// C: imported/global_asm/func_global_asm_80661054.c (tools/import_fn.py)
+// C: imported/global_asm/effectUpdateAndDispatch.c
 #endif
 
-void func_global_asm_80661264(s32 arg0, u8 arg1) {
+void effectNodeSetSubVal(s32 arg0, u8 arg1) {
     GlobalASMStruct58 *current;
     current = D_global_asm_807F93C0;
     while (current != NULL && arg0 != 0) {
@@ -431,7 +433,7 @@ void func_global_asm_80661264(s32 arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_806612B4(s32 arg0, u8 arg1) {
+void effectNodeSetUnk4A(s32 arg0, u8 arg1) {
     GlobalASMStruct58 *phi_v0 = D_global_asm_807F93C0;
 
     while (phi_v0 && arg0) {
@@ -443,7 +445,7 @@ void func_global_asm_806612B4(s32 arg0, u8 arg1) {
     }
 }
 
-u8 func_global_asm_80661300(s32 arg0) {
+u8 effectNodeGetUnk4B(s32 arg0) {
     GlobalASMStruct58 *phi_v0 = D_global_asm_807F93C0;
 
     while (phi_v0 && arg0) {
@@ -456,7 +458,7 @@ u8 func_global_asm_80661300(s32 arg0) {
     return 0;
 }
 
-void func_global_asm_8066134C(s32 arg0, u8 arg1) {
+void effectNodeSetUnk4B(s32 arg0, u8 arg1) {
     GlobalASMStruct58 *phi_v0 = D_global_asm_807F93C0;
 
     while (phi_v0 && arg0) {
@@ -468,7 +470,7 @@ void func_global_asm_8066134C(s32 arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_80661398(s32 arg0, f32 arg1, f32 arg2) {
+void effectNodeSetTargetAndStep(s32 arg0, f32 arg1, f32 arg2) {
     GlobalASMStruct58 *phi_v0 = D_global_asm_807F93C0;
 
     while (phi_v0 && arg0) {
@@ -481,7 +483,7 @@ void func_global_asm_80661398(s32 arg0, f32 arg1, f32 arg2) {
     }
 }
 
-void func_global_asm_806613E8(s32 arg0, f32 arg1, f32 arg2) {
+void effectNodeAddTargetAndStep(s32 arg0, f32 arg1, f32 arg2) {
     GlobalASMStruct58 *phi_v0 = D_global_asm_807F93C0;
 
     while (phi_v0 && arg0) {
@@ -494,7 +496,7 @@ void func_global_asm_806613E8(s32 arg0, f32 arg1, f32 arg2) {
     }
 }
 
-void func_global_asm_80661440(f32 *arg0) {
+void effectNodeCopyValues(f32 *arg0) {
     GlobalASMStruct58 *phi_v0 = D_global_asm_807F93C0;
     s32 phi_a1 = 0;
 
@@ -504,7 +506,7 @@ void func_global_asm_80661440(f32 *arg0) {
     }
 }
 
-void func_global_asm_80661484(f32 *arg0) {
+void effectNodeSetValues(f32 *arg0) {
     GlobalASMStruct58 *phi_v0 = D_global_asm_807F93C0;
     s32 phi_a1 = 0;
 
@@ -515,7 +517,7 @@ void func_global_asm_80661484(f32 *arg0) {
     }
 }
 
-f32 func_global_asm_806614D0(s32 arg0) {
+f32 effectNodeGetValue(s32 arg0) {
     GlobalASMStruct58 *phi_v0 = D_global_asm_807F93C0;
 
     while (phi_v0 && arg0) {
@@ -528,7 +530,7 @@ f32 func_global_asm_806614D0(s32 arg0) {
     return 0.0f;
 }
 
-void func_global_asm_80661520(f32 x, f32 y, f32 z, f32 arg3, f32 arg4, f32 arg5) {
+void waterRippleStart(f32 x, f32 y, f32 z, f32 arg3, f32 arg4, f32 arg5) {
     if (D_global_asm_807F93C4 == 0) {
         D_global_asm_807F93C8[0] = x;
         D_global_asm_807F93C8[1] = y;
@@ -543,7 +545,7 @@ void func_global_asm_80661520(f32 x, f32 y, f32 z, f32 arg3, f32 arg4, f32 arg5)
     }
 }
 
-void func_global_asm_806615BC(void) {
+void waterRippleStep(void) {
     if (D_global_asm_807F93C4 != 0) {
         D_global_asm_807F93D4 += D_global_asm_807F93D8;
         if (D_global_asm_807F93D0 < D_global_asm_807F93D4) {
@@ -556,20 +558,20 @@ void func_global_asm_806615BC(void) {
     }
 }
 
-void func_global_asm_8066164C(void) {
+void waterRippleStop(void) {
     D_global_asm_807F93C4 = 0;
 }
 
-void func_global_asm_80661658(u8 arg0) {
+void effectInitTextureTableRGBA32(u8 arg0) {
     // Texture (Uncompressed)
     D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3C5, 1, 0);
 }
 
 // Displaylist stuff, similar to below
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806616A0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/func_global_asm_806616A0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_effectBuildGdlTexture32x32RGBA)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_63EC0/effectBuildGdlTexture32x32RGBA.s")
 #else
-// C: imported/global_asm/func_global_asm_806616A0.c (tools/import_fn.py)
+// C: imported/global_asm/effectBuildGdlTexture32x32RGBA.c
 #endif
 
 // TODO: Could this just be an array of void*?
@@ -618,7 +620,7 @@ typedef struct {
 } Struct80661AB4_1;
 
 
-Gfx *func_global_asm_806618A0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
+Gfx *effectBuildGdlTexture32x32RGBAWithPrim(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     gDPPipeSync(dl++);
     gDPLoadTextureBlock(dl++, D_global_asm_80748A90[arg2].unkC[0], G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, 14, 14);
     gDPSetCombineLERP(dl++, TEXEL1, 0, TEXEL0, 0, 0, 0, 0, TEXEL0, COMBINED, 0, SHADE, 0, COMBINED, 0, PRIMITIVE, 0);
@@ -636,7 +638,7 @@ Gfx *func_global_asm_806618A0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     return dl;
 }
 
-void func_global_asm_80661AB4(Struct80661AB4_1 *arg0) {
+void effectNodeStepUVAndPos(Struct80661AB4_1 *arg0) {
     arg0->unk0->unk3C -= arg0->unk0->unk34;
     if (arg0->unk0->unk3C < 0.0) {
         arg0->unk0->unk3C = 255.0f;
@@ -651,13 +653,13 @@ void func_global_asm_80661AB4(Struct80661AB4_1 *arg0) {
     arg0->unk3C += arg0->unk0->unk30;
 }
 
-void func_global_asm_80661B84(u8 arg0) {
+void effectInitTextureTableCI4(u8 arg0) {
     // Textures
     D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x2EE, 1, 0);
     D_global_asm_80748A90[arg0].unkC[1] = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x2EF, 1, 0);
 }
 
-Gfx *func_global_asm_80661BF0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
+Gfx *effectBuildGdlTexture64x64CI4(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     GlobalASMStruct18 *temp_v0 = &D_global_asm_80748A90[arg2];
 
     gDPPipeSync(dl++);
@@ -676,7 +678,7 @@ Gfx *func_global_asm_80661BF0(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     return dl;
 }
 
-void func_global_asm_80661E34(Struct80661AB4_1 *arg0) {
+void effectNodeUpdateAlphaOffset(Struct80661AB4_1 *arg0) {
     arg0->unk0->unk3C -= arg0->unk0->unk34;
     if (arg0->unk0->unk3C < 0.0) {
         arg0->unk0->unk3C = 255.0f;
@@ -687,12 +689,12 @@ void func_global_asm_80661E34(Struct80661AB4_1 *arg0) {
     arg0->unk3C += arg0->unk0->unk30;
 }
 
-void func_global_asm_80661EC4(u8 arg0) {
+void effectInitTextureTable0(u8 arg0) {
     // Texture
     D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0xF0, 1, 0);
 }
 
-Gfx *func_global_asm_80661F0C(Gfx *dl, s32 arg1, u8 arg2) {
+Gfx *effectBuildMipmapGdl(Gfx *dl, s32 arg1, u8 arg2) {
     gDPPipeSync(dl++);
     gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, D_global_asm_80748A90[arg2].unkC[0]);
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOLOD);
@@ -716,29 +718,29 @@ Gfx *func_global_asm_80661F0C(Gfx *dl, s32 arg1, u8 arg2) {
     return dl;
 }
 
-void func_global_asm_80662108(s32 arg0) {
+void effectNoopCallback1(s32 arg0) {
 
 }
 
-void func_global_asm_80662110(u8 arg0) {
+void effectInitTextureTable1(u8 arg0) {
     // Texture
     D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0xAF4, 1, 0);
 }
 
-void func_global_asm_80662158(Gfx *dl, s32 arg1, u8 arg2) {
-    func_global_asm_80661F0C(dl, arg1, arg2);
+void effectBuildMipmapGdlWrapper(Gfx *dl, s32 arg1, u8 arg2) {
+    effectBuildMipmapGdl(dl, arg1, arg2);
 }
 
-void func_global_asm_80662180(s32 arg0) {
+void effectNoopCallback2(s32 arg0) {
 
 }
 
-void func_global_asm_80662188(u8 arg0) {
+void effectInitTextureTable2(u8 arg0) {
     // Texture
     D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_25_TEXTURES_GEOMETRY, 0x75C, 1, 0);
 }
 
-Gfx *func_global_asm_806621D0(Gfx *dl, s32 arg1, u8 arg2) {
+Gfx *effectBuildMipmapGdlDup(Gfx *dl, s32 arg1, u8 arg2) {
     gDPPipeSync(dl++);
     gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, D_global_asm_80748A90[arg2].unkC[0]);
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOLOD);
@@ -762,11 +764,11 @@ Gfx *func_global_asm_806621D0(Gfx *dl, s32 arg1, u8 arg2) {
     return dl;
 }
 
-void func_global_asm_806623CC(s32 arg0) {
+void effectNoopCallback3(s32 arg0) {
 
 }
 
-void func_global_asm_806623D4(u8 arg0) {
+void effectInitTextureTable3(u8 arg0) {
     // Texture (Uncompressed)
     D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3B9, 1, 0);
 }
@@ -780,7 +782,7 @@ typedef struct {
     Struct8066241C_arg1_unk0 *unk0;
 } Struct8066241C_arg1;
 
-Gfx *func_global_asm_8066241C(Gfx *dl, Struct8066241C_arg1 *arg1, u8 arg2) {
+Gfx *effectBuildSingleTextureGdl(Gfx *dl, Struct8066241C_arg1 *arg1, u8 arg2) {
     gDPPipeSync(dl++);
     gDPSetTextureImage(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, D_global_asm_80748A90[arg2].unkC[0]);
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 0, 0x0000, G_TX_LOADTILE, 0, G_TX_NOMIRROR | G_TX_WRAP, 5, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_WRAP, 5, G_TX_NOLOD);
@@ -801,12 +803,12 @@ Gfx *func_global_asm_8066241C(Gfx *dl, Struct8066241C_arg1 *arg1, u8 arg2) {
     return dl;
 }
 
-void func_global_asm_806625D0(u8 arg0) {
+void effectInitTextureTable4(u8 arg0) {
     // Texture (Uncompressed)
     D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3D2, 1, 0);
 }
 
-Gfx *func_global_asm_80662618(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
+Gfx *effectBuildSingleTextureGdlDup(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     gDPPipeSync(dl++);
     gDPLoadTextureBlock(dl++, D_global_asm_80748A90[arg2].unkC[0], G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
     gDPSetCombineMode(dl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
@@ -821,7 +823,7 @@ Gfx *func_global_asm_80662618(Gfx *dl, Struct80661AB4_1 *arg1, u8 arg2) {
     return dl;
 }
 
-void func_global_asm_806627CC(u8 arg0) {
+void effectInitTextureTableDual(u8 arg0) {
     // Texture (Uncompressed)
     D_global_asm_80748A90[arg0].unkC[0] = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3BA, 1, 0);
     D_global_asm_80748A90[arg0].unkC[1] = getPointerTableFile(TABLE_07_TEXTURES_UNCOMPRESSED, 0x3DB, 1, 0);
@@ -833,7 +835,7 @@ typedef struct Struct80662838 {
 } Struct80662838;
 extern s32 D_global_asm_80748B68;
 
-Gfx* func_global_asm_80662838(Gfx* dl, Struct80662838* arg1, u8 arg2) {
+Gfx* effectBuildMultiBlockTextureGdl(Gfx* dl, Struct80662838* arg1, u8 arg2) {
     gDPPipeSync(dl++);
     gDPLoadTextureBlock(dl++,
         D_global_asm_80748A90[arg2].unkC[0],
@@ -861,7 +863,7 @@ Gfx* func_global_asm_80662838(Gfx* dl, Struct80662838* arg1, u8 arg2) {
     return dl;
 }
 
-void func_global_asm_80662AB4(Struct80661AB4_1 *arg0) {
+void effectNodeUpdateDualAlphaOffset(Struct80661AB4_1 *arg0) {
     arg0->unk0->unk3C -= arg0->unk0->unk34;
     if (arg0->unk0->unk3C < 0.0) {
         arg0->unk0->unk3C = 255.0f;

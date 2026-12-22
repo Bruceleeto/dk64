@@ -1,6 +1,9 @@
 #include "common.h"
 #ifdef TARGET_PC
 #include "port/port.h"
+void actorUpdateCollisionSpheres(Actor *actor, u8 force);
+void actorUpdateNodePositions(void *sub, u8 force);
+s32 func_global_asm_806744A8(void *box, s32 x, s32 y, s32 z, s32 r);
 #endif
 
 typedef struct PropFileStruct {
@@ -22,9 +25,9 @@ typedef struct PropFileStruct {
     s32 unk70;
 } PropFileStruct;
 
-void func_global_asm_8066C2D0(s32, PropFileStruct *, f32, f32, f32, f32, f32, f32, f32);
-u8 func_global_asm_8066F4AC(Actor *, s16 *, s16 *);
-s32 func_global_asm_80672328(Actor*, f32, f32);
+void collisionBuildSlotBoxes(s32, PropFileStruct *, f32, f32, f32, f32, f32, f32, f32);
+u8 actorCollideModelSlots(Actor *, s16 *, s16 *);
+s32 actorCheckPointInAngleArc(Actor*, f32, f32);
 void func_global_asm_80672E90(s32, s32, s32);
 u8 func_global_asm_806730A4(s32, s32, s32, s32);
 u8 func_global_asm_806734E4(s32, s32, s32, s32, s16 *, s16 *);
@@ -102,10 +105,10 @@ typedef struct Prop_UnkWallData {
     s32 unk0[8];
 } Prop_UnkWallData;
 
-void func_global_asm_8066C7F4(Prop_UnkWallData *, s32, f32 (*)[4]);
-s32 func_global_asm_8066CEE4(Prop_Wall *, Struct8066C2D0_1 *, f32 (*)[4]);
+void modelBuildBoneChainMatrix(Prop_UnkWallData *, s32, f32 (*)[4]);
+s32 collisionTransformTriangle(Prop_Wall *, Struct8066C2D0_1 *, f32 (*)[4]);
 
-void func_global_asm_8066C2D0(s32 arg0, PropFileStruct *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
+void collisionBuildSlotBoxes(s32 arg0, PropFileStruct *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
     s32 *temp_a2;
     s32 count;
     s32 i;
@@ -121,14 +124,14 @@ void func_global_asm_8066C2D0(s32 arg0, PropFileStruct *arg1, f32 arg2, f32 arg3
     Prop_UnkWallData *sp54;
 
     var_s6 = -1;
-    var_t0 = &D_global_asm_807F6000[arg0].unk28;
-    temp_a2 = D_global_asm_807F6000[arg0].unk78;
+    var_t0 = (Struct8066C2D0_0 *)&D_global_asm_807F6000[arg0].unk28;
+    temp_a2 = (s32 *)D_global_asm_807F6000[arg0].unk78;
     if (temp_a2 != NULL) {
         sp58 = temp_a2[D_global_asm_807444FC];
     } else {
         sp58 = 0;
     }
-    sp54 = arg1->unk60 + (s32)arg1;
+    sp54 = (Prop_UnkWallData *)(arg1->unk60 + (s32)arg1);
     var_t0->unkC = arg1->unk20 * arg8 * 8.0f * 1.5;
     var_t0->unk0 = arg2 * 8.0f;
     var_t0->unk4 = arg3 * 8.0f;
@@ -139,7 +142,7 @@ void func_global_asm_8066C2D0(s32 arg0, PropFileStruct *arg1, f32 arg2, f32 arg3
         if ((var_t0->unk15 & 1) == 0) {
             var_t0->unk18 = malloc(count * sizeof(Struct8066C2D0_1));
         }
-        var_s0 = &((Prop_WallData*)(arg1->unk4C + (s32)arg1))->walls;
+        var_s0 = (Prop_Wall *)(&((Prop_WallData*)(arg1->unk4C + (s32)arg1))->walls);
         var_s1 = var_t0->unk18;
         guScaleF(sp124, arg8, arg8, arg8);
         guRotateF(spE4, arg5, 1.0f, 0.0f, 0.0f);
@@ -152,22 +155,22 @@ void func_global_asm_8066C2D0(s32 arg0, PropFileStruct *arg1, f32 arg2, f32 arg3
         guMtxCatF(sp124, spE4, sp124);
         for (i = 0; i < count; i++) {
             if (var_s0->unk14 == -1) {
-                if (func_global_asm_8066CEE4(var_s0, var_s1, &sp124)) {
+                if (collisionTransformTriangle(var_s0, var_s1, (f32 (*)[4])&sp124)) {
                     var_s1++;
                 }
             } else {
                 if (var_s6 != var_s0->unk14) {
-                    func_global_asm_8066C7F4(&sp54[var_s0->unk14], sp58, &spA4);
+                    modelBuildBoneChainMatrix(&sp54[var_s0->unk14], sp58, (f32 (*)[4])&spA4);
                     guMtxCatF(spA4, sp124, sp64);
                     var_s6 = var_s0->unk14;
                 }
-                if (func_global_asm_8066CEE4(var_s0, var_s1, &sp64)) {
+                if (collisionTransformTriangle(var_s0, var_s1, (f32 (*)[4])&sp64)) {
                     var_s1++;
                 }
             }
             var_s0++;
         }
-        var_t0->unk1C = var_s1;
+        var_t0->unk1C = (s32)var_s1;
     } else {
         var_t0->unk18 = 0;
         var_t0->unk1C = 0;
@@ -176,7 +179,7 @@ void func_global_asm_8066C2D0(s32 arg0, PropFileStruct *arg1, f32 arg2, f32 arg3
     var_t0->unk10 = object_timer;
 }
 
-void func_global_asm_8066C610(s16 arg0, s8 arg1, f32 (*arg2)[4]) {
+void modelSlotBuildTransformMatrix(s16 arg0, s8 arg1, f32 (*arg2)[4]) {
     f32 spEC;
     f32 spE8;
     f32 spE4;
@@ -192,14 +195,14 @@ void func_global_asm_8066C610(s16 arg0, s8 arg1, f32 (*arg2)[4]) {
     Prop_UnkWallData *sp44;
     Struct8066C2D0_0 *var_t0;
 
-    temp_v0 = D_global_asm_807F6000[arg0].unk78;
+    temp_v0 = (s32 *)D_global_asm_807F6000[arg0].unk78;
     if (temp_v0 != NULL) {
         sp48 = temp_v0[D_global_asm_807444FC];
     } else {
         sp48 = 0;
     }
-    sp44 = (s32)D_global_asm_807F6000[arg0].unk24 + D_global_asm_807F6000[arg0].unk24->unk60;
-    func_global_asm_806357F8(arg0, &spEC, &spE8, &spE4, &spE0, &spDC, &spD8, &spD4, &spD0, 0);
+    sp44 = (Prop_UnkWallData *)((s32)D_global_asm_807F6000[arg0].unk24 + D_global_asm_807F6000[arg0].unk24->unk60);
+    modelSlotGetTransformVectors(arg0, &spEC, &spE8, &spE4, &spE0, &spDC, &spD8, &spD4, &spD0, 0);
     guScaleF(sp8C, spD4, spD4, spD4);
     guRotateF(sp4C, spE0, 1.0f, 0.0f, 0.0f);
     guMtxCatF(sp8C, sp4C, sp8C);
@@ -210,31 +213,31 @@ void func_global_asm_8066C610(s16 arg0, s8 arg1, f32 (*arg2)[4]) {
     guTranslateF(sp4C, spEC, spE8, spE4);
     if (arg1 != -1) {
         guMtxCatF(sp8C, sp4C, sp8C);
-        func_global_asm_8066C7F4(&sp44[arg1], sp48, arg2);
+        modelBuildBoneChainMatrix(&sp44[arg1], sp48, arg2);
         guMtxCatF(arg2, sp8C, arg2);
         return;
     }
     guMtxCatF(sp8C, sp4C, arg2);
 }
 
-void func_global_asm_8066C7F4(Prop_UnkWallData *arg0, s32 arg1, f32 (*arg2)[4]) {
+void modelBuildBoneChainMatrix(Prop_UnkWallData *arg0, s32 arg1, f32 (*arg2)[4]) {
     s32 i;
     Mtx sp38;
 
     i = 1;
-    memcpy(&sp38, arg0->unk0[0] + arg1, 0x40U);
+    memcpy(&sp38, (const void *)(arg0->unk0[0] + arg1), 0x40U);
     while (arg0->unk0[i] != -1) {
-        guMtxCatL(&sp38, arg0->unk0[i] + arg1, &sp38);
+        guMtxCatL(&sp38, (Mtx *)(arg0->unk0[i] + arg1), &sp38);
         i++;
     }
     guMtxL2F(arg2, &sp38);
 }
 
-void func_global_asm_8066C8B0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
-    func_global_asm_8066C2D0(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+void collisionTransformNode(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
+    collisionBuildSlotBoxes(arg0, (PropFileStruct *)arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
 }
 
-void func_global_asm_8066C904(Prop_unk28 *arg0) {
+void dynamicBufferFree(Prop_unk28 *arg0) {
     void *temp = arg0->unk18;
     if (temp != NULL) {
         if (arg0->unk15 & 1) {
@@ -245,10 +248,10 @@ void func_global_asm_8066C904(Prop_unk28 *arg0) {
 }
 
 // Loads walls for the current map from pointer table 2
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066C958)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066C958.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionInitStaticCache)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/collisionInitStaticCache.s")
 #else
-// C: imported/global_asm/func_global_asm_8066C958.c (tools/import_fn.py)
+// C: imported/global_asm/collisionInitStaticCache.c
 #endif
 
 void func_dk64_boot_800024E0(s32 **, s32 **, void *);
@@ -272,9 +275,9 @@ typedef struct {
     s16 unk26;
 } Struct8066DB40_arg1;
 
-s32 func_global_asm_8066DB40(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg1);
+s32 collisionBuildStaticTri(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg1);
 
-void func_global_asm_8066CB88(s32 arg0) {
+void collisionLoadStaticCell(s32 arg0) {
     s32 sp54;
     Struct8066DB40_arg0 *var_s1;
     s32 new_var;
@@ -288,7 +291,7 @@ void func_global_asm_8066CB88(s32 arg0) {
         if (sp54 != 0) {
             if (D_global_asm_807FB549 == 0) {
                 D_global_asm_807FB534[arg0].unk4 = malloc(sp54);
-                func_global_asm_8060B140((u32) D_global_asm_807FB534[arg0].unkC, D_global_asm_807FB534[arg0].unk4->pad0, &sp54, 0U, 0U, 0U, sp54 * 0);
+                dmaReadAssetDecompress((u32) D_global_asm_807FB534[arg0].unkC, D_global_asm_807FB534[arg0].unk4->pad0, &sp54, 0U, 0U, 0U, (u8 *)(sp54 * 0));
 #ifdef TARGET_PC
                 portSwapCollisionTris(D_global_asm_807FB534[arg0].unk4, sp54); // streamed straight from ROM
 #endif
@@ -304,7 +307,7 @@ void func_global_asm_8066CB88(s32 arg0) {
             var_s2 = (Struct8066DB40_arg1 *) D_global_asm_807FB534[arg0].unk0;
             if (var_s0 != 0) {
                 do {
-                    new_var = func_global_asm_8066DB40(var_s1, var_s2) != 0;
+                    new_var = collisionBuildStaticTri(var_s1, var_s2) != 0;
                     var_s0 -= 0x28;
                     if (new_var) {
                         var_s2++;
@@ -320,7 +323,7 @@ void func_global_asm_8066CB88(s32 arg0) {
 extern s32 D_global_asm_80747D70;
 extern s16 D_global_asm_80748E40;
 
-void func_global_asm_8066CCD8(void) {
+void modelSlotExpireNextBuffers(void) {
     Prop *var_v1;
     Prop_seg28 *new_var;
     Prop_seg28 *temp_a0;
@@ -336,24 +339,24 @@ void func_global_asm_8066CCD8(void) {
         new_var = temp_a0;
         if (1) {
             if ((new_var->unk15 & 1) && (((u32) (object_timer - temp_a0->unk10)) >= 0x1FU)) {
-                func_global_asm_8066C904((Prop_unk28 *) new_var);
+                dynamicBufferFree((Prop_unk28 *) new_var);
                 var_v1 = &D_global_asm_807F6000[D_global_asm_80748E40];
             }
             var_v1 = &D_global_asm_807F6000[D_global_asm_80748E40];
             temp_a0_2 = &var_v1->unk48;
         }
         if ((temp_a0_2->unk24 & 1) && (((u32) (object_timer - temp_a0_2->unk8)) >= 0x1FU)) {
-            func_global_asm_806348B4(temp_a0_2);
+            modelSlotTriBufferRelease((Prop_unk48 *)temp_a0_2);
         }
     }
 }
 
-void func_global_asm_8066CDD0(void) {
-    func_global_asm_8066CDF8();
-    func_global_asm_806687E0();
+void collisionBufferCacheUpdate(void) {
+    collisionPurgeExpiredBuffers();
+    collisionCellPurgeExpired();
 }
 
-void func_global_asm_8066CDF8(void) {
+void collisionPurgeExpiredBuffers(void) {
     s32 i;
 
     for (i = 0; i < D_global_asm_807FB538; i++) {
@@ -374,12 +377,12 @@ typedef struct {
     u8 unk14;
 } Struct8066D250;
 
-s32 func_global_asm_8066D250(Struct8066D250 *);
-s8 func_global_asm_8066D2F4(Struct8066D250 *arg0);
-s16 func_global_asm_8066D4DC(s16 *, u8 *);
-s32 func_global_asm_8066DD34(void *);
+s32 collisionIsTriangleDegenerate(Struct8066D250 *);
+s8 collisionTriangleSlopeClass(Struct8066D250 *arg0);
+s16 collisionTriangleNormalYaw(s16 *, u8 *);
+s32 collisionBuildPlane(void *);
 
-s32 func_global_asm_8066CEE4(Prop_Wall *arg0, Struct8066C2D0_1 *arg1, f32 (*arg2)[4]) {
+s32 collisionTransformTriangle(Prop_Wall *arg0, Struct8066C2D0_1 *arg1, f32 (*arg2)[4]) {
     Struct8066D250 sp58;
     f32 sp54;
     f32 sp50;
@@ -403,7 +406,7 @@ s32 func_global_asm_8066CEE4(Prop_Wall *arg0, Struct8066C2D0_1 *arg1, f32 (*arg2
     sp58.vert[2].x = sp3C;
     sp58.vert[2].y = sp38;
     sp58.vert[2].z = sp34;
-    if (func_global_asm_8066D250(&sp58) != 0) {
+    if (collisionIsTriangleDegenerate(&sp58) != 0) {
         return 0;
     }
     if (arg0->unk12 & 1) {
@@ -436,14 +439,14 @@ s32 func_global_asm_8066CEE4(Prop_Wall *arg0, Struct8066C2D0_1 *arg1, f32 (*arg2
     arg1->unk3C = sp3C * 8.0f;
     arg1->unk40 = sp38 * 8.0f;
     arg1->unk44 = sp34 * 8.0f;
-    sp58.unk12 = func_global_asm_8066D4DC(&sp58, &sp58.unk14);
-    arg1->unk4B = func_global_asm_8066D2F4(&sp58);
+    sp58.unk12 = collisionTriangleNormalYaw((s16 *)&sp58, &sp58.unk14);
+    arg1->unk4B = collisionTriangleSlopeClass(&sp58);
     arg1->unk48 = sp58.unk12;
     arg1->unk4C = sp58.unk14;
-    return func_global_asm_8066DD34(arg1);
+    return collisionBuildPlane(arg1);
 }
 
-s32 func_global_asm_8066D250(Struct8066D250 *arg0) {
+s32 collisionIsTriangleDegenerate(Struct8066D250 *arg0) {
     s16 temp_a1;
     s16 temp_v0;
     s16 temp_v1;
@@ -463,7 +466,7 @@ s32 func_global_asm_8066D250(Struct8066D250 *arg0) {
     return FALSE;
 }
 
-s8 func_global_asm_8066D2F4(Struct8066D250 *arg0) {
+s8 collisionTriangleSlopeClass(Struct8066D250 *arg0) {
     f32 e2[3];
     f32 e1[3];
     f32 normal[3];
@@ -487,7 +490,7 @@ s8 func_global_asm_8066D2F4(Struct8066D250 *arg0) {
         var_f2 = 1.57f;
     } else {
         var_f12 = ABS(normal[1]);
-        var_f2 = func_global_asm_80611BB4(var_f12, dxy);
+        var_f2 = mathAtan2(var_f12, dxy);
     }
     temp_f0_2 = var_f2 * 57.29577791868205;
     if (temp_f0_2 < 10.0) {
@@ -500,10 +503,10 @@ s8 func_global_asm_8066D2F4(Struct8066D250 *arg0) {
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066D4DC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066D4DC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionTriangleNormalYaw)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/collisionTriangleNormalYaw.s")
 #else
-// C: imported/global_asm/func_global_asm_8066D4DC.c (tools/import_fn.py)
+// C: imported/global_asm/collisionTriangleNormalYaw.c
 #endif
 
 typedef struct {
@@ -540,7 +543,7 @@ typedef struct {
     u8 pad52[6];
 } Struct8066DB40_box;
 
-s32 func_global_asm_8066DB40(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg1) {
+s32 collisionBuildStaticTri(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg1) {
     Struct8066DB40_box box;
     s32 i;
     s16 lo, hi;
@@ -555,7 +558,7 @@ s32 func_global_asm_8066DB40(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg
     box.damageSurface = (arg0->unk16 & 4) ? 1 : 0;
     box.boundaryCondition = arg0->unk15;
     box.slopeClass = 1;
-    func_global_asm_8066DD34(&box);
+    collisionBuildPlane(&box);
     arg1->unk0 = box.nx;
     arg1->unk8 = box.ny;
     arg1->unk10 = box.nz;
@@ -569,7 +572,7 @@ s32 func_global_asm_8066DB40(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg
     return 1;
 }
 #else
-s32 func_global_asm_8066DB40(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg1) {
+s32 collisionBuildStaticTri(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg1) {
     s16 temp_a0;
     s16 temp_v1;
     Struct8066DB40_stack4C sp4C;
@@ -611,7 +614,7 @@ s32 func_global_asm_8066DB40(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg
     }
     sp4C.sp78 = arg0->unk15;
     sp4C.sp73 = 1;
-    func_global_asm_8066DD34(&sp28);
+    collisionBuildPlane(&sp28);
     arg1->unk0 = sp28;
     arg1->unk8 = sp30;
     arg1->unk10 = sp38;
@@ -638,13 +641,13 @@ s32 func_global_asm_8066DB40(Struct8066DB40_arg0 *arg0, Struct8066DB40_arg1 *arg
 #endif
 
 // 64 bit stuff
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066DD34)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066DD34.s")
+#if !defined(NONMATCHING) || defined(NMOFF_collisionBuildPlane)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/collisionBuildPlane.s")
 #else
-// C: imported/global_asm/func_global_asm_8066DD34.c (tools/import_fn.py)
+// C: imported/global_asm/collisionBuildPlane.c
 #endif
 
-void func_global_asm_8066E21C(LedgeInfo *ledgeInfo) {
+void actorSub140Free(LedgeInfo *ledgeInfo) {
     LedgeInfo8C *current;
     LedgeInfo8C *next;
     LedgeInfo90 *current2;
@@ -673,34 +676,34 @@ void func_global_asm_8066E21C(LedgeInfo *ledgeInfo) {
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066E2C0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066E2C0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorSub140CreateFromData)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorSub140CreateFromData.s")
 #else
-// C: imported/global_asm/func_global_asm_8066E2C0.c (tools/import_fn.py)
+// C: imported/global_asm/actorSub140CreateFromData.c
 #endif
 
-void func_global_asm_8066E5CC(Actor *arg0, s32 arg1, u16 arg2) {
-    LedgeInfo8C *temp_v0 = func_global_asm_8066EAEC(arg0, arg1);
+void actorSetNodeValue(Actor *arg0, s32 arg1, u16 arg2) {
+    LedgeInfo8C *temp_v0 = actorGetModelNodeByIndex(arg0, arg1);
     if (temp_v0) {
         temp_v0->unk24 = arg2;
     }
 }
 
-void func_global_asm_8066E5F8(Actor *arg0, s32 arg1, u8 arg2) {
-    LedgeInfo8C *temp_v0 = func_global_asm_8066EAEC(arg0, arg1);
+void actorOrNodeFlags(Actor *arg0, s32 arg1, u8 arg2) {
+    LedgeInfo8C *temp_v0 = actorGetModelNodeByIndex(arg0, arg1);
     if (temp_v0) {
         temp_v0->unk27 |= arg2;
     }
 }
 
-void func_global_asm_8066E62C(Actor *arg0, s32 arg1, u8 arg2) {
-    LedgeInfo8C *temp_v0 = func_global_asm_8066EAEC(arg0, arg1);
+void actorClearNodeFlags(Actor *arg0, s32 arg1, u8 arg2) {
+    LedgeInfo8C *temp_v0 = actorGetModelNodeByIndex(arg0, arg1);
     if (temp_v0) {
         temp_v0->unk27 &= ~arg2;
     }
 }
 
-void func_global_asm_8066E664(Actor *arg0, s32 arg1, u8 arg2) {
+void actorSetBoxEnableById(Actor *arg0, s32 arg1, u8 arg2) {
     LedgeInfo *ledgeInfo;
     LedgeInfoA0 *phi_a2;
     s32 i;
@@ -716,7 +719,7 @@ void func_global_asm_8066E664(Actor *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-void func_global_asm_8066E6C8(Actor *arg0, s32 arg1, u8 arg2) {
+void actorSetTriangleEnableById(Actor *arg0, s32 arg1, u8 arg2) {
     LedgeInfo *ledgeInfo;
     LedgeInfo98 *phi_a2;
     s32 i;
@@ -732,7 +735,9 @@ void func_global_asm_8066E6C8(Actor *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-void func_global_asm_8066E72C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6, void *arg7, s32 arg8) {
+// Returns the new LedgeInfo: it was void, and the caller took what the call left in the return register
+// (right on MIPS and x86 by luck, not on SH4: actors got no eye height).
+LedgeInfo *actorSub140Alloc(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6, void *arg7, s32 arg8) {
     LedgeInfo *ledgeInfo = malloc(0xC4); // TODO: sizeof(LedgeInfo) + something?
 
     ledgeInfo->unk0 = arg0 * 8.0f;
@@ -742,9 +747,9 @@ void func_global_asm_8066E72C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, 
     ledgeInfo->unk10 = arg5 * arg3 * 8.0f;
     ledgeInfo->unk14 = arg4;
     ledgeInfo->unk18 = arg5;
-    ledgeInfo->unk70 = arg6;
+    ledgeInfo->unk70 = (Mtx *)arg6;
     ledgeInfo->unk74[0] = arg7;
-    ledgeInfo->unk74[1] = arg8;
+    ledgeInfo->unk74[1] = (Mtx *)arg8;
     ledgeInfo->unk7C = -1;
     ledgeInfo->unk80 = -2;
     ledgeInfo->unk84 = -1;
@@ -761,9 +766,12 @@ void func_global_asm_8066E72C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, 
     ledgeInfo->unkA4 = 0;
     ledgeInfo->unkA8 = 0;
     ledgeInfo->unkAC = 0;
+#ifdef TARGET_PC
+    return ledgeInfo;
+#endif
 }
 
-void func_global_asm_8066E854(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
+void actorAppendModelSubNode(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     s32 pad[3];
     LedgeInfo *temp_a1;
     LedgeInfo90 *temp_v0;
@@ -789,7 +797,7 @@ void func_global_asm_8066E854(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg
     *phi_a0 = temp_v0;
 }
 
-void func_global_asm_8066E8E4(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
+void actorAppendModelNode(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     LedgeInfo8C **var_a0;
     LedgeInfo8C *var_v1;
     LedgeInfo8C *temp_v0;
@@ -819,7 +827,7 @@ void func_global_asm_8066E8E4(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg
     *var_a0 = temp_v0;
 }
 
-void func_global_asm_8066E990(Actor *arg0) {
+void actorFreeModelNodeList(Actor *arg0) {
     LedgeInfo *ledgeInfo;
     LedgeInfo8C *current;
     LedgeInfo8C *next;
@@ -836,7 +844,7 @@ void func_global_asm_8066E990(Actor *arg0) {
     }
 }
 
-f32 func_global_asm_8066E9EC(Actor *arg0, s32 arg1, f32 arg2) {
+f32 actorGetOrSetNodeScale(Actor *arg0, s32 arg1, f32 arg2) {
     LedgeInfo *ledgeInfo;
     LedgeInfo8C *current;
 
@@ -856,21 +864,21 @@ f32 func_global_asm_8066E9EC(Actor *arg0, s32 arg1, f32 arg2) {
     return -1.0f;
 }
 
-void func_global_asm_8066EA64(Actor *arg0, s32 arg1) {
-    LedgeInfo8C *temp_v0 = func_global_asm_8066EAEC(arg0, arg1);
+void actorSetNodeFlag(Actor *arg0, s32 arg1) {
+    LedgeInfo8C *temp_v0 = actorGetModelNodeByIndex(arg0, arg1);
     if (temp_v0) {
         temp_v0->unk26 = 1;
     }
 }
 
-void func_global_asm_8066EA90(Actor *arg0, s32 arg1) {
-    LedgeInfo8C *temp_v0 = func_global_asm_8066EAEC(arg0, arg1);
+void actorClearNodeFlag(Actor *arg0, s32 arg1) {
+    LedgeInfo8C *temp_v0 = actorGetModelNodeByIndex(arg0, arg1);
     if (temp_v0) {
         temp_v0->unk26 = 0;
     }
 }
 
-void func_global_asm_8066EABC(Actor *arg0) {
+void actorClearAllNodeFlags(Actor *arg0) {
     LedgeInfo *ledgeInfo;
     LedgeInfo8C *current;
 
@@ -884,7 +892,7 @@ void func_global_asm_8066EABC(Actor *arg0) {
     }
 }
 
-LedgeInfo8C *func_global_asm_8066EAEC(Actor *arg0, s32 arg1) {
+LedgeInfo8C *actorGetModelNodeByIndex(Actor *arg0, s32 arg1) {
     LedgeInfo *ledgeInfo;
     LedgeInfo8C *current;
 
@@ -904,12 +912,12 @@ LedgeInfo8C *func_global_asm_8066EAEC(Actor *arg0, s32 arg1) {
     return NULL;
 }
 
-void func_global_asm_8066EB40(Actor *arg0, f32 arg1) {
+void actorSetCollisionRadius(Actor *arg0, f32 arg1) {
     LedgeInfo *ledgeInfo = arg0->ledge_info_pointer;
     ledgeInfo->unk14 = arg1;
 }
 
-void func_global_asm_8066EB50(Actor *actor, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+void actorSub140SetVectors(Actor *actor, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     LedgeInfo *ledgeInfo = actor->ledge_info_pointer;
     if (actor->unk64 & 0x800) {
         arg4 = actor->unk120;
@@ -921,22 +929,22 @@ void func_global_asm_8066EB50(Actor *actor, f32 arg1, f32 arg2, f32 arg3, f32 ar
     ledgeInfo->unk10 = ledgeInfo->unk18 * arg4 * 8.0f;
 }
 
-void func_global_asm_8066EBF4(Actor *arg0) {
+void actorUpdateModelMatrices(Actor *arg0) {
     if (arg0->ledge_info_pointer) {
         if (!(arg0->object_properties_bitfield & 0x80000000) || ((arg0->object_properties_bitfield & 0x10) == 0)) {
-            func_global_asm_8066EC6C(arg0->ledge_info_pointer);
+            actorSub140BuildBoxes(arg0->ledge_info_pointer);
         }
         if (!(arg0->unk64 & 8) || !(arg0->object_properties_bitfield & 0x10)) {
-            func_global_asm_8066F06C(arg0->ledge_info_pointer);
+            actorSub140TransformTriangles(arg0->ledge_info_pointer);
         }
     }
 }
 
 // Loop, memcpy, matrix
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066EC6C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066EC6C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorSub140BuildBoxes)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorSub140BuildBoxes.s")
 #else
-// C: imported/global_asm/func_global_asm_8066EC6C.c (tools/import_fn.py)
+// C: imported/global_asm/actorSub140BuildBoxes.c
 #endif
 
 typedef struct {
@@ -981,7 +989,7 @@ typedef struct {
     u8 unk51;
 } Struct8066EE50_2;
 
-s32 func_global_asm_8066EE50(Struct8066EE50_1 *arg0, Struct8066EE50_2 *arg1) {
+s32 collisionBuildBoxFromMatrix(Struct8066EE50_1 *arg0, Struct8066EE50_2 *arg1) {
     Struct8066D250 sp20;
 
     sp20.vert[0].x = arg0->unk0;
@@ -993,7 +1001,7 @@ s32 func_global_asm_8066EE50(Struct8066EE50_1 *arg0, Struct8066EE50_2 *arg1) {
     sp20.vert[2].x = arg0->unk8;
     sp20.vert[2].y = arg0->unk14;
     sp20.vert[2].z = arg0->unk20;
-    if (func_global_asm_8066D250(&sp20) != 0) {
+    if (collisionIsTriangleDegenerate(&sp20) != 0) {
         return FALSE;
     }
     arg1->unk24 = arg0->unk0 * 8.0f;
@@ -1005,19 +1013,19 @@ s32 func_global_asm_8066EE50(Struct8066EE50_1 *arg0, Struct8066EE50_2 *arg1) {
     arg1->unk3C = arg0->unk8 * 8.0f;
     arg1->unk40 = arg0->unk14 * 8.0f;
     arg1->unk44 = arg0->unk20 * 8.0f;
-    sp20.unk12 = func_global_asm_8066D4DC(&sp20, &sp20.unk14);
-    arg1->next_state = func_global_asm_8066D2F4(&sp20);
+    sp20.unk12 = collisionTriangleNormalYaw((s16 *)&sp20, &sp20.unk14);
+    arg1->next_state = collisionTriangleSlopeClass(&sp20);
     arg1->unk4D = 0;
     arg1->unk4F = 0;
     arg1->unk51 = 0;
     arg1->unk50 = 0xFF;
     arg1->unk48 = sp20.unk12;
     arg1->unk4C = sp20.unk14;
-    func_global_asm_8066DD34(arg1);
+    collisionBuildPlane(arg1);
     return TRUE;
 }
 
-void func_global_asm_8066F06C(LedgeInfo *arg0) {
+void actorSub140TransformTriangles(LedgeInfo *arg0) {
     LedgeInfo98 **new_var;
     s32 i;
     s32 j;
@@ -1047,9 +1055,9 @@ void func_global_asm_8066F06C(LedgeInfo *arg0) {
             for (j = 0; j != 0xC; j += 4) {
                 if (spB0->unk48 == -1) {
                     memcpy(&sp6C, arg0->unk70, 0x40);
-                    guMtxXFMF(&sp6C, spB0->unk0, spB0->unkC, spB0->unk18, var_s1, var_s2, var_s3);
+                    guMtxXFMF((float (*)[4])&sp6C, spB0->unk0, spB0->unkC, spB0->unk18, (float *)var_s1, (float *)var_s2, (float *)var_s3);
                 } else {
-                    guMtxXFML((Mtx *) (((((u32) spB0->unk48) >> 6) << 6) + ((s32) temp_s6)), spB0->unk0, spB0->unkC, spB0->unk18, var_s1, var_s2, var_s3);
+                    guMtxXFML((Mtx *) (((((u32) spB0->unk48) >> 6) << 6) + ((s32) temp_s6)), spB0->unk0, spB0->unkC, spB0->unk18, (float *)var_s1, (float *)var_s2, (float *)var_s3);
                 }
                 spB0 = (LedgeInfo98 *) (((s32) spB0) + 4);
                 var_s1++;
@@ -1062,7 +1070,7 @@ void func_global_asm_8066F06C(LedgeInfo *arg0) {
     }
 }
 
-u8 func_global_asm_8066F1F8(Actor *arg0, s16 arg1) {
+u8 actorSetTargetAngleAndCheck(Actor *arg0, s16 arg1) {
     s16 sp1E;
     s16 sp1C;
     s8 sp1B;
@@ -1071,16 +1079,16 @@ u8 func_global_asm_8066F1F8(Actor *arg0, s16 arg1) {
     D_global_asm_807FB540 = arg0;
     D_global_asm_807FB546 = 1;
     D_global_asm_807FB604 = 1;
-    func_global_asm_8066F274(arg0, &sp1E, &sp1C, &sp1B);
+    actorCheckTargetAngle(arg0, &sp1E, &sp1C, &sp1B);
     return D_global_asm_807FB546;
 }
 
-u8 func_global_asm_8066F250(Actor *arg0, s16 *arg1, s16 *arg2, s8 *arg3) {
+u8 actorClearTargetAngle(Actor *arg0, s16 *arg1, s16 *arg2, s8 *arg3) {
     D_global_asm_807FB604 = 0;
-    return func_global_asm_8066F274(arg0, arg1, arg2, arg3);
+    return actorCheckTargetAngle(arg0, arg1, arg2, arg3);
 }
 
-u8 func_global_asm_8066F274(Actor *arg0, s16 *arg1, s16 *arg2, s8 *arg3) {
+u8 actorCheckTargetAngle(Actor *arg0, s16 *arg1, s16 *arg2, s8 *arg3) {
     LedgeInfo *temp_v0;
     u8 sp23;
     u8 sp22;
@@ -1097,22 +1105,22 @@ u8 func_global_asm_8066F274(Actor *arg0, s16 *arg1, s16 *arg2, s8 *arg3) {
         return 0;
     }
     func_global_asm_80672E90(temp_v0->unk0, temp_v0->unk4, temp_v0->unk8);
-    func_global_asm_80672C70(arg0->unk58);
+    actorSetCameraBoundaryMode(arg0->unk58);
     D_global_asm_807FB602 = 0;
     D_global_asm_807FB547 = 0;
     D_global_asm_807FB605 = 0;
     D_global_asm_807FB606 = 0;
     if (arg0->noclip_byte & 0x20) {
-        func_global_asm_80674E14(arg0);
+        actorCollisionCheckNodeSpheres(arg0);
     }
     if (arg0->noclip_byte & 8) {
-        sp23 = func_global_asm_80670FA4(arg0, arg1, arg2);
-        sp22 = func_global_asm_8066F4AC(arg0, arg1, arg2);
-        *arg3 = func_global_asm_80676ED0(arg0, arg1, arg2);
+        sp23 = actorCheckTargetAngleBounds(arg0, arg1, arg2);
+        sp22 = actorCollideModelSlots(arg0, arg1, arg2);
+        *arg3 = actorCheckCollisionsAgainstActiveActors(arg0, arg1, arg2);
     } else {
         *arg3 = 0;
     }
-    func_global_asm_8066F400(arg0);
+    actorQueueCollisionCallbacks(arg0);
     arg0->unkFD = D_global_asm_807FB547;
     if (D_global_asm_807FB606 != 0) {
         arg0->unk64 |= 0x100;
@@ -1122,32 +1130,32 @@ u8 func_global_asm_8066F274(Actor *arg0, s16 *arg1, s16 *arg2, s8 *arg3) {
     return sp23 != 0 || sp22 != 0;
 }
 
-void func_global_asm_8066F400(Actor *arg0) {
+void actorQueueCollisionCallbacks(Actor *arg0) {
     if (D_global_asm_807FB602) {
         if (arg0->interactable & 1) {
             PlayerAdditionalActorData *PaaD = arg0->PaaD;
             if (PaaD->unkD4 == 0) {
                 if (D_global_asm_807FB602 & 1) {
-                    func_global_asm_80679290(arg0, 0, 8, 0, 0, 0, 1);
+                    actorQueueDelayedCallback(arg0, 0, 8, 0, 0, 0, 1);
                 }
                 if (D_global_asm_807FB602 & 2) {
-                    func_global_asm_80679290(arg0, 0, 8, 0, 0, 0, 1);
+                    actorQueueDelayedCallback(arg0, 0, 8, 0, 0, 0, 1);
                 }
             }
         }
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066F4AC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066F4AC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorCollideModelSlots)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorCollideModelSlots.s")
 #else
-// C: imported/global_asm/func_global_asm_8066F4AC.c (tools/import_fn.py)
+// C: imported/global_asm/actorCollideModelSlots.c
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066F84C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066F84C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorBuildCollisionHit)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorBuildCollisionHit.s")
 #else
-// C: imported/global_asm/func_global_asm_8066F84C.c (tools/import_fn.py)
+// C: imported/global_asm/actorBuildCollisionHit.c
 #endif
 
 // 64 bit stuff
@@ -1160,7 +1168,7 @@ typedef struct {
     s16 unk48;
 } Struct8066FC0C;
 
-void func_global_asm_8066FC0C(Actor *arg0, Struct8066FC0C *arg1, LedgeInfo *arg2) {
+void actorReflectCollisionAngle(Actor *arg0, Struct8066FC0C *arg1, LedgeInfo *arg2) {
     PlayerAdditionalActorData *PaaD = arg0->PaaD;
     s64 sum;
 
@@ -1178,7 +1186,7 @@ void func_global_asm_8066FC0C(Actor *arg0, Struct8066FC0C *arg1, LedgeInfo *arg2
     PaaD->unkEA &= 0xFFF;
 }
 
-s32 func_global_asm_8066FD6C(Actor *arg0) {
+s32 actorGetCollisionThreshold(Actor *arg0) {
     PlayerAdditionalActorData *PaaD;
     switch (arg0->unk58) {
         case 5:
@@ -1201,27 +1209,27 @@ s32 func_global_asm_8066FD6C(Actor *arg0) {
 }
 
 // Scales and rotates a matrix on the stack
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066FE08)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_8066FE08.s")
+#if !defined(NONMATCHING) || defined(NMOFF_modelSlotUpdateFacingTrigger)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/modelSlotUpdateFacingTrigger.s")
 #else
-// C: imported/global_asm/func_global_asm_8066FE08.c (tools/import_fn.py)
+// C: imported/global_asm/modelSlotUpdateFacingTrigger.c
 #endif
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80670548)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_80670548.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorResolveModelSlotCollision)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorResolveModelSlotCollision.s")
 #else
-// C: imported/global_asm/func_global_asm_80670548.c (tools/import_fn.py)
+// C: imported/global_asm/actorResolveModelSlotCollision.c
 #endif
 
 // Another matrix on the stack
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80670C5C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_80670C5C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorCalcPlaneContactPoint)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorCalcPlaneContactPoint.s")
 #else
-// C: imported/global_asm/func_global_asm_80670C5C.c (tools/import_fn.py)
+// C: imported/global_asm/actorCalcPlaneContactPoint.c
 #endif
 
-void func_global_asm_80670F04(LedgeInfo *arg0) {
+void actorSetTargetAngleBounds(LedgeInfo *arg0) {
     s16 temp_v0 = arg0->unk48;
 
     D_global_asm_807FB5EC = temp_v0 - 0x32;
@@ -1242,7 +1250,7 @@ void func_global_asm_80670F04(LedgeInfo *arg0) {
     }
 }
 
-u8 func_global_asm_80670FA4(Actor *arg0, s16 *arg1, s16 *arg2) {
+u8 actorCheckTargetAngleBounds(Actor *arg0, s16 *arg1, s16 *arg2) {
     s32 pad[2]; // TODO: Yucky
     LedgeInfo *ledgeInfo;
     LedgeInfo8C *current;
@@ -1256,7 +1264,7 @@ u8 func_global_asm_80670FA4(Actor *arg0, s16 *arg1, s16 *arg2) {
         if (arg0->unk64 & 0x80) {
             D_global_asm_807FB605 = 1;
         }
-        func_global_asm_80671880(arg0, 0);
+        actorUpdateCollisionSpheres(arg0, 0);
         current = ledgeInfo->unk8C;
         while (current != NULL) {
             if (current->unk26 != 0) {
@@ -1267,7 +1275,7 @@ u8 func_global_asm_80670FA4(Actor *arg0, s16 *arg1, s16 *arg2) {
             current = current->next;
         }
         if (((var_s1 != 0) || (D_global_asm_807FB605 != 0)) && (D_global_asm_807FB61C != 0)) {
-            func_global_asm_80671260(arg0);
+            actorUpdateCollisionExtents(arg0);
         }
         D_global_asm_807FB605 = 0;
     }
@@ -1283,18 +1291,18 @@ typedef struct {
 } Struct806710E0_arg0;
 
 // TODO: Any cleanup possible? spt seems like a regalloc fluke
-void func_global_asm_806710E0(Struct806710E0_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void actorUpdateFacingAndOffset(Struct806710E0_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 sp36;
     s32 sp30;
     s32 spt;
     s32 sp28;
     s32 temp_at;
 
-    sp36 = func_global_asm_806CC14C(arg0->unk48, D_global_asm_807FB544);
-    temp_at = func_global_asm_806CC14C((arg0->unk48 + 0x800) & 0xFFF, D_global_asm_807FB544);
+    sp36 = mathAngleDistance(arg0->unk48, D_global_asm_807FB544);
+    temp_at = mathAngleDistance((arg0->unk48 + 0x800) & 0xFFF, D_global_asm_807FB544);
     if ((sp36 < 0x321) || (temp_at < 0x321)) {
-        func_global_asm_806CC14C(arg0->unk48, extra_player_info_pointer->unkEA);
-        func_global_asm_806CC14C((arg0->unk48 + 0x800) & 0xFFF, extra_player_info_pointer->unkEA);
+        mathAngleDistance(arg0->unk48, extra_player_info_pointer->unkEA);
+        mathAngleDistance((arg0->unk48 + 0x800) & 0xFFF, extra_player_info_pointer->unkEA);
         func_global_asm_806744A8(
             arg0,
             D_global_asm_807FB540->ledge_info_pointer->unk0,
@@ -1303,8 +1311,8 @@ void func_global_asm_806710E0(Struct806710E0_arg0 *arg0, s32 arg1, s32 arg2, s32
             D_global_asm_807FB540->ledge_info_pointer->unkC
         );
         sp28 = D_global_asm_807FB5D0;
-        sp30 = func_global_asm_80612794(D_global_asm_807FB544) * 20.0f;
-        spt = func_global_asm_80612790(D_global_asm_807FB544) * 20.0f;
+        sp30 = mathSinF(D_global_asm_807FB544) * 20.0f;
+        spt = mathCosF(D_global_asm_807FB544) * 20.0f;
         func_global_asm_806744A8(
             arg0,
             D_global_asm_807FB540->ledge_info_pointer->unk0 + sp30,
@@ -1319,9 +1327,9 @@ void func_global_asm_806710E0(Struct806710E0_arg0 *arg0, s32 arg1, s32 arg2, s32
     }
 }
 
-void func_global_asm_806713E4(Actor *arg0, u8 arg1);
-void func_global_asm_80671528(Actor *, f32 *, f32 *, f32 *, s32);
-Struct8066FC0C *func_global_asm_806732A8(s32, s16);
+void actorUpdateSubActorOffsets(Actor *arg0, u8 arg1);
+void actorComputeBoxNormal(Actor *, f32 *, f32 *, f32 *, s32);
+Struct8066FC0C *collisionBuildHitBox(s32, s16);
 extern s16 D_global_asm_80753D50[];
 extern s16 D_global_asm_80753D60[];
 
@@ -1339,7 +1347,7 @@ typedef struct {
     s8 unkE8;
 } AAD80671260;
 
-void func_global_asm_80671260(Actor *arg0) {
+void actorUpdateCollisionExtents(Actor *arg0) {
     f32 t1;
     AAD80671260 *aaD;
     f32 var_f16;
@@ -1355,7 +1363,7 @@ void func_global_asm_80671260(Actor *arg0) {
     }
     if (arg0->interactable & 1) {
         aaD = arg0->additional_actor_data;
-        func_global_asm_80671528(arg0, &sp38, &sp3C, &sp40, 1);
+        actorComputeBoxNormal(arg0, &sp38, &sp3C, &sp40, 1);
         temp = var_f16 / 8;
         t1 = ((f32) D_global_asm_807FB5C4) / 8;
         t2 = ((f32) D_global_asm_807FB5CC) / 8;
@@ -1365,15 +1373,15 @@ void func_global_asm_80671260(Actor *arg0) {
         aaD->unkE0 = t1 - sp38;
         aaD->unkE4 = t2 - sp40;
         aaD->unkE8 = 1;
-        func_global_asm_8066FC0C(arg0, func_global_asm_806732A8(D_global_asm_807FB5DC, D_global_asm_807FB5F6),
+        actorReflectCollisionAngle(arg0, collisionBuildHitBox(D_global_asm_807FB5DC, D_global_asm_807FB5F6),
                                  arg0->ledge_info_pointer);
     }
-    func_global_asm_806713E4(arg0, 1);
+    actorUpdateSubActorOffsets(arg0, 1);
 }
 
-s32 func_global_asm_806717FC(Actor *arg0);
+s32 actorGetPlayerThreshold(Actor *arg0);
 
-void func_global_asm_806713E4(Actor *arg0, u8 arg1) {
+void actorUpdateSubActorOffsets(Actor *arg0, u8 arg1) {
     LedgeInfo *ledgeInfo;
     f32 temp_f12;
     f32 temp_f0;
@@ -1383,13 +1391,13 @@ void func_global_asm_806713E4(Actor *arg0, u8 arg1) {
     f32 sp24;
     f32 var_f10;
 
-    if (D_global_asm_807FB5D0 < func_global_asm_806717FC(arg0)) {
+    if (D_global_asm_807FB5D0 < actorGetPlayerThreshold(arg0)) {
         ledgeInfo = arg0->ledge_info_pointer;
-        func_global_asm_80671528(arg0, &sp24, &sp28, &sp2C, arg1);
+        actorComputeBoxNormal(arg0, &sp24, &sp28, &sp2C, arg1);
         temp_f12 = ((f32)D_global_asm_807FB5C4) / 8;
         temp_f14 = ((f32)D_global_asm_807FB5CC) / 8;
         if (D_global_asm_807FB548) {
-            temp_f0 = ((f32)func_global_asm_806717FC(arg0)) / 8;
+            temp_f0 = ((f32)actorGetPlayerThreshold(arg0)) / 8;
             var_f10 = sp2C * temp_f0;
             sp24 *= temp_f0;
             sp2C = var_f10;
@@ -1406,13 +1414,13 @@ void func_global_asm_806713E4(Actor *arg0, u8 arg1) {
 }
 
 // Actor & Matrix
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80671528)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_80671528.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorComputeBoxNormal)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorComputeBoxNormal.s")
 #else
-// C: imported/global_asm/func_global_asm_80671528.c (tools/import_fn.py)
+// C: imported/global_asm/actorComputeBoxNormal.c
 #endif
 
-s32 func_global_asm_806717FC(Actor *arg0) {
+s32 actorGetPlayerThreshold(Actor *arg0) {
     PlayerAdditionalActorData *PaaD;
     switch (arg0->unk58) {
         case ACTOR_TINY:
@@ -1431,17 +1439,17 @@ s32 func_global_asm_806717FC(Actor *arg0) {
 }
 
 // Actor & Matrix
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80671880)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_80671880.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorUpdateCollisionSpheres)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorUpdateCollisionSpheres.s")
 #else
-// C: imported/global_asm/func_global_asm_80671880.c (tools/import_fn.py)
+// C: imported/global_asm/actorUpdateCollisionSpheres.c
 #endif
 
 // close, doable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80671A6C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/func_global_asm_80671A6C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorUpdateNodePositions)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_70FD0/actorUpdateNodePositions.s")
 #else
-// C: imported/global_asm/func_global_asm_80671A6C.c (tools/import_fn.py)
+// C: imported/global_asm/actorUpdateNodePositions.c
 #endif
 
 typedef struct  {
@@ -1486,7 +1494,7 @@ typedef struct {
 } Struct80671A6C_unk90;
 
 /*
-void func_global_asm_80671A6C(Struct80671A6C *arg0, u8 arg1) {
+void actorUpdateNodePositions(Struct80671A6C *arg0, u8 arg1) {
     fmtx_temp *temp_s6;
     u8 var_v0;
     f32 spA4;
@@ -1530,7 +1538,7 @@ u8 getBonePosition(Actor *actor, s32 boneIndex, f32 *x, f32 *y, f32 *z) {
     temp_t7 = actor->ledge_info_pointer;
     var_v0 = 0;
     if (temp_t7 != NULL) {
-        func_global_asm_80671A6C(temp_t7, 1);
+        actorUpdateNodePositions(temp_t7, 1);
         current = actor->ledge_info_pointer->unk90;
         var_v0_2 = boneIndex - 1;
         while ((current != NULL) && (var_v0_2 != 0)) {
@@ -1553,7 +1561,7 @@ u8 getBonePosition(Actor *actor, s32 boneIndex, f32 *x, f32 *y, f32 *z) {
     return var_v0;
 }
 
-void func_global_asm_80671D10(Actor *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+void actorGetSubNodePos(Actor *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     s32 phi_v0 = arg1 - 1;
     LedgeInfo90 *phi_v1 = arg0->ledge_info_pointer->unk90;
 
@@ -1567,7 +1575,7 @@ void func_global_asm_80671D10(Actor *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *
     *arg4 = phi_v1->unk8;
 }
 
-s32 func_global_asm_80671D64(Actor *arg0, s32 arg1) {
+s32 actorStepSubNodeList(Actor *arg0, s32 arg1) {
     LedgeInfo *temp_v0;
     LedgeInfo90 *var_a1;
     s32 var_a2;
@@ -1590,9 +1598,9 @@ s32 func_global_asm_80671D64(Actor *arg0, s32 arg1) {
     return (((u32) var_a1->unk18 >> 6) << 6) + var_a0;
 }
 
-u8 func_global_asm_80671F54(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5);
+u8 collisionTestSphereSlots(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5);
 
-u8 func_global_asm_80671E00(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 *arg4, s16 *arg5, u8 arg6, u16 arg7) {
+u8 collisionTestSphere(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 *arg4, s16 *arg5, u8 arg6, u16 arg7) {
     u8 sp4F;
 
     arg0 *= 8.0f;
@@ -1603,26 +1611,26 @@ u8 func_global_asm_80671E00(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 *arg4, s
     *arg5 = 0xFFF;
     D_global_asm_807FB606 = 0;
     func_global_asm_80672E90(arg0, arg1, arg2);
-    func_global_asm_80672C70(arg7);
+    actorSetCameraBoundaryMode(arg7);
     if (arg6) {
         sp4F = func_global_asm_806734E4(arg0, arg1, arg2, arg3, arg4, arg5);
-        sp4F |= func_global_asm_80671F54(arg0, arg1, arg2, arg3, arg4, arg5);
+        sp4F |= collisionTestSphereSlots(arg0, arg1, arg2, arg3, (s32)arg4, (s32)arg5);
     } else {
         sp4F = func_global_asm_806730A4(arg0, arg1, arg2, arg3);
         if (!sp4F) {
-            sp4F = func_global_asm_80671F54(arg0, arg1, arg2, arg3, arg4, arg5);
+            sp4F = collisionTestSphereSlots(arg0, arg1, arg2, arg3, (s32)arg4, (s32)arg5);
         }
     }
     return sp4F;
 }
 
 s32 func_global_asm_80673708(s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_global_asm_80674ADC(s32, s32, s32, s32, s32, s32, s32, s32);
+s32 collisionSpheresOverlap(s32, s32, s32, s32, s32, s32, s32, s32);
 extern s8 D_global_asm_807FB5FD;
 extern s32 D_global_asm_80747D70;
 extern s32 D_global_asm_807FB53C;
 
-u8 func_global_asm_80671F54(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5) {
+u8 collisionTestSphereSlots(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5) {
     u8 var_fp;
     s32 var_s1;
     s32 i;
@@ -1637,7 +1645,7 @@ u8 func_global_asm_80671F54(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s3
         temp_s0 = &D_global_asm_807F6000[i];
         if (temp_s0_2->unk18 != 0) {
             if ((D_global_asm_807FB53C != 0xBC) || (D_global_asm_807F6000[i].unk48.unk24 & 2)) {
-                if (func_global_asm_80674ADC(arg0, arg1, arg2, arg3, temp_s0_2->unk0, temp_s0_2->unk4, temp_s0_2->unk8, temp_s0_2->unkC) != 0) {
+                if (collisionSpheresOverlap(arg0, arg1, arg2, arg3, (s32)temp_s0_2->unk0, temp_s0_2->unk4, temp_s0_2->unk8, temp_s0_2->unkC) != 0) {
                     if (temp_s0_2->unk15 & 1) {
                         temp_v0 = D_global_asm_807F6000[i].unk7C;
                         if ((temp_v0 == NULL) || (temp_v0->unk70 != 0)) {
@@ -1651,7 +1659,7 @@ u8 func_global_asm_80671F54(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s3
     return var_fp;
 }
 
-s16 func_global_asm_80672134(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+s16 mathAngleArcProximityScale(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     s16 var_a3;
     s16 temp_v0_2;
     s16 var_a1;
@@ -1671,7 +1679,7 @@ s16 func_global_asm_80672134(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     if (var_a3 >= 0x1000) {
         var_a3 = var_a3 - 0x1000;
     }
-    temp_v0_2 = func_global_asm_80672A70(arg0, arg1);
+    temp_v0_2 = mathAngleArcMidpoint(arg0, arg1);
     var_a1 = ABS(arg0 - temp_v0_2);
     if (var_a1 >= 0x800) {
         var_a1 = 0xFFF - var_a1;
@@ -1694,9 +1702,9 @@ s16 func_global_asm_80672134(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     return arg3 * var_f2;
 }
 
-s32 func_global_asm_806725A0(Actor *arg0, s16 arg1);
+s32 actorAngleInArc(Actor *arg0, s16 arg1);
 
-s32 func_global_asm_80672328(Actor *arg0, f32 arg1, f32 arg2) {
+s32 actorCheckPointInAngleArc(Actor *arg0, f32 arg1, f32 arg2) {
     s32 temp_f6;
     s32 temp_f16;
     s32 temp_f8; // sp44
@@ -1717,43 +1725,43 @@ s32 func_global_asm_80672328(Actor *arg0, f32 arg1, f32 arg2) {
         return TRUE;
     }
     if ((dx >= 0) && (dz >= 0)) {
-        phi_a2 = func_global_asm_80611E60((dx * 65535.9) / temp_f0) >> 4;
+        phi_a2 = mathAsinFixed((dx * 65535.9) / temp_f0) >> 4;
     }
     if ((dx >= 0) && (dz < 0)) {
-        phi_a2 = (func_global_asm_80611E60(((temp_f18 - temp_f16) * 65535.9) / temp_f0) >> 4) + 0x400;
+        phi_a2 = (mathAsinFixed(((temp_f18 - temp_f16) * 65535.9) / temp_f0) >> 4) + 0x400;
     }
     if ((dx < 0) && (dz < 0)) {
-        phi_a2 = (func_global_asm_80611E60(((temp_f8 - temp_f6) * 65535.9) / temp_f0) >> 4) + 0x800;
+        phi_a2 = (mathAsinFixed(((temp_f8 - temp_f6) * 65535.9) / temp_f0) >> 4) + 0x800;
     }
     if ((dx < 0) && (dz >= 0)) {
-        phi_a2 = (func_global_asm_80611E60(((dz) * 65535.9) / temp_f0) >> 4) + 0xC00;
+        phi_a2 = (mathAsinFixed(((dz) * 65535.9) / temp_f0) >> 4) + 0xC00;
     }
-    return func_global_asm_806725A0(arg0, phi_a2) ? TRUE : FALSE;
+    return actorAngleInArc(arg0, phi_a2) ? TRUE : FALSE;
 }
 
-s32 func_global_asm_806725A0(Actor *arg0, s16 arg1) {
+s32 actorAngleInArc(Actor *arg0, s16 arg1) {
     s16 sp26, sp24;
 
-    return func_global_asm_80672680(sp24, arg1, arg0->unkF4, arg0->unkF6, &sp26);
+    return mathAngleClampToArc(sp24, arg1, arg0->unkF4, arg0->unkF6, &sp26);
 }
 
-s32 func_global_asm_806725E4(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+s32 mathAngleInArcWithMargin(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     s16 sp26, sp24;
 
-    return func_global_asm_806726DC(sp24, arg2, arg0, arg1, &sp26, arg3);
+    return mathAngleClampToArcWithMargin(sp24, arg2, arg0, arg1, &sp26, arg3);
 }
 
-s32 func_global_asm_80672630(Actor *arg0, s16 arg1, s16 arg2) {
+s32 actorAngleInArcWithMargin(Actor *arg0, s16 arg1, s16 arg2) {
     s16 sp26, sp24;
 
-    return func_global_asm_806726DC(sp24, arg1, arg0->unkF4, arg0->unkF6, &sp26, arg2);
+    return mathAngleClampToArcWithMargin(sp24, arg1, arg0->unkF4, arg0->unkF6, &sp26, arg2);
 }
 
-s32 func_global_asm_80672680(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16* arg4) {
-    return func_global_asm_806726DC(arg0, arg1, arg2, arg3, arg4, 0xA);
+s32 mathAngleClampToArc(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16* arg4) {
+    return mathAngleClampToArcWithMargin(arg0, arg1, arg2, arg3, arg4, 0xA);
 }
 
-s32 func_global_asm_806726DC(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 *arg4, s16 arg5) {
+s32 mathAngleClampToArcWithMargin(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 *arg4, s16 arg5) {
     u8 phi_a0;
     s16 phi_t2 = arg2 + arg5;
     s16 phi_t3 = arg3 - arg5;
@@ -1763,7 +1771,7 @@ s32 func_global_asm_806726DC(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 *arg4, 
             *arg4 = arg1;
             return TRUE;
         }
-        *arg4 = func_global_asm_806728F0(arg2, arg3, arg1);
+        *arg4 = mathAngleNearestArcPoint(arg2, arg3, arg1);
     } else {
         phi_a0 = 0;
         if (phi_t2 >= 0x1000) {
@@ -1780,7 +1788,7 @@ s32 func_global_asm_806726DC(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 *arg4, 
                     *arg4 = arg1;
                     return TRUE;
                 }
-                *arg4 = func_global_asm_806728F0(arg2, arg3, arg1);
+                *arg4 = mathAngleNearestArcPoint(arg2, arg3, arg1);
                 break;
             case 1:
             case 2:
@@ -1788,17 +1796,17 @@ s32 func_global_asm_806726DC(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 *arg4, 
                     *arg4 = arg1;
                     return TRUE;
                 }
-                *arg4 = func_global_asm_806728F0(arg2, arg3, arg1);
+                *arg4 = mathAngleNearestArcPoint(arg2, arg3, arg1);
                 break;
             case 3:
-                *arg4 = func_global_asm_806728F0(arg2, arg3, arg1);
+                *arg4 = mathAngleNearestArcPoint(arg2, arg3, arg1);
                 break;
         }
     }
     return FALSE;
 }
 
-s32 func_global_asm_806728F0(s16 arg0, s16 arg1, s16 arg2) {
+s32 mathAngleNearestArcPoint(s16 arg0, s16 arg1, s16 arg2) {
     s16 phi_a3;
     s16 phi_t0;
     s16 phi_v0;
@@ -1828,15 +1836,15 @@ s32 func_global_asm_806728F0(s16 arg0, s16 arg1, s16 arg2) {
     }
     if (arg1 >= arg0) {
         if ((phi_v1 < arg0) || (arg1 < phi_v1)) {
-            phi_v1 = func_global_asm_80672A70(arg0, arg1);
+            phi_v1 = mathAngleArcMidpoint(arg0, arg1);
         }
     } else if ((phi_v1 < arg0) && (arg1 < phi_v1)) {
-        phi_v1 = func_global_asm_80672A70(arg0, arg1);
+        phi_v1 = mathAngleArcMidpoint(arg0, arg1);
     }
     return phi_v1;
 }
 
-s16 func_global_asm_80672A70(s16 arg0, s16 arg1) {
+s16 mathAngleArcMidpoint(s16 arg0, s16 arg1) {
     s16 temp_v0;
 
     if (arg1 >= arg0) {
@@ -1849,23 +1857,29 @@ s16 func_global_asm_80672A70(s16 arg0, s16 arg1) {
     return temp_v0;
 }
 
-void func_global_asm_80672AFC(Actor *actor) {
+void actorTouchSub140Timestamp(Actor *actor) {
     LedgeInfo *ledgeInfo = actor->ledge_info_pointer;
     if (ledgeInfo) {
         ledgeInfo->unk88 = object_timer;
     }
 }
 
-void func_global_asm_80672B1C(Actor *actor) {
+void actorUpdateMovementFlags(Actor *actor) {
     if (actor->noclip_byte & 8) {
         if (actor->ledge_info_pointer->unk6C) {
-            actor->unkFC |= func_global_asm_80670548();
+#ifdef TARGET_PC
+            // On MIPS the actor is still in a0 here; the port must pass it.
+            s32 actorResolveModelSlotCollision(Actor *);
+            actor->unkFC |= actorResolveModelSlotCollision(actor);
+#else
+            actor->unkFC |= actorResolveModelSlotCollision();
+#endif
         } else {
             actor->ledge_info_pointer->unk60 = 0;
         }
         if (actor->object_properties_bitfield & 0x20) {
             if (actor->ledge_info_pointer->unk24) {
-                if (func_global_asm_80672328(actor, actor->ledge_info_pointer->unk1C, actor->ledge_info_pointer->unk20) != 0) {
+                if (actorCheckPointInAngleArc(actor, actor->ledge_info_pointer->unk1C, actor->ledge_info_pointer->unk20) != 0) {
                     actor->x_position = actor->ledge_info_pointer->unk1C;
                     actor->z_position = actor->ledge_info_pointer->unk20;
                 }
@@ -1878,7 +1892,7 @@ void func_global_asm_80672B1C(Actor *actor) {
     }
 }
 
-u8 func_global_asm_80672BD4(Actor *arg0) {
+u8 actorHasActiveMovementFlags(Actor *arg0) {
     return arg0->locked_to_pad
         || arg0->ledge_info_pointer->unk6C
         || arg0->ledge_info_pointer->unk24
@@ -1886,7 +1900,7 @@ u8 func_global_asm_80672BD4(Actor *arg0) {
         || (arg0->unk6A & 0x400);
 }
 
-void func_global_asm_80672C30(Actor *arg0) {
+void actorClearMovementFlags(Actor *arg0) {
     arg0->locked_to_pad = 0;
     if (arg0->ledge_info_pointer) {
         arg0->ledge_info_pointer->unk6C = 0;
@@ -1897,7 +1911,7 @@ void func_global_asm_80672C30(Actor *arg0) {
     arg0->unk64 |= 0x2000;
 }
 
-void func_global_asm_80672C70(s32 arg0) {
+void actorSetCameraBoundaryMode(s32 arg0) {
     D_global_asm_807FB53C = arg0;
     if ((arg0 != 0) && (arg0 != 0xBC)) {
         D_global_asm_807FB5F8 = 2;
@@ -1910,7 +1924,7 @@ void func_global_asm_80672C70(s32 arg0) {
 
 extern s32 D_global_asm_807FB53C;
 
-s32 func_global_asm_80672CBC(s8 arg0) {
+s32 actorCheckCameraBoundaryCondition(s8 arg0) {
     PlayerAdditionalActorData *PaaD;
 
     switch (arg0) {
@@ -1963,10 +1977,10 @@ s32 func_global_asm_80672CBC(s8 arg0) {
     return FALSE;
 }
 
-void func_global_asm_80672E64(void) {
+void actorBoundaryStub(void) {
 
 }
 
-void func_global_asm_80672E6C(void) {
-    func_global_asm_806119A0();
+void actorRng(void) {
+    randomLcgNext();
 }

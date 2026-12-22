@@ -1,7 +1,0 @@
-# host src/race/code_7BD0.c
-# their raceUpdateStandings src/race/7BD0_manager.c
-gCurrentActor gCurrentActorPointer
-racePlayResultSfx func_race_8002D40C
-raceSetAllParticipantsStatus func_race_8002D224
-raceSetParticipantRaceStatus func_race_8002D148
-raceUpdateStandings func_race_8002D524

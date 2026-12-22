@@ -21,10 +21,10 @@ u8 eepromGetSectorForSlot(s32);
 void eepromCopySlot(void);
 #endif
 #ifndef PROTO_SKIP_eepromWriteBitfield
-void eepromWriteBitfield();
+void eepromWriteBitfield(u32 arg0, u16 arg1, u8 arg2);
 #endif
 #ifndef PROTO_SKIP_eepromReadBitfield
-s32 eepromReadBitfield();
+s32 eepromReadBitfield(u16 arg0, u8 arg1);
 #endif
 #ifndef PROTO_SKIP_eepromGetKongFieldOffset
 void eepromGetKongFieldOffset(s32, u8, u8, u16 *, u8 *);
@@ -54,7 +54,7 @@ s32 eepromGetField(s32, u8, u8, u8);
 s32 eepromGetNextSaveCount(u8);
 #endif
 #ifndef PROTO_SKIP_eepromClearSlotData
-void eepromClearSlotData();
+void eepromClearSlotData(u8 fileIndex, s32 arg1);
 #endif
 #ifndef PROTO_SKIP_eepromSetCurrentSlot
 void eepromSetCurrentSlot(u8, s32);

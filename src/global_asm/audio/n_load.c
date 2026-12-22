@@ -61,7 +61,7 @@ Acmd *func_global_asm_80740100(N_PVoice *filter, s16 *outp, s32 outCount, Acmd *
 	nbytes =  nframes*ADPCMFBYTES;
 
 	if (looped) {
-		ptr = func_global_asm_80740A90(ptr, f, tsam, nbytes, *outp, inp, f->dc_first);
+		ptr = func_global_asm_80740A90(ptr, (CustomPVoice *)f, tsam, nbytes, *outp, inp, f->dc_first);
 
 		/*
 		 * Fix up output pointer, which will be used as the input pointer
@@ -77,7 +77,7 @@ Acmd *func_global_asm_80740100(N_PVoice *filter, s16 *outp, s32 outCount, Acmd *
 		 * Now fix up state info to reflect the loop start point
 		 */
 		f->dc_lastsam = f->dc_loop.start &0xf;
-		f->dc_memin = f->dc_table->base + ADPCMFBYTES * ((s32) (f->dc_loop.start>>LFSAMPLES) + 1);
+		f->dc_memin = (s32)(f->dc_table->base + ADPCMFBYTES * ((s32) (f->dc_loop.start>>LFSAMPLES) + 1));
 		f->dc_sample = f->dc_loop.start;
 
 		bEnd = *outp;
@@ -116,7 +116,7 @@ Acmd *func_global_asm_80740100(N_PVoice *filter, s16 *outp, s32 outCount, Acmd *
 
 			nframes = (tsam+ADPCMFSIZE - 1) >> LFSAMPLES;
 			nbytes =  nframes*ADPCMFBYTES;
-			ptr = func_global_asm_80740A90(ptr, f, tsam, nbytes, op, inp, f->dc_first | A_LOOP);
+			ptr = func_global_asm_80740A90(ptr, (CustomPVoice *)f, tsam, nbytes, op, inp, f->dc_first | A_LOOP);
 
 			/*
 			 * Merge the two sections in DMEM.
@@ -157,7 +157,7 @@ Acmd *func_global_asm_80740100(N_PVoice *filter, s16 *outp, s32 outCount, Acmd *
 
 	if (nOver - (nOver & 0xf) < outCount) {
 		decoded = 1;
-		ptr = func_global_asm_80740A90(ptr, f, nSam - nOver, nbytes, *outp, inp, f->dc_first);
+		ptr = func_global_asm_80740A90(ptr, (CustomPVoice *)f, nSam - nOver, nbytes, *outp, inp, f->dc_first);
 
 		if (f->dc_lastsam) {
 			*outp += f->dc_lastsam << 1;
@@ -192,14 +192,14 @@ Acmd *func_global_asm_80740100(N_PVoice *filter, s16 *outp, s32 outCount, Acmd *
 }
 
 // n_alLoadParam
-void func_global_asm_807407A8(N_PVoice *filter, s32 paramID, void *param)
+void _decodeChunk(N_PVoice *filter, s32 paramID, void *param)
 {
 	N_PVoice *a = filter;
 
 	switch (paramID) {
 	case (AL_FILTER_SET_WAVETABLE):
 		a->dc_table = (ALWaveTable *) param;
-		a->dc_memin = a->dc_table->base;
+		a->dc_memin = (s32)a->dc_table->base;
 		a->dc_sample = 0;
 
 		switch (a->dc_table->type) {
@@ -240,7 +240,7 @@ void func_global_asm_807407A8(N_PVoice *filter, s32 paramID, void *param)
 		/* sct 2/14/96 - Check table since it is initialized to null and */
 		/* Get loop info according to table type. */
 		if (a->dc_table) {
-			a->dc_memin  = a->dc_table->base;
+			a->dc_memin  = (s32)a->dc_table->base;
 
 			if (a->dc_table->type == AL_ADPCM_WAVE) {
 				if (a->dc_table->waveInfo.adpcmWave.loop) {
@@ -266,7 +266,7 @@ Acmd *func_global_asm_80740A90(Acmd *arg0, CustomPVoice *arg1, s32 arg2, s32 arg
     Acmd *sp1C;
 
     if (arg3 > 0) {
-        sp28 = arg1->unk28(arg1->resampler.unk10, arg3, arg1->resampler.unk0);
+        sp28 = arg1->unk28(arg1->resampler.unk10, arg3, (CustomResampler *)arg1->resampler.unk0);
         sp2C = sp28 & 7;
         arg3 += sp2C;
         sp24 = arg0++;

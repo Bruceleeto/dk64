@@ -83,15 +83,15 @@ extern s32 D_global_asm_8077019C;
 extern s32 D_global_asm_807701A0;
 extern N_ALGlobals *D_global_asm_807701A4;
 
-void func_global_asm_80601D24(s32);
+void audioThreadMain(s32);
 
-void *func_global_asm_806022DC(s32 *arg0);
+void *audioDmaNew(s32 *arg0);
 
-void func_global_asm_80601A10(ALSynConfig *arg0, s32 arg1, Struct80601A10_arg2 *arg2) {
+void audioThreadInit(ALSynConfig *arg0, s32 arg1, Struct80601A10_arg2 *arg2) {
     u32 i;
     Struct807452D0 sp44;
 
-    arg0->dmaproc = (void *) func_global_asm_806022DC;
+    arg0->dmaproc = (void *) audioDmaNew;
     arg0->outputRate = D_dk64_boot_8000DCB4;
     D_global_asm_80770194 = 0x228;
     D_global_asm_8077019C = 0x398;
@@ -123,15 +123,15 @@ void func_global_asm_80601A10(ALSynConfig *arg0, s32 arg1, Struct80601A10_arg2 *
     osCreateMesgQueue(&D_global_asm_8076D6D0, D_global_asm_8076D6E8, 8);
     osCreateMesgQueue(&D_global_asm_8076D698, D_global_asm_8076D6B0, 8);
     osCreateMesgQueue(&D_global_asm_807704A8, D_global_asm_807704C0, 0x20);
-    osCreateThread(&D_global_asm_8076D4E8, 4, (void (*)(void *)) func_global_asm_80601D24, NULL, &D_global_asm_8076FE68, arg1);
+    osCreateThread(&D_global_asm_8076D4E8, 4, (void (*)(void *)) audioThreadMain, NULL, &D_global_asm_8076FE68, arg1);
 }
 
-void func_global_asm_80601CC0(void) {
+void audioThreadStart(void) {
     D_global_asm_807452CC = TRUE;
     osStartThread(&D_global_asm_8076D4E8);
 }
 
-void func_global_asm_80601CF0(s32 arg0) {
+void audioThreadStop(s32 arg0) {
     if (D_global_asm_807452CC) {
         osStopThread(&D_global_asm_8076D4E8);
     }
@@ -143,11 +143,27 @@ extern OSMesgQueue D_global_asm_8076D6D0;
 extern N_ALGlobals D_global_asm_8076D708;
 extern s32 D_global_asm_8076D4C0;
 
-void func_global_asm_80602104(s32 arg0);
-void func_global_asm_8060A500(void);
-s32 func_global_asm_80601EE4(void *arg0, void *arg1);
+void audioCheckAiLength(s32 arg0);
+void seqUpdateVolumeFades(void);
+s32 audioBuildTask(void *arg0, void *arg1);
 
-void func_global_asm_80601D24(s32 arg0) {
+#ifdef DK64_AICAFLOW
+#include "dreamcast/audio_aicaflow.h"
+void audioAfxTask(void *arg0);
+
+// The sequence player's index, as the AICAflow runtime knows the four.
+int dk64AfxPlayer(void *seqp) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if ((void *)D_global_asm_8076BF20[i] == seqp) {
+            return i;
+        }
+    }
+    return -1;
+}
+#endif
+
+void audioThreadMain(s32 arg0) {
     s32 temp_v0;
     s32 sp58;
     s32 var_s0;
@@ -157,24 +173,36 @@ void func_global_asm_80601D24(s32 arg0) {
     found = FALSE;
     var_s0 = 0;
     var_s6 = 1;
-    func_global_asm_8060ED6C(&D_global_asm_80767A40, &D_global_asm_8076D4C0, &D_global_asm_8076D698, 2, 2);
-    osSendMesg(&D_global_asm_8076D698, 5, 0);
+    schedAddClient((Struct131B0_2 *)&D_global_asm_80767A40, (Struct131B0_1 *)&D_global_asm_8076D4C0, (s32)&D_global_asm_8076D698, 2, 2);
+#ifdef DK64_AICAFLOW
+    dk64_afx_init();
+#endif
+    osSendMesg(&D_global_asm_8076D698, (OSMesg)(5), 0);
     while (!found) {
-        osRecvMesg(&D_global_asm_8076D698, &sp58, 1);
+        osRecvMesg(&D_global_asm_8076D698, (void **)&sp58, 1);
         switch (sp58) {
             case 5:
                 if (*((s32 *) D_global_asm_80767A40.unk264)) {
-                    osSendMesg(&D_global_asm_80767A40, 0x29E, 1);
+                    osSendMesg((OSMesgQueue *)&D_global_asm_80767A40, (OSMesg)(0x29E), 1);
                 }
-                func_global_asm_80601EE4(D_global_asm_8076D4D0.unk8[D_global_asm_807452C0 % 3], var_s0);
+#ifdef DK64_AICAFLOW
+                // The AICA plays everything. The scheduler still gets an (empty) audio task: it arms the
+                // timer that sends this thread its next 5 only while one is queued, and paces frames by it.
+                dk64_afx_update();
+                audioAfxTask((void *)D_global_asm_8076D4D0.unk8[D_global_asm_807452C0 % 3]);
+#else
+                audioBuildTask((void *)D_global_asm_8076D4D0.unk8[D_global_asm_807452C0 % 3], (void *)var_s0);
+#endif
                 temp_v0 = var_s6 != 0;
                 var_s6 = 0;
                 var_s0 = D_global_asm_8076D4D0.unk8[(D_global_asm_807452C0 + 1) % 3];
                 if (!temp_v0) {
-                    osRecvMesg(&D_global_asm_8076D6D0, &sp58, 1);
-                    func_global_asm_80602104(var_s0);
+                    osRecvMesg(&D_global_asm_8076D6D0, (void **)&sp58, 1);
+#ifndef DK64_AICAFLOW
+                    audioCheckAiLength(var_s0);
+#endif
                 }
-                func_global_asm_8060A500();
+                seqUpdateVolumeFades();
                 break;
             case 10:
                 found = TRUE;
@@ -184,8 +212,8 @@ void func_global_asm_80601D24(s32 arg0) {
     n_alClose(&D_global_asm_8076D708);
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80601EE4)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80601EE4.s")
+#if !defined(NONMATCHING) || defined(NMOFF_audioBuildTask)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/audioBuildTask.s")
 #else
 // Audio frame: build the audio command list and send it to the scheduler.
 // From Donkey-Kong-64-Recompiled patches_main.c, which reads the AI length with
@@ -225,9 +253,9 @@ extern u8 D_805FB000[];
 extern u8 D_805FB0D0[];
 extern u8 D_global_asm_80741310[];
 extern u8 D_global_asm_80760590[];
-void func_global_asm_80602314(void);
+void audioDmaFrameUpdate(void);
 
-s32 func_global_asm_80601EE4(void *arg0v, void *lastInfov) {
+s32 audioBuildTask(void *arg0v, void *lastInfov) {
     AudioFrameTask *arg0 = arg0v;
     AudioFrameTask *lastInfo = lastInfov;
     s16 *audioPtr;
@@ -238,7 +266,7 @@ s32 func_global_asm_80601EE4(void *arg0v, void *lastInfov) {
     s32 pending;
 
     audioPtr = (s16 *) osVirtualToPhysical(arg0->data);
-    func_global_asm_80602314();
+    audioDmaFrameUpdate();
     samplesLeft = D_A4500004 >> 2;
     if (lastInfo != NULL) {
         osAiSetNextBuffer(lastInfo->data, lastInfo->frameSamples << 2);
@@ -280,15 +308,41 @@ s32 func_global_asm_80601EE4(void *arg0v, void *lastInfov) {
     arg0->unk50 = 0;
     arg0->unk54 = 0x400;
     osWritebackDCacheAll();
-    osSendMesg((OSMesgQueue *) func_global_asm_8060EE58((s32) &D_global_asm_80767A40), &arg0->unk8, OS_MESG_NOBLOCK);
+    osSendMesg((OSMesgQueue *) schedGetCmdQueue((s32) &D_global_asm_80767A40), &arg0->unk8, OS_MESG_NOBLOCK);
     D_global_asm_807452C8 ^= 1;
     return 1;
 }
+
+#ifdef DK64_AICAFLOW
+// audioBuildTask's task with no commands: nothing to mix, but the scheduler runs and completes it as before.
+void audioAfxTask(void *arg0v) {
+    AudioFrameTask *arg0 = arg0v;
+
+    arg0->unk8 = 0;
+    arg0->unk5C = &D_global_asm_8076D6D0;
+    arg0->unk60 = &arg0->unk68;
+    arg0->unk10 = 1;
+    arg0->unk58 = &D_global_asm_8076D4C0;
+    arg0->unk48 = ((Acmd **) &D_global_asm_8076D4D0)[D_global_asm_807452C8];
+    arg0->unk4C = 0;
+    arg0->unk18 = M_AUDTASK;
+    arg0->unk20 = D_805FB000;
+    arg0->unk24 = D_805FB0D0 - D_805FB000;
+    arg0->unk1C = 0;
+    arg0->unk28 = D_global_asm_80741310;
+    arg0->unk30 = D_global_asm_80760590;
+    arg0->unk34 = SP_UCODE_DATA_SIZE;
+    arg0->unk50 = 0;
+    arg0->unk54 = 0x400;
+    osSendMesg((OSMesgQueue *) schedGetCmdQueue((s32) &D_global_asm_80767A40), &arg0->unk8, OS_MESG_NOBLOCK);
+    D_global_asm_807452C8 ^= 1;
+}
+#endif
 #endif
 
 extern s32 D_global_asm_807454E8;
 
-void func_global_asm_80602104(s32 arg0)
+void audioCheckAiLength(s32 arg0)
 {
     s32 *temp_t7 = &D_global_asm_807454E8;
 
@@ -297,10 +351,10 @@ void func_global_asm_80602104(s32 arg0)
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80602144)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80602144.s")
+#if !defined(NONMATCHING) || defined(NMOFF_audioDmaCallback)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/audioDmaCallback.s")
 #else
-// C: imported/global_asm/func_global_asm_80602144.c (tools/import_fn.py)
+// C: imported/global_asm/audioDmaCallback.c
 #endif
 
 typedef struct {
@@ -317,7 +371,7 @@ typedef struct Struct807701A8 {
     s32 pad0[6];
 } Struct807701A8;
 
-u32 func_global_asm_80602144(u32, s32, void *);
+u32 audioDmaCallback(u32, s32, void *);
 
 extern Struct80770188 D_global_asm_80770188;
 
@@ -326,7 +380,7 @@ extern Struct807701A8 D_global_asm_807701A8[];
 extern OSMesgQueue D_global_asm_807704A8;
 
 /*
-u32 func_global_asm_80602144(u32 arg0, s32 arg1, void *arg2) {
+u32 audioDmaCallback(u32 arg0, s32 arg1, void *arg2) {
     void *temp_t0; // 44
     Struct80602144 *temp_s0;
     ALLink *var_s1;
@@ -379,20 +433,20 @@ u32 func_global_asm_80602144(u32 arg0, s32 arg1, void *arg2) {
 }
 */
 
-void *func_global_asm_806022DC(s32 *arg0) {
+void *audioDmaNew(s32 *arg0) {
     if (D_global_asm_80770188.unk0 == 0) {
         D_global_asm_80770188.unk4 = NULL;
-        D_global_asm_80770188.unk8 = &D_global_asm_8076FE68;
+        D_global_asm_80770188.unk8 = (ALLink *)&D_global_asm_8076FE68;
         D_global_asm_80770188.unk0 = 1;
     }
-    *arg0 = &D_global_asm_80770188;
-    return func_global_asm_80602144;
+    *arg0 = (s32)&D_global_asm_80770188;
+    return audioDmaCallback;
 }
 
 extern OSMesgQueue D_global_asm_807704A8;
 extern u32 D_global_asm_807452C0;
 
-void func_global_asm_80602314(void) {
+void audioDmaFrameUpdate(void) {
     ALLink *next;
     void *sp40;
     ALLink *current;
@@ -425,15 +479,15 @@ void func_global_asm_80602314(void) {
     D_global_asm_807452C0++;
 }
 
-u8 func_global_asm_80602430(s16 arg0) {
+u8 sfxGetBankIndex(s16 arg0) {
     return ((D_global_asm_80745658[arg0] & 6) >> 1);
 }
 
-u8 func_global_asm_8060245C(s16 arg0) {
+u8 sfxGetChannelIndex(s16 arg0) {
     return (D_global_asm_80745658[arg0] & 0x78) >> 3;
 }
 
-void func_global_asm_80602488(u8 arg0) {
+void sfxSetMode(u8 arg0) {
     D_global_asm_80745654 = arg0;
 }
 
@@ -457,7 +511,7 @@ typedef struct {
 extern Struct807459FC D_global_asm_807459FC[];
 extern u8 D_global_asm_80770DC9;
 
-void func_global_asm_80602498(void) {
+void sfxStartAreaAmbient(void) {
     s16 temp_v0;
     s16 max;
     u8 i;
@@ -469,7 +523,7 @@ void func_global_asm_80602498(void) {
         }
     } else {
         max = 0x1D;
-        temp_v0 = func_global_asm_806531B8(character_change_array->look_at_eye_x, character_change_array->look_at_eye_y, character_change_array->look_at_eye_z, 0);
+        temp_v0 = mapChunkFindByPosition(character_change_array->look_at_eye_x, character_change_array->look_at_eye_y, character_change_array->look_at_eye_z, 0);
         for (i = 0; i < max; i++) {
             if ((current_map == D_global_asm_807459FC[i].unk0) && (temp_v0 == D_global_asm_807459FC[i].unk2)) {
                 D_global_asm_80770DC9 = D_global_asm_807459FC[i].unk8;
@@ -485,8 +539,8 @@ void func_global_asm_80602498(void) {
     }
 }
 
-void func_global_asm_806025AC(s32 arg0, s32 arg1, s32 arg2) {
-    func_global_asm_80602498();
+void sfxPlayCurrent(s32 arg0, s32 arg1, s32 arg2) {
+    sfxStartAreaAmbient();
 }
 
 typedef struct {
@@ -500,9 +554,9 @@ typedef struct {
 extern ChannelSlots D_global_asm_80745B20;
 extern ChannelStates D_global_asm_80745B24;
 
-void func_global_asm_8060A6A0(s32 arg0, u8 arg1, f32 arg2);
+void seqLoadAndPlayWithReverb(s32 arg0, u8 arg1, f32 arg2);
 
-void func_global_asm_806025D4(void) {
+void sfxUpdateChannels(void) {
     u8 i;
     u8 j;
     s16 track;
@@ -523,8 +577,8 @@ void func_global_asm_806025D4(void) {
             track = D_global_asm_807458DC[i];
             if (track != 0) {
                 u8 channelA;
-                channelA = func_global_asm_8060245C(track);
-                channel = func_global_asm_80602430(track);
+                channelA = sfxGetChannelIndex(track);
+                channel = sfxGetBankIndex(track);
                 if ((track == D_global_asm_80770560[channel]) && (channelState.state[channel] == 1)) {
                     state = &D_global_asm_80745924[i];
                     if (*state == 1) {
@@ -540,17 +594,17 @@ void func_global_asm_806025D4(void) {
                             cmd = &D_global_asm_8074593C[j].unk0[channelA];
                             if (*cmd != 0) {
                                 if (j & 2) {
-                                    func_global_asm_8060131C(channel, *cmd, vol);
+                                    seqPlayerSetChannelControlMask(channel, *cmd, vol);
                                 } else {
-                                    func_global_asm_806013E8(channel, *cmd, vol);
+                                    seqPlayerSetChannelStopControlMask(channel, *cmd, vol);
                                 }
                                 *cmd = 0;
                             }
                         }
                     }
                 }
-                if (!(D_global_asm_80745658[track] & 0x100) && (D_global_asm_80745924[i] == 2) && ((channelState.state[func_global_asm_80602430(track)] == 0) || (track != D_global_asm_80770560[channel]))) {
-                    func_global_asm_80602B60(track, 0);
+                if (!(D_global_asm_80745658[track] & 0x100) && (D_global_asm_80745924[i] == 2) && ((channelState.state[sfxGetBankIndex(track)] == 0) || (track != D_global_asm_80770560[channel]))) {
+                    sfxStopChannel(track, 0);
                 }
             }
         }
@@ -562,7 +616,7 @@ void func_global_asm_806025D4(void) {
                         channelSlot.slot[j] = -1;
                     }
                 }
-                channelSlot.slot[func_global_asm_80602430(track)] = i;
+                channelSlot.slot[sfxGetBankIndex(track)] = i;
             }
         }
         for (i = 0; i < (u8) ARRAY_COUNT(channelState.state); i++) {
@@ -571,7 +625,7 @@ void func_global_asm_806025D4(void) {
             if (stateI != 0) {
                 if (stateI == 1) {
                     if (slotI == -1) {
-                        func_global_asm_8060A60C(i, 0.0f);
+                        seqSetTargetVolume(i, 0.0f);
                         if ((D_global_asm_80770568[i] < 0.1) || (D_global_asm_80770560[i] == 0x4B)) {
                             alSeqpStop(D_global_asm_8076BF20[i]);
                         }
@@ -579,17 +633,17 @@ void func_global_asm_806025D4(void) {
                         if ((D_global_asm_80770560[i] != D_global_asm_807458DC[slotI]) || ((D_global_asm_80745924[slotI] == 0) && (D_global_asm_80745658[D_global_asm_807458DC[slotI]] & 0x200))) {
                             alSeqpStop(D_global_asm_8076BF20[i]);
                         } else if (D_global_asm_80770568[i] == 0.0f) {
-                            func_global_asm_8060A60C(i, D_global_asm_807458F4[slotI]);
+                            seqSetTargetVolume(i, D_global_asm_807458F4[slotI]);
                         }
                     }
                 }
             } else if (slotI != -1) {
                 if ((D_global_asm_80770560[i] == D_global_asm_807458DC[slotI]) && (D_global_asm_80745924[slotI] == 2)) {
-                    func_global_asm_8060A60C(i, D_global_asm_807458F4[slotI]);
+                    seqSetTargetVolume(i, D_global_asm_807458F4[slotI]);
                     func_global_asm_80737E50((ALCSPlayer *) D_global_asm_8076BF20[i]);
                 } else {
-                    func_global_asm_8060A6A0(i, D_global_asm_807458DC[slotI], D_global_asm_807458F4[slotI]);
-                    D_global_asm_80745924[func_global_asm_8060245C(D_global_asm_807458DC[slotI])] = 1;
+                    seqLoadAndPlayWithReverb(i, D_global_asm_807458DC[slotI], D_global_asm_807458F4[slotI]);
+                    D_global_asm_80745924[sfxGetChannelIndex(D_global_asm_807458DC[slotI])] = 1;
                 }
             }
         }
@@ -600,7 +654,7 @@ void playSong(MUSIC_E song, f32 arg1) {
     u8 i;
     u8 temp_v0;
 
-    temp_v0 = func_global_asm_8060245C(song);
+    temp_v0 = sfxGetChannelIndex(song);
     if (song != MUSIC_0_SILENCE) {
         s32 temp = D_global_asm_807458DC[temp_v0];
         if (song != temp || (D_global_asm_80745658[song] & 0x200)) {
@@ -614,12 +668,12 @@ void playSong(MUSIC_E song, f32 arg1) {
     }
 }
 
-void func_global_asm_80602B60(s32 arg0, u8 arg1) {
+void sfxStopChannel(s32 arg0, u8 arg1) {
     u8 sp1F;
     u8 temp_v0;
 
-    sp1F = func_global_asm_8060245C(arg0);
-    temp_v0 = func_global_asm_80602430(arg0);
+    sp1F = sfxGetChannelIndex(arg0);
+    temp_v0 = sfxGetBankIndex(arg0);
     if (arg0 != 0) {
         if (arg0 == D_global_asm_807458DC[sp1F]) {
             D_global_asm_807458DC[sp1F] = 0;
@@ -633,35 +687,35 @@ void func_global_asm_80602B60(s32 arg0, u8 arg1) {
     }
 }
 
-void func_global_asm_80602C0C(void) {
+void sfxStopAllChannels(void) {
     u8 i;
     for (i = 0; i < 0xC; i++) {
         if (D_global_asm_807458DC[i] != 0) {
-            func_global_asm_80602B60(D_global_asm_807458DC[i], 1); // playMusic()?
+            sfxStopChannel(D_global_asm_807458DC[i], 1); // playMusic()?
         }
     }
 }
 
-void func_global_asm_80602C6C(s32 arg0, f32 arg1) {
+void seqRouteChannelVolume(s32 arg0, f32 arg1) {
     u8 sp1F;
 
-    sp1F = func_global_asm_80602430(arg0);
-    if ((arg0 == D_global_asm_807458DC[func_global_asm_8060245C(arg0)]) && (arg0 == D_global_asm_80770560[sp1F])) {
-        func_global_asm_8060A60C(sp1F, arg1);
+    sp1F = sfxGetBankIndex(arg0);
+    if ((arg0 == D_global_asm_807458DC[sfxGetChannelIndex(arg0)]) && (arg0 == D_global_asm_80770560[sp1F])) {
+        seqSetTargetVolume(sp1F, arg1);
     }
 }
 
-void func_global_asm_80602CE0(s32 arg0, s32 arg1, u8 arg2) {
+void sfxSetChannelParam(s32 arg0, s32 arg1, u8 arg2) {
     s32 temp_v0;
 
-    temp_v0 = func_global_asm_8060245C(arg0);
+    temp_v0 = sfxGetChannelIndex(arg0);
     if (arg0 == D_global_asm_807458DC[temp_v0]) {
         D_global_asm_8074593C[arg2].unk0[temp_v0] = arg1;
     }
 }
 
-f32 func_global_asm_80602D4C(s32 arg0) {
-    u8 temp_v0 = func_global_asm_80602430(arg0);
+f32 sfxGetChannelVolume(s32 arg0) {
+    u8 temp_v0 = sfxGetBankIndex(arg0);
 
     if (arg0 == D_global_asm_80770560[temp_v0]) {
         if (func_global_asm_80737E30(D_global_asm_8076BF20[temp_v0]) == 1) {
@@ -673,30 +727,30 @@ f32 func_global_asm_80602D4C(s32 arg0) {
 
 void func_global_asm_80738320(void *arg0, s32 arg1);
 
-void func_global_asm_80602DC4(s32 arg0, f32 arg1) {
+void sfxSetChannelTempo(s32 arg0, f32 arg1) {
     u8 sp27;
-    sp27 = func_global_asm_80602430(arg0);
-    if (arg0 == D_global_asm_807458DC[func_global_asm_8060245C(arg0)]) {
+    sp27 = sfxGetBankIndex(arg0);
+    if (arg0 == D_global_asm_807458DC[sfxGetChannelIndex(arg0)]) {
         if (arg0 == D_global_asm_80770560[sp27]) {
             func_global_asm_80738320(D_global_asm_8076BF20[sp27], func_global_asm_807383B0(D_global_asm_8076BF20[sp27]) * arg1);
         }
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80602E6C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80602E6C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_sfxCalcDistanceVolumePan)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxCalcDistanceVolumePan.s")
 #else
-// C: imported/global_asm/func_global_asm_80602E6C.c (tools/import_fn.py)
+// C: imported/global_asm/sfxCalcDistanceVolumePan.c
 #endif
 
 extern f32 D_global_asm_80770DDC;
 extern f32 D_global_asm_80770DE0;
 extern f32 D_80770DE4;
 
-f32 func_global_asm_80602E6C(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32 arg5);
+f32 sfxCalcDistanceVolumePan(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32 arg5);
 
 /*
-f32 func_global_asm_80602E6C(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32 arg5) {
+f32 sfxCalcDistanceVolumePan(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32 arg5) {
     f32 dx;
     f32 dy;
     f32 dz;
@@ -723,27 +777,27 @@ f32 func_global_asm_80602E6C(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32
     if (0.8 <= arg5) {
         dz = character_change_array->look_at_at_z - character_change_array->look_at_eye_z;
         dx = character_change_array->look_at_at_x - character_change_array->look_at_eye_x;
-        sp18 = func_global_asm_80665E48(character_change_array->look_at_eye_y, 0.0f, character_change_array->look_at_at_y, sqrtf(SQ(dz) + SQ(dx)));
+        sp18 = mathAngleBetweenPointsRad(character_change_array->look_at_eye_y, 0.0f, character_change_array->look_at_at_y, sqrtf(SQ(dz) + SQ(dx)));
         dz = arg2 - character_change_array->look_at_eye_z;
         dx = arg0 - character_change_array->look_at_eye_x;
-        D_global_asm_80770DDC = func_global_asm_80665E48(character_change_array->look_at_eye_y, 0.0f, arg1, sqrtf(SQ(dz) + SQ(dx))) - sp18;
+        D_global_asm_80770DDC = mathAngleBetweenPointsRad(character_change_array->look_at_eye_y, 0.0f, arg1, sqrtf(SQ(dz) + SQ(dx))) - sp18;
         if (D_global_asm_80770DDC < 0.0f) {
             D_global_asm_80770DDC += MATH_2PI_F;
         }
         if (0.3926991 < D_global_asm_80770DDC) {
             temp_f0 = D_global_asm_80770DDC;
             if (temp_f0 < 5.890486389398575) {
-                D_80770DE4 *= 1.0f - (func_global_asm_80612D1C(((temp_f0 * 4.0) / 7.0) + 2.942101601958275) * 4.0f);
+                D_80770DE4 *= 1.0f - (sinApprox(((temp_f0 * 4.0) / 7.0) + 2.942101601958275) * 4.0f);
             }
         }
     }
-    D_global_asm_80770DDC = func_global_asm_80665E48(character_change_array->look_at_eye_x, character_change_array->look_at_eye_z, arg0, arg2) - character_change_array->unk2C4;
+    D_global_asm_80770DDC = mathAngleBetweenPointsRad(character_change_array->look_at_eye_x, character_change_array->look_at_eye_z, arg0, arg2) - character_change_array->unk2C4;
     if (D_global_asm_80770DDC < 0.0f) {
         D_global_asm_80770DDC += MATH_2PI_F;
     }
     if (0.7853982 < D_global_asm_80770DDC) {
         if ((D_global_asm_80770DDC < 5.497787296772003) && (sp18 < 4.0)) {
-            D_80770DE4 *= 1.0f - (func_global_asm_80612D1C(((2.0 * D_global_asm_80770DDC) / 3.0) + 2.617993950843811) * arg5);
+            D_80770DE4 *= 1.0f - (sinApprox(((2.0 * D_global_asm_80770DDC) / 3.0) + 2.617993950843811) * arg5);
         }
     }
     if (D_80770DE4 < 1.0f) {
@@ -755,8 +809,8 @@ f32 func_global_asm_80602E6C(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32
     if (temp_f16_3 < 10.0f) {
         return 0.0f;
     }
-    D_global_asm_80770DE0 = func_global_asm_80612D10(D_global_asm_80770DDC);
-    D_global_asm_80770DDC = (1.0f - func_global_asm_80612D1C(D_global_asm_80770DDC)) * 63.5;
+    D_global_asm_80770DE0 = cosApprox(D_global_asm_80770DDC);
+    D_global_asm_80770DDC = (1.0f - sinApprox(D_global_asm_80770DDC)) * 63.5;
     if (temp_f16_3 < 10.0f) {
         return 0.0f;
     }
@@ -774,11 +828,11 @@ extern f32 D_global_asm_80770DEC;
 extern f32 D_global_asm_80770DF0;
 extern f32 D_global_asm_80770DF4;
 
-f32 func_global_asm_80603340(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32 arg5) {
+f32 sfxUpdateDistanceVolumeAndPan(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32 arg5) {
     f32 temp_f0;
     f32 temp_f2;
 
-    temp_f0 = func_global_asm_80602E6C(arg0, arg1, arg2, arg3, arg4, arg5);
+    temp_f0 = sfxCalcDistanceVolumePan(arg0, arg1, arg2, arg3, arg4, arg5);
     if (temp_f0 < 10.0f) {
         return 0.0f;
     }
@@ -795,10 +849,10 @@ f32 func_global_asm_80603340(f32 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4, f32
 }
 
 // Jumptable, doable, decent progress
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80603450)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80603450.s")
+#if !defined(NONMATCHING) || defined(NMOFF_sfxUpdateLevelAmbient)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxUpdateLevelAmbient.s")
 #else
-// C: imported/global_asm/func_global_asm_80603450.c (tools/import_fn.py)
+// C: imported/global_asm/sfxUpdateLevelAmbient.c
 #endif
 
 typedef struct MusicCylData {
@@ -862,10 +916,10 @@ extern f32 D_global_asm_80770EB8[];
 extern f32 D_global_asm_80770EF8[];
 extern f32 D_global_asm_80770DE4;
 
-#define func_global_asm_80737AC4_f32(a, b, c) func_global_asm_80737AC4(a, b, *(s32*)(&c))
+#define n_alSndpPostEvent_f32(a, b, c) n_alSndpPostEvent(a, b, *(s32*)(&c))
 
 /*
-void func_global_asm_80603450(void) {
+void sfxUpdateLevelAmbient(void) {
     s8 spE7;
     u8 temp;
     u8 spE5;
@@ -936,13 +990,13 @@ void func_global_asm_80603450(void) {
         spC0 = &D_global_asm_80746170;
         var_s1 = ARRAY_COUNT(D_global_asm_80746170);
         if (extra_player_info_pointer->unk1F0 & 0x100000) {
-            func_global_asm_80602B60(0x44, 0U);
-            if (func_global_asm_80602D4C(0x44) < 0.1) {
+            sfxStopChannel(0x44, 0U);
+            if (sfxGetChannelVolume(0x44) < 0.1) {
                 playSong(MUSIC_70_FUNGI_FOREST_NIGHT, 1.0f);
             }
         } else {
-            func_global_asm_80602B60(0x46, 0U);
-            if (func_global_asm_80602D4C(0x46) < 0.1) {
+            sfxStopChannel(0x46, 0U);
+            if (sfxGetChannelVolume(0x46) < 0.1) {
                 playSong(MUSIC_68_FUNGI_FOREST_DAY, 1.0f);
             }
         }
@@ -963,7 +1017,7 @@ void func_global_asm_80603450(void) {
                 if (D_global_asm_80770DE4 < temp_v0 - 0x14) {
                     playSong(spC0[i].enter_song, 1.0f);
                 } else if (temp_v0 < D_global_asm_80770DE4) {
-                    func_global_asm_80602B60(spC0[i].enter_song, 0U);
+                    sfxStopChannel(spC0[i].enter_song, 0U);
                 }
             } else {
                 dy = character_change_array->look_at_eye_y - spC0[i].position.y;
@@ -971,7 +1025,7 @@ void func_global_asm_80603450(void) {
                 if ((i == 0) || (D_global_asm_80770DE4 < D_global_asm_80770DD4)) {
                     spE7 = i;
                     D_global_asm_80770DD4 = D_global_asm_80770DE4;
-                    var_f20 = ((func_global_asm_80611BB4(dx, dz) * 4096.0) / TWO_PI) - spC0[i].unk6;
+                    var_f20 = ((mathAtan2(dx, dz) * 4096.0) / TWO_PI) - spC0[i].unk6;
                 }
             }
             i++;
@@ -1038,9 +1092,9 @@ void func_global_asm_80603450(void) {
         if ((D_global_asm_80770DC9 != 0) && (D_global_asm_80770DD8.unk1 != 0)) {
             playSong(D_global_asm_80770DD8.unk1, 1.0f);
         } else if (D_global_asm_80745838 != 0) {
-            func_global_asm_8060A60C(0, 1.0f);
+            seqSetTargetVolume(0, 1.0f);
         } else {
-            func_global_asm_80602B60(D_global_asm_80770DD8.unk1, 0U);
+            sfxStopChannel(D_global_asm_80770DD8.unk1, 0U);
         }
         D_global_asm_80770DCA = D_global_asm_80770DC9;
         if (var_f22 != 0.0f) {
@@ -1049,7 +1103,7 @@ void func_global_asm_80603450(void) {
             }
         }
         if (D_global_asm_80770560[2] == 0x26) {
-            func_global_asm_8060A634(2, var_f22 / 32767.0);
+            seqSetVolumeInstant(2, var_f22 / 32767.0);
         }
         var_f22 = ((var_f22 - 28384.0f) * 100.0f) / 4383.0f;
         if (var_f22 < 0.0f) {
@@ -1068,22 +1122,22 @@ void func_global_asm_80603450(void) {
         var_f22 = (((D_global_asm_8077058E * 0.35) / 255.0) + 1.0);
         if (current_map == MAP_AZTEC_BEETLE_RACE) {
             if (D_global_asm_8077058E != 0) {
-                func_global_asm_8060A634(0, 1.0f);
+                seqSetVolumeInstant(0, 1.0f);
             } else {
-                func_global_asm_8060A634(0, 0.6f);
+                seqSetVolumeInstant(0, 0.6f);
             }
-            func_global_asm_807381D8(*D_global_asm_8076BF20, var_f20, var_f22);
+            alCSPSetChlPanVolume(*D_global_asm_8076BF20, var_f20, var_f22);
         }
         for (j = 0; j < 4; j++) {
             if (D_global_asm_80745658[D_global_asm_80770560[j]] & 1) {
-                func_global_asm_807381D8(D_global_asm_8076BF20[j], var_f20, var_f22);
+                alCSPSetChlPanVolume(D_global_asm_8076BF20[j], var_f20, var_f22);
             } else {
-                func_global_asm_807381D8(D_global_asm_8076BF20[j], 0.0f, 1.0f);
+                alCSPSetChlPanVolume(D_global_asm_8076BF20[j], 0.0f, 1.0f);
             }
         }
         D_global_asm_8077058D = D_global_asm_8077058E;
     }
-    spC8 = func_global_asm_8062F388(&spBC);
+    spC8 = mapGetSoundEmitters(&spBC);
     for (i = 0; i < 0xF; i++) {
         D_global_asm_80770DE8 = 0.0f;
         D_global_asm_80770DEC = 0.0f;
@@ -1097,11 +1151,11 @@ void func_global_asm_80603450(void) {
             var_f22 = 0.0f;
         } else {
             if (i == 1) {
-                func_global_asm_80664044(1U, 0xFFU, 0xC8U, 0.3f);
+                actorTargetEntriesUpdateSfx(1U, 0xFFU, 0xC8U, 0.3f);
             }
             for (j = spC8 - 1; j >= 0; j--) {
                 if ((i + 1) == spBC[j].unk7) {
-                    func_global_asm_80603340(
+                    sfxUpdateDistanceVolumeAndPan(
                         spBC[j].unk0, spBC[j].unk2, spBC[j].unk4,
                         (D_global_asm_80745B28[i].unk2 * spBC[j].unk6) / 255.0,
                         D_global_asm_80745B28[i].unk3, D_global_asm_80745B28[i].unk4);
@@ -1140,13 +1194,13 @@ void func_global_asm_80603450(void) {
                     D_global_asm_80770EF8[i] = 255.0f;
                 }
                 if (D_global_asm_80770DF8[i] != 0) {
-                    func_global_asm_80737AC4(D_global_asm_80770DF8[i], 8, var_f22);
+                    n_alSndpPostEvent(D_global_asm_80770DF8[i], 8, var_f22);
                 }
                 if (D_global_asm_80770DF0 < D_global_asm_80770DF4) {
                     spE5 = 0x80;
                 }
                 if (D_global_asm_80770DF8[i] != 0) {
-                    func_global_asm_80737AC4(D_global_asm_80770DF8[i], 0x100, spE5);
+                    n_alSndpPostEvent(D_global_asm_80770DF8[i], 0x100, spE5);
                 }
             } else if (temp_s0_3 != 0) {
                 func_global_asm_80737924(temp_s0_3);
@@ -1194,11 +1248,11 @@ void func_global_asm_80603450(void) {
                         }
                     }
                 }
-                func_global_asm_80737AC4(D_global_asm_80770DF8[i], 4, var_f20);
+                n_alSndpPostEvent(D_global_asm_80770DF8[i], 4, var_f20);
                 D_global_asm_80770EF8[i] = var_f20;
             }
             if (spCC != D_global_asm_80770E78[i]) {
-                func_global_asm_80737AC4_f32(D_global_asm_80770DF8[i], 0x10, spCC);
+                n_alSndpPostEvent_f32(D_global_asm_80770DF8[i], 0x10, spCC);
                 D_global_asm_80770E78[i] = spCC;
             }
         }
@@ -1211,14 +1265,14 @@ void func_global_asm_80603450(void) {
             func_global_asm_80737638(D_global_asm_8076D1F8, 0x125, 0U, 0x3FU, 1.0f, 0U, &D_global_asm_807457DC);
         }
         if (D_global_asm_807457DC != 0) {
-            func_global_asm_80737AC4(D_global_asm_807457DC, 8, (D_global_asm_8077058C * 10767.0) / 255.0);
+            n_alSndpPostEvent(D_global_asm_807457DC, 8, (D_global_asm_8077058C * 10767.0) / 255.0);
             var_t2 = 0;
             spCC = 1.0 - ((D_global_asm_8077058E * 0.5) / 255.0);
             if (D_global_asm_80770DD4 < 1000.0f) {
                 var_t2 = 1;
             }
             if (D_global_asm_80770DC9 & var_t2) {
-                var_f20 = func_global_asm_80665E48(character_change_array->look_at_eye_x, character_change_array->look_at_eye_z, (f32) spC0[spE7].position.x, (f32) spC0[spE7].position.z) - character_change_array->unk2C4;
+                var_f20 = mathAngleBetweenPointsRad(character_change_array->look_at_eye_x, character_change_array->look_at_eye_z, (f32) spC0[spE7].position.x, (f32) spC0[spE7].position.z) - character_change_array->unk2C4;
                 if (var_f20 < 0.0f) {
                     var_f20 += 6.2831855f;
                 }
@@ -1227,13 +1281,13 @@ void func_global_asm_80603450(void) {
                 } else {
                     D_global_asm_80770DD0 = 0.0f;
                 }
-                D_global_asm_80770DCC = (1.0f - func_global_asm_80612D1C(var_f20)) * 63.5;
+                D_global_asm_80770DCC = (1.0f - sinApprox(var_f20)) * 63.5;
             } else {
                 D_global_asm_80770DCC = 64.0f;
             }
-            func_global_asm_80737AC4_f32(D_global_asm_807457DC, 0x10, spCC);
-            func_global_asm_80737AC4(D_global_asm_807457DC, 0x100, D_global_asm_80770DD0);
-            func_global_asm_80737AC4(D_global_asm_807457DC, 4, D_global_asm_80770DCC);
+            n_alSndpPostEvent_f32(D_global_asm_807457DC, 0x10, spCC);
+            n_alSndpPostEvent(D_global_asm_807457DC, 0x100, D_global_asm_80770DD0);
+            n_alSndpPostEvent(D_global_asm_807457DC, 4, D_global_asm_80770DCC);
         }
     } else if (D_global_asm_807457DC != 0) {
         func_global_asm_80737924(D_global_asm_807457DC);
@@ -1244,49 +1298,49 @@ void func_global_asm_80603450(void) {
 extern u8 D_global_asm_80745838;
 extern ALSeqPlayer *D_global_asm_8076BF24;
 
-void func_global_asm_806049CC(s32 arg0) {
+void seqUpdateUnderwaterAudio(s32 arg0) {
     if (D_global_asm_80745838 != 0) {
         if (arg0 == 0) {
             if (D_global_asm_80745658[D_global_asm_80770560[arg0]] & 1) {
-                func_global_asm_807381D8(*D_global_asm_8076BF20, 0.3f, 1.35f);
+                alCSPSetChlPanVolume(*D_global_asm_8076BF20, 0.3f, 1.35f);
             }
         }
         if (D_global_asm_80770560[arg0] == 0x38) {
-            func_global_asm_80602CE0(0x38, 0x3C00, 1);
+            sfxSetChannelParam(0x38, 0x3C00, 1);
         }
         if (D_global_asm_80770560[arg0] == 0x60) {
             if (current_map == MAP_ENGUARDE_ARENA) {
-                func_global_asm_80602CE0(0x60, 0xE, 1);
+                sfxSetChannelParam(0x60, 0xE, 1);
             } else {
-                func_global_asm_80602CE0(0x60, 8, 1);
-                func_global_asm_80738170(D_global_asm_8076BF24, 1, 0x7F);
-                func_global_asm_80738170(D_global_asm_8076BF24, 2, 0x7F);
+                sfxSetChannelParam(0x60, 8, 1);
+                alCSPSetChlFX1Mix(D_global_asm_8076BF24, 1, 0x7F);
+                alCSPSetChlFX1Mix(D_global_asm_8076BF24, 2, 0x7F);
             }
-            func_global_asm_80602CE0(0x60, 0x10, 0);
+            sfxSetChannelParam(0x60, 0x10, 0);
         }
     } else {
         if (arg0 == 0) {
             if (D_global_asm_80745658[D_global_asm_80770560[arg0]] & 1) {
-                func_global_asm_807381D8(*D_global_asm_8076BF20, 0.0f, 1.0f);
+                alCSPSetChlPanVolume(*D_global_asm_8076BF20, 0.0f, 1.0f);
             }
         }
         if (D_global_asm_80770560[arg0] == 0x38) {
-            func_global_asm_80602CE0(0x38, 0x3C00, 0);
+            sfxSetChannelParam(0x38, 0x3C00, 0);
         }
         if (D_global_asm_80770560[arg0] == 0x60) {
             if (current_map == MAP_ENGUARDE_ARENA) {
-                func_global_asm_80602CE0(0x60, 0x1E, 1);
+                sfxSetChannelParam(0x60, 0x1E, 1);
                 return;
             }
-            func_global_asm_80602CE0(0x60, 0x10, 1);
-            func_global_asm_80602CE0(0x60, 8, 0);
-            func_global_asm_80738170(D_global_asm_8076BF24, 1, 0x64);
-            func_global_asm_80738170(D_global_asm_8076BF24, 2, 0x64);
+            sfxSetChannelParam(0x60, 0x10, 1);
+            sfxSetChannelParam(0x60, 8, 0);
+            alCSPSetChlFX1Mix(D_global_asm_8076BF24, 1, 0x64);
+            alCSPSetChlFX1Mix(D_global_asm_8076BF24, 2, 0x64);
         }
     }
 }
 
-void func_global_asm_80604BE8(u8 arg0, f32 arg1, f32 arg2) {
+void sfxSetVolumeAndPan(u8 arg0, f32 arg1, f32 arg2) {
     if (arg0 != -1) {
         if (arg2 == 0.0f) {
             D_global_asm_80770C18[D_global_asm_80770628[arg0]] = arg1;
@@ -1298,7 +1352,7 @@ void func_global_asm_80604BE8(u8 arg0, f32 arg1, f32 arg2) {
     }
 }
 
-void func_global_asm_80604C80(u8 arg0, u8 arg1) {
+void sfxSetChannelPriority(u8 arg0, u8 arg1) {
     if (arg0 != -1) {
         D_global_asm_80770CE0[D_global_asm_80770628[arg0]] = arg1;
     }
@@ -1306,36 +1360,36 @@ void func_global_asm_80604C80(u8 arg0, u8 arg1) {
 
 #ifdef TARGET_PC
 // real return type: x86 sets only the low bytes, so the wider type read junk
-u8 func_global_asm_80604D70(Actor *arg0, s16 arg1, u8 arg2, s32 arg3, u8 arg4, f32 arg5, s8 arg6);
+u8 sfxSlotAllocateActor(Actor *arg0, s16 arg1, u8 arg2, s32 arg3, u8 arg4, f32 arg5, s8 arg6);
 #else
-s16 func_global_asm_80604D70(Actor *arg0, s16 arg1, u8 arg2, s32 arg3, u8 arg4, f32 arg5, s8 arg6);
+s16 sfxSlotAllocateActor(Actor *arg0, s16 arg1, u8 arg2, s32 arg3, u8 arg4, f32 arg5, s8 arg6);
 #endif
 
-void func_global_asm_80604CBC(Actor *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, f32 arg6, s8 arg7) {
+void sfxPlayActorSound(Actor *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, f32 arg6, s8 arg7) {
     if (arg0->unk6E[arg4] != -1) {
         if (arg1 == D_global_asm_80770710[D_global_asm_80770628[arg0->unk6E[arg4]]]) {
             return;
         }
-        func_global_asm_80605314(arg0, arg4);
+        sfxStopSlotSound(arg0, arg4);
     }
-    arg0->unk6E[arg4] = func_global_asm_80604D70(arg0, arg1, arg2, arg3, arg5, arg6, arg7);
+    arg0->unk6E[arg4] = sfxSlotAllocateActor(arg0, arg1, arg2, arg3, arg5, arg6, arg7);
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80604D70)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80604D70.s")
+#if !defined(NONMATCHING) || defined(NMOFF_sfxSlotAllocateActor)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxSlotAllocateActor.s")
 #else
-// C: imported/global_asm/func_global_asm_80604D70.c (tools/import_fn.py)
+// C: imported/global_asm/sfxSlotAllocateActor.c
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80605044)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80605044.s")
+#if !defined(NONMATCHING) || defined(NMOFF_sfxSlotAllocateSource)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxSlotAllocateSource.s")
 #else
-// C: imported/global_asm/func_global_asm_80605044.c (tools/import_fn.py)
+// C: imported/global_asm/sfxSlotAllocateSource.c
 #endif
 
-void func_global_asm_80605314(Actor *arg0, u8 arg1) {
+void sfxStopSlotSound(Actor *arg0, u8 arg1) {
     if (arg0->unk6E[arg1] >= 0) {
-        func_global_asm_80605380(arg0->unk6E[arg1]);
+        sfxSlotFreeSource(arg0->unk6E[arg1]);
         arg0->unk6E[arg1] = -1;
         if (arg1 == 0) {
             arg0->unk72 = 0;
@@ -1355,7 +1409,7 @@ typedef struct {
 
 extern Struct807707A0 D_global_asm_807707A0[];
 
-void func_global_asm_80605380(s16 arg0) {
+void sfxSlotFreeSource(s16 arg0) {
     if ((--D_global_asm_80770740[D_global_asm_80770628[arg0]]) != 0) {
         D_global_asm_80770658[D_global_asm_807707A0[D_global_asm_80770628[arg0]].unk0[D_global_asm_80770740[D_global_asm_80770628[arg0]]]] = D_global_asm_80770658[D_global_asm_807707A0[D_global_asm_80770628[arg0]].unk0[D_global_asm_80770658[arg0]]];
         D_global_asm_807707A0[D_global_asm_80770628[arg0]].unk0[D_global_asm_80770658[arg0]] = D_global_asm_807707A0[D_global_asm_80770628[arg0]].unk0[D_global_asm_80770740[D_global_asm_80770628[arg0]]];
@@ -1377,7 +1431,7 @@ extern s8 D_global_asm_80750190;
 extern u8 D_global_asm_807706E0[];
 extern u8 D_global_asm_80770770[];
 
-void func_global_asm_80605510(void) {
+void audioResetAll(void) {
     u8 i;
     u8 j;
     ALSeqPlayer **seqp;
@@ -1385,7 +1439,7 @@ void func_global_asm_80605510(void) {
 
     i = 0;
     if (!isIntroStoryPlaying()) {
-        func_global_asm_80737A4C();
+        n_alSndpStopAll();
     }
     D_global_asm_80750190 = 0;
     if (isIntroStoryPlaying()) {
@@ -1393,11 +1447,11 @@ void func_global_asm_80605510(void) {
     }
     for (; i < 4; i++) {
         seqp = &D_global_asm_8076BF20[i];
-        func_global_asm_807381D8(*seqp, 0.0f, 1.0f);
+        alCSPSetChlPanVolume(*seqp, 0.0f, 1.0f);
         state = &D_global_asm_80770560[i];
         if ((func_global_asm_80737E30(*seqp) == 1) && (*state != 0x12)) {
             alSeqpStop(*seqp);
-            *state = NULL;
+            *state = (u8)NULL;
         }
     }
     (&D_global_asm_8077058C)[0] = 0;
@@ -1434,10 +1488,10 @@ void func_global_asm_80605510(void) {
 }
 
 // Jumptable
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806057F8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_806057F8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_sfxUpdateSourceGroups)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxUpdateSourceGroups.s")
 #else
-// C: imported/global_asm/func_global_asm_806057F8.c (tools/import_fn.py)
+// C: imported/global_asm/sfxUpdateSourceGroups.c
 #endif
 
 void playSoundAtActorPosition(Actor *arg0, s16 arg1, u8 arg2, s16 arg3, u8 arg4) {
@@ -1455,17 +1509,17 @@ void playSoundAtProp(s16 arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, f32
     playSoundAtPosition(D_global_asm_807F6000[arg0].x_position, D_global_asm_807F6000[arg0].y_position, D_global_asm_807F6000[arg0].z_position, arg1, arg2, arg3, arg4, arg5, arg6, 0);
 }
 
-void func_global_asm_8060956C(f32, f32, f32, s16, u8, f32, u8, u8);
+void sfxPlayAtPosition(f32, f32, f32, s16, u8, f32, u8, u8);
 
-void func_global_asm_8060866C(Actor *arg0, s16 arg1, u8 arg2, f32 arg3, u8 arg4, u8 arg5) {
-    func_global_asm_8060956C(arg0->x_position, arg0->y_position, arg0->z_position, arg1, arg2, arg3, arg4, arg5);
+void sfxPlayFromActorDirect(Actor *arg0, s16 arg1, u8 arg2, f32 arg3, u8 arg4, u8 arg5) {
+    sfxPlayAtPosition(arg0->x_position, arg0->y_position, arg0->z_position, arg1, arg2, arg3, arg4, arg5);
 }
 
 // https://decomp.me/scratch/JkiWe
 #if !defined(NONMATCHING) || defined(NMOFF_playSoundAtPosition)
 #pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/playSoundAtPosition.s")
 #else
-// C: imported/global_asm/playSoundAtPosition.c (tools/import_fn.py)
+// C: imported/global_asm/playSoundAtPosition.c
 #endif
 
 void func_global_asm_807375E0(N_ALVoice *, u8);
@@ -1474,7 +1528,7 @@ extern u8 D_global_asm_807457D8;
 extern void *D_global_asm_8076D1F8;
 extern u8 D_global_asm_8077058E;
 
-void func_global_asm_80608DA8(s16 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
+void sfxPlayWithRandomPan(s16 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     s32 temp_f16;
     f32 sp40;
     f32 temp_f0;
@@ -1486,11 +1540,11 @@ void func_global_asm_80608DA8(s16 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
         return;
     }
     temp_f0 = arg2 / 127.0;
-    sp40 = (((func_global_asm_806119A0() / (f64)0xFFFFFFFF) * (2.0 * arg3)) + (63.5 - arg3));
+    sp40 = (((randomLcgNext() / (f64)0xFFFFFFFF) * (2.0 * arg3)) + (63.5 - arg3));
     if (arg3 != 0) {
-        temp_f16 = ((1.0 - ((func_global_asm_806119A0() / (f64)0xFFFFFFFF) * (arg3 / 155.0))) * (f64) temp_f16);
+        temp_f16 = ((1.0 - ((randomLcgNext() / (f64)0xFFFFFFFF) * (arg3 / 155.0))) * (f64) temp_f16);
         var_t0 = 0;
-        temp_f0 = (((func_global_asm_806119A0() / (f64)0xFFFFFFFF) * (arg3 / 100.0)) + ((f64) temp_f0 - (arg3 / 255.0)));
+        temp_f0 = (((randomLcgNext() / (f64)0xFFFFFFFF) * (arg3 / 100.0)) + ((f64) temp_f0 - (arg3 / 255.0)));
     }
     if (D_global_asm_8077058E >= 0x15) {
         var_t0 = (D_global_asm_8077058E * 100) / 255;
@@ -1499,9 +1553,9 @@ void func_global_asm_80608DA8(s16 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
         var_t0 |= 0x80;
     }
     if (D_global_asm_807457D0[D_global_asm_807457D8]) {
-        func_global_asm_80737924(D_global_asm_807457D0[D_global_asm_807457D8]);
+        func_global_asm_80737924((SoundState *)D_global_asm_807457D0[D_global_asm_807457D8]);
     }
-    func_global_asm_80737638(D_global_asm_8076D1F8, arg0, temp_f16, sp40, temp_f0, var_t0, &D_global_asm_807457D0[D_global_asm_807457D8]);
+    func_global_asm_80737638(D_global_asm_8076D1F8, arg0, temp_f16, sp40, temp_f0, var_t0, (struct sndstate **)&D_global_asm_807457D0[D_global_asm_807457D8]);
     func_global_asm_807375E0(D_global_asm_807457D0[D_global_asm_807457D8], 0);
     D_global_asm_807457D8 ^= 1;
 }
@@ -1517,8 +1571,8 @@ s16 playSound(s16 arg0, s32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
 
 
     if (arg4) {
-        arg1 = (1.0 - ((f64)func_global_asm_806119A0() / 0xFFFFFFFF) * (arg4 / 155.0)) * arg1; // Is 155.0 a typo?
-        arg3 = ((((f64)func_global_asm_806119A0() / 0xFFFFFFFF) * (arg4 / 100.0)) + (arg3 - (arg4 / 255.0)));
+        arg1 = (1.0 - ((f64)randomLcgNext() / 0xFFFFFFFF) * (arg4 / 155.0)) * arg1; // Is 155.0 a typo?
+        arg3 = ((((f64)randomLcgNext() / 0xFFFFFFFF) * (arg4 / 100.0)) + (arg3 - (arg4 / 255.0)));
     }
     for (var_v1 = 0x14; var_v1 > 0; var_v1--) {
         if (!D_global_asm_807457E4[D_global_asm_80745834]) {
@@ -1536,12 +1590,12 @@ s16 playSound(s16 arg0, s32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5) {
             arg5 = ((((D_global_asm_8077058E * 100) / 255) < (arg5 & 0x7F)) ? (arg5 & 0x7F) : ((D_global_asm_8077058E * 100) / 255)) | (arg5 & 0x80);
         }
         if (arg0 < 0x800) {
-            func_global_asm_80737638(D_global_asm_8076D1F8, arg0, arg1, arg2, arg3, arg5, &D_global_asm_807457E4[D_global_asm_80745834]);
+            func_global_asm_80737638(D_global_asm_8076D1F8, arg0, arg1, arg2, arg3, arg5, (struct sndstate **)&D_global_asm_807457E4[D_global_asm_80745834]);
         } else {
-            func_global_asm_80737638(D_global_asm_8076D1FC, arg0 - 0x7FF, arg1, arg2, arg3, arg5, &D_global_asm_807457E4[D_global_asm_80745834]);
+            func_global_asm_80737638(D_global_asm_8076D1FC, arg0 - 0x7FF, arg1, arg2, arg3, arg5, (struct sndstate **)&D_global_asm_807457E4[D_global_asm_80745834]);
         }
         if (arg0 == 0x137) {
-            func_global_asm_807375E0(D_global_asm_807457E4[D_global_asm_80745834], 0x64);
+            func_global_asm_807375E0((N_ALVoice *)D_global_asm_807457E4[D_global_asm_80745834], 0x64);
         }
         var_v1 = D_global_asm_807457E4[D_global_asm_80745834] ? D_global_asm_80745834 : -1;
         osSetThreadPri(NULL, 0xA);
@@ -1557,7 +1611,7 @@ extern void *D_global_asm_8076D1FC;
 extern u8 D_global_asm_8077058E;
 extern f32 D_global_asm_80770DE4;
 
-void func_global_asm_8060956C(f32 arg0, f32 arg1, f32 arg2, s16 arg3, u8 arg4, f32 arg5, u8 arg6, u8 arg7) {
+void sfxPlayAtPosition(f32 arg0, f32 arg1, f32 arg2, s16 arg3, u8 arg4, f32 arg5, u8 arg6, u8 arg7) {
     f32 temp_f2;
     f32 var_f14;
     SoundState *temp;
@@ -1586,56 +1640,59 @@ void func_global_asm_8060956C(f32 arg0, f32 arg1, f32 arg2, s16 arg3, u8 arg4, f
     if (var_v1 >= 0x3E9) {
         var_v1 = (arg4 * var_v1) / 255.0;
         if (arg6 != 0) {
-            var_f6 = func_global_asm_806119A0() / (f64)0xFFFFFFFF;
+            var_f6 = randomLcgNext() / (f64)0xFFFFFFFF;
             var_f6 *= (arg6 / 155.0); // Is 155.0 a typo?
             var_v1 = (1.0 - var_f6) * var_v1;
-            arg5 = ((func_global_asm_806119A0() / (f64)0xFFFFFFFF) * (arg6 / 100.0)) + (arg5 - (arg6 / 255.0));
+            arg5 = ((randomLcgNext() / (f64)0xFFFFFFFF) * (arg6 / 100.0)) + (arg5 - (arg6 / 255.0));
         }
-        temp_f14 = func_global_asm_80665E48(character_change_array->look_at_eye_x, character_change_array->look_at_eye_z, arg0, arg2) - character_change_array->unk2C4;
+        temp_f14 = mathAngleBetweenPointsRad(character_change_array->look_at_eye_x, character_change_array->look_at_eye_z, arg0, arg2) - character_change_array->unk2C4;
         if (temp_f14 < 0.0f) {
             temp_f14 += MATH_2PI_F;
         }
         if ((0.25f * MATH_PI_F) < temp_f14) {
             if (temp_f14 < (1.75 * MATH_PI_F)) {
-                var_v1 = ((func_global_asm_80612D1C(((2.0 * temp_f14) / 3.0) + 2.617993950843811) * 0.3) + 1.0) * var_v1;
+                var_v1 = ((sinApprox(((2.0 * temp_f14) / 3.0) + 2.617993950843811) * 0.3) + 1.0) * var_v1;
             }
         }
-        temp_f14 = (1.0f - func_global_asm_80612D1C(temp_f14)) * 63.5;
+        temp_f14 = (1.0f - sinApprox(temp_f14)) * 63.5;
         if (D_global_asm_80745838) {
             sp43 = 0x1E;
         } else if (D_global_asm_8077058E >= 0x15) {
             sp43 = (D_global_asm_8077058E * 100) / 255;
         }
-        temp = D_global_asm_807457C8;
+        temp = (SoundState *)D_global_asm_807457C8;
         if (temp) {
             func_global_asm_80737924(temp);
         }
         osSetThreadPri(NULL, 0x1A);
         if (arg3 < 0x800) {
-            func_global_asm_80737638(D_global_asm_8076D1F8, arg3, var_v1, temp_f14, arg5, sp43, &D_global_asm_807457C8);
+            func_global_asm_80737638(D_global_asm_8076D1F8, arg3, var_v1, temp_f14, arg5, sp43, (struct sndstate **)&D_global_asm_807457C8);
         } else {
-            func_global_asm_80737638(D_global_asm_8076D1FC, arg3 - 0x7FF, var_v1, temp_f14, arg5, sp43, &D_global_asm_807457C8);
+            func_global_asm_80737638(D_global_asm_8076D1FC, arg3 - 0x7FF, var_v1, temp_f14, arg5, sp43, (struct sndstate **)&D_global_asm_807457C8);
         }
         osSetThreadPri(NULL, 0xA);
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80609B80)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/func_global_asm_80609B80.s")
+#if !defined(NONMATCHING) || defined(NMOFF_sfxPlayAtPositionForPlayer)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_6710/sfxPlayAtPositionForPlayer.s")
 #else
-// C: imported/global_asm/func_global_asm_80609B80.c (tools/import_fn.py)
+// C: imported/global_asm/sfxPlayAtPositionForPlayer.c
 #endif
 
-void func_global_asm_80737F40(ALSeqPlayer*);
-void func_global_asm_8060A398(s32 arg0);
+void resetCSPChannelStates(ALSeqPlayer*);
+void seqUpdateVolume(s32 arg0);
 extern void *D_global_asm_8076BF38[];
 extern s32 D_global_asm_8076D200[];
 extern u8 D_global_asm_80770560[];
 extern f32 D_global_asm_80770568[];
 extern u8 D_global_asm_80770598[];
 extern ALCSeq D_global_asm_8076BF48[];
+#ifdef TARGET_PC
+extern s32 D_global_asm_807452B0[]; // each song buffer's size (code_5A50.c)
+#endif
 
-void func_global_asm_8060A1B0(s32 arg0, u8 arg1, f32 arg2) {
+void seqLoadAndPlay(s32 arg0, u8 arg1, f32 arg2) {
     u32 i;
     u8* temp_s0;
     s32 temp_a0;
@@ -1651,23 +1708,35 @@ void func_global_asm_8060A1B0(s32 arg0, u8 arg1, f32 arg2) {
     D_global_asm_80770598[arg0] = 0;
     D_global_asm_80770568[arg0] = arg2;
     D_global_asm_80770560[arg0] = arg1;
+#ifdef DK64_AICAFLOW
+    // The song was converted for the AICA (tools/dc_aicaflow.py): no sequence to load.
+    dk64_afx_music_play(arg0, arg1);
+    seqUpdateVolume(arg0);
+    return;
+#endif
+#ifdef TARGET_PC
+    // the song is file arg1 of table 0 (looked up by hand below): the asset pack has it unpacked
+    if (pc_pack_file(0, arg1, D_global_asm_8076BF38[arg0], D_global_asm_807452B0[arg0], NULL) < 0)
+#endif
+    {
     temp_s0 = malloc(0x8000);
     temp_a0 = gOverlayTable[11].rom_code_start + D_global_asm_8076D200[arg1];
     temp_a1 = D_global_asm_8076D200[arg1 + 1] - D_global_asm_8076D200[arg1];
     if (temp_a1 & 1) {
         temp_a1++;
     }
-    func_global_asm_8060B140(
+    dmaReadAssetDecompress(
         temp_a0,
         D_global_asm_8076BF38[arg0], &temp_a1, 0x80U, 0U, 1U, temp_s0);
     free(temp_s0);
+    }
 #ifdef TARGET_PC
     portSwapSeqHeader(D_global_asm_8076BF38[arg0]);
 #endif
     n_alCSeqNew(&D_global_asm_8076BF48[arg0], D_global_asm_8076BF38[arg0]);
-    alSeqpSetSeq(D_global_asm_8076BF20[arg0], &D_global_asm_8076BF48[arg0]);
-    func_global_asm_80737F40(D_global_asm_8076BF20[arg0]);
-    func_global_asm_8060A398(arg0);
+    alSeqpSetSeq(D_global_asm_8076BF20[arg0], (ALSeq *)&D_global_asm_8076BF48[arg0]);
+    resetCSPChannelStates(D_global_asm_8076BF20[arg0]);
+    seqUpdateVolume(arg0);
     func_global_asm_80737E50((ALCSPlayer* ) D_global_asm_8076BF20[arg0]);
 }
 
@@ -1675,7 +1744,7 @@ extern s16 D_global_asm_807454F0[];
 extern s8 D_global_asm_8074583C;
 extern s8 D_global_asm_80745840;
 
-void func_global_asm_8060A398(s32 arg0) {
+void seqUpdateVolume(s32 arg0) {
     u8 *new_var;
     f32 var_f0;
     u8 temp_v1;
@@ -1697,12 +1766,12 @@ void func_global_asm_8060A398(s32 arg0) {
     alSepqSetVol(D_global_asm_8076BF20[arg0], (s16) ((s32) (((((f64) ((((f32) D_global_asm_807454F0[*new_var]) * D_global_asm_80770568[arg0]) * D_global_asm_807457B8[arg0])) * (((f64) var_f0) / 40.0)) * 25000.0) / 32767.0)));
 }
 
-void func_global_asm_8060A4D0(s32 arg0, f32 arg1) {
+void seqSetChannelVolumeScale(s32 arg0, f32 arg1) {
     D_global_asm_807457B8[arg0] = arg1;
-    func_global_asm_8060A398(arg0);
+    seqUpdateVolume(arg0);
 }
 
-void func_global_asm_8060A500(void) {
+void seqUpdateVolumeFades(void) {
     f32 var_f12;
     f64 temp_f20;
     f64 temp_f22;
@@ -1718,43 +1787,43 @@ void func_global_asm_8060A500(void) {
                 D_global_asm_80770568[i] = D_global_asm_80770578[i];
                 D_global_asm_80770598[i] = 0;
             }
-            func_global_asm_8060A398(i);
+            seqUpdateVolume(i);
         }
     }
 }
 
-void func_global_asm_8060A60C(s32 arg0, f32 arg1) {
+void seqSetTargetVolume(s32 arg0, f32 arg1) {
     D_global_asm_80770578[arg0] = arg1;
     D_global_asm_80770598[arg0] = 1;
 }
 
-void func_global_asm_8060A634(s32 arg0, f32 arg1) {
+void seqSetVolumeInstant(s32 arg0, f32 arg1) {
     D_global_asm_80770578[arg0] = arg1;
     D_global_asm_80770568[arg0] = arg1;
-    func_global_asm_8060A398(arg0);
+    seqUpdateVolume(arg0);
 }
 
 extern f32 D_global_asm_80770588; // TODO: f32?
 
-void func_global_asm_8060A1B0(s32, u8, f32);
+void seqLoadAndPlay(s32, u8, f32);
 
-void func_global_asm_8060A670(s32 arg0, u8 arg1) {
-    func_global_asm_8060A1B0(arg0, arg1, D_global_asm_80770588);
+void seqPlayWithDefaultVolume(s32 arg0, u8 arg1) {
+    seqLoadAndPlay(arg0, arg1, D_global_asm_80770588);
 }
 
-void func_global_asm_8060A6A0(s32 arg0, u8 arg1, f32 arg2) {
+void seqLoadAndPlayWithReverb(s32 arg0, u8 arg1, f32 arg2) {
     f32 temp;
     f32 temp2;
 
-    func_global_asm_8060A1B0(arg0, arg1, arg2);
+    seqLoadAndPlay(arg0, arg1, arg2);
     temp = (D_global_asm_8077058E * 0.3) / 255.0;
     temp2 = ((D_global_asm_8077058E * 0.35) / 255.0) + 1.0f;
     if (arg0) {
         if (D_global_asm_80745658[D_global_asm_80770560[arg0]] & 1) {
-            func_global_asm_807381D8(D_global_asm_8076BF20[arg0], temp, temp2);
+            alCSPSetChlPanVolume(D_global_asm_8076BF20[arg0], temp, temp2);
         } else {
-            func_global_asm_807381D8(D_global_asm_8076BF20[arg0], 0.0f, 1.0f);
+            alCSPSetChlPanVolume(D_global_asm_8076BF20[arg0], 0.0f, 1.0f);
         }
     }
-    func_global_asm_806049CC(arg0);
+    seqUpdateUnderwaterAudio(arg0);
 }

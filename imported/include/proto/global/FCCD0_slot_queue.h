@@ -33,10 +33,10 @@ void slotQueueUpdate(s32, u8, s32);
 void slotQueueStaggerNodeDelays(s32);
 #endif
 #ifndef PROTO_SKIP_slotQueueClearFlags
-void slotQueueClearFlags();
+void slotQueueClearFlags(s32 HUDItemIndex, s32 arg1);
 #endif
 #ifndef PROTO_SKIP_slotQueueCancel
-void slotQueueCancel();
+void slotQueueCancel(s32 HUDItemIndex, s32 arg1);
 #endif
 #ifndef PROTO_SKIP_slotQueueSetIconAlpha
 void slotQueueSetIconAlpha(u8 *, s32, s32);
@@ -48,7 +48,7 @@ s32 countBananaFairies(void);
 u16 slotQueueGetMaxValue(s32, s32);
 #endif
 #ifndef PROTO_SKIP_slotQueueAddValue
-void slotQueueAddValue(s32, u8, s16);
+void changeCollectableCount(s32, u8, s16);
 #endif
 #ifndef PROTO_SKIP_bitfieldSetMappedFlag
 void bitfieldSetMappedFlag(u16 *, s32);
@@ -105,7 +105,7 @@ Gfx *slotQueueNodeUpdate(s32, struct SlotQueueNode *, s32, Gfx *);
 Gfx *slotQueueStateFadeIn(s32, Gfx *);
 #endif
 #ifndef PROTO_SKIP_slotQueueGetCountStep
-s32 slotQueueGetCountStep();
+s32 slotQueueGetCountStep(s32 arg0);
 #endif
 #ifndef PROTO_SKIP_slotQueueStateMoveToTarget
 Gfx *slotQueueStateMoveToTarget(s32, Gfx *);

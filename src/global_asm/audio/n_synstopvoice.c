@@ -14,6 +14,6 @@ void n_alSynStopVoice(N_ALVoice *v) {
         sp1C->delta = n_syn->paramSamples + ((CustomPVoice *)v->pvoice)->unk88;
         sp1C->type = AL_FILTER_STOP_VOICE;
         sp1C->next = 0;
-        n_alEnvmixerParam(v->pvoice, AL_FILTER_ADD_UPDATE, sp1C);
+        n_alEnvmixerParam((CustomPVoice *)v->pvoice, AL_FILTER_ADD_UPDATE, sp1C);
     }
 }

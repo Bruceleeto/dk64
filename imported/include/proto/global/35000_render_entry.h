@@ -47,6 +47,6 @@ void actorBuildModelMatrix(Actor *, f32 *);
 void actorBuildModelMatrixFromAngles(Actor *, f32 *, f32, f32, f32);
 #endif
 #ifndef PROTO_SKIP_actorUpdateModelMatrix
-void actorUpdateModelMatrix(Actor *, u8);
+void renderActor(Actor *, u8);
 #endif
 #endif

@@ -1,4 +1,5 @@
 #include "common.h"
+void playerFireWeapon(u8 arg0, u8 arg1);
 
 // TODO: Is this just a float array? Matrix? idk
 typedef struct {
@@ -113,45 +114,45 @@ extern s32 D_global_asm_807FBB68;
 
 extern Struct80753EA0 D_global_asm_80753EA0[];
 
-void func_global_asm_806F4528(AutowalkFile *);
-void func_global_asm_806F386C(u8, Actor*, Actor*, s16, u8);
+void playerWaypointPathsParse(AutowalkFile *);
+void playerWaypointPathStart(u8, Actor*, Actor*, s16, u8);
 
-void func_global_asm_806F09F0(Actor *arg0, u16 arg1) {
+void playerKongStopAudioChannels(Actor *arg0, u16 arg1) {
     switch (arg1) {
         case 0x3:
         case 0xC5:
-            func_global_asm_8068A784(arg0, 0);
-            func_global_asm_8068A784(arg0, 1);
-            func_global_asm_8068A784(arg0, 2);
+            actorClearSegmentFlag(arg0, 0);
+            actorClearSegmentFlag(arg0, 1);
+            actorClearSegmentFlag(arg0, 2);
             return;
         case 0x6:
         case 0xC8:
-            func_global_asm_8068A764(arg0, 0);
-            func_global_asm_8068A784(arg0, 1);
+            actorSetSegmentFlag(arg0, 0);
+            actorClearSegmentFlag(arg0, 1);
             return;
         case 0x4:
         case 0xC6:
-            func_global_asm_8068A764(arg0, 0);
-            func_global_asm_8068A784(arg0, 1);
+            actorSetSegmentFlag(arg0, 0);
+            actorClearSegmentFlag(arg0, 1);
             return;
         case 0x5:
         case 0xC7:
-            func_global_asm_8068A764(arg0, 0);
-            func_global_asm_8068A784(arg0, 1);
+            actorSetSegmentFlag(arg0, 0);
+            actorClearSegmentFlag(arg0, 1);
             return;
         case 0x2:
         case 0xC4:
-            func_global_asm_8068A764(arg0, 0);
-            func_global_asm_8068A784(arg0, 1);
+            actorSetSegmentFlag(arg0, 0);
+            actorClearSegmentFlag(arg0, 1);
             return;
         case 0x7:
-            func_global_asm_8068A764(arg0, 1);
-            func_global_asm_8068A784(arg0, 0);
+            actorSetSegmentFlag(arg0, 1);
+            actorClearSegmentFlag(arg0, 0);
             return;
     }
 }
 
-void func_global_asm_806F0B34(Actor *arg0) {
+void playerKongPlayHolsterSfx(Actor *arg0) {
     switch (current_character_index[cc_player_index]) {
         case 0:
             playSoundAtActorPosition(arg0, 0x17C, 0xFF, 0x7F, 0x19);
@@ -174,96 +175,96 @@ void func_global_asm_806F0B34(Actor *arg0) {
 // TODO: Why is s16 required in the signature here? u16 breaks the switch case codegen
 #ifdef TARGET_PC
 // real return type: x86 sets only the low bytes, so the wider type read junk
-u16 func_global_asm_80613448(Actor *arg0);
+u16 controllerLookupModelAssetId(Actor *arg0);
 #else
-s16 func_global_asm_80613448(Actor *arg0);
+s16 controllerLookupModelAssetId(Actor *arg0);
 #endif
 
-void func_global_asm_806F0C18(Actor *arg0) {
-    s32 temp_v0 = func_global_asm_80613448(arg0);
+void playerKongHolsterGun(Actor *arg0) {
+    s32 temp_v0 = controllerLookupModelAssetId(arg0);
     switch (temp_v0) {
         case 0x1:
         case 0x2:
         case 0x3:
-            func_global_asm_8068A784(arg0, 0);
-            func_global_asm_8068A784(arg0, 1);
+            actorClearSegmentFlag(arg0, 0);
+            actorClearSegmentFlag(arg0, 1);
             break;
         case 0xC:
         case 0xD:
         case 0xE:
         case 0xF:
         case 0x10:
-            func_global_asm_8068A764(arg0, 0);
-            func_global_asm_8068A784(arg0, 1);
+            actorSetSegmentFlag(arg0, 0);
+            actorClearSegmentFlag(arg0, 1);
             break;
         case 0xDB:
-            func_global_asm_8068A764(arg0, 1);
-            func_global_asm_8068A784(arg0, 0);
+            actorSetSegmentFlag(arg0, 1);
+            actorClearSegmentFlag(arg0, 0);
             break;
         case 0x6:
         case 0x7:
         case 0x8:
-            func_global_asm_8068A764(arg0, 0);
-            func_global_asm_8068A784(arg0, 1);
+            actorSetSegmentFlag(arg0, 0);
+            actorClearSegmentFlag(arg0, 1);
             break;
         case 0x9:
         case 0xA:
         case 0xB:
-            func_global_asm_8068A764(arg0, 0);
-            func_global_asm_8068A784(arg0, 1);
+            actorSetSegmentFlag(arg0, 0);
+            actorClearSegmentFlag(arg0, 1);
             break;
         case 0x4:
         case 0x5:
-            func_global_asm_8068A764(arg0, 0);
-            func_global_asm_8068A784(arg0, 1);
+            actorSetSegmentFlag(arg0, 0);
+            actorClearSegmentFlag(arg0, 1);
             break;
     }
     if (arg0->interactable & 1) {
         PlayerAdditionalActorData *aaD;
         aaD = arg0->PaaD;
         if (aaD->unk8C != 0) {
-            func_global_asm_806F0B34(arg0);
+            playerKongPlayHolsterSfx(arg0);
             aaD->unk8C = 0;
         }
     }
 }
 
-void func_global_asm_806F0D68(Actor *arg0) {
+void playerKongDrawGun(Actor *arg0) {
     s32 temp_v0;
     PlayerAdditionalActorData *PaaD;
 
-    temp_v0 = func_global_asm_80613448(arg0);
+    temp_v0 = controllerLookupModelAssetId(arg0);
     switch (temp_v0) {
         case 0x1:
         case 0x2:
-            func_global_asm_8068A764(arg0, 0);
-            func_global_asm_8068A764(arg0, 1);
+            actorSetSegmentFlag(arg0, 0);
+            actorSetSegmentFlag(arg0, 1);
             break;
         case 0xC:
         case 0xD:
         case 0xE:
         case 0xF:
         case 0x10:
-            func_global_asm_8068A784(arg0, 0);
-            func_global_asm_8068A764(arg0, 1);
+            actorClearSegmentFlag(arg0, 0);
+            actorSetSegmentFlag(arg0, 1);
             break;
         case 0xDB:
-            func_global_asm_8068A784(arg0, 1);
-            func_global_asm_8068A764(arg0, 0);
+            actorClearSegmentFlag(arg0, 1);
+            actorSetSegmentFlag(arg0, 0);
             break;
         case 0x6:
         case 0x7:
-            func_global_asm_8068A784(arg0, 0);
-            func_global_asm_8068A764(arg0, 1);
+            actorClearSegmentFlag(arg0, 0);
+            actorSetSegmentFlag(arg0, 1);
             break;
         case 0x9:
         case 0xA:
-            func_global_asm_8068A784(arg0, 0);
-            func_global_asm_8068A764(arg0, 1);
+            actorClearSegmentFlag(arg0, 0);
+            actorSetSegmentFlag(arg0, 1);
             break;
         case 0x4:
-            func_global_asm_8068A784(arg0, 0);
-            func_global_asm_8068A764(arg0, 1);
+            actorClearSegmentFlag(arg0, 0);
+            actorSetSegmentFlag(arg0, 1);
             break;
     }
     if (arg0->interactable & 1) {
@@ -290,14 +291,14 @@ void func_global_asm_806F0D68(Actor *arg0) {
             }
             PaaD->unk8C = 1;
         }
-        if (func_global_asm_80714608(0) != 0) {
-            D_global_asm_807FC950[PaaD->unk1A4].character_progress[func_global_asm_806C8DE0(PaaD->unk1A4)].weapon = 1;
-            func_global_asm_806F5A48(PaaD->unk1A4, 0, arg0, 0x8F);
+        if (mpIsMatchType(0) != 0) {
+            D_global_asm_807FC950[PaaD->unk1A4].character_progress[playerGetResolvedKongId(PaaD->unk1A4)].weapon = 1;
+            gridSpawnAmmoCrateItems(PaaD->unk1A4, 0, arg0, 0x8F);
         }
     }
 }
 
-void func_global_asm_806F1048(Actor *actor) {
+void playerKongClearFlagsByActorType(Actor *actor) {
     s32 actorBehaviourIndex = actor->unk58;
     PlayerAdditionalActorData *PaaD = actor->PaaD;
 
@@ -312,18 +313,18 @@ void func_global_asm_806F1048(Actor *actor) {
         case ACTOR_CUTSCENE_TINY:
         case ACTOR_CUTSCENE_CHUNKY:
             if (!(PaaD->unk1F0 & 0x40)) {
-                func_global_asm_80613214(actor);
+                controllerAnimFreeStateAsset(actor);
             }
             break;
     }
-    func_global_asm_806C8D20(gCurrentActorPointer);
+    actorSetInteractionTimer(gCurrentActorPointer);
 }
 
-void func_global_asm_806F10E8(Actor *actor) {
+void playerKongSpawnTransformationSmoke(Actor *actor) {
     switch ((u32)actor->unk58) {
         case ACTOR_DK:
         case ACTOR_CUTSCENE_DK:
-            func_global_asm_806F0C18(actor);
+            playerKongHolsterGun(actor);
             spawnActor(ACTOR_BONGOS, 0xA6);
             moveAndScaleActorToAnother(gLastSpawnedActor, actor, actor->animation_state->scale[1] * 1.25);
             gLastSpawnedActor->x_rotation = actor->x_rotation;
@@ -332,31 +333,31 @@ void func_global_asm_806F10E8(Actor *actor) {
             return;
         case ACTOR_DIDDY:
         case ACTOR_CUTSCENE_DIDDY:
-            func_global_asm_806F0C18(actor);
-            func_global_asm_80613194(actor, 2);
+            playerKongHolsterGun(actor);
+            controllerAnimLoadStateAsset(actor, 2);
             return;
         case ACTOR_LANKY:
         case ACTOR_CUTSCENE_LANKY:
-            func_global_asm_806F0C18(actor);
-            func_global_asm_80613194(actor, 7);
+            playerKongHolsterGun(actor);
+            controllerAnimLoadStateAsset(actor, 7);
             return;
         case ACTOR_TINY:
         case ACTOR_CUTSCENE_TINY:
-            func_global_asm_806F0C18(actor);
-            func_global_asm_80613194(actor, 0xA);
+            playerKongHolsterGun(actor);
+            controllerAnimLoadStateAsset(actor, 0xA);
             return;
         case ACTOR_CHUNKY:
         case ACTOR_CUTSCENE_CHUNKY:
-            func_global_asm_806F0C18(actor);
-            func_global_asm_80613194(actor, 0xD);
+            playerKongHolsterGun(actor);
+            controllerAnimLoadStateAsset(actor, 0xD);
             return;
     }
 }
 
-void func_global_asm_806F1250(Actor *arg0) {
+void playerTransformAnimalStartSfx(Actor *arg0) {
     PlayerAdditionalActorData *PaaD = arg0->PaaD;
     if (arg0->unk58 == ACTOR_CHUNKY) {
-        func_global_asm_80613194(arg0, 0x10);
+        controllerAnimLoadStateAsset(arg0, 0x10);
         playSoundAtPosition(arg0->x_position, arg0->y_position, arg0->z_position, 0x2E2, 0xFF, 0xA0, 0, 0x32, 0.0f, 0);
         if ((D_global_asm_807FBB68 & 2) == 0) {
             // Gorilla Gone
@@ -366,52 +367,52 @@ void func_global_asm_806F1250(Actor *arg0) {
     PaaD->unk1F0 |= 0x40;
 }
 
-void func_global_asm_806F12FC(Actor *actor) {
+void playerTransformAnimalEndSfx(Actor *actor) {
     PlayerAdditionalActorData *PaaD = actor->PaaD;
     if (actor->unk58 == ACTOR_CHUNKY) {
-        func_global_asm_80613214(actor);
-        func_global_asm_80602B60(0x6C, 0);
+        controllerAnimFreeStateAsset(actor);
+        sfxStopChannel(0x6C, 0);
     }
     PaaD->unk1F0 &= ~0x40;
 }
 
-void func_global_asm_806F1350(s32 arg0) {
-    func_global_asm_806E225C(0, 1);
+void playerFireWeaponPrimary(s32 arg0) {
+    playerFireWeapon(0, 1);
 }
 
-void func_global_asm_806F1378(s32 arg0) {
+void playerScriptCmdNop(s32 arg0) {
 
 }
 
-void func_global_asm_806F1380(Actor *arg0) {
+void scriptCmdCompareSpeedXZ(Actor *arg0) {
     f32 sp1C;
 
-    getAnimationArg32(&sp1C);
+    getAnimationArg32((s32 *)&sp1C);
     arg0->animation_state->unk88 = arg0->unkB8 - sp1C;
 }
 
-void func_global_asm_806F13C8(Actor *arg0) {
+void scriptCmdCompareMoveTier(Actor *arg0) {
     u8 sp27;
 
     getAnimationArg8(&sp27);
-    arg0->animation_state->unk88 = func_global_asm_806CD9A0(arg0, arg0->unkB8, arg0->unkB8, extra_player_info_pointer->unk4C, D_global_asm_807FD584) - sp27;
+    arg0->animation_state->unk88 = playerSelectMoveTier(arg0, arg0->unkB8, arg0->unkB8, extra_player_info_pointer->unk4C, D_global_asm_807FD584) - sp27;
 }
 
-void func_global_asm_806F142C(Actor *arg0) {
+void playerResumeLocomotionDecel(Actor *arg0) {
     f32 temp_f0;
     f32 temp_f2;
 
-    func_global_asm_806CFF9C(arg0);
+    playerResumeLocomotion(arg0);
     temp_f0 = gCurrentActorPointer->unkB8;
     temp_f2 = temp_f0 / 2;
     gCurrentActorPointer->unkB8 = (D_global_asm_807FD610[cc_player_index].unk8 * (temp_f0 - temp_f2)) + temp_f2;
 }
 
-void func_global_asm_806F149C(Actor *arg0) {
-    func_global_asm_806D0150(arg0);
+void playerD0150Wrapper(Actor *arg0) {
+    playerEnterBarrelTransition(arg0);
 }
 
-void func_global_asm_806F14BC(Actor *arg0) {
+void playerKongCalculateHealthScale(Actor *arg0) {
     f32 sp54;
     u8 sp53;
     f32 var_f0;
@@ -419,7 +420,7 @@ void func_global_asm_806F14BC(Actor *arg0) {
     f32 temp_f16;
     s32 temp_v0;
 
-    getAnimationArg32(&sp54);
+    getAnimationArg32((s32 *)&sp54);
     getAnimationArg8(&sp53);
     temp_f16 = arg0->animation_state->unk0->unk4;
     arg0->animation_state->unk88 = 0;
@@ -431,7 +432,7 @@ void func_global_asm_806F14BC(Actor *arg0) {
     } else {
         var_f0 = arg0->distance_from_floor;
     }
-    temp_v0 = func_global_asm_806F1668(var_f0 * 40.0f, arg0->y_velocity, arg0->terminal_velocity, arg0->y_acceleration);
+    temp_v0 = mathCalculateRatioClamped(var_f0 * 40.0f, arg0->y_velocity, arg0->terminal_velocity, arg0->y_acceleration);
     if (temp_v0 == 0) {
         arg0->animation_state->unk88 = 1;
         return;
@@ -444,10 +445,10 @@ void func_global_asm_806F14BC(Actor *arg0) {
     if (sp54 < var_f12) {
         var_f12 = sp54;
     }
-    func_global_asm_80614D00(arg0, var_f12, 0.0f);
+    scriptSetActorRampTarget(arg0, var_f12, 0.0f);
 }
 
-s32 func_global_asm_806F1668(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+s32 mathCalculateRatioClamped(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     f32 temp_f0, temp_f2, phi_f12;
 
     if ((arg0 < 0.0f) || (arg2 > 0.0f) || (arg3 >= 0.0f)) {
@@ -470,7 +471,7 @@ extern u16 D_global_asm_80752F30[];
 extern u16 D_global_asm_80752F38[];
 extern u16 D_global_asm_80752F40[];
 
-void func_global_asm_806F1768(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
+void playerWeaponCalculateTrajectory7(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     s32 temp_v1;
     u16 temp_v0;
 
@@ -498,7 +499,7 @@ void func_global_asm_806F1768(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2)
     *arg2 += 1;
 }
 
-void func_global_asm_806F1858(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
+void playerWeaponCalculateTrajectory4(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     s32 temp_v1;
     s32 temp;
 
@@ -514,7 +515,7 @@ void func_global_asm_806F1858(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2)
     }
 }
 
-void func_global_asm_806F18F4(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
+void playerWeaponCalculateTrajectory22(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     s32 temp_v1;
     s32 temp;
 
@@ -530,7 +531,7 @@ void func_global_asm_806F18F4(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2)
     }
 }
 
-void func_global_asm_806F1990(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
+void playerWeaponCalculateTrajectory23(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     u16 temp_v0;
 
     temp_v0 = D_global_asm_80752F40[extra_player_info_pointer->unk8E];
@@ -542,35 +543,35 @@ void func_global_asm_806F1990(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2)
     *arg2 += 1;
 }
 
-void func_global_asm_806F1A18(f32 arg0, f32 arg1, GlobalASMStruct74 *arg2, f32 *arg3) {
+void playerWeaponCalculateTrajectory24(f32 arg0, f32 arg1, GlobalASMStruct74 *arg2, f32 *arg3) {
     s32 temp;
     f32 sp20;
 
-    sp20 = func_global_asm_80612D10(arg2->unk4);
-    arg2->unk8 += (arg0 * func_global_asm_80612D10(*arg3) * sp20);
-    arg2->unk8 -= (arg1 * func_global_asm_80612D1C(arg2->unk4));
+    sp20 = cosApprox(arg2->unk4);
+    arg2->unk8 += (arg0 * cosApprox(*arg3) * sp20);
+    arg2->unk8 -= (arg1 * sinApprox(arg2->unk4));
     arg2->unk8 *= 0.93;
     arg2->unk4 += arg2->unk8;
     *arg3 += arg2->unk4 + arg2->unk0;
 }
 
-f32 func_global_asm_806F1AE0(Actor *arg0, GlobalASMStruct74 *arg1, f32 arg2) {
+f32 playerWeaponCalculateTrajectory25(Actor *arg0, GlobalASMStruct74 *arg1, f32 arg2) {
     f32 temp_f12;
     f32 temp_f2;
 
-    temp_f2 = func_global_asm_80612790(arg0->y_rotation - arg0->unkEE) * (arg0->unkB8 * 0.007692307699f);
+    temp_f2 = mathCosF(arg0->y_rotation - arg0->unkEE) * (arg0->unkB8 * 0.007692307699f);
     temp_f12 = temp_f2 - arg1->unkC;
     arg1->unkC = temp_f2;
     return (temp_f12 + temp_f2) * arg2;
 }
 
-int func_global_asm_806F1B58(Actor *arg0, Struct806F1B58 *arg1, s32 arg2) {
+int playerWeaponCalculateTrajectory26(Actor *arg0, Struct806F1B58 *arg1, s32 arg2) {
     return (arg0->object_properties_bitfield & 0x100)
         && arg1->unk14 == 0
         && arg2 == arg1->unk18;
 }
 
-f32 func_global_asm_806F1B90(f32 *arg0, f32 arg1) {
+f32 mathAngleRadDeltaTurns(f32 *arg0, f32 arg1) {
     f32 phi_f2;
 
     phi_f2 = arg1 - *arg0;
@@ -604,7 +605,7 @@ typedef struct KongTagBarrelAAD178 {
     KongTagBarrelAAD178_sub1C unk1C[];
 } KongTagBarrelAAD178;
 
-void func_global_asm_806F1C04(Actor *arg0, AnimationStateUnk1C *arg1, s32 *arg2) {
+void playerWeaponAimTarget(Actor *arg0, AnimationStateUnk1C *arg1, s32 *arg2) {
     s32 pad[2];
     f32 temp_f0;
     f32 spB8;
@@ -631,15 +632,15 @@ void func_global_asm_806F1C04(Actor *arg0, AnimationStateUnk1C *arg1, s32 *arg2)
     var_fp = -0x80;
     var_f24 = 0.0f;
     var_f26 = 0.0f;
-    var_s1 = &temp_s0->unk1C;
-    sp90 = func_global_asm_806F1B58(arg0, temp_s0, 2);
+    var_s1 = (KongTagBarrelAAD178_sub1C *)&temp_s0->unk1C;
+    sp90 = playerWeaponCalculateTrajectory26(arg0, (Struct806F1B58 *)temp_s0, 2);
     sp80 = 0.0f;
     sp7C = 0.0f;
     var_s4 = *arg2;
     var_s3 = 0x14;
     getBonePosition(arg0, 0xD, &spA4, &spA8, &spAC);
     getBonePosition(arg0, 0xE, &spB0, &spB4, &spB8);
-    temp_f0 = func_global_asm_80611BB4(spAC - spB8, spA4 - spB0);
+    temp_f0 = mathAtan2(spAC - spB8, spA4 - spB0);
     if (sp90 == 0) {
         temp_s0->unk0 = temp_f0;
         temp_s0->unk4 = spA8;
@@ -647,16 +648,16 @@ void func_global_asm_806F1C04(Actor *arg0, AnimationStateUnk1C *arg1, s32 *arg2)
             temp_s0->unk14--;
         }
     } else {
-        temp_f0_2 = func_global_asm_806F1B90(temp_s0, temp_f0);
+        temp_f0_2 = mathAngleRadDeltaTurns((f32 *)temp_s0, temp_f0);
         temp_s0->unk10 += ((-128.0f - temp_s0->unk10) * 0.3);
         var_fp = temp_s0->unk10;
         var_f26 = 0.4f * temp_f0_2;
-        var_f24 = func_global_asm_806F1AE0(arg0, temp_s0, 0.02f);
+        var_f24 = playerWeaponCalculateTrajectory25(arg0, (GlobalASMStruct74 *)temp_s0, 0.02f);
     }
     for (i = 0; i < 4; i++) {
         if (sp90) {
-            func_global_asm_806F1A18(var_f24, 0.06f, var_s1, &sp80);
-            func_global_asm_806F1A18(var_f26, 0.06f, &var_s1->unkC, &sp7C);
+            playerWeaponCalculateTrajectory24(var_f24, 0.06f, (GlobalASMStruct74 *)var_s1, &sp80);
+            playerWeaponCalculateTrajectory24(var_f26, 0.06f, (GlobalASMStruct74 *)&var_s1->unkC, &sp7C);
         }
         arg1[var_s4].unk0 = var_fp;
         arg1[var_s4].unk1 = var_s3;
@@ -670,19 +671,19 @@ void func_global_asm_806F1C04(Actor *arg0, AnimationStateUnk1C *arg1, s32 *arg2)
     *arg2 = var_s4;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806F1EB0)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F56F0/func_global_asm_806F1EB0.s")
+#if !defined(NONMATCHING) || defined(NMOFF_playerWeaponSpawnProjectile)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F56F0/playerWeaponSpawnProjectile.s")
 #else
-// C: imported/global_asm/func_global_asm_806F1EB0.c (tools/import_fn.py)
+// C: imported/global_asm/playerWeaponSpawnProjectile.c
 #endif
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806F22A8)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F56F0/func_global_asm_806F22A8.s")
+#if !defined(NONMATCHING) || defined(NMOFF_kongChainUpdateDiddy)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F56F0/kongChainUpdateDiddy.s")
 #else
-// C: imported/global_asm/func_global_asm_806F22A8.c (tools/import_fn.py)
+// C: imported/global_asm/kongChainUpdateDiddy.c
 #endif
 
-void func_global_asm_806F2754(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
+void playerWeaponCrosshairUpdate(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     f32 dz;
     s16 angle;
     f32 temp_f0_2;
@@ -693,7 +694,7 @@ void func_global_asm_806F2754(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2)
     angle = (paad->unkB2 - arg0->y_rotation) - 0x800;
     dz = character_change_array[cc_player_index].look_at_eye_z - character_change_array[cc_player_index].look_at_at_z;
     dx = character_change_array[cc_player_index].look_at_eye_x - character_change_array[cc_player_index].look_at_at_x;
-    temp_f0_2 = func_global_asm_80611BB4(
+    temp_f0_2 = mathAtan2(
         character_change_array[cc_player_index].look_at_eye_y - character_change_array[cc_player_index].look_at_at_y,
         sqrtf(SQ(dz) + SQ(dx))
     );
@@ -713,7 +714,7 @@ void func_global_asm_806F2754(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2)
     *arg2 += 1;
 }
 
-void func_global_asm_806F2A40(Actor *arg0, AnimationStateUnk20 *arg1, s32 *arg2) {
+void playerWeaponCrosshairRender(Actor *arg0, AnimationStateUnk20 *arg1, s32 *arg2) {
     f32 var_f0;
     f32 var_f12;
     f32 var_f2;
@@ -759,7 +760,7 @@ void func_global_asm_806F2A40(Actor *arg0, AnimationStateUnk20 *arg1, s32 *arg2)
     *arg2 += 1;
 }
 
-void func_global_asm_806F2C48(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
+void playerWeaponUpdateHomingTarget(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2) {
     s32 var_a3;
     s8 temp_lo;
     u16 sp28;
@@ -788,9 +789,9 @@ void func_global_asm_806F2C48(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2)
             var_v0 = 0x155;
         }
         var_v0 = var_v0 * 0x10;
-        sp28 = func_global_asm_806CC10C(arg0->y_rotation, new_var);
-        temp_f12 = func_global_asm_80612790(sp28) * var_v0;
-        temp_f0 = (-func_global_asm_80612794(sp28)) * var_v0;
+        sp28 = mathAngleSignedDistance(arg0->y_rotation, new_var);
+        temp_f12 = mathCosF(sp28) * var_v0;
+        temp_f0 = (-mathSinF(sp28)) * var_v0;
         temp_lo = (extra_player_info_pointer->unk16 * 6) / 10;
         if (temp_lo != 0) {
             arg1[var_a3].unk1 = 1;
@@ -813,10 +814,10 @@ void func_global_asm_806F2C48(Actor* arg0, AnimationStateUnk1C* arg1, s32* arg2)
     *arg2 = var_a3;
 }
 
-void func_global_asm_806F2EDC(s32 arg0, AnimationStateUnk20 *arg1, s32 *arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6) {
+void playerWeaponFireGun(s32 arg0, AnimationStateUnk20 *arg1, s32 *arg2, u8 arg3, u8 arg4, f32 arg5, f32 arg6) {
     f32 temp_f0;
 
-    temp_f0 = func_global_asm_80612794(arg5 * 2048.0f);
+    temp_f0 = mathSinF(arg5 * 2048.0f);
     arg1[*arg2].unk0 = arg3;
     arg1[*arg2].unk1 = arg4;
     arg1[*arg2].unk4 = 1.0f;
@@ -825,7 +826,7 @@ void func_global_asm_806F2EDC(s32 arg0, AnimationStateUnk20 *arg1, s32 *arg2, u8
     *arg2 += 1;
 }
 
-void func_global_asm_806F2FC0(Actor *arg0, PlayerAdditionalActorData *arg1, u16 arg2) {
+void playerWeaponReload(Actor *arg0, PlayerAdditionalActorData *arg1, u16 arg2) {
     s32 var_v0;
     s32 var_v1;
 
@@ -838,7 +839,7 @@ void func_global_asm_806F2FC0(Actor *arg0, PlayerAdditionalActorData *arg1, u16 
                 }
             } else {
                 if (arg1->unk8F >= 4) {
-                    func_global_asm_8068581C(arg0, 0xA, 0.3f, 0.0f, 0.0f, 0.0f, -0xA);
+                    effectSpawnBoneWhite(arg0, 0xA, 0.3f, 0.0f, 0.0f, 0.0f, -0xA);
                     return;
                 }
                 return;
@@ -859,7 +860,7 @@ void func_global_asm_806F2FC0(Actor *arg0, PlayerAdditionalActorData *arg1, u16 
                 } else {
                     var_v0 = arg1->unk91 + 9 & 0xFFFF;
                 }
-                func_global_asm_8068581C(arg0, var_v0, 0.2f, 0.0f, 0.0f, 0.0f, -0xA);
+                effectSpawnBoneWhite(arg0, var_v0, 0.2f, 0.0f, 0.0f, 0.0f, -0xA);
                 return;
             }
             break;
@@ -871,16 +872,16 @@ void func_global_asm_806F2FC0(Actor *arg0, PlayerAdditionalActorData *arg1, u16 
                     return;
                 }
             } else if (arg1->unk8F >= 3) {
-                func_global_asm_8068581C(arg0, 0xA, 0.6f, 0.0f, 0.0f, 0.0f, -0xA);
+                effectSpawnBoneWhite(arg0, 0xA, 0.6f, 0.0f, 0.0f, 0.0f, -0xA);
             }
             break;
     }
 }
 
-void func_global_asm_806F1EB0(Actor*, AnimationStateUnk1C*, s32*);
-void func_global_asm_806F22A8(Actor*, AnimationStateUnk1C*, s32*);
+void playerWeaponSpawnProjectile(Actor*, AnimationStateUnk1C*, s32*);
+void kongChainUpdateDiddy(Actor*, AnimationStateUnk1C*, s32*);
 
-void func_global_asm_806F3190(Actor* arg0, u16 arg1) {
+void playerWeaponSpawnMuzzleFlash(Actor* arg0, u16 arg1) {
     PlayerAdditionalActorData* sp74;
     s32 sp70;
     s32 sp6C;
@@ -898,18 +899,18 @@ void func_global_asm_806F3190(Actor* arg0, u16 arg1) {
     temp_v0 = arg0->animation_state;
     sp64 = temp_v0->unk1C;
     sp60 = temp_v0->unk20;
-    sp5C = temp_v0->unk24;
+    sp5C = (u8 *)temp_v0->unk24;
     sp70 = 0;
-    sp6C = NULL;
-    if ((func_global_asm_80714608(0)) && ((sp74->unk21E != 0x1E) || (arg0->control_state == 0x34))) {
-        func_global_asm_806F2A40(arg0, sp60, &sp6C);
+    sp6C = (s32)NULL;
+    if ((mpIsMatchType(0)) && ((sp74->unk21E != 0x1E) || (arg0->control_state == 0x34))) {
+        playerWeaponCrosshairRender(arg0, sp60, &sp6C);
     }
     switch (arg1) {
         case 0:
-            func_global_asm_806F2C48(arg0, sp64, &sp70);
-            func_global_asm_806F1C04(arg0, sp64, &sp70);
+            playerWeaponUpdateHomingTarget(arg0, sp64, &sp70);
+            playerWeaponAimTarget(arg0, sp64, &sp70);
             if (sp74->unk8E) {
-                func_global_asm_806F1858(arg0, sp64, &sp70);
+                playerWeaponCalculateTrajectory4(arg0, sp64, &sp70);
             }
             break;
         case 1:
@@ -921,19 +922,19 @@ void func_global_asm_806F3190(Actor* arg0, u16 arg1) {
                 case 11:
                     break;
                 case 2:
-                    func_global_asm_806F2754(arg0, sp64, &sp70);
+                    playerWeaponCrosshairUpdate(arg0, sp64, &sp70);
                     break;
                 default:
                 case 3:
                 case 4:
                 case 5:
                 case 6:
-                    func_global_asm_806F2C48(arg0, sp64, &sp70);
+                    playerWeaponUpdateHomingTarget(arg0, sp64, &sp70);
                     break;
             }
-            func_global_asm_806F22A8(arg0, sp64, &sp70);
+            kongChainUpdateDiddy(arg0, sp64, &sp70);
             if (sp74->unk8E) {
-                func_global_asm_806F1768(arg0, sp64, &sp70);
+                playerWeaponCalculateTrajectory7(arg0, sp64, &sp70);
             }
             break;
         case 2:
@@ -943,39 +944,39 @@ void func_global_asm_806F3190(Actor* arg0, u16 arg1) {
                         var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 6.0f);
                         var_f2 = MIN(1.0, var_f2 / 17.0);
                         var_f0 = current_map == MAP_KROOL_FIGHT_LANKY_PHASE ? 17.0 : 2.5;
-                        func_global_asm_806F2EDC(arg0, &sp60->unk0, &sp6C, 10, 11, var_f2, var_f0);
+                        playerWeaponFireGun((s32)arg0, (AnimationStateUnk20 *)&sp60->unk0, &sp6C, 10, 11, var_f2, var_f0);
                     }
                     break;
                 case 39:
                     var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 6.0f);
                     var_f2 = MIN(1.0, var_f2 / 17.0);
                     var_f0 = current_map == MAP_KROOL_FIGHT_LANKY_PHASE ? 17.0 : 2.5;
-                    func_global_asm_806F2EDC(arg0, &sp60->unk0, &sp6C, 5, 6, var_f2, var_f0);
+                    playerWeaponFireGun((s32)arg0, (AnimationStateUnk20 *)&sp60->unk0, &sp6C, 5, 6, var_f2, var_f0);
                     break;
                 case 40:
                     var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 7.0f);
                     var_f2 = MIN(1.0, var_f2 / 14.0);
-                    func_global_asm_806F2EDC(arg0, sp60, &sp6C, 9, 11, var_f2, 1.8f);
-                    func_global_asm_806F2EDC(arg0, sp60, &sp6C, 4, 6, var_f2, 1.8f);
+                    playerWeaponFireGun((s32)arg0, sp60, &sp6C, 9, 11, var_f2, 1.8f);
+                    playerWeaponFireGun((s32)arg0, sp60, &sp6C, 4, 6, var_f2, 1.8f);
                     break;
                 case 41:
                     var_f2 = MAX(0.0f, arg0->animation_state->unk0->unk4 - 4.0f);
                     var_f2 = MIN(1.0, var_f2 / 6.0);
-                    func_global_asm_806F2EDC(arg0, sp60, &sp6C, 9, 11, var_f2, 1.3f);
-                    func_global_asm_806F2EDC(arg0, sp60, &sp6C, 4, 6, var_f2, 1.3f);
+                    playerWeaponFireGun((s32)arg0, sp60, &sp6C, 9, 11, var_f2, 1.3f);
+                    playerWeaponFireGun((s32)arg0, sp60, &sp6C, 4, 6, var_f2, 1.3f);
                     break;
             }
             break;
         case 3:
-            func_global_asm_806F1EB0(arg0, sp64, &sp70);
+            playerWeaponSpawnProjectile(arg0, sp64, &sp70);
             if (sp74->unk8E) {
-                func_global_asm_806F1990(arg0, sp64, &sp70);
+                playerWeaponCalculateTrajectory23(arg0, sp64, &sp70);
             }
             break;
         case 4:
         case 5:
             if (sp74->unk8E) {
-                func_global_asm_806F18F4(arg0, sp64, &sp70);
+                playerWeaponCalculateTrajectory22(arg0, sp64, &sp70);
             }
             break;
         case 6:
@@ -987,7 +988,7 @@ void func_global_asm_806F3190(Actor* arg0, u16 arg1) {
     if (sp74->unk8E) {
         sp74->unk8E--;
         if (sp74->unk8C != 0) {
-            func_global_asm_806F2FC0(arg0, sp74, arg1);
+            playerWeaponReload(arg0, sp74, arg1);
         }
     }
     if (sp74->unk8E == 0) {
@@ -995,29 +996,29 @@ void func_global_asm_806F3190(Actor* arg0, u16 arg1) {
     }
 }
 
-void func_global_asm_806F3760(s16 map) {
+void playerWaypointPathsLoad(s16 map) {
     void *autowalkFile;
 
     autowalkFile = getPointerTableFile(TABLE_21_AUTOWALKS, map, 1, 0);
-    func_global_asm_806F4528(autowalkFile);
+    playerWaypointPathsParse(autowalkFile);
     if (autowalkFile) {
-        func_global_asm_8066B434(autowalkFile, 0x4C, 0x56);
+        assetFreeBuffer(autowalkFile, 0x4C, 0x56);
     }
 }
 
-void func_global_asm_806F37BC(Actor *arg0, Struct806F37BC *arg1) {
+void actorSetPositionAndFacingAngle(Actor *arg0, Struct806F37BC *arg1) {
     s16 temp_v0;
 
-    func_global_asm_80672C30(arg0);
+    actorClearMovementFlags(arg0);
     arg0->x_position = arg1->unk0;
     arg0->y_position = arg1->unk2;
     arg0->z_position = arg1->unk4;
-    temp_v0 = func_global_asm_80665DE0(arg1->unk12, arg1->unk16, arg1->unk0, arg1->unk4);
+    temp_v0 = mathAngleBetweenPoints2D(arg1->unk12, arg1->unk16, arg1->unk0, arg1->unk4);
     arg0->unkEE = temp_v0;
     arg0->y_rotation = temp_v0;
 }
 
-void func_global_asm_806F386C(u8 arg0, Actor *arg1, Actor *arg2, s16 arg3, u8 arg4) {
+void playerWaypointPathStart(u8 arg0, Actor *arg1, Actor *arg2, s16 arg3, u8 arg4) {
     PlayerAdditionalActorData *temp_v0;
 
     temp_v0 = arg1->PaaD;
@@ -1027,22 +1028,22 @@ void func_global_asm_806F386C(u8 arg0, Actor *arg1, Actor *arg2, s16 arg3, u8 ar
         D_global_asm_807FD710 = arg1;
         temp_v0->unk1F0 &= ~1;
         D_global_asm_807FD714 = 0;
-        D_global_asm_807FD708 = &D_global_asm_80753E90->items[arg0];
+        D_global_asm_807FD708 = (Struct80753E90_2 *)&D_global_asm_80753E90->items[arg0];
         D_global_asm_807FD70C = D_global_asm_807FD708->unk4;
         D_global_asm_807FD718 = arg3;
         D_global_asm_807FD71C = arg2;
         if (arg4 == 0) {
-            func_global_asm_806F37BC(arg1, D_global_asm_807FD70C);
+            actorSetPositionAndFacingAngle(arg1, D_global_asm_807FD70C);
         }
     }
 }
 
-void func_global_asm_806F3950(GlobalASMStruct75 *arg0) {
-    func_global_asm_8061134C(arg0->unk4);
+void deferredEntryFree(GlobalASMStruct75 *arg0) {
+    heapFreeDeferred(arg0->unk4);
     arg0->unk0 = 0;
 }
 
-void func_global_asm_806F397C(Actor *arg0, Actor *arg1, s16 arg2, s16 arg3) {
+void playerWaypointPathStartPacked(Actor *arg0, Actor *arg1, s16 arg2, s16 arg3) {
     s32 phi_v0;
 
     if (arg2 & 0x8000) {
@@ -1051,46 +1052,46 @@ void func_global_asm_806F397C(Actor *arg0, Actor *arg1, s16 arg2, s16 arg3) {
         phi_v0 = 0;
     }
     arg2 &= ~0x8000;
-    func_global_asm_806F386C(arg2, arg0, arg1, arg3, phi_v0);
+    playerWaypointPathStart(arg2, arg0, arg1, arg3, phi_v0);
     D_global_asm_807FD716 = 0;
 }
 
-void func_global_asm_806F39E8(Actor *arg0, ExitData *arg1, u8 arg2) {
+void playerWaypointPathStartLineFromPoint(Actor *arg0, ExitData *arg1, u8 arg2) {
     Struct80753E90_unk4 *temp_v0_2;
     Struct80753E90_unk4 *temp;
     Struct80753E90_2 *temp_v1;
 
-    temp_v1 = &D_global_asm_80753E90->items[D_global_asm_80753E90->count];
+    temp_v1 = (Struct80753E90_2 *)&D_global_asm_80753E90->items[D_global_asm_80753E90->count];
     temp_v1->unk0 = 2;
     temp_v1->unk4 = malloc(0x24);
-    func_global_asm_80611690(temp_v1->unk4);
+    heapClearBlock(temp_v1->unk4);
     temp = &temp_v1->unk4[1];
     temp_v0_2 = temp_v1->unk4;
     temp_v0_2->unk0 = arg1->pos.x;
     temp_v0_2->unk2 = arg1->pos.y;
     temp_v0_2->unk4 = arg1->pos.z;
     temp_v0_2->unk9 = 0x32;
-    temp->unk0 = (func_global_asm_80612794((arg1->angle / 255.0) * 4095.0) * arg2) + arg1->pos.x;
+    temp->unk0 = (mathSinF((arg1->angle / 255.0) * 4095.0) * arg2) + arg1->pos.x;
     temp->unk2 = arg1->pos.y;
-    temp->unk4 = (func_global_asm_80612790((arg1->angle / 255.0) * 4095.0) * arg2) + arg1->pos.z;
+    temp->unk4 = (mathCosF((arg1->angle / 255.0) * 4095.0) * arg2) + arg1->pos.z;
     temp->unk9 = 0x32;
-    func_global_asm_806F386C(D_global_asm_80753E90->count, arg0, 0, 0, 0);
+    playerWaypointPathStart(D_global_asm_80753E90->count, arg0, 0, 0, 0);
     D_global_asm_807FD716 = 0;
     global_properties_bitfield |= 0x400;
 }
 
-void func_global_asm_806F3BEC(Actor *arg0, s16 arg1, s16 arg2, u8 arg3) {
+void playerWaypointPathStartLineFromActor(Actor *arg0, s16 arg1, s16 arg2, u8 arg3) {
     Struct80753E90_unk4 *temp_v0_2;
     s16 sp3A;
     Struct80753E90_unk4 *temp_t0;
     Struct80753E90_2 *temp_a1;
 
-    sp3A = func_global_asm_80665DE0(arg1, arg2, arg0->x_position, arg0->z_position);
-    temp_a1 = &D_global_asm_80753E90->items[D_global_asm_80753E90->count];
+    sp3A = mathAngleBetweenPoints2D(arg1, arg2, arg0->x_position, arg0->z_position);
+    temp_a1 = (Struct80753E90_2 *)&D_global_asm_80753E90->items[D_global_asm_80753E90->count];
     if (arg0->control_state != 0x44) {
         temp_a1->unk0 = 2;
         temp_a1->unk4 = malloc(0x24);
-        func_global_asm_80611690(temp_a1->unk4);
+        heapClearBlock(temp_a1->unk4);
         temp_t0 = &temp_a1->unk4[1];
         temp_v0_2 = temp_a1->unk4;
         temp_v0_2->unk0 = arg0->x_position;
@@ -1098,22 +1099,22 @@ void func_global_asm_806F3BEC(Actor *arg0, s16 arg1, s16 arg2, u8 arg3) {
         temp_v0_2->unk4 = arg0->z_position;
         temp_v0_2->unk9 = 0x28;
 
-        temp_t0->unk0 = (func_global_asm_80612794(sp3A) * arg3) + arg0->x_position;
+        temp_t0->unk0 = (mathSinF(sp3A) * arg3) + arg0->x_position;
         temp_t0->unk2 = arg0->y_position;
-        temp_t0->unk4 = (func_global_asm_80612790(sp3A) * arg3) + arg0->z_position;
+        temp_t0->unk4 = (mathCosF(sp3A) * arg3) + arg0->z_position;
         temp_t0->unk9 = 0x28;
-        func_global_asm_806F386C(D_global_asm_80753E90->count, arg0, 0, 0, 0);
+        playerWaypointPathStart(D_global_asm_80753E90->count, arg0, 0, 0, 0);
         D_global_asm_807FD716 = 0;
         global_properties_bitfield |= 0x400;
     }
 }
 
-void func_global_asm_806F3DB0(void) {
+void playerWaypointSnapInput(void) {
     D_global_asm_807FD716 |= 2;
 }
 
 // Baffling lmao
-void func_global_asm_806F3DC8(u16 *arg0, s16 *arg1, u8 *arg2, u16 arg3) {
+void timerDecrementOrSetFlag(u16 *arg0, s16 *arg1, u8 *arg2, u16 arg3) {
     if (arg1[0]) {
         arg1[0]--;
         return;
@@ -1124,10 +1125,10 @@ void func_global_asm_806F3DC8(u16 *arg0, s16 *arg1, u8 *arg2, u16 arg3) {
     }
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806F3E0C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F56F0/func_global_asm_806F3E0C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_playerStateWaypointAimUpdate)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_F56F0/playerStateWaypointAimUpdate.s")
 #else
-// C: imported/global_asm/func_global_asm_806F3E0C.c (tools/import_fn.py)
+// C: imported/global_asm/playerStateWaypointAimUpdate.c
 #endif
 
 typedef struct AutowalkInternal {
@@ -1142,7 +1143,7 @@ typedef struct AutowalkInternal2 {
     AutowalkInternal *data;
 } AutowalkInternal2;
 
-void func_global_asm_806F4528(AutowalkFile *arg0) {
+void playerWaypointPathsParse(AutowalkFile *arg0) {
     s16 sp34;
     AutowalkInternal *sp38;
     AutowalkFile *temp_a1;
@@ -1151,25 +1152,25 @@ void func_global_asm_806F4528(AutowalkFile *arg0) {
     s16 i, j;
 
     if (arg0 != NULL) {
-        temp_a1 = &arg0->data;
+        temp_a1 = (AutowalkFile *)&arg0->data;
         D_global_asm_80753E90->count = arg0->count;
-        sp34 = temp_a1;
+        sp34 = (s16)temp_a1;
         D_global_asm_80753E90->items = malloc((D_global_asm_80753E90->count * 8) + 8);
         var_s2 = D_global_asm_80753E90->items;
         for (i = 0; i < D_global_asm_80753E90->count; i++) {
-            var_s1 = &temp_a1->data;
+            var_s1 = (AutowalkInternal *)&temp_a1->data;
             var_s2->count = temp_a1->count;
             for (j = 0; j < var_s2->count; j++) {
                 if (j == 0) {
                     sp38++;
                     var_s2->items = malloc(var_s2->count * sizeof(AutowalkInternal));
-                    sp38 = var_s2->items;
+                    sp38 = (AutowalkInternal *)var_s2->items;
                 } else {
                     sp38++;
                 }
                 *sp38 = *var_s1++;
             }
-            temp_a1 = var_s1;
+            temp_a1 = (AutowalkFile *)var_s1;
             var_s2++;
 
         }
@@ -1178,7 +1179,7 @@ void func_global_asm_806F4528(AutowalkFile *arg0) {
     }
 }
 
-f32 func_global_asm_806F46B0(s16 arg0) {
+f32 mapGetVoidHeightForCharacter(s16 arg0) {
     s16 i;
     s32 max = 0xD; // TODO: Why does this need to be a temp variable?
 

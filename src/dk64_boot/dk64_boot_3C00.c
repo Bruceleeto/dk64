@@ -3,7 +3,7 @@
 // handwritten asm, to rewrite in C
 #ifndef __GNUC__
 #pragma GLOBAL_ASM("hasm/dk64_boot/memcpy.s")
-#else
+#elif !defined(TARGET_PC) // the ports use their libc's (port_libc.h)
 // Copies in the widest unit that n, dest and src are all aligned to. The
 // attribute stops gcc turning the loops back into a memcpy call.
 __attribute__((optimize("no-tree-loop-distribute-patterns")))

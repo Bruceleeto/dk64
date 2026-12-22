@@ -5,16 +5,16 @@
 #include "actor.h"
 #include "race.h"
 #ifndef PROTO_SKIP_raceGetNextWaypointIndex
-s32 raceGetNextWaypointIndex(s32, s32);
+s32 func_race_80025770(s32, s32);
 #endif
 #ifndef PROTO_SKIP_raceGetPrevWaypointIndex
-s32 raceGetPrevWaypointIndex(s32, s32);
+s32 func_race_8002578C(s32, s32);
 #endif
 #ifndef PROTO_SKIP_raceInterpolateWaypointPos
-void raceInterpolateWaypointPos(struct RacePathState *, f32 *, f32 *, s32, s32);
+void func_race_800257A4(struct RacePathState *, f32 *, f32 *, s32, s32);
 #endif
 #ifndef PROTO_SKIP_raceInitSplinePoints
-void raceInitSplinePoints(void);
+void func_race_8002597C(void);
 #endif
 #ifndef PROTO_SKIP_raceInitOpponentEntities
 void raceInitOpponentEntities(Actor *);
@@ -23,34 +23,34 @@ void raceInitOpponentEntities(Actor *);
 void raceInitSplineAndOpponent(void);
 #endif
 #ifndef PROTO_SKIP_raceStartPathBoost
-void raceStartPathBoost(RacePathState *, u8, f32);
+void func_race_80026004(RacePathState *, u8, f32);
 #endif
 #ifndef PROTO_SKIP_raceAdvanceCheckpoint
-void raceAdvanceCheckpoint(struct RacePathState *, struct RaceParticipant *, s32);
+void func_race_80026050(struct RacePathState *, struct RaceParticipant *, s32);
 #endif
 #ifndef PROTO_SKIP_raceApplyPositionOffset
-void raceApplyPositionOffset(f32 *, f32 *);
+void func_race_80026098(f32 *, f32 *);
 #endif
 #ifndef PROTO_SKIP_raceUpdateOrientation
-void raceUpdateOrientation(struct RacePathState *);
+void func_race_800261E0(struct RacePathState *);
 #endif
 #ifndef PROTO_SKIP_racePathFollowStep
-void racePathFollowStep(struct RacePathState *, struct RaceParticipant *, u8);
+void func_race_80026354(struct RacePathState *, struct RaceParticipant *, u8);
 #endif
 #ifndef PROTO_SKIP_raceSpawnProjectile
-void raceSpawnProjectile(struct RaceParticipant *);
+void func_race_80026B20(struct RaceParticipant *);
 #endif
 #ifndef PROTO_SKIP_racePlayEngineSfx
-void racePlayEngineSfx(void);
+void func_race_80026CA8(void);
 #endif
 #ifndef PROTO_SKIP_raceUpdateEngineSoundPitch
-void raceUpdateEngineSoundPitch(f32);
+void func_race_80026D2C(f32);
 #endif
 #ifndef PROTO_SKIP_raceVehicleRenderCallback
-Gfx *raceVehicleRenderCallback(Gfx *, Actor *);
+Gfx *func_race_80026EE4(Gfx *, Actor *);
 #endif
 #ifndef PROTO_SKIP_raceVehicleBehaviorUpdate
-void raceVehicleBehaviorUpdate(void);
+void func_race_80026F04(void);
 #endif
 #ifndef PROTO_SKIP_raceProjectileBehaviorUpdate
 void raceProjectileBehaviorUpdate(void);

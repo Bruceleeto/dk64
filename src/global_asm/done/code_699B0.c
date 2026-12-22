@@ -38,7 +38,7 @@ static Temp20Big D_global_asm_80748BA0[13] = {
 extern u8 D_global_asm_807F9440[];
 extern s32 D_global_asm_807F9448;
 
-void func_global_asm_80664CB0(s16 arg0) {
+void particleFindPathIndices(s16 arg0) {
     s32 i;
     s32 max = 13;
 
@@ -53,7 +53,7 @@ void func_global_asm_80664CB0(s16 arg0) {
     }
 }
 
-void func_global_asm_80664D20(void) {
+void particleSpawnPathTrail(void) {
     Temp20Big *temp_s0;
     f32 dz;
     f32 positionOffset;
@@ -72,14 +72,14 @@ void func_global_asm_80664D20(void) {
             if (sqrtf(SQ(dz) + (SQ(dx) + SQ(dy))) < temp_s0->unk14) {
                 if ((object_timer % 18U) == 0) {
                     for (positionOffset = 0.0f; positionOffset <= 1.0; positionOffset += temp_s0->unk10) {
-                        func_global_asm_807149B8(1);
-                        func_global_asm_80714998(3);
+                        effectSetDepth(1);
+                        effectSetFrameDelay(3);
                         changeActorColor(0xFF, 0xFF, 0xFF, 0x96);
-                        func_global_asm_80714A28(4);
-                        func_global_asm_8071498C(func_global_asm_80717B64);
-                        func_global_asm_807149FC(2);
-                        func_global_asm_80714944((rand() % 10000) % 6);
-                        func_global_asm_807149A8(temp_s0->unk14);
+                        effectSetFlags(4);
+                        effectSetCallback(effectPlayerDistanceFadeUpdate);
+                        effectSetDuration(2);
+                        effectSetStartFrame((rand() % 10000) % 6);
+                        effectSetMaxDistance(temp_s0->unk14);
                         drawSpriteAtPosition(
                             &D_global_asm_8072140C,
                             temp_s0->unk18,
@@ -90,13 +90,13 @@ void func_global_asm_80664D20(void) {
                     }
                 }
                 if ((object_timer % 10U) == 0) {
-                    func_global_asm_807149B8(1);
-                    func_global_asm_80714998(3);
+                    effectSetDepth(1);
+                    effectSetFrameDelay(3);
                     changeActorColor(0xFF, 0xFF, 0xFF, 0x96);
-                    func_global_asm_80714A28(4);
-                    func_global_asm_8071498C(func_global_asm_80717D4C);
-                    func_global_asm_80714950(-0xAA);
-                    func_global_asm_807149A8(temp_s0->unk14);
+                    effectSetFlags(4);
+                    effectSetCallback(effectSinkBySpeedUpdate);
+                    effectSetSpeed(-0xAA);
+                    effectSetMaxDistance(temp_s0->unk14);
                     positionOffset = ((rand() % 10000) % 1000) / 1000.0;
                     drawSpriteAtPosition(
                         &D_global_asm_8071FF18,

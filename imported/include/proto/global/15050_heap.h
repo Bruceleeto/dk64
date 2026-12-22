@@ -28,7 +28,7 @@ void heapSortPools(void);
 s32 heapReleasePool(s32);
 #endif
 #ifndef PROTO_SKIP_heapAlloc
-void *heapAlloc(u32);
+void *malloc(u32);
 #endif
 #ifndef PROTO_SKIP_heapGetFlags
 u8 heapGetFlags(void);
@@ -49,7 +49,7 @@ void *heapAllocFromPool(s32, s32);
 HeapBlock *heapBestFitAlloc(s32, u32);
 #endif
 #ifndef PROTO_SKIP_heapFree
-void heapFree(void *);
+void free(void *);
 #endif
 #ifndef PROTO_SKIP_heapFreeDeferred
 void heapFreeDeferred(void *);

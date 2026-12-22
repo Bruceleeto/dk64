@@ -86,10 +86,10 @@ static const u8 D_boss_80036B80[4] = {0x3D, 0xCC, 0xCC, 0xCD}; // TODO: Unused?
 #if !defined(NONMATCHING) || defined(NMOFF_func_boss_80031AA0)
 #pragma GLOBAL_ASM("asm/nonmatchings/boss/KutOut/func_boss_80031AA0.s")
 #else
-// C: imported/boss/func_boss_80031AA0.c (tools/import_fn.py)
+// C: imported/boss/func_boss_80031AA0.c
 #endif
 
-void func_global_asm_806C8E58(s16);
+void playerSetKongByActorType(s16);
 extern s8 D_80036DC0;
 extern f32 D_boss_80036DC4;
 extern u8 D_global_asm_807FBDC4;
@@ -173,7 +173,7 @@ void func_boss_80031AA0(void) {
             gPlayerPointer->control_state_progress = 0;
         }
         gCurrentActorPointer->draw_distance = 0x7D0;
-        func_global_asm_8066635C(gCurrentActorPointer, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, &gCurrentActorPointer->floor);
+        collisionCheckActorFloor(gCurrentActorPointer, gCurrentActorPointer->x_position, gCurrentActorPointer->y_position, gCurrentActorPointer->z_position, &gCurrentActorPointer->floor);
         gCurrentActorPointer->control_state = 2;
         playCutscene(NULL, 3, 1U);
     }
@@ -193,16 +193,16 @@ void func_boss_80031AA0(void) {
             sp5C = D_boss_80035B44[D_80036DC0];
             gCurrentActorPointer->unk146 = 0;
             for (i = 4; i > D_80036DC0; i--) {
-                func_global_asm_8068A764(gCurrentActorPointer, D_boss_80035B58[D_boss_80035B48[i]]);
+                actorSetSegmentFlag(gCurrentActorPointer, D_boss_80035B58[D_boss_80035B48[i]]);
 
             }
             D_80036DC0++;
             sp5C = D_boss_80035B4C[sp5C];
-            func_global_asm_806C8E58(sp5C);
-            func_global_asm_806F09F0(gPlayerPointer, sp5C);
+            playerSetKongByActorType(sp5C);
+            playerKongStopAudioChannels(gPlayerPointer, sp5C);
             gPlayerPointer->control_state = 0xC;
             gPlayerPointer->control_state_progress = 0;
-            func_global_asm_8067AAB8(gCurrentActorPointer, gPlayerPointer, 0, 180.0f, 0x46);
+            actorAppendPlayerLaunch(gCurrentActorPointer, gPlayerPointer, 0, 180.0f, 0x46);
             gCurrentActorPointer->control_state = 1;
             gPlayerPointer->noclip_byte = D_boss_80035B38;
         }
@@ -216,7 +216,7 @@ void func_boss_80031AA0(void) {
                 gCurrentActorPointer->control_state = 0;
                 playCutscene(NULL, 2, 1U);
             } else {
-                func_global_asm_805FF378(MAP_TROFF_N_SCOFF, 2);
+                mapRequestTransition(MAP_TROFF_N_SCOFF, 2);
                 gCurrentActorPointer->control_state = 3;
             }
         }
@@ -225,15 +225,15 @@ void func_boss_80031AA0(void) {
         PaaD->unkE--;
         if (PaaD->unkE < 0) {
             gCurrentActorPointer->control_state = 0;
-            func_global_asm_806C8E58(4);
-            func_global_asm_806F09F0(gPlayerPointer, 4U);
+            playerSetKongByActorType(4);
+            playerKongStopAudioChannels(gPlayerPointer, 4U);
             PaaD->unk13 = 1;
         }
         break;
     }
     gCurrentActorPointer->y_rotation += 0x32;
     gCurrentActorPointer->y_rotation &= 0xFFF;
-    gCurrentActorPointer->y_position = (func_global_asm_80612794(gCurrentActorPointer->y_rotation) * 5.0) + PaaD->unk0;
+    gCurrentActorPointer->y_position = (mathSinF(gCurrentActorPointer->y_rotation) * 5.0) + PaaD->unk0;
     if ((gPlayerPointer->control_state == 0x45) && (gPlayerPointer->control_state_progress >= 2) && (D_boss_80036DC4 < 10000.0)) {
         sp6A = TRUE;
     }
@@ -246,7 +246,7 @@ void func_boss_80031AA0(void) {
         PaaD->unk4 = 0.0f;
         sp69 = -1;
     }
-    if ((sp69 != 0) && (!func_global_asm_8061CB50())) {
+    if ((sp69 != 0) && (!camIsCutsceneActive())) {
         PaaD->unk10++;
     }
     PaaD->unk17 = 0;
@@ -312,7 +312,7 @@ void func_boss_80031AA0(void) {
                 if (PaaD->unk16 == 3) {
                     playSound(0x385, 0x7D00U, 63.0f, 1.0f, 0, 0);
                     PaaD->unk16 = 0;
-                    func_global_asm_8061CAD8();
+                    camPausePath();
                     PaaD->unk13 = 4;
                 } else {
                     playSound(0x38E, 0x7D00U, 63.0f, 1.0f, 0, 0);
@@ -353,7 +353,7 @@ void func_boss_80031AA0(void) {
         if (D_boss_80035B3C > 24.0) {
             D_boss_80035B3C = 24.0f;
             PaaD->unk10++;
-            D_boss_80035B2C = func_global_asm_80612794(PaaD->unk10 << 5) * 200.0f;
+            D_boss_80035B2C = mathSinF(PaaD->unk10 << 5) * 200.0f;
             if (PaaD->unk10 == 0x3F) {
                 D_boss_80035B3C = 0.0f;
                 D_boss_80035B2C = 0;
@@ -367,11 +367,11 @@ void func_boss_80031AA0(void) {
         PaaD->unk10++;
         if (PaaD->unk10 >= 0x3D) {
             PaaD->unk8 = -0.1f;
-            func_global_asm_8061CB08();
+            camResumePath();
             PaaD->unk13 = 0;
             PaaD->unk12++;
             if (PaaD->unk12 == 1) {
-                func_global_asm_80724994(1U, 7, 0, 0, 0);
+                spawnNodesSendVolumeTrigger(1U, 7, 0, 0, 0);
             }
             if (PaaD->unk12 == 3) {
                 PaaD->unk13 = 7;
@@ -391,7 +391,7 @@ void func_boss_80031AA0(void) {
                 }
                 D_boss_80035B70 = temp_v1_3;
                 if (temp_v1_3 >= 0x1A) {
-                    temp_v1_3 = func_global_asm_806119A0();
+                    temp_v1_3 = randomLcgNext();
                     PaaD->unk13 = 1;
                     PaaD->unk15++;
                     D_boss_80035B70 = (temp_v1_3 & 3) + 4;
@@ -408,7 +408,7 @@ void func_boss_80031AA0(void) {
         PaaD->unk8 = -0.1f;
         if (PaaD->unk10 >= 0x10) {
             for (j = 0; j < 4; j++) {
-                actor = func_global_asm_80688EA4(j);
+                actor = actorListFindActorById(j);
                 deleteActor(actor);
             }
             gCurrentActorPointer->object_properties_bitfield &= ~0x8000;
@@ -445,7 +445,7 @@ void func_boss_80031AA0(void) {
         if ((PaaD->unk12 == 2) || (PaaD->unk12 == 3)) {
             PaaD->unk14++;
         } else {
-            PaaD->unk14 += (s32) (func_global_asm_806119FC() * 2.99f) + 1;
+            PaaD->unk14 += (s32) (randomFloat() * 2.99f) + 1;
         }
         if (PaaD->unk14 >= 4) {
             PaaD->unk14 -= 4;
@@ -475,9 +475,9 @@ void func_boss_80031AA0(void) {
     }
     PaaD->unkC--;
     if (PaaD->unkC < 0) {
-        PaaD->unkC = (func_global_asm_806119A0() & 0x7F) + 0x5A;
-        func_global_asm_80659670(0.5f, 0.5f, 0.5f, -1);
-        func_global_asm_8068B80C();
+        PaaD->unkC = (randomLcgNext() & 0x7F) + 0x5A;
+        lightSetColor(0.5f, 0.5f, 0.5f, -1);
+        weatherTriggerLightningFlash();
     }
     D_boss_80035B40 = sp69;
     renderActor(gCurrentActorPointer, 0U);
@@ -488,7 +488,7 @@ void func_boss_80031AA0(void) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_boss_80032B08)
 #pragma GLOBAL_ASM("asm/nonmatchings/boss/KutOut/func_boss_80032B08.s")
 #else
-// C: imported/boss/func_boss_80032B08.c (tools/import_fn.py)
+// C: imported/boss/func_boss_80032B08.c
 #endif
 
 /*
@@ -508,7 +508,7 @@ void func_boss_80032B08(void) {
         D_boss_80036DC4 = ((gPlayerPointer->x_position - gCurrentActorPointer->x_position) * (gPlayerPointer->x_position - gCurrentActorPointer->x_position)) + ((gPlayerPointer->z_position - gCurrentActorPointer->z_position) * (gPlayerPointer->z_position - gCurrentActorPointer->z_position));
     }
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
-        func_global_asm_80613C48(gCurrentActorPointer, aaD->unk4 + 0x668, 0.0f, 0.0f);
+        controllerAnimSetStateIfChanged(gCurrentActorPointer, aaD->unk4 + 0x668, 0.0f, 0.0f);
         gCurrentActorPointer->draw_distance = 0xFA0;
     }
     if (D_boss_80035B28 & (1 << aaD->unk4)) {
@@ -516,17 +516,17 @@ void func_boss_80032B08(void) {
         gCurrentActorPointer->x_rotation = D_boss_80035B2C;
         if (temp_s0 != NULL) {
             if (D_boss_80035B3C != temp_s0->unk4) {
-                func_global_asm_80614644(gCurrentActorPointer, temp_s0, D_boss_80035B3C);
+                controllerApplyMotionWindow(gCurrentActorPointer, temp_s0, D_boss_80035B3C);
             }
         }
     } else {
         gCurrentActorPointer->z_rotation = 0;
         if (temp_s0 != NULL) {
             if (temp_s0->unk10 != aaD->unk4 + 0x66B) {
-                func_global_asm_80613C48(gCurrentActorPointer, aaD->unk4 + 0x66B, 0.0f, 0.0f);
+                controllerAnimSetStateIfChanged(gCurrentActorPointer, aaD->unk4 + 0x66B, 0.0f, 0.0f);
                 playSound(0x38D, 0x7D00, 63.0f, 1.0f, 0, 0);
             } else {
-                func_global_asm_80614644(gCurrentActorPointer, temp_s0, temp_s0->unk4 + 0.75f);
+                controllerApplyMotionWindow(gCurrentActorPointer, temp_s0, temp_s0->unk4 + 0.75f);
             }
             if (aaD->unk4 == 1) {
                 if (temp_s0->unk4 > 24.0f) {
@@ -562,12 +562,12 @@ void func_boss_80032B08(void) {
                     dx = D_boss_80035B18[aaD2->unk14];
                     dz = D_boss_80035B20[aaD2->unk14];
                     D_boss_80035B74 = 0xA;
-                    func_global_asm_806907F0(
+                    projectileSetTargetCoords(
                         gCurrentActorPointer->x_position + dx,
                         gCurrentActorPointer->y_position + 270.0f,
                         gCurrentActorPointer->z_position + dz
                     );
-                    func_global_asm_80690A28(0x2C, 1, 0.25f, gPlayerPointer->x_position, gPlayerPointer->y_position, gPlayerPointer->z_position, 2400.0f, gCurrentActorPointer);
+                    projectileAimAndSpawn(0x2C, 1, 0.25f, gPlayerPointer->x_position, gPlayerPointer->y_position, gPlayerPointer->z_position, 2400.0f, gCurrentActorPointer);
                 }
             } else {
                 D_boss_80035B74 = 0;

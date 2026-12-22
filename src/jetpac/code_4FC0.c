@@ -1,4 +1,5 @@
 #include "common.h"
+void func_jetpac_80027010(JetpacPlayerStruct *arg0);
 
 extern s32 D_jetpac_8002BA6C;
 extern uSprite D_jetpac_8002E800[]; // sprites: 16-bit fields (pc_data.py lays the data out by this type)
@@ -35,7 +36,7 @@ f32 func_jetpac_80027380(JetpacSpatialState *);
 f32 func_jetpac_800273C8(JetpacStruct *);
 
 void func_jetpac_80029F7C(JetpacStruct *arg0);
-void *func_global_asm_806FD490(Gfx *, s32, s16 x, s16 y, char *string);
+void *textDrawString(Gfx *, s32, s16 x, s16 y, char *string);
 
 JetpacStruct *func_jetpac_80028FC0(void) {
     s32 i;
@@ -95,7 +96,7 @@ s32 func_jetpac_80029064(JetpacStruct* arg0) {
     if (var_v1 != 0) {
         ms->spatial_state.entity_state = JETPAC_ENTITY_STATE_DYING;
         ms->spatial_state.unk1C.counter = 0;
-        func_jetpac_80027010(ms, arg0);
+        func_jetpac_80027010(ms);
         func_jetpac_800291AC(arg0);
     }
     return var_v1;
@@ -805,5 +806,5 @@ void func_jetpac_8002AEFC(Gfx **arg0, char *string, s32 x, s32 y, s32 arg4) {
         gDPSetPrimColor(dl++, 0, 0, D_jetpac_80045BE0, D_jetpac_80045BE1, D_jetpac_80045BE2, D_jetpac_80045BE3);
         gDPSetEnvColor(dl++, D_jetpac_8002E9C0, D_jetpac_8002E9C4, D_jetpac_8002E9C8, D_jetpac_8002E9CC);
     }
-    *arg0 = func_global_asm_806FD490(dl, 4, x, y, string);
+    *arg0 = textDrawString(dl, 4, x, y, string);
 }

@@ -58,30 +58,30 @@ typedef struct {
     u16 unk18;
 } A178_80024E38;
 
-void func_global_asm_806A2A10(s32, s32, s32);
-void func_global_asm_806C8E58(s16 arg0);
+void hudSpawnCountdownTimer(s32, s32, s32);
+void playerSetKongByActorType(s16 arg0);
 
 Gfx *func_bonus_80024000(Gfx *dl, Actor *arg1) {
     A178_80024000 *a178;
     a178 = arg1->unk178;
-    if (func_global_asm_805FCA64()) {
+    if (hudCanRender()) {
         gSPDisplayList(dl++, &D_1000118);
-        dl = func_global_asm_8070068C(dl);
+        dl = playerViewSetPrimaryViewport(dl);
         gDPSetCombineMode(dl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
         gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
         gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-        dl = func_global_asm_806FE078(dl, a178->unk9, 8, 30.0f, 36.0f, 0.0f, 1.5f);
-        dl = func_global_asm_8068DC54(dl, 0x26, 0x32, &a178->unk2, a178->unk4, &a178->unk8);
+        dl = textDrawAnimated(dl, a178->unk9, 8, 30.0f, 36.0f, 0.0f, 1.5f);
+        dl = hudDrawRollingCounter(dl, 0x26, 0x32, (s16 *)&a178->unk2, a178->unk4, &a178->unk8);
     }
     return dl;
 }
 
 void func_bonus_800240F0(void) {
-    func_global_asm_8072707C(1, 0x40, 0);
-    func_global_asm_8072707C(2, 0x40, 0);
-    func_global_asm_8072707C(3, 0x40, 0);
-    func_global_asm_8072707C(4, 0x40, 0);
-    func_global_asm_8072707C(5, 0x40, 0);
+    spawnNodeActivateAndSetState(1, 0x40, 0);
+    spawnNodeActivateAndSetState(2, 0x40, 0);
+    spawnNodeActivateAndSetState(3, 0x40, 0);
+    spawnNodeActivateAndSetState(4, 0x40, 0);
+    spawnNodeActivateAndSetState(5, 0x40, 0);
 }
 
 void func_bonus_80024158(void) {
@@ -116,16 +116,16 @@ void func_bonus_80024158(void) {
     );
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         boolVal2 = FALSE;
-        func_global_asm_80629174();
+        currentActorClearFlag();
         D_global_asm_807FDC98->properties_bitfield |= 0x80;
-        func_global_asm_806FB370(2, 0, 1);
-        func_global_asm_806FB370(5, 0, 1);
-        func_global_asm_806FB370(4, 0, 2);
+        slotQueueSetDisplayMode(2, 0, 1);
+        slotQueueSetDisplayMode(5, 0, 1);
+        slotQueueSetDisplayMode(4, 0, 2);
         gCurrentActorPointer->control_state = 0;
-        func_global_asm_806A2A10(0xDC, 0x2A, D_global_asm_807FDC9C->unkA_u8[1]);
+        hudSpawnCountdownTimer(0xDC, 0x2A, D_global_asm_807FDC9C->unkA_u8[1]);
         switch (sp6F) {
             case 14:
-                func_global_asm_8063DA78(RandClamp(32767) % 4, 1, 1);
+                csModelStateSetByte(RandClamp(32767) % 4, 1, 1);
                 // fallthrough
             case 0:
             case 4:
@@ -135,12 +135,12 @@ block_4:
                 boolVal2 = TRUE;
                 break;
             case 15:
-                func_global_asm_806C8E58(8);
+                playerSetKongByActorType(8);
                 gCurrentPlayer->control_state = 0xC;
                 gCurrentPlayer->control_state_progress = 0;
                 playAnimation(gCurrentPlayer, 9);
                 gCurrentPlayer->unkB8 = 0.0f;
-                func_global_asm_806D03BC();
+                playerInitMoveParams();
                 goto block_4;
             case 1:
             case 10:
@@ -168,8 +168,8 @@ block_4:
                 break;
         }
         if (boolVal2) {
-            a178->unk9 = func_global_asm_806FDB8C(1, aString, 8, 0.0f, 0.0f, 0.0f);
-            func_global_asm_806FDAB8(a178->unk9, 0.0f);
+            a178->unk9 = gfxResourceCreate(1, aString, 8, 0.0f, 0.0f, 0.0f);
+            gfxResourceSetTimer(a178->unk9, 0.0f);
             a178->unk4 = sp6E;
             a178->unk2 = sp6E;
         }
@@ -185,18 +185,18 @@ block_4:
                             if (a178->unk4 >= 2) {
                                 aString = getTextString(0x1A, 0xF, 1);
                                 bString = malloc(strlen(aString) + 5);
-                                func_global_asm_8061134C(bString);
+                                heapFreeDeferred(bString);
                                 _sprintf(bString, "%d %s", a178->unk4, aString);
                             } else {
                                 bString = getTextString(0x1A, 0x10, 1);
                             }
-                            func_global_asm_8069D2AC(0, 0, 0x8C, bString, 0, 0x28, 8, 8);
+                            textSpawnMarkerChecked(0, 0, 0x8C, bString, 0, 0x28, 8, 8);
                             boolVal1 = FALSE;
                         }
                         break;
                     case 16:
                         if ((a178->unk2 == 0) && (temp_v1_2 != 0x28)) {
-                            func_global_asm_8069D2AC(0, 0, 0x8C, getTextString(0x1A, 0x17, 1), 0, 0x28, 8, 8);
+                            textSpawnMarkerChecked(0, 0, 0x8C, getTextString(0x1A, 0x17, 1), 0, 0x28, 8, 8);
                             boolVal1 = FALSE;
                         }
                         if (temp_v1_2 == 0x28) {
@@ -205,15 +205,15 @@ block_4:
                         break;
                     case 2:
                         boolVal1 = TRUE;
-                        if (func_global_asm_806F8AD4(0xB, 0) < sp6E) {
+                        if (slotQueueGetValue(0xB, 0) < sp6E) {
                             if (a178->unk4 >= 2) {
                                 aString = getTextString(0x1A, 0x11, 1);
                                 cString = malloc(strlen(aString) + 5);
-                                _sprintf(cString, "%d %s", sp6E - func_global_asm_806F8AD4(0xB, 0), aString);
+                                _sprintf(cString, "%d %s", sp6E - slotQueueGetValue(0xB, 0), aString);
                             } else {
                                 cString = getTextString(0x1A, 0x12, 1);
                             }
-                            func_global_asm_8069D2AC(0, 0, 0x8C, cString, 0, 0x28, 8, 8);
+                            textSpawnMarkerChecked(0, 0, 0x8C, cString, 0, 0x28, 8, 8);
                             boolVal1 = FALSE;
                         }
                         break;
@@ -232,7 +232,7 @@ block_4:
                                 gCurrentActorPointer->unk15F++;
                                 if (gCurrentActorPointer->unk15F >= 3) {
                                     boolVal1 = FALSE;
-                                    func_global_asm_8063DA40(2, 0xA);
+                                    csModelStateSetFirstByte(2, 0xA);
                                 }
                             } else {
                                 boolVal1 = FALSE;
@@ -243,7 +243,7 @@ block_4:
                 }
                 if (boolVal1) {
                     func_bonus_800264E0(1, 0xE);
-                    func_global_asm_80726EE0(0);
+                    spawnNodesSetRespawnHold(0);
                 }
             }
         }
@@ -251,7 +251,7 @@ block_4:
     if (gCurrentActorPointer->control_state == 0) {
         switch (sp6F) {
             case 15:
-                func_global_asm_80724A20();
+                volumeTriggerApplyActorState();
                 // fallthrough
             case 4:
             case 11:
@@ -263,21 +263,21 @@ block_4:
                 // fallthrough
             case 0:
                 if (a178->unk4 != MAX(0, sp6E - enemies_killed)) {
-                    func_global_asm_806FDAB8(a178->unk9, MATH_PI_F);
+                    gfxResourceSetTimer(a178->unk9, MATH_PI_F);
                     a178->unk4 = MAX(0, sp6E - enemies_killed);
                 }
                 goto block_71;
             case 7:
             case 8:
-                func_global_asm_80724A20();
+                volumeTriggerApplyActorState();
                 goto block_71;
             case 5:
                 if ((current_map == MAP_SPLISH_SPLASH_SALVAGE_EASY) && (a178->unk4 == 1)) {
                     if (gCurrentActorPointer->control_state_progress == 0) {
                         gCurrentActorPointer->control_state_progress++;
-                        func_global_asm_80641874(0, 0);
-                        func_global_asm_80641874(1, 0);
-                        func_global_asm_80641874(2, 0);
+                        csSendActorMessagePayload(0, 0);
+                        csSendActorMessagePayload(1, 0);
+                        csSendActorMessagePayload(2, 0);
                     }
                 }
                 // fallthrough
@@ -287,9 +287,9 @@ block_4:
                 }
                 // fallthrough
             case 2:
-                if (a178->unk4 != MAX(0, sp6E - func_global_asm_806F8AD4(0xB, 0))) {
-                    func_global_asm_806FDAB8(a178->unk9, MATH_PI_F);
-                    a178->unk4 = MAX(0, sp6E - func_global_asm_806F8AD4(0xB, 0));
+                if (a178->unk4 != MAX(0, sp6E - slotQueueGetValue(0xB, 0))) {
+                    gfxResourceSetTimer(a178->unk9, MATH_PI_F);
+                    a178->unk4 = MAX(0, sp6E - slotQueueGetValue(0xB, 0));
                 }
 block_71:
                 if (a178->unk0 >= 2) {
@@ -300,16 +300,16 @@ block_71:
             case 10:
             case 12:
             case 16:
-                func_global_asm_80724A20();
+                volumeTriggerApplyActorState();
                 break;
         }
     }
     switch (a178->unk0) {
         case 0:
-            if (func_global_asm_80629148() != 0) {
-                func_global_asm_80629174();
+            if (currentActorTestClearFlag() != 0) {
+                currentActorClearFlag();
                 if (D_global_asm_8076AEF2 == 0x11) {
-                    func_global_asm_8070E8DC(2);
+                    resQueueSetValue(2);
                 }
                 loadText(gCurrentActorPointer, 0, D_bonus_8002D860[sp6F]);
                 a178->unk0++;
@@ -317,8 +317,8 @@ block_71:
             break;
         case 1:
             if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-                func_global_asm_8061CB08();
-                func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+                camResumePath();
+                hudCountdownTimerStart(gCurrentActorPointer->unk11C);
                 switch (current_map) {
                     case MAP_KROOL_BARREL_TINY_MUSHROOM_GAME:
                     case MAP_KROOL_BARREL_DK_TARGET_GAME:
@@ -380,7 +380,7 @@ block_71:
             gCurrentActorPointer->control_state++;
             break;
         case 0x27:
-            func_global_asm_806FDAB8(a178->unk9, MATH_PI_F);
+            gfxResourceSetTimer(a178->unk9, MATH_PI_F);
             a178->unk4--;
             if (a178->unk4 == 0) {
                 func_bonus_800264E0(1, 0xE);
@@ -445,15 +445,15 @@ void func_bonus_80024E38(void) {
         a178->unk0 = 0x12C;
         a178->unkA = 0;
         a178->unk8 = 0;
-        func_global_asm_80737638(D_global_asm_8076D1F8, 0x1E6, 0, 0x40, 1.0f, 0x80, &a178->unk4);
-        func_global_asm_806A2A10(0xDC, 0x2A, D_global_asm_807FDC9C->unkA_u8[1]);
-        func_global_asm_8072707C(1, 0x40, 0x10);
-        func_global_asm_8072707C(2, 0x40, 0x10);
-        func_global_asm_8072707C(3, 0x40, 0x10);
-        func_global_asm_8072707C(4, 0x40, 0x10);
+        func_global_asm_80737638(D_global_asm_8076D1F8, 0x1E6, 0, 0x40, 1.0f, 0x80, (struct sndstate **)&a178->unk4);
+        hudSpawnCountdownTimer(0xDC, 0x2A, D_global_asm_807FDC9C->unkA_u8[1]);
+        spawnNodeActivateAndSetState(1, 0x40, 0x10);
+        spawnNodeActivateAndSetState(2, 0x40, 0x10);
+        spawnNodeActivateAndSetState(3, 0x40, 0x10);
+        spawnNodeActivateAndSetState(4, 0x40, 0x10);
         gCurrentActorPointer->control_state = 0;
         gCurrentActorPointer->control_state_progress = 0;
-        func_global_asm_8061CC30();
+        camRequestPathLength();
         a178->unk18 = playCutscene(NULL, 0, 1);
     }
     switch (gCurrentActorPointer->control_state) {
@@ -461,21 +461,21 @@ void func_bonus_80024E38(void) {
             if (a178->unk18 != 0) {
                 a178->unk18--;
             } else {
-                func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+                hudCountdownTimerStart(gCurrentActorPointer->unk11C);
                 gCurrentActorPointer->control_state = 1;
             }
             break;
         case 1:
             if (gCurrentActorPointer->unk11C->control_state == 5) {
-                func_global_asm_8069D2AC(0x81, 0, 0x78, getTextString(0x1A, 0x15, 1), 0, 0x28, 8, 8);
-                func_global_asm_80726EE0(0);
+                textSpawnMarkerChecked(0x81, 0, 0x78, getTextString(0x1A, 0x15, 1), 0, 0x28, 8, 8);
+                spawnNodesSetRespawnHold(0);
                 playSong(MUSIC_40_SUCCESS, 1.0f);
-                func_global_asm_806A5DF0(0x56, 588.0f, 240.0f, 582.0f, 0, 0, func_bonus_80024D8C(), 0);
+                actorSpawnNodeEntryScaled(0x56, 588.0f, 240.0f, 582.0f, 0, 0, func_bonus_80024D8C(), 0);
                 gCurrentActorPointer->control_state = 2;
             }
             if (gPlayerPointer->control_state == 0x39) {
-                func_global_asm_805FF898();
-                func_global_asm_806C9974(0, 0x40);
+                mapTransitionToPreviousOrExit();
+                playerAddHealthDelta(0, 0x40);
                 gCurrentActorPointer->control_state = 2;
             }
             break;
@@ -483,7 +483,7 @@ void func_bonus_80024E38(void) {
     a178->unk0--;
     a178->unk8 = MAX(8000, a178->unk8 - 150);
     a178->unkA = MIN(a178->unk8, a178->unkA + 1000);
-    func_global_asm_80737AC4(a178->unk4, 8, a178->unkA);
+    n_alSndpPostEvent(a178->unk4, 8, a178->unkA);
     if (extra_player_info_pointer->unk1F0 & 0xC0000) {
         if (a178->unk0 < 0x129) {
             a178->unk0 = 0x12C;

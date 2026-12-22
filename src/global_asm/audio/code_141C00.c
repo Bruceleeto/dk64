@@ -16,11 +16,11 @@ void func_global_asm_8073CF00(ALVoice *arg0, u8 arg1) {
         sp1C->type = 0xC;
         sp1C->data.i = arg1;
         sp1C->next = 0;
-        n_alEnvmixerParam(arg0->pvoice, 3, sp1C);
+        n_alEnvmixerParam((CustomPVoice *)arg0->pvoice, 3, sp1C);
     }
 }
 
-void func_global_asm_8073CFB0(Struct8073F1E4_container *arg0, u8 arg1) {
+void n_alSynAllocVoicePriorityB(Struct8073F1E4_container *arg0, u8 arg1) {
     ALParam *sp1C;
 
     if (arg0->unk8 != NULL) {
@@ -32,11 +32,11 @@ void func_global_asm_8073CFB0(Struct8073F1E4_container *arg0, u8 arg1) {
         sp1C->type = 0x11;
         sp1C->data.i = arg1;
         sp1C->next = 0;
-        n_alEnvmixerParam(arg0->unk8, 3, sp1C);
+        n_alEnvmixerParam((CustomPVoice *)arg0->unk8, 3, sp1C);
     }
 }
 
-s32 func_global_asm_8073D060(ALCSeq *arg0, u32 *arg1) {
+s32 __n_alCSeqGetNextDelta(ALCSeq *arg0, u32 *arg1) {
     u32 spC;
     u32 sp8;
     s32 sp4;

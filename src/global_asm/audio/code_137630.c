@@ -35,10 +35,10 @@ typedef struct {
 extern Struct80732B3C *D_global_asm_807FF030;
 extern Struct80732B3C *D_global_asm_807FF034;
 
-f32 func_global_asm_80732930(u8);
+f32 oscVibratoDepthPow(u8);
 f32 func_global_asm_80739FE0(s32);
 
-f32 func_global_asm_80732930(u8 arg0) {
+f32 oscVibratoDepthPow(u8 arg0) {
     f32 sp4;
     f32 sp0;
 
@@ -54,7 +54,7 @@ f32 func_global_asm_80732930(u8 arg0) {
     return sp0;
 }
 
-s32 func_global_asm_807329AC(Struct80732B3C **arg0, f32 *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
+s32 oscInit(Struct80732B3C **arg0, f32 *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     Struct80732B3C *sp2C;
     s32 sp28;
 
@@ -77,7 +77,7 @@ s32 func_global_asm_807329AC(Struct80732B3C **arg0, f32 *arg1, u8 arg2, u8 arg3,
                 *arg1 = sp2C->unk28[1];
                 break;
             case 0x80:
-                sp2C->unk28_f32 = func_global_asm_80732930(arg4);
+                sp2C->unk28_f32 = oscVibratoDepthPow(arg4);
                 sp2C->unk24 = 0;
                 sp2C->unk22 = 0x103 - arg3;
                 *arg1 = 1.0f;
@@ -89,7 +89,7 @@ s32 func_global_asm_807329AC(Struct80732B3C **arg0, f32 *arg1, u8 arg2, u8 arg3,
     return sp28;
 }
 
-s32 func_global_asm_80732B3C(Struct80732B3C *arg0, f32 *arg1) {
+s32 oscUpdate(Struct80732B3C *arg0, f32 *arg1) {
     f32 sp2C;
     Struct80732B3C *sp28;
     s32 sp24;
@@ -103,7 +103,7 @@ s32 func_global_asm_80732B3C(Struct80732B3C *arg0, f32 *arg1) {
                 sp28->unk24 = 0;
             }
             sp2C = (f32)sp28->unk24 / sp28->unk22;
-            sp2C = func_global_asm_80612D1C(sp2C * MATH_2PI_F);
+            sp2C = sinApprox(sp2C * MATH_2PI_F);
             sp2C = sp2C * sp28->unk28[0];
             *arg1 = sp28->unk28[1] + sp2C;
             break;
@@ -113,7 +113,7 @@ s32 func_global_asm_80732B3C(Struct80732B3C *arg0, f32 *arg1) {
                 sp28->unk24 = 0;
             }
             sp2C = (f32)sp28->unk24 / sp28->unk22;
-            sp2C = func_global_asm_80612D1C(sp2C * MATH_2PI_F) * sp28->unk28_f32;
+            sp2C = sinApprox(sp2C * MATH_2PI_F) * sp28->unk28_f32;
             *arg1 = func_global_asm_80739FE0(sp2C);
             break;
         default:
@@ -122,7 +122,7 @@ s32 func_global_asm_80732B3C(Struct80732B3C *arg0, f32 *arg1) {
     return sp24;
 }
 
-void func_global_asm_80732D80(Struct80732B3C *arg0) {
+void oscStop(Struct80732B3C *arg0) {
     Struct80732B3C *sp4;
 
     sp4 = arg0;
@@ -130,15 +130,15 @@ void func_global_asm_80732D80(Struct80732B3C *arg0) {
     D_global_asm_807FF030 = arg0;
 }
 
-f32 func_global_asm_80732DAC(f32 arg0) {
-    return func_global_asm_80612D1C(arg0 / 10430.37988f);
+f32 oscSinAngle(f32 arg0) {
+    return sinApprox(arg0 / 10430.37988f);
 }
 
-void func_global_asm_80732DEC(Struct80732DEC *arg0, s32 arg1) {
+void oscSetupConfig(Struct80732DEC *arg0, s32 arg1) {
     Struct80732B3C *sp24;
     s32 i;
 
-    D_global_asm_807FF034 = alHeapAlloc(arg0->unkC,arg1,0x2C);
+    D_global_asm_807FF034 = alHeapAlloc((ALHeap *)arg0->unkC,arg1,0x2C);
     D_global_asm_807FF030 = D_global_asm_807FF034;
     D_global_asm_807FF030 = D_global_asm_807FF034;
     sp24 = D_global_asm_807FF034;
@@ -147,7 +147,7 @@ void func_global_asm_80732DEC(Struct80732DEC *arg0, s32 arg1) {
         sp24 = sp24->unk0;
     }
     sp24->unk0 = NULL;
-    arg0->unk10 = func_global_asm_807329AC;
-    arg0->unk14 = func_global_asm_80732B3C;
-    arg0->unk18 = func_global_asm_80732D80;
+    arg0->unk10 = oscInit;
+    arg0->unk14 = oscUpdate;
+    arg0->unk18 = oscStop;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+void slotQueueSpawnNodes(s32 slot);
 
 typedef struct global_asm_struct_72 GlobalASMStruct72;
 
@@ -75,11 +76,11 @@ extern u16 D_global_asm_80750AC8;
 // static const char D_global_asm_8075DA64[] = "NA";
 // static const char D_global_asm_8075DA68[] = "%d";
 
-PlayerHUD* func_global_asm_806F7FD0(u8 playerIndex) {
+PlayerHUD* slotQueueGetAddress(u8 playerIndex) {
     return &D_global_asm_80754280[playerIndex];
 }
 
-void func_global_asm_806F8004(f32 xRotation, f32 yRotation, f32 *xOut, f32 *yOut, f32 *zOut) {
+void slotQueueAnglesToViewPoint(f32 xRotation, f32 yRotation, f32 *xOut, f32 *yOut, f32 *zOut) {
     float sp88[4][4];
     float sp48[4][4];
     f32 z;
@@ -102,15 +103,15 @@ void func_global_asm_806F8004(f32 xRotation, f32 yRotation, f32 *xOut, f32 *yOut
     *zOut = *zOut * 10.5;
 }
 
-void func_global_asm_806F8170(s32 HUDItemIndex, f32 *xOut, f32 *yOut, f32 *zOut) {
+void slotQueueGetPosition(s32 HUDItemIndex, f32 *xOut, f32 *yOut, f32 *zOut) {
     s32 temp_v0;
 
     if (HUDItemIndex < 0) {
-        func_global_asm_806F8004(16.5f, 0.0f, xOut, yOut, zOut);
+        slotQueueAnglesToViewPoint(16.5f, 0.0f, xOut, yOut, zOut);
         return;
     }
     if (HUDItemIndex == 8) {
-        func_global_asm_806F8004(1.5 - (D_global_asm_80754280->hud_item[HUDItemIndex].hud_count * 7), 26.0f, xOut, yOut, zOut);
+        slotQueueAnglesToViewPoint(1.5 - (D_global_asm_80754280->hud_item[HUDItemIndex].hud_count * 7), 26.0f, xOut, yOut, zOut);
         return;
     }
     *xOut = D_global_asm_80754280->hud_item[HUDItemIndex].unk_10;
@@ -118,7 +119,7 @@ void func_global_asm_806F8170(s32 HUDItemIndex, f32 *xOut, f32 *yOut, f32 *zOut)
     *zOut = D_global_asm_80754280->hud_item[HUDItemIndex].unk_18;
 }
 
-void func_global_asm_806F8278(u8 playerIndex) {
+void slotQueueUpdateGoldenBananaTotal(u8 playerIndex) {
     s32 new_var;
     PlayerProgress *new_var2;
     s32 levelIndex;
@@ -137,7 +138,7 @@ void func_global_asm_806F8278(u8 playerIndex) {
     D_global_asm_80754280->hud_item[(playerIndex * 0xF) + 9].hud_count = totalGBs;
 }
 
-void func_global_asm_806F833C(s32 arg0) {
+void slotQueueInit(s32 arg0) {
     u32 HUDItemIndex;
     s32 playerIndex;
     s16 sp96;
@@ -154,13 +155,13 @@ void func_global_asm_806F833C(s32 arg0) {
     }
     if (arg0 != 0) {
         D_global_asm_80754280 = malloc(cc_number_of_players * sizeof(PlayerHUD));
-        func_global_asm_80611690(D_global_asm_80754280);
+        heapClearBlock(D_global_asm_80754280);
         D_global_asm_80754284 = NULL;
     }
     for (playerIndex = 0; playerIndex < cc_number_of_players; playerIndex++) {
         pad88 = &D_global_asm_807FC950[playerIndex];
-        sp84 = &pad88->character_progress[func_global_asm_806C8DE0(playerIndex)];
-        playerHUD = func_global_asm_806F7FD0(playerIndex);
+        sp84 = &pad88->character_progress[playerGetResolvedKongId(playerIndex)];
+        playerHUD = (HUDDisplay *)(slotQueueGetAddress(playerIndex));
         for (HUDItemIndex = 0; HUDItemIndex < 0xF; HUDItemIndex++) {
             var_s7 = 0;
             if (arg0 != 0) {
@@ -178,27 +179,27 @@ void func_global_asm_806F833C(s32 arg0) {
                 case 0:
                     playerHUD[HUDItemIndex].actual_count_pointer = &sp84->coloured_bananas[levelIndex];
                     playerHUD[HUDItemIndex].screen_x = 30;playerHUD[HUDItemIndex].screen_y = 38;
-                    func_global_asm_806F8004(15.5f, 26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(15.5f, 26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 13:
                     playerHUD[HUDItemIndex].actual_count_pointer = NULL;
                     playerHUD[HUDItemIndex].screen_x = 290;playerHUD[HUDItemIndex].screen_y = 38;
-                    func_global_asm_806F8004(-5.5f, -26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(-5.5f, -26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 8:
                     playerHUD[HUDItemIndex].actual_count_pointer = &sp84->golden_bananas[levelIndex];
                     playerHUD[HUDItemIndex].screen_x = 30;playerHUD[HUDItemIndex].screen_y = 72;
-                    func_global_asm_806F8004(1.5f, 26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(1.5f, 26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 12:
                     playerHUD[HUDItemIndex].actual_count_pointer = NULL;
                     playerHUD[HUDItemIndex].screen_x = 194;playerHUD[HUDItemIndex].screen_y = 208;
-                    func_global_asm_806F8004(-26.5f, 26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(-26.5f, 26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 10:
                     playerHUD[HUDItemIndex].actual_count_pointer = NULL;
                     playerHUD[HUDItemIndex].screen_x = 82;playerHUD[HUDItemIndex].screen_y = 208;
-                    func_global_asm_806F8004(-26.5f, 26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(-26.5f, 26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 9:
                     playerHUD[HUDItemIndex].actual_count_pointer = NULL;
@@ -206,72 +207,72 @@ void func_global_asm_806F833C(s32 arg0) {
                     break;
                 case 5:
                     if (sp96 & 0x20) {
-                        pad88->crystals = func_global_asm_806F8EDC(5, playerIndex);
+                        pad88->crystals = slotQueueGetMaxValue(5, playerIndex);
                         var_s7 = 1;
                     }
                     playerHUD[HUDItemIndex].actual_count_pointer = &pad88->crystals;
                     playerHUD[HUDItemIndex].screen_x = 290;playerHUD[HUDItemIndex].screen_y = 140;
-                    func_global_asm_806F8004(-5.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(-5.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 2:
                     playerHUD[HUDItemIndex].actual_count_pointer = &pad88->standardAmmo;
                     playerHUD[HUDItemIndex].screen_x = 290;playerHUD[HUDItemIndex].screen_y = 72;
-                    func_global_asm_806F8004(8.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(8.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 3:
                     if (sp96 & 4) {
-                        pad88->homingAmmo = func_global_asm_806F8EDC(3, playerIndex);
+                        pad88->homingAmmo = slotQueueGetMaxValue(3, playerIndex);
                         var_s7 = 1;
                     }
                     playerHUD[HUDItemIndex].actual_count_pointer = &pad88->homingAmmo;
                     playerHUD[HUDItemIndex].screen_x = 290;playerHUD[HUDItemIndex].screen_y = 72;
-                    func_global_asm_806F8004(8.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(8.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 4:
                     if (sp96 & 8) {
-                        pad88->oranges = func_global_asm_806F8EDC(4, playerIndex);
+                        pad88->oranges = slotQueueGetMaxValue(4, playerIndex);
                         var_s7 = 1;
                     }
                     playerHUD[HUDItemIndex].actual_count_pointer = &pad88->oranges;
                     playerHUD[HUDItemIndex].screen_x = 290;playerHUD[HUDItemIndex].screen_y = 106;
-                    func_global_asm_806F8004(1.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(1.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 6:
                     if (sp96 & 0x10) {
-                        pad88->film = func_global_asm_806F8EDC(6, playerIndex);
+                        pad88->film = slotQueueGetMaxValue(6, playerIndex);
                         var_s7 = 1;
                     }
                     playerHUD[HUDItemIndex].actual_count_pointer = &pad88->film;
                     playerHUD[HUDItemIndex].screen_x = 290;playerHUD[HUDItemIndex].screen_y = 208;
-                    func_global_asm_806F8004(-19.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(-19.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 11:
                     playerHUD[HUDItemIndex].actual_count_pointer = &D_global_asm_80750AC4;
                     playerHUD[HUDItemIndex].screen_x = 290;playerHUD[HUDItemIndex].screen_y = 38;
-                    func_global_asm_806F8004(16.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(16.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 1:
                     if (sp96 & 2) {
-                        sp84->coins = func_global_asm_806F8EDC(1, playerIndex);
+                        sp84->coins = slotQueueGetMaxValue(1, playerIndex);
                         var_s7 = 1;
                     }
                     playerHUD[HUDItemIndex].actual_count_pointer = &sp84->coins;
                     playerHUD[HUDItemIndex].screen_x = 290;playerHUD[HUDItemIndex].screen_y = 38;
-                    func_global_asm_806F8004(16.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(16.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 7:
                     if (sp96 & 0x40) {
-                        sp84->instrument_ammo = func_global_asm_806F8EDC(7, playerIndex);
+                        sp84->instrument_ammo = slotQueueGetMaxValue(7, playerIndex);
                         var_s7 = 1;
                     }
                     playerHUD[HUDItemIndex].actual_count_pointer = &sp84->instrument_ammo;
                     playerHUD[HUDItemIndex].screen_x = 290;playerHUD[HUDItemIndex].screen_y = 174;
-                    func_global_asm_806F8004(-12.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(-12.5f, -19.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
                 case 14:
                     playerHUD[HUDItemIndex].actual_count_pointer = &D_global_asm_80750AC8;
                     playerHUD[HUDItemIndex].screen_x = 30;playerHUD[HUDItemIndex].screen_y = 38;
-                    func_global_asm_806F8004(15.5f, 26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
+                    slotQueueAnglesToViewPoint(15.5f, 26.0f, &playerHUD[HUDItemIndex].unk_10, &playerHUD[HUDItemIndex].unk_14, &playerHUD[HUDItemIndex].unk_18);
                     break;
             }
             playerHUD[HUDItemIndex].unk_2d = var_s7;
@@ -282,19 +283,19 @@ void func_global_asm_806F833C(s32 arg0) {
                 playerHUD[HUDItemIndex].hud_count = *playerHUD[HUDItemIndex].actual_count_pointer;
             }
         }
-        func_global_asm_806F8278(playerIndex);
+        slotQueueUpdateGoldenBananaTotal(playerIndex);
     }
     if (current_map == MAP_HELM || current_map == MAP_CAVES_BEETLE_RACE) {
-        func_global_asm_806FB370(5, 0, 1);
+        slotQueueSetDisplayMode(5, 0, 1);
     }
 }
 
-void func_global_asm_806F8A8C(u8 arg0, u8 playerIndex, s32 arg2) {
-    PlayerHUD* temp = func_global_asm_806F7FD0(playerIndex);
+void slotQueueSetShownValue(u8 arg0, u8 playerIndex, s32 arg2) {
+    PlayerHUD* temp = slotQueueGetAddress(playerIndex);
     temp->hud_item[arg0].hud_count = arg2;
 }
 
-u16 func_global_asm_806F8AD4(u8 arg0, u8 playerIndex) {
+u16 slotQueueGetValue(u8 arg0, u8 playerIndex) {
     u16 phi_a2;
     u16 *temp;
     s32 kong;
@@ -302,7 +303,7 @@ u16 func_global_asm_806F8AD4(u8 arg0, u8 playerIndex) {
     s32 levelIndex;
 
     phi_a2 = 0;
-    HUDItem = &func_global_asm_806F7FD0(playerIndex)->hud_item[arg0];
+    HUDItem = &slotQueueGetAddress(playerIndex)->hud_item[arg0];
     switch (HUDItem->unk_2c) {
         case 0:
             // Astonishing...
@@ -310,15 +311,15 @@ u16 func_global_asm_806F8AD4(u8 arg0, u8 playerIndex) {
             if (temp) {
                 phi_a2 = *((u16*)HUDItem->actual_count_pointer);
             } else {
-                kong = func_global_asm_806C8DE0(playerIndex);
+                kong = playerGetResolvedKongId(playerIndex);
                 levelIndex = getLevelIndex(current_map, TRUE);
                 phi_a2 = 0;
                 switch (arg0) {
                     case 0xC:
-                        phi_a2 = func_global_asm_80731A04(0x1D5, levelIndex, levelIndex, kong);
+                        phi_a2 = flagGridSumRows(0x1D5, levelIndex, levelIndex, kong);
                         break;
                     case 0xA:
-                        phi_a2 = func_global_asm_80731A04(0x225, levelIndex, levelIndex, kong);
+                        phi_a2 = flagGridSumRows(0x225, levelIndex, levelIndex, kong);
                         break;
                 }
             }
@@ -332,10 +333,10 @@ u16 func_global_asm_806F8AD4(u8 arg0, u8 playerIndex) {
     return phi_a2;
 }
 
-void func_global_asm_806F8BC4(s32 HUDItemIndex, u8 arg1, s32 arg2) {
+void slotQueueUpdate(s32 HUDItemIndex, u8 arg1, s32 arg2) {
     if ((cc_number_of_players < 2) && (!gameIsInDKTVMode())) {
         // TODO: Can this syntax be simplified
-        if ((HUDItemIndex != 8) || (func_global_asm_806F8BC4(9, arg1, arg2 + 0xA), (current_map != MAP_SNIDES_HQ))) {
+        if ((HUDItemIndex != 8) || (slotQueueUpdate(9, arg1, arg2 + 0xA), (current_map != MAP_SNIDES_HQ))) {
             D_global_asm_80754280->hud_item[HUDItemIndex].unk_24 = arg1;
             if (D_global_asm_80754280->hud_item[HUDItemIndex].hud_state == 0) {
                 D_global_asm_80754280->hud_item[HUDItemIndex].counter_timer = arg2;
@@ -350,7 +351,7 @@ void func_global_asm_806F8BC4(s32 HUDItemIndex, u8 arg1, s32 arg2) {
     }
 }
 
-void func_global_asm_806F8CB0(s32 HUDItemIndex) {
+void slotQueueStaggerNodeDelays(s32 HUDItemIndex) {
     s32 phi_v1;
     GlobalASMStruct71 *phi_v0;
 
@@ -366,40 +367,40 @@ void func_global_asm_806F8CB0(s32 HUDItemIndex) {
     }
 }
 
-void func_global_asm_806F8CFC(s32 HUDItemIndex, s32 arg1) {
+void slotQueueClearFlags(s32 HUDItemIndex, s32 arg1) {
     D_global_asm_80754280->hud_item[HUDItemIndex].counter_timer = 0;
     D_global_asm_80754280->hud_item[HUDItemIndex].freeze_timer = 0;
     if (HUDItemIndex == 8) {
-        func_global_asm_806F8D58(9, 0);
+        slotQueueCancel(9, 0);
     }
 }
 
-void func_global_asm_806F8D58(s32 HUDItemIndex, s32 arg1) {
+void slotQueueCancel(s32 HUDItemIndex, s32 arg1) {
     GlobalASMStruct71 *phi_v0 = D_global_asm_80754284;
 
     D_global_asm_80754280->hud_item[HUDItemIndex].unk_1c = 0;
     while (phi_v0) {
         phi_v0->unk0 &= ~(1 << HUDItemIndex);
-        phi_v0 = phi_v0->unk4;
+        phi_v0 = (GlobalASMStruct71 *)phi_v0->unk4;
     }
-    func_global_asm_806F8CFC(HUDItemIndex, arg1);
+    slotQueueClearFlags(HUDItemIndex, arg1);
 }
 
-void func_global_asm_806F8DC4(u8 *arg0, s32 arg1, s32 arg2) {
+void slotQueueSetIconAlpha(u8 *arg0, s32 arg1, s32 arg2) {
     s32 levelIndex;
     s32 kongIndex;
 
     levelIndex = getLevelIndex(current_map, TRUE);
-    kongIndex = func_global_asm_806C8DE0(0);
+    kongIndex = playerGetResolvedKongId(0);
     *arg0 = 0x7F;
     switch (arg2) {
         case 0xC:
-            if (func_global_asm_80731A04(0x1D5, levelIndex, levelIndex, kongIndex)) {
+            if (flagGridSumRows(0x1D5, levelIndex, levelIndex, kongIndex)) {
                 *arg0 = 0xFF;
             }
             break;
         case 0xA:
-            if (func_global_asm_80731A04(0x225, levelIndex, levelIndex, kongIndex)) {
+            if (flagGridSumRows(0x225, levelIndex, levelIndex, kongIndex)) {
                 *arg0 = 0xFF;
             }
             break;
@@ -411,20 +412,20 @@ void func_global_asm_806F8DC4(u8 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-s32 func_global_asm_806F8EB4(void) {
+s32 countBananaFairies(void) {
     // Count how many fairies have been photographed
     return countSetFlags(PERMFLAG_ITEM_FAIRY_JAPES_POOL, 20, FLAG_TYPE_PERMANENT);
 }
 
 // getMaxItemCapacity ?
-u16 func_global_asm_806F8EDC(s32 HUDItemIndex, s32 playerIndex) {
+u16 slotQueueGetMaxValue(s32 HUDItemIndex, s32 playerIndex) {
     s32 kong;
     u16 var_a0;
     s32 var_v1;
     s32 temp_a0;
     s32 var_v0;
 
-    kong = func_global_asm_806C8DE0(playerIndex);
+    kong = playerGetResolvedKongId(playerIndex);
     var_a0 = 100;
     switch (HUDItemIndex) {
         case 1:
@@ -446,8 +447,8 @@ u16 func_global_asm_806F8EDC(s32 HUDItemIndex, s32 playerIndex) {
         case 5:
             if (cc_number_of_players >= 2) {
                 var_a0 = 3000;
-            } else if (func_global_asm_806F6EDC() != 0) {
-                var_a0 = ((func_global_asm_806F8EB4() * 150) + 3000);
+            } else if (anyKongUsesAbilityEnergy() != 0) {
+                var_a0 = ((countBananaFairies() * 150) + 3000);
             } else {
                 var_a0 = 0;
             }
@@ -472,7 +473,7 @@ u16 func_global_asm_806F8EDC(s32 HUDItemIndex, s32 playerIndex) {
             break;
         case 6:
             if (isFlagSet(PERMFLAG_ITEM_MOVE_SHOCKWAVE_CAMERA, FLAG_TYPE_PERMANENT)) {
-                var_a0 = (func_global_asm_806F8EB4() + 10);
+                var_a0 = (countBananaFairies() + 10);
             } else {
                 var_a0 = 0;
             }
@@ -494,19 +495,19 @@ void changeCollectableCount(s32 HUDItemIndex, u8 playerIndex, s16 amount) {
     s32 pad;
     s32 pad2;
 
-    sp48 = &D_global_asm_807FC950[playerIndex].character_progress[func_global_asm_806C8DE0(playerIndex)];
-    HUDItem = func_global_asm_806F7FD0(playerIndex);
+    sp48 = &D_global_asm_807FC950[playerIndex].character_progress[playerGetResolvedKongId(playerIndex)];
+    HUDItem = (HUDDisplay *)(slotQueueGetAddress(playerIndex));
     if (((HUDItem[HUDItemIndex].unk_2d == 0) || (amount >= 0)) && (HUDItem[HUDItemIndex].unk_2c == 0)) {
         if ((HUDItemIndex != 0xA) && (HUDItemIndex != 0xC)) {
             if (((*HUDItem[HUDItemIndex].actual_count_pointer) + amount) < 0) {
                 *HUDItem[HUDItemIndex].actual_count_pointer = 0;
             } else {
                 *HUDItem[HUDItemIndex].actual_count_pointer += amount;
-                maxItemCapacity = func_global_asm_806F8EDC(HUDItemIndex, playerIndex);
+                maxItemCapacity = slotQueueGetMaxValue(HUDItemIndex, playerIndex);
                 if (maxItemCapacity < (*HUDItem[HUDItemIndex].actual_count_pointer)) {
                     *HUDItem[HUDItemIndex].actual_count_pointer = maxItemCapacity;
                 }
-                if ((HUDItemIndex == 8) && (func_global_asm_805FEF10(&flagIndex) != 0)) {
+                if ((HUDItemIndex == 8) && (playerGetActorTypeFlag(&flagIndex) != 0)) {
                     setFlag(flagIndex, TRUE, FLAG_TYPE_PERMANENT);
                 }
                 if ((amount > 0) && (HUDItemIndex == 0)) {
@@ -514,8 +515,8 @@ void changeCollectableCount(s32 HUDItemIndex, u8 playerIndex, s16 amount) {
                     amountBefore = sp48->coloured_bananas[levelIndex] + sp48->coloured_bananas_fed_to_tns[levelIndex];
                     if ((amountBefore >= 75) && ((amountBefore - amount) < 75)) {
                         // Award banana medal
-                        setFlag(func_global_asm_807319D8(PERMFLAG_ITEM_MEDAL_JAPES_DK, levelIndex, current_character_index[playerIndex]), TRUE, FLAG_TYPE_PERMANENT);
-                        func_global_asm_80687C48();
+                        setFlag(flagGridIndex(PERMFLAG_ITEM_MEDAL_JAPES_DK, levelIndex, current_character_index[playerIndex]), TRUE, FLAG_TYPE_PERMANENT);
+                        effectShowBananaMedalIcon();
                     }
                     if ((amountBefore == 100) && ((amountBefore - amount) < 100)) {
                         // Play 100 bananas collected jingle
@@ -529,24 +530,24 @@ void changeCollectableCount(s32 HUDItemIndex, u8 playerIndex, s16 amount) {
             }
         }
         if (HUDItemIndex == 8) {
-            func_global_asm_806F8278(playerIndex);
+            slotQueueUpdateGoldenBananaTotal(playerIndex);
         }
     }
 }
 
-void func_global_asm_806F93EC(u16 *arg0, Maps map) {
+void bitfieldSetMappedFlag(u16 *arg0, Maps map) {
     *arg0 |= 1 << getLevelIndex(map, TRUE);
 }
 
-void func_global_asm_806F942C(u16 *arg0, Maps map) {
+void bitfieldClearMappedFlag(u16 *arg0, Maps map) {
     *arg0 &= ~(1 << getLevelIndex(map, TRUE));
 }
 
-u8 func_global_asm_806F9470(u16 arg0, Maps map) {
+u8 bitfieldHasMappedFlag(u16 arg0, Maps map) {
     return (1 << getLevelIndex(map, 1)) & arg0;
 }
 
-void func_global_asm_806F94AC(Struct806F94AC_arg0 *arg0, s32 arg1) {
+void slotQueueNormalizeSpriteScale(Struct806F94AC_arg0 *arg0, s32 arg1) {
     f32 temp_f12;
     f32 var_f2;
     f32 temp;
@@ -561,7 +562,7 @@ void func_global_asm_806F94AC(Struct806F94AC_arg0 *arg0, s32 arg1) {
     arg0->unk364 *= var_f2;
 }
 
-void func_global_asm_806F9518(s32 HUDItemIndex) {
+void slotQueueReleaseSlot(s32 HUDItemIndex) {
     GlobalASMStruct71 **pp;
     GlobalASMStruct71 **next;
     GlobalASMStruct71 *sub;
@@ -572,7 +573,7 @@ void func_global_asm_806F9518(s32 HUDItemIndex) {
         next = &(*pp)->unk18;
         if ((*pp)->unk0 == 1) {
             sub = (*pp)->unk14;
-            func_global_asm_80715908((Struct80717D84 *)sub->unk8);
+            effectFreeAndUnlink((Struct80717D84 *)sub->unk8);
         }
         free((*pp)->unk14);
         free(*pp);
@@ -581,30 +582,30 @@ void func_global_asm_806F9518(s32 HUDItemIndex) {
     }
 }
 
-void func_global_asm_806F95C8(void) {
+void slotQueueReleaseAll(void) {
     s32 HUDItemIndex;
     for (HUDItemIndex = 0; HUDItemIndex < 15; HUDItemIndex++) {
-        func_global_asm_806F9518(HUDItemIndex);
+        slotQueueReleaseSlot(HUDItemIndex);
     }
 }
 
-void func_global_asm_806F9608(Struct806F9744_arg0 **arg0) {
+void slotQueueAllocSpriteNode(Struct806F9744_arg0 **arg0) {
     *arg0 = malloc(0x1C);
-    func_global_asm_80611690(*arg0);
+    heapClearBlock(*arg0);
     (*arg0)->unk0 = 1;
     (*arg0)->unk14 = malloc(0xC);
-    func_global_asm_80611690((*arg0)->unk14);
+    heapClearBlock((*arg0)->unk14);
 }
 
-void func_global_asm_806F966C(Struct806F9744_arg0 **arg0) {
+void slotQueueAllocLabelNode(Struct806F9744_arg0 **arg0) {
     *arg0 = malloc(0x1C);
-    func_global_asm_80611690(*arg0);
+    heapClearBlock(*arg0);
     (*arg0)->unk0 = 0;
     (*arg0)->unk14 = malloc(0x88);
-    func_global_asm_80611690((*arg0)->unk14);
+    heapClearBlock((*arg0)->unk14);
 }
 
-void func_global_asm_806F96CC(GS71_F32 *arg0, u32 arg1) {
+void effectSetDirection(GS71_F32 *arg0, u32 arg1) {
     s32 var_v0;
     s32 var_v1;
 
@@ -630,27 +631,27 @@ void func_global_asm_806F96CC(GS71_F32 *arg0, u32 arg1) {
     arg0->unk8 = var_v1 * 0x30;
 }
 
-void func_global_asm_806F9744(Struct806F9744_arg0 *arg0, s32 arg1, f32 arg2, f32 arg3, s32 arg4) {
+void effectSpawnSprite(Struct806F9744_arg0 *arg0, s32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     s32 temp[2]; // TODO: Hmm
     s32 sp2C;
     Struct806F9744_arg0_unk14 *temp_s0;
 
     temp_s0 = arg0->unk14;
     sp2C = 2;
-    func_global_asm_8071495C();
-    func_global_asm_807149FC(-1);
+    effectSetScreenSpace();
+    effectSetDuration(-1);
     if (arg1 == 0xE) {
         sp2C = 1;
     }
-    func_global_asm_80714998(sp2C);
-    func_global_asm_80714944(arg4);
-    func_global_asm_80714950((s32)arg0);
-    func_global_asm_8071498C(func_global_asm_8071BE04);
-    func_global_asm_80714A28(0x21);
+    effectSetFrameDelay(sp2C);
+    effectSetStartFrame(arg4);
+    effectSetSpeed((s32)arg0);
+    effectSetCallback(effectWaveMotionUpdate);
+    effectSetFlags(0x21);
     if (arg1 == 3) {
         changeActorColor(0xFF, 0, 0, 0xFF);
     }
-    temp_s0->unk8 = drawSpriteAtPosition(func_global_asm_806FACE8(arg1), 1.0f, arg2, arg3, -10.0f);
+    temp_s0->unk8 = (s32)(drawSpriteAtPosition(slotQueueGetSpriteAsset(arg1), 1.0f, arg2, arg3, -10.0f));
     temp_s0->unk2 = 0;
     if (arg1 == 7) {
         temp_s0->unk4 = 1;
@@ -658,16 +659,16 @@ void func_global_asm_806F9744(Struct806F9744_arg0 *arg0, s32 arg1, f32 arg2, f32
         temp_s0->unk4 = 0;
     }
     // TODO: unk8 is Struct80717D84*?
-    func_global_asm_806F94AC(temp_s0->unk8, arg1);
+    slotQueueNormalizeSpriteScale((Struct806F94AC_arg0 *)temp_s0->unk8, arg1);
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806F9848)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806F9848.s")
+#if !defined(NONMATCHING) || defined(NMOFF_slotQueueSpawnNodes)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/slotQueueSpawnNodes.s")
 #else
-// C: imported/global_asm/func_global_asm_806F9848.c (tools/import_fn.py)
+// C: imported/global_asm/slotQueueSpawnNodes.c
 #endif
 
-void func_global_asm_806F9AF0(Struct806F9AF0_arg0 *arg0, s8 *arg1) {
+void effectSpriteUpdatePosition(Struct806F9AF0_arg0 *arg0, s8 *arg1) {
     s32 temp = arg0->unk35E;
     if (D_global_asm_807FD7A0[temp] == -200.0f) {
         *arg1 = 1;
@@ -682,7 +683,7 @@ void func_global_asm_806F9AF0(Struct806F9AF0_arg0 *arg0, s8 *arg1) {
 
 extern void *D_global_asm_80750518;
 
-void func_global_asm_806F9B64(s32 arg0) {
+void slotQueueInitEffectSprites(s32 arg0) {
     GlobalASMStruct71 **counter;
     GlobalASMStruct71 *previousCounter;
     s32 i;
@@ -691,35 +692,35 @@ void func_global_asm_806F9B64(s32 arg0) {
     // Below is equivalent to &D_global_asm_80754280->hud_item[arg0].counter_pointer
     // but need to change the syntax to fix regalloc.
     counter = &(*(arg0 + D_global_asm_80754280->hud_item)).counter_pointer;
-    func_global_asm_806F966C(counter);
-    func_global_asm_806F96CC(*counter, 0);
+    slotQueueAllocLabelNode((Struct806F9744_arg0 **)counter);
+    effectSetDirection((GS71_F32 *)(*counter), 0);
     (*counter)->unk10 = 0;
     previousCounter = (*counter)->unk14;
     previousCounter->unk0 = D_global_asm_80754280->hud_item[arg0].screen_x + 20;
     previousCounter->unk4 = D_global_asm_80754280->hud_item[arg0].screen_y - 20;
     var_s2 = &D_global_asm_80750518;
     for (i = 0; i < 5; i++) {
-        func_global_asm_8071495C();
-        func_global_asm_807149FC(-1);
-        func_global_asm_8071498C(func_global_asm_806F9AF0);
-        func_global_asm_80714950(i);
+        effectSetScreenSpace();
+        effectSetDuration(-1);
+        effectSetCallback(effectSpriteUpdatePosition);
+        effectSetSpeed(i);
         D_global_asm_807FD7A0[i] = -100.0f;
         drawSpriteAtPosition(var_s2[i], 1.0f, -200.0f, 0.0f, -10.0f);
     }
 }
 
-void func_global_asm_806F9CD0(s32 arg0) {
+void slotQueueSpawnSingleNode(s32 arg0) {
     GlobalASMStruct71 **temp_s0;
     GlobalASMStruct71 *sp30;
 
     // Below is equivalent to &D_global_asm_80754280->hud_item[arg0].counter_pointer
     // but need to change the syntax to fix regalloc.
     temp_s0 = &(*(arg0 + D_global_asm_80754280->hud_item)).counter_pointer;
-    func_global_asm_806F9608(temp_s0);
+    slotQueueAllocSpriteNode((Struct806F9744_arg0 **)temp_s0);
     sp30 = (*temp_s0)->unk14;
-    func_global_asm_806F96CC(*temp_s0, arg0);
-    func_global_asm_806F9744(*temp_s0, arg0, D_global_asm_80754280->hud_item[arg0].screen_x, D_global_asm_80754280->hud_item[arg0].screen_y, 0);
-    func_global_asm_806F8DC4(sp30, 0, arg0);
+    effectSetDirection((GS71_F32 *)(*temp_s0), arg0);
+    effectSpawnSprite((Struct806F9744_arg0 *)(*temp_s0), arg0, D_global_asm_80754280->hud_item[arg0].screen_x, D_global_asm_80754280->hud_item[arg0].screen_y, 0);
+    slotQueueSetIconAlpha((u8 *)sp30, 0, arg0);
     (*temp_s0)->unk10 = 0;
 }
 
@@ -744,7 +745,7 @@ typedef struct {
 extern u8 D_global_asm_807FD7E4;
 extern s16 D_global_asm_80744490;
 
-Gfx *func_global_asm_806F9D8C(s32 arg0, Struct806FA504_arg1 *arg1, Gfx *dl) {
+Gfx *slotQueueDrawLabel(s32 arg0, Struct806FA504_arg1 *arg1, Gfx *dl) {
     Struct806F9D8C_arg14 *sp74;
     Struct80750948 *temp_v0_3;
 #if defined(NONMATCHING) || defined(__GNUC__)
@@ -758,7 +759,7 @@ Gfx *func_global_asm_806F9D8C(s32 arg0, Struct806FA504_arg1 *arg1, Gfx *dl) {
     s32 sp5C;
 
     sp74 = arg1->unk14;
-    temp_f0 = func_global_asm_80612794(arg1->unk10);
+    temp_f0 = mathSinF(arg1->unk10);
     sp6B = temp_f0 * 255.0;
     sp5C = 0;
     gSPMatrix(dl++, &D_2000080, G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
@@ -773,7 +774,7 @@ Gfx *func_global_asm_806F9D8C(s32 arg0, Struct806FA504_arg1 *arg1, Gfx *dl) {
             break;
         default:
             if (arg0 == 5) {
-                var_a2 = func_global_asm_80612E40(D_global_asm_80754280->hud_item[arg0].hud_count * 0.006666667f);
+                var_a2 = floatCeil(D_global_asm_80754280->hud_item[arg0].hud_count * 0.006666667f);
             } else {
                 var_a2 = D_global_asm_80754280->hud_item[arg0].hud_count;
             }
@@ -786,7 +787,7 @@ Gfx *func_global_asm_806F9D8C(s32 arg0, Struct806FA504_arg1 *arg1, Gfx *dl) {
     D_global_asm_807FD7E4 = sp6B;
     gSPDisplayList(dl++, &D_1000118);
     gDPSetCombine(dl++, 0xFF97FF, 0xFF2CFE7F); // some combiner stuff to decode still
-    temp_v0_3 = func_global_asm_806C7C94(0U);
+    temp_v0_3 = cameraFindViewportEntry(0U);
     gDPSetScissor(dl++, G_SC_NON_INTERLACE, temp_v0_3->unk4, temp_v0_3->unk6, temp_v0_3->unk8, temp_v0_3->unkA);
 
     if ((D_global_asm_80744490 * 0.5) < D_global_asm_80754280->hud_item[arg0].screen_x) {
@@ -802,7 +803,7 @@ extern s16 D_global_asm_807505AE[];
 extern u16 D_global_asm_807FC992[][47];
 extern u8 D_global_asm_807FD7E4;
 
-Gfx *func_global_asm_806FA1A4(s32 arg0, GS71_F32 *arg1, Gfx *dl) {
+Gfx *slotQueueDrawPlayerLabels(s32 arg0, GS71_F32 *arg1, Gfx *dl) {
     f32 scale;
     s32 hudCount;
     s32 savedUnk4;
@@ -816,13 +817,13 @@ Gfx *func_global_asm_806FA1A4(s32 arg0, GS71_F32 *arg1, Gfx *dl) {
 
     counter = arg1->unk14;
     levelIndex = getLevelIndex(current_map, 1U);
-    kongIndex = func_global_asm_806C8DE0(0);
+    kongIndex = playerGetResolvedKongId(0);
     hudCount = D_global_asm_80754280->hud_item[arg0].hud_count;
     savedUnk4 = counter->unk4;
     startX = counter->unk0 * 4.0;
     initialRowSpacing = counter->unk4 * 4.0;
 
-    startX -= 4.0 * (6.0 - ((1.0 - func_global_asm_80612794(arg1->unk10)) * arg1->unk4));
+    startX -= 4.0 * (6.0 - ((1.0 - mathSinF(arg1->unk10)) * arg1->unk4));
     initialRowSpacing += 92.0;
 
     for (i = 0; i < 5; i++) {
@@ -838,7 +839,7 @@ Gfx *func_global_asm_806FA1A4(s32 arg0, GS71_F32 *arg1, Gfx *dl) {
                 scale = 1.5f;
                 D_global_asm_80754280->hud_item[arg0].hud_count = D_global_asm_807FC992[i][levelIndex];
             }
-            dl = func_global_asm_806F9D8C(arg0, arg1, dl);
+            dl = slotQueueDrawLabel(arg0, (Struct806FA504_arg1 *)arg1, dl);
             if (i != kongIndex) {
                 gDPSetPrimColor(dl++, 0, 0, 0, 0, 0, D_global_asm_807FD7E4 >> 1);
             }
@@ -857,20 +858,20 @@ Gfx *func_global_asm_806FA1A4(s32 arg0, GS71_F32 *arg1, Gfx *dl) {
 }
 
 // TODO: Which struct is arg1?
-Gfx *func_global_asm_806FA504(s32 arg0, Struct806FA504_arg1 *arg1, s32 arg2, Gfx *dl) {
+Gfx *slotQueueNodeUpdate(s32 arg0, Struct806FA504_arg1 *arg1, s32 arg2, Gfx *dl) {
     if (arg1->unk0 == 0) {
         if (arg0 != 8) {
-            dl = func_global_asm_806F9D8C(arg0, arg1, dl);
+            dl = slotQueueDrawLabel(arg0, arg1, dl);
         } else {
-            dl = func_global_asm_806FA1A4(arg0, arg1, dl);
+            dl = slotQueueDrawPlayerLabels(arg0, (GS71_F32 *)arg1, dl);
         }
     } else if ((arg0 == 8) || (arg0 == 0xA) || (arg0 == 0xC)) {
-        func_global_asm_806F8DC4(arg1->unk14, arg2, arg0);
+        slotQueueSetIconAlpha(arg1->unk14, arg2, arg0);
     }
     return dl;
 }
 
-Gfx *func_global_asm_806FA5A4(s32 HUDItemIndex, Gfx *dl) {
+Gfx *slotQueueStateFadeIn(s32 HUDItemIndex, Gfx *dl) {
     GlobalASMStruct71 *counter;
     s32 var_s2;
     s32 var_s1;
@@ -887,17 +888,17 @@ Gfx *func_global_asm_806FA5A4(s32 HUDItemIndex, Gfx *dl) {
     if (counter == NULL) {
         switch (HUDItemIndex) {
             case 8:
-                func_global_asm_806F9B64(HUDItemIndex);
+                slotQueueInitEffectSprites(HUDItemIndex);
                 // fake match
                 if (1) {
                 }
                 return dl;
             case 10:
             case 12:
-                func_global_asm_806F9CD0(HUDItemIndex);
+                slotQueueSpawnSingleNode(HUDItemIndex);
                 return dl;
             default:
-                func_global_asm_806F9848(HUDItemIndex);
+                slotQueueSpawnNodes(HUDItemIndex);
                 return dl;
         }
     }
@@ -914,7 +915,7 @@ Gfx *func_global_asm_806FA5A4(s32 HUDItemIndex, Gfx *dl) {
             if (counter->unk10 > 0x400) {
                 counter->unk10 = 0x400;
             }
-            dl = func_global_asm_806FA504(HUDItemIndex, counter, var_s1, dl);
+            dl = slotQueueNodeUpdate(HUDItemIndex, (Struct806FA504_arg1 *)counter, var_s1, dl);
         }
         if (counter->unk0 == 1) {
             var_s1++;
@@ -935,7 +936,7 @@ Gfx *func_global_asm_806FA5A4(s32 HUDItemIndex, Gfx *dl) {
 
 // TODO: This matches but is ugly, can we minify it somehow
 // Ternary doesn't work
-s32 func_global_asm_806FA7A4(s32 arg0) {
+s32 slotQueueGetCountStep(s32 arg0) {
     s32 phi_v1;
 
     phi_v1 = 1;
@@ -945,13 +946,13 @@ s32 func_global_asm_806FA7A4(s32 arg0) {
     return phi_v1;
 }
 
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_806FA7BC)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/func_global_asm_806FA7BC.s")
+#if !defined(NONMATCHING) || defined(NMOFF_slotQueueStateMoveToTarget)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/hud/slotQueueStateMoveToTarget.s")
 #else
-// C: imported/global_asm/func_global_asm_806FA7BC.c (tools/import_fn.py)
+// C: imported/global_asm/slotQueueStateMoveToTarget.c
 #endif
 
-Gfx *func_global_asm_806FA9C0(s32 arg0, Gfx *dl) {
+Gfx *slotQueueStateFadeOut(s32 arg0, Gfx *dl) {
     s32 var_a0;
     s32 var_s1;
     s32 var_v1;
@@ -960,7 +961,7 @@ Gfx *func_global_asm_806FA9C0(s32 arg0, Gfx *dl) {
     counter = D_global_asm_80754280->hud_item[arg0].counter_pointer;
     var_s1 = 0;
     while (counter != NULL) {
-        dl = func_global_asm_806FA504(arg0, counter, var_s1, dl);
+        dl = slotQueueNodeUpdate(arg0, (Struct806FA504_arg1 *)counter, var_s1, dl);
         if (counter->unk0 == 1) {
             var_s1++;
         }
@@ -994,7 +995,7 @@ Gfx *func_global_asm_806FA9C0(s32 arg0, Gfx *dl) {
     return dl;
 }
 
-Gfx *func_global_asm_806FAB20(Gfx *dl) {
+Gfx *slotQueueBuildDisplayList(Gfx *dl) {
     s32 HUDItemIndex;
 
     if (cc_number_of_players >= 2) {
@@ -1006,34 +1007,34 @@ Gfx *func_global_asm_806FAB20(Gfx *dl) {
     for (HUDItemIndex = 0; HUDItemIndex < 0xF; HUDItemIndex++) {
         switch (D_global_asm_80754280->hud_item[HUDItemIndex].hud_state) {
             case 0:
-                func_global_asm_806F9518(HUDItemIndex);
+                slotQueueReleaseSlot(HUDItemIndex);
                 break;
             case 1:
-                dl = func_global_asm_806FA5A4(HUDItemIndex, dl);
+                dl = slotQueueStateFadeIn(HUDItemIndex, dl);
                 break;
             case 2:
-                dl = func_global_asm_806FA7BC(HUDItemIndex, dl);
+                dl = slotQueueStateMoveToTarget(HUDItemIndex, dl);
                 break;
             case 3:
-                dl = func_global_asm_806FA9C0(HUDItemIndex, dl);
+                dl = slotQueueStateFadeOut(HUDItemIndex, dl);
                 break;
         }
     }
     return dl;
 }
 
-void func_global_asm_806FAC64(u8 arg0) {
+void slotQueueSelectPlayerResource(u8 arg0) {
     D_global_asm_80754280->hud_item[0xD].actual_count_pointer = &D_global_asm_807FC950[0].character_progress[arg0].coloured_bananas_fed_to_tns[getLevelIndex(current_map, 0)];
     D_global_asm_80754280->hud_item[0xD].hud_count = *D_global_asm_80754280->hud_item[0xD].actual_count_pointer;
     D_global_asm_80754288 = arg0;
 }
 
-void *func_global_asm_806FACE8(u32 arg0) {
+void *slotQueueGetSpriteAsset(u32 arg0) {
     void *sprite;
     u32 kong;
 
     sprite = NULL;
-    kong = func_global_asm_806C8DE0(0);
+    kong = playerGetResolvedKongId(0);
     if (arg0 == 0xD) {
         kong = D_global_asm_80754288;
     }
@@ -1195,16 +1196,16 @@ void *func_global_asm_806FACE8(u32 arg0) {
     return sprite;
 }
 
-void func_global_asm_806FAFE4(void) {
+void slotQueuePushActiveMask(void) {
     s32 i;
     GlobalASMStruct71 **var_a2 = &D_global_asm_80754284;
 
     while (*var_a2 != NULL) {
-        var_a2 = &(*var_a2)->unk4;
+        var_a2 = (GlobalASMStruct71 **)(&(*var_a2)->unk4);
     }
 
     *var_a2 = malloc(8);
-    func_global_asm_80611690(*var_a2); // memset
+    heapClearBlock(*var_a2); // memset
     if (((D_global_asm_80754280->hud_item[0].hud_state == 1) || (D_global_asm_80754280->hud_item[0].hud_state == 2)) && (D_global_asm_80754280->hud_item[0].freeze_timer != 0)) {
         (*var_a2)->unk0 |= 1;
     }
@@ -1231,34 +1232,34 @@ void func_global_asm_806FAFE4(void) {
     }
 }
 
-void func_global_asm_806FB218(void) {
+void slotQueueClearAllFlags(void) {
     s32 i;
 
-    func_global_asm_806FAFE4();
+    slotQueuePushActiveMask();
     for (i = 0; i < 0xF; i++) {
         if (D_global_asm_80754280->hud_item[i].freeze_timer != 0) {
-            func_global_asm_806F8CFC(i, 0);
+            slotQueueClearFlags(i, 0);
         }
     }
 }
 
-void func_global_asm_806FB290(void) {
-    func_global_asm_806FAFE4();
-    func_global_asm_806F95C8();
+void slotQueueReset(void) {
+    slotQueuePushActiveMask();
+    slotQueueReleaseAll();
 }
 
-void func_global_asm_806FB2B8(void) {
+void slotQueuePopActiveMask(void) {
     GlobalASMStruct71 **var_s1;
     s32 i;
 
     var_s1 = &D_global_asm_80754284;
     if (D_global_asm_80754284) {
         while ((*var_s1)->unk4) {
-            var_s1 = &(*var_s1)->unk4;
+            var_s1 = (GlobalASMStruct71 **)(&(*var_s1)->unk4);
         }
         for (i = 0; i != 0xF; i++) {
             if ((*var_s1)->unk0 & (1 << i)) {
-                func_global_asm_806F8BC4(i, 1, 0);
+                slotQueueUpdate(i, 1, 0);
             }
         }
         free(*var_s1);
@@ -1267,7 +1268,7 @@ void func_global_asm_806FB2B8(void) {
 }
 
 // setHudItemAsInfinite(hudItemIndex, playerIndex, unknownValue)
-void func_global_asm_806FB370(u8 HUDItemIndex, u8 playerIndex, u8 arg2) {
+void slotQueueSetDisplayMode(u8 HUDItemIndex, u8 playerIndex, u8 arg2) {
     HUDDisplay *temp_v0;
 
     temp_v0 = &D_global_asm_80754280->hud_item[playerIndex * 0xF + HUDItemIndex];
@@ -1276,11 +1277,11 @@ void func_global_asm_806FB370(u8 HUDItemIndex, u8 playerIndex, u8 arg2) {
     }
 }
 
-u8 func_global_asm_806FB3D0(u8 HUDItemIndex, u8 playerIndex) {
+u8 slotQueueGetDisplayMode(u8 HUDItemIndex, u8 playerIndex) {
     return D_global_asm_80754280->hud_item[playerIndex * 0xF + HUDItemIndex].unk_2c;
 }
 
-s32 func_global_asm_806FB418(void) {
+s32 inventoryGetGoldenBananaTotal(void) {
     s32 kongIndex;
     s32 levelIndex;
     s32 GBCount = 0;

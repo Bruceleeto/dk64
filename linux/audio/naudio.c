@@ -39,7 +39,7 @@
  * native s16 halfwords; ADPCM frame bytes are raw ROM bytes. Vector loads/stores therefore address the
  * hardware's big-endian byte b at host offset b ^ 1, except the ADPCM frame fetch, which reads raw bytes.
  */
-#include "../gfx/port_internal.h"
+#include "naudio_port.h"
 #include <stdint.h>
 
 // Port-only spatial-sound ops (webby-kong's 3D audio; the game here never emits them).
@@ -50,9 +50,6 @@
 // low 24 bits; the game's memory is one 16 MB block (checked at startup), so its top byte comes back.
 extern char __executable_start[], _end[];
 static u32 ramAddr(u32 a) {
-    if (a >= 0x80000000u) {
-        a -= 0x80000000u; // KSEG0
-    }
     if (a < 0x01000000u) {
         a |= (u32)__executable_start & 0xFF000000u;
     }

@@ -136,10 +136,10 @@ void menuTransitionToMapIfUnlocked(s32, s32, s32);
 Gfx *screenStateTickAndDraw(Gfx *);
 #endif
 #ifndef PROTO_SKIP_menuIsTransitionType3Or4
-s32 menuIsTransitionType3Or4(void);
+s32 gameIsInDKTVMode(void);
 #endif
 #ifndef PROTO_SKIP_menuIsTransitionType6
-s32 menuIsTransitionType6(void);
+s32 gameIsInAdventureMode(void);
 #endif
 #ifndef PROTO_SKIP_menuIsTransitionType8
 s32 menuIsTransitionType8(void);

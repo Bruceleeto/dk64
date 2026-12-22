@@ -319,6 +319,7 @@ u8 *_strtok(u8 *str, const u8 *delim) {
     return token;
 }
 
+#ifndef TARGET_PC // the ports use their libc's (port_libc.h)
 void *memset(void *dest, s32 val, u32 len)
 {
   u8 *ptr = dest;
@@ -327,6 +328,7 @@ void *memset(void *dest, s32 val, u32 len)
   }
   return dest;
 }
+#endif
 
 u8 *_strchr(const u8 *str, s32 c) {
     if (str == NULL) {
@@ -342,6 +344,7 @@ u8 *_strchr(const u8 *str, s32 c) {
     return NULL;
 }
 
+#ifndef TARGET_PC
 u32 strlen(const u8 *str) {
     u32 len = 0;
 
@@ -356,6 +359,7 @@ u32 strlen(const u8 *str) {
     }
     return len;
 }
+#endif
 
 u8 *_strstr(const u8 *str, const u8 *substr) {
     s32 i;

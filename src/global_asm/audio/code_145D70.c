@@ -39,14 +39,14 @@ void *func_global_asm_80741070(CustomPVoice *arg0, s16 *arg1, Acmd *arg2) {
     return sp34;
 }
 
-void func_global_asm_807407A8(void*, s32, void*);
+void _decodeChunk(void*, s32, void*);
 
 s32 func_global_asm_807412B4(void* arg0, s32 arg1, void* arg2) {
     void* sp1C;
 
     sp1C = arg0;
     if (1) {} else {}
-    func_global_asm_807407A8(arg0, arg1, arg2);
+    _decodeChunk(arg0, arg1, arg2);
     if (1) {} else {}
     return 0;
 }

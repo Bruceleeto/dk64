@@ -51,25 +51,25 @@ typedef struct {
 } Struct8070D3CC_arg1;
 
 // TODO: What the
-void func_global_asm_8070D380(u32 size, Temp8070D6D8 *arg1, u8 **arg2) {
+void streamReadBytes(u32 size, Temp8070D6D8 *arg1, u8 **arg2) {
     memcpy(arg1, *arg2, size);
     *arg2 += size;
 }
 
-void func_global_asm_8070D3CC(Struct8070D3CC_arg0 *arg0, Struct8070D3CC_arg1 *arg1) {
+void resParseRecord(Struct8070D3CC_arg0 *arg0, Struct8070D3CC_arg1 *arg1) {
     s32 i;
     Struct8070D3CC_arg0 *var_s0;
 
-    func_global_asm_8070D380(1, arg0, arg1);
-    arg0->unk4 = malloc(arg0->unk0 * sizeof(Struct8070D3CC_arg0));
-    var_s0 = arg0->unk4;
+    streamReadBytes(1, (Temp8070D6D8 *)arg0, (u8 **)arg1);
+    arg0->unk4 = (s32)(malloc(arg0->unk0 * sizeof(Struct8070D3CC_arg0)));
+    var_s0 = (Struct8070D3CC_arg0 *)arg0->unk4;
     for (i = 0; i < arg0->unk0; i++) {
-        func_global_asm_8070D380(sizeof(Struct8070D3CC_arg0), var_s0, arg1);
+        streamReadBytes(sizeof(Struct8070D3CC_arg0), (Temp8070D6D8 *)var_s0, (u8 **)arg1);
         var_s0++;
     }
 }
 
-void func_global_asm_8070D464(Struct8070D568 *arg0, Struct8070D3CC_arg1 *arg1) {
+void resParseVariant(Struct8070D568 *arg0, Struct8070D3CC_arg1 *arg1) {
     Struct8070D3CC_arg0 *temp_v0_3;
     Struct8070D3CC_arg0 *var_s0;
     s32 *temp_v0_4;
@@ -79,69 +79,69 @@ void func_global_asm_8070D464(Struct8070D568 *arg0, Struct8070D3CC_arg1 *arg1) {
 
     if (arg0->unk0 & 1) {
         var_s0 = malloc(sizeof(Struct8070D3CC_arg0));
-        arg0->unk8 = var_s0;
+        arg0->unk8 = (s32)var_s0;
         for (i = 0; i != 1; i++) {
-            func_global_asm_8070D3CC(var_s0, arg1);
+            resParseRecord(var_s0, arg1);
             var_s0++;
         }
     } else if (arg0->unk0 & 2) {
         temp_v0_3 = malloc(sizeof(Struct8070D3CC_arg0));
-        arg0->unk8 = temp_v0_3;
-        func_global_asm_8070D380(1, temp_v0_3, arg1);
+        arg0->unk8 = (s32)temp_v0_3;
+        streamReadBytes(1, (Temp8070D6D8 *)temp_v0_3, (u8 **)arg1);
         temp_v0_4 = malloc(temp_v0_3->unk0 * sizeof(s32));
-        temp_v0_3->unk4 = temp_v0_4;
+        temp_v0_3->unk4 = (s32)temp_v0_4;
         var_s0_2 = temp_v0_4;
         for (j = 0; j < temp_v0_3->unk0; j++, var_s0_2++) {
-            func_global_asm_8070D380(4, var_s0_2, arg1);
+            streamReadBytes(4, (Temp8070D6D8 *)var_s0_2, (u8 **)arg1);
         }
     }
 }
 
-void func_global_asm_8070D568(Struct8070D654 *arg0, void *arg1) {
+void resParseItem(Struct8070D654 *arg0, void *arg1) {
     s32 i;
     Struct8070D568 *temp_v0;
     void *temp_v0_2;
     Struct8070D568 *var_s0;
 
-    func_global_asm_8070D380(1, arg0, arg1);
+    streamReadBytes(1, (Temp8070D6D8 *)arg0, arg1);
     temp_v0 = malloc(arg0->unk0 * sizeof(Struct8070D568));
     arg0->unk4 = temp_v0;
     var_s0 = temp_v0;
     for (i = 0; i < arg0->unk0; i++) {
-        func_global_asm_8070D380(1, var_s0, arg1);
+        streamReadBytes(1, (Temp8070D6D8 *)var_s0, arg1);
         if (var_s0->unk0 & 4) {
             temp_v0_2 = malloc(4);
-            var_s0->unk4 = temp_v0_2;
-            func_global_asm_8070D380(4, temp_v0_2, arg1);
+            var_s0->unk4 = (s32)temp_v0_2;
+            streamReadBytes(4, temp_v0_2, arg1);
         } else {
-            var_s0->unk4 = NULL;
+            var_s0->unk4 = (s32)NULL;
         }
-        func_global_asm_8070D464(var_s0, arg1);
-        func_global_asm_8070D380(4, &var_s0->unkC, arg1);
+        resParseVariant(var_s0, arg1);
+        streamReadBytes(4, (Temp8070D6D8 *)&var_s0->unkC, arg1);
         var_s0++;
     }
 }
 
-void func_global_asm_8070D654(Temp8070D6D8 *arg0, void *arg1) {
+void resParseItemList(Temp8070D6D8 *arg0, void *arg1) {
     s32 i;
     Struct8070D654 *var_s0;
 
     arg0->unk4 = malloc(arg0->unk0 * sizeof(Struct8070D654));
     var_s0 = arg0->unk4;
     for (i = 0; i < arg0->unk0; i++) {
-        func_global_asm_8070D568(var_s0, arg1);
+        resParseItem(var_s0, arg1);
         var_s0++;
     }
 }
 
-Temp8070D6D8 *func_global_asm_8070D6D8(void *arg0) {
+Temp8070D6D8 *resParseList(void *arg0) {
     Temp8070D6D8 *temp_s0;
     s32 size;
 
     temp_s0 = malloc(sizeof(Temp8070D6D8));
-    func_global_asm_8070D380(1, temp_s0, &arg0);
-    func_global_asm_8070D654(temp_s0, &arg0);
-    func_global_asm_8070D380(2, &temp_s0->unk8, &arg0);
+    streamReadBytes(1, temp_s0, (u8 **)&arg0);
+    resParseItemList(temp_s0, &arg0);
+    streamReadBytes(2, (Temp8070D6D8 *)&temp_s0->unk8, (u8 **)&arg0);
     size = temp_s0->unk8;
     temp_s0->unkC = malloc(size);
     memcpy(temp_s0->unkC, arg0, size);
@@ -173,7 +173,7 @@ typedef struct {
 } TextBubbleAAD;
 
 // TODO: Any cleanup possible?
-Struct8070D754_temp_v0 *func_global_asm_8070D754(Actor *arg0) {
+Struct8070D754_temp_v0 *resQueueGetOrCreate(Actor *arg0) {
     Struct8070D754_temp_v0 **nextPointer;
 
     nextPointer = &D_global_asm_807550C4;
@@ -184,13 +184,13 @@ Struct8070D754_temp_v0 *func_global_asm_8070D754(Actor *arg0) {
     if (*nextPointer == NULL) {
         TextBubbleAAD *textAAD;
         *nextPointer = malloc(sizeof(Struct8070D754_temp_v0));
-        func_global_asm_80611690(*nextPointer);
+        heapClearBlock(*nextPointer);
         (*nextPointer)->unk0 = arg0;
         spawnActor(ACTOR_TEXT_BUBBLE, 0);
         gLastSpawnedActor->control_state = 0;
         (*nextPointer)->unk4 = gLastSpawnedActor;
         textAAD = gLastSpawnedActor->additional_actor_data;
-        textAAD->unk4 = arg0;
+        textAAD->unk4 = (Struct8070D754_temp_v0 *)arg0;
     }
     return *nextPointer;
 }
@@ -214,7 +214,7 @@ typedef struct {
     Struct8070D82C_v1 unk8;
 } Struct8070D8C0;
 
-void func_global_asm_8070D82C(Struct8070D8C0 *arg0, u16 arg1, u8 arg2) {
+void resQueueAddEntry(Struct8070D8C0 *arg0, u16 arg1, u8 arg2) {
     Struct8070D82C_v1 *var_v1;
     Struct8070D82C_v0 *var_v0;
 
@@ -247,11 +247,11 @@ void loadText(Actor *arg0, u16 fileIndex, u8 textIndex) {
     Struct8070D8C0 *temp_a0;
     AAD_global_asm_8070D8C0 *aaD;
 
-    temp_a0 = func_global_asm_8070D754(arg0);
+    temp_a0 = (Struct8070D8C0 *)(resQueueGetOrCreate(arg0));
     aaD = ((AAD_global_asm_8070D8C0*)temp_a0->unk4->additional_actor_data);
     aaD->unk54 = D_global_asm_807550CC;
     D_global_asm_807550CC = 0;
-    func_global_asm_8070D82C(temp_a0, fileIndex, textIndex);
+    resQueueAddEntry(temp_a0, fileIndex, textIndex);
     arg0->object_properties_bitfield |= 0x02000000;
 }
 
@@ -271,7 +271,7 @@ struct Struct807550C0 {
 
 extern Struct807550C0 *D_global_asm_807550C0;
 
-Struct807550C0 *func_global_asm_8070D928(u16 arg0) {
+Struct807550C0 *resNodeFindById(u16 arg0) {
     Struct807550C0 *var_v1;
 
     var_v1 = D_global_asm_807550C0;
@@ -281,16 +281,16 @@ Struct807550C0 *func_global_asm_8070D928(u16 arg0) {
     return var_v1;
 }
 
-void func_global_asm_8070D970(u16 arg0) {
+void resNodeDecRef(u16 arg0) {
     Struct807550C0 *temp_v0;
 
-    temp_v0 = func_global_asm_8070D928(arg0);
+    temp_v0 = resNodeFindById(arg0);
     if (temp_v0 != 0) {
         temp_v0->unk2--;
     }
 }
 
-void func_global_asm_8070D9AC(Struct806A57C0_2 *arg0) {
+void resNodeFree(Struct806A57C0_2 *arg0) {
     void *temp_a0;
     s32 temp_s2;
     Struct806A57C0_3 *temp_s0;
@@ -304,15 +304,15 @@ void func_global_asm_8070D9AC(Struct806A57C0_2 *arg0) {
         if (temp_s2 != 0) {
             temp_a0 = temp_s0->unk10.unk4;
             if (temp_a0 != 0) {
-                func_global_asm_80715908(temp_a0);
+                effectFreeAndUnlink(temp_a0);
             }
         }
-        func_global_asm_8061134C(temp_s0);
+        heapFreeDeferred(temp_s0);
     }
-    func_global_asm_8061134C(arg0);
+    heapFreeDeferred(arg0);
 }
 
-void func_global_asm_8070DA28(AAD_global_asm_806A4DDC *arg0) {
+void resNodeListFree(AAD_global_asm_806A4DDC *arg0) {
     Struct806A57C0_2 *temp_a0;
     Struct806A57C0_2 *var_s0;
 
@@ -320,13 +320,13 @@ void func_global_asm_8070DA28(AAD_global_asm_806A4DDC *arg0) {
     while (var_s0 != NULL) {
         temp_a0 = var_s0;
         var_s0 = var_s0->next;
-        func_global_asm_8070D9AC(temp_a0);
+        resNodeFree(temp_a0);
     }
     arg0->unkC = NULL;
     arg0->unk10 = 0;
 }
 
-void func_global_asm_8070DA74(Actor *arg0) {
+void resQueueRemove(Actor *arg0) {
     Actor *sp2C;
     AAD_global_asm_806A4DDC *sp28;
     Struct8070D754_temp_v0 *temp_v0;
@@ -348,18 +348,18 @@ void func_global_asm_8070DA74(Actor *arg0) {
     if (var_s2 != NULL) {
         sp2C = var_s2->unk4;
         sp28 = (AAD_global_asm_806A4DDC *) sp2C->AAD_as_array[0];
-        func_global_asm_8070DA28(sp28);
-        func_global_asm_8070D970(sp28->unk8);
+        resNodeListFree(sp28);
+        resNodeDecRef(sp28->unk8);
         var_s0 = var_s2->unk8;
         if (var_s0 != NULL) {
             do {
                 temp_a0_2 = var_s0;
                 var_s0 = var_s0->unk4;
-                func_global_asm_8061134C(temp_a0_2);
+                heapFreeDeferred(temp_a0_2);
             } while (var_s0 != NULL);
         }
-        func_global_asm_8061134C(var_s2);
-        func_global_asm_8061134C(sp28->unk34);
+        heapFreeDeferred(var_s2);
+        heapFreeDeferred(sp28->unk34);
         deleteActor(sp2C);
         arg0->object_properties_bitfield &= 0xFDFFFFFF;
     }
@@ -392,58 +392,58 @@ struct Struct8070DB9C {
     s32 unkC;
 };
 
-void func_global_asm_8070DB7C(Struct8070DB9C *arg0) {
-    func_global_asm_8061134C(arg0->unk4);
+void resFreeRecordData(Struct8070DB9C *arg0) {
+    heapFreeDeferred(arg0->unk4);
 }
 
-void func_global_asm_8070DB9C(Struct8070DB9C *arg0) {
+void resFreeRecord(Struct8070DB9C *arg0) {
     s32 var_s0;
     void *temp_a1;
 
     temp_a1 = arg0->unk4;
     if (temp_a1 != NULL) {
-        func_global_asm_8061134C(temp_a1);
+        heapFreeDeferred(temp_a1);
     }
     if (arg0->unk0 & 1) {
         for (var_s0 = 0; var_s0 < 1; var_s0++) {
-            func_global_asm_8070DB7C((Struct8070DB9C_unk4*)arg0->unk8 + var_s0);
+            resFreeRecordData((Struct8070DB9C *)((Struct8070DB9C_unk4*)arg0->unk8 + var_s0));
         }
-        func_global_asm_8061134C(arg0->unk8);
+        heapFreeDeferred(arg0->unk8);
         return;
     }
     if (arg0->unk0 & 2) {
-        func_global_asm_8061134C(arg0->unk8->unk4);
-        func_global_asm_8061134C(arg0->unk8);
+        heapFreeDeferred(arg0->unk8->unk4);
+        heapFreeDeferred(arg0->unk8);
     }
 }
 
-void func_global_asm_8070DC40(Struct8070DB9C *arg0) {
+void resFreeRecordList(Struct8070DB9C *arg0) {
     s32 i;
 
     for (i = 0; i < arg0->unk0; i++) {
-        func_global_asm_8070DB9C(&arg0->unk4_10[i]);
+        resFreeRecord((Struct8070DB9C *)&arg0->unk4_10[i]);
     }
-    func_global_asm_8061134C(arg0->unk4);
+    heapFreeDeferred(arg0->unk4);
 }
 
-void func_global_asm_8070DCA4(Struct8070DB9C *arg0) {
+void resFreeRecordListArray(Struct8070DB9C *arg0) {
     s32 i;
 
     for (i = 0; i < arg0->unk0; i++) {
-        func_global_asm_8070DC40(&arg0->unk4[i]);
+        resFreeRecordList((Struct8070DB9C *)&arg0->unk4[i]);
     }
-    func_global_asm_8061134C(arg0->unk4);
-    func_global_asm_8061134C(arg0->unkC);
-    func_global_asm_8061134C(arg0);
+    heapFreeDeferred(arg0->unk4);
+    heapFreeDeferred((void *)arg0->unkC);
+    heapFreeDeferred(arg0);
 }
 
-void func_global_asm_8070DD18(Struct807550C0 *arg0) {
-    func_global_asm_8070DCA4(arg0->unk4);
-    func_global_asm_8061134C(arg0);
+void resNodeDestroy(Struct807550C0 *arg0) {
+    resFreeRecordListArray((Struct8070DB9C *)arg0->unk4);
+    heapFreeDeferred(arg0);
 }
 
 // Some kind of linked list node removal function?
-void func_global_asm_8070DD44(void) {
+void resListTick(void) {
     Struct807550C0 **p_node;
     Struct807550C0 *node;
 
@@ -461,7 +461,7 @@ void func_global_asm_8070DD44(void) {
             *p_node = node->unkC;
 
             // Free the node
-            func_global_asm_8070DD18(node);
+            resNodeDestroy(node);
         } else {
             p_node = &(*p_node)->unkC;
         }
@@ -469,14 +469,14 @@ void func_global_asm_8070DD44(void) {
 }
 
 extern SpriteData *D_global_asm_80755390[];
-s32 func_global_asm_8070DDDC(u16 arg0, s32 arg1) {
+s32 resNodeGetOrLoad(u16 arg0, s32 arg1) {
     Struct8070DDDC *phi_v0_2;
     s32 sp20;
     void *temp_a0;
     Struct807550C0 **phi_v1;
     Struct8070DDDC *phi_a0;
 
-    phi_a0 = phi_v0_2 = func_global_asm_8070D928(arg0);
+    phi_a0 = phi_v0_2 = (Struct8070DDDC *)(resNodeFindById(arg0));
     if (phi_v0_2 == NULL) {
         // TEXT!!!
         temp_a0 = getPointerTableFile(TABLE_12_TEXT, arg0, 1, 1);
@@ -484,11 +484,11 @@ s32 func_global_asm_8070DDDC(u16 arg0, s32 arg1) {
         while (*phi_v1 != NULL) {
             phi_v1 = &(*phi_v1)->unkC;
         }
-        sp20 = func_global_asm_8070D6D8(temp_a0);
-        func_global_asm_8066B434(temp_a0, 0x1F1, 0x50);
+        sp20 = (s32)(resParseList(temp_a0));
+        assetFreeBuffer(temp_a0, 0x1F1, 0x50);
         phi_v0_2 = malloc(sizeof(Struct8070DDDC));
-        *phi_v1 = phi_v0_2;
-        phi_v0_2->unk4 = sp20;
+        *phi_v1 = (Struct807550C0 *)phi_v0_2;
+        phi_v0_2->unk4 = (Struct8070DDDC_unk4 *)sp20;
         phi_v0_2->unk0 = arg0;
         phi_v0_2->unk8 = arg1;
         phi_v0_2->unk2 = 0;
@@ -502,14 +502,14 @@ s32 func_global_asm_8070DDDC(u16 arg0, s32 arg1) {
     } else {
         phi_v0_2->unk2++;
     }
-    return phi_a0->unk4;
+    return (s32)phi_a0->unk4;
 }
 
-s16 func_global_asm_806FD7A8(s32, u8);
+s16 textGetCharAdvance(s32, u8);
 extern char* D_global_asm_8074E780[];
 extern u16 D_global_asm_80750AC8;
 
-void func_global_asm_8070DED4(AAD_global_asm_806A4DDC* arg0, u8 *arg1, u16 arg2) {
+void textLayoutAppendRows(AAD_global_asm_806A4DDC* arg0, u8 *arg1, u16 arg2) {
     s32 pad2;
     Struct806A57C0_3** var_fp;
     Struct806A57C0_3** var_s1;
@@ -531,12 +531,12 @@ void func_global_asm_8070DED4(AAD_global_asm_806A4DDC* arg0, u8 *arg1, u16 arg2)
     var_s5 = 0;
     var_s2 = 0;
     sp79 = TRUE;
-    var_f6 = func_global_asm_806FD894(6);
+    var_f6 = textGetFontHeight(6);
     while (*var_s3) {
         var_s3 = &(*var_s3)->next;
     }
     *var_s3 = malloc(sizeof(Struct806A57C0_2));
-    func_global_asm_80611690(*var_s3);
+    heapClearBlock(*var_s3);
     (*var_s3)->unk0 = 1;
     (*var_s3)->unk18 = var_f6;
     var_fp = &(*var_s3)->unkC;
@@ -552,12 +552,12 @@ void func_global_asm_8070DED4(AAD_global_asm_806A4DDC* arg0, u8 *arg1, u16 arg2)
                 while ((sp88 != NULL) && (sp88->unk10.unk2 == ' ')) {
                     var_a0 = sp88;
                     sp88 = sp88->unkA0;
-                    func_global_asm_8061134C(var_a0);
+                    heapFreeDeferred(var_a0);
                 }
                 if (sp88 != NULL) {
                     var_s3 = &(*var_s3)->next;
                     *var_s3 = malloc(sizeof(Struct806A57C0_2));
-                    func_global_asm_80611690(*var_s3);
+                    heapClearBlock(*var_s3);
                     (*var_s3)->unk0 = 1;
                     (*var_s3)->unk18 = var_f6;
                     var_fp = &(*var_s3)->unkC;
@@ -593,11 +593,11 @@ void func_global_asm_8070DED4(AAD_global_asm_806A4DDC* arg0, u8 *arg1, u16 arg2)
                     _sprintf(sp6C, "%c", arg1[var_s6]);
                     break;
             }
-            var_s0 = &sp6C;
+            var_s0 = (u8 *)&sp6C;
             while (*var_s0) {
                 *var_s1 = malloc(sizeof(Struct806A57C0_3));
-                func_global_asm_80611690(*var_s1);
-                (*var_s1)->unk0 = func_global_asm_806FD7A8(6, *var_s0);
+                heapClearBlock(*var_s1);
+                (*var_s1)->unk0 = textGetCharAdvance(6, *var_s0);
                 (*var_s1)->unk10.unk0 = var_s5;
                 (*var_s1)->unk10.unk2 = *var_s0++;
                 var_s2 += (*var_s1)->unk0;
@@ -636,7 +636,7 @@ typedef struct {
     s32 unkC;
 } Struct8070E2AC_arg2;
 
-void func_global_asm_8070E2AC(s32 arg0, Struct8070E2AC_arg1 *arg1, Struct8070E2AC_arg2 *arg2) {
+void textLayoutAppendCommandList(s32 arg0, Struct8070E2AC_arg1 *arg1, Struct8070E2AC_arg2 *arg2) {
     s32 i;
     Struct8070E2AC_arg1_unk8 *temp_s2;
     s32 _arg1;
@@ -646,11 +646,11 @@ void func_global_asm_8070E2AC(s32 arg0, Struct8070E2AC_arg1 *arg1, Struct8070E2A
     for (i = 0; i < temp_s2->unk0; i++) {
         _arg1 = temp_s2->unk4[i].unk0 + arg2->unkC;
         _arg2 = temp_s2->unk4[i].unk4;
-        func_global_asm_8070DED4(arg0, _arg1, _arg2);
+        textLayoutAppendRows((AAD_global_asm_806A4DDC *)arg0, (u8 *)_arg1, _arg2);
     }
 }
 
-void func_global_asm_8070E34C(AAD_global_asm_8070E548 *arg0, Struct8070E548_unk4 *arg1, Struct8070DDDC *arg2) {
+void resGridBuildGroups(AAD_global_asm_8070E548 *arg0, Struct8070E548_unk4 *arg1, Struct8070DDDC *arg2) {
     Struct8070E548 *temp_v0_2;
     Struct8070E34C **var_s0;
     Struct8070E548_unk4_unk8 *temp_s4;
@@ -667,23 +667,23 @@ void func_global_asm_8070E34C(AAD_global_asm_8070E548 *arg0, Struct8070E548_unk4
     }
 
     *var_s1 = malloc(sizeof(Struct8070E548));
-    func_global_asm_80611690(*var_s1);
+    heapClearBlock(*var_s1);
     (*var_s1)->unk0 = 2;
     var_s0 = &(*var_s1)->unkC;
     for (i = 0; i < ((s32) temp_s4->unk0); i++, var_s0 = &(*var_s0)->unkA0) {
         temp_s2 = &temp_s4->unk4[i];
-        func_global_asm_80714708(D_global_asm_80755390[temp_s2->unk0], &sp56, &sp54);
+        effectGridGetScaledDimensions((u8 *)D_global_asm_80755390[temp_s2->unk0], &sp56, &sp54);
         temp_v0_2 = *var_s1;
         if (((f64) (temp_v0_2->unk14 + ((f32) sp56))) >= 124.80000305175781) {
             var_s1 = &temp_v0_2->unk1C;
             temp_v0_2 = *var_s1;
             *var_s1 = malloc(sizeof(Struct8070E548));
-            func_global_asm_80611690(*var_s1);
+            heapClearBlock(*var_s1);
             (*var_s1)->unk0 = 2;
             var_s0 = &(*var_s1)->unkC;
         }
         *var_s0 = malloc(sizeof(Struct8070E34C));
-        func_global_asm_80611690(*var_s0);
+        heapClearBlock(*var_s0);
         (*var_s0)->unk0 = sp56;
         (*var_s0)->unk10 = temp_s2->unk0;
         (*var_s0)->unk12 = temp_s2->unk2;
@@ -696,7 +696,7 @@ void func_global_asm_8070E34C(AAD_global_asm_8070E548 *arg0, Struct8070E548_unk4
     }
 }
 
-void func_global_asm_8070E548(Actor *arg0, u16 arg1, u8 arg2) {
+void resApplyKind(Actor *arg0, u16 arg1, u8 arg2) {
     Struct8070DDDC *temp_s2;
     s32 i;
     Struct8070E548 **nextPtr;
@@ -705,9 +705,9 @@ void func_global_asm_8070E548(Actor *arg0, u16 arg1, u8 arg2) {
 
     aaD = arg0->additional_actor_data;
     if (arg0->object_properties_bitfield & 0x10) {
-        func_global_asm_8070D970(aaD->unk8);
+        resNodeDecRef(aaD->unk8);
     }
-    temp_s2 = func_global_asm_8070DDDC(arg1, 0);
+    temp_s2 = (Struct8070DDDC *)(resNodeGetOrLoad(arg1, 0));
     aaD->unk8 = arg1;
     var_s1 = temp_s2->unk4[arg2].unk4;
     nextPtr = &aaD->unkC;
@@ -716,9 +716,9 @@ void func_global_asm_8070E548(Actor *arg0, u16 arg1, u8 arg2) {
             nextPtr = &(*nextPtr)->unk1C;
         }
         if (var_s1->unk0 & 1) {
-            func_global_asm_8070E2AC(aaD, var_s1, temp_s2);
+            textLayoutAppendCommandList((s32)aaD, (Struct8070E2AC_arg1 *)var_s1, (Struct8070E2AC_arg2 *)temp_s2);
         } else if (var_s1->unk0 & 2) {
-            func_global_asm_8070E34C(aaD, var_s1, temp_s2);
+            resGridBuildGroups(aaD, var_s1, temp_s2);
         }
         if ((*nextPtr) != NULL) {
             (*nextPtr)->unk8 = var_s1->unk4;
@@ -747,15 +747,15 @@ u8 *getTextString(s32 fileIndex, s32 stringIndex, s32 arg2) {
     Struct8070DDDC *temp_v0;
     TextStringDesc *temp_v1;
 
-    temp_v0 = func_global_asm_8070DDDC(fileIndex, 1);
+    temp_v0 = (Struct8070DDDC *)(resNodeGetOrLoad(fileIndex, 1));
     new_var3 = temp_v0->unk4[stringIndex].unk4;
     new_var2 = &new_var3->unk8[D_global_asm_807550C8];
     temp_v1 = (TextStringDesc *) new_var2->unk4;
-    new_var5 = temp_v1->offset + temp_v0->unkC;
+    new_var5 = (void *)(temp_v1->offset + temp_v0->unkC);
     len = temp_v1->len;
     sp18 = malloc(len + 1); // +1 for null-terminator
     if (arg2 & 1) {
-        func_global_asm_8061134C(sp18);
+        heapFreeDeferred(sp18);
     }
     new_var4 = len;
     memcpy(sp18, new_var5, new_var4);
@@ -774,34 +774,34 @@ typedef struct {
     Struct8070D754_unk8 *unk8;
 } Struct8070D754;
 
-void func_global_asm_8070E808(Actor *arg0, Actor *arg1) {
+void resQueueProcessNext(Actor *arg0, Actor *arg1) {
     AAD_global_asm_8070E808 *sp24;
     Struct8070D754 *temp_v0;
     Struct8070D754_unk8 *temp_a0;
 
     sp24 = arg0->additional_actor_data;
-    temp_v0 = func_global_asm_8070D754(arg1);
+    temp_v0 = (Struct8070D754 *)(resQueueGetOrCreate(arg1));
     if (temp_v0->unk8 == NULL) {
         arg1->object_properties_bitfield &= 0xFDFFFFFF;
         if (sp24->unk54 & 1) {
-            func_global_asm_8060098C(&func_global_asm_8061DA84, 0x1E, 0, 0, 0);
+            timerQueueAdd(&camResumePathCallback, 0x1E, 0, 0, 0);
         }
         arg0->control_state = 4;
         return;
     }
-    func_global_asm_8070E548(arg0, temp_v0->unk8->unk0, temp_v0->unk8->unk2);
+    resApplyKind(arg0, temp_v0->unk8->unk0, temp_v0->unk8->unk2);
     temp_a0 = temp_v0->unk8;
     temp_v0->unk8 = temp_a0->unk4;
-    func_global_asm_8061134C(temp_a0);
+    heapFreeDeferred(temp_a0);
 }
 
 extern u8 D_global_asm_807550CC;
 
-void func_global_asm_8070E8C8(void) {
+void resListReset(void) {
     D_global_asm_807550C0 = NULL;
     D_global_asm_807550C4 = NULL;
 }
 
-void func_global_asm_8070E8DC(u8 arg0) {
+void resQueueSetValue(u8 arg0) {
     D_global_asm_807550CC = arg0;
 }

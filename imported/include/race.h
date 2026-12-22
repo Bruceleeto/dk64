@@ -12,7 +12,7 @@ enum RaceGateActivation {
 // Race actor records shared by the race overlay (1770 vehicle race, 36B0 car race, 7BD0 race manager,
 // A960 racers): the per-actor components that actorAllocate places from Actor.customState (0x174) on.
 
-// Checkpoint path cursor (vehicle/car racer component; racePathFollowStep, raceAdvanceCheckpoint); 0x3C bytes.
+// Checkpoint path cursor (vehicle/car racer component; func_race_80026354, func_race_80026050); 0x3C bytes.
 typedef struct RacePathState {
     /* 0x00 */ u8 lane;
     /* 0x01 */ u8 targetLane;
@@ -51,13 +51,13 @@ enum RaceStatus {
 
 // Race participant record (Actor.customState of racers, the player tracker and the race manager; registered
 // with the manager by raceRegisterParticipant, which only touches 0x27..0x48). 0x00..0x23 differ by actor
-// type: the manager (7BD0 raceInit*RaceManager, raceManagerBehaviorUpdate) keeps its HUD/minimap setup and
+// type: the manager (7BD0 raceInit*RaceManager, func_race_8002D778) keeps its HUD/minimap setup and
 // the registered participant array there.
 typedef struct RaceParticipant {
     union {
         /* 0x00 */ s8 gateKind;
         /* 0x00 */ u8 hudFlags; // manager: 2 place, 4 lap counter, 8 coin HUD, 0x10 speed-boost HUD
-        /* 0x00 */ s16 heading; // 52B0 opponent racers: steering yaw (raceRacerSteerTowardWaypoint)
+        /* 0x00 */ s16 heading; // 52B0 opponent racers: steering yaw (func_race_8002978C)
     };
     /* 0x02 */ s16 yawOffset; // 52B0 opponent racers: eased yaw offset
     union {
@@ -100,8 +100,8 @@ typedef struct RaceParticipant {
         /* 0x25 */ u8 boostTimer; // racer: boost frames left (0x14 after a handicap boost)
     };
     union {
-        /* 0x26 */ u8 route; // race manager: route index (raceGetRoute)
-        /* 0x26 */ u8 boostCharge; // racer: handicap boost charge, 11..14 with Z held (raceGetHandicapSpeedBonus)
+        /* 0x26 */ u8 route; // race manager: route index (func_race_8002E960)
+        /* 0x26 */ u8 boostCharge; // racer: handicap boost charge, 11..14 with Z held (func_race_8002D2C0)
     };
     /* 0x27 */ u8 isCpu;
     /* 0x28 */ u8 playerIdx;
@@ -138,7 +138,7 @@ typedef struct VehicleActor {
     /* 0x178 */ struct VehicleMotion *motion;
 } VehicleActor;
 
-// One race route (raceGetRoute): the ordered waypoint indices a participant passes.
+// One race route (func_race_8002E960): the ordered waypoint indices a participant passes.
 typedef struct RaceRoute {
     /* 0x00 */ u16 count;
     /* 0x02 */ u8 pad2[2];
@@ -172,7 +172,7 @@ enum RaceGateKind {
     RACE_GATE_KIND_FIXED = 2
 };
 
-// One waypoint/gate of the race path (raceGetWaypoint).
+// One waypoint/gate of the race path (func_race_8002E9AC).
 typedef struct RaceWaypoint {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
@@ -200,7 +200,7 @@ enum RaceCurveMode {
 };
 
 // Racer rubber-band state (a racer component): the racer it chases, its speed-curve mode
-// (raceSetPiecewiseCurveMode) and the bump cooldown and distance of raceHandleRacerCollision.
+// (func_race_8002DE78) and the bump cooldown and distance of func_race_8002E644.
 typedef struct RaceTarget {
     /* 0x00 */ struct Actor *actor;
     /* 0x04 */ RaceParticipant *participant;

@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_global_asm_8068A858(s32 *, s32 *, s32 *);
+void lightUpdateFromActorLighting(s32 *, s32 *, s32 *);
 extern Gfx* func_menu_8003292C(Gfx *dl, Actor *);
 
 // .data
@@ -20,11 +20,11 @@ void func_menu_80032550(void) {
         gCurrentActorPointer->object_properties_bitfield &= ~4;
     }
     if (gCurrentActorPointer->object_properties_bitfield & 4) {
-        func_global_asm_8068A858(&D_menu_80033FB0, &D_menu_80033FB1, &D_menu_80033FB2);
+        lightUpdateFromActorLighting(&D_menu_80033FB0, &D_menu_80033FB1, &D_menu_80033FB2);
     }
     if ((gCurrentActorPointer->control_state == 0) && (gCurrentActorPointer->control_state_progress == 0)) {
-        if (func_global_asm_80629148()) {
-            func_global_asm_80629174();
+        if (currentActorTestClearFlag()) {
+            currentActorClearFlag();
             playActorAnimation(gCurrentActorPointer, 0x2A7);
             gCurrentActorPointer->control_state_progress++;
         }
@@ -39,14 +39,14 @@ void func_menu_8003264C(void) {
 
     if (ACTOR_UNINITIALIZED(gCurrentActorPointer)) {
         gCurrentActorPointer->unk15F = 0;
-        func_global_asm_80629174();
+        currentActorClearFlag();
         gCurrentActorPointer->control_state = 0;
     }
     initializeCharacterSpawnerActor();
     switch (gCurrentActorPointer->control_state) {
         case 0:
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
                 playActorAnimation(gCurrentActorPointer, 0x2D6);
                 gCurrentActorPointer->control_state++;
                 gCurrentActorPointer->control_state_progress = 0;
@@ -54,7 +54,7 @@ void func_menu_8003264C(void) {
             }
             break;
         case 1:
-            func_global_asm_8065A660(20.0f, 40.0f);
+            lightSetFovAngles(20.0f, 40.0f);
             if (gCurrentActorPointer->unk15F != 0xFF) {
                 if (0xFF - gCurrentActorPointer->unk15F < 3) {
                     var_a0 = 0xFF - gCurrentActorPointer->unk15F;
@@ -76,8 +76,8 @@ void func_menu_8003264C(void) {
                 gCurrentActorPointer->unk15F,
                 gCurrentActorPointer->unk15F
             );
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
                 gCurrentActorPointer->object_properties_bitfield |= 0x800000;
                 gCurrentActorPointer->control_state = 2;
             }
@@ -98,13 +98,13 @@ void func_menu_8003264C(void) {
             if (D_menu_800339D0 < 0xFF) {
                 D_menu_800339D0 += 1;
             }
-            if (func_global_asm_80629148()) {
-                func_global_asm_80629174();
+            if (currentActorTestClearFlag()) {
+                currentActorClearFlag();
                 gCurrentActorPointer->control_state = 4;
             }
             break;
         case 4:
-            func_global_asm_807145F8();
+            menuSetDemoActive();
             gCurrentActorPointer->control_state += 1;
             break;
     }
@@ -133,7 +133,7 @@ Gfx *func_menu_8003292C(Gfx *dl, Actor *arg1) {
     spCC = getTextString(0xD, 0, 1);
     spC8 = getTextString(0xD, 1, 1);
     spC4 = getTextString(0xD, 2, 1);
-    spC0 = func_global_asm_806FD894(1);
+    spC0 = textGetFontHeight(1);
 
     gDPPipeSync(dl++);
     gSPDisplayList(dl++, &D_1000118);
@@ -150,7 +150,7 @@ Gfx *func_menu_8003292C(Gfx *dl, Actor *arg1) {
     gDPSetTextureFilter(dl++, G_TF_POINT);
     gDPSetTexturePersp(dl++, G_TP_NONE);
 
-    temp_v0 = func_global_asm_8068C12C(0xB0);
+    temp_v0 = texCacheFindOrLoad(0xB0);
 
     y_offset = (D_global_asm_80744494 - 82.0f) * 0.5f;
     for (i = 0; i < 0x52; i += 0x29) {

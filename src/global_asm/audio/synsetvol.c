@@ -17,6 +17,6 @@ void func_global_asm_8073B830(ALVoice *arg0, s16 arg1, s32 arg2) {
         sp1C->data.i = arg1;
         sp1C->moredata.i = _n_timeToSamples(arg2);
         sp1C->next = 0;
-        n_alEnvmixerParam(arg0->pvoice, 3, sp1C);
+        n_alEnvmixerParam((Struct8073F1E4 *)arg0->pvoice, 3, (s32 *)sp1C);
     }
 }

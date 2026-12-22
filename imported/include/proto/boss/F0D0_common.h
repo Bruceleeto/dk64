@@ -5,31 +5,31 @@
 #include "boss.h"
 struct BossWaypointState;
 #ifndef PROTO_SKIP_bossPickWaypointStep
-u8 bossPickWaypointStep(BossScriptState *, struct BossWaypointState *);
+u8 func_boss_800330D0(BossScriptState *, struct BossWaypointState *);
 #endif
 #ifndef PROTO_SKIP_bossSetAnimationByWaypoint
-void bossSetAnimationByWaypoint(struct BossWaypointState *);
+void func_boss_8003340C(struct BossWaypointState *);
 #endif
 #ifndef PROTO_SKIP_bossInterpolateWaypoints
-void bossInterpolateWaypoints(struct BossWaypointState *, f32);
+void func_boss_800334A4(struct BossWaypointState *, f32);
 #endif
 #ifndef PROTO_SKIP_bossSpawnPuffDebris
-void bossSpawnPuffDebris(void);
+void func_boss_800336C0(void);
 #endif
 #ifndef PROTO_SKIP_bossSetRandomObjectPair
-void bossSetRandomObjectPair(struct BossWaypointState *, u8);
+void func_boss_80033784(struct BossWaypointState *, u8);
 #endif
 #ifndef PROTO_SKIP_bossSpawnObjectAtWaypoint
-void bossSpawnObjectAtWaypoint(struct BossWaypointState *);
+void func_boss_8003392C(struct BossWaypointState *);
 #endif
 #ifndef PROTO_SKIP_bossCheckPlayerBelow
-s32 bossCheckPlayerBelow(BossScriptState *, const u8 *);
+s32 func_boss_800339D8(BossScriptState *, const u8 *);
 #endif
 #ifndef PROTO_SKIP_bossAdjustHealth
-void bossAdjustHealth(s8);
+void func_boss_80033A80(s8);
 #endif
 #ifndef PROTO_SKIP_bossMainStep
-void bossMainStep(void);
+void func_boss_80033AF0(void);
 #endif
 #ifndef PROTO_SKIP_bossShockwaveTriggerDamage
 void bossShockwaveTriggerDamage(void);

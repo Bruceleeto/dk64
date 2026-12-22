@@ -60,7 +60,9 @@ typedef double  f64;    /* double prec floating point */
 #if !defined(_SIZE_T) && !defined(_SIZE_T_) && !defined(_SIZE_T_DEF)
 #define _SIZE_T
 #define _SIZE_T_DEF         /* exeGCC size_t define label */
-#if (_MIPS_SZLONG == 32)
+#if defined(TARGET_PC)      /* the ports: the host's size_t, so <stddef.h> (which sees _SIZE_T) agrees */
+typedef __SIZE_TYPE__   size_t;
+#elif (_MIPS_SZLONG == 32)
 typedef unsigned int    size_t;
 #endif
 #if (_MIPS_SZLONG == 64)

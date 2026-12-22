@@ -24,7 +24,7 @@ typedef struct {
     // u8 unkB; // PADDING
 } Struct8002FB10_race_8002FB70;
 
-IMPORTED_DATA Struct8002FB10_race_8002FB70 D_race_8002FB10[] = {
+Struct8002FB10_race_8002FB70 D_race_8002FB10[] = {
     { 0x0010, -360.0f, 0x00 },
     { 0x0011, -19.0f,  0x00 },
     { 0x0017, -20.0f,  0x01 },
@@ -34,12 +34,8 @@ IMPORTED_DATA Struct8002FB10_race_8002FB70 D_race_8002FB10[] = {
     { 0x0038, -20.0f,  0x02 },
     { 0x003C, -20.0f,  0x02 },
 };
-#ifdef TARGET_PC
-// imported/race/func_race_80024000 names this table race_TEXT_END (the same address on the N64)
-__asm__(".globl race_TEXT_END\n.set race_TEXT_END, D_race_8002FB10");
-#endif
 
-IMPORTED_DATA Struct8002FB10_race_8002FB70 D_race_8002FB70[] = {
+Struct8002FB10_race_8002FB70 D_race_8002FB70[] = {
     { 0x0026, -20.0f, 0x01 },
     { 0x0028, -20.0f, 0x02 },
     { 0x0032, -20.0f, 0x02 },
@@ -59,7 +55,7 @@ static s32 D_race_8002FB94[] = {
 #if !defined(NONMATCHING) || defined(NMOFF_func_race_80024000)
 #pragma GLOBAL_ASM("asm/nonmatchings/race/code_0/func_race_80024000.s")
 #else
-// C: imported/race/func_race_80024000.c (tools/import_fn.py)
+// C: imported/race/func_race_80024000.c
 #endif
 
 /*
@@ -83,7 +79,7 @@ void func_race_80024000(void) {
         var_t0 = &D_race_8002FB70;
     }
     sp44 = gCurrentActorPointer->unkB8;
-    sp40 = func_global_asm_80612794(gCurrentActorPointer->unkE0 * 11.4) * 20.0f;
+    sp40 = mathSinF(gCurrentActorPointer->unkE0 * 11.4) * 20.0f;
     if (sqrtf(((gCurrentActorPointer->x_position - D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk0) * (gCurrentActorPointer->x_position - D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk0)) + ((gCurrentActorPointer->z_position - D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk4) * (gCurrentActorPointer->z_position - D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk4))) < D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk7) {
         var_f12 = ABS(gCurrentActorPointer->y_position - (f32)D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk2);
         if (var_f12 < 80.0f) {
@@ -106,7 +102,7 @@ void func_race_80024000(void) {
     var_f0 = MIN(6.0f, var_f0);
     var_f0 = MAX(-6.0f, var_f0);
     var_f0 += ((D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk8 - (gCurrentActorPointer->unkB8 / 10.0f)) * 0.8);
-    var_v1 = (s16)((func_global_asm_80611BB4(-(gCurrentActorPointer->x_position - D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk0), -(gCurrentActorPointer->z_position - D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk4)) * 4096.0) / TWO_PI) - gCurrentActorPointer->unkEE;
+    var_v1 = (s16)((mathAtan2(-(gCurrentActorPointer->x_position - D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk0), -(gCurrentActorPointer->z_position - D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk4)) * 4096.0) / TWO_PI) - gCurrentActorPointer->unkEE;
     if (var_v1 >= 0x800) {
         var_v1 -= 4096.0;
     }
@@ -114,16 +110,16 @@ void func_race_80024000(void) {
         var_v1 += 4096.0;
     }
     sp50 = (gCurrentActorPointer->unkB8 * var_v1) / 10000.0;
-    var_f20 = func_global_asm_80612794(gCurrentActorPointer->unkEE) * sp44;
-    var_f22 = func_global_asm_80612790(gCurrentActorPointer->unkEE) * sp44;
+    var_f20 = mathSinF(gCurrentActorPointer->unkEE) * sp44;
+    var_f22 = mathCosF(gCurrentActorPointer->unkEE) * sp44;
     if (gCurrentActorPointer->unk6A & 1) {
-        var_f20 += func_global_asm_80612794(gCurrentActorPointer->unkDC) * sp40;
-        var_f22 += func_global_asm_80612790(gCurrentActorPointer->unkDC) * sp40;
+        var_f20 += mathSinF(gCurrentActorPointer->unkDC) * sp40;
+        var_f22 += mathCosF(gCurrentActorPointer->unkDC) * sp40;
     }
-    var_f20 += (func_global_asm_80612794(gCurrentActorPointer->unkEE) * var_f0) + (func_global_asm_80612790(gCurrentActorPointer->unkEE) * sp50);
-    var_f22 += (func_global_asm_80612790(gCurrentActorPointer->unkEE) * var_f0) - (func_global_asm_80612794(gCurrentActorPointer->unkEE) * sp50);
+    var_f20 += (mathSinF(gCurrentActorPointer->unkEE) * var_f0) + (mathCosF(gCurrentActorPointer->unkEE) * sp50);
+    var_f22 += (mathCosF(gCurrentActorPointer->unkEE) * var_f0) - (mathSinF(gCurrentActorPointer->unkEE) * sp50);
     sp44 = sqrtf((var_f20 * var_f20) + (var_f22 * var_f22));
-    temp_f0_2 = func_global_asm_80611BB4(var_f20, var_f22);
+    temp_f0_2 = mathAtan2(var_f20, var_f22);
     if (gCurrentActorPointer->y_acceleration != -20.0f && gCurrentActorPointer->y_acceleration != -360.0f) {
         gCurrentActorPointer->unkB8 = D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk8 * 10.0;
     } else {
@@ -191,7 +187,7 @@ void func_race_80024690(void) {
     Struct807FDCA0_unk14 *pt;
 
     a178 = gCurrentActorPointer->unk178;
-    a17C = gCurrentActorPointer->unk17C;
+    a17C = (A17C_80024690 *)gCurrentActorPointer->unk17C;
     aaD = NULL;
     sp4C = a178->unk30;
     if (current_map == MAP_CAVES_BEETLE_RACE) {
@@ -231,7 +227,7 @@ void func_race_80024690(void) {
         }
         if (!isFlagSet(flagIndex, FLAG_TYPE_TEMPORARY) && !isFlagSet(a17C->unk18, FLAG_TYPE_PERMANENT)) {
             playCutscene(gCurrentActorPointer, 0, 1);
-            func_global_asm_80629174();
+            currentActorClearFlag();
             setFlag(flagIndex, TRUE, FLAG_TYPE_TEMPORARY);
         } else {
             a178->unk35 = 3;
@@ -249,7 +245,7 @@ void func_race_80024690(void) {
         gCurrentActorPointer->y_acceleration = -40.0f;
         gCurrentActorPointer->y_velocity = 400.0f;
     }
-    if (func_global_asm_806CCC10()) {
+    if (playerIsDamageOrKnockbackState()) {
         gCurrentActorPointer->unk132 = 1;
     } else {
         gCurrentActorPointer->unk132 = 2;
@@ -272,9 +268,9 @@ void func_race_80024690(void) {
         case 1: // switch 1
             if (a178->unk34 == 2) {
                 if (current_map == MAP_CAVES_BEETLE_RACE) {
-                    func_global_asm_8072B324(gCurrentActorPointer, 0x10E);
+                    actorSetTargetSpeed(gCurrentActorPointer, 0x10E);
                 } else {
-                    func_global_asm_8072B324(gCurrentActorPointer, 0xAA);
+                    actorSetTargetSpeed(gCurrentActorPointer, 0xAA);
                 }
                 D_global_asm_807FDC90->unk35 = 0xA;
                 playActorAnimation(gCurrentActorPointer, 0x282);
@@ -282,7 +278,7 @@ void func_race_80024690(void) {
                 break;
             }
         case 2: // switch 1
-            func_global_asm_8072B438(0);
+            actorApproachTargetSpeed(0);
             sp6C = gCurrentActorPointer->x_position - D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk0;
             sp68 = gCurrentActorPointer->z_position - D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk4;
             if (sqrtf(SQ(sp68) + SQ(sp6C)) < D_global_asm_807FDCA0->unk14[D_global_asm_807FDC90->unk25].unk7) {
@@ -300,10 +296,10 @@ void func_race_80024690(void) {
                     }
                 }
             }
-            sp66 = (func_global_asm_80611BB4(-sp6C, -sp68) * 4096.0) / MATH_2PI_F;
+            sp66 = (mathAtan2(-sp6C, -sp68) * 4096.0) / MATH_2PI_F;
             temp = (sp66 + sp66 - gCurrentActorPointer->unkEE) & 0xFFF;
-            func_global_asm_806DF494(&gCurrentActorPointer->y_rotation, temp, 0x32);
-            func_global_asm_806DF494(&gCurrentActorPointer->unkEE, sp66, 0xF);
+            mathAngleStepToward(&gCurrentActorPointer->y_rotation, temp, 0x32);
+            mathAngleStepToward(&gCurrentActorPointer->unkEE, sp66, 0xF);
             if ((sp44[D_global_asm_807FDC90->unk24].unk0 == D_global_asm_807FDC90->unk25) && (sp44[D_global_asm_807FDC90->unk24].unk8 == 2) && (a178->unk34 == 3)) {
                 if (a178->unk36 == 1) {
                     gCurrentActorPointer->control_state = 0xA;
@@ -315,15 +311,15 @@ void func_race_80024690(void) {
             }
             break;
         case 3: // switch 1
-            func_global_asm_8072B438(0x200);
+            actorApproachTargetSpeed(0x200);
             break;
         case 4: // switch 1
-            func_global_asm_8072B438(0x200);
+            actorApproachTargetSpeed(0x200);
             gCurrentActorPointer->y_velocity = 200.0f;
             gCurrentActorPointer->control_state++;
             break;
         case 5: // switch 1
-            func_global_asm_8072B438(0x200);
+            actorApproachTargetSpeed(0x200);
             break;
         case 6: // switch 1
             if (D_global_asm_807FDC90->unk2E) {
@@ -380,7 +376,7 @@ void func_race_80024690(void) {
             break;
         case 7: // switch 1
             if (current_map == MAP_AZTEC_BEETLE_RACE) {
-                func_global_asm_8072B324(gCurrentActorPointer, 0xB4);
+                actorSetTargetSpeed(gCurrentActorPointer, 0xB4);
             }
             func_race_80024000();
             break;
@@ -390,8 +386,8 @@ void func_race_80024690(void) {
             break;
         case 9: // switch 1
             D_global_asm_807FDC90->unk35 = 8;
-            func_global_asm_8072B324(gCurrentActorPointer, 0);
-            func_global_asm_8072B438(0x200);
+            actorSetTargetSpeed(gCurrentActorPointer, 0);
+            actorApproachTargetSpeed(0x200);
             if (gCurrentActorPointer->control_state_progress == 0) {
                 playActorAnimation(gCurrentActorPointer, 0x287);
                 gCurrentActorPointer->control_state_progress += 1;
@@ -400,7 +396,7 @@ void func_race_80024690(void) {
         case 10: // switch 1
             switch (gCurrentActorPointer->control_state_progress) { // switch 4; irregular
                 case 0: // switch 4
-                    func_global_asm_8072B324(gCurrentActorPointer, 0);
+                    actorSetTargetSpeed(gCurrentActorPointer, 0);
                     D_global_asm_807FDC90->unk35 = 8;
                     gCurrentActorPointer->control_state_progress = 1;
                     break;
@@ -415,7 +411,7 @@ void func_race_80024690(void) {
                     gCurrentActorPointer->control_state_progress++;
                     break;
             }
-            func_global_asm_8072B438(0x200);
+            actorApproachTargetSpeed(0x200);
             break;
     }
     switch (a178->unk34) { // switch 2
@@ -428,13 +424,13 @@ void func_race_80024690(void) {
                     break;
                 case 1: // switch 5
                     if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-                        func_global_asm_8061CB08();
+                        camResumePath();
                         a178->unk35++;
                     }
                     break;
                 case 2: // switch 5
-                    if (func_global_asm_80629148() != 0) {
-                        func_global_asm_80629174();
+                    if (currentActorTestClearFlag() != 0) {
+                        currentActorClearFlag();
                         a178->unk35++;
                     }
                     break;
@@ -445,7 +441,7 @@ void func_race_80024690(void) {
             break;
         case 1: // switch 2
             if (a178->unk35 == 0) {
-                func_global_asm_806F8BC4(0xB, 1, 0);
+                slotQueueUpdate(0xB, 1, 0);
                 a178->unk35++;
             }
             break;
@@ -461,14 +457,14 @@ void func_race_80024690(void) {
             break;
         case 4: // switch 2
             if (a178->unk35 == 0) {
-                func_global_asm_806F8D58(0xB, 0);
+                slotQueueCancel(0xB, 0);
                 a178->unkD0 = 0;
                 if (!isFlagSet(a17C->unk18, FLAG_TYPE_PERMANENT)) {
                     cutsceneIndex = D_race_8002FB94[func_race_8002E8EC(a178, a17C->unk4, a17C->unk1C)];
                     playCutscene(gCurrentActorPointer, cutsceneIndex, 1);
-                    func_global_asm_80629174();
+                    currentActorClearFlag();
                 } else {
-                    func_global_asm_805FF544();
+                    mapCheckAutoTransition();
                 }
                 a178->unk35++;
             }
@@ -477,10 +473,10 @@ void func_race_80024690(void) {
             switch (a178->unk35) { // switch 3
                 case 0: // switch 3
                     if (!isFlagSet(a17C->unk18, FLAG_TYPE_PERMANENT)) {
-                        func_global_asm_80605314(gCurrentPlayer, 0);
+                        sfxStopSlotSound(gCurrentPlayer, 0);
                         setAction(0x55, NULL, 0);
                         gCurrentActorPointer->unkB8 = 0.0f;
-                        if (func_race_80024634(a178, a17C)) {
+                        if (func_race_80024634((RaceStruct8 *)a178, (RaceStruct9 *)a17C)) {
                             gCurrentActorPointer->control_state = 0xA;
                             gCurrentActorPointer->control_state_progress = 0;
                         } else {
@@ -497,8 +493,8 @@ void func_race_80024690(void) {
                     break;
                 case 2: // switch 3
                     if (!(gCurrentActorPointer->object_properties_bitfield & 0x02000000)) {
-                        func_global_asm_8061CB08();
-                        if (!func_race_80024634(a178, a17C)) {
+                        camResumePath();
+                        if (!func_race_80024634((RaceStruct8 *)a178, (RaceStruct9 *)a17C)) {
                             a178->unk35 = 4;
                         }
                         a178->unk35++;
@@ -506,12 +502,12 @@ void func_race_80024690(void) {
                     }
                     break;
                 case 3: // switch 3
-                    if (func_global_asm_80629148()) {
-                        func_global_asm_80629174();
+                    if (currentActorTestClearFlag()) {
+                        currentActorClearFlag();
                         if (current_map == MAP_AZTEC_BEETLE_RACE) {
-                            func_global_asm_8063DA40(0x48, 0xA);
+                            csModelStateSetFirstByte(0x48, 0xA);
                         } else {
-                            func_global_asm_8063DA40(1, 0xA);
+                            csModelStateSetFirstByte(1, 0xA);
                         }
                         a178->unk35++;
                     }
@@ -522,12 +518,12 @@ void func_race_80024690(void) {
                     }
                     break;
                 case 5: // switch 3
-                    if (func_global_asm_80629148()) {
-                        func_global_asm_80629174();
+                    if (currentActorTestClearFlag()) {
+                        currentActorClearFlag();
                         if (isFlagSet(a17C->unk18, FLAG_TYPE_PERMANENT)) {
-                            func_global_asm_805FF544();
+                            mapCheckAutoTransition();
                         } else {
-                            func_global_asm_806ACC00(1);
+                            hudSpawnTextScreen(1);
                         }
                         a178->unk35++;
                     }
@@ -535,13 +531,13 @@ void func_race_80024690(void) {
             }
             break;
     }
-    func_global_asm_80729E6C();
-    func_global_asm_80665160(gCurrentActorPointer, gCurrentActorPointer->unkEE, gCurrentActorPointer->unkEE);
-    func_global_asm_806651FC(gCurrentActorPointer);
-    func_global_asm_80665564(gCurrentActorPointer, 0.0f);
-    func_global_asm_8065D254(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xE, 0xE, 1, 0x96, 0x78, 0, 1.0f);
+    actorApplyGravity();
+    actorStepPhysics(gCurrentActorPointer, gCurrentActorPointer->unkEE, gCurrentActorPointer->unkEE);
+    actorApplyVelocity(gCurrentActorPointer);
+    actorUpdateFloorContactAndTilt(gCurrentActorPointer, 0.0f);
+    billboardSubmit(gCurrentActorPointer, 0x3C8, 0x40, 0x40, 0xE, 0xE, 1, 0x96, 0x78, 0, 1.0f);
     if (a178->unk34 == 2) {
-        func_race_8002F490(a178);
+        func_race_8002F490((Struct8002F490 *)a178);
     }
     renderActor(gCurrentActorPointer, 0);
 }

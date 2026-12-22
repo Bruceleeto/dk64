@@ -128,7 +128,7 @@ enum JetpacGameState {
     JETPAC_STATE_GAME_OVER = 5
 };
 
-/* jetpacGame; jetpacLedges, jetpacPlayer, jetpacLasers and jetpacActors are symbols inside it. */
+/* D_jetpac_8002EC30; jetpacLedges, jetpacPlayer, jetpacLasers and jetpacActors are symbols inside it. */
 typedef struct JetpacGlobal {
     /* 0x000 */ u32 buttons;
     /* 0x004 */ u32 prevButtons;
@@ -168,7 +168,7 @@ typedef struct JetpacCell {
     /* 0x64 */ u8 color[4];
 } JetpacCell;
 
-extern JetpacGlobal jetpacGame;
+extern JetpacGlobal D_jetpac_8002EC30;
 extern JetpacState jetpacPlayer;
 extern JetpacCell jetpacGrid[24][32];
 

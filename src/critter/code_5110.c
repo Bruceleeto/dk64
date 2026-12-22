@@ -14,13 +14,13 @@ typedef struct {
 } AAD_critter_80029118;
 
 // .data
-s8 D_critter_80029FA0 = 0; // Referenced in func_global_asm_806F54E0
+s8 D_critter_80029FA0 = 0; // Referenced in gridCollectItem
 static u16 D_critter_80029FA4 = 0;
 static s8 D_critter_80029FA8 = 0;
 
 extern u16 D_global_asm_807FCC44;
 
-s32 func_global_asm_806A2A10(s32, s32, u8);
+s32 hudSpawnCountdownTimer(s32, s32, u8);
 s32 (*func_critter_80029110(s32))(s32 *, s32);
 
 // rodata
@@ -28,7 +28,7 @@ s32 (*func_critter_80029110(s32))(s32 *, s32);
 // const char D_critter_8002A19C[] = "TIME OUT!";
 
 s32 (*func_critter_80029110(s32 arg0))(s32 *, s32) {
-    return ~arg0;
+    return (s32 (*)(s32 *, s32))(~arg0);
 }
 
 extern OSIoMesg D_global_asm_807ECE00;
@@ -63,7 +63,7 @@ void func_critter_80029118(void) {
         temp = D_global_asm_807FCC44;
         D_critter_80029FA4 = temp;
         D_global_asm_807FCC44 = temp2;
-        func_global_asm_806F8A8C(4, 0, 0);
+        slotQueueSetShownValue(4, 0, 0);
         switch (current_map) {
             case MAP_DIVE_BARREL:
                 aaD->unk4 = 60; // 60 seconds on the clock?
@@ -88,7 +88,7 @@ void func_critter_80029118(void) {
     switch (gCurrentActorPointer->control_state) {
         case 0x0:
             if (is_cutscene_active == 1) {
-                if (func_global_asm_8061CB38()) {
+                if (camIsPathPaused()) {
                     switch (current_map) {
                         case MAP_DIVE_BARREL:
                             textIndex = 0;
@@ -106,15 +106,15 @@ void func_critter_80029118(void) {
                     loadText(gCurrentActorPointer, 0x19, textIndex);
                     gCurrentActorPointer->control_state = 1;
                     
-                    func_global_asm_806A2A10(0xDC, 0x2A, aaD->unk4);
+                    hudSpawnCountdownTimer(0xDC, 0x2A, aaD->unk4);
                 }
             }
             break;
         case 0x1:
             if (!(gCurrentActorPointer->object_properties_bitfield & 0x2000000)) {
-                func_global_asm_8061CB08();
+                camResumePath();
                 gCurrentActorPointer->control_state = 2;
-                func_global_asm_806A2B08(gCurrentActorPointer->unk11C);
+                hudCountdownTimerStart(gCurrentActorPointer->unk11C);
                 playSong(MUSIC_8_BONUS_MINIGAMES, 1.0f);
             }
             break;
@@ -123,7 +123,7 @@ void func_critter_80029118(void) {
             while ((u32)(var_s0) & 7) {
                 var_s0++;
             }
-            temp = &osWritebackDCache;
+            temp = (u32)&osWritebackDCache;
             temp_v1 = func_critter_80029110(~temp);
             if (D_critter_80029FA0 <= 0) {
                 gCurrentActorPointer->control_state = 3;
@@ -131,18 +131,18 @@ void func_critter_80029118(void) {
             temp_v1(var_s0, 0x10);
 
             sp50 = func_critter_80029110(-0xDC1);
-            temp = &osPiStartDma;
-            dmafunc = func_critter_80029110(~temp);
-            dmafunc(&D_global_asm_807ECE00, 0, 0, sp50, var_s0, 0x10, &D_global_asm_807655F0);
+            temp = (u32)&osPiStartDma;
+            dmafunc = (s32 (*)(OSIoMesg *, s32,  s32,  u32,  s32 *, u32,  OSMesgQueue *))(func_critter_80029110(~temp));
+            dmafunc(&D_global_asm_807ECE00, 0, 0, (u32)sp50, var_s0, 0x10, (OSMesgQueue *)&D_global_asm_807655F0);
 
             if (gCurrentActorPointer->unk11C->control_state == 5) {
                 gCurrentActorPointer->control_state = 0xFF;
             }
-            temp = &osRecvMesg;
-            recvfunc = func_critter_80029110(~temp);
-            recvfunc(&D_global_asm_807655F0, NULL, 1);
+            temp = (u32)&osRecvMesg;
+            recvfunc = (s32 (*)(OSMesgQueue *, void **, s32))(func_critter_80029110(~temp));
+            recvfunc((OSMesgQueue *)&D_global_asm_807655F0, NULL, 1);
 
-            temp = &osInvalDCache;
+            temp = (u32)&osInvalDCache;
             temp_v1 = func_critter_80029110(~temp);
             temp_v1(var_s0, 0x10);
             // fake match
@@ -157,7 +157,7 @@ void func_critter_80029118(void) {
             break;
         case 0x3:
             gCurrentActorPointer->unk11C->control_state = 1;
-            aaD->unk2 = func_global_asm_806FDB8C(1, "WELL DONE!", 2, 160.0f, 100.0f, 0.0f);
+            aaD->unk2 = gfxResourceCreate(1, "WELL DONE!", 2, 160.0f, 100.0f, 0.0f);
             playSound(0x143, 0x7FFF, 63.0f, 1.0f, 0, 0);
             aaD->unk0 = 0x78;
             gCurrentActorPointer->control_state = 0xFE;
@@ -192,20 +192,20 @@ void func_critter_80029118(void) {
                         setFlag(flagIndex, TRUE, FLAG_TYPE_PERMANENT);
                     }
                     D_global_asm_807FCC44 = D_critter_80029FA4;
-                    func_global_asm_806F8A8C(4, 0, D_critter_80029FA4);
+                    slotQueueSetShownValue(4, 0, D_critter_80029FA4);
 #ifdef TARGET_PC
                     // Entered without a barrel to return to (the warp menu): sp40 stayed uninitialised,
                     // a garbage map number. Go to the Training Grounds, where these barrels are.
                     sp40 = MAP_TRAINING_GROUNDS;
 #endif
-                    func_global_asm_805FF800(&sp40, &sp3C);
-                    func_global_asm_805FF628(sp40, 0);
+                    mapFindPreviousSavedMap(&sp40, &sp3C);
+                    mapTransitionExitCurrent(sp40, 0);
                 }
             }
             break;
         case 0xFF:
             D_critter_80029FA8 = FALSE;
-            aaD->unk2 = func_global_asm_806FDB8C(1, "TIME OUT!", 2, 160.0f, 100.0f, 0.0f);
+            aaD->unk2 = gfxResourceCreate(1, "TIME OUT!", 2, 160.0f, 100.0f, 0.0f);
             aaD->unk0 = 0x78;
             gCurrentActorPointer->control_state = 0xFE;
             break;
@@ -224,7 +224,7 @@ Gfx *func_critter_800296DC(Gfx *dl, Actor *arg1) {
     gSPMatrix(dl++, &D_2000180, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
 
     if (arg1->control_state == 0xFE) {
-        dl = func_global_asm_806FE078(dl, aaD->unk2, 2, 160.0f, 100.0f, 0.0f, 1.5f);
+        dl = textDrawAnimated(dl, aaD->unk2, 2, 160.0f, 100.0f, 0.0f, 1.5f);
     }
     return dl;
 }

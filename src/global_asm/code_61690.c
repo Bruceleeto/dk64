@@ -3,7 +3,7 @@
 
 // handwritten asm, to rewrite in C
 #ifndef __GNUC__
-#pragma GLOBAL_ASM("hasm/global_asm/func_global_asm_8065C990.s")
+#pragma GLOBAL_ASM("hasm/global_asm/lightApplyToVertices.s")
 #else
 #include "hasm_c.h"
 
@@ -45,7 +45,7 @@ static u8 lightByte(f32 v) {
 // Vertex lighting: for each vertex in [start, end) (stride in vertices), ambient
 // plus each light's colour times its intensity, scaled by 255 or by the vertex
 // colour, written back as the vertex colour. Squared distances are 64-bit.
-void func_global_asm_8065C990(Vtx *start, Vtx *end, s32 stride, LightSource *lights, s32 lightCount, s32 useVertexColor) {
+void lightApplyToVertices(Vtx *start, Vtx *end, s32 stride, LightSource *lights, s32 lightCount, s32 useVertexColor) {
     u8 *v = (u8 *)start;
     LightSource *lightsEnd = lights + lightCount;
     f32 scale = 255.0f; // only replaced by vertex colours, and kept across vertices

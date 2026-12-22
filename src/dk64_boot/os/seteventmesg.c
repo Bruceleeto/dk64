@@ -1,6 +1,8 @@
 #include <ultra64.h>
 #include "osint.h"
 #include "macros.h"
+u32 __osDisableInt(void);
+void __osRestoreInt(u32);
 
 __OSEventState __osEventStateTab[OS_NUM_EVENTS] ALIGNED(8);
 

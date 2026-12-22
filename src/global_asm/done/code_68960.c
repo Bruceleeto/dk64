@@ -16,7 +16,7 @@ static GlobalASMStruct70 D_global_asm_80748B70[6] = {
     {MAP_CAVES, -1,  800},
 };
 
-void func_global_asm_80663C60(f32 *arg0, s16 arg1) {
+void mapUpdateFogDistance(f32 *arg0, s16 arg1) {
     s16 sp26;
     f32 temp_f0;
     f32 temp_f0_2;
@@ -26,7 +26,7 @@ void func_global_asm_80663C60(f32 *arg0, s16 arg1) {
 
     sp26 = 6;
     if (current_map == MAP_CASTLE) {
-        if (func_global_asm_8061CC00()) {
+        if (camIsFollowingActive()) {
             phi_f2 = 2200.0f;
         } else {
             phi_f2 = 900.0f;

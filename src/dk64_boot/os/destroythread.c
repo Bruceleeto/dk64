@@ -1,5 +1,7 @@
 #include <ultra64.h>
 #include "osint.h"
+u32 __osDisableInt(void);
+void __osRestoreInt(u32);
 
 void osDestroyThread(OSThread *t)
 {

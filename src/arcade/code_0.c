@@ -1,5 +1,7 @@
 #include "common.h"
 #include "arcade_int.h"
+void func_global_asm_80737924(s32);
+Gfx *screenFadeUpdate(Gfx *dl, u8 arg1);
 
 extern s32 D_arcade_8004A30C;
 extern s32 D_arcade_8004A310;
@@ -25031,10 +25033,10 @@ u8 D_arcade_8004A788[] = {
 extern uSprite D_arcade_8004BC20[2];
 extern uSprite D_arcade_8004BC50[2];
 
-extern void func_global_asm_8060A9BC(void);
-extern void func_global_asm_8060AC7C(void);
-extern Gfx *func_global_asm_806FD490(Gfx *, s32, s32 x, s32 y, char *string);
-extern void func_global_asm_8070E8F0(Gfx**, Sprite*);
+extern void controllerStartRead(void);
+extern void controllerUpdate(void);
+extern Gfx *textDrawString(Gfx *, s32, s32 x, s32 y, char *string);
+extern void dlAppendTextureLoad(Gfx**, Sprite*);
 
 void func_arcade_8002419C(void *arg0, Gfx **arg1);
 void func_arcade_80024940(Gfx **gpp);
@@ -25057,25 +25059,25 @@ void func_arcade_80024000(void) {
     Gfx *dl;
     s32 sp28;
 
-    func_global_asm_8060A9BC();
-    func_global_asm_80610044(D_global_asm_8076A050[D_global_asm_807444FC], D_global_asm_8076A088, 3, 1, 0x4D2, 1);
+    controllerStartRead();
+    schedSubmitGfxTask(D_global_asm_8076A050[D_global_asm_807444FC], D_global_asm_8076A088, 3, 1, 0x4D2, 1);
     D_global_asm_807444FC ^= 1;
     object_timer++;
-    D_global_asm_8076A048 = D_global_asm_807444FC * 0x11B0 + &D_global_asm_80767CE8;
-    func_global_asm_8060AC7C();
+    D_global_asm_8076A048 = (s32)(D_global_asm_807444FC * 0x11B0 + &D_global_asm_80767CE8);
+    controllerUpdate();
     if (((D_global_asm_8076A0B1 & 1) != 0) && (D_global_asm_807FD888 == 31.0f)) {
         dl = D_global_asm_8076A050[D_global_asm_807444FC];
     } else {
-        func_arcade_8002419C(D_global_asm_8076A048, &dl);
+        func_arcade_8002419C((void *)D_global_asm_8076A048, &dl);
     }
-    dl = func_global_asm_80704484(dl, 0);
+    dl = screenFadeUpdate(dl, 0);
     if (is_cutscene_active != 3) {
         sp28 = D_global_asm_8076A048 + 0xDB0;
-        func_global_asm_805FE71C(dl, D_global_asm_807444FC, &D_global_asm_8076A088, 0);
-        func_global_asm_805FE7B4(sp28, D_global_asm_8076A048, &D_global_asm_8076A08C, 1);
+        gfxEndDisplayList(dl, D_global_asm_807444FC, &D_global_asm_8076A088, 0);
+        gfxEndSubDisplayList((Gfx *)sp28, (Gfx *)D_global_asm_8076A048, &D_global_asm_8076A08C, 1);
         return;
     }
-    func_global_asm_805FE71C(dl, D_global_asm_807444FC, &D_global_asm_8076A088, 1);
+    gfxEndDisplayList(dl, D_global_asm_807444FC, &D_global_asm_8076A088, 1);
 }
 
 void func_arcade_8002419C(void *arg0, Gfx **arg1) {
@@ -25086,7 +25088,7 @@ void func_arcade_8002419C(void *arg0, Gfx **arg1) {
     gSPDisplayList(dl++, &D_1000090);
     gSPDisplayList(dl++, &D_1000040);
     gDPPipeSync(dl++);
-    dl = func_global_asm_805FE4D4(dl);
+    dl = gfxSetFrameBufferColorImage(dl);
     gDPSetColorDither(dl++,G_CD_MAGICSQ);
     gDPSetAlphaDither(dl++,G_AD_PATTERN);
     gDPSetFillColor(dl++, 0x00050005);
@@ -25099,23 +25101,23 @@ void func_arcade_80024320(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        func_global_asm_8060C648(0x15, 0, i, 0, arcade_saved_high_scores[i]);
-        func_global_asm_8060C648(0x12, 0, i, 0, arcade_saved_high_score_initials[i][0]);
-        func_global_asm_8060C648(0x13, 0, i, 0, arcade_saved_high_score_initials[i][1]);
-        func_global_asm_8060C648(0x14, 0, i, 0, arcade_saved_high_score_initials[i][2]);
+        eepromSetField(0x15, 0, i, 0, arcade_saved_high_scores[i]);
+        eepromSetField(0x12, 0, i, 0, arcade_saved_high_score_initials[i][0]);
+        eepromSetField(0x13, 0, i, 0, arcade_saved_high_score_initials[i][1]);
+        eepromSetField(0x14, 0, i, 0, arcade_saved_high_score_initials[i][2]);
     }
     arcade_high_score = arcade_saved_high_scores[0];
-    func_global_asm_8060DEA8();
+    eepromRequestSaveRecords();
 }
 
 void func_arcade_8002440C(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        arcade_saved_high_scores[i] = func_global_asm_8060C6B8(0x15, 0, i, 0);
-        arcade_saved_high_score_initials[i][0] = func_global_asm_8060C6B8(0x12, 0, i, 0);
-        arcade_saved_high_score_initials[i][1] = func_global_asm_8060C6B8(0x13, 0, i, 0);
-        arcade_saved_high_score_initials[i][2] = func_global_asm_8060C6B8(0x14, 0, i, 0);
+        arcade_saved_high_scores[i] = eepromGetField(0x15, 0, i, 0);
+        arcade_saved_high_score_initials[i][0] = eepromGetField(0x12, 0, i, 0);
+        arcade_saved_high_score_initials[i][1] = eepromGetField(0x13, 0, i, 0);
+        arcade_saved_high_score_initials[i][2] = eepromGetField(0x14, 0, i, 0);
     }
     arcade_high_score = arcade_saved_high_scores[0];
 }
@@ -25141,7 +25143,7 @@ void arcade_draw_text(Gfx **gpp, char *string) {
     gDPSetPrimColor(gp++, 0, 0, arcade_text_red, arcade_text_green, arcade_text_blue, arcade_text_alpha);
     gDPSetCombineMode(gp++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
     gDPSetRenderMode(gp++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
-    *gpp = func_global_asm_806FD490(gp, 2, (s16)arcade_text_x, (s16)arcade_text_y, string);
+    *gpp = textDrawString(gp, 2, (s16)arcade_text_x, (s16)arcade_text_y, string);
 }
 
 // cycle_rng
@@ -25399,9 +25401,9 @@ void func_arcade_80024C34(void) {
             }
         }
         if (D_arcade_8004A740) { // arcade_is_in_nintendo_coin_mode
-            func_global_asm_805FF898();
+            mapTransitionToPreviousOrExit();
         } else {
-            func_global_asm_805FF378(MAP_MAIN_MENU, 0);
+            mapRequestTransition(MAP_MAIN_MENU, 0);
         }
         D_arcade_8004A73C = 1;
     }
@@ -25546,7 +25548,7 @@ void func_arcade_800252D8(Gfx **arg0) {
         }
     }
     if (D_global_asm_80770DF8 == 0 && arcade_next_sfx > 0) {
-        func_global_asm_80737638(D_global_asm_8076D1F8, arcade_next_sfx, 0x7FFF, 0x3F, 1.0f, 0, &D_global_asm_80770DF8);
+        func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, arcade_next_sfx, 0x7FFF, 0x3F, 1.0f, 0, (struct sndstate **)&D_global_asm_80770DF8);
     }
     if (arcade_high_score < arcade_current_score) {
         arcade_high_score = arcade_current_score;
@@ -25637,7 +25639,7 @@ void func_arcade_800255F4(Gfx **arg0) {
                 break;
             case 1:
                 if (!D_arcade_8004A744) {
-                    func_global_asm_8060C8AC(2);
+                    eepromInitConfigs(2);
                     func_arcade_8002440C();
                     func_arcade_80024320();
                     if (arcade_high_score < arcade_current_score)
@@ -25671,7 +25673,7 @@ void func_arcade_800257D8(void) {
     } else {
         D_arcade_8004A76C = D_arcade_8004C723 / 4 + 1;
     }
-    func_global_asm_80737638(D_global_asm_8076D1F8, 0x47, 0x7fff, 0x3f, 1.0f, 0, 0);
+    func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, 0x47, 0x7fff, 0x3f, 1.0f, 0, 0);
     D_arcade_8004C724 = 2;
     arcade_game_state = 1;
 }
@@ -25764,27 +25766,27 @@ void func_arcade_80025C08(Gfx **arg0, s32 arg1, s32 arg2, s32 arg3) {
         G_IM_SIZ_16b, 0, 0
     );
     dl = *arg0;
-    func_global_asm_8070E8F0(&dl, D_arcade_8004BB30 + D_global_asm_807444FC);
-    func_global_asm_8070F2C8(0x400, D_arcade_8004C6D6, 0, 0);
+    dlAppendTextureLoad(&dl, (Sprite *)(D_arcade_8004BB30 + D_global_asm_807444FC));
+    dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D6, 0, 0);
 
     for (i = 0; i < arg3 / 4; i++) {
-        func_global_asm_8070F2FC(&dl, 4 * arg1, 4.0 * (f64)(arg2 + 4 * i + 8));
+        dlAppendTextureRectangle(&dl, 4 * arg1, 4.0 * (f64)(arg2 + 4 * i + 8));
     }//L80025ED8
     D_arcade_8004C71A = arg3 % 4;
     if (D_arcade_8004C71A) {
         switch (D_arcade_8004C71A) {
             case 1:
-                func_global_asm_8070E8F0(&dl, D_arcade_8004BB60 + D_global_asm_807444FC);
+                dlAppendTextureLoad(&dl, (Sprite *)(D_arcade_8004BB60 + D_global_asm_807444FC));
                 break;
             case 2:
-                func_global_asm_8070E8F0(&dl, D_arcade_8004BB90 + D_global_asm_807444FC);
+                dlAppendTextureLoad(&dl, (Sprite *)(D_arcade_8004BB90 + D_global_asm_807444FC));
                 break;
             case 3:
-                func_global_asm_8070E8F0(&dl, D_arcade_8004BBC0 + D_global_asm_807444FC);
+                dlAppendTextureLoad(&dl, (Sprite *)(D_arcade_8004BBC0 + D_global_asm_807444FC));
                 break;
         }
-        func_global_asm_8070F2C8(0x400, D_arcade_8004C6D6, 0, 0);
-        func_global_asm_8070F2FC(&dl, 4 * arg1, 4.0 * (f64)(arg2 + 4 * i + 8));
+        dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D6, 0, 0);
+        dlAppendTextureRectangle(&dl, 4 * arg1, 4.0 * (f64)(arg2 + 4 * i + 8));
     }
     *arg0 = dl;
 }
@@ -25913,13 +25915,13 @@ void func_arcade_80026680(Gfx **gpp) {
     guSprite2DInit(&D_arcade_8004BB00[D_global_asm_807444FC], D_arcade_8004C6D0, 0, 
         D_arcade_8004C719, D_arcade_8004C719, D_arcade_8004C71A, 0, 2, 0, 0
     );
-    func_global_asm_8070E8F0(&dl, &D_arcade_8004BB00[D_global_asm_807444FC]);
-    func_global_asm_8070F2C8(0x400, D_arcade_8004C6D4, 0, 0);
+    dlAppendTextureLoad(&dl, (Sprite *)&D_arcade_8004BB00[D_global_asm_807444FC]);
+    dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D4, 0, 0);
     for (i = 0; i < 0xC; i++) {//L80026800
         word = sp64[i];
         for (j = 0; j < 0x19; j++) {//L8002680C
             if ((1 << j) & word) {
-                func_global_asm_8070F2FC(&dl,  0x3E0 - j * 0x20, ((i * 8 + 0x3F) * 4.0));
+                dlAppendTextureRectangle(&dl,  0x3E0 - j * 0x20, ((i * 8 + 0x3F) * 4.0));
             }
         }
     }
@@ -25937,85 +25939,85 @@ void func_arcade_800268AC(Gfx **gpp) {
     guSprite2DInit(&D_arcade_8004BB00[D_global_asm_807444FC], D_arcade_8004C6D0, NULL, D_arcade_8004C719, D_arcade_8004C719, D_arcade_8004C71A, 0, 2, 0, 0);
     
     sp68 = *gpp;    
-    func_global_asm_8070E8F0(&sp68, &D_arcade_8004BB00[D_global_asm_807444FC]);
-    func_global_asm_8070F2C8(0x400, D_arcade_8004C6D4, 0, 0);
+    dlAppendTextureLoad(&sp68, (Sprite *)&D_arcade_8004BB00[D_global_asm_807444FC]);
+    dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D4, 0, 0);
 
     // Updates/renders girders and bends them based on how many times DK has bounced in the intro
     // Pauline's girders
     for (i = 0; i < 6; i++) {
-        func_global_asm_8070F2FC(&sp68, (i + 17) * 32, 0xE0);
+        dlAppendTextureRectangle(&sp68, (i + 17) * 32, 0xE0);
     }
 
     // Bottom row
     if (D_arcade_8004C708 >= 6) {
         for (i = 0; i < 14; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), 0x380);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), 0x380);
         }
 
         for (i = 14; i != 0x1C; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), ((0xF7 - (i - 0xC) / 2) * 0.875 + 8.0) * 4.0);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), ((0xF7 - (i - 0xC) / 2) * 0.875 + 8.0) * 4.0);
         }
     } else {
         for (i = 0; i < 0x1c; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), 0x368);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), 0x368);
         }
     }
 
     // Second from the bottom
     if (D_arcade_8004C708 >= 5) {
         for (i = 0; i < 0x1A; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), (((((i / 2) + 0xCF) * 0.875) + 8.0) * 4.0));
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), (((((i / 2) + 0xCF) * 0.875) + 8.0) * 4.0));
         }
     } else {
         for (i = 0; i < 0x1A; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), 0x2f4);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), 0x2f4);
         }
     }
 
     // Third from bottom
     if (D_arcade_8004C708 >= 4) {
         for (i = 2; i < 0x1C; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), ((0xbb - (i/2))*0.875 + 8.0)*4.0);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), ((0xbb - (i/2))*0.875 + 8.0)*4.0);
         }
     } else {
         for (i = 2; i < 0x1C; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), 0x281);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), 0x281);
         }
     }
 
     // Fourth from bottom
     if (D_arcade_8004C708 >= 3) {
         for (i = 0; i < 0x1A; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), ((0x8d + (i/2))*0.875 + 8.0)*4.0);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), ((0x8d + (i/2))*0.875 + 8.0)*4.0);
         }
     } else {
         for (i = 0; i < 0x1A; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), 0x20d);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), 0x20d);
         }
     }
 
     // Fifth from bottom
     if (D_arcade_8004C708 >= 2) {
         for (i = 2; i < 0x1C; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), ((0x79 - (i / 2)) * 0.875 + 8.0) * 4.0);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), ((0x79 - (i / 2)) * 0.875 + 8.0) * 4.0);
         }
         } else {
         for (i = 2; i < 0x1C; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), 0x19a);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), 0x19a);
         }
     }
 
     // Top row, the one DK is standing on
     if (D_arcade_8004C708 >= 1) {
         for (i = 0; i < 0x12; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), 0x142);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), 0x142);
         }
         for (i = 0x12; i < 0x1A; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), ((0x53 + ((i - 0x10)/2))*0.875 + 8.0)*4.0);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), ((0x53 + ((i - 0x10)/2))*0.875 + 8.0)*4.0);
         }
     } else {
         for (i = 0; i < 0x1A; i++) {
-            func_global_asm_8070F2FC(&sp68, 0xC0 + (i * 32), 0x142);
+            dlAppendTextureRectangle(&sp68, 0xC0 + (i * 32), 0x142);
         }
     } 
 
@@ -26035,16 +26037,16 @@ void func_arcade_80026EF4(Gfx **arg0) {
         D_arcade_8004C6D4 = 0x400;
         D_arcade_8004C6D0 = D_arcade_80032F18;
         guSprite2DInit(&D_arcade_8004BC50[D_global_asm_807444FC], D_arcade_8004C6D0, NULL, D_arcade_8004C719, D_arcade_8004C719, D_arcade_8004C71A, 0, 2, 0, 0);
-        func_global_asm_8070E8F0(&sp60, (Sprite* ) &D_arcade_8004BC50[D_global_asm_807444FC]);
-        func_global_asm_8070F2C8(0x400, D_arcade_8004C6D6, 0U, 0U);
+        dlAppendTextureLoad(&sp60, (Sprite* ) &D_arcade_8004BC50[D_global_asm_807444FC]);
+        dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D6, 0U, 0U);
         for (i = 0; i < 4; i++)
         {
-            func_global_asm_8070F2FC(&sp60, 0x1DC, (s16) (s32) ((f64) (s32) ((i * 8) + 51.625 + 8.0) * 4.0));
+            dlAppendTextureRectangle(&sp60, 0x1DC, (s16) (s32) ((f64) (s32) ((i * 8) + 51.625 + 8.0) * 4.0));
         }
 
         for (i = 0; i < 4; i++)
         {
-            func_global_asm_8070F2FC(&sp60, 0x31C, (s16) (s32) ((f64) (s32) ((i * 8) + 51.625 + 8.0) * 4.0));
+            dlAppendTextureRectangle(&sp60, 0x31C, (s16) (s32) ((f64) (s32) ((i * 8) + 51.625 + 8.0) * 4.0));
         }
     }
 
@@ -26054,66 +26056,66 @@ void func_arcade_80026EF4(Gfx **arg0) {
     D_arcade_8004C6D0 = D_arcade_80032C20;
     guSprite2DInit(&D_arcade_8004BB00[D_global_asm_807444FC], D_arcade_8004C6D0, NULL, D_arcade_8004C719, D_arcade_8004C719, D_arcade_8004C71A, 0, 2, 0, 0);
 
-    func_global_asm_8070E8F0(&sp60, (Sprite* ) &D_arcade_8004BB00[D_global_asm_807444FC]);
-    func_global_asm_8070F2C8(0x400, D_arcade_8004C6D6, 0U, 0U);
+    dlAppendTextureLoad(&sp60, (Sprite* ) &D_arcade_8004BB00[D_global_asm_807444FC]);
+    dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D6, 0U, 0U);
 
     for (i = 6; i < 34; i++) {
-        func_global_asm_8070F2FC(&sp60, i * 32, 0x380);
+        dlAppendTextureRectangle(&sp60, i * 32, 0x380);
     }
 
     if (D_arcade_8004C708 == 0) {
         for (i = 1; i < 0x1B; ++i) {
             if ((i != 7) && (i != 0x14)) {
-                func_global_asm_8070F2FC(&sp60, (s16) ((i * 32) + 0xC0), 0x2F8);
+                dlAppendTextureRectangle(&sp60, (s16) ((i * 32) + 0xC0), 0x2F8);
             }
         }
         for (i = 2; i < 0x1A; ++i) {
             if ((i != 7) && (i != 0x14)) {
-                func_global_asm_8070F2FC(&sp60, (s16) ((i * 32) + 0xC0), 0x270);
+                dlAppendTextureRectangle(&sp60, (s16) ((i * 32) + 0xC0), 0x270);
             }
         }
         for (i = 3; i < 0x19; ++i) {
             if ((i != 7) && (i != 0x14)) {
-                func_global_asm_8070F2FC(&sp60, (s16) ((i * 32) + 0xC0), 0x1EC);
+                dlAppendTextureRectangle(&sp60, (s16) ((i * 32) + 0xC0), 0x1EC);
             }
         }
         for (i = 4; i < 0x18; ++i) {
             if ((i != 7) && (i != 0x14)) {
-                func_global_asm_8070F2FC(&sp60, (s16) ((i * 32) + 0xC0), 0x164);
+                dlAppendTextureRectangle(&sp60, (s16) ((i * 32) + 0xC0), 0x164);
             }
         }
     } else {
         for (i = 14; i < 26; i++) {
-            func_global_asm_8070F2FC(&sp60, i * 32, 0x360);
-            func_global_asm_8070F2FC(&sp60, i * 32, 0x340);
-            func_global_asm_8070F2FC(&sp60, i * 32, 0x320);
-            func_global_asm_8070F2FC(&sp60, i * 32, 0x300);
+            dlAppendTextureRectangle(&sp60, i * 32, 0x360);
+            dlAppendTextureRectangle(&sp60, i * 32, 0x340);
+            dlAppendTextureRectangle(&sp60, i * 32, 0x320);
+            dlAppendTextureRectangle(&sp60, i * 32, 0x300);
         }
         for (i = 1; i < 0x1B; ++i) {
             if ((i < 7) || (i >= 0x15)) {
-                func_global_asm_8070F2FC(&sp60, (s16) ((i * 32) + 0xC0), 0x2F8);
+                dlAppendTextureRectangle(&sp60, (s16) ((i * 32) + 0xC0), 0x2F8);
             }
         }
         for (i = 2; i < 0x1A; ++i) {
             if ((i < 7) || (i >= 0x15)) {
-                func_global_asm_8070F2FC(&sp60, (s16) ((i * 32) + 0xC0), 0x270);
+                dlAppendTextureRectangle(&sp60, (s16) ((i * 32) + 0xC0), 0x270);
             }
         }
         for (i = 3; i < 0x19; ++i) {
             if ((i < 7) || (i >= 0x15)) {
-                func_global_asm_8070F2FC(&sp60, (s16) ((i * 32) + 0xC0), 0x1EC);
+                dlAppendTextureRectangle(&sp60, (s16) ((i * 32) + 0xC0), 0x1EC);
             }
         }
         for (i = 4; i < 0x18; ++i) {
             if ((i < 7) || (i >= 0x15) || (D_arcade_8004C708 == 2)) {
-                func_global_asm_8070F2FC(&sp60, (s16) ((i * 32) + 0xC0), 0x164);
+                dlAppendTextureRectangle(&sp60, (s16) ((i * 32) + 0xC0), 0x164);
             }
         }
     }
 
     if (D_arcade_8004C708 < 2) {
         for (i = 13; i < 27; i++) {
-            func_global_asm_8070F2FC(&sp60, i * 32, 0xD8);
+            dlAppendTextureRectangle(&sp60, i * 32, 0xD8);
         }
     }
 
@@ -26127,7 +26129,7 @@ void func_arcade_800274E0(s32 *arg0, u8 arg1, u8 arg2, s16 arg3) {
 
     sp40 = *arg0;
     for (i = arg1; i < arg2; i++) {
-        func_global_asm_8070F2FC(&sp40, (i << 5) + 0xC0, ((arg3 * 0.875) + 8.0) * 4.0);
+        dlAppendTextureRectangle((Gfx **)&sp40, (i << 5) + 0xC0, ((arg3 * 0.875) + 8.0) * 4.0);
     }
     *arg0 = sp40;
 }
@@ -26148,16 +26150,16 @@ void func_arcade_800275E8(Gfx** arg0) {
     D_arcade_8004C6D4 = 0x400;
     D_arcade_8004C6D0 = D_arcade_80032F40;
     guSprite2DInit(&D_arcade_8004BC50[D_global_asm_807444FC], D_arcade_8004C6D0, NULL, D_arcade_8004C719, D_arcade_8004C719, D_arcade_8004C71A, 0, 2, 0, 0);
-    func_global_asm_8070E8F0(&sp90, (Sprite* ) &D_arcade_8004BC50[D_global_asm_807444FC]);
-    func_global_asm_8070F2C8(0x400, D_arcade_8004C6D6, 0U, 0U);
+    dlAppendTextureLoad(&sp90, (Sprite* ) &D_arcade_8004BC50[D_global_asm_807444FC]);
+    dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D6, 0U, 0U);
     
     for (i = 5; i < 20; i++)
     {
-        func_global_asm_8070F2FC(&sp90, 0x15C, ((s32) ((i * 8) + 51.625 + 8.0) * 4.0));
+        dlAppendTextureRectangle(&sp90, 0x15C, ((s32) ((i * 8) + 51.625 + 8.0) * 4.0));
     }
     for (i = 5; i != 20; i++)
     {
-        func_global_asm_8070F2FC(&sp90, 0x25C, ((s32)((i * 8) + 51.625 + 8.0) * 4.0));
+        dlAppendTextureRectangle(&sp90, 0x25C, ((s32)((i * 8) + 51.625 + 8.0) * 4.0));
     }
 
     D_arcade_8004C719 = 8;
@@ -26165,12 +26167,12 @@ void func_arcade_800275E8(Gfx** arg0) {
     D_arcade_8004C6D4 = 0x492;
     D_arcade_8004C6D0 = D_arcade_80034568;
     guSprite2DInit(&D_arcade_8004BB00[D_global_asm_807444FC], D_arcade_8004C6D0, NULL, D_arcade_8004C719, D_arcade_8004C719, D_arcade_8004C71A, 0, 2, 0, 0);
-    func_global_asm_8070E8F0(&sp90, (Sprite* ) &D_arcade_8004BB00[D_global_asm_807444FC]);
-    func_global_asm_8070F2C8(0x400, D_arcade_8004C6D6, 0U, 0U);
+    dlAppendTextureLoad(&sp90, (Sprite* ) &D_arcade_8004BB00[D_global_asm_807444FC]);
+    dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D6, 0U, 0U);
 
     length = 21;
     for (i = 0; i < length; i++) {
-        func_arcade_800274E0(&sp90, D_arcade_8004A7C8[i].unk0, D_arcade_8004A7C8[i].unk1, D_arcade_8004A7C8[i].unk2);
+        func_arcade_800274E0((s32 *)&sp90, D_arcade_8004A7C8[i].unk0, D_arcade_8004A7C8[i].unk1, D_arcade_8004A7C8[i].unk2);
     }
     
     for (i = 0; i < 6; i++) {
@@ -26185,7 +26187,7 @@ void func_arcade_800275E8(Gfx** arg0) {
         }
         
         for (j = 0; j < 2; j++) {
-            func_global_asm_8070F2FC(&sp90, ((D_arcade_8004BC88[i][0] + 40.0f + (j * 8)) * 4.0f), (((D_arcade_8004BC88[i][1] * 0.875) + 8.0) * 4.0));
+            dlAppendTextureRectangle(&sp90, ((D_arcade_8004BC88[i][0] + 40.0f + (j * 8)) * 4.0f), (((D_arcade_8004BC88[i][1] * 0.875) + 8.0) * 4.0));
         }
     }
     
@@ -26205,57 +26207,57 @@ void func_arcade_80027A38(Gfx **arg0) {
     D_arcade_8004C6D0 = D_arcade_80032D50;
     guSprite2DInit(&D_arcade_8004BB00[D_global_asm_807444FC], D_arcade_8004C6D0, 0, D_arcade_8004C719, D_arcade_8004C719, D_arcade_8004C71A, 0, 2, 0, 0);
 
-    func_global_asm_8070E8F0(&sp6C, (Sprite* ) &D_arcade_8004BB00[D_global_asm_807444FC]);
-    func_global_asm_8070F2C8(0x400, D_arcade_8004C6D6, 0U, 0U);
+    dlAppendTextureLoad(&sp6C, (Sprite* ) &D_arcade_8004BB00[D_global_asm_807444FC]);
+    dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D6, 0U, 0U);
 
     // Pauline girders
     for (i = 17; i < 23; i++) {
-        func_global_asm_8070F2FC(&sp6C, i * 32, 0xE0);
+        dlAppendTextureRectangle(&sp6C, i * 32, 0xE0);
     }
 
     // Bottom of the level girders
     for (i = 6; i < 34; i++) {
-        func_global_asm_8070F2FC(&sp6C, (i * 32), 0x380);
+        dlAppendTextureRectangle(&sp6C, (i * 32), 0x380);
     }
 
     // In between conveyers girders
     for (i = 1; i < 0x1B; i++) {
         if ((i != 6) && (i != 7) && (i != 0x13) && (i != 0x14)) {
-            func_global_asm_8070F2FC(&sp6C, 0xC0 + (i * 32), 0x268);
+            dlAppendTextureRectangle(&sp6C, 0xC0 + (i * 32), 0x268);
         }
     }
 
     D_arcade_8004C6D0 = D_arcade_80032CA8;
     guSprite2DInit(&D_arcade_8004BC20[D_global_asm_807444FC], D_arcade_8004C6D0, 0, D_arcade_8004C719, D_arcade_8004C719, D_arcade_8004C71A, 0, 2, 0, 0);
-    func_global_asm_8070E8F0(&sp6C, (Sprite* ) &D_arcade_8004BC20[D_global_asm_807444FC]);
-    func_global_asm_8070F2C8(0x400, D_arcade_8004C6D6, 0U, 0U);
+    dlAppendTextureLoad(&sp6C, (Sprite* ) &D_arcade_8004BC20[D_global_asm_807444FC]);
+    dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D6, 0U, 0U);
 
     // DK conveyer
     for (i = 7; i < 33; i++) {
-        func_global_asm_8070F2FC(&sp6C, (i * 32), 0x150);
+        dlAppendTextureRectangle(&sp6C, (i * 32), 0x150);
     }
 
     // Oil barrel conveyer
     for (i = 0; i < 0x1C; i++) {
         if ((i < 0xC) || (i >= 0x10)) {
-            func_global_asm_8070F2FC(&sp6C, 0xC0 + (i * 32), 0x1DC);
+            dlAppendTextureRectangle(&sp6C, 0xC0 + (i * 32), 0x1DC);
         }
     }
 
     // Pie conveyer
     for (i = 7; i < 33; i++) {
-        func_global_asm_8070F2FC(&sp6C, (i * 32), 0x2F4);
+        dlAppendTextureRectangle(&sp6C, (i * 32), 0x2F4);
     }
 
     D_arcade_8004C6D0 = D_arcade_800342B8;
     guSprite2DInit(&D_arcade_8004BC50[D_global_asm_807444FC], D_arcade_8004C6D0, 0, D_arcade_8004C719, D_arcade_8004C719, D_arcade_8004C71A, 0, 2, 0, 0);
-    func_global_asm_8070E8F0(&sp6C, (Sprite* ) &D_arcade_8004BC50[D_global_asm_807444FC]);
-    func_global_asm_8070F2C8(0x400, D_arcade_8004C6D6, 0U, 0U);
+    dlAppendTextureLoad(&sp6C, (Sprite* ) &D_arcade_8004BC50[D_global_asm_807444FC]);
+    dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D6, 0U, 0U);
 
     // Grate
     for (i = 18; i < 22; i++) {
         for (j = 0; j < 3; j++) {
-            func_global_asm_8070F2FC(&sp6C, i * 32, (((0x9F - (8 * j)) * 0.875) + 8.0) * 4.0);
+            dlAppendTextureRectangle(&sp6C, i * 32, (((0x9F - (8 * j)) * 0.875) + 8.0) * 4.0);
         }
     }
 
@@ -26266,7 +26268,7 @@ void func_arcade_80027A38(Gfx **arg0) {
 // death()?
 void func_arcade_80027E8C(void) {
     arcade_play_sfx(SFX_0_SILENCE);
-    func_global_asm_80737638(D_global_asm_8076D1F8, SFX_42_ARCADE_JUMPMAN_HIT, 0x7FFF, 0x3F, 1.0f, 0, 0);
+    func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_42_ARCADE_JUMPMAN_HIT, 0x7FFF, 0x3F, 1.0f, 0, 0);
     arcade_objects[arcade_jumpman_slot].unk19 = 8;
     arcade_objects[arcade_jumpman_slot].x_velocity = 0.0f;
     arcade_objects[arcade_jumpman_slot].unk10 = 0.0f;
@@ -27056,11 +27058,11 @@ void func_arcade_8002AFA4(Gfx **arg0, s32 arg1) {
         G_IM_SIZ_16b, 0, 0
     );
     sp4C = *arg0;
-    func_global_asm_8070E8F0(&sp4C, &D_arcade_8004AC00[D_global_asm_807444FC].sprite[arg1]);
-    func_global_asm_8070F2C8(0x400, phi_f0, arcade_objects[arg1].unk1A & 1, arcade_objects[arg1].unk1B);
+    dlAppendTextureLoad(&sp4C, (Sprite *)&D_arcade_8004AC00[D_global_asm_807444FC].sprite[arg1]);
+    dlSetTextureScaleAndFlip(0x400, phi_f0, arcade_objects[arg1].unk1A & 1, arcade_objects[arg1].unk1B);
 
     if (D_arcade_8004A338[arcade_objects[arg1].object_type] & 2) {
-        func_global_asm_8070F2FC(&sp4C, 
+        dlAppendTextureRectangle(&sp4C, 
             (s32)(arcade_objects[arg1].x_position - (f32)D_arcade_8004A358[arcade_objects[arg1].object_type])*4, 
             (s32)((arcade_objects[arg1].y_position - (f32)D_arcade_8004A378[arcade_objects[arg1].object_type])*0.875 + 8)*4);
     } else {//L8002B1AC
@@ -27072,7 +27074,7 @@ void func_arcade_8002AFA4(Gfx **arg0, s32 arg1) {
         } else {
             tmp_v0 = 0;
         }
-        func_global_asm_8070F2FC(&sp4C, 
+        dlAppendTextureRectangle(&sp4C, 
             (s32)(arcade_objects[arg1].x_position - D_arcade_8004A358[arcade_objects[arg1].object_type])*4, 
             (s32)(4*((arcade_objects[arg1].y_position - tmp_v0 - D_arcade_8004A378[arcade_objects[arg1].object_type])*0.875 + 8.0)));
     }//L8002B2A4
@@ -27263,7 +27265,7 @@ void func_arcade_8002B89C(s32 arg0) {
             }
             
             if ((*newly_pressed_input & 0xE000) && (arcade_hammer_timer == 0)) {
-                func_global_asm_80737638(D_global_asm_8076D1F8, SFX_41_ARCADE_JUMPMAN_JUMPING, 0x7FFFU, 0x3FU, 1.0f, 0U, NULL);
+                func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_41_ARCADE_JUMPMAN_JUMPING, 0x7FFFU, 0x3FU, 1.0f, 0U, NULL);
                 arcade_objects[arg0].unk10 = 0.0f;
                 arcade_objects[arg0].y_velocity = -1.2f;
                 arcade_objects[arg0].x_velocity *= 0.65;
@@ -27350,7 +27352,7 @@ void func_arcade_8002B89C(s32 arg0) {
 				{
 					arcade_objects[arg0].unk19 = 2;
 				} else if ((sp40 == arcade_objects[arg0].y_position) && (*newly_pressed_input & 0xE000)) {
-					func_global_asm_80737638(D_global_asm_8076D1F8, SFX_41_ARCADE_JUMPMAN_JUMPING, 0x7FFFU, 0x3FU, 1.0f, 0U, NULL);
+					func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_41_ARCADE_JUMPMAN_JUMPING, 0x7FFFU, 0x3FU, 1.0f, 0U, NULL);
 					arcade_objects[arg0].unk10 = 0.0f;
 					arcade_objects[arg0].y_velocity = -1.2f;
 					arcade_objects[arg0].x_velocity *= 0.65;
@@ -27471,8 +27473,8 @@ void func_arcade_8002B89C(s32 arg0) {
                 D_arcade_8004BC84 = 0;
             }
             sp44.as_f32 = (D_arcade_8004BC84 & 1) ? 1.0f : 0.7071120143f;
-            func_global_asm_80737638(D_global_asm_8076D1F8, SFX_40_ARCADE_JUMPMAN_MOVING, 0x7FFFU, 0x3FU, 1.0f, 0U, &D_global_asm_80770DFC);
-            func_global_asm_80737AC4(D_global_asm_80770DFC, 0x10, sp44.as_s32);
+            func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_40_ARCADE_JUMPMAN_MOVING, 0x7FFFU, 0x3FU, 1.0f, 0U, (struct sndstate **)&D_global_asm_80770DFC);
+            n_alSndpPostEvent(D_global_asm_80770DFC, 0x10, sp44.as_s32);
         }
         
         sp40 = func_arcade_8002A390(arcade_objects[arg0].x_position, arcade_objects[arg0].y_position);
@@ -27482,7 +27484,7 @@ void func_arcade_8002B89C(s32 arg0) {
             func_arcade_80027E8C();
         }
         if ((D_arcade_8004C6F8 == 0) && (sp40 == arcade_objects[arg0].y_position)) {
-            func_global_asm_80737638(D_global_asm_8076D1F8, SFX_4C_ARCADE_PAULINE_SAVED_STAGE, 0x7FFFU, 0x3FU, 1.0f, 0U, NULL);
+            func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_4C_ARCADE_PAULINE_SAVED_STAGE, 0x7FFFU, 0x3FU, 1.0f, 0U, NULL);
             arcade_play_sfx(SFX_0_SILENCE);
             
             if (arcade_background_visual == 1) {
@@ -27687,7 +27689,7 @@ void func_arcade_8002CD64(s32 arg0) {
 
     if ((arcade_objects[arg0].y_position > 242.0f) & (arcade_objects[arg0].x_position < 74.0f)) {
         if (arcade_objects[arg0].unk1D != 0) {
-            func_global_asm_80737638(D_global_asm_8076D1F8, SFX_42_ARCADE_JUMPMAN_HIT, 0x7FFFU, 0x3FU, 1.0f, 0U, NULL);
+            func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_42_ARCADE_JUMPMAN_HIT, 0x7FFFU, 0x3FU, 1.0f, 0U, NULL);
             y_value = arcade_get_first_object_of_type(ARCADE_OBJ_13_OIL_DRUM_FLAMES);
             if (y_value < 0) {
                 y_value = arcade_get_first_empty_slot();
@@ -27858,11 +27860,11 @@ void func_arcade_8002E158(s32 arg0) {
             arcade_objects[arg0].y_position = 81.0f;
             arcade_objects[arg0].y_velocity = -3.5f;
             if (40.0f < arcade_objects[arg0].x_position) {
-                func_global_asm_80737638(D_global_asm_8076D1F8, SFX_43_ARCADE_SPRING_SPRINGING, 0x7fff, 0x3f, 1.0f, 0, NULL);
+                func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_43_ARCADE_SPRING_SPRINGING, 0x7fff, 0x3f, 1.0f, 0, NULL);
             }
         } else if (arcade_objects[arg0].x_velocity != 0.0f) {
             arcade_objects[arg0].x_velocity = 0.0f;
-            func_global_asm_80737638(D_global_asm_8076D1F8, SFX_44_ARCADE_SPRING_FALL, 0x7fff, 0x3f, 1.0f, 0, NULL);
+            func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_44_ARCADE_SPRING_FALL, 0x7fff, 0x3f, 1.0f, 0, NULL);
         }
     }
     if (arcade_objects[arg0].y_position > 271.0f) {
@@ -28070,7 +28072,7 @@ void arcade_dk_title_update(s32 arg0) {
 
     phi_v1 = D_arcade_8004C6DC;
     if (phi_v1 == 0x3C) {
-        func_global_asm_80737638(D_global_asm_8076D1F8, SFX_46_ARCADE_INTRO, 0x7FFF, 0x3F, 1.0f, 0, 0);
+        func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_46_ARCADE_INTRO, 0x7FFF, 0x3F, 1.0f, 0, 0);
         phi_v1 = D_arcade_8004C6DC;
     }
     if (phi_v1 >= 0x3C) {
@@ -28082,7 +28084,7 @@ void arcade_dk_title_update(s32 arg0) {
                 D_arcade_8004C721 = 1;
                 arcade_objects[arg0].y_position = 38.0f;
                 if (phi_v1 == 0x26C) {
-                    func_global_asm_80737638(D_global_asm_8076D1F8, SFX_53_ARCADE_DK_GRUNT, 0x7FFF, 0x3F, 1.0f, 0, 0);
+                    func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_53_ARCADE_DK_GRUNT, 0x7FFF, 0x3F, 1.0f, 0, 0);
                     arcade_objects[arg0].sprite = &D_arcade_80041508;
                     phi_v1 = D_arcade_8004C6DC;
                 }
@@ -28091,7 +28093,7 @@ void arcade_dk_title_update(s32 arg0) {
                 }
                 if (0.06 < arcade_objects[arg0].y_velocity) {
                     D_arcade_8004C708 = (s32) (D_arcade_8004C708 + 1);
-                    func_global_asm_80737638(D_global_asm_8076D1F8, SFX_42_ARCADE_JUMPMAN_HIT, 0x7FFF, 0x3F, 1.0f, 0, 0);
+                    func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_42_ARCADE_JUMPMAN_HIT, 0x7FFF, 0x3F, 1.0f, 0, 0);
                 }
                 if ((arcade_objects[arg0].x_position > 74.0f) && !(D_arcade_8004C6DC < 0x1A5)) {
                     arcade_objects[arg0].x_velocity = -0.5f;
@@ -28381,7 +28383,7 @@ void func_arcade_8002FE28(s32 arg0) {
             arcade_objects[arg0].sprite = &D_arcade_80040540;
         } else {
             if (!((s32)arcade_objects[arg0].unk10 & 0x1F)) {
-                func_global_asm_80737638(D_global_asm_8076D1F8, SFX_42_ARCADE_JUMPMAN_HIT, 0x7FFF, 0x3F, 1.0f, 0, 0);
+                func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_42_ARCADE_JUMPMAN_HIT, 0x7FFF, 0x3F, 1.0f, 0, 0);
             }
             arcade_objects[arg0].sprite = &D_arcade_800424D0;
             temp = ((s32)arcade_objects[arg0].unk10 & 0x20);
@@ -28449,7 +28451,7 @@ void arcade_points_text_update(s32 arg0) {
     s32 phi_v1;
 
     if (arcade_objects[arg0].unk10 == 0.0f) {
-        func_global_asm_80737638(D_global_asm_8076D1F8, SFX_45_ARCADE_POINTS, 0x7FFF, 0x3F, 1.0f, 0, 0);
+        func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_45_ARCADE_POINTS, 0x7FFF, 0x3F, 1.0f, 0, 0);
     }
     phi_v1 = FALSE;
     if (arcade_objects[arg0].unk10 > 40.0f) {
@@ -28539,7 +28541,7 @@ void arcade_hammer_update(u8 arg0) {
                     if (__arcade_abs_w((s32)(iPtr->x_position - s2->x_position)) < 0xD
                         && __arcade_abs_w((s32)(iPtr->y_position - s2->y_position)) < 0x8
                     ) {
-                        func_global_asm_80737638(D_global_asm_8076D1F8, SFX_4B_ARCADE_HAMMER_ATTACK, 0x7fff, 0x3f, 1.0f, 0, 0);
+                        func_global_asm_80737638((ALBank *)D_global_asm_8076D1F8, SFX_4B_ARCADE_HAMMER_ATTACK, 0x7fff, 0x3f, 1.0f, 0, 0);
                         v1 = &arcade_objects[(u8)func_arcade_800247F0()];
                         *v1 = arcade_bonus_item_obj_template;
                         v1->object_type = ARCADE_OBJ_07_HAMMER_PARTICLES;
@@ -28990,11 +28992,11 @@ void func_arcade_800319D4(Gfx **arg0) {
     D_arcade_8004C6D0 = D_arcade_8003DA90;
     D_arcade_8004C71A = 8;
     guSprite2DInit(&D_arcade_8004BBF0[D_global_asm_807444FC], D_arcade_8004C6D0, NULL, D_arcade_8004C719, D_arcade_8004C719, D_arcade_8004C71A, 0, 2, 0, 0);
-    func_global_asm_8070E8F0(&sp90, (Sprite* ) &D_arcade_8004BBF0[D_global_asm_807444FC]);
-    func_global_asm_8070F2C8(0x400, D_arcade_8004C6D6, 0U, 0U);
+    dlAppendTextureLoad(&sp90, (Sprite* ) &D_arcade_8004BBF0[D_global_asm_807444FC]);
+    dlSetTextureScaleAndFlip(0x400, D_arcade_8004C6D6, 0U, 0U);
 
     for (i = 0; i < arcade_lives_visual; i++) {
-        func_global_asm_8070F2FC(&sp90, 0x360 + (i * 32), 0x4C);
+        dlAppendTextureRectangle(&sp90, 0x360 + (i * 32), 0x4C);
     }
 
     arcade_set_text_rgba(0xFF, 0, 0, 0xFF);

@@ -5,7 +5,7 @@
 #include "race.h"
 struct RaceCoinConfig;
 #ifndef PROTO_SKIP_raceOpponentFollowWaypoints
-void raceOpponentFollowWaypoints(void);
+void func_race_80024000(void);
 #endif
 #ifndef PROTO_SKIP_raceCheckCoinRequirement
 int raceCheckCoinRequirement(RaceParticipant *, struct RaceCoinConfig *);

@@ -1,0 +1,191 @@
+# Dreamcast port (KallistiOS): the game C with its TARGET_PC fixes, the OS layer (linux/reimpl.c, linux/main.c),
+# the asset swappers. DKR's Dreamcast renderer draws (dreamcast/gfx.c), AICAflow plays the music and sounds
+# (dreamcast/audio_aicaflow.c, as DKR does), dreamcast/input.c reads the controller.
+#   source /opt/toolchains/dc/kos/environ.sh
+#   make -f Makefile.dc -j8          # build dk64.elf
+#   make -f Makefile.dc cdi          # dk64.cdi, a disc with the ELF and its files (needs mkdcdisc)
+#   make -f Makefile.dc clean
+# Needs asm/data/ (run `make` once: splat extracts it from baserom.us.z64).
+
+ifeq ($(KOS_BASE),)
+$(error KOS_BASE is not set: source /opt/toolchains/dc/kos/environ.sh first)
+endif
+
+CC      := $(KOS_CC)
+AS      := $(KOS_AS)
+LD      := $(KOS_LD)
+OBJCOPY := $(KOS_OBJCOPY)
+BUILD   := build/dc
+TARGET  := dk64.elf
+
+# The same defines as Makefile.pc (LINUX: host pointers, identity KSEG0 macros), plus DREAMCAST.
+DEFINES := -DTARGET_PC -DLINUX -DDREAMCAST -DDK64_AICAFLOW -D_LANGUAGE_C -D_FINALROM -DNDEBUG -DNONMATCHING -DAVOID_UB \
+           -DF3DEX_GBI_2 -DN_MICRO -D_MIPS_SZLONG=32 -D_MIPS_SZINT=32 -DVERSION=0
+# The real libc headers, as DKR and OoT have them (include/port_libc.h); include/libc is the N64 build's.
+INCLUDES := -I . -I include -I include/2.0L -I include/2.0L/PR $(KOS_INC_PATHS) -I$(KOS_PORTS)/include
+# KOS's own CFLAGS add -ffast-math and LTO, which the game code mustn't have: Makefile.pc's
+# behaviour flags, for the SH4.
+BASE_CFLAGS := -ml -m4-single -O2 -g -MMD -MP -w -fno-builtin -fno-common -fno-strict-aliasing \
+               -fsigned-char -ffp-contract=off -fwrapv -fno-aggressive-loop-optimizations \
+               -fno-PIC -fno-PIE -matomic-model=soft-gusa -ftls-model=local-exec
+CFLAGS          := $(BASE_CFLAGS) -std=gnu23 -D_arch_dreamcast -DSHZ_BACKEND=SHZ_SH4 $(DEFINES) $(INCLUDES)
+CFLAGS_IMPORTED := $(BASE_CFLAGS) -std=gnu23 -D_arch_dreamcast -DSHZ_BACKEND=SHZ_SH4 $(DEFINES) -I imported/include \
+                   $(INCLUDES)
+# The files are found at run time (linux/main.c): the disc (/cd) when it has assets.bin, else dcload's host folder
+# (/pc, pc/ beside dk64.elf). So the same dk64.elf runs from dcload or from a disc.
+# linux/ and dreamcast/ use KallistiOS's headers, and its libc: memcpy and the rest may be built in there (the game's
+# own libc, renamed dk64_*, keeps -fno-builtin).
+CFLAGS_HOST     := $(filter-out -fno-builtin,$(BASE_CFLAGS)) -std=gnu11 -D__DREAMCAST__ -D_arch_dreamcast -D_arch_sub_pristine \
+                   -DTARGET_PC -DLINUX -DDREAMCAST -D_LANGUAGE_C -DF3DEX_GBI_2 $(KOS_INC_PATHS) \
+                   -I include -I include/2.0L -I$(KOS_PORTS)/include -I dreamcast
+# The link goes through kos-cc, which adds KallistiOS's startup, linker script and libraries.
+KOS_LINK := $(KOS_BASE)/utils/build_wrappers/kos-cc
+
+LIBULTRA_KEEP := createmesgqueue createthread destroythread getthreadid getthreadpri jammesg \
+                 recvmesg sendmesg seteventmesg setthreadpri startthread stopthread thread \
+                 yieldthread getcurrfaultthread gettime settime settimer timerintr \
+                 resetglobalintmask setglobalintmask virtualtophysical
+# DKR's renderer and the port's hooks on it. native.c and native_state.c join once DK64 feeds them.
+DC_SRC    := dreamcast/gfx.c dreamcast/dl.c dreamcast/port_gfx.c dreamcast/null.c dreamcast/input.c \
+             dreamcast/audio_aicaflow.c dreamcast/profile.c
+SRC_FILES := linux/main.c linux/reimpl.c linux/warp.c linux/audio/naudio.c $(DC_SRC) \
+             $(wildcard port/*/*.c) \
+             $(filter-out src/dk64_boot/ll.c src/global_asm/code_15010.hasm.c \
+                          src/dk64_boot/os/% src/dk64_boot/io/%, \
+                          $(shell find src -name '*.c')) \
+             $(LIBULTRA_KEEP:%=src/dk64_boot/os/%.c) \
+             src/dk64_boot/io/crc.c src/dk64_boot/io/vitbl.c
+IMPORTED  := $(shell find imported -name '*.c')
+DATA_DIR  := $(BUILD)/data
+
+O_FILES := $(addprefix $(BUILD)/,$(SRC_FILES:.c=.o) $(IMPORTED:.c=.o))
+
+.PHONY: all clean cdi
+all: $(TARGET) pc/assets.bin pc/aicaflow/manifest.json
+
+# The asset pack, where testcast's /pc finds it: tools/pc_pack.py unpacks every pointer-table file, then
+# pc_packswap (a 32-bit host program) runs each through the game's own swappers.
+HOST_CFLAGS := -m32 -O2 -w -fno-common -fsigned-char -DTARGET_PC -DLINUX -D_LANGUAGE_C -DF3DEX_GBI_2 \
+               -I include -I include/2.0L -I port -I dreamcast
+SWAP_SRC := $(filter-out port/endian/audio_swap.c,$(wildcard port/endian/*.c))
+build/pc_packswap: tools/pc_packswap.c $(SWAP_SRC)
+	@mkdir -p $(dir $@)
+	env -u CC -u CFLAGS -u LDFLAGS gcc $(HOST_CFLAGS) -o $@ $^
+build/assets.v1.bin: baserom.us.z64 tools/pc_pack.py
+	python3 tools/pc_pack.py $< $@
+build/assets.bin: build/assets.v1.bin build/pc_packswap
+	build/pc_packswap $< $@
+pc/assets.bin: build/assets.bin
+	mkdir -p pc
+	cmp -s $< $@ || cp $< $@
+
+# Data and symbol pins, as for the PC (tools/pc_data.py writes plain gas that the SH4 assembler
+# takes too). sh-elf C symbols carry a leading underscore, so the data's get one.
+$(DATA_DIR)/.stamp: tools/pc_data.py $(shell find asm/data -name '*.s') $(wildcard undefined_syms*.txt) \
+		$(shell find include src imported -name '*.[ch]')
+	@rm -rf $(DATA_DIR)
+	python3 tools/pc_data.py $(DATA_DIR)
+	@touch $@
+$(DATA_DIR)/data.o: $(DATA_DIR)/.stamp
+	@for f in $$(find $(DATA_DIR) -name '*.s'); do $(AS) -little -o $${f%.s}.o $$f || exit 1; done
+	$(LD) -EL -r -o $@ $$(find $(DATA_DIR) -name '*.o' ! -name data.o)
+	$(OBJCOPY) --prefix-symbols=_ $@
+$(DATA_DIR)/pins_dc.ld: $(DATA_DIR)/.stamp Makefile.dc
+	sed -E 's/PROVIDE\(([A-Za-z_])/PROVIDE(_\1/; s/= ([A-Za-z_])/= _\1/' $(DATA_DIR)/pins.ld > $@
+	@# The C names __executable_start and _end (gfx, naudio.c): KallistiOS's linker script defines
+	@# them without the extra underscore sh-elf gives C names.
+	echo 'PROVIDE(___executable_start = __executable_start); PROVIDE(__end = _end);' >> $@
+	@# KallistiOS links with --gc-sections, which drops a function only a pin names (the player state table's
+	@# ptr_806DDAB0 = playerStateLedgeHang): the pin then came out 0, and grabbing a ledge jumped to the BIOS.
+	@# EXTERN makes every symbol a pin names a root the linker keeps.
+	sed -nE 's/^PROVIDE\([A-Za-z0-9_]+ = ([A-Za-z_][A-Za-z0-9_]*).*/EXTERN(_\1)/p' $(DATA_DIR)/pins.ld | sort -u >> $@
+
+# Music and sound effects on the AICA, as DKR plays its own: AICAflow (third_party/aicaflow) runs them, and
+# tools/dc_aicaflow.py converts every song and sound with AICAforge's afx_n64 into pc/aicaflow
+# (format and packs: dreamcast/dk64.afsfx). dreamcast/audio_aicaflow.c is the game's side.
+AICAFLOW_ROOT  := third_party/aicaflow
+AICAFORGE_ROOT := $(AICAFLOW_ROOT)/dependencies/AICAforge
+AICAFORGE_BIN  := $(AICAFORGE_ROOT)/build
+AICAFLOW_LIB   := $(AICAFLOW_ROOT)/driver/sh4/libaicaflow_host.a
+AFX_N64        := $(AICAFORGE_BIN)/afx_n64
+AFX_BANK       := $(AICAFORGE_BIN)/afx_bank
+AICAFLOW_GEN   := $(BUILD)/aicaflow
+
+$(AICAFLOW_LIB): $(wildcard $(AICAFLOW_ROOT)/driver/sh4/src/*.[ch] $(AICAFLOW_ROOT)/driver/sh4/include/aicaflow/*.h \
+		$(AICAFLOW_ROOT)/driver/include/aicaflow/*.h $(AICAFLOW_ROOT)/driver/format/include/aicaflow/*.h) \
+		$(AICAFLOW_ROOT)/driver/format/src/codec.c $(AICAFLOW_ROOT)/driver/sh4/Makefile
+	$(MAKE) -C $(dir $@)
+
+# AICAflow pins AICAforge with update = none, so a recursive clone leaves it out.
+$(AICAFORGE_ROOT)/Makefile:
+	$(MAKE) -C $(AICAFLOW_ROOT) authoring-dependencies
+
+$(AFX_N64) $(AFX_BANK) &: $(wildcard $(AICAFORGE_ROOT)/src/*.[ch] $(AICAFLOW_ROOT)/driver/format/include/aicaflow/*.h) \
+		$(AICAFLOW_ROOT)/driver/format/src/codec.c $(AICAFORGE_ROOT)/Makefile
+	env -u CC -u CFLAGS -u LDFLAGS $(MAKE) -C $(AICAFORGE_ROOT) BUILD="$(abspath $(AICAFORGE_BIN))" $(abspath $(AFX_N64)) $(abspath $(AFX_BANK))
+
+pc/aicaflow/manifest.json $(AICAFLOW_GEN)/manifest.h &: baserom.us.z64 tools/dc_aicaflow.py dreamcast/dk64.afsfx $(AFX_N64) $(AFX_BANK)
+	@mkdir -p $(AICAFLOW_GEN)
+	python3 tools/dc_aicaflow.py $< $(AFX_N64) $(AFX_BANK) dreamcast/dk64.afsfx pc/aicaflow $(AICAFLOW_GEN)/manifest.h
+
+$(BUILD)/dreamcast/audio_aicaflow.o: $(AICAFLOW_GEN)/manifest.h $(AICAFLOW_ROOT)/firmware/aicaflow.drv $(AICAFLOW_LIB)
+$(BUILD)/dreamcast/audio_aicaflow.o: CFLAGS_DC += -I $(AICAFLOW_GEN) -I $(AICAFLOW_ROOT)/driver/include \
+	-I $(AICAFLOW_ROOT)/driver/sh4/include -I $(AICAFLOW_ROOT)/driver/format/include
+
+$(TARGET): $(O_FILES) $(DATA_DIR)/data.o $(DATA_DIR)/pins_dc.ld $(AICAFLOW_LIB)
+	$(KOS_LINK) -fno-lto -o $@ $(O_FILES) $(DATA_DIR)/data.o $(DATA_DIR)/pins_dc.ld \
+		-L$(KOS_BASE)/addons/lib/$(KOS_ARCH) -L$(KOS_PORTS)/lib -L$(AICAFLOW_ROOT)/driver/sh4 -laicaflow_host \
+		-lsh4zam -lpthread
+
+$(BUILD)/port/%.o: port/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_HOST) -I port -c -o $@ $<
+
+$(BUILD)/linux/%.o: linux/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_HOST) -c -o $@ $<
+
+# DKR's renderer: as DKR builds it (gnu23, sh4zam's fsrra/fsca).
+DC_PROF ?= 0
+CFLAGS_DC := $(filter-out -std=gnu11,$(CFLAGS_HOST)) -std=gnu23 -mfsrra -mfsca -DSHZ_BACKEND=SHZ_SH4 -DDC_PROF=$(DC_PROF)
+$(BUILD)/dreamcast/%.o: dreamcast/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_DC) -c -o $@ $<
+# the display-list walk speaks the N64's headers
+$(BUILD)/dreamcast/dl.o: dreamcast/dl.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_HOST) -mfsrra -mfsca -DSHZ_BACKEND=SHZ_SH4 -I include/2.0L/PR -c -o $@ $<
+
+# Warp menu map names, from the Maps enum.
+$(BUILD)/warp_maps.h: tools/pc_warp_maps.py include/enums.h
+	@mkdir -p $(dir $@)
+	python3 tools/pc_warp_maps.py include/enums.h $@
+$(BUILD)/linux/warp.o: $(BUILD)/warp_maps.h
+$(BUILD)/linux/warp.o: CFLAGS_HOST += -I $(BUILD)
+
+# Single functions from the decomp_dk64 repo, built with its headers (imported/include).
+$(BUILD)/imported/%.o: imported/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS_IMPORTED) -c -o $@ $<
+$(BUILD)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+# A self-booting disc: dk64.elf as 1ST_READ.BIN, and the files /pc serves (the asset pack and the audio) at the
+# disc's root, where the game finds them as /cd. Staged in $(BUILD)/cdrom (ROM-derived, so not in the tree).
+CDI_DIR := $(BUILD)/cdrom
+cdi: dk64.cdi
+dk64.cdi: $(TARGET) pc/assets.bin pc/aicaflow/manifest.json
+	@command -v mkdcdisc >/dev/null || { echo "mkdcdisc is required to build a CDI"; exit 1; }
+	rm -rf $(CDI_DIR)
+	mkdir -p $(CDI_DIR)
+	cp pc/assets.bin $(CDI_DIR)/
+	mkdir -p $(CDI_DIR)/aicaflow
+	cp -R pc/aicaflow/fallback pc/aicaflow/music pc/aicaflow/scenes $(CDI_DIR)/aicaflow/
+	if [ -f pc/aicaflow/core.afb ]; then cp -R pc/aicaflow/core.afb pc/aicaflow/core $(CDI_DIR)/aicaflow/; fi
+	mkdcdisc -e $(TARGET) -o $@ -D $(CDI_DIR) -n "DK64 Dreamcast port" -a "dk64 port"
+
+clean:
+	rm -rf $(BUILD) $(TARGET) dk64.cdi
+
+-include $(O_FILES:.o=.d)

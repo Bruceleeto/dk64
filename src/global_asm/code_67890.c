@@ -18,13 +18,13 @@ extern GlobalASMStruct89 *D_global_asm_807F93F0;
 extern s32 D_global_asm_807F93F8;
 
 // Load map texture, malloc, loop
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_80662B90)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_67890/func_global_asm_80662B90.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorTargetTableLoad)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_67890/actorTargetTableLoad.s")
 #else
-// C: imported/global_asm/func_global_asm_80662B90.c (tools/import_fn.py)
+// C: imported/global_asm/actorTargetTableLoad.c
 #endif
 
-s32 func_global_asm_80663040(s32 arg0) {
+s32 actorTargetTableHasPortalSlot(s32 arg0) {
     s32 i;
     for (i = 0; i < D_global_asm_807F93F8; i++) {
         if (arg0 == D_global_asm_807F93F0[i].unk38) {
@@ -50,12 +50,12 @@ extern Struct807F93F4 *D_global_asm_807F93F4;
 extern u8 *D_global_asm_807F6C2C;
 
 // Doable, mid sized struct loop
-#if !defined(NONMATCHING) || defined(NMOFF_func_global_asm_8066308C)
-#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_67890/func_global_asm_8066308C.s")
+#if !defined(NONMATCHING) || defined(NMOFF_actorCalculateTargetDistancesAndAngles)
+#pragma GLOBAL_ASM("asm/nonmatchings/global_asm/code_67890/actorCalculateTargetDistancesAndAngles.s")
 #else
 // From Donkey-Kong-64-Recompiled patches_main.c, with the D_global_asm_807F6C2C
 // check it had commented out restored.
-void func_global_asm_8066308C(f32 arg0, f32 arg1, f32 arg2) {
+void actorCalculateTargetDistancesAndAngles(f32 arg0, f32 arg1, f32 arg2) {
     Struct807F93F4 *cur;
     GlobalASMStruct89 *def;
     f32 t;
@@ -78,8 +78,8 @@ void func_global_asm_8066308C(f32 arg0, f32 arg1, f32 arg2) {
         } else {
             cur->unk10 = (def->unk3F - def->unk3E) * t + def->unk3E;
         }
-        cur->unk12 = (s32)(func_global_asm_80665DE0(arg0, arg2, cur->unk4, cur->unkC) * 0.5) % 255;
-        cur->unk13 = (s32)((s16)((func_global_asm_80611BB4(cur->unk8 - arg1,
+        cur->unk12 = (s32)(mathAngleBetweenPoints2D(arg0, arg2, cur->unk4, cur->unkC) * 0.5) % 255;
+        cur->unk13 = (s32)((s16)((mathAtan2(cur->unk8 - arg1,
                         sqrtf(SQ(arg2 - cur->unkC) + SQ(arg0 - cur->unk4))) * 2048.0) / 3.1415927410125732) * 0.5) % 255;
         D_global_asm_807F93F4[i].unk11 = 1;
     }
@@ -87,7 +87,7 @@ void func_global_asm_8066308C(f32 arg0, f32 arg1, f32 arg2) {
 #endif
 
 
-Gfx *func_global_asm_806634A4(Gfx *dl) {
+Gfx *renderDepthSortedTargets(Gfx *dl) {
     s32 i;
     s32 var_s1;
     s32 found;
@@ -111,7 +111,7 @@ Gfx *func_global_asm_806634A4(Gfx *dl) {
         }
         lowest = var_f2;
         if (found) {
-            dl = func_global_asm_80663594(dl, var_s1);
+            dl = renderTargetQuad(dl, var_s1);
         }
     } while (found);
     return dl;
@@ -120,7 +120,7 @@ Gfx *func_global_asm_806634A4(Gfx *dl) {
 extern Vtx *D_global_asm_807F93FC;
 extern void *D_global_asm_807F9400; // Texture pointer
 
-Gfx *func_global_asm_80663594(Gfx *dl, s32 arg1) {
+Gfx *renderTargetQuad(Gfx *dl, s32 arg1) {
     gDPPipeSync(dl++);
     gDPSetRenderMode(dl++, G_RM_ZB_XLU_SURF, G_RM_ZB_XLU_SURF2);
     gDPSetCombineLERP(dl++, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE);

@@ -1,4 +1,5 @@
 #include "common.h"
+void func_critter_8002601C(Critter *arg0);
 
 typedef struct CritterStruct5Sub8 {
     s16 unk0;
@@ -322,7 +323,7 @@ static Gfx D_critter_80029B88[] = {
 
 static CritterController *D_critter_80029BA0 = NULL;
 
-IMPORTED_DATA CritterStruct5 *D_critter_80029BA4 = NULL;
+CritterStruct5 *D_critter_80029BA4 = NULL;
 
 static s32 D_critter_80029BA8 = 0;
 
@@ -407,7 +408,7 @@ typedef struct {
 
 static D_80029F74 D_critter_80029F74 = {{0x007C, 0x007D, 0x007E, 0x007F}};
 
-IMPORTED_DATA f32 D_critter_80029F7C = 2.0f;
+f32 D_critter_80029F7C = 2.0f;
 
 extern u8 D_global_asm_80770DC9;
 extern s32 D_global_asm_807F6C28;
@@ -424,7 +425,7 @@ void func_critter_800262C0(Critter*, CritterController*);
 void func_critter_8002646C(Critter*, Critter*);
 void func_critter_80026E0C(CritterController*);
 
-void func_global_asm_8060956C(f32, f32, f32, s32, u8, f32, u8, u8);
+void sfxPlayAtPosition(f32, f32, f32, s32, u8, f32, u8, u8);
 
 void func_critter_80024000(Critter *arg0, u8 *arg1, f32 arg2) {
     switch (*arg1) {
@@ -519,7 +520,7 @@ void func_critter_8002427C(CritterController *arg0) {
         critter->unk1E4[0] = sp68.temp[var_s2];
         critter->unk1E8[0] = 0;
         critter->unk1E1 |= 4;
-        func_critter_80024000(critter, arg0, critter->unk38 * 0.5);
+        func_critter_80024000(critter, (u8 *)arg0, critter->unk38 * 0.5);
         critter++;
     }
 }
@@ -541,9 +542,9 @@ void func_critter_80024518(Critter *arg0) {
     s32 temp;
 
     for (i = 0; i < 2; i++) {
-        temp = arg0->unk1E8[i];
+        temp = (s32)arg0->unk1E8[i];
         if (temp != 0) {
-            func_global_asm_8066B434(temp, 0x179, 0x5A);
+            assetFreeBuffer((void *)temp, 0x179, 0x5A);
             arg0->unk1E8[i] = 0;
         }
     }
@@ -564,23 +565,23 @@ void func_critter_800245B8(Critter *arg0) {
     f32 sp3C;
     
     if ((arg0->unk1E0 != 0) && (arg0->unk1E1 & 1)) {
-        rng_val = func_global_asm_806119A0();
+        rng_val = randomLcgNext();
         sp3C = arg0->unk28 * 0.333333333333333315;
         if ((s16)(rng_val % 255U) < 6) {
-            playSoundAtPosition(arg0->x_pos, arg0->y_pos, arg0->z_pos, ((func_global_asm_806119A0() & 3) + 0x1A9), 0xFF, 0x7F, 0x1E, 0x5A, 0.7f, 0);
+            playSoundAtPosition(arg0->x_pos, arg0->y_pos, arg0->z_pos, ((randomLcgNext() & 3) + 0x1A9), 0xFF, 0x7F, 0x1E, 0x5A, 0.7f, 0);
         }
         arg0->unk42 = arg0->unk42 + (1200.0f * sp3C);
         arg0->unk42 &= 0xFFF;
         if (arg0->unk44 >= 0x801) {
             if (arg0->unk42 < 0x800) {
-                func_global_asm_8060956C(arg0->x_pos, arg0->y_pos, arg0->z_pos, 0x5E, (D_global_asm_80770DC9 * 0x64) + 0x73, 2.0f, 0x1E, 0x4B);
+                sfxPlayAtPosition(arg0->x_pos, arg0->y_pos, arg0->z_pos, 0x5E, (D_global_asm_80770DC9 * 0x64) + 0x73, 2.0f, 0x1E, 0x4B);
             }
         } else {
             if (arg0->unk42 >= 0x801) {
-                func_global_asm_8060956C(arg0->x_pos, arg0->y_pos, arg0->z_pos, 0x5F, (D_global_asm_80770DC9 * 0x64) + 0x73, 2.0f, 0x1E, 0x4B);
+                sfxPlayAtPosition(arg0->x_pos, arg0->y_pos, arg0->z_pos, 0x5F, (D_global_asm_80770DC9 * 0x64) + 0x73, 2.0f, 0x1E, 0x4B);
             }
         }
-        temp_f2 = 1.0f - func_global_asm_80612790(arg0->unk42);
+        temp_f2 = 1.0f - mathCosF(arg0->unk42);
         arg0->unk48 = 60.0f * temp_f2;
         arg0->unk14 = (arg0->unk28 * temp_f2) * 0.5;
     }
@@ -611,14 +612,14 @@ Gfx *func_critter_800247F4(Gfx *dl, Struct800247F4 *arg1) {
     gDPPipeSync(dl++);\
     gDPSetTile(dl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 8, 0x0000, G_TX_RENDERTILE, 0, G_TX_NOMIRROR | G_TX_CLAMP, 6, G_TX_NOLOD, G_TX_NOMIRROR | G_TX_CLAMP, 5, G_TX_NOLOD);\
     gDPSetTileSize(dl++, G_TX_RENDERTILE, 0, 0, 0x007C, 0x00BC);
-    func_global_asm_80612CA0(sp90, -sp8C);
-    guMtxF2L(sp90, arg1->unkE0[D_global_asm_807444FC]);
+    matrixMakeRotationZ(sp90, -sp8C);
+    guMtxF2L(sp90, (Mtx *)arg1->unkE0[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unkE0[D_global_asm_807444FC], G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPVertex(dl++, &D_critter_800298D0, 4, 6);
     gSP2Triangles(dl++, 6, 7, 8, 0, 6, 8, 9, 0);
     gSPPopMatrix(dl++, G_MTX_MODELVIEW);
-    func_global_asm_80612CA0(sp90, sp8C);
-    guMtxF2L(sp90, arg1->unk160[D_global_asm_807444FC]);
+    matrixMakeRotationZ(sp90, sp8C);
+    guMtxF2L(sp90, (Mtx *)arg1->unk160[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unk160[D_global_asm_807444FC], G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPVertex(dl++, &D_critter_800298E0, 6, 7);
     gSP2Triangles(dl++, 10, 11, 7, 0, 10, 7, 12, 0);
@@ -635,7 +636,7 @@ void func_critter_80024B78(Critter *arg0) {
         temp_f2 = (arg0->unk28 * 0.909090909090909061);
         arg0->unk42 = (arg0->unk42 + (90.0 * (0.5 + (10.0f * temp_f2))));
         arg0->unk42 &= 0xFFF;
-        temp_f0 = func_global_asm_80612794(arg0->unk42);
+        temp_f0 = mathSinF(arg0->unk42);
         arg0->unk48 = ((((-15.0f * temp_f2) + 45.0f) * temp_f0) + (temp_f2 * 30.0f));
         arg0->unk14 = ((arg0->unk28 * temp_f0) * 0.4);
     }
@@ -659,14 +660,14 @@ Gfx *func_critter_80024C88(Gfx *dl, Struct800247F4 *arg1) {
     }
     func_critter_80025A3C(arg1);
     gSPMatrix(dl++, arg1->unk60[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    func_global_asm_80612CA0(sp70, sp6C);
-    guMtxF2L(sp70, arg1->unkE0[D_global_asm_807444FC]);
+    matrixMakeRotationZ(sp70, sp6C);
+    guMtxF2L(sp70, (Mtx *)arg1->unkE0[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unkE0[D_global_asm_807444FC], G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPVertex(dl++, &D_critter_800297F0, 4, 0);
     gSP2Triangles(dl++, 0, 1, 2, 0, 0, 2, 3, 0);
     gSPPopMatrix(dl++, G_MTX_MODELVIEW);
-    func_global_asm_80612CA0(sp70, -sp6C);
-    guMtxF2L(sp70, arg1->unk160[D_global_asm_807444FC]);
+    matrixMakeRotationZ(sp70, -sp6C);
+    guMtxF2L(sp70, (Mtx *)arg1->unk160[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unk160[D_global_asm_807444FC], G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPVertex(dl++, &D_critter_80029830, 4, 0);
     gSP2Triangles(dl++, 0, 1, 2, 0, 0, 2, 3, 0);
@@ -684,14 +685,14 @@ void func_critter_80024F28(Critter *arg0) {
     s32 temp;
 
     if (arg0->unk1E1 & 1) {
-        temp_v1 = func_global_asm_806119A0() % 400U;
+        temp_v1 = randomLcgNext() % 400U;
         sp40 = MAX(0.0f, arg0->unk30);
-        sp3E = func_global_asm_806CC10C(arg0->unk0, arg0->unk4);
+        sp3E = mathAngleSignedDistance(arg0->unk0, arg0->unk4);
         if (temp_v1 <= 0) {
-            func_global_asm_807149B8(1U);
-            func_global_asm_80714950(1);
-            func_global_asm_807149FC(-1);
-            func_global_asm_8071498C(func_global_asm_80718BF4);
+            effectSetDepth(1U);
+            effectSetSpeed(1);
+            effectSetDuration(-1);
+            effectSetCallback(effectWobbleRiseUpdate);
             drawSpriteAtPosition(&D_global_asm_8071FC40, 0.0f, arg0->x_pos, arg0->y_pos, arg0->z_pos);
         }
         temp = ABS(sp3E);
@@ -700,10 +701,10 @@ void func_critter_80024F28(Critter *arg0) {
         }
         arg0->unk42 = (arg0->unk42 + (200.0 * (1.5 + (150.0f * arg0->unk30))));
         arg0->unk42 &= 0xFFF;
-        temp_f2 = func_global_asm_80612794(arg0->unk42) * (10.0f + (200.0f * sp40));
+        temp_f2 = mathSinF(arg0->unk42) * (10.0f + (200.0f * sp40));
         temp_f2 += (temp_f2 * (sp3E * 0.00024414062f));
         sp44 = temp_f2;
-        arg0->unk4C = (func_global_asm_80612794(arg0->unk42 + 0xC8) * 2);
+        arg0->unk4C = (mathSinF(arg0->unk42 + 0xC8) * 2);
         arg0->unk48 = (sp44 + (sp3E * 0.2));
     }
     func_critter_80024578(arg0);
@@ -725,14 +726,14 @@ Gfx *func_critter_8002516C(Gfx *dl, Struct800247F4 *arg1) {
     }
     func_critter_80025A3C(arg1);
     gSPMatrix(dl++, arg1->unk60[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    func_global_asm_80612C30(spD0, arg1->unk4C);
-    guMtxF2L(spD0, arg1->unk160[D_global_asm_807444FC]);
+    matrixMakeRotationY(spD0, arg1->unk4C);
+    guMtxF2L(spD0, (Mtx *)arg1->unk160[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unk160[D_global_asm_807444FC], G_MTX_NOPUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPClearGeometryMode(dl++, G_CULL_BOTH);
     guTranslateF(sp90, 0.0f, 0.0f, -27.0f);
-    func_global_asm_80612C30(spD0, arg1->unk48);
+    matrixMakeRotationY(spD0, arg1->unk48);
     guMtxCatF(spD0, sp90, spD0);
-    guMtxF2L(spD0, arg1->unkE0[D_global_asm_807444FC]);
+    guMtxF2L(spD0, (Mtx *)arg1->unkE0[D_global_asm_807444FC]);
     gSPMatrix(dl++, arg1->unkE0[D_global_asm_807444FC], G_MTX_PUSH | G_MTX_MUL | G_MTX_MODELVIEW);
     gSPVertex(dl++, &D_critter_80029940, 4, 0);
     gSP2Triangles(dl++, 0, 1, 2, 0, 2, 3, 0, 0);
@@ -751,8 +752,8 @@ Gfx *func_critter_8002516C(Gfx *dl, Struct800247F4 *arg1) {
 }
 
 void func_critter_80025500(Critter *arg0) {
-    if ((arg0->unk1E0 != 0) && (arg0->unk1E1 & 1) && ((s16) (func_global_asm_806119A0() % 255U) < 6)) {
-        playSoundAtPosition(arg0->x_pos, arg0->y_pos, arg0->z_pos, ((func_global_asm_806119A0() & 3) + 0x1A9), 0xFF, 0x5A, 0x1E, 0x5A, 0.7f, 0);
+    if ((arg0->unk1E0 != 0) && (arg0->unk1E1 & 1) && ((s16) (randomLcgNext() % 255U) < 6)) {
+        playSoundAtPosition(arg0->x_pos, arg0->y_pos, arg0->z_pos, ((randomLcgNext() & 3) + 0x1A9), 0xFF, 0x5A, 0x1E, 0x5A, 0.7f, 0);
     }
     func_critter_80024578(arg0);
 }
@@ -811,12 +812,12 @@ void func_critter_800258B0(f32 arg0[4][4], s16 arg1, s16 arg2, s16 arg3, f32 arg
     f32 temp_f20;
     f32 temp_f22;
 
-    temp_f20 = func_global_asm_80612794(arg1);
-    temp_f22 = func_global_asm_80612790(arg1);
-    sp40 = func_global_asm_80612794(arg2);
-    sp34 = func_global_asm_80612790(arg2);
-    sp3C = func_global_asm_80612794(arg3);
-    temp_f0 = func_global_asm_80612790(arg3);
+    temp_f20 = mathSinF(arg1);
+    temp_f22 = mathCosF(arg1);
+    sp40 = mathSinF(arg2);
+    sp34 = mathCosF(arg2);
+    sp3C = mathSinF(arg3);
+    temp_f0 = mathCosF(arg3);
     arg0[0][0] = sp34 * temp_f0 * arg4;
     arg0[0][1] = sp34 * sp3C * arg4;
     arg0[0][2] = -sp40 * arg4;
@@ -841,7 +842,7 @@ void func_critter_80025A3C(Struct800247F4 *arg0) {
     f32 sp30[4][4];
 
     func_critter_800258B0(sp30, -arg0->unk2, arg0->unk0, 0, arg0->unk38 * 0.07f, arg0->unk8, arg0->unkC + arg0->unk14, arg0->unk10);
-    guMtxF2L(sp30, arg0->unk60[D_global_asm_807444FC]);
+    guMtxF2L(sp30, (Mtx *)arg0->unk60[D_global_asm_807444FC]);
 }
 
 Gfx *func_critter_80025AD0(Gfx *dl, Struct80025AD0 *arg1) {
@@ -876,7 +877,7 @@ Gfx *func_critter_80025AD0(Gfx *dl, Struct80025AD0 *arg1) {
     i = 0;
     for (i = 0; i < arg1->unk2; i++) {
         if (D_global_asm_807F6C28 != 0) {
-            func_global_asm_8065C334(var_s0->unk8, var_s0->unkC, var_s0->unk10, 0, &red, &green, &blue, (s32) var_s0->unk58->unk28);
+            lightSampleColorAtPosition(var_s0->unk8, var_s0->unkC, var_s0->unk10, 0, &red, &green, &blue, (s32) var_s0->unk58->unk28);
         } else {
             red = 0xFF;
             green = 0xFF;
@@ -901,12 +902,12 @@ Gfx *func_critter_80025D1C(Gfx *dl, CritterController *arg1) {
         return dl;
     }
     D_critter_80029BA8 = 0;
-    var_s1 = arg1->unk4;
+    var_s1 = (s32)arg1->unk4;
     if (var_s1 != 0) {
         dl = func_critter_800257D4(dl);
     }
     for (i = 0; i < arg1->critter_count; i++) {
-        dl = func_critter_80025AD0(dl, var_s1);
+        dl = func_critter_80025AD0(dl, (Struct80025AD0 *)var_s1);
         var_s1 += sizeof(CritterController);
     }
     return dl;
@@ -926,29 +927,29 @@ void func_critter_80025DB8(CritterStruct6 *arg0, CritterStruct6 *arg1, u8 arg2, 
         sp2C = arg0->unk14;
         var_f0 += arg0->unk10;
     } else {
-        sp2C = ((u32)func_global_asm_806119A0() & 0xFFF) * 0.00024414062f * arg0->unk8;
+        sp2C = ((u32)randomLcgNext() & 0xFFF) * 0.00024414062f * arg0->unk8;
     }
-    temp_f2 = (((u32)func_global_asm_806119A0() & 0xFFF) * 0.00024414062f * var_f0) - (0.5 * var_f0);
+    temp_f2 = (((u32)randomLcgNext() & 0xFFF) * 0.00024414062f * var_f0) - (0.5 * var_f0);
     if (arg4 != 0) {
         var_v0 = &arg1->unk18;
         var_v1 = &arg1->unk1C;
         var_a2 = &arg1->unk20;
     } else {
-        var_v0 = &arg1->unk8;
-        var_v1 = &arg1->unkC;
-        var_a2 = &arg1->unk10;
+        var_v0 = (f32 *)&arg1->unk8;
+        var_v1 = (f32 *)&arg1->unkC;
+        var_a2 = (f32 *)&arg1->unk10;
     }
     *var_v1 = temp_f2;
-    *var_v0 = func_global_asm_80612794(arg3) * sp2C;
-    *var_a2 = func_global_asm_80612790(arg3) * sp2C;
+    *var_v0 = mathSinF(arg3) * sp2C;
+    *var_a2 = mathCosF(arg3) * sp2C;
 }
 
 void func_critter_80025F3C(CritterStruct6 *arg0, CritterStruct6 *arg1, s32 arg2, u8 arg3) {
-    func_critter_80025DB8(arg0, arg1, arg2, func_global_asm_806119A0() & 0xFFF, arg3);
+    func_critter_80025DB8(arg0, arg1, arg2, randomLcgNext() & 0xFFF, arg3);
 }
 
 void func_critter_80025F8C(CritterStruct7 *arg0, CritterStruct7 *arg1, s32 arg2) {
-    func_critter_80025F3C(arg0, arg1, arg2 & 0xFF, 0);
+    func_critter_80025F3C((CritterStruct6 *)arg0, (CritterStruct6 *)arg1, arg2 & 0xFF, 0);
     arg1->unk8 += arg0->unk0;
     arg1->unkC += arg0->unk2;
     arg1->unk10 += arg0->unk4;
@@ -958,7 +959,7 @@ void func_critter_80025F8C(CritterStruct7 *arg0, CritterStruct7 *arg1, s32 arg2)
 #if !defined(NONMATCHING) || defined(NMOFF_func_critter_8002601C)
 #pragma GLOBAL_ASM("asm/nonmatchings/critter/code_0/func_critter_8002601C.s")
 #else
-// C: imported/critter/func_critter_8002601C.c (tools/import_fn.py)
+// C: imported/critter/func_critter_8002601C.c
 #endif
 
 extern CritterStruct5 *D_critter_80029BA4;
@@ -1022,12 +1023,12 @@ CritterStruct0 *func_critter_80026298(CritterStruct1 *arg0, u8 arg1) {
 void func_critter_800262C0(Critter *arg0, CritterController *arg1) {
     u8 var_a1;
 
-    var_a1 = ((u32)func_global_asm_806119A0() % (arg1->unk1 - 1));
+    var_a1 = ((u32)randomLcgNext() % (arg1->unk1 - 1));
     if (var_a1 >= arg0->unk50[0]) {
         var_a1++;
     }
     arg0->unk50[0] = var_a1;
-    arg0->unk54 = func_critter_80026298(arg1, var_a1);
+    arg0->unk54 = (CritterStruct5 *)(func_critter_80026298((CritterStruct1 *)arg1, var_a1));
 }
 
 void func_critter_80026338(Critter *arg0, CritterController *arg1) {
@@ -1052,8 +1053,8 @@ void func_critter_80026338(Critter *arg0, CritterController *arg1) {
         } else {
             func_critter_800262C0(arg0, arg1);
         }
-        func_critter_80025F3C(arg0->unk54, arg0, 1, 1);
-        func_critter_80024000(arg0, arg1, arg0->unk38);
+        func_critter_80025F3C((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, 1, 1);
+        func_critter_80024000(arg0, (u8 *)arg1, arg0->unk38);
     }
 }
 
@@ -1075,19 +1076,19 @@ void func_critter_8002646C(Critter *arg0, Critter *arg1) {
     arg0->unk1E1 = arg1->unk1E1;
     if (arg0->unk54 != arg1->unk54) {
         arg0->unk54 = arg1->unk54;
-        func_critter_80025F3C(arg0->unk54, arg0, 1, 1);
+        func_critter_80025F3C((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, 1, 1);
     }
     arg0->unk1E0 = arg1->unk1E0;
     if (!arg0->unk1E0 && !(arg0->unk1E1 & 4)) {
         arg0->unk2 = 0;
-    } else if ((func_global_asm_806119A0() % 255U) < 0x32) {
-        func_critter_80025F3C(arg0->unk54, arg0, 1, 1);
+    } else if ((randomLcgNext() % 255U) < 0x32) {
+        func_critter_80025F3C((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, 1, 1);
     }
 }
 
 s32 func_critter_80026530(Critter *arg0, s32 arg1) {
-    func_critter_80024000(arg0, arg1, arg0->unk38 * 0.5);
-    func_critter_80025F3C(arg0->unk54, arg0, 1, 1);
+    func_critter_80024000(arg0, (u8 *)arg1, arg0->unk38 * 0.5);
+    func_critter_80025F3C((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, 1, 1);
     return 0;
 }
 
@@ -1116,7 +1117,7 @@ void func_critter_8002658C(Critter *arg0, s32 arg1, void (*arg2)(Critter *, Crit
     var_f18 = 0.02f;
     temp_t7 = (arg0->unk1E1 & 2) == 0;
     if (arg2) {
-        arg2(arg0, arg1);
+        arg2(arg0, (CritterController *)arg1);
     }
     dx = arg0->unk18 + arg0->unk54->x_position;
     dy = arg0->unk1C + arg0->unk54->y_position;
@@ -1135,7 +1136,7 @@ void func_critter_8002658C(Critter *arg0, s32 arg1, void (*arg2)(Critter *, Crit
             var_f18 = 0.1f;
             if ((temp_f0 < 25)) {
                 if (arg3) {
-                    if (arg3(arg0, arg1)) {
+                    if (arg3(arg0, (CritterController *)arg1)) {
                         return;
                     }
                 }
@@ -1147,15 +1148,15 @@ void func_critter_8002658C(Critter *arg0, s32 arg1, void (*arg2)(Critter *, Crit
     }
     sp5C = sqrtf(SQ(temp_f14) + SQ(temp_f16));
     if ((u8)temp_t7) {
-        temp = func_global_asm_80611BB4(sp64, sp5C);
-        arg0->unk2 = func_global_asm_806CC190(arg0->unk2, ((temp * 2048.0) / 3.1415927410125732), arg0->unk24);
+        temp = mathAtan2(sp64, sp5C);
+        arg0->unk2 = mathAngleEaseToward(arg0->unk2, ((temp * 2048.0) / 3.1415927410125732), arg0->unk24);
     }
-    temp_a1 = func_global_asm_80665C18(dx, dz, arg0->x_pos, arg0->z_pos, sp5C);
+    temp_a1 = mathAngleDiscrete(dx, dz, arg0->x_pos, arg0->z_pos, sp5C);
     arg0->unk4 = arg0->unk0;
-    arg0->unk0 = func_global_asm_806CC190(arg0->unk0, temp_a1, arg0->unk24);
+    arg0->unk0 = mathAngleEaseToward(arg0->unk0, temp_a1, arg0->unk24);
     sp48 = arg0->unk28;
-    arg0->x_pos += (sp48 * func_global_asm_80612794(arg0->unk0));
-    arg0->z_pos += (sp48 * func_global_asm_80612790(arg0->unk0));
+    arg0->x_pos += (sp48 * mathSinF(arg0->unk0));
+    arg0->z_pos += (sp48 * mathCosF(arg0->unk0));
     if ((u8)temp_t7) {
         arg0->y_pos += (sp48 * func_global_asm_80612800(arg0->unk2));
     }
@@ -1166,7 +1167,7 @@ void func_critter_8002658C(Critter *arg0, s32 arg1, void (*arg2)(Critter *, Crit
 void func_critter_80026874(Critter *arg0, CritterController *arg1) {
     if (arg0->unk1E1 & 1) {
         if (arg0->unk1E1 & 4) {
-            func_critter_8002658C(arg0, arg1, 0, func_critter_80026530);
+            func_critter_8002658C(arg0, (s32)arg1, 0, (s32 (*)(Critter *, CritterController *))func_critter_80026530);
         }
     }
     if (arg0->unk1E2 == 2) {
@@ -1193,14 +1194,14 @@ void func_critter_80026904(Critter *arg0, CritterController *arg1) {
             }
             if ((arg0->unk1E0 == 2) && (arg0->unk3C < D_critter_80029BA4->unk8.unk2)) {
                 s16 temp;
-                temp = func_global_asm_80665DE0(arg0->x_pos, arg0->z_pos, gCurrentPlayer->x_position, gCurrentPlayer->z_position);
-                temp += (func_global_asm_806119A0() & 0x7FF) - 0x400;
+                temp = mathAngleBetweenPoints2D(arg0->x_pos, arg0->z_pos, gCurrentPlayer->x_position, gCurrentPlayer->z_position);
+                temp += (randomLcgNext() & 0x7FF) - 0x400;
                 arg0->unk1E0 = 1;
-                func_critter_80025DB8(arg0->unk54, arg0, 0, temp, 1);
+                func_critter_80025DB8((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, 0, temp, 1);
             }
         } else if (D_critter_80029BA4 == arg0->unk54) {
             arg0->unk54 = arg0->unk58;
-            func_critter_80025F3C(arg0->unk58, arg0, 1, 1);
+            func_critter_80025F3C((CritterStruct6 *)arg0->unk58, (CritterStruct6 *)arg0, 1, 1);
             arg0->unk40 = 0xFF;
         }
     }
@@ -1226,7 +1227,7 @@ s32 func_critter_80026A5C(Critter *arg0, CritterController *arg1) {
         } else {
             arg0->unk1E0 = 2;
         }
-        func_critter_80025F3C(arg0->unk54, arg0, (u8)(arg0->unk1E0 == 2), 1);
+        func_critter_80025F3C((CritterStruct6 *)arg0->unk54, (CritterStruct6 *)arg0, (u8)(arg0->unk1E0 == 2), 1);
     } else {
         arg0->unk2 = 0;
         arg0->unk34 = 0.0f;
@@ -1269,7 +1270,7 @@ void func_critter_80026B78(CritterController *arg0) {
         if (critter->unk1E0 == 0) {
             func_critter_80026874(critter, arg0);
         } else {
-            func_critter_8002658C(critter, arg0, func_critter_80026904, func_critter_80026A5C);
+            func_critter_8002658C(critter, (s32)arg0, func_critter_80026904, func_critter_80026A5C);
         }
         critter->unk44 = critter->unk42;
         if (var_s3 != NULL) {
@@ -1302,7 +1303,7 @@ void func_critter_80026C9C(CritterController *arg0) {
             temp_v0_2 = &temp_v0[phi_v1];
             D_critter_80029BA4->y_position = gCurrentPlayer->y_position + temp_v0_2->unk14;
             D_critter_80029BA4->unk8 = temp_v0_2->unk0;
-            func_critter_80026B78(phi_s0);
+            func_critter_80026B78((CritterController *)phi_s0);
             phi_s0++;
         }
     }
@@ -1319,29 +1320,29 @@ void func_critter_80026E0C(CritterController *arg0) {
 
     if (arg0 != NULL) {
         memcpy(D_critter_80029BA0, arg0, 1);
-        var_s3 = &arg0->unk1;
+        var_s3 = (s32)&arg0->unk1;
         for (i = 0; i < D_critter_80029BA0->critter_count; i++) {
             j = 0;
             if (i == 0) {
                 D_critter_80029BA0->unk4 = malloc(D_critter_80029BA0->critter_count * 0xC);
-                func_global_asm_80611690(D_critter_80029BA0->unk4);
-                var_s2 = D_critter_80029BA0->unk4;
+                heapClearBlock(D_critter_80029BA0->unk4);
+                var_s2 = (CritterController *)D_critter_80029BA0->unk4;
             } else {
                 var_s2++;
             }
-            memcpy(var_s2, var_s3, 3);
+            memcpy(var_s2, (const void *)var_s3, 3);
             var_s3 += 3;
             while (j < var_s2->unk1) {
                 if (j == 0) {
                     var_s2->unk4 = malloc(var_s2->unk1 * sizeof(Struct80026E0C));
-                    func_global_asm_80611690(var_s2->unk4);
-                    var_s0 = var_s2->unk4;
+                    heapClearBlock(var_s2->unk4);
+                    var_s0 = (Struct80026E0C *)var_s2->unk4;
                 } else {
                     var_s0++;
                 }
-                memcpy(var_s0, var_s3, 0x20);
+                memcpy(var_s0, (const void *)var_s3, 0x20);
                 if (D_global_asm_807F6C28 != 0) {
-                    var_s0->unk28 = func_global_asm_806531B8(var_s0->unk0, var_s0->unk2, var_s0->unk4, 0);
+                    var_s0->unk28 = mapChunkFindByPosition(var_s0->unk0, var_s0->unk2, var_s0->unk4, 0);
                     var_s0->unk24 = 0xFF;
                 }
                 j++;
@@ -1355,10 +1356,10 @@ void func_critter_80026E0C(CritterController *arg0) {
 void func_critter_80026FD0(void *arg0) {
     D_critter_80029BA8 = 0;
     D_critter_80029BA0 = malloc(8); // TODO: Something up here...
-    func_global_asm_80611690(D_critter_80029BA0);
+    heapClearBlock(D_critter_80029BA0);
     func_critter_80026E0C(arg0);
     D_critter_80029BA4 = malloc(sizeof(CritterStruct5));
-    func_global_asm_80611690(D_critter_80029BA4);
+    heapClearBlock(D_critter_80029BA4);
 }
 
 Gfx *func_critter_80027034(Gfx *dl) {
@@ -1383,7 +1384,7 @@ void func_critter_8002708C(CritterController *arg0) {
         var_s0++;
     }
     if (arg0->critter != NULL) {
-        func_global_asm_8061134C(arg0->critter);
+        heapFreeDeferred(arg0->critter);
     }
     arg0->critter = NULL;
     arg0->unk2 = 0;
@@ -1394,7 +1395,7 @@ void func_critter_8002708C(CritterController *arg0) {
 #if !defined(NONMATCHING) || defined(NMOFF_func_critter_80027118)
 #pragma GLOBAL_ASM("asm/nonmatchings/critter/code_0/func_critter_80027118.s")
 #else
-// C: imported/critter/func_critter_80027118.c (tools/import_fn.py)
+// C: imported/critter/func_critter_80027118.c
 #endif
 
 /*
@@ -1427,7 +1428,7 @@ void func_critter_80027118(CritterController *arg0) {
             break;
     }
     arg0->critter = malloc(arg0->unk2 * sizeof(Critter));
-    func_global_asm_80611690(arg0->critter);
+    heapClearBlock(arg0->critter);
     critter = arg0->critter;
     var_s3 = arg0->unk1 == 1U ? 0 : 1;
     for (i = 0; i < arg0->unk2; i++) {
@@ -1441,9 +1442,9 @@ void func_critter_80027118(CritterController *arg0) {
         critter->unk54 = temp_hi;
         critter->unk1E2 = var_s3;
         critter->unk40 = 0xFF;
-        critter->unk0 = func_global_asm_806119A0() & 0xFFF;
-        critter->unk42 = func_global_asm_806119A0() & 0xFFF;
-        rnd = func_global_asm_806119A0();
+        critter->unk0 = randomLcgNext() & 0xFFF;
+        critter->unk42 = randomLcgNext() & 0xFFF;
+        rnd = randomLcgNext();
         critter->unk38 = 1 - ((rnd % 1000U) / 4000.0f);
         critter->unk38 *= D_critter_80029F7C;
         critter++;

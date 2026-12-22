@@ -1,41 +1,70 @@
-// libultra / N64 hardware layer for the Linux port (DKR's linux/reimpl.c, plus
-// real threads). libultra's own thread/message C runs unchanged; underneath
-// it, each OSThread gets a host ucontext. The host main() is the idle thread
-// (priority 0): it runs only when every game thread is blocked, and then plays
-// the part of the interrupts (linux/main.c).
+// libultra / N64 hardware layer for the Linux and Dreamcast ports (DKR's linux/reimpl.c, plus
+// real threads). libultra's own thread/message C runs unchanged; underneath it, each OSThread gets a
+// host pthread, and a baton passed between them lets only one run at a time, the one libultra
+// schedules. The host main() is the idle thread (priority 0): it runs only when every game thread is
+// blocked, and then plays the part of the interrupts (linux/main.c).
+#include <string.h>
+#include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <ucontext.h>
 #include "pc.h"
+#include "profile.h"
 
 // ---------------------------------------------------------------- threads
 
+// Game threads use under 9 KB (measured on the Dreamcast); the renderer and the interrupts run on main()'s stack.
+#ifdef __DREAMCAST__
+#define HOST_STACK_SIZE (64 * 1024)
+#else
 #define HOST_STACK_SIZE (1024 * 1024)
+#endif
 
 typedef struct {
     OSThread *t;
-    ucontext_t ctx;
+    pthread_cond_t go;
+    s32 baton; // set when it may run
+    unsigned zone; // the profiler zone current when it last gave up the baton (0: its thread zone)
 } HostThread;
 
 static HostThread sHost[32];
 static s32 sHostCount;
-static ucontext_t sDeadCtx; // where a destroyed thread's context goes
+static pthread_mutex_t sBatonLock = PTHREAD_MUTEX_INITIALIZER;
 
 extern OSThread *__osRunQueue;
 extern OSThread *__osRunningThread;
 extern struct __osThreadTail { OSThread *next; OSPri priority; } __osThreadTail;
 void osDestroyThread(OSThread *t);
 
-static void thread_entry(void) {
-    OSThread *t = __osRunningThread;
-
-    ((void (*)(void *))(uintptr_t)t->context.pc)((void *)(uintptr_t)t->context.a0);
-    osDestroyThread(NULL); // what __osCleanupThread does on the N64
+static void baton_give(HostThread *h) {
+    pthread_mutex_lock(&sBatonLock);
+    h->baton = 1;
+    pthread_cond_signal(&h->go);
+    pthread_mutex_unlock(&sBatonLock);
 }
 
-static HostThread *host_of(OSThread *t) {
+static void baton_wait(HostThread *h) {
+    pthread_mutex_lock(&sBatonLock);
+    while (!h->baton) {
+        pthread_cond_wait(&h->go, &sBatonLock);
+    }
+    h->baton = 0;
+    pthread_mutex_unlock(&sBatonLock);
+}
+
+static void *thread_entry(void *arg) {
+    HostThread *h = arg;
+    OSThread *t;
+
+    baton_wait(h);
+    t = __osRunningThread;
+    ((void (*)(void *))(uintptr_t)t->context.pc)((void *)(uintptr_t)t->context.a0);
+    osDestroyThread(NULL); // what __osCleanupThread does on the N64
+    return NULL;
+}
+
+static HostThread *host_slot(OSThread *t) {
     s32 i;
 
     for (i = 0; i < sHostCount; i++) {
@@ -43,24 +72,49 @@ static HostThread *host_of(OSThread *t) {
             return &sHost[i];
         }
     }
-    if (sHostCount == 32) {
-        pc_fatal("too many threads");
+    for (i = 0; i < sHostCount; i++) {
+        if (sHost[i].t == NULL) { // a destroyed thread's
+            break;
+        }
     }
-    sHost[sHostCount].t = t;
-    getcontext(&sHost[sHostCount].ctx);
-    sHost[sHostCount].ctx.uc_stack.ss_sp = malloc(HOST_STACK_SIZE);
-    sHost[sHostCount].ctx.uc_stack.ss_size = HOST_STACK_SIZE;
-    sHost[sHostCount].ctx.uc_link = NULL;
-    makecontext(&sHost[sHostCount].ctx, thread_entry, 0);
-    return &sHost[sHostCount++];
+    if (i == sHostCount) {
+        if (sHostCount == 32) {
+            pc_fatal("too many threads");
+        }
+        sHostCount++;
+        pthread_cond_init(&sHost[i].go, NULL);
+    }
+    sHost[i].t = t;
+    sHost[i].baton = 0;
+    sHost[i].zone = 0;
+    return &sHost[i];
 }
 
-// The host main() becomes the idle thread, running on its own stack.
-void pc_thread_adopt(OSThread *t) {
-    HostThread *h = &sHost[sHostCount++];
+static HostThread *host_of(OSThread *t) {
+    HostThread *h;
+    pthread_t thread;
+    pthread_attr_t attr;
+    s32 i;
 
-    h->t = t;
-    getcontext(&h->ctx);
+    for (i = 0; i < sHostCount; i++) {
+        if (sHost[i].t == t) {
+            return &sHost[i];
+        }
+    }
+    h = host_slot(t);
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, HOST_STACK_SIZE);
+    pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+    if (pthread_create(&thread, &attr, thread_entry, h) != 0) {
+        pc_fatal("can't create a thread");
+    }
+    pthread_attr_destroy(&attr);
+    return h;
+}
+
+// The host main() becomes the idle thread.
+void pc_thread_adopt(OSThread *t) {
+    host_slot(t);
     t->state = OS_STATE_RUNNING;
     __osRunningThread = t;
 }
@@ -85,21 +139,58 @@ OSThread *__osPopThread(OSThread **queue) {
     return t;
 }
 
-static void switch_to(ucontext_t *from) {
+#ifdef __DREAMCAST__
+// The profiler's time follows the baton: what no zone claims goes to the thread running, by its OS id.
+static unsigned thread_zone(HostThread *h) {
+    static const char *const names[] = { "T0 pi/vi mgr", "T1 idle+main", "T2 boot", "T3 game", "T4", "T5 sched",
+                                         "T6 audio?", "T7", "T8 fault", "T9 eeprom", "T10", "T11 boot" };
+    if (h->zone == 0) {
+        OSId id = h->t != NULL ? h->t->id : 0;
+        h->zone = profZone(id >= 0 && id < (OSId)(sizeof names / sizeof names[0]) ? names[id] : "T other");
+    }
+    return h->zone;
+}
+#endif
+
+// Hands the baton to the next runnable thread. `from` waits for it to come back, or, when its
+// thread has been destroyed (NULL), gives up its slot and ends.
+static void switch_to(HostThread *from) {
     OSThread *next = __osPopThread(&__osRunQueue);
     HostThread *h = host_of(next);
 
     __osRunningThread = next;
     next->state = OS_STATE_RUNNING;
-    if (from == NULL) {
-        setcontext(&h->ctx);
-    } else if (from != &h->ctx) {
-        swapcontext(from, &h->ctx);
+    if (h == from) {
+        return;
+    }
+#ifdef __DREAMCAST__
+    {
+        unsigned was = profEnter(thread_zone(h));
+        if (from != NULL) {
+            from->zone = was;
+        }
+    }
+#endif
+    baton_give(h);
+    if (from != NULL) {
+        baton_wait(from);
+    } else {
+        pthread_exit(NULL);
     }
 }
 
+// osDestroyThread on the running thread (osStartThread's other call needs no running thread, which
+// never happens: the idle thread always runs). Its slot is freed for a thread created later in the
+// same OSThread, and its host thread ends.
 void __osDispatchThread(void) {
-    switch_to(&sDeadCtx);
+    s32 i;
+
+    for (i = 0; i < sHostCount; i++) {
+        if (sHost[i].t == __osRunningThread) {
+            sHost[i].t = NULL;
+        }
+    }
+    switch_to(NULL);
 }
 
 // Inside an "interrupt" (main.c's frame()) nothing switches threads: as on the N64, threads woken
@@ -134,7 +225,7 @@ void __osEnqueueAndYield(OSThread **queue) {
     if (queue != NULL) {
         __osEnqueueThread(queue, cur);
     }
-    switch_to(&host_of(cur)->ctx);
+    switch_to(host_of(cur));
 }
 
 void __osCleanupThread(void) {
@@ -213,17 +304,138 @@ void osWritebackDCacheAll(void) {
 
 // ---------------------------------------------------------------- PI (ROM)
 
-u8 *gPcRom;
-u32 gPcRomSize;
+// Assets come from the pack tools/pc_pack.py makes from the ROM at build time (build/assets.bin), as DKR's
+// port reads its assets.bin: every pointer-table file already unpacked (pc_pack_file, used by
+// getPointerTableFile, and already byte-swapped by tools/pc_packswap.c), and the ROM ranges the game still reads raw (audio, the table directories, the
+// uncompressed tables' files). Without a pack the ROM itself is read. Either way the file stays on disk
+// and each "DMA" reads the piece it asks for (the Dreamcast's RAM can't hold either). Only one game thread
+// runs at a time, so the file position needs no lock.
+static FILE *sRomFile;
+static u32 sRomSize;
+static int sPack;          // sRomFile is the pack
+static u32 *sPackRaw;      // (rom start, rom end, pack offset) x sPackRawCount, sorted
+static u32 sPackRawCount;
+static u32 *sPackFiles;    // (pack offset, size) per file, for every table in turn
+static u32 sPackTable[32][2]; // per table: file count, first entry in sPackFiles
 OSPiHandle *__osCurrentHandle[2];
+
+static void fileRead(void *dst, u32 off, u32 size) {
+    u32 done = 0;
+
+    if (fseek(sRomFile, off, SEEK_SET) != 0) {
+        pc_fatal("seek to 0x%X failed", off);
+    }
+    // Bounded reads, as KallistiOS's /pc (dcload) wants them.
+    while (done < size) {
+        u32 count = size - done > 0x8000 ? 0x8000 : size - done;
+
+        if (fread((u8 *)dst + done, 1, count, sRomFile) != count) {
+            pc_fatal("read at 0x%X failed", off + done);
+        }
+        done += count;
+    }
+}
+
+static int packOpen(const char *path) {
+    u32 head[4], fileIdx[64], n, i, first, total;
+
+    sRomFile = fopen(path, "rb");
+    if (sRomFile == NULL) {
+        return 0;
+    }
+    if (fread(head, 4, 4, sRomFile) != 4 || memcmp(head, "DKPK", 4) != 0 || head[1] != 2) {
+        pc_fatal("%s isn't a version 2 asset pack: rebuild it (make -f Makefile.pc build/assets.bin)", path);
+    }
+    fileRead(fileIdx, head[2], sizeof fileIdx);
+    first = fileIdx[1];
+    total = 0;
+    for (i = 0; i < 32; i++) {
+        sPackTable[i][0] = fileIdx[i * 2];
+        sPackTable[i][1] = total;
+        total += fileIdx[i * 2];
+    }
+    sPackFiles = malloc(total * 8);
+    fileRead(sPackFiles, first, total * 8);
+    fileRead(&n, head[3], 4);
+    sPackRawCount = n;
+    sPackRaw = malloc(n * 12);
+    fileRead(sPackRaw, head[3] + 4, n * 12);
+    sPack = 1;
+    return 1;
+}
+
+// Opens the asset pack, or the ROM when there is none.
+void pc_rom_open(const char *pack, const char *rom) {
+    long size;
+
+    if (pack != NULL && packOpen(pack)) {
+        return;
+    }
+    sRomFile = fopen(rom, "rb");
+    if (sRomFile == NULL) {
+        pc_fatal("can't open %s or %s", pack != NULL ? pack : "(no pack)", rom);
+    }
+    if (fseek(sRomFile, 0, SEEK_END) != 0 || (size = ftell(sRomFile)) <= 0) {
+        pc_fatal("can't read %s", rom);
+    }
+    sRomSize = (u32)size;
+}
+
+// Copies pointer-table file `index` of `table`, unpacked, to dst (at most cap bytes). Returns its size,
+// or -1 when there's no pack (the game then reads and inflates it from the ROM). *ready (if given) says
+// whether tools/pc_packswap.c already byte-swapped it; if not, the game's loader swaps it.
+s32 pc_pack_file(s32 table, s32 index, void *dst, u32 cap, s32 *ready) {
+    const u32 *e;
+    u32 size;
+
+    if (!sPack) {
+        return -1;
+    }
+    if (table < 0 || table >= 32 || index < 0 || (u32)index >= sPackTable[table][0]) {
+        pc_fatal("asset %d/%d isn't in the pack", (int)table, (int)index);
+    }
+    e = &sPackFiles[(sPackTable[table][1] + index) * 2];
+    size = e[1] & 0x7FFFFFFF;
+    if (ready != NULL) {
+        *ready = (e[1] >> 31) != 0;
+    }
+    fileRead(dst, e[0], size < cap ? size : cap);
+    return (s32)size;
+}
 
 void pc_rom_read(void *dst, u32 devAddr, u32 size) {
     u32 off = devAddr & 0x0FFFFFFF;
 
-    if (off + size > gPcRomSize) {
-        pc_fatal("ROM read 0x%X+0x%X past the end", off, size);
+    if (!sPack) {
+        if (off + size > sRomSize) {
+            pc_fatal("ROM read 0x%X+0x%X past the end", off, size);
+        }
+        fileRead(dst, off, size);
+        return;
     }
-    __builtin_memcpy(dst, gPcRom + off, size);
+    // ROM ranges in the pack: the last one starting at or before off, then the ones after it
+    while (size != 0) {
+        u32 lo = 0, hi = sPackRawCount, n;
+        const u32 *r;
+
+        while (hi - lo > 1) {
+            u32 mid = (lo + hi) / 2;
+            if (sPackRaw[mid * 3] <= off) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        r = &sPackRaw[lo * 3];
+        if (sPackRawCount == 0 || off < r[0] || off >= r[1]) {
+            pc_fatal("ROM read at 0x%X isn't in the asset pack", off);
+        }
+        n = r[1] - off < size ? r[1] - off : size;
+        fileRead(dst, r[2] + (off - r[0]), n);
+        dst = (u8 *)dst + n;
+        off += n;
+        size -= n;
+    }
 }
 s32 osPiRawStartDma(s32 direction, u32 devAddr, void *dramAddr, u32 size) {
     pc_rom_read(dramAddr, devAddr, size);
@@ -312,10 +524,11 @@ void osDpSetStatus(u32 v) {
 // Buffers go to SDL (linux/audio/output.c). The AI plays one buffer while the next waits; its
 // length register counts what is left of the playing one, which the game uses to size the next.
 static u32 sAiLastSize;
+int gPcAudioOff; // the output didn't open (no sound device; the Dreamcast's output isn't written yet)
 
 s32 osAiSetFrequency(u32 freq) {
     if (!gPcHeadless) {
-        pc_audio_open(freq);
+        gPcAudioOff = !pc_audio_open(freq);
     }
     return freq;
 }
@@ -341,7 +554,7 @@ u32 D_A4500004;
 
 s32 osContInit(OSMesgQueue *mq, u8 *bitpattern, OSContStatus *status) {
     *bitpattern = 1;
-    __builtin_memset(status, 0, sizeof(OSContStatus) * 4);
+    memset(status, 0, sizeof(OSContStatus) * 4);
     status[0].type = CONT_TYPE_NORMAL;
     status[1].errno = status[2].errno = status[3].errno = CONT_NO_RESPONSE_ERROR;
     return 0;
@@ -356,7 +569,7 @@ s32 osContStartReadData(OSMesgQueue *mq) {
 void osContGetReadData(OSContPad *pads) {
     s32 i;
 
-    __builtin_memset(pads, 0, sizeof(OSContPad) * 4);
+    memset(pads, 0, sizeof(OSContPad) * 4);
     pc_input_host(&pads[0].button, &pads[0].stick_x, &pads[0].stick_y);
     for (i = 1; i < 4; i++) {
         pads[i].errno = CONT_NO_RESPONSE_ERROR;
@@ -368,11 +581,11 @@ s32 osEepromProbe(OSMesgQueue *mq) {
     return EEPROM_TYPE_16K;
 }
 s32 osEepromRead(OSMesgQueue *mq, u8 address, u8 *buffer) {
-    __builtin_memcpy(buffer, sEeprom + address * 8, 8);
+    memcpy(buffer, sEeprom + address * 8, 8);
     return 0;
 }
 s32 osEepromWrite(OSMesgQueue *mq, u8 address, u8 *buffer) {
-    __builtin_memcpy(sEeprom + address * 8, buffer, 8);
+    memcpy(sEeprom + address * 8, buffer, 8);
     return 0;
 }
 s32 osMotorInit(OSMesgQueue *mq, OSPfs *pfs, int channel) {
@@ -391,10 +604,14 @@ void osInitialize(void) {
 
 // Overlay bounds: everything is linked at once and overlay loading is a no-op,
 // so each range is empty.
-#define SEGMENT(name)                                                     \
-    __asm__(".globl " #name "_VRAM, " #name "_VRAM_END, " #name "_BSS_START, " #name "_BSS_END\n" \
-            ".data\n" #name "_VRAM:\n" #name "_VRAM_END:\n" #name "_BSS_START:\n" #name "_BSS_END:\n" \
-            ".long 0\n.text");
+// (ASM_NAME: C names get a leading underscore on some targets, such as the Dreamcast's sh-elf.)
+#define ASM_STR2(x) #x
+#define ASM_STR(x) ASM_STR2(x)
+#define ASM_NAME(name) ASM_STR(__USER_LABEL_PREFIX__) #name
+#define SEGMENT(name)                                                                                    \
+    __asm__(".globl " ASM_NAME(name##_VRAM) ", " ASM_NAME(name##_VRAM_END) ", " ASM_NAME(name##_BSS_START) \
+            ", " ASM_NAME(name##_BSS_END) "\n.data\n" ASM_NAME(name##_VRAM) ":\n" ASM_NAME(name##_VRAM_END) \
+            ":\n" ASM_NAME(name##_BSS_START) ":\n" ASM_NAME(name##_BSS_END) ":\n.long 0\n.text");
 SEGMENT(dk64_boot)
 SEGMENT(global_asm)
 SEGMENT(multiplayer)
@@ -406,7 +623,8 @@ SEGMENT(boss)
 SEGMENT(jetpac)
 SEGMENT(menu)
 SEGMENT(arcade)
-__asm__(".globl rspText_VRAM, rspText_VRAM_END\n.data\nrspText_VRAM:\nrspText_VRAM_END:\n.long 0\n.text");
+__asm__(".globl " ASM_NAME(rspText_VRAM) ", " ASM_NAME(rspText_VRAM_END) "\n.data\n" ASM_NAME(rspText_VRAM) ":\n"
+        ASM_NAME(rspText_VRAM_END) ":\n.long 0\n.text");
 
 // RSP microcode: never run (rendering and audio are HLE).
 u8 _binary_bin_global_asm_n_aspMainText_bin_start[8], _binary_bin_global_asm_n_aspMainText_bin_end[1];

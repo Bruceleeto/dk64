@@ -1,10 +1,33 @@
 // Linux port entry. Headless for now: runs the game threads and prints a status
 // line per second (as tools/boottest.py does in ares).
+#include <string.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include "pc.h"
+#include "profile.h"
+
+// Where the asset pack is (tools/pc_pack.py), and the ROM without one.
+#define PC_PACK_PATH "build/assets.bin"
+#define PC_ROM_PATH "baserom.us.z64"
+
+#ifdef DREAMCAST
+// The Dreamcast reads its files from the disc (/cd) when the disc has the pack, else from dcload's host
+// folder (/pc, pc/ beside dk64.elf). The audio's files are there too (dreamcast/audio_aicaflow.c).
+const char *gPcMount = "/pc";
+static char sPackPath[32], sRomPath[32];
+
+static void pcFindMount(void) {
+    FILE *f = fopen("/cd/assets.bin", "rb");
+    if (f != NULL) {
+        fclose(f);
+        gPcMount = "/cd";
+    }
+    snprintf(sPackPath, sizeof(sPackPath), "%s/assets.bin", gPcMount);
+    snprintf(sRomPath, sizeof(sRomPath), "%s/baserom.us.z64", gPcMount);
+}
+#endif
 
 static int sHeadless;
 int gPcHeadless;
@@ -52,22 +75,6 @@ void pc_log(const char *fmt, ...) {
     va_end(ap);
 }
 
-static void load_rom(const char *path) {
-    FILE *f = fopen(path, "rb");
-
-    if (f == NULL) {
-        pc_fatal("can't open %s", path);
-    }
-    fseek(f, 0, SEEK_END);
-    gPcRomSize = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    gPcRom = malloc(gPcRomSize);
-    if (fread(gPcRom, 1, gPcRomSize, f) != gPcRomSize) {
-        pc_fatal("can't read %s", path);
-    }
-    fclose(f);
-}
-
 static void post(s32 event) {
     if (__osEventStateTab[event].messageQueue != NULL) {
         osSendMesg(__osEventStateTab[event].messageQueue, __osEventStateTab[event].message, OS_MESG_NOBLOCK);
@@ -85,8 +92,10 @@ static u32 be32(const u8 *p) { // game RAM is native-endian; this reads our ints
 // refresh that shows them the game has moved on and changed or freed what they read (objects popped out).
 void pcGfxTaskStarted(OSTask *task) {
     if (!sHeadless) {
+        unsigned prof = PROF_ENTER(Gfx);
         portGfxRunTask(task);
         portGfxRunDeferred();
+        PROF_LEAVE(prof);
     }
 }
 
@@ -96,6 +105,7 @@ static void frame(void) {
 
     if (!sHeadless) {
         portGfxPumpEvents();
+        pc_input_poll();
     }
 
     if (task != NULL) {
@@ -103,8 +113,11 @@ static void frame(void) {
         post(OS_EVENT_SP);
         if (task->t.type == M_GFXTASK) {
             post(OS_EVENT_DP); // drawn already, in pcGfxTaskStarted
-        } else if (task->t.type == M_AUDTASK) {
+        } else if (task->t.type == M_AUDTASK && !gPcAudioOff) {
+            // with nowhere to play it, the mix isn't made: the HLE mixer is most of the Dreamcast's CPU time
+            unsigned prof = PROF_ENTER(Audio);
             portAudioRunTask(task);
+            PROF_LEAVE(prof);
         }
     }
     D_A4500004 = osAiGetLength();
@@ -127,32 +140,39 @@ int pcBootMap = -1; // --map (code_450.c)
 int main(int argc, char **argv) {
     static OSThread idle;
     struct timespec next;
-    const char *rom = "baserom.us.z64";
+    const char *pack = PC_PACK_PATH;
+    const char *rom = PC_ROM_PATH;
     s32 seconds = 0;
     s32 fast = 0;
     s32 i;
 
+#ifdef DREAMCAST
+    pcFindMount();
+    pack = sPackPath;
+    rom = sRomPath;
+#endif
     for (i = 1; i < argc; i++) {
-        if (!__builtin_strcmp(argv[i], "--seconds") && i + 1 < argc) {
+        if (!strcmp(argv[i], "--seconds") && i + 1 < argc) {
             seconds = atoi(argv[++i]);
-        } else if (!__builtin_strcmp(argv[i], "--map") && i + 1 < argc) {
+        } else if (!strcmp(argv[i], "--map") && i + 1 < argc) {
             pcBootMap = strtol(argv[++i], NULL, 0); // e.g. 0x07: start save slot 0 straight in that map
-        } else if (!__builtin_strcmp(argv[i], "--interp") && i + 1 < argc) {
+        } else if (!strcmp(argv[i], "--interp") && i + 1 < argc) {
             portGfxSetInterp(strtol(argv[++i], NULL, 0)); // 0 = 30 fps as on the N64; 1-3 = 60/120/240 by interpolation
-        } else if (!__builtin_strcmp(argv[i], "--fast")) {
+        } else if (!strcmp(argv[i], "--fast")) {
             fast = 1; // no 60 Hz pacing: run VIs back to back (testing)
-        } else if (!__builtin_strcmp(argv[i], "--headless")) {
+        } else if (!strcmp(argv[i], "--headless")) {
             sHeadless = 1;
             gPcHeadless = 1;
         } else {
             rom = argv[i];
+            pack = NULL; // a ROM named on the command line: no pack
         }
     }
-    load_rom(rom);
+    pc_rom_open(pack, rom);
     if (!sHeadless) {
         portGfxInit();
     }
-    __builtin_memset(&idle, 0, sizeof(idle));
+    memset(&idle, 0, sizeof(idle));
     idle.priority = OS_PRIORITY_IDLE;
     pc_thread_adopt(&idle);
     osInitialize();
@@ -173,7 +193,20 @@ int main(int argc, char **argv) {
             next = now;
         }
         if (!fast) {
-            clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+            // Sleep until the deadline (nanosleep, not clock_nanosleep: KallistiOS has only that one).
+            long long wait = (next.tv_sec - now.tv_sec) * 1000000000LL + (next.tv_nsec - now.tv_nsec);
+
+            if (wait > 0) {
+                struct timespec ts;
+
+                ts.tv_sec = wait / 1000000000LL;
+                ts.tv_nsec = wait % 1000000000LL;
+                {
+                    unsigned prof = PROF_ENTER(Idle);
+                    nanosleep(&ts, NULL);
+                    PROF_LEAVE(prof);
+                }
+            }
         }
         pc_vi_tick();
         pc_interrupt_begin();

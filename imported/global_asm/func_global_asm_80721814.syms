@@ -1,6 +1,0 @@
-# host src/global_asm/code_126260.c
-# their commandApplyToLight src/global/126260_command_queue.c
-gGfxCurrentFrameBuffer D_global_asm_8076A048
-gLightSetIndex D_global_asm_807FDB75
-sqrtf sqrtf
-commandApplyToLight func_global_asm_80721814
